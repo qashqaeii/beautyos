@@ -1,47 +1,66 @@
 {% extends "layouts/app_shell.html" %}
-{% block page_title %}اعضای سالن{% endblock %}
-{% block page_subtitle %}دعوت و نقش‌ها{% endblock %}
+{% load static %}
+{% block title %}اعضا و دسترسی‌ها{% endblock %}
+{% block workspace_header %}{% endblock %}
 {% block content %}
-<div class="grid gap-6 lg:grid-cols-2">
-  <section class="editorial-module-card">
-    <h2 class="font-semibold text-espresso">دعوت عضو جدید</h2>
-    <form method="post" action="{% url 'salons_members:invite' %}" class="space-y-3">
-      {% csrf_token %}
-      {{ invite_form.phone.label_tag }}{{ invite_form.phone }}
-      {{ invite_form.role.label_tag }}{{ invite_form.role }}
-      <button class="btn-primary">ارسال دعوت</button>
-    </form>
-    <h3 class="mt-6 mb-2 text-sm font-medium">دعوت‌های باز</h3>
-    <ul class="space-y-2 text-sm">
-      {% for inv in pending_invites %}
-      <li class="flex justify-between gap-2 rounded-lg border border-line px-3 py-2">
-        <span dir="ltr">{{ inv.phone }}</span>
-        <span>{{ inv.get_role_display }}</span>
-        <a href="{% url 'salons_members:invite_cancel' pk=inv.pk %}" class="text-danger text-xs">لغو</a>
-      </li>
-      {% empty %}
-      <li class="text-ink-muted">دعوت باز نیست.</li>
-      {% endfor %}
-    </ul>
-    <p class="mt-4 text-xs text-ink-muted">لینک پذیرش: `/members/accept/&lt;token&gt;/` پس از ورود کاربر با همان موبایل</p>
+<div class="members-directory" dir="rtl">
+  <header class="members-hero">
+    <div class="members-heading"><i data-lucide="users-round" aria-hidden="true"></i><div><h1>اعضا و دسترسی‌ها</h1><p>مدیریت اعضا، دعوت‌ها و نقش‌های سالن</p></div></div>
+    <button type="button" class="btn-primary" onclick="document.getElementById('member-invite-dialog').showModal()"><i data-lucide="user-plus" aria-hidden="true"></i>دعوت عضو جدید</button>
+  </header>
+  <section class="members-kpis" aria-label="خلاصه اعضای سالن">
+    <article><i data-lucide="users-round" aria-hidden="true"></i><div><small>اعضای فعال</small><strong>{{ member_total|fa_num }}</strong></div></article>
+    <article><i data-lucide="sparkles" aria-hidden="true"></i><div><small>متخصصان</small><strong>{{ specialist_total|fa_num }}</strong></div></article>
+    <article><i data-lucide="user-plus" aria-hidden="true"></i><div><small>دعوت‌های معتبر</small><strong>{{ pending_total|fa_num }}</strong></div></article>
+    <article><i data-lucide="shield-check" aria-hidden="true"></i><div><small>نقش‌های فعال</small><strong>{{ role_total|fa_num }}</strong></div></article>
   </section>
-  <section class="premium-card">
-    <h2 class="font-semibold text-espresso">اعضای فعال</h2>
-    <ul class="divide-y divide-line text-sm">
+  <form method="get" class="members-filter" role="search">
+    <label class="members-search"><i data-lucide="search" aria-hidden="true"></i><input type="search" name="q" value="{{ q }}" placeholder="جست‌وجوی نام یا موبایل" aria-label="جست‌وجوی اعضا"></label>
+    <select class="input-field" name="role" aria-label="فیلتر نقش" onchange="this.form.submit()"><option value="">همه نقش‌ها</option>{% for key,label in role_choices %}<option value="{{ key }}" {% if role == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    <button class="btn-secondary" type="submit">جست‌وجو</button>
+    {% if q or role %}<a href="{% url 'salons_members:home' %}">پاک کردن فیلتر</a>{% endif %}
+  </form>
+  <div class="members-panels">
+    <section class="members-panel">
+      <h2><i data-lucide="users" aria-hidden="true"></i>اعضای سالن</h2>
+      <div class="members-rows">
       {% for m in members %}
-      <li class="py-3 flex flex-wrap items-center justify-between gap-2">
-        <span>{{ m.user.full_name|default:m.user.phone }}</span>
-        <span class="flex items-center gap-2">
-          <span>{{ m.get_role_display }}</span>
+        <article class="members-row">
+          <span class="members-avatar" aria-hidden="true">{{ m.user.full_name|default:m.user.phone|slice:":1" }}</span>
+          <div class="members-person"><strong>{{ m.user.full_name|default:m.user.phone }}</strong><small><bdi dir="ltr">{{ m.user.display_phone }}</bdi></small></div>
+          <span class="members-role members-role--{{ m.role }}">{{ m.get_role_display }}</span>
           {% if m.role == 'receptionist' %}
-          <a href="{% url 'salons_members:toggle_staff_manage' pk=m.pk %}" class="text-xs font-medium text-ink-secondary hover:text-ink">
-            {% if m.can_manage_staff %}مدیریت متخصص ✓{% else %}+ مدیریت متخصص{% endif %}
-          </a>
+          <form method="post" action="{% url 'salons_members:toggle_staff_manage' pk=m.pk %}">{% csrf_token %}<button type="submit" class="members-access" aria-pressed="{{ m.can_manage_staff|yesno:'true,false' }}">{% if m.can_manage_staff %}مدیریت متخصص ✓{% else %}فعال‌سازی مدیریت متخصص{% endif %}</button></form>
           {% endif %}
-        </span>
-      </li>
+        </article>
+      {% empty %}<p class="members-empty">عضوی با این فیلتر یافت نشد.</p>{% endfor %}
+      </div>
+    </section>
+    <section class="members-panel">
+      <h2><i data-lucide="user-plus" aria-hidden="true"></i>دعوت‌های در انتظار پذیرش</h2>
+      <div class="members-rows">
+      {% for inv in pending_invites %}
+        <article class="members-row members-invite">
+          <div class="members-person"><strong><bdi dir="ltr">{{ inv.phone }}</bdi></strong><small>{% if inv.expires_at < now %}منقضی شده{% else %}در انتظار پذیرش{% endif %}</small></div>
+          <span class="members-role members-role--{{ inv.role }}">{{ inv.get_role_display }}</span>
+          {% if inv.expires_at >= now %}<a class="members-access" href="{% url 'salons_members:accept' token=inv.token %}" data-invite-link onclick="event.preventDefault(); var el=this; if(navigator.clipboard){navigator.clipboard.writeText(el.href).then(function(){el.textContent='کپی شد';}).catch(function(){window.prompt('لینک دعوت',el.href);});}else{window.prompt('لینک دعوت',el.href);}">کپی لینک</a>{% endif %}
+          <form method="post" action="{% url 'salons_members:invite_cancel' pk=inv.pk %}" onsubmit="return confirm('این دعوت لغو شود؟')">{% csrf_token %}<button class="members-cancel" type="submit">لغو</button></form>
+        </article>
+      {% empty %}
+        <div class="members-empty"><i data-lucide="mail-check" aria-hidden="true"></i><strong>دعوت بازی وجود ندارد</strong><small>دعوت‌های جدید تا زمان پذیرش در این بخش نمایش داده می‌شوند.</small></div>
       {% endfor %}
-    </ul>
-  </section>
+      </div>
+    </section>
+  </div>
+  <dialog id="member-invite-dialog" class="members-dialog" aria-labelledby="member-invite-title">
+    <div class="members-dialog-head"><h2 id="member-invite-title">دعوت عضو جدید</h2><button type="button" aria-label="بستن" onclick="this.closest('dialog').close()"><i data-lucide="x" aria-hidden="true"></i></button></div>
+    <p>شماره موبایل و نقش عضو جدید را مشخص کنید.</p>
+    <form method="post" action="{% url 'salons_members:invite' %}">
+      {% csrf_token %}
+      <div>{{ invite_form.phone.label_tag }}{{ invite_form.phone }}</div>
+      <div>{{ invite_form.role.label_tag }}{{ invite_form.role }}</div>
+      <div class="members-dialog-actions"><button type="submit" class="btn-primary">ایجاد دعوت</button><button type="button" class="btn-secondary" onclick="this.closest('dialog').close()">انصراف</button></div>
+    </form>
+  </dialog>
 </div>
 {% endblock %}

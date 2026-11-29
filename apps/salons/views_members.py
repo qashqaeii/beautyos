@@ -1,6 +1,9 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
+from django.db.models import Q
+from django.utils import timezone
+from django.views.decorators.http import require_POST
 
 from apps.salons.decorators import salon_required
 from apps.salons.forms_members import InviteMemberForm
@@ -12,17 +15,29 @@ from apps.salons.permissions_policy import require_permission, P_MEMBERS_MANAGE
 @salon_required
 @require_permission(P_MEMBERS_MANAGE)
 def members_home(request):
-    pending = SalonInvitation.objects.filter(salon=request.salon, status=SalonInvitation.Status.PENDING)
-    members = SalonMembership.objects.filter(salon=request.salon, is_active=True).select_related("user")
-    return render(
-        request,
-        "salons/members.html",
-        {"pending_invites": pending, "members": members, "invite_form": InviteMemberForm()},
-    )
+    all_members = SalonMembership.objects.filter(salon=request.salon, is_active=True).select_related("user")
+    pending = SalonInvitation.objects.filter(salon=request.salon, status=SalonInvitation.Status.PENDING).order_by("-created_at")
+    q = request.GET.get("q", "").strip()
+    role = request.GET.get("role", "")
+    members = all_members.order_by("role", "user__full_name", "pk")
+    if q:
+        members = members.filter(Q(user__full_name__icontains=q) | Q(user__phone__icontains=q))
+    if role in SalonMembership.Role.values:
+        members = members.filter(role=role)
+    return render(request, "salons/members.html", {
+        "pending_invites": pending, "members": members, "invite_form": InviteMemberForm(),
+        "member_total": all_members.count(),
+        "specialist_total": all_members.filter(role=SalonMembership.Role.SPECIALIST).count(),
+        "role_total": all_members.order_by().values("role").distinct().count(),
+        "pending_total": pending.filter(expires_at__gte=timezone.now()).count(),
+        "q": q, "role": role, "role_choices": SalonMembership.Role.choices,
+        "now": timezone.now(),
+    })
 
 
 @salon_required
 @require_permission(P_MEMBERS_MANAGE)
+@require_POST
 def invite_create(request):
     form = InviteMemberForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
@@ -36,11 +51,14 @@ def invite_create(request):
             messages.success(request, "دعوت‌نامه ایجاد شد.")
         except ValueError as exc:
             messages.error(request, str(exc))
+    elif form.errors:
+        messages.error(request, "شماره موبایل و نقش را بررسی کنید.")
     return redirect("salons_members:home")
 
 
 @salon_required
 @require_permission(P_MEMBERS_MANAGE)
+@require_POST
 def invite_cancel(request, pk):
     invite = get_object_or_404(SalonInvitation, pk=pk, salon=request.salon, status=SalonInvitation.Status.PENDING)
     invite.status = SalonInvitation.Status.CANCELLED
@@ -51,6 +69,7 @@ def invite_cancel(request, pk):
 
 @salon_required
 @require_permission(P_MEMBERS_MANAGE)
+@require_POST
 def toggle_staff_manage(request, pk):
     membership = get_object_or_404(SalonMembership, pk=pk, salon=request.salon, is_active=True)
     if membership.role != SalonMembership.Role.RECEPTIONIST:
