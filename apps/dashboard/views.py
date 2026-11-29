@@ -136,10 +136,22 @@ def management(request):
     }
     for link in links:
         link["description"] = descriptions.get(link["icon"], "")
+    group_specs = (
+        ("مدیریت افراد", "users-round", ("user-round", "users", "user-plus")),
+        ("مدیریت مالی", "wallet", ("wallet", "receipt", "percent")),
+        ("خدمات و عملیات", "briefcase-business", ("scissors", "boxes")),
+        ("توسعه و برندینگ", "sparkles", ("gem", "images", "building-2")),
+    )
+    by_icon = {link["icon"]: link for link in links}
+    groups = []
+    for title, icon, keys in group_specs:
+        items = [by_icon[key] for key in keys if key in by_icon]
+        if items:
+            groups.append({"title": title, "icon": icon, "items": items})
     return render(
         request,
         "dashboard/management.html",
-        {"links": links, "membership": membership},
+        {"links": links, "management_groups": groups, "membership": membership},
     )
 
 

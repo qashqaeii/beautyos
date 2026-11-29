@@ -66,3 +66,22 @@
 @media (prefers-reduced-motion: reduce) {
   .executive-sidebar, .executive-sidebar .nav-link { transition: none !important; }
 }
+
+/* Keep related navigation groups together; only the account is anchored below. */
+@media (min-width:1024px) {
+ body.theme-app .maison-app > .executive-sidebar .maison-sidebar__brand { min-height:60px; padding:0 0 8px; }
+ .executive-sidebar-copy strong { font-size:19px; }
+ .executive-sidebar-copy small { font-size:11px; white-space:normal; }
+ body.theme-app .maison-app > .executive-sidebar .luna-active-salon { min-height:46px; background:color-mix(in srgb,var(--color-accent-soft) 42%,var(--color-surface)); }
+ .executive-salon-copy { display:grid; gap:1px; min-width:0; }
+ .executive-salon-copy small { font-size:10px; font-weight:400; color:var(--color-text-secondary); }
+ .executive-salon-copy strong { font-size:13px; overflow:hidden; text-overflow:ellipsis; }
+ body.theme-app .maison-app > .executive-sidebar .nav-link { font-size:14px; color:color-mix(in srgb,var(--color-text-primary) 85%,var(--color-text-secondary)); }
+ body.theme-app .maison-app > .executive-sidebar .nav-link-active { color:var(--color-text-primary); }
+ .executive-sidebar-section { font-size:11px; }
+ body.theme-app .maison-app > .executive-sidebar .maison-sidebar__extras { margin-block-start:10px; flex-shrink:0; }
+ body.theme-app .maison-app > .executive-sidebar .maison-sidebar-footer__user { background:var(--color-surface); border:1px solid var(--color-border); padding:7px; }
+ .executive-sidebar .maison-sidebar-footer__meta strong { font-size:13px; }
+ .executive-sidebar .maison-sidebar-footer__meta small { font-size:11px; }
+ body.theme-app .maison-app > .executive-sidebar.is-collapsed .maison-sidebar-footer__user { padding-inline:0; }
+}

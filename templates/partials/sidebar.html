@@ -20,20 +20,21 @@
   {% if active_salon %}
   <div class="luna-active-salon" x-show="!sidebarCollapsed" x-cloak title="{{ active_salon.name }}">
     <i data-lucide="store" aria-hidden="true"></i>
-    <span>{{ active_salon.name }}</span>
+    <span class="executive-salon-copy"><small>سالن فعال</small><strong>{{ active_salon.name }}</strong></span>
   </div>
   {% endif %}
   <nav id="workspace-sidebar-nav" class="maison-sidebar__nav theme-sidebar-nav min-h-0 flex-1 space-y-1 p-2.5" aria-label="منوی اصلی">
     <p class="executive-sidebar-section" x-show="!sidebarCollapsed" x-cloak>فضای کاری</p>
     {% include "partials/dashboard_nav_core.html" %}
-  </nav>
   {% if nav_salon_settings %}
   <div class="maison-sidebar__extras shrink-0 px-2.5 pb-1">
     <p class="executive-sidebar-section" x-show="!sidebarCollapsed" x-cloak>تنظیمات و راهنما</p>
+    {% if not nav_management or request.resolver_match.app_name == "salons_settings" %}
     <a href="{% url 'salons_settings:home' %}" class="nav-link {% if request.resolver_match.app_name == 'salons_settings' %}nav-link-active{% endif %}" title="اطلاعات سالن">
       <i data-lucide="building-2" class="beautyos-lucide beautyos-lucide--nav"></i>
       <span class="nav-label">اطلاعات سالن</span>
     </a>
+    {% endif %}
     <a href="{% url 'salon_support:home' %}" class="nav-link {% if request.resolver_match.app_name == 'salon_support' %}nav-link-active{% endif %}" title="پشتیبانی">
       <i data-lucide="life-buoy" class="beautyos-lucide beautyos-lucide--nav"></i>
       <span class="nav-label">پشتیبانی</span>
@@ -48,6 +49,7 @@
     </a>
   </div>
   {% endif %}
+  </nav>
   <div class="maison-sidebar__footer theme-sidebar-footer shrink-0 border-t p-3 text-xs">
     {% if user.is_authenticated %}
     <button type="button" class="maison-sidebar-footer__user luna-desktop-account" x-ref="desktopAccountTrigger" aria-label="حساب کاربری" aria-haspopup="dialog" aria-controls="mobile-account-sheet" :aria-expanded="accountSheetOpen" @click="accountSheetOpen = true; $nextTick(() => $refs.mobileAccountClose.focus())">

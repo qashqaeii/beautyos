@@ -13,19 +13,26 @@
 {% block content %}
 <div class="dashboard-mgmt-page">
   {% include "partials/management_hero_header.html" %}
-  <nav class="dashboard-mgmt-grid" aria-label="بخش‌های مدیریتی">
-    {% for link in links %}
-    <a href="{{ link.url }}" class="dashboard-mgmt-card" style="--management-card-index:{{ forloop.counter0 }}">
-      <span class="dashboard-mgmt-card__icon" aria-hidden="true"><i data-lucide="{{ link.icon }}" class="beautyos-lucide beautyos-lucide--sm"></i></span>
-      <span class="editorial-management-copy">
-        <span class="dashboard-mgmt-card__title">{{ link.title }}</span>
-        {% if link.description %}<span class="editorial-management-description">{{ link.description }}</span>{% endif %}
-      </span>
-      <i data-lucide="chevron-left" class="editorial-management-arrow" aria-hidden="true"></i>
-    </a>
+  <div class="management-hub-grid" aria-label="بخش‌های مدیریتی">
+    {% for group in management_groups %}
+    <section class="management-hub-panel" style="--hub-index:{{ forloop.counter0 }}" aria-labelledby="management-group-{{ forloop.counter }}">
+      <div class="management-hub-heading">
+        <span class="management-hub-emblem" aria-hidden="true"><i data-lucide="{{ group.icon }}"></i></span>
+        <h2 id="management-group-{{ forloop.counter }}">{{ group.title }}</h2>
+      </div>
+      <div class="management-hub-links">
+        {% for link in group.items %}
+        <a class="management-hub-link" href="{{ link.url }}">
+          <span class="management-hub-link-icon" aria-hidden="true"><i data-lucide="{{ link.icon }}"></i></span>
+          <span class="management-hub-copy"><strong>{{ link.title }}</strong><small>{{ link.description }}</small></span>
+          <i data-lucide="chevron-left" class="management-hub-arrow" aria-hidden="true"></i>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
     {% empty %}
     <p class="management-empty">در حال حاضر بخش مدیریتی قابل دسترسی برای شما وجود ندارد.</p>
     {% endfor %}
-  </nav>
+  </div>
 </div>
 {% endblock %}
