@@ -303,7 +303,9 @@ def finance_overview(request):
                 messages.error(request, "مبلغ پرداخت بدهی معتبر نیست.")
             query = request.GET.copy()
             query["tab"] = "debts"
-            return render(request, "finance/overview.html", _finance_overview_context(request, get_query=query), status=400)
+            ctx = _finance_overview_context(request, get_query=query)
+            ctx.update(retry_action="pay_debt", retry_id=debt.pk, retry_amount=request.POST.get("amount_toman", ""), retry_note=request.POST.get("note", ""), retry_error="پرداخت ثبت نشد. مبلغ و مانده بدهی را بررسی کنید.")
+            return render(request, "finance/overview.html", ctx, status=400)
         elif action == "settle_staff":
             if not can_settle_commission:
                 raise PermissionDenied
