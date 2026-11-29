@@ -165,7 +165,7 @@ def finance_dashboard(salon, range_ctx):
         "package_sales": package_sales,
         "paid_commissions": paid_commissions, "paid_debt": paid_debt,
         "receivable_total": sum(row["amount"] for row in receivables),
-        "receivables": receivables[:30], "receivable_count": len(receivables),
+        "receivables": receivables[:30], "all_receivables": receivables, "receivable_count": len(receivables),
         "debt_total": debt["total_balance"], "debts": debt["open_debts"][:4],
         "staff_due_total": sum(row["amount"] for row in staff_rows), "staff_due": staff_rows[:5],
         "recent_expenses": expenses.order_by("-expense_date", "-pk")[:4],

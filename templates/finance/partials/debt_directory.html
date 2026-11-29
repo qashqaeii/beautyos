@@ -1,0 +1,46 @@
+{% load format_tags %}
+<div class="debt-summary">
+<article class="debt-metric debt-metric--receivable"><i data-lucide="wallet" aria-hidden="true"></i><div><p>مطالبات مشتریان</p><strong>{{ dashboard.receivable_total|fa_money }} <small>تومان</small></strong><span>{{ dashboard.receivable_count|fa_num }} نوبت دارای مانده</span></div></article>
+<article class="debt-metric debt-metric--payable"><i data-lucide="receipt-text" aria-hidden="true"></i><div><p>مانده بدهی سالن</p><strong>{{ total_balance|fa_money }} <small>تومان</small></strong></div></article>
+<article class="debt-metric debt-metric--overdue"><i data-lucide="calendar-clock" aria-hidden="true"></i><div><p>بدهی معوق سالن</p><strong>{{ debt_overdue|fa_money }} <small>تومان</small></strong></div></article>
+<article class="debt-metric"><i data-lucide="calendar-days" aria-hidden="true"></i><div><p>سررسید تا ۷ روز آینده</p><strong>{{ debt_upcoming|fa_money }} <small>تومان</small></strong></div></article>
+</div>
+<form method="get" class="debt-filter" role="search"><input type="hidden" name="tab" value="debts"><label class="debt-search"><i data-lucide="search" aria-hidden="true"></i><input type="search" name="q" value="{{ debt_q }}" placeholder="جستجوی مشتری، خدمت یا طلبکار" aria-label="جستجو"></label><select name="state" class="input-field" aria-label="وضعیت بدهی سالن"><option value="open" {% if debt_state == 'open' %}selected{% endif %}>بدهی‌های باز</option><option value="overdue" {% if debt_state == 'overdue' %}selected{% endif %}>بدهی معوق</option><option value="closed" {% if debt_state == 'closed' %}selected{% endif %}>تسویه‌شده</option><option value="all" {% if debt_state == 'all' %}selected{% endif %}>همه بدهی‌ها</option></select><button type="submit" class="btn-primary" aria-label="جستجو"><i data-lucide="search" aria-hidden="true"></i></button></form>
+<div class="debt-columns">
+<section class="debt-panel"><header class="debt-panel-head"><h2><i data-lucide="wallet" aria-hidden="true"></i>مطالبات مشتریان</h2><small>{{ receivable_rows|length|fa_num }} نوبت</small></header><div class="debt-scroll">
+{% for row in receivable_rows %}<div class="debt-receivable-row"><div><a href="{% url 'customers:detail' row.appointment.customer_id %}">{{ row.appointment.customer.full_name }}</a><small>{{ row.appointment.service.name }} · {{ row.appointment.start_at|fa_jalali }}</small></div><div><bdi>{{ row.amount|fa_money }} تومان</bdi>{% if can_payment_create %}<a class="btn-secondary debt-action" href="{% url 'finance:checkout' row.appointment.customer_id %}">دریافت و تسویه</a>{% endif %}</div></div>{% empty %}<div class="debt-empty"><i data-lucide="wallet" aria-hidden="true"></i><strong>مطالبه‌ای در این فهرست وجود ندارد</strong></div>{% endfor %}
+</div></section>
+<section class="debt-panel"><header class="debt-panel-head"><h2><i data-lucide="receipt-text" aria-hidden="true"></i>بدهی‌های سالن</h2>{% if can_manage_debt %}<button class="btn-primary debt-action" type="button" onclick="document.getElementById('debt-add-dialog').showModal()">+ ثبت بدهی</button>{% endif %}</header><div class="debt-scroll">
+{% for debt in debt_rows %}<article class="debt-entry"><div class="debt-receivable-row"><div><strong>{{ debt.creditor_name }}</strong><small>{{ debt.get_creditor_type_display }}{% if debt.due_date %} · سررسید {{ debt.due_date|fa_jalali }}{% endif %}</small>{% if debt.is_closed %}<span class="debt-status">تسویه‌شده</span>{% elif debt.due_date and debt.due_date < debt_today %}<span class="debt-status debt-status--late">معوق</span>{% endif %}</div><div><bdi>{{ debt.balance_toman|fa_money }} تومان</bdi>{% if can_manage_debt and not debt.is_closed %}<button type="button" class="btn-secondary debt-action" onclick="document.getElementById('debt-pay-{{ debt.pk }}').showModal()">ثبت پرداخت</button>{% endif %}</div></div>
+<details><summary>جزئیات و سوابق پرداخت</summary><p>اصل بدهی: {{ debt.principal_toman|fa_money }} تومان · پرداخت‌شده: {{ debt.paid_toman|fa_money }} تومان</p>{% for payment in debt.payments.all %}<p>{{ payment.created_at|fa_jalali }} · {{ payment.amount_toman|fa_money }} تومان · {{ payment.note }}</p>{% empty %}<p>پرداختی ثبت نشده است.</p>{% endfor %}</details></article>
+{% if can_manage_debt and not debt.is_closed %}<dialog id="debt-pay-{{ debt.pk }}" class="bo-action-dialog" aria-labelledby="debt-pay-title-{{ debt.pk }}"><header><h2 id="debt-pay-title-{{ debt.pk }}">پرداخت بدهی {{ debt.creditor_name }}</h2><button type="button" onclick="this.closest('dialog').close()" aria-label="بستن">×</button></header><p>مانده: {{ debt.balance_toman|fa_money }} تومان</p><form method="post" action="{% url 'finance:overview' %}?tab=debts">{% csrf_token %}<input type="hidden" name="action" value="pay_debt"><input type="hidden" name="debt_id" value="{{ debt.pk }}"><label>مبلغ پرداخت (تومان)<input class="input-field" name="amount_toman" inputmode="numeric" data-grouped-toman="true" required></label><label>یادداشت<input class="input-field" name="note"></label><footer><button class="btn-primary">ثبت پرداخت واقعی</button><button type="button" class="btn-secondary" onclick="this.closest('dialog').close()">انصراف</button></footer></form></dialog>{% endif %}
+{% empty %}<div class="debt-empty"><i data-lucide="receipt-text" aria-hidden="true"></i><strong>بدهی‌ای در این فهرست وجود ندارد</strong></div>{% endfor %}</div></section></div>
+{% if can_manage_debt %}<dialog id="debt-add-dialog" class="bo-action-dialog" {% if debt_form_open %}data-bo-auto-dialog{% endif %} aria-labelledby="debt-add-title"><header><h2 id="debt-add-title">ثبت بدهی جدید</h2><button type="button" onclick="this.closest('dialog').close()" aria-label="بستن">×</button></header><form method="post" action="{% url 'finance:overview' %}?tab=debts" class="finance-debt-form">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="add_debt">
+        {{ debt_form.non_field_errors }}
+        <div class="finance-debt-form__grid">
+          <div class="finance-debt-form__field">
+            <label class="field-label" for="{{ debt_form.creditor_name.id_for_label }}">{{ debt_form.creditor_name.label }}</label>
+            {{ debt_form.creditor_name }}
+            {{ debt_form.creditor_name.errors }}
+          </div>
+          <div class="finance-debt-form__field">
+            <label class="field-label" for="{{ debt_form.creditor_type.id_for_label }}">{{ debt_form.creditor_type.label }}</label>
+            {{ debt_form.creditor_type }}
+            {{ debt_form.creditor_type.errors }}
+          </div>
+          <div class="finance-debt-form__field">
+            <label class="field-label" for="{{ debt_form.principal_toman.id_for_label }}">{{ debt_form.principal_toman.label }}</label>
+            {{ debt_form.principal_toman }}
+            {{ debt_form.principal_toman.errors }}
+          </div>
+          <div class="finance-debt-form__field">
+            <label class="field-label" for="{{ debt_form.due_date.id_for_label }}">{{ debt_form.due_date.label }}</label>
+            {{ debt_form.due_date }}
+            {{ debt_form.due_date.errors }}
+          </div>
+          <div class="finance-debt-form__field luna-finance-full"><label class="field-label" for="{{ debt_form.note.id_for_label }}">یادداشت (اختیاری)</label>{{ debt_form.note }}{{ debt_form.note.errors }}</div>
+        </div>
+        <div class="luna-finance-form-actions"><button type="submit" class="btn-primary finance-debt-form__submit">ذخیره بدهی</button><button type="button" class="btn-secondary" onclick="this.closest('dialog').close()">انصراف</button></div>
+      </form></dialog>{% endif %}

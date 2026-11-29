@@ -1,3 +1,4 @@
+from datetime import timedelta
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
@@ -180,15 +181,33 @@ def _finance_overview_context(
     from apps.expenses.forms import ExpenseForm
     from django.utils import timezone
     cash_close_record = CashClose.scoped(request.salon).filter(day=range_ctx["selected_day"]).first() if tab == "cash" else None
+    dashboard = finance_dashboard(request.salon, range_ctx) if tab in ("income", "cash", "debts", "reports") else None
+    debt_directory = {}
+    if tab == "debts":
+        today = timezone.localdate()
+        q = get_query.get("q", "").strip()[:100]
+        state = get_query.get("state", "open")
+        if state not in ("open", "overdue", "closed", "all"):
+            state = "open"
+        all_debts = list(SalonDebt.scoped(request.salon).prefetch_related("payments").order_by("is_closed", "due_date", "-pk"))
+        overdue = [x for x in all_debts if not x.is_closed and x.due_date and x.due_date < today]
+        upcoming = [x for x in all_debts if not x.is_closed and x.due_date and today <= x.due_date <= today + timedelta(days=7)]
+        rows = [x for x in all_debts if (state == "all" or state == "closed" and x.is_closed or state == "open" and not x.is_closed or state == "overdue" and x in overdue) and (not q or q.casefold() in (x.creditor_name + " " + x.note).casefold())]
+        receivables = [x for x in dashboard["all_receivables"] if not q or q.casefold() in (x["appointment"].customer.full_name + " " + x["appointment"].service.name).casefold()]
+        debt_directory = {"debt_q": q, "debt_state": state, "debt_today": today,
+            "debt_overdue": sum(x.balance_toman for x in overdue),
+            "debt_upcoming": sum(x.balance_toman for x in upcoming),
+            "debt_rows": rows, "receivable_rows": receivables}
     return {
         **range_ctx,
+        **debt_directory,
         "cash_close_record": cash_close_record,
         "expense_form": ExpenseForm(initial={"expense_date": timezone.localdate()}) if has_permission(membership, P_EXPENSE_MANAGE) and tab in ("cash", "income") else None,
         "expense_modal_open": False,
         "expense_return_url": _finance_return_url(get_query),
         "tab": tab,
         "income": income,
-        "dashboard": finance_dashboard(request.salon, range_ctx) if tab in ("income", "cash", "debts", "reports") else None,
+        "dashboard": dashboard,
         "payments": payments,
         "cash_query": cash_query,
         "receipt_query": receipt_query,
