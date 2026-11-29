@@ -1,16 +1,19 @@
 {% extends "layouts/app_shell.html" %}
 {% load static format_tags l10n %}
-{% block header_modifier %}cash-close-unified-header{% endblock %}
+{% block workspace_header %}{% endblock %}
 {% block page_title %}بستن صندوق روزانه{% endblock %}
 {% block page_subtitle %}کنترل دریافت‌ها و ثبت وضعیت پایان روز{% endblock %}
 {% block page_actions %}<a href="{% url 'finance:overview' %}?tab=cash" class="cash-close-back"><i data-lucide="arrow-right" aria-hidden="true"></i>بازگشت به صندوق</a>{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'css/luna-finance.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}"><link rel="stylesheet" href="{% static 'css/cash-close-polish.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/luna-finance.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}"><link rel="stylesheet" href="{% static 'css/cash-close-polish.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-v4">{% endblock %}
 {% block content %}
-<div class="cash-close-page" dir="rtl" x-data="{ confirmClose:false }" @keydown.escape.window="confirmClose=false"><section class="cash-close-summary">
-    
-    <div class="cash-close-metrics"><div class="cash-close-metric cash-close-metric--cash"><span>دریافتی نقدی</span><strong><bdi>{{ totals.cash|fa_money }}</bdi></strong><small>تومان · مؤثر در موجودی صندوق</small></div><div class="cash-close-metric"><span>کارت‌خوان</span><strong><bdi>{{ totals.card|fa_money }}</bdi></strong><small>تومان · خارج از وجه نقد</small></div><div class="cash-close-metric"><span>انتقال بانکی</span><strong><bdi>{{ totals.transfer|fa_money }}</bdi></strong><small>تومان · خارج از وجه نقد</small></div></div>
-
-  </section><div class="cash-close-datebar"><span>تاریخ گزارش</span><form method="get">{% include "partials/jalali_day_field.html" with iso_day=day|date:'Y-m-d' fallback_jalali=day_jalali %}</form></div><div class="cash-close-layout"><main class="cash-close-main">
+<div class="cash-close-page" dir="rtl" x-data="{ confirmClose:false }" @keydown.escape.window="confirmClose=false"><header class="cash-close-hero cash-close-hero--editorial"><div class="cash-close-hero__icon"><i data-lucide="wallet" aria-hidden="true"></i></div><div><h1>بستن صندوق روزانه</h1><p>کنترل دریافت‌ها و ثبت وضعیت پایان روز</p></div><a href="{% url 'finance:overview' %}?tab=cash&amp;day={{ day|date:'Y-m-d' }}" class="cash-close-back"><i data-lucide="arrow-right" aria-hidden="true"></i>بازگشت به صندوق</a></header>
+<section class="cash-close-summary"><div class="cash-close-metrics">
+<div class="cash-close-metric cash-close-metric--cash"><i data-lucide="wallet" aria-hidden="true"></i><div><span>خالص دریافتی نقدی</span><strong><bdi>{{ totals.cash|fa_money }}</bdi> <small>تومان</small></strong></div></div>
+<div class="cash-close-metric"><i data-lucide="credit-card" aria-hidden="true"></i><div><span>کارت‌خوان</span><strong><bdi>{{ totals.card|fa_money }}</bdi> <small>تومان</small></strong></div></div>
+<div class="cash-close-metric"><i data-lucide="landmark" aria-hidden="true"></i><div><span>انتقال بانکی</span><strong><bdi>{{ totals.transfer|fa_money }}</bdi> <small>تومان</small></strong></div></div>
+<div class="cash-close-metric {% if close %}cash-close-metric--closed{% endif %}"><i data-lucide="{% if close %}lock{% else %}lock-open{% endif %}" aria-hidden="true"></i><div><span>وضعیت پایان روز</span><strong class="cash-close-status">{% if close %}ثبت شده{% else %}ثبت نشده{% endif %}</strong></div></div>
+</div></section>
+<div class="cash-close-datebar"><span>تاریخ گزارش مالی</span><form method="get">{% include "partials/jalali_day_field.html" with iso_day=day|date:'Y-m-d' fallback_jalali=day_jalali %}</form></div><div class="cash-close-layout"><div class="cash-close-main">
   {% if invalid_day %}<p role="alert" class="luna-modal-errors">تاریخ معتبر نیست.</p>{% endif %}
   {% if form.errors %}<div class="luna-modal-errors" role="alert">{{ form.errors }}</div>{% endif %}
   {% if close %}
@@ -29,11 +32,12 @@
   <form method="post" id="cash-close-submit-form" class="fin-panel cash-close-form">{% csrf_token %}<input type="hidden" name="day" value="{{ day|date:'Y-m-d' }}">
     <header class="fin-panel-head"><h2><i data-lucide="calculator" aria-hidden="true"></i>ثبت وضعیت پایان روز</h2></header>
 
-    <div class="cash-close-fields">{% for field in form %}<div class="cash-close-field{% if field.name == 'note' %} cash-close-field--wide{% endif %}"><label for="{{ field.id_for_label }}">{{ field.label }}{% if field.name != 'note' %} (تومان){% endif %}</label>{{ field }}{% if field.errors %}<div role="alert">{{ field.errors }}</div>{% endif %}</div>{% endfor %}</div>
+    <div class="cash-close-fields">{% for field in form %}<div class="cash-close-field{% if field.name == 'note' %} cash-close-field--wide{% endif %}"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.errors %}<div role="alert">{{ field.errors }}</div>{% endif %}</div>{% endfor %}</div>
     <div class="cash-close-actions"><button type="button" class="btn-primary" @click="if($el.form.reportValidity()) confirmClose=true"><i data-lucide="lock-keyhole" aria-hidden="true"></i>بررسی و بستن صندوق</button><a class="btn-secondary" href="{% url 'finance:overview' %}?tab=cash">انصراف</a></div>
 
   </form>
   <div class="cash-close-confirm-root" x-cloak x-show="confirmClose" x-transition.opacity role="presentation" @click.self="confirmClose=false"><div class="cash-close-confirm" role="dialog" aria-modal="true" aria-labelledby="cash-close-confirm-title" aria-describedby="cash-close-confirm-description" @click.stop><div class="cash-close-confirm__icon"><i data-lucide="lock-keyhole" aria-hidden="true"></i></div><h2 id="cash-close-confirm-title">تأیید نهایی بستن صندوق</h2><p id="cash-close-confirm-description">پس از ثبت، صورت‌وضعیت این روز قابل ویرایش نیست. مبلغ شمارش‌شده و توضیحات را پیش از تأیید بررسی کنید.</p><div class="cash-close-confirm__actions"><button type="submit" form="cash-close-submit-form" class="btn-primary">تأیید و ثبت نهایی</button><button type="button" class="btn-secondary" @click="confirmClose=false">بازگشت به فرم</button></div></div></div>
   {% endif %}
-  </main><aside class="cash-close-aside"><section class="fin-panel cash-close-history"><header class="fin-panel-head"><h2><i data-lucide="history" aria-hidden="true"></i>صندوق‌های بسته‌شده اخیر</h2></header>{% for record in history %}<div class="fin-line"><a href="?day={{ record.day|date:'Y-m-d' }}">{{ record.day|fa_jalali }}</a><bdi>{{ record.counted_toman|fa_money }} تومان</bdi></div>{% empty %}<p class="fin-muted">هنوز صندوقی بسته نشده است.</p>{% endfor %}</section></aside></div></div>
+  </div><aside class="cash-close-aside">{% if not close %}<section class="fin-panel cash-live" id="cash-live" data-cash="{{ totals.cash|unlocalize }}"><header class="fin-panel-head"><h2><i data-lucide="calculator" aria-hidden="true"></i>خلاصه وضعیت صندوق</h2></header><div class="cash-live-lines"><div><span>موجودی ابتدای روز</span><bdi data-cash-value="opening">—</bdi></div><div><span>خالص دریافتی نقدی</span><bdi>{{ totals.cash|fa_money }}</bdi></div><div><span>سایر ورود نقدی</span><bdi data-cash-value="other_in">—</bdi></div><div><span>خروج نقدی</span><bdi data-cash-value="cash_out">—</bdi></div></div><div class="cash-live-total"><small>موجودی مورد انتظار</small><strong data-cash-value="expected">—</strong></div><div class="cash-live-difference" data-state="pending" aria-live="polite"><small data-cash-status>وجه شمارش‌شده را وارد کنید</small><strong data-cash-value="difference">—</strong></div><p class="fin-muted">مبالغ به تومان؛ محاسبه نهایی هنگام ثبت در سرور انجام می‌شود.</p></section>{% endif %}<section class="fin-panel cash-close-history"><header class="fin-panel-head"><h2><i data-lucide="history" aria-hidden="true"></i>صندوق‌های بسته‌شده اخیر</h2></header>{% for record in history %}<div class="fin-line"><a href="?day={{ record.day|date:'Y-m-d' }}">{{ record.day|fa_jalali }}</a><bdi>{{ record.counted_toman|fa_money }} تومان</bdi></div>{% empty %}<p class="fin-muted">هنوز صندوقی بسته نشده است.</p>{% endfor %}</section></aside></div></div>
+<script defer src="{% static 'js/cash-close-live.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
 {% endblock %}

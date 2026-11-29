@@ -130,3 +130,56 @@
   .maison-app .maison-unified-header.cash-close-unified-header::before {left:6px;width:105px;opacity:.45}
   .maison-app .maison-unified-header.cash-close-unified-header {min-height:76px}
 }
+
+/* Editorial cash reconciliation — compact form and live summary. */
+body.theme-app .maison-app:has(.cash-close-page) .maison-content{padding:12px 16px;min-width:0}
+.cash-close-page{gap:9px;direction:rtl;text-align:right}
+.cash-close-page .cash-close-hero--editorial{height:88px;min-height:88px;box-sizing:border-box;padding:10px 16px;border-radius:15px;background:linear-gradient(105deg,#ead4ca,#fff9f6);gap:12px}
+.cash-close-page .cash-close-hero__icon{background:none;border:0;box-shadow:none;flex:0 0 48px;height:48px}
+.cash-close-page .cash-close-hero__icon svg{width:44px;height:44px}
+.cash-close-page .cash-close-hero h1{font-size:23px;font-weight:750}
+.cash-close-page .cash-close-back{display:flex;align-items:center;gap:6px;background:#fffaf7;padding:7px 12px}
+.cash-close-page .cash-close-back svg{width:17px;height:17px}
+.cash-close-page .cash-close-metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cash-close-page .cash-close-metric{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:9px;min-height:72px;padding:9px 12px}
+.cash-close-metric>svg{width:34px;height:34px;flex:none;color:#9d726e}
+.cash-close-metric>div{display:grid;gap:3px;min-width:0}
+.cash-close-page .cash-close-metric strong{font-size:clamp(17px,1.5vw,23px);line-height:1.35}
+.cash-close-page .cash-close-metric--cash{background:#916761;color:white;border-color:#916761}
+.cash-close-page .cash-close-metric--cash :is(span,strong,small,svg){color:white}
+.cash-close-page .cash-close-metric--closed{background:#e8f0e5}
+.cash-close-page .cash-close-metric--closed strong{color:#365f43}
+.cash-close-page .cash-close-metric .cash-close-status{font-size:15px}
+.maison-app .cash-close-page .cash-close-datebar{justify-content:flex-start;background:#fffaf7;border:1px solid #e5d5ce;border-radius:11px;padding:5px 10px;min-height:46px}
+.cash-close-page .cash-close-datebar form{width:auto;flex:0 0 140px;margin:0}
+.cash-close-page .cash-close-datebar .jalali-date{width:140px;max-width:140px}
+.cash-close-page .cash-close-datebar .jalali-date__inline-trigger{height:36px;min-height:36px}
+.cash-close-page .cash-close-layout{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:10px}
+.cash-close-page .fin-panel{padding:11px 13px;border-radius:13px}
+.cash-close-page .fin-panel-head{margin-bottom:9px}
+.cash-close-page .fin-panel-head h2{font-size:15px}
+.cash-close-page .fin-panel-head h2 svg{width:22px;height:22px}
+.cash-close-page .cash-close-fields{gap:8px 10px}
+.cash-close-page .cash-close-field label{font-size:12px}
+.cash-close-page .cash-close-field .toman-amount__control{height:38px;min-height:38px}
+.cash-close-page .cash-close-field input.toman-amount__display{height:38px;min-height:38px;padding-block:0}
+.cash-close-page .cash-close-field .toman-amount__suffix{min-width:38px;width:auto;padding-inline:7px;font-size:11px}
+.cash-close-page .cash-close-field textarea{height:46px;min-height:46px;padding:7px}
+.cash-close-page .cash-close-actions{margin-top:9px}
+.cash-close-page .cash-close-actions .btn-primary{flex:1}
+.cash-live-lines{display:grid;gap:4px}
+.cash-live-lines>div{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#75635b}
+.cash-live-lines bdi{font-weight:700;color:#51443f}
+.cash-live-total,.cash-live-difference{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px;padding:8px 10px;border-radius:9px;background:#f0e1d8;color:#51443f}
+.cash-live-total strong,.cash-live-difference strong{font-size:18px;font-weight:750;overflow-wrap:anywhere}
+.cash-live-difference[data-state=balanced]{background:#e5eee2;color:#365f43}
+.cash-live-difference[data-state=short]{background:#f5e4df;color:#8a4638}
+.cash-live-difference[data-state=over]{background:#f5ead4;color:#805b26}
+.cash-live-difference[data-state=pending]{background:#f5efea}
+.cash-close-page .cash-live .fin-muted{margin:6px 0 0;font-size:10px}
+.cash-close-page .cash-close-history .fin-line{padding:4px 0;font-size:12px}
+.cash-close-page .cash-close-history{max-height:150px;overflow:auto}
+.cash-close-page .cash-close-confirm__icon{background:none}
+@media(max-width:900px){.cash-close-page .cash-close-layout{grid-template-columns:minmax(0,1fr)}.cash-close-page .cash-close-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){body.theme-app .maison-app:has(.cash-close-page) .maison-content{padding:8px}.cash-close-page .cash-close-hero h1{font-size:16px}.cash-close-page .cash-close-hero__icon{flex-basis:32px;height:32px}.cash-close-page .cash-close-hero__icon svg{width:30px;height:30px}.cash-close-page .cash-close-back{font-size:10px;padding:5px}.cash-close-page .cash-close-metric{padding:7px;gap:5px}.cash-close-metric>svg{width:25px;height:25px}}
+@media print{body:has(.cash-close-result) .cash-close-hero .cash-close-back{display:none!important}}
