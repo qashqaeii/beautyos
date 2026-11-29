@@ -5,20 +5,21 @@
 {% block shell_modifier %}management-suite expenses-shell{% endblock %}
 {% block page_styles_after_suite %}
 <link rel="stylesheet" href="{% static 'css/staff-viewport.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">
-<link rel="stylesheet" href="{% static 'css/expenses-workspace.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">
+<link rel="stylesheet" href="{% static 'css/expenses-workspace.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-directory2">
 {% endblock %}
 {% block content %}
 <div class="expenses-workspace" x-data="{expenseOpen: {{ expense_modal_open|yesno:'true,false' }}}" x-effect="document.documentElement.classList.toggle('app-modal-open', expenseOpen)" @keydown.escape.window="if (!window.__beautyosJalaliCalendarOpen) expenseOpen=false">
 <header class="expenses-hero">
   <div class="expenses-hero__identity"><span class="expenses-hero__icon"><i data-lucide="coins" aria-hidden="true"></i></span><div><h1>هزینه‌های سالن</h1><p>ثبت و مدیریت هزینه‌های جاری سالن</p></div></div>
-  <div class="expenses-hero__art" aria-hidden="true"><i data-lucide="receipt-text"></i><i data-lucide="coins"></i><i data-lucide="calculator"></i></div>
+  <div class="expenses-hero__art" aria-hidden="true"><img src="{% static 'images/finance-hero-approved.webp' %}" alt=""></div><button type="button" @click="expenseOpen=true" class="btn-primary expense-hero-action"><i data-lucide="plus" aria-hidden="true"></i>ثبت هزینه</button>
 </header>
 {% include "finance/partials/workspace_tabs.html" with tab="expenses" can_manage_expenses=True %}
 {% if messages %}<div role="status">{% for message in messages %}<p class="inventory-page__flash text-sm">{{ message }}</p>{% endfor %}</div>{% endif %}
 <section class="expenses-kpis" aria-label="خلاصه مالی ماه انتخاب‌شده">
   <article><span class="expenses-kpi-icon expenses-kpi-icon--green"><i data-lucide="wallet" aria-hidden="true"></i></span><div><p>دریافتی ماه</p><strong><bdi>{{ revenue_total|fa_money }}</bdi> <small>تومان</small></strong><small>{{ month_label|persian_digits }}</small></div></article>
   <article><span class="expenses-kpi-icon"><i data-lucide="receipt" aria-hidden="true"></i></span><div><p>هزینه ماه</p><strong><bdi>{{ expense_total|fa_money }}</bdi> <small>تومان</small></strong><small>{{ month_label|persian_digits }}</small></div></article>
-  <article><span class="expenses-kpi-icon"><i data-lucide="chart-no-axes-column-increasing" aria-hidden="true"></i></span><div><p>دریافتی منهای هزینه</p><strong><bdi>{{ operating_estimate|fa_money }}</bdi> <small>تومان</small></strong><small>جریان ثبت‌شده؛ نه سود خالص</small></div></article>
+  <article {% if operating_estimate < 0 %}class="expense-negative"{% endif %}><span class="expenses-kpi-icon"><i data-lucide="chart-no-axes-column-increasing" aria-hidden="true"></i></span><div><p>دریافتی منهای هزینه</p><strong><bdi>{{ operating_estimate|fa_money }}</bdi> <small>تومان</small></strong><small>جریان ثبت‌شده؛ نه سود خالص</small></div></article>
+<article><span class="expenses-kpi-icon"><i data-lucide="file-check" aria-hidden="true"></i></span><div><p>تعداد هزینه‌ها</p><strong>{{ expense_count|fa_num }}</strong><small>ماه انتخاب‌شده</small></div></article>
 </section>
 <div class="expenses-toolbar suite-toolbar suite-filter-bar">
   <form method="get" class="suite-filter-form staff-board-filters expenses-search" role="search">
@@ -27,23 +28,22 @@
       <input class="input-field" type="search" name="q" value="{{ q }}" placeholder="جست‌وجوی عنوان یا توضیحات هزینه..." aria-label="جست‌وجوی هزینه" autocomplete="off">
       <button type="submit" class="staff-board-search__submit" aria-label="جست‌وجو" title="جست‌وجو"><i data-lucide="search" aria-hidden="true"></i></button>
     </div>
+    <select name="category" class="input-field expense-category-filter" aria-label="دسته‌بندی هزینه" onchange="this.form.submit()"><option value="">همه دسته‌ها</option>{% for key,label in categories %}<option value="{{ key }}" {% if category == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
     {% if q %}<a class="suite-clear" href="?day={{ selected_day|date:'Y-m-d' }}">پاک کردن</a>{% endif %}
   </form>
   <div class="expenses-toolbar__actions">
-    <form method="get" class="expenses-date"><input type="hidden" name="q" value="{{ q }}">{% include "partials/jalali_day_field.html" with iso_day=selected_day|date:'Y-m-d' fallback_jalali=day_jalali %}</form>
+    <form method="get" class="expenses-date"><input type="hidden" name="q" value="{{ q }}"><input type="hidden" name="category" value="{{ category }}">{% include "partials/jalali_day_field.html" with iso_day=selected_day|date:'Y-m-d' fallback_jalali=day_jalali %}</form>
     <a href="{% url 'finance:recurring' %}" class="btn-secondary"><i data-lucide="repeat" aria-hidden="true"></i>هزینه‌های دوره‌ای</a>
-    <button type="button" @click="expenseOpen=true" class="btn-primary"><i data-lucide="plus" aria-hidden="true"></i>ثبت هزینه</button>
+    <button type="button" class="btn-secondary" onclick="document.getElementById('expense-report').showModal()"><i data-lucide="chart-pie"></i>گزارش</button>
   </div>
 </div>
 <section class="expenses-list" aria-labelledby="expense-list-heading">
   <header><h2 id="expense-list-heading"><i data-lucide="list" aria-hidden="true"></i>هزینه‌های ثبت‌شده</h2><small>{{ expense_page.paginator.count|fa_num }} هزینه · ماه انتخاب‌شده</small></header>
-  <ul class="expenses-rows">
-  {% for e in expenses %}
-  <li><span class="expenses-row-icon"><i data-lucide="{% if e.category == 'rent' %}house{% elif e.category == 'marketing' %}megaphone{% elif e.category == 'supplies' or e.category == 'inventory_purchase' %}shopping-cart{% else %}receipt{% endif %}" aria-hidden="true"></i></span><div class="expenses-row-copy"><strong>{{ e.get_category_display }}</strong><small>{{ e.description|default:"بدون توضیح" }} · {{ e.expense_date|fa_jalali }}</small></div><span class="expenses-row-amount"><bdi>{{ e.amount_toman|fa_money }}</bdi> <small>تومان</small></span></li>
-  {% empty %}<li class="expenses-empty"><i data-lucide="receipt" aria-hidden="true"></i><strong>{% if q %}هزینه‌ای مطابق جستجو یافت نشد{% else %}هزینه‌ای ثبت نشده است{% endif %}</strong></li>{% endfor %}
-  </ul>
-  <footer><small>تعهد پورسانت جداگانه محاسبه می‌شود.</small><nav aria-label="صفحه‌بندی هزینه‌ها">{% if expense_page.has_previous %}<a class="btn-secondary" href="?day={{ selected_day|date:'Y-m-d' }}&amp;q={{ q|urlencode }}&amp;page={{ expense_page.previous_page_number|unlocalize }}">قبلی</a>{% endif %}<span>{{ expense_page.number|fa_num }} از {{ expense_page.paginator.num_pages|fa_num }}</span>{% if expense_page.has_next %}<a class="btn-secondary" href="?day={{ selected_day|date:'Y-m-d' }}&amp;q={{ q|urlencode }}&amp;page={{ expense_page.next_page_number|unlocalize }}">بعدی</a>{% endif %}</nav></footer>
+<div class="expenses-table-scroll"><table class="expenses-table"><thead><tr><th>شرح هزینه</th><th>دسته‌بندی</th><th>تاریخ</th><th>مبلغ (تومان)</th><th>حساب مالی</th></tr></thead><tbody>
+{% for e in expenses %}<tr><td>{{ e.description|default:"بدون توضیح" }}</td><td>{{ e.get_category_display }}</td><td>{{ e.expense_date|fa_jalali }}</td><td><bdi>{{ e.amount_toman|fa_money }}</bdi></td><td>{% if e.posted %}{{ e.posted.from_account.name }}{% else %}تخصیص‌نیافته{% endif %}</td></tr>{% empty %}<tr><td colspan="5" class="expense-empty">هزینه‌ای در این فهرست ثبت نشده است.</td></tr>{% endfor %}</tbody></table></div>
+  <footer><small>تعهد پورسانت جداگانه محاسبه می‌شود.</small><nav aria-label="صفحه‌بندی هزینه‌ها">{% if expense_page.has_previous %}<a class="btn-secondary" href="?{{ filter_query }}&amp;page={{ expense_page.previous_page_number|unlocalize }}">قبلی</a>{% endif %}<span>{{ expense_page.number|fa_num }} از {{ expense_page.paginator.num_pages|fa_num }}</span>{% if expense_page.has_next %}<a class="btn-secondary" href="?{{ filter_query }}&amp;page={{ expense_page.next_page_number|unlocalize }}">بعدی</a>{% endif %}</nav></footer>
 </section>
 {% include "expenses/partials/create_modal.html" %}
+<dialog id="expense-report" class="bo-action-dialog expense-directory-dialog" dir="rtl" aria-labelledby="expense-report-title"><header><h2 id="expense-report-title">گزارش هزینه‌های ماه</h2><button type="button" class="debt-dialog-close" onclick="this.closest('dialog').close()" aria-label="بستن">×</button></header><div class="expense-report-summary">ماه انتخاب‌شده: {{ expense_total|fa_money }} تومان · ماه قبل: {{ previous_total|fa_money }} تومان</div>{% for row in breakdown %}<div class="expense-breakdown"><span>{{ row.label }} · {{ row.total|fa_money }} تومان</span><progress max="100" value="{{ row.percent|unlocalize }}"></progress></div>{% empty %}<p>هزینه‌ای ثبت نشده است.</p>{% endfor %}<footer><a class="btn-primary" href="?{{ filter_query }}&amp;export=csv">خروجی فهرست (CSV)</a><button type="button" class="btn-secondary" onclick="this.closest('dialog').close()">بستن</button></footer></dialog>
 </div>
 {% endblock %}
