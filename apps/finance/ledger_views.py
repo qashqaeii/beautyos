@@ -4,6 +4,7 @@ from django.http import HttpResponse
 import csv
 
 from django import forms
+from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.db.models import Q, Sum
@@ -18,7 +19,8 @@ from apps.core.forms import PersianForm
 from apps.core.fields import TomanAmountField
 from apps.expenses.models import Expense
 from apps.finance.ledger import MAX_MONEY, payment_refunded, post_movement, refund_payment
-from apps.finance.models import AccountMovement, FinancialAccount, Payment, Refund, SalonDebtPayment
+from apps.finance.models import AccountMovement, FinancialAccount, Payment, Refund, SalonDebtPayment, AccountDefault
+from apps.finance.ledger import configure_account, set_default_account, allocate_default_receipts, historical_balances
 from apps.packages.models import CustomerPackage
 from apps.salons.decorators import salon_required
 from apps.salons.permissions_policy import P_FINANCE_REPORTS, require_permission
@@ -51,7 +53,7 @@ class MovementForm(StyledForm):
     def __init__(self,*args,salon,**kwargs):
         super().__init__(*args,**kwargs)
         for key in ("from_account","to_account"):
-            self.fields[key].queryset=FinancialAccount.scoped(salon).order_by("name")
+            self.fields[key].queryset=FinancialAccount.scoped(salon).filter(is_active=True).order_by("name")
             self.fields[key].label_from_instance=lambda obj: obj.name
             self.fields[key].empty_label="انتخاب حساب"
 
@@ -62,7 +64,7 @@ class PostingForm(StyledForm):
     account=forms.ModelChoiceField(queryset=FinancialAccount.objects.none(),label="حساب")
     def __init__(self,*args,salon,**kwargs):
         super().__init__(*args,**kwargs)
-        self.fields["account"].queryset=FinancialAccount.scoped(salon).order_by("name")
+        self.fields["account"].queryset=FinancialAccount.scoped(salon).filter(is_active=True).order_by("name")
         self.fields["account"].label_from_instance=lambda obj: obj.name
         self.fields["account"].empty_label="انتخاب حساب"
         sources=[("payment",Payment.scoped(salon).filter(paid_amount_toman__gt=0).exclude(status=Payment.Status.REFUNDED),"دریافت مشتری","paid_amount_toman",True),
@@ -118,6 +120,35 @@ def accounts_view(request):
     movement=MovementForm(request.POST if action=="movement" else None,salon=salon,initial={"request_key":uuid4()},auto_id="movement_%s")
     posting=PostingForm(request.POST if action=="posting" else None,salon=salon,initial={"request_key":uuid4()},auto_id="posting_%s")
     if request.method=="POST":
+        if action in ("edit_account","default_account","allocate_defaults","bulk_post"):
+            try:
+                if action=="edit_account":
+                    account=get_object_or_404(FinancialAccount.scoped(salon),pk=request.POST.get("account_id"))
+                    configure_account(salon=salon,account_id=account.pk,name=request.POST.get("name",""),active=request.POST.get("active")=="1",actor=request.user)
+                    messages.success(request,"حساب به‌روزرسانی شد.")
+                elif action=="default_account":
+                    account=get_object_or_404(FinancialAccount.scoped(salon),pk=request.POST.get("account_id"))
+                    set_default_account(salon=salon,method=request.POST.get("method"),account_id=account.pk,actor=request.user)
+                    messages.success(request,"حساب پیش‌فرض ذخیره شد.")
+                elif action=="allocate_defaults":
+                    done, skipped=allocate_default_receipts(salon=salon,actor=request.user)
+                    messages.success(request,f"{done} سند تخصیص یافت؛ {skipped} سند نیازمند بررسی است.")
+                else:
+                    account=get_object_or_404(FinancialAccount.scoped(salon).filter(is_active=True),pk=request.POST.get("account_id"))
+                    from apps.finance.ledger import source_event
+                    events=list(dict.fromkeys(request.POST.getlist("events")))
+                    if not events or len(events)>200:
+                        raise ValidationError("بین یک تا ۲۰۰ سند انتخاب کنید.")
+                    with transaction.atomic():
+                        for event in events:
+                            kind, raw=event.split(":")
+                            pk=int(raw)
+                            _, _, inbound, _=source_event(salon,kind,pk)
+                            post_movement(salon=salon,kind=kind,source_id=pk,to_id=account.pk if inbound else None,from_id=None if inbound else account.pk,request_key=uuid4(),actor=request.user)
+                    messages.success(request,"اسناد انتخابی تخصیص یافتند.")
+            except (ValidationError, ValueError, IntegrityError, FinancialAccount.DoesNotExist) as exc:
+                messages.error(request, "؛ ".join(exc.messages) if isinstance(exc,ValidationError) else "اطلاعات عملیات معتبر نیست.")
+            return redirect("finance:accounts")
         if action=="account" and account_form.is_valid():
             d=account_form.cleaned_data
             if d["opening_day"]>timezone.localdate():
@@ -160,6 +191,7 @@ def accounts_view(request):
         received=incoming.get(account.pk,0)
         paid=outgoing.get(account.pk,0)
         accounts.append({"account":account,"incoming":received,"outgoing":paid,"balance":account.opening_toman+received-paid})
+    active_accounts=[row for row in accounts if row["account"].is_active]
     q=request.GET.get("q","").strip()[:100]
     selected=request.GET.get("account","")
     kind=request.GET.get("kind","")
@@ -204,8 +236,9 @@ def accounts_view(request):
     filter_query=request.GET.copy()
     for key in ("page","print","export"):
         filter_query.pop(key,None)
-    return render(request,"finance/accounts.html",{"accounts":accounts,"account_form":account_form,
-        "movement_form":movement,"posting_form":posting,"movements":filtered if print_mode else page,"page":page,"print_mode":print_mode,"filter_query":filter_query.urlencode(),"range_key":range_key,"range_ctx":range_ctx,
+    history=historical_balances(salon,list(filtered if print_mode else page.object_list))
+    return render(request,"finance/accounts.html",{"accounts":accounts,"active_accounts":active_accounts,"defaults":AccountDefault.scoped(salon).select_related("account"),"bulk_choices":posting.fields["event"].choices[1:],"account_form":account_form,
+        "movement_form":movement,"posting_form":posting,"movements":history,"page":page,"print_mode":print_mode,"filter_query":filter_query.urlencode(),"range_key":range_key,"range_ctx":range_ctx,
         "cash_total":sum(row["balance"] for row in accounts if row["account"].kind=="cash"),
         "bank_total":sum(row["balance"] for row in accounts if row["account"].kind=="bank"),
         "balance_total":sum(row["balance"] for row in accounts),

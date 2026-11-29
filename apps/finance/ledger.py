@@ -162,6 +162,8 @@ def post_movement(*, salon, kind, source_id=None, from_id=None, to_id=None, amou
     previous=AccountMovement.scoped(salon).filter(request_key=key).first()
     if previous:
         return check(previous)
+    if any(not account.is_active for account in accounts.values()):
+        raise ValidationError("حساب غیرفعال است.")
     if source_id and AccountMovement.scoped(salon).filter(source_kind=kind,source_id=source_id).exists():
         raise ValidationError("این سند قبلاً به حساب تخصیص داده شده است.")
     if kind=="transfer" and account_balance(accounts[from_id])<amount:
@@ -176,3 +178,72 @@ def post_movement(*, salon, kind, source_id=None, from_id=None, to_id=None, amou
         return check(row)
     _audit(salon,actor,row,"account_movement","ثبت گردش حساب",{"kind":kind,"amount_toman":amount})
     return row
+
+
+@transaction.atomic
+def configure_account(*, salon, account_id, name, active, actor):
+    from apps.finance.models import AccountDefault
+    account = FinancialAccount.scoped(salon).select_for_update().get(pk=account_id)
+    name = name.strip()
+    if not name or len(name) > 100:
+        raise ValidationError("نام حساب معتبر نیست.")
+    if not active and account_balance(account) != 0:
+        raise ValidationError("قبل از غیرفعال‌سازی، مانده حساب را صفر کنید.")
+    if FinancialAccount.scoped(salon).exclude(pk=account.pk).filter(name=name).exists():
+        raise ValidationError("نام حساب تکراری است.")
+    before = {"name": account.name, "active": account.is_active}
+    account.name, account.is_active = name, active
+    account.save(update_fields=["name", "is_active", "updated_at"])
+    if not active:
+        AccountDefault.scoped(salon).filter(account=account).delete()
+    _audit(salon, actor, account, "financial_account", "ویرایش حساب", {"before": before, "name": name, "active": active})
+    return account
+
+
+@transaction.atomic
+def set_default_account(*, salon, method, account_id, actor):
+    from apps.finance.models import AccountDefault
+    if method not in Payment.Method.values:
+        raise ValidationError("روش پرداخت نامعتبر است.")
+    account = FinancialAccount.scoped(salon).select_for_update().filter(pk=account_id, is_active=True).first()
+    if account is None or (method == "cash") != (account.kind == "cash"):
+        raise ValidationError("حساب فعال متناسب با روش پرداخت انتخاب کنید.")
+    row, _ = AccountDefault.objects.update_or_create(salon=salon, method=method, defaults={"account": account})
+    _audit(salon, actor, row, "account_default", "تنظیم حساب پیش‌فرض", {"method": method, "account_id": account.pk})
+    return row
+
+
+def allocate_default_receipts(*, salon, actor, limit=200):
+    """Explicit reconciliation of existing receipts; never guesses the account."""
+    from apps.finance.models import AccountDefault
+    from uuid import uuid4
+    defaults = {r.method:r.account for r in AccountDefault.scoped(salon).select_related("account") if r.account.is_active}
+    posted = AccountMovement.scoped(salon).filter(source_kind="payment").values("source_id")
+    receipts = Payment.scoped(salon).filter(paid_amount_toman__gt=0, method__in=defaults).exclude(status=Payment.Status.REFUNDED).exclude(pk__in=posted).order_by("created_at","pk")
+    success = skipped = 0
+    for receipt in receipts[:limit]:
+        account = defaults[receipt.method]
+        try:
+            post_movement(salon=salon,kind="payment",source_id=receipt.pk,to_id=account.pk,request_key=uuid4(),actor=actor)
+        except ValidationError:
+            skipped += 1
+        else:
+            success += 1
+    return success, skipped
+
+
+def historical_balances(salon, rows):
+    """Reconstruct effective-date balances including movements hidden by filters."""
+    ids = {r.pk for r in rows}
+    balances = dict(FinancialAccount.scoped(salon).values_list("pk","opening_toman"))
+    result = {}
+    for pk, src, dst, amount in AccountMovement.scoped(salon).order_by("day","pk").values_list("pk","from_account_id","to_account_id","amount_toman").iterator():
+        if src in balances:
+            balances[src] -= amount
+        if dst in balances:
+            balances[dst] += amount
+        if pk in ids:
+            result[pk] = (balances.get(src), balances.get(dst))
+    for row in rows:
+        row.from_balance_after, row.to_balance_after = result.get(row.pk,(None,None))
+    return rows

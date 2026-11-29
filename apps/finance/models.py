@@ -152,11 +152,19 @@ class FinancialAccount(TenantModelMixin, TimeStampedModel):
     kind = models.CharField(max_length=10, choices=[("cash", "صندوق نقدی"), ("bank", "حساب بانکی")])
     opening_toman = models.BigIntegerField(default=0)
     opening_day = models.DateField()
+    is_active = models.BooleanField(default=True)
 
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=["salon", "name"], name="finance_account_name"),
         ]
+
+
+class AccountDefault(TenantModelMixin, TimeStampedModel):
+    method = models.CharField(max_length=20, choices=Payment.Method.choices)
+    account = models.ForeignKey(FinancialAccount, on_delete=models.PROTECT)
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["salon", "method"], name="finance_default_method")]
 
 
 class AccountMovement(TenantModelMixin, TimeStampedModel):
