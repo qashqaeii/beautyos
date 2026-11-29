@@ -17,18 +17,18 @@
   <section class="retail-kpis" aria-label="خلاصه فروش‌های بدون مرجوعی در بازه انتخابی">
     <article class="retail-kpi retail-kpi--primary"><i data-lucide="wallet" aria-hidden="true"></i><div><span>فروش بدون مرجوعی</span><strong><bdi>{{ totals.revenue|fa_money }}</bdi> <small>تومان</small></strong></div></article>
     <article class="retail-kpi"><i data-lucide="receipt-text" aria-hidden="true"></i><div><span>تعداد فروش</span><strong>{{ totals.count|fa_num }}</strong></div></article>
-    <article class="retail-kpi"><i data-lucide="boxes" aria-hidden="true"></i><div><span>تنوع محصولات فروخته‌شده</span><strong>{{ totals.products|fa_num }}</strong></div></article>
-    <article class="retail-kpi retail-kpi--profit"><i data-lucide="trending-up" aria-hidden="true"></i><div><span>سود ناخالص فروش</span><strong><bdi>{{ totals.profit|fa_money }}</bdi> <small>تومان</small></strong></div></article>
+    <article class="retail-kpi"><i data-lucide="boxes" aria-hidden="true"></i><div><span>تنوع محصولات</span><strong>{{ totals.products|fa_num }}</strong></div></article>
+    <article class="retail-kpi {% if totals.profit < 0 %}retail-kpi--loss{% elif totals.profit > 0 %}retail-kpi--profit{% endif %}"><i data-lucide="{% if totals.profit < 0 %}trending-down{% else %}trending-up{% endif %}" aria-hidden="true"></i><div><span>سود ناخالص فروش</span><strong><bdi>{{ totals.profit|fa_money }}</bdi> <small>تومان</small></strong></div></article>
   </section>
-  <form method="get" class="retail-filter" role="search">
-    <label class="retail-search"><i data-lucide="search" aria-hidden="true"></i><input name="q" type="search" value="{{ q }}" placeholder="جست‌وجوی محصول یا مشتری..." aria-label="جست‌وجوی فروش"></label>
+  <form method="get" class="retail-filter finance-compact-filter" role="search">
+    <label class="retail-search finance-compact-search"><i data-lucide="search" aria-hidden="true"></i><input name="q" type="search" value="{{ q }}" placeholder="جست‌وجوی محصول یا مشتری..." aria-label="جست‌وجوی فروش"></label>
     <select name="range" class="input-field" aria-label="بازه فروش" onchange="this.form.submit()"><option value="all">همه تاریخ‌ها</option><option value="today" {% if sales_range == 'today' %}selected{% endif %}>امروز</option><option value="month" {% if sales_range == 'month' %}selected{% endif %}>ماه انتخابی</option><option value="day" {% if sales_range == 'day' %}selected{% endif %}>روز انتخابی</option></select>
     {% include "partials/jalali_day_field.html" with iso_day=selected_day|date:'Y-m-d' fallback_jalali=day_jalali %}
-    <button class="btn-secondary" type="submit">جست‌وجو</button>
-    {% if q or sales_range != 'all' %}<a href="{% url 'finance:product_sales' %}">پاک کردن</a>{% endif %}
+    <button class="btn-secondary finance-compact-submit" type="submit" aria-label="جست‌وجو" title="جست‌وجو"><i data-lucide="search" aria-hidden="true"></i></button>
+    {% if q or sales_range != 'all' %}<a href="{% url 'finance:product_sales' %}" class="finance-compact-clear" aria-label="پاک کردن فیلترها" title="پاک کردن فیلترها"><i data-lucide="x" aria-hidden="true"></i></a>{% endif %}
   </form>
   <section class="retail-panel">
-    <header><h2>فروش‌های ثبت‌شده</h2>{% if can_manage_inventory %}<a href="{% url 'finance:materials' %}" class="btn-secondary">تنظیم بهای خرید</a>{% endif %}</header>
+    <header><h2><i data-lucide="receipt-text" aria-hidden="true"></i>فروش‌های ثبت‌شده</h2>{% if can_manage_inventory %}<a href="{% url 'finance:materials' %}" class="btn-secondary retail-cost-link">تنظیم بهای خرید</a>{% endif %}</header>
     <div class="retail-table-wrap" tabindex="0" role="region" aria-label="جدول فروش محصولات">
       <table class="retail-table"><thead><tr><th>محصول</th><th>مشتری</th><th>مقدار</th><th>مبلغ (تومان)</th><th>تاریخ</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>
       {% for row in page %}<tr><td><strong>{{ row.item_name }}</strong></td><td>{{ row.payment.customer.full_name }}</td><td>{{ row.quantity|fa_num }} {{ row.item.unit }}</td><td><bdi>{{ row.revenue_toman|fa_money }}</bdi></td><td>{{ row.created_at|fa_jalali }}</td><td>{% if row.return_record %}<span class="retail-state">مرجوع‌شده</span>{% else %}<span class="retail-state retail-state--paid">فروش ثبت‌شده</span>{% endif %}</td><td><div class="retail-actions"><a href="{% url 'finance:receipt' row.payment_id %}"><i data-lucide="receipt" aria-hidden="true"></i>رسید / چاپ</a>{% if not row.return_record %}<a href="{% url 'finance:product_return' row.pk %}">مرجوعی</a>{% endif %}</div></td></tr>

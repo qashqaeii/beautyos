@@ -56,13 +56,6 @@ body.theme-app .maison-app.luna-finance-shell .invoice-directory .finance-page__
 .invoice-directory .invoice-kpi small {font-size:11px}
 .invoice-directory .invoice-kpi--primary {background:#9d726e;color:#fff}
 .invoice-directory .invoice-kpi>svg {width:35px;height:35px}
-body.theme-app .maison-app.luna-finance-shell .invoice-directory form.invoice-directory-filter {display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:7px;flex-wrap:nowrap;width:100%;min-width:0;padding:7px 9px}
-body.theme-app .maison-app.luna-finance-shell .invoice-directory .invoice-directory-filter>.invoice-directory-search {display:flex;flex:1 1 0;width:0;min-width:120px;max-width:none;height:38px;min-height:38px;padding:0 9px;box-sizing:border-box}
-body.theme-app .maison-app.luna-finance-shell .invoice-directory .invoice-directory-filter>.invoice-directory-search input {width:100%;min-width:0;height:36px;padding:0;box-shadow:none!important;border:0!important;font-size:13px}
-body.theme-app .maison-app.luna-finance-shell .invoice-directory .invoice-directory-filter>select.input-field {width:128px;max-width:128px;min-width:0;flex:0 0 128px;height:38px;min-height:38px;padding:0 8px;font-size:12px}
-body.theme-app .maison-app.luna-finance-shell .invoice-directory .invoice-directory-filter>.jalali-date {width:140px;max-width:140px;min-width:0;flex:0 0 140px;margin:0}
-body.theme-app .maison-app.luna-finance-shell .invoice-directory .invoice-directory-filter .jalali-date__inline-trigger {width:100%;height:38px;min-height:38px;padding:0 8px;font-size:12px;border-radius:9px}
-body.theme-app .maison-app.luna-finance-shell .invoice-directory .invoice-directory-filter>.invoice-search-submit,body.theme-app .maison-app.luna-finance-shell .invoice-directory .invoice-directory-filter>.invoice-clear {display:inline-flex;align-items:center;justify-content:center;flex:0 0 38px;width:38px;min-width:38px;height:38px;min-height:38px;padding:0;margin:0;border-radius:9px}
 .invoice-directory .invoice-search-submit {background:#916761;color:white;border-color:#916761}
 .invoice-directory .invoice-search-submit svg,.invoice-directory .invoice-clear svg {width:18px;height:18px}
 .invoice-directory .invoice-directory-panel h2 {display:flex;align-items:center;gap:7px;font-size:15px}
@@ -79,14 +72,10 @@ body.theme-app .maison-app.luna-finance-shell .invoice-directory .invoice-direct
 .invoice-directory .invoice-directory-panel>footer {justify-content:center;flex-wrap:wrap;gap:12px;padding-top:9px}
 .invoice-directory .invoice-directory-panel>footer nav {justify-content:center}
 @media(max-width:1100px){
- body.theme-app .maison-app.luna-finance-shell .invoice-directory form.invoice-directory-filter {flex-wrap:wrap}
- body.theme-app .maison-app.luna-finance-shell .invoice-directory .invoice-directory-filter>.invoice-directory-search {flex:1 1 220px;width:auto}
 }
 @media(max-width:600px){
  body.theme-app .maison-app.luna-finance-shell:has(.invoice-directory) .maison-content {padding:8px}
  body.theme-app .maison-app.luna-finance-shell .invoice-directory .finance-page__title {font-size:17px}
- body.theme-app .maison-app.luna-finance-shell .invoice-directory .invoice-directory-filter>.invoice-directory-search {flex-basis:100%}
- body.theme-app .maison-app.luna-finance-shell .invoice-directory .invoice-directory-filter>select.input-field {flex:1 1 105px;width:auto;max-width:none}
  .invoice-directory .invoice-kpi span {font-size:11px}
  .invoice-directory .invoice-kpi strong {font-size:16px}
 }
