@@ -138,9 +138,19 @@ def accounts_view(request):
                     configure_account(salon=salon,account_id=account.pk,name=request.POST.get("name",""),active=request.POST.get("active")=="1",actor=request.user)
                     messages.success(request,"حساب به‌روزرسانی شد.")
                 elif action=="default_account":
-                    account=get_object_or_404(FinancialAccount.scoped(salon),pk=request.POST.get("account_id"))
-                    set_default_account(salon=salon,method=request.POST.get("method"),account_id=account.pk,actor=request.user)
-                    messages.success(request,"حساب پیش‌فرض ذخیره شد.")
+                    with transaction.atomic():
+                        for method in ("cash","card","transfer"):
+                            raw=request.POST.get("default_"+method,"")
+                            if raw:
+                                if not raw.isascii() or not raw.isdecimal() or len(raw)>19 or int(raw)>MAX_MONEY:
+                                    raise ValidationError("شناسه حساب معتبر نیست.")
+                                set_default_account(salon=salon,method=method,account_id=int(raw),actor=request.user)
+                            else:
+                                existing=AccountDefault.scoped(salon).filter(method=method).first()
+                                if existing:
+                                    AuditLog.objects.create(salon=salon,actor=request.user,action=AuditLog.Action.CREATE,entity_type="account_default",entity_id=str(existing.pk),message="حذف حساب پیش‌فرض",metadata={"method":method,"account_id":existing.account_id})
+                                    existing.delete()
+                    messages.success(request,"تنظیمات حساب‌های پیش‌فرض ذخیره شد.")
                 elif action=="allocate_defaults":
                     if request.POST.get("confirmed")!="1":
                         raise ValidationError("تأیید تخصیص الزامی است.")
@@ -252,6 +262,14 @@ def accounts_view(request):
         filter_query.pop(key,None)
     default_rows=list(AccountDefault.scoped(salon).select_related("account"))
     default_map={row.method:row.account for row in default_rows if row.account.is_active}
+    default_fields=[]
+    for method,label,icon in (("cash","دریافت نقدی","banknote"),("card","دریافت از کارت‌خوان","credit-card"),("transfer","انتقال بانکی","landmark")):
+        field_name="default_"+method
+        selected=str(default_map[method].pk) if method in default_map else ""
+        if action=="default_account" and operation_error:
+            selected=request.POST.get(field_name,"")
+        default_fields.append({"name":field_name,"label":label,"icon":icon,"selected":selected,
+            "options":[{"id":str(row["account"].pk),"name":row["account"].name} for row in active_accounts if (row["account"].kind=="cash")==(method=="cash")]})
     posted_ids=AccountMovement.scoped(salon).filter(source_kind="payment",source_id__isnull=False).values("source_id")
     smart_rows=[]
     for receipt in Payment.scoped(salon).filter(paid_amount_toman__gt=0,method__in=default_map).exclude(status=Payment.Status.REFUNDED).exclude(pk__in=posted_ids).order_by("created_at","pk").select_related("customer")[:200]:
@@ -260,7 +278,7 @@ def accounts_view(request):
         reason="تاریخ سند پیش از افتتاح حساب است." if day<account.opening_day else "نوع حساب ناسازگار است." if (receipt.method=="cash")!=(account.kind=="cash") else ""
         smart_rows.append({"receipt":receipt,"account":account,"day":day,"reason":reason})
     history=historical_balances(salon,list(filtered if print_mode else page.object_list))
-    return render(request,"finance/accounts.html",{"accounts":accounts,"active_accounts":active_accounts,"defaults":default_rows,"smart_rows":smart_rows,"smart_total":sum(row["receipt"].paid_amount_toman for row in smart_rows if not row["reason"]),"smart_count":sum(not row["reason"] for row in smart_rows),"bulk_documents":posting.documents,"operation_error":operation_error,"retry_account":request.POST.get("account_id",""),"retry_method":request.POST.get("method",""),"retry_name":request.POST.get("name",""),"retry_active":request.POST.get("active",""),"retry_events":request.POST.getlist("events"),"bulk_choices":posting.fields["event"].choices[1:],"account_form":account_form,
+    return render(request,"finance/accounts.html",{"accounts":accounts,"active_accounts":active_accounts,"defaults":default_rows,"default_fields":default_fields,"smart_rows":smart_rows,"smart_total":sum(row["receipt"].paid_amount_toman for row in smart_rows if not row["reason"]),"smart_count":sum(not row["reason"] for row in smart_rows),"bulk_documents":posting.documents,"operation_error":operation_error,"retry_account":request.POST.get("account_id",""),"retry_method":request.POST.get("method",""),"retry_name":request.POST.get("name",""),"retry_active":request.POST.get("active",""),"retry_events":request.POST.getlist("events"),"bulk_choices":posting.fields["event"].choices[1:],"account_form":account_form,
         "movement_form":movement,"posting_form":posting,"movements":history,"page":page,"print_mode":print_mode,"filter_query":filter_query.urlencode(),"range_key":range_key,"range_ctx":range_ctx,
         "cash_total":sum(row["balance"] for row in accounts if row["account"].kind=="cash"),
         "bank_total":sum(row["balance"] for row in accounts if row["account"].kind=="bank"),
