@@ -4,7 +4,7 @@
 {% block page_title %}{% endblock %}
 {% block page_subtitle %}{% endblock %}
 
-{% block content %}
+{% block content %}<dialog class="bo-action-dialog" data-bo-auto-dialog data-bo-remote-dialog aria-labelledby="bo-action-title" dir="rtl"><header><h2 id="bo-action-title">ثبت مرخصی</h2><a href="{% url 'staff:detail' pk=profile.pk %}" data-bo-close aria-label="بستن"><i data-lucide="x" aria-hidden="true"></i></a></header><div class="bo-action-body">
 <div class="staff-timeoff-page">
   <header class="staff-timeoff-page__header">
     <div class="staff-timeoff-page__head-copy">
@@ -41,4 +41,4 @@
     </form>
   </div>
 </div>
-{% endblock %}
+</div><footer><a class="btn-secondary" href="{% url 'staff:detail' pk=profile.pk %}" data-bo-close>انصراف</a></footer></dialog>{% endblock %}

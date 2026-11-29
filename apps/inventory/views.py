@@ -190,17 +190,13 @@ def stock_in(request, pk):
         )
         messages.success(request, "ورود موجودی ثبت شد.")
         return redirect("inventory:list")
-    return render(
-        request,
-        "inventory/stock_form.html",
-        {
+    return render(request, "inventory/list.html", {**_inventory_list_context(request), "operation": {
             "item": item,
             "form": form,
             "kind": "in",
             "page_title": "ثبت ورود موجودی",
             "submit_label": "ثبت ورود",
-        },
-    )
+        }})
 
 
 @salon_required
@@ -225,17 +221,13 @@ def stock_out(request, pk):
         except ValidationError as exc:
             msg = exc.messages[0] if getattr(exc, "messages", None) else str(exc)
             messages.error(request, msg)
-    return render(
-        request,
-        "inventory/stock_form.html",
-        {
+    return render(request, "inventory/list.html", {**_inventory_list_context(request), "operation": {
             "item": item,
             "form": form,
             "kind": "out",
             "page_title": "ثبت مصرف موجودی",
             "submit_label": "ثبت مصرف",
-        },
-    )
+        }})
 
 
 @salon_required
@@ -254,4 +246,4 @@ def item_prices(request, pk):
     from apps.audit.models import AuditLog
     history = AuditLog.objects.filter(salon=request.salon, entity_type="inventory_price",
         entity_id=str(item.pk)).order_by("-pk")[:20]
-    return render(request, "inventory/prices.html", {"item": item, "form": form, "history": history})
+    return render(request, "inventory/list.html", {**_inventory_list_context(request), "operation": {"item": item, "form": form, "history": history, "kind": "prices", "page_title": "قیمت‌گذاری محصول", "submit_label": "ذخیره قیمت‌ها"}})

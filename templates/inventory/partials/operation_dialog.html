@@ -1,0 +1,11 @@
+{% load inventory_tags format_tags %}
+<dialog class="bo-action-dialog" data-bo-auto-dialog aria-labelledby="inventory-operation-title" dir="rtl">
+<header><div><h2 id="inventory-operation-title">{{ operation.page_title }}</h2><p>{{ operation.item.name }} · موجودی فعلی: {{ operation.item.quantity|fa_qty }} {{ operation.item.unit }}</p></div><a href="{% url 'inventory:list' %}" data-bo-close aria-label="بستن"><i data-lucide="x" aria-hidden="true"></i></a></header>
+<form method="post" action="{% if operation.kind == 'prices' %}{% url 'inventory:prices' operation.item.pk %}{% elif operation.kind == 'in' %}{% url 'inventory:stock_in' operation.item.pk %}{% else %}{% url 'inventory:stock_out' operation.item.pk %}{% endif %}" class="bo-action-form">
+{% csrf_token %}{{ operation.form.non_field_errors }}
+{% if operation.kind == 'prices' %}{% include "inventory/partials/price_fields.html" with form=operation.form %}{% else %}
+{% for field in operation.form %}<div><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}
+{% endif %}
+<footer><button class="btn-primary" type="submit">{{ operation.submit_label }}</button><a class="btn-secondary" href="{% url 'inventory:list' %}" data-bo-close>انصراف</a></footer></form>
+{% if operation.kind == 'prices' %}<details><summary>تاریخچه قیمت</summary>{% for row in operation.history %}<p>{{ row.created_at|fa_jalali }} · خرید: {{ row.metadata.purchase|fa_money }} · فروش: {{ row.metadata.sale|fa_money }}</p>{% empty %}<p>تغییری ثبت نشده است.</p>{% endfor %}</details>{% endif %}
+</dialog>

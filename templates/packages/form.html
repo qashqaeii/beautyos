@@ -1,5 +1,5 @@
 {% extends "layouts/app_shell.html" %}
 {% block page_title %}پکیج جدید{% endblock %}
-{% block content %}
+{% block content %}<dialog class="bo-action-dialog" data-bo-auto-dialog data-bo-remote-dialog aria-labelledby="bo-action-title" dir="rtl"><header><h2 id="bo-action-title">پکیج جدید</h2><a href="{% url 'packages:list' %}" data-bo-close aria-label="بستن"><i data-lucide="x" aria-hidden="true"></i></a></header><div class="bo-action-body">
 <form method="post" class="card max-w-lg space-y-4">{% csrf_token %}{{ form.non_field_errors }}{% for field in form %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}<button class="btn-primary">ذخیره</button></form>
-{% endblock %}
+</div><footer><a class="btn-secondary" href="{% url 'packages:list' %}" data-bo-close>انصراف</a></footer></dialog>{% endblock %}
