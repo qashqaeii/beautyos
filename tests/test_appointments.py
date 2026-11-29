@@ -67,3 +67,30 @@ def test_booking_rejects_unassigned_service(salon, owner_membership):
     assert not Appointment.objects.filter(
         salon=salon, customer=customer, service=service,
     ).exists()
+
+
+@pytest.mark.django_db
+def test_booking_rejects_naive_start_with_scheduling_error(salon, owner_membership):
+    """Naive timestamps must be rejected before timezone.localtime raises ValueError."""
+    from datetime import datetime
+
+    category = ServiceCategory.objects.create(salon=salon, name="Time validation")
+    service = Service.objects.create(
+        salon=salon, category=category, name="Time service",
+        duration_minutes=45, price_toman=200,
+    )
+    staff, _ = StaffProfile.objects.get_or_create(
+        salon=salon, membership=owner_membership,
+        defaults={"display_name": "Time specialist", "is_bookable": True},
+    )
+    staff.services.add(service)
+    customer = Customer.objects.create(
+        salon=salon, full_name="Time customer", phone="+989121234568",
+    )
+    with pytest.raises(SchedulingError, match="منطقه زمانی"):
+        create_appointment(
+            salon=salon, customer=customer, staff=staff,
+            service=service, start=datetime(2030, 1, 1, 10, 0),
+            actor=owner_membership.user,
+        )
+    assert not Appointment.objects.filter(salon=salon, customer=customer, service=service).exists()
