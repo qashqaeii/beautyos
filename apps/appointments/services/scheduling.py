@@ -85,6 +85,9 @@ def create_appointment(
     if staff.salon_id != salon.pk or service.salon_id != salon.pk or customer.salon_id != salon.pk:
         raise SchedulingError("داده‌ها متعلق به این سالن نیستند.")
 
+    if timezone.is_naive(start):
+        raise SchedulingError("زمان شروع رزرو باید دارای منطقه زمانی باشد.")
+
     staff = StaffProfile.scoped(salon).select_for_update().filter(pk=staff.pk).first()
     if staff is None or customer.is_deleted or not service.is_active or service.is_deleted:
         raise SchedulingError("اطلاعات رزرو دیگر معتبر نیست.")
