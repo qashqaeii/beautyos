@@ -90,29 +90,138 @@ def overview(request):
     })
 
 
+def _rule_state(rule):
+    return {"name": rule.name, "staff_id": rule.staff_id, "service_id": rule.service_id,
+            "percent": str(rule.percent) if rule.percent is not None else None,
+            "fixed_amount_toman": rule.fixed_amount_toman, "is_active": rule.is_active}
+
+
+def _rule_audit(request, rule, before=None):
+    from apps.audit.models import AuditLog
+    AuditLog.objects.create(salon=request.salon, actor=request.user,
+        action=AuditLog.Action.CREATE if before is None else AuditLog.Action.UPDATE,
+        entity_type="commission_rule", entity_id=str(rule.pk),
+        message="ثبت یا تغییر قانون پورسانت", metadata={"before": before, "after": _rule_state(rule)})
+
+
 @salon_required
 @require_permission(P_COMMISSION_MANAGE)
 def rules_list(request):
-    rules = CommissionRule.scoped(request.salon).select_related("staff", "service").order_by("-created_at")
-    return render(request, "commissions/rules.html", {"rules": rules})
+    from django.db.models import Count
+    from apps.services.models import Service
+    base = CommissionRule.scoped(request.salon)
+    stats = base.aggregate(total=Count("pk"), active=Count("pk", filter=Q(is_active=True)),
+        inactive=Count("pk", filter=Q(is_active=False)), fixed=Count("pk", filter=Q(fixed_amount_toman__isnull=False)))
+    rules = base.select_related("staff", "service").order_by("-created_at", "-pk")
+    q = request.GET.get("q", "").strip()[:100]
+    status = request.GET.get("status", "")
+    staff = request.GET.get("staff", "")
+    service = request.GET.get("service", "")
+    mode = "table" if request.GET.get("view") == "table" else "card"
+    if q:
+        rules = rules.filter(Q(name__icontains=q)|Q(staff__display_name__icontains=q)|Q(service__name__icontains=q))
+    if status in ("active", "inactive"):
+        rules = rules.filter(is_active=status=="active")
+    for key, value in (("staff", staff), ("service", service)):
+        if value == "all":
+            rules = rules.filter(**{key+"__isnull": True})
+        elif value.isascii() and value.isdecimal() and len(value)<19:
+            rules = rules.filter(**{key+"_id": int(value)})
+    page = Paginator(rules, 6 if mode=="card" else 8).get_page(request.GET.get("page"))
+    for rule in page:
+        rule.priority = 1 if rule.staff_id and rule.service_id else 2 if rule.staff_id else 3 if rule.service_id else 4
+        if rule.percent is not None:
+            rule.percent_text = format(rule.percent.normalize(), "f")
+            rule.salon_percent = format((100-rule.percent).normalize(), "f")
+    params = request.GET.copy()
+    params.pop("page", None)
+    params.pop("view", None)
+    return render(request, "commissions/rules.html", {"rules": page, "stats": stats, "q": q, "status": status,
+        "staff_filter": staff, "service_filter": service, "view_mode": mode, "filter_query": params.urlencode(),
+        "staff_list": StaffProfile.scoped(request.salon).order_by("display_name"),
+        "service_list": Service.scoped(request.salon).order_by("name")})
+
+
+def _rule_editor(request, pk=None, duplicate=False):
+    source = get_object_or_404(CommissionRule.scoped(request.salon), pk=pk) if pk is not None else None
+    instance = source if not duplicate else None
+    initial = {}
+    if duplicate:
+        initial = _rule_state(source)
+        initial.update(staff=source.staff_id, service=source.service_id, is_active=False, name=("کپی "+source.name)[:120])
+    def build_form(instance):
+        form = CommissionRuleForm(request.POST if request.method=="POST" else None,
+            salon=request.salon, instance=instance, initial=initial)
+        if source and not duplicate:
+            # Existing inactive staff/services remain editable, without widening tenant scope.
+            from apps.services.models import Service
+            form.fields["staff"].queryset = StaffProfile.scoped(request.salon).filter(Q(is_active=True)|Q(pk=source.staff_id))
+            form.fields["service"].queryset = Service.scoped(request.salon).filter(Q(is_active=True,is_deleted=False)|Q(pk=source.service_id))
+        return form
+    form = build_form(instance)
+    if request.method == "POST":
+        with transaction.atomic():
+            Salon.objects.select_for_update().get(pk=request.salon.pk)
+            if instance:
+                instance = get_object_or_404(CommissionRule.scoped(request.salon).select_for_update(), pk=pk)
+                form = build_form(instance)
+            before = _rule_state(instance) if instance else None
+            if form.is_valid():
+                rule = form.save(commit=False)
+                rule.salon = request.salon
+                rule.save()
+                _rule_audit(request, rule, before)
+                messages.success(request, "قانون پورسانت ذخیره شد.")
+                return redirect("commissions:rules")
+    staff_services = {str(staff.pk): [str(service.pk) for service in staff.services.all() if service.salon_id == request.salon.pk] for staff in form.fields["staff"].queryset.prefetch_related("services")}
+    service_prices = {str(service.pk): str(service.price_toman) for service in form.fields["service"].queryset}
+    return render(request, "commissions/rule_form.html", {"form": form, "staff_services": staff_services, "service_prices": service_prices,
+        "editor_title": "تکثیر قانون پورسانت" if duplicate else "ویرایش قانون پورسانت" if source else "قانون جدید پورسانت",
+        "rule_action": request.path}, status=400 if request.method=="POST" else 200)
 
 
 @salon_required
 @require_permission(P_COMMISSION_MANAGE)
 def rule_create(request):
-    form = CommissionRuleForm(request.POST or None, salon=request.salon)
-    if request.method == "POST":
-        with transaction.atomic():
-            Salon.objects.select_for_update().get(pk=request.salon.pk)
-            if form.is_valid():
-                rule = form.save(commit=False)
-                rule.salon = request.salon
-                rule.save()
-                messages.success(request, "قانون پورسانت ذخیره شد.")
+    return _rule_editor(request)
+
+
+@salon_required
+@require_permission(P_COMMISSION_MANAGE)
+def rule_edit(request, pk):
+    return _rule_editor(request, pk)
+
+
+@salon_required
+@require_permission(P_COMMISSION_MANAGE)
+def rule_duplicate(request, pk):
+    return _rule_editor(request, pk, duplicate=True)
+
+
+from django.views.decorators.http import require_POST
+
+
+@salon_required
+@require_permission(P_COMMISSION_MANAGE)
+@require_POST
+def rule_toggle(request, pk):
+    with transaction.atomic():
+        Salon.objects.select_for_update().get(pk=request.salon.pk)
+        rule = get_object_or_404(CommissionRule.scoped(request.salon).select_for_update(), pk=pk)
+        activate = request.POST.get("active") == "1"
+        if activate:
+            form = CommissionRuleForm({"name": rule.name, "staff": rule.staff_id or "", "service": rule.service_id or "",
+                "percent": rule.percent if rule.percent is not None else "", "fixed_amount_toman": rule.fixed_amount_toman if rule.fixed_amount_toman is not None else "",
+                "is_active": "on"}, salon=request.salon, instance=rule)
+            if not form.is_valid():
+                messages.error(request, "فعال‌سازی ممکن نیست: "+"؛ ".join(str(e) for errors in form.errors.values() for e in errors))
                 return redirect("commissions:rules")
-    staff_services = {str(staff.pk): [str(service.pk) for service in staff.services.all() if service.salon_id == request.salon.pk] for staff in form.fields["staff"].queryset.prefetch_related("services")}
-    service_prices = {str(service.pk): str(service.price_toman) for service in form.fields["service"].queryset}
-    return render(request, "commissions/rule_form.html", {"form": form, "staff_services": staff_services, "service_prices": service_prices}, status=400 if request.method == "POST" else 200)
+        before = _rule_state(rule)
+        rule.is_active = activate
+        rule.save(update_fields=["is_active", "updated_at"])
+        _rule_audit(request, rule, before)
+        messages.success(request, "وضعیت قانون به‌روزرسانی شد.")
+    return redirect("commissions:rules")
 
 
 @salon_required

@@ -2,8 +2,8 @@
 {% block page_title %}قانون پورسانت{% endblock %}
 {% block content %}
 <dialog class="bo-action-dialog bo-commission-rule" data-bo-auto-dialog data-bo-remote-dialog data-fa-validation aria-labelledby="bo-action-title" dir="rtl">
-<header><div class="cr-heading"><i data-lucide="percent" aria-hidden="true"></i><div><h2 id="bo-action-title">قانون جدید پورسانت</h2><p>تعیین نحوه محاسبه سهم متخصصان</p></div></div><a class="debt-dialog-close" href="{% url 'commissions:rules' %}" data-bo-close aria-label="بستن"><i data-lucide="x" aria-hidden="true"></i></a></header>
-<form method="post" action="{% url 'commissions:rule_create' %}" data-rule-form>
+<header><div class="cr-heading"><i data-lucide="percent" aria-hidden="true"></i><div><h2 id="bo-action-title">{{ editor_title }}</h2><p>تعیین نحوه محاسبه سهم متخصصان</p></div></div><a class="debt-dialog-close" href="{% url 'commissions:rules' %}" data-bo-close aria-label="بستن"><i data-lucide="x" aria-hidden="true"></i></a></header>
+<form method="post" action="{{ rule_action }}" data-rule-form>
 {% csrf_token %}
 <div class="cr-body">
 {{ form.non_field_errors }}
