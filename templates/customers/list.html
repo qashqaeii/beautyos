@@ -13,7 +13,7 @@
 
 {% block content %}
 <div
-  class="customers-list-page"
+  class="customers-list-page luxury-customer-directory" dir="rtl"
   x-data="{
     createOpen: {{ create_modal_open|yesno:'true,false' }},
     closeCreate() {
@@ -167,7 +167,7 @@
         {% else %}
         <div class="customers-list-grid dashboard-enter" tabindex="0" role="region" aria-label="کارت‌های مشتریان">
           {% for c in page %}
-          <a href="{% url 'customers:detail' pk=c.pk %}" class="customers-list-card">
+          <a href="{% url 'customers:detail' pk=c.pk %}" class="customers-list-card{% if c.is_vip %} customers-list-card--vip{% endif %}" style="--customer-index:{{ forloop.counter0 }}">
             <div class="customers-list-card__identity">
               {% if c.avatar %}
               <img src="{{ c.avatar.url }}" alt="" class="customers-list-card__avatar" width="48" height="48" loading="lazy" />
@@ -179,17 +179,17 @@
                   <span class="customers-list-card__name">{{ c.full_name }}</span>
                   {% if c.is_vip %}<span class="customers-list-card__vip">VIP</span>{% endif %}
                 </span>
-                <span class="customers-list-card__phone" dir="ltr">{{ c.phone }}</span>
+                <span class="customers-list-card__phone"><bdi dir="ltr">{{ c.phone }}</bdi></span>
               </div>
             </div>
             <dl class="customers-list-card__stats{% if 'payment.view' not in membership_permissions %} customers-list-card__stats--solo{% endif %}">
               <div class="customers-list-card__stat">
-                <dt>مراجعات</dt>
+                <dt><i data-lucide="calendar-days" aria-hidden="true"></i>مراجعات</dt>
                 <dd>{{ c.total_visits|fa_num }}</dd>
               </div>
               {% if 'payment.view' in membership_permissions %}
               <div class="customers-list-card__stat">
-                <dt>مجموع خرید</dt>
+                <dt><i data-lucide="wallet" aria-hidden="true"></i>مجموع خرید</dt>
                 <dd>
                   <span class="customers-list-card__money">{{ c.total_spent_toman|default:0|fa_money }}</span>
                   <span class="customers-list-card__unit">تومان</span>
@@ -211,7 +211,7 @@
           {% if page.has_previous %}
           <a href="{% querystring page=page.previous_page_number %}" class="btn-secondary">قبلی</a>
           {% endif %}
-          <span class="customers-list-page__page-num">صفحه {{ page.number }}</span>
+          <span class="customers-list-page__page-num">صفحه {{ page.number|fa_num }} از {{ page.paginator.num_pages|fa_num }}</span>
           {% if page.has_next %}
           <a href="{% querystring page=page.next_page_number %}" class="btn-secondary">بعدی</a>
           {% endif %}
