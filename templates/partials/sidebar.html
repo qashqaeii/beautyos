@@ -1,27 +1,21 @@
 <aside
-  class="theme-sidebar maison-sidebar maison-sidebar--layout maison-sidebar--premium hidden shrink-0 flex-col lg:flex"
+  class="theme-sidebar maison-sidebar maison-sidebar--layout maison-sidebar--premium executive-sidebar hidden shrink-0 flex-col lg:flex"
   style="background: var(--color-sidebar);"
   :class="{ 'is-collapsed': sidebarCollapsed }"
 >
-  <div class="maison-sidebar__brand theme-sidebar-brand maison-sidebar__brand--motion shrink-0 border-b px-2.5 py-2.5">
-    <a href="{% url 'dashboard:home' %}" class="theme-sidebar-brand__logo maison-sidebar__product-logo maison-sidebar__product-logo--slim" title="{{ BEAUTYOS_PRODUCT_NAME }}">
-      {% include "partials/site_logo.html" with logo_class="maison-sidebar__product-logo-img" %}
+  <div class="maison-sidebar__brand theme-sidebar-brand shrink-0">
+    <a href="{% url 'dashboard:home' %}" class="executive-sidebar-brand" title="{{ BEAUTYOS_PRODUCT_NAME }}">
+      <span class="executive-sidebar-logo">{% include "partials/site_logo.html" with logo_class="maison-sidebar__product-logo-img" %}</span>
+      <span class="executive-sidebar-copy" x-show="!sidebarCollapsed" x-cloak>
+        <strong dir="ltr">{{ BEAUTYOS_PRODUCT_NAME }}</strong>
+        <small>مدیریت هوشمند سالن</small>
+      </span>
     </a>
-    {% if request.resolver_match.app_name == 'dashboard' and request.resolver_match.url_name == 'management' %}
-    <div class="management-sidebar-brand"><strong dir="ltr">{{ BEAUTYOS_PRODUCT_NAME }}</strong><span>CRM سالن زیبایی</span></div>
-    {% endif %}
-    {% if request.resolver_match.app_name == 'finance' %}
-    <div class="luna-finance-sidebar-brand"><strong dir="ltr">{{ BEAUTYOS_PRODUCT_NAME }}</strong><span>مدیریت سالن زیبایی</span></div>
-    {% endif %}
-    {% if request.resolver_match.app_name == 'reception' %}
-    <div class="luna-reception-sidebar-brand"><strong dir="ltr">{{ BEAUTYOS_PRODUCT_NAME }}</strong><span>CRM سالن زیبایی</span></div>
-    {% endif %}
-    {% if request.resolver_match.app_name == 'appointments' and request.resolver_match.url_name == 'calendar' %}<p class="editorial-calendar-brand-subtitle">سامانه مدیریت سالن زیبایی</p>{% endif %}
-  </div>
-  <div class="luna-sidebar-control">
-    <button type="button" class="luna-sidebar-toggle" :aria-label="sidebarCollapsed ? 'باز کردن منو' : 'جمع کردن منو'" :aria-expanded="!sidebarCollapsed" aria-controls="workspace-sidebar-nav" @click="toggleSidebar()">
-      <i data-lucide="panel-right" aria-hidden="true"></i><span x-show="!sidebarCollapsed" x-cloak>جمع کردن منو</span>
-    </button>
+    <div class="luna-sidebar-control">
+      <button type="button" class="luna-sidebar-toggle" :aria-label="sidebarCollapsed ? 'باز کردن منو' : 'جمع کردن منو'" :title="sidebarCollapsed ? 'باز کردن منو' : 'جمع کردن منو'" :aria-expanded="!sidebarCollapsed" aria-controls="workspace-sidebar-nav" @click="toggleSidebar()">
+        <i data-lucide="panel-right" aria-hidden="true"></i>
+      </button>
+    </div>
   </div>
   {% if active_salon %}
   <div class="luna-active-salon" x-show="!sidebarCollapsed" x-cloak title="{{ active_salon.name }}">
@@ -30,10 +24,12 @@
   </div>
   {% endif %}
   <nav id="workspace-sidebar-nav" class="maison-sidebar__nav theme-sidebar-nav min-h-0 flex-1 space-y-1 p-2.5" aria-label="منوی اصلی">
+    <p class="executive-sidebar-section" x-show="!sidebarCollapsed" x-cloak>فضای کاری</p>
     {% include "partials/dashboard_nav_core.html" %}
   </nav>
   {% if nav_salon_settings %}
   <div class="maison-sidebar__extras shrink-0 px-2.5 pb-1">
+    <p class="executive-sidebar-section" x-show="!sidebarCollapsed" x-cloak>تنظیمات و راهنما</p>
     <a href="{% url 'salons_settings:home' %}" class="nav-link {% if request.resolver_match.app_name == 'salons_settings' %}nav-link-active{% endif %}" title="اطلاعات سالن">
       <i data-lucide="building-2" class="beautyos-lucide beautyos-lucide--nav"></i>
       <span class="nav-label">اطلاعات سالن</span>
@@ -56,7 +52,8 @@
     {% if user.is_authenticated %}
     <button type="button" class="maison-sidebar-footer__user luna-desktop-account" x-ref="desktopAccountTrigger" aria-label="حساب کاربری" aria-haspopup="dialog" aria-controls="mobile-account-sheet" :aria-expanded="accountSheetOpen" @click="accountSheetOpen = true; $nextTick(() => $refs.mobileAccountClose.focus())">
       <span class="maison-sidebar-footer__avatar" aria-hidden="true"><i data-lucide="user-round" class="beautyos-lucide beautyos-lucide--md"></i></span>
-      <span class="maison-sidebar-footer__meta truncate text-ink">{{ user.full_name|default:user.display_phone }}</span>
+      <span class="maison-sidebar-footer__meta text-ink"><strong>{{ user.full_name|default:user.display_phone }}</strong><small>حساب کاربری</small></span>
+      <i data-lucide="chevron-left" class="executive-account-arrow" aria-hidden="true" x-show="!sidebarCollapsed" x-cloak></i>
     </button>
     {% endif %}
   </div>
