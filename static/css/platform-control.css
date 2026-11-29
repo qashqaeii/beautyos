@@ -1020,3 +1020,32 @@ a.pc-exec__row:hover{background:var(--color-surface-muted,#faf7f4)}
 .pc-shell :is(.pc-exec__title,.pc-directory__identity) p{color:var(--pc-muted)}
 .pc-shell :is(.pc-button,.pc-directory__apply){border-radius:12px}
 .pc-shell :is(a,button,input,select,textarea,summary):focus-visible{outline-color:#a58ec1}
+
+/* Control-center header contract: overview is the single sizing reference. */
+.pc-content :is(.pc-exec__heading,.pc-directory__header,.pc-heading){
+ display:flex;align-items:center;justify-content:space-between;
+ min-height:88px;box-sizing:border-box;
+ padding:14px 20px;margin:0;
+ border:1px solid var(--pc-border);
+ border-radius:17px;
+ background:linear-gradient(124deg,#fbf9fc 0%,#f3eef7 100%);
+ box-shadow:0 7px 28px rgba(70,47,96,.035);
+ gap:16px;
+}
+.pc-content :is(.pc-exec__title,.pc-directory__identity,.pc-heading>div:first-child){min-width:0}
+.pc-content :is(.pc-exec__title,.pc-directory__identity){display:flex;align-items:center;gap:12px}
+.pc-content :is(.pc-exec__brand-icon,.pc-directory__mark){width:43px;height:43px;min-width:43px;border-radius:12px;display:grid;place-items:center}
+.pc-content :is(.pc-exec__heading,.pc-directory__header,.pc-heading) h1{font-size:1.15rem;line-height:1.45;font-weight:800;margin:0}
+.pc-content :is(.pc-exec__heading,.pc-directory__header,.pc-heading) p{font-size:.75rem;line-height:1.55;margin:3px 0 0;color:var(--pc-muted)}
+.pc-content :is(.pc-exec__actions,.pc-directory__report,.pc-heading>.pc-button){flex-shrink:0}
+.pc-content .pc-breadcrumb{margin-bottom:8px}
+@media(min-width:1201px) and (max-height:850px){
+ .pc-content :is(.pc-exec__heading,.pc-directory__header,.pc-heading){min-height:72px;padding:9px 16px}
+ .pc-content :is(.pc-exec__brand-icon,.pc-directory__mark){width:38px;height:38px;min-width:38px}
+}
+@media(max-width:800px){
+ .pc-content :is(.pc-exec__heading,.pc-directory__header,.pc-heading){min-height:76px;padding:12px 14px;flex-wrap:wrap;gap:10px}
+ .pc-content :is(.pc-exec__brand-icon,.pc-directory__mark){width:38px;height:38px;min-width:38px}
+ .pc-content :is(.pc-exec__heading,.pc-directory__header,.pc-heading) h1{font-size:1.03rem}
+ .pc-content :is(.pc-exec__actions,.pc-directory__report){max-width:100%}
+}
