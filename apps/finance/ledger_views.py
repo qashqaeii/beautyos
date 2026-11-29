@@ -3,6 +3,8 @@ from uuid import uuid4
 from django import forms
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
+from django.db.models import Q, Sum
+from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
@@ -31,6 +33,9 @@ class AccountForm(StyledForm):
     kind=forms.ChoiceField(choices=[("cash","صندوق نقدی"),("bank","حساب بانکی")],label="نوع حساب")
     opening_toman=TomanAmountField(min_value=0,max_value=MAX_MONEY,label="موجودی ابتدای دوره (تومان)")
     opening_day=forms.DateField(label="تاریخ شروع ثبت",initial=timezone.localdate)
+    def __init__(self,*args,**kwargs):
+        super().__init__(*args,**kwargs)
+        self.fields["opening_day"].widget.attrs["portal_target"]="#account-create-dialog"
 
 
 class MovementForm(StyledForm):
@@ -45,6 +50,7 @@ class MovementForm(StyledForm):
         for key in ("from_account","to_account"):
             self.fields[key].queryset=FinancialAccount.scoped(salon).order_by("name")
             self.fields[key].label_from_instance=lambda obj: obj.name
+            self.fields[key].empty_label="انتخاب حساب"
 
 
 class PostingForm(StyledForm):
@@ -55,6 +61,7 @@ class PostingForm(StyledForm):
         super().__init__(*args,**kwargs)
         self.fields["account"].queryset=FinancialAccount.scoped(salon).order_by("name")
         self.fields["account"].label_from_instance=lambda obj: obj.name
+        self.fields["account"].empty_label="انتخاب حساب"
         sources=[("payment",Payment.scoped(salon).filter(paid_amount_toman__gt=0).exclude(status=Payment.Status.REFUNDED),"دریافت مشتری","paid_amount_toman",True),
           ("refund",Refund.scoped(salon),"استرداد","amount_toman",False),
           ("expense",Expense.scoped(salon).filter(amount_toman__gt=0),"هزینه","amount_toman",False),
@@ -64,10 +71,13 @@ class PostingForm(StyledForm):
         from apps.finance.models import StaffPeriodPayment
         sources.extend([("staff_period",StaffPeriodPayment.scoped(salon).exclude(kind="rent"),"حقوق متخصص","amount_toman",False),("staff_period",StaffPeriodPayment.scoped(salon).filter(kind="rent"),"دریافت اجاره","amount_toman",True)])
         self.directions={}
+        self.unposted_count=0
         choices=[]
         for key,qs,label,field,inbound in sources:
             posted=AccountMovement.scoped(salon).filter(source_kind=key,source_id__isnull=False).values("source_id")
-            for obj in qs.exclude(pk__in=posted).order_by("-created_at","-pk")[:30]:
+            pending=qs.exclude(pk__in=posted)
+            self.unposted_count += pending.count()
+            for obj in pending.order_by("-created_at","-pk")[:30]:
                 val=f"{key}:{obj.pk}"
                 choices.append((val,f"{label} #{obj.pk} — {getattr(obj,field):,} تومان"))
                 self.directions[val]=inbound
@@ -86,7 +96,7 @@ class PostingForm(StyledForm):
                             choices.pop()
                 except (ValueError,TypeError):
                     pass
-        self.fields["event"].choices=choices
+        self.fields["event"].choices=[("", "انتخاب سند")] + choices
 
 
 class RefundForm(StyledForm):
@@ -140,8 +150,38 @@ def accounts_view(request):
             else:
                 return redirect("finance:accounts")
     accounts=[{"account":row,"balance":account_balance(row)} for row in FinancialAccount.scoped(salon).order_by("name")]
+    movements=AccountMovement.scoped(salon).select_related("from_account","to_account")
+    for row in accounts:
+        row["incoming"]=movements.filter(to_account=row["account"]).aggregate(total=Sum("amount_toman"))["total"] or 0
+        row["outgoing"]=movements.filter(from_account=row["account"]).aggregate(total=Sum("amount_toman"))["total"] or 0
+    q=request.GET.get("q","").strip()[:100]
+    selected=request.GET.get("account","")
+    kind=request.GET.get("kind","")
+    filtered=movements
+    if selected and any(str(row["account"].pk)==selected for row in accounts):
+        filtered=filtered.filter(Q(from_account_id=selected)|Q(to_account_id=selected))
+    else:
+        selected=""
+    if kind=="transfer":
+        filtered=filtered.filter(source_kind="transfer")
+    elif kind=="in":
+        filtered=filtered.filter(from_account__isnull=True)
+    elif kind=="out":
+        filtered=filtered.filter(to_account__isnull=True)
+    else:
+        kind=""
+    if q:
+        filtered=filtered.filter(Q(note__icontains=q)|Q(from_account__name__icontains=q)|Q(to_account__name__icontains=q))
+    page=Paginator(filtered.order_by("-day","-pk"),5).get_page(request.GET.get("page"))
     return render(request,"finance/accounts.html",{"accounts":accounts,"account_form":account_form,
-        "movement_form":movement,"posting_form":posting,"movements":AccountMovement.scoped(salon).select_related("from_account","to_account").order_by("-day","-pk")[:50]})
+        "movement_form":movement,"posting_form":posting,"movements":page,"page":page,
+        "cash_total":sum(row["balance"] for row in accounts if row["account"].kind=="cash"),
+        "bank_total":sum(row["balance"] for row in accounts if row["account"].kind=="bank"),
+        "balance_total":sum(row["balance"] for row in accounts),
+        "unposted_count":posting.unposted_count,
+        "account_balances":{str(row["account"].pk):str(row["balance"]) for row in accounts},
+        "q":q,"selected_account":selected,"movement_kind":kind,
+        "open_dialog":action if request.method=="POST" else ""})
 
 
 @salon_required
