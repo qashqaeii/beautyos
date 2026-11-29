@@ -1,6 +1,9 @@
 from uuid import uuid4
 
 from django import forms
+from django.core.paginator import Paginator
+from django.db.models import Q, Sum, Count
+from django.utils import timezone
 from apps.core.fields import TomanAmountField
 from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
@@ -10,11 +13,11 @@ from apps.appointments.models import Appointment
 from apps.customers.models import Customer
 from apps.finance.ledger import MAX_MONEY
 from apps.finance.ledger_views import StyledForm, RefundForm
-from apps.finance.models import MaterialCost, Payment, ProductSale
+from apps.finance.models import MaterialCost, Payment, ProductSale, ProductReturn
 from apps.finance.stock_finance import consume_material, return_product, sell_product, set_unit_cost
 from apps.inventory.models import InventoryItem
 from apps.salons.decorators import salon_required
-from apps.salons.permissions_policy import P_PAYMENT_CREATE, P_FINANCE_REPORTS, P_INVENTORY_MANAGE, has_permission, require_permission
+from apps.salons.permissions_policy import P_PAYMENT_CREATE, P_FINANCE_REPORTS, P_INVENTORY_MANAGE, P_EXPENSE_MANAGE, has_permission, require_permission
 
 
 class ItemForm(StyledForm):
@@ -37,6 +40,8 @@ class SaleForm(ItemForm):
         super().__init__(*args,salon=salon,**kwargs)
         self.fields["customer"].queryset=Customer.scoped(salon).filter(is_deleted=False).order_by("full_name","pk")
         self.fields["customer"].label_from_instance=lambda row:f"{row.full_name} · {row.phone}"
+        self.fields["customer"].empty_label="انتخاب مشتری"
+        self.fields["item"].empty_label="انتخاب محصول"
 
 class ConsumeForm(ItemForm):
     appointment=forms.ModelChoiceField(queryset=Appointment.objects.none(),label="نوبت")
@@ -61,8 +66,33 @@ def product_sales(request):
                 unit_price=d["unit_price"],method=d["method"],request_key=d["request_key"],actor=request.user)
         except ValidationError as exc:form.add_error(None,exc)
         else:return redirect("finance:receipt",payment_id=sale.payment_id)
-    return render(request,"finance/product_sales.html",{"form":form,"can_report":can_report,
-        "sales":ProductSale.scoped(request.salon).select_related("payment__customer","return_record").order_by("-pk")[:40] if can_report else []})
+    from apps.finance.services import parse_finance_range
+    span = parse_finance_range(request)
+    q = request.GET.get("q", "").strip()[:100]
+    range_key = request.GET.get("range", "all")
+    if range_key not in ("all", "today", "day", "month"):
+        range_key = "all"
+    page = None
+    totals = {}
+    if can_report:
+        sales = ProductSale.scoped(request.salon).select_related("payment__customer", "return_record", "item").order_by("-created_at", "-pk")
+        if range_key != "all":
+            sales = sales.filter(created_at__gte=span["start_dt"], created_at__lt=span["end_dt"])
+        if q:
+            sales = sales.filter(Q(item_name__icontains=q) | Q(payment__customer__full_name__icontains=q) | Q(payment__customer__phone__icontains=q))
+        # Cohort summary: exclude returned sales regardless of return date.
+        active = sales.filter(return_record__isnull=True)
+        agg = active.aggregate(revenue=Sum("revenue_toman"), cost=Sum("cost_toman"), count=Count("pk"), products=Count("item_id", distinct=True))
+        totals = {"revenue": agg["revenue"] or 0, "count": agg["count"], "products": agg["products"], "profit": (agg["revenue"] or 0) - (agg["cost"] or 0)}
+        page = Paginator(sales, 6).get_page(request.GET.get("page"))
+    items = {str(item.pk): {"quantity": str(item.quantity), "unit": item.unit} for item in form.fields["item"].queryset}
+    return render(request, "finance/product_sales.html", {
+        **span, "form": form, "can_report": can_report, "page": page,
+        "totals": totals, "q": q, "sales_range": range_key, "item_stock": items,
+        "sale_open": request.method == "POST",
+        "can_manage_expenses": has_permission(request.membership, P_EXPENSE_MANAGE),
+        "can_manage_inventory": has_permission(request.membership, P_INVENTORY_MANAGE),
+    })
 
 
 @salon_required
