@@ -1,4 +1,7 @@
 from uuid import uuid4
+from datetime import date
+from django.http import HttpResponse
+import csv
 
 from django import forms
 from django.core.exceptions import ValidationError
@@ -14,7 +17,7 @@ from apps.commissions.models import CommissionSettlement
 from apps.core.forms import PersianForm
 from apps.core.fields import TomanAmountField
 from apps.expenses.models import Expense
-from apps.finance.ledger import MAX_MONEY, account_balance, payment_refunded, post_movement, refund_payment
+from apps.finance.ledger import MAX_MONEY, payment_refunded, post_movement, refund_payment
 from apps.finance.models import AccountMovement, FinancialAccount, Payment, Refund, SalonDebtPayment
 from apps.packages.models import CustomerPackage
 from apps.salons.decorators import salon_required
@@ -149,11 +152,14 @@ def accounts_view(request):
                 posting.add_error(None,exc)
             else:
                 return redirect("finance:accounts")
-    accounts=[{"account":row,"balance":account_balance(row)} for row in FinancialAccount.scoped(salon).order_by("name")]
     movements=AccountMovement.scoped(salon).select_related("from_account","to_account")
-    for row in accounts:
-        row["incoming"]=movements.filter(to_account=row["account"]).aggregate(total=Sum("amount_toman"))["total"] or 0
-        row["outgoing"]=movements.filter(from_account=row["account"]).aggregate(total=Sum("amount_toman"))["total"] or 0
+    incoming=dict(movements.exclude(to_account=None).values("to_account_id").annotate(total=Sum("amount_toman")).values_list("to_account_id","total"))
+    outgoing=dict(movements.exclude(from_account=None).values("from_account_id").annotate(total=Sum("amount_toman")).values_list("from_account_id","total"))
+    accounts=[]
+    for account in FinancialAccount.scoped(salon).order_by("name"):
+        received=incoming.get(account.pk,0)
+        paid=outgoing.get(account.pk,0)
+        accounts.append({"account":account,"incoming":received,"outgoing":paid,"balance":account.opening_toman+received-paid})
     q=request.GET.get("q","").strip()[:100]
     selected=request.GET.get("account","")
     kind=request.GET.get("kind","")
@@ -172,13 +178,38 @@ def accounts_view(request):
         kind=""
     if q:
         filtered=filtered.filter(Q(note__icontains=q)|Q(from_account__name__icontains=q)|Q(to_account__name__icontains=q))
-    page=Paginator(filtered.order_by("-day","-pk"),5).get_page(request.GET.get("page"))
+    range_key=request.GET.get("range","all")
+    if range_key not in ("all","today","week","month","day"):
+        range_key="all"
+    from apps.finance.services import parse_finance_range
+    range_ctx=parse_finance_range(request)
+    if range_key!="all":
+        filtered=filtered.filter(day__range=(range_ctx["start_date"],range_ctx["end_date"]))
+    filtered=filtered.order_by("-day","-pk")
+    if request.method=="GET" and request.GET.get("export")=="csv":
+        response=HttpResponse(content_type="text/csv; charset=utf-8")
+        response["Content-Disposition"]='attachment; filename="account-movements.csv"'
+        response.write("\ufeff")
+        writer=csv.writer(response)
+        writer.writerow(["تاریخ شمسی","مبدأ","مقصد","مبلغ (تومان)","توضیح"])
+        from apps.core.utils.dates import to_jalali
+        def safe(value):
+            value=str(value or "")
+            return "'"+value if value.lstrip().startswith(("=","+","-","@","\t","\r","\n")) else value
+        for row in filtered.iterator():
+            writer.writerow([to_jalali(row.day),safe(row.from_account.name if row.from_account else ""),safe(row.to_account.name if row.to_account else ""),row.amount_toman,safe(row.note)])
+        return response
+    print_mode=request.GET.get("print")=="1" and request.method=="GET"
+    page=Paginator(filtered,5).get_page(request.GET.get("page"))
+    filter_query=request.GET.copy()
+    for key in ("page","print","export"):
+        filter_query.pop(key,None)
     return render(request,"finance/accounts.html",{"accounts":accounts,"account_form":account_form,
-        "movement_form":movement,"posting_form":posting,"movements":page,"page":page,
+        "movement_form":movement,"posting_form":posting,"movements":filtered if print_mode else page,"page":page,"print_mode":print_mode,"filter_query":filter_query.urlencode(),"range_key":range_key,"range_ctx":range_ctx,
         "cash_total":sum(row["balance"] for row in accounts if row["account"].kind=="cash"),
         "bank_total":sum(row["balance"] for row in accounts if row["account"].kind=="bank"),
         "balance_total":sum(row["balance"] for row in accounts),
-        "unposted_count":posting.unposted_count,
+        "unposted_count":posting.unposted_count,"has_cash":any(row["account"].kind=="cash" for row in accounts),"has_bank":any(row["account"].kind=="bank" for row in accounts),
         "account_balances":{str(row["account"].pk):str(row["balance"]) for row in accounts},
         "q":q,"selected_account":selected,"movement_kind":kind,
         "open_dialog":action if request.method=="POST" else ""})
