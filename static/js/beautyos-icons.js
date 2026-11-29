@@ -23,9 +23,15 @@
     "concierge-bell":"reception","briefcase":"management","briefcase-business":"management",
     "settings":"management","layout-dashboard":"overview","images":"portfolio","image":"portfolio",
     "life-buoy":"support","headset":"support","calendar-days":"calendar","calendar":"calendar",
-    "calendar-check":"calendar","calendar-clock":"calendar","user-round-check":"staff"
+    "calendar-check":"calendar","calendar-clock":"calendar","user-round-check":"staff",
+    "shield-check":"shield","calendar-check-2":"bookable"
   };
   var cache = Object.create(null);
+  // Standalone artwork follows the existing rose-gold icon palette.
+  var supplemental = {"shield":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 96 96\"><defs><linearGradient id=\"a\" x2=\".85\" y2=\"1\"><stop stop-color=\"#fff1e8\"/><stop offset=\".47\" stop-color=\"#e9b5a6\"/><stop offset=\"1\" stop-color=\"#b77c70\"/></linearGradient><linearGradient id=\"b\" x2=\"1\" y2=\"1\"><stop stop-color=\"#fff7ef\"/><stop offset=\"1\" stop-color=\"#e6b3a3\"/></linearGradient></defs><path d=\"M48 8Q63 19 79 21V47Q77 70 48 86Q19 70 17 47V21Q34 19 48 8Z\" fill=\"url(#a)\" stroke=\"#b98175\" stroke-width=\"2\"/><path d=\"M48 16Q61 25 71 26V47Q70 65 48 77Q26 65 25 47V26Q37 24 48 16Z\" fill=\"url(#b)\" stroke=\"#fff5ee\" stroke-width=\"2\"/><path d=\"m33 46 10 10 20-22\" fill=\"none\" stroke=\"#a66e63\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M80 6q1 9 10 11-9 2-10 11-2-9-11-11 9-2 11-11Z\" fill=\"#edc7ad\"/></svg>","bookable":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 96 96\"><defs><linearGradient id=\"a\" x2=\"1\" y2=\"1\"><stop stop-color=\"#fff3eb\"/><stop offset=\"1\" stop-color=\"#dba396\"/></linearGradient><linearGradient id=\"b\" x2=\"0\" y2=\"1\"><stop stop-color=\"#eec2b5\"/><stop offset=\"1\" stop-color=\"#b87d70\"/></linearGradient></defs><rect x=\"10\" y=\"18\" width=\"70\" height=\"65\" rx=\"12\" fill=\"url(#a)\" stroke=\"#b98175\" stroke-width=\"2\"/><path d=\"M22 18h46q12 0 12 12v10H10V30q0-12 12-12Z\" fill=\"url(#b)\"/><path d=\"M27 10v17M62 10v17\" stroke=\"#ad786c\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M27 10v13M62 10v13\" stroke=\"#f8dbce\" stroke-width=\"3\" stroke-linecap=\"round\"/><g fill=\"#c58f83\"><rect x=\"23\" y=\"48\" width=\"10\" height=\"9\" rx=\"2\"/><rect x=\"40\" y=\"48\" width=\"10\" height=\"9\" rx=\"2\"/><rect x=\"57\" y=\"48\" width=\"10\" height=\"9\" rx=\"2\"/><rect x=\"23\" y=\"64\" width=\"10\" height=\"9\" rx=\"2\"/><rect x=\"40\" y=\"64\" width=\"10\" height=\"9\" rx=\"2\"/></g><circle cx=\"73\" cy=\"72\" r=\"19\" fill=\"#dce9d7\" stroke=\"#fffaf6\" stroke-width=\"3\"/><path d=\"m64 72 6 6 12-13\" fill=\"none\" stroke=\"#63876b\" stroke-width=\"4.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"};
+  Object.keys(supplemental).forEach(function(key) {
+    cache[key] = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(supplemental[key]);
+  });
   function paintBrandIcons() {
     document.querySelectorAll("svg[data-lucide], svg.lucide").forEach(function (svg) {
       var name = svg.getAttribute("data-lucide");

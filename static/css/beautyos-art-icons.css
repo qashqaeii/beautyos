@@ -88,3 +88,6 @@ body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-k
  body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-kpis .suite-kpi small { font-size:11px; }
  body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-card .suite-icon-action--label { min-width:44px; }
 }
+
+/* Supplemental artwork shares the frameless KPI footprint. */
+.members-kpis svg.beautyos-art-icon,.staff-board-kpis svg.beautyos-art-icon{background-color:transparent;box-shadow:none;border:0;}
