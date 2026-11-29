@@ -1,6 +1,7 @@
 from django import forms
 from django.core.exceptions import ValidationError
 
+from apps.core.fields import TomanAmountField
 from apps.core.forms import PersianForm, PersianModelForm
 from apps.inventory.models import InventoryCategory, InventoryItem
 
@@ -47,7 +48,12 @@ def inventory_category_queryset(salon):
     return InventoryCategory.objects.filter(salon=salon).order_by("name")
 
 
-class InventoryItemCreateForm(PersianForm):
+class InventoryPriceForm(PersianForm):
+    purchase_price_toman = TomanAmountField(min_value=0, max_value=2**63-1, required=False, label="قیمت خرید هر واحد")
+    sale_price_toman = TomanAmountField(min_value=0, max_value=2**63-1, required=False, label="قیمت فروش هر واحد")
+
+
+class InventoryItemCreateForm(InventoryPriceForm):
     inventory_product_name = forms.CharField(
         max_length=120,
         widget=forms.TextInput(

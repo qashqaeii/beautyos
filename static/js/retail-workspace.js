@@ -17,7 +17,8 @@ function update(){
 }
 document.querySelectorAll("[data-retail-open]").forEach(el=>el.addEventListener("click",()=>{dialog.showModal();update();}));
 dialog.querySelectorAll("[data-retail-close]").forEach(el=>el.addEventListener("click",()=>dialog.close()));
-form.addEventListener("input",update);form.addEventListener("change",update);
+item.addEventListener("change",()=>{ const s=stock[item.value]; const display=price.closest("[data-toman-amount]")?.querySelector("input[type=text]"); if(display){display.value=s&&Number(s.sale_price)>0?s.sale_price:"";display.dispatchEvent(new Event("input",{bubbles:true}));}else{price.value=s&&Number(s.sale_price)>0?s.sale_price:"";} requestAnimationFrame(update); });
+form.addEventListener("input",()=>requestAnimationFrame(update));form.addEventListener("change",update);
 dialog.querySelectorAll("[data-filter-select]").forEach(input=>{
  const select=document.getElementById(input.dataset.filterSelect);if(!select)return;
  const options=Array.from(select.options).map(o=>o.cloneNode(true));

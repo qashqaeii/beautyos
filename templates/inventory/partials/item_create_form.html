@@ -73,6 +73,7 @@
         {% if form.minimum_quantity.errors %}<p class="inventory-form-field__error">{{ form.minimum_quantity.errors.0 }}</p>{% endif %}
       </div>
     </div>
+    {% include "inventory/partials/price_fields.html" %}
   </div>
   </div>
 

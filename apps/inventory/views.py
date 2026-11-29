@@ -9,11 +9,13 @@ from apps.inventory.forms import (
     InventoryCategoryForm,
     InventoryCategoryQuickForm,
     InventoryItemCreateForm,
+    InventoryPriceForm,
     StockQuantityForm,
     inventory_category_queryset,
 )
 from apps.inventory.models import InventoryCategory, InventoryItem, StockMovement
-from apps.inventory.services import apply_movement, create_inventory_item
+from apps.inventory.services import apply_movement, create_inventory_item, update_inventory_prices
+from django.views.decorators.http import require_http_methods
 from apps.salons.decorators import salon_required
 from apps.salons.permissions_policy import P_INVENTORY_MANAGE, require_permission
 
@@ -52,6 +54,7 @@ def _inventory_list_context(
         "query": query,
         "category_key": category_key,
         "low_count": low_count,
+        "stock_value": sum(i.stock_value_toman for i in items),
         "form": item_form,
         "create_modal_open": create_modal_open,
         "category_panel_open": category_panel_open,
@@ -93,6 +96,9 @@ def _handle_item_create_post(request):
             minimum_quantity=data["minimum_quantity"] or 0,
             category=data.get("category"),
             initial_quantity=data.get("initial_quantity") or 0,
+            purchase_price_toman=data.get("purchase_price_toman") or 0,
+            sale_price_toman=data.get("sale_price_toman") or 0,
+            actor=request.user,
         )
         messages.success(request, "محصول ثبت شد.")
         return True, item_form, category_panel_open, category_error, new_category_name
@@ -230,3 +236,22 @@ def stock_out(request, pk):
             "submit_label": "ثبت مصرف",
         },
     )
+
+
+@salon_required
+@require_permission(P_INVENTORY_MANAGE)
+@require_http_methods(["GET", "POST"])
+def item_prices(request, pk):
+    item = get_object_or_404(InventoryItem.scoped(request.salon), pk=pk)
+    form = InventoryPriceForm(request.POST if request.method == "POST" else None,
+        initial={"purchase_price_toman": item.purchase_price_toman, "sale_price_toman": item.sale_price_toman})
+    if request.method == "POST" and form.is_valid():
+        update_inventory_prices(salon=request.salon, item_id=item.pk, actor=request.user,
+            purchase=form.cleaned_data["purchase_price_toman"] or 0,
+            sale=form.cleaned_data["sale_price_toman"] or 0)
+        messages.success(request, "قیمت محصول به‌روزرسانی شد.")
+        return redirect("inventory:list")
+    from apps.audit.models import AuditLog
+    history = AuditLog.objects.filter(salon=request.salon, entity_type="inventory_price",
+        entity_id=str(item.pk)).order_by("-pk")[:20]
+    return render(request, "inventory/prices.html", {"item": item, "form": form, "history": history})

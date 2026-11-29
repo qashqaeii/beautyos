@@ -85,7 +85,7 @@ def product_sales(request):
         agg = active.aggregate(revenue=Sum("revenue_toman"), cost=Sum("cost_toman"), count=Count("pk"), products=Count("item_id", distinct=True))
         totals = {"revenue": agg["revenue"] or 0, "count": agg["count"], "products": agg["products"], "profit": (agg["revenue"] or 0) - (agg["cost"] or 0)}
         page = Paginator(sales, 6).get_page(request.GET.get("page"))
-    items = {str(item.pk): {"quantity": str(item.quantity), "unit": item.unit} for item in form.fields["item"].queryset}
+    items = {str(item.pk): {"quantity": str(item.quantity), "unit": item.unit, "sale_price": str(item.sale_price_toman)} for item in form.fields["item"].queryset}
     return render(request, "finance/product_sales.html", {
         **span, "form": form, "can_report": can_report, "page": page,
         "totals": totals, "q": q, "sales_range": range_key, "item_stock": items,

@@ -1,0 +1,5 @@
+{% load static %}<div class="inventory-form-grid" data-inventory-prices>
+<div class="inventory-form-field"><label class="field-label" for="{{ form.purchase_price_toman.id_for_label }}">{{ form.purchase_price_toman.label }}</label>{{ form.purchase_price_toman }}{{ form.purchase_price_toman.errors }}</div>
+<div class="inventory-form-field"><label class="field-label" for="{{ form.sale_price_toman.id_for_label }}">{{ form.sale_price_toman.label }}</label>{{ form.sale_price_toman }}{{ form.sale_price_toman.errors }}</div>
+<div style="grid-column:1/-1;padding:8px 10px;border-radius:9px;background:var(--color-accent-soft);font-size:12px" aria-live="polite"><span data-price-profit>سود هر واحد: —</span> · <span data-price-margin>حاشیه سود: —</span></div>
+</div><script defer src="{% static 'js/inventory-prices.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>

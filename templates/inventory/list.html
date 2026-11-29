@@ -58,7 +58,7 @@
     </button>
   </header>
 
-  <section class="suite-kpis suite-kpis--two"><article class="suite-kpi"><span class="suite-icon"><i data-lucide="boxes" aria-hidden="true"></i></span><div><small>اقلام در فهرست فعلی</small><strong>{{ inventory_page.paginator.count|fa_num }}</strong></div></article><article class="suite-kpi"><span class="suite-icon"><i data-lucide="alert-circle" aria-hidden="true"></i></span><div><small>نیازمند تأمین در فهرست فعلی</small><strong>{{ low_count|fa_num }}</strong></div></article></section>
+  <section class="suite-kpis suite-kpis--two"><article class="suite-kpi"><span class="suite-icon"><i data-lucide="boxes" aria-hidden="true"></i></span><div><small>اقلام در فهرست فعلی</small><strong>{{ inventory_page.paginator.count|fa_num }}</strong></div></article><article class="suite-kpi"><span class="suite-icon"><i data-lucide="alert-circle" aria-hidden="true"></i></span><div><small>نیازمند تأمین در فهرست فعلی</small><strong>{{ low_count|fa_num }}</strong></div></article></section><p class="text-sm text-ink-secondary">ارزش موجودی فهرست فعلی بر اساس قیمت خرید: {{ stock_value|fa_money }} تومان (اقلام بدون قیمت خرید، صفر لحاظ شده‌اند)</p>
   <form method="get" class="inventory-page__filters suite-filter-bar" role="search">
     <label class="sr-only" for="inventory-search-input">جست‌وجوی محصول</label>
     <div class="inventory-page__search">
@@ -105,7 +105,7 @@
           <th scope="col">محصول</th>
           <th scope="col">دسته‌بندی</th>
           <th scope="col">موجودی</th>
-          <th scope="col">حداقل موجودی</th>
+          <th scope="col">حداقل موجودی</th><th scope="col">خرید (تومان)</th><th scope="col">فروش (تومان)</th>
           <th scope="col" class="inventory-table__actions-head">عملیات</th>
         </tr>
       </thead>
@@ -127,7 +127,7 @@
             {% endif %}
           </td>
           <td class="inventory-table__min tabular-nums">{{ item.minimum_quantity|fa_qty }} {{ item.unit }}</td>
-          <td class="inventory-table__actions">
+          <td>{% if item.purchase_price_toman %}{{ item.purchase_price_toman|fa_money }}{% else %}—{% endif %}</td><td>{% if item.sale_price_toman %}{{ item.sale_price_toman|fa_money }}{% else %}—{% endif %}</td><td class="inventory-table__actions"><a href="{% url 'inventory:prices' pk=item.pk %}" class="inventory-action-link">قیمت‌گذاری</a>
             <a href="{% url 'inventory:stock_in' pk=item.pk %}" class="inventory-action-link"><i data-lucide="arrow-down-to-line" aria-hidden="true"></i>ثبت ورود</a>
             <a href="{% url 'inventory:stock_out' pk=item.pk %}" class="inventory-action-link"><i data-lucide="arrow-up-from-line" aria-hidden="true"></i>ثبت مصرف</a>
           </td>
@@ -158,7 +158,7 @@
         <span class="tabular-nums">{{ item.quantity|fa_qty }} {{ item.unit }}</span>
         {% endif %}
       </div>
-      <div class="inventory-card__actions">
+      <div class="inventory-card__actions"><a href="{% url 'inventory:prices' pk=item.pk %}" class="btn-secondary btn-secondary--compact">قیمت‌گذاری</a>
         <a href="{% url 'inventory:stock_in' pk=item.pk %}" class="btn-secondary btn-secondary--compact">ثبت ورود</a>
         <a href="{% url 'inventory:stock_out' pk=item.pk %}" class="btn-secondary btn-secondary--compact">ثبت مصرف</a>
       </div>

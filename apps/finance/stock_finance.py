@@ -33,11 +33,8 @@ def set_unit_cost(*,salon,item_id,unit_cost,actor):
     _positive(unit_cost)
     item=InventoryItem.scoped(salon).select_for_update().filter(pk=item_id).first()
     if not item: raise ValidationError("کالا یافت نشد.")
-    if item.purchase_price_toman!=unit_cost:
-        item.purchase_price_toman=unit_cost
-        item.save(update_fields=["purchase_price_toman","updated_at"])
-        _audit(salon,actor,item,"inventory_item","تعیین بهای واحد",{"unit_cost":unit_cost})
-    return item
+    from apps.inventory.services import update_inventory_prices
+    return update_inventory_prices(salon=salon,item_id=item.pk,actor=actor,purchase=unit_cost)
 
 
 @transaction.atomic

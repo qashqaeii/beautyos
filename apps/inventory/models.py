@@ -39,6 +39,12 @@ class InventoryItem(TenantModelMixin, TimeStampedModel):
     quantity = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     minimum_quantity = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     purchase_price_toman = models.BigIntegerField(default=0)
+    sale_price_toman = models.BigIntegerField(default=0)
+
+    @property
+    def stock_value_toman(self):
+        return self.quantity * self.purchase_price_toman
+
 
     class Meta:
         indexes = [models.Index(fields=["salon", "name"])]
