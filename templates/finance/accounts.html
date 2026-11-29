@@ -1,9 +1,14 @@
 {% extends "layouts/app_shell.html" %}
 {% load static format_tags %}
+{% block workspace_header %}{% endblock %}
+{% block shell_modifier %}luna-finance-shell{% endblock %}
 {% block page_title %}حساب‌های مالی{% endblock %}
 {% block page_subtitle %}مدیریت موجودی، حساب‌ها و گردش وجوه سالن{% endblock %}
 {% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/luna-finance.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">{% endblock %}
 {% block content %}
+<div class="finance-page finance-page--accounts" dir="rtl">
+<header class="finance-page__header finance-page__header--premium"><div class="luna-finance-hero-art" aria-hidden="true"><img src="{% static 'images/finance-hero-approved.webp' %}?v={{ BEAUTYOS_ASSET_VERSION }}" alt=""></div><div class="finance-page__headline"><span class="finance-page__head-icon"><i data-lucide="wallet-cards" aria-hidden="true"></i></span><div class="finance-page__heading-copy"><h1 class="finance-page__title">حساب‌های مالی</h1><p class="luna-finance-subtitle">مدیریت موجودی، حساب‌ها و گردش وجوه سالن</p></div></div></header>
+{% with tab="accounts" can_manage_expenses=True %}{% if "expense.manage" in membership_permissions %}{% include "finance/partials/workspace_tabs.html" %}{% else %}{% include "finance/partials/workspace_tabs.html" with can_manage_expenses=False %}{% endif %}{% endwith %}
 <div class="fin-accounts-workspace" dir="rtl">
   <section class="fin-panel fin-accounts-overview" aria-labelledby="fin-accounts-overview-title">
     <header class="fin-panel-head">
@@ -60,5 +65,6 @@
       {% empty %}<div class="fin-accounts-empty fin-accounts-empty--small"><i data-lucide="receipt" aria-hidden="true"></i><div><strong>هنوز گردشی ثبت نشده است</strong><p>گردش‌های ثبت‌شده در این بخش نمایش داده می‌شوند.</p></div></div>{% endfor %}
     </section>
   </div>
+</div>
 </div>
 {% endblock %}

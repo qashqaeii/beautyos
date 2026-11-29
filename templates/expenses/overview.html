@@ -13,6 +13,7 @@
   <div class="expenses-hero__identity"><span class="expenses-hero__icon"><i data-lucide="coins" aria-hidden="true"></i></span><div><h1>هزینه‌های سالن</h1><p>ثبت و مدیریت هزینه‌های جاری سالن</p></div></div>
   <div class="expenses-hero__art" aria-hidden="true"><i data-lucide="receipt-text"></i><i data-lucide="coins"></i><i data-lucide="calculator"></i></div>
 </header>
+{% include "finance/partials/workspace_tabs.html" with tab="expenses" can_manage_expenses=True %}
 {% if messages %}<div role="status">{% for message in messages %}<p class="inventory-page__flash text-sm">{{ message }}</p>{% endfor %}</div>{% endif %}
 <section class="expenses-kpis" aria-label="خلاصه مالی ماه انتخاب‌شده">
   <article><span class="expenses-kpi-icon expenses-kpi-icon--green"><i data-lucide="wallet" aria-hidden="true"></i></span><div><p>دریافتی ماه</p><strong><bdi>{{ revenue_total|fa_money }}</bdi> <small>تومان</small></strong><small>{{ month_label|persian_digits }}</small></div></article>

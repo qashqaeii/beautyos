@@ -11,7 +11,7 @@ from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 from apps.commissions.services import create_settlement
 from apps.finance.dashboard import finance_dashboard
 from apps.finance.forms import DepositEntryForm, PaymentForm, SalonDebtForm, SalonDebtPaymentForm
-from apps.finance.models import Invoice, Payment, SalonDebt
+from apps.finance.models import CashClose, Invoice, Payment, SalonDebt
 from apps.finance.services import (
     commission_day_overview,
     customer_payment_queryset,
@@ -179,8 +179,10 @@ def _finance_overview_context(
         invoice_page = Paginator(invoices.order_by("-created_at", "-pk"), 5).get_page(get_query.get("invoice_page", 1))
     from apps.expenses.forms import ExpenseForm
     from django.utils import timezone
+    cash_close_record = CashClose.scoped(request.salon).filter(day=range_ctx["selected_day"]).first() if tab == "cash" else None
     return {
         **range_ctx,
+        "cash_close_record": cash_close_record,
         "expense_form": ExpenseForm(initial={"expense_date": timezone.localdate()}) if has_permission(membership, P_EXPENSE_MANAGE) and tab in ("cash", "income") else None,
         "expense_modal_open": False,
         "expense_return_url": _finance_return_url(get_query),

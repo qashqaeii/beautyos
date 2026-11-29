@@ -65,15 +65,7 @@
       </div>
     </div>
   </header>
-  <nav class="finance-page__tabs finance-phase2-tabs" aria-label="بخش‌های مالی">
-    <a href="{% url 'finance:overview' %}?tab=income" class="finance-page__tab {% if tab == 'income' %}is-active{% endif %}" {% if tab == 'income' %}aria-current="page"{% endif %}><i data-lucide="layout-dashboard" aria-hidden="true"></i><span>نمای کلی</span></a>
-    <a href="{% url 'finance:overview' %}?tab=cash" class="finance-page__tab {% if tab == 'cash' %}is-active{% endif %}" {% if tab == 'cash' %}aria-current="page"{% endif %}><i data-lucide="wallet" aria-hidden="true"></i><span>صندوق</span></a>
-    <a href="{% url 'finance:overview' %}?tab=receipts" class="finance-page__tab {% if tab == 'receipts' %}is-active{% endif %}" {% if tab == 'receipts' %}aria-current="page"{% endif %}><i data-lucide="receipt-text" aria-hidden="true"></i><span>فاکتورها و رسیدها</span></a>
-    {% if can_manage_expenses %}<a href="{% url 'expenses:overview' %}" class="finance-page__tab"><i data-lucide="layers" aria-hidden="true"></i><span>هزینه‌ها</span></a>{% endif %}
-    <a href="{% url 'finance:overview' %}?tab=debts" class="finance-page__tab {% if tab == 'debts' %}is-active{% endif %}" {% if tab == 'debts' %}aria-current="page"{% endif %}><i data-lucide="arrow-left-right" aria-hidden="true"></i><span>بدهی و مطالبات</span></a>
-    <a href="{% url 'finance:accounts' %}" class="finance-page__tab"><i data-lucide="landmark" aria-hidden="true"></i><span>حساب‌ها</span></a>
-    <a href="{% url 'finance:overview' %}?tab=reports" class="finance-page__tab {% if tab == 'reports' %}is-active{% endif %}" {% if tab == 'reports' %}aria-current="page"{% endif %}><i data-lucide="chart-no-axes-combined" aria-hidden="true"></i><span>گزارش‌ها</span></a>
-  </nav>
+  {% include "finance/partials/workspace_tabs.html" %}
   {% if tab == 'commissions' %}
   <section class="finance-page__range-bar finance-comm-filter" aria-label="جستجو و تاریخ تسویه">
     <form method="get" class="suite-filter-form finance-comm-search" role="search">
@@ -166,10 +158,14 @@
       <article class="finance-stat-card"><span class="luna-finance-stat-icon"><i data-lucide="users-round" aria-hidden="true"></i></span><p class="finance-stat-card__label">مطالبات باز</p><p class="finance-stat-card__value"><bdi>{{ dashboard.receivable_total|fa_money }}</bdi> <span class="finance-stat-card__unit">تومان</span></p><p class="finance-stat-card__hint">مانده خدمات انجام‌شده</p></article>
       <article class="finance-stat-card finance-stat-card--warning"><span class="luna-finance-stat-icon"><i data-lucide="arrow-down-to-line" aria-hidden="true"></i></span><p class="finance-stat-card__label">بدهی باز سالن</p><p class="finance-stat-card__value"><bdi>{{ dashboard.debt_total|fa_money }}</bdi> <span class="finance-stat-card__unit">تومان</span></p><p class="finance-stat-card__hint">مانده فعلی بدهی‌ها</p></article>
     </div>
+    <section class="finance-method-strip" aria-label="تفکیک دریافتی ثبت‌شده">
+      {% for method in dashboard.methods %}<div><span>{{ method.name }}</span><strong><bdi>{{ method.amount|fa_money }}</bdi> <small>تومان</small></strong></div>{% endfor %}
+      <div class="finance-method-net"><span>خالص دریافتی پس از استرداد</span><strong><bdi>{{ dashboard.net_received|fa_money }}</bdi> <small>تومان</small></strong></div>
+    </section>
     <div class="finance-cash-tools">
-      <article class="fin-panel finance-cash-tool"><span class="finance-cash-tool-art"><i data-lucide="scissors" aria-hidden="true"></i></span><div><h2>فاکتور خدمات</h2><p class="fin-muted">خدمات انجام‌شده و دریافت‌های مرتبط</p><strong>{{ cash_invoice_total|fa_money }} تومان</strong><a href="{% url 'finance:invoices' %}">مشاهده فاکتورها</a></div></article>
-      {% if can_payment_create %}<article class="fin-panel finance-cash-tool"><span class="finance-cash-tool-art"><i data-lucide="shopping-bag" aria-hidden="true"></i></span><div><h2>فروش محصولات</h2><p class="fin-muted">خالص فروش محصولات در بازه</p><strong>{{ dashboard.product_revenue|fa_money }} تومان</strong><a href="{% url 'finance:product_sales' %}">ثبت فروش محصول</a></div></article>
-      <article class="fin-panel finance-cash-tool"><span class="finance-cash-tool-art"><i data-lucide="lock" aria-hidden="true"></i></span><div><h2>کنترل روزانه صندوق</h2><p class="fin-muted">ثبت موجودی پایان روز و مغایرت‌ها</p><a class="btn-primary" href="{% url 'finance:cash_close' %}?day={{ selected_day|date:'Y-m-d' }}">بستن صندوق روز</a></div></article>{% endif %}
+      <article class="fin-panel finance-cash-tool"><span class="finance-cash-tool-art"><i data-lucide="receipt-text" aria-hidden="true"></i></span><div><h2>فاکتور خدمات</h2><p class="fin-muted">خدمات انجام‌شده و دریافت‌های مرتبط</p><strong>{{ cash_invoice_total|fa_money }} تومان</strong><a href="{% url 'finance:invoices' %}">مشاهده فاکتورها</a></div></article>
+      {% if can_payment_create %}<article class="fin-panel finance-cash-tool"><span class="finance-cash-tool-art"><i data-lucide="boxes" aria-hidden="true"></i></span><div><h2>فروش محصولات</h2><p class="fin-muted">خالص فروش محصولات در بازه</p><strong>{{ dashboard.product_revenue|fa_money }} تومان</strong><a href="{% url 'finance:product_sales' %}">ثبت فروش محصول</a></div></article>
+      <article class="fin-panel finance-cash-tool"><span class="finance-cash-tool-art"><i data-lucide="lock" aria-hidden="true"></i></span><div><h2>کنترل روزانه صندوق</h2><p class="fin-muted">{% if cash_close_record %}<span class="finance-close-status is-closed">ثبت پایان روز انجام شده</span>{% else %}<span class="finance-close-status">پایان روز ثبت نشده</span>{% endif %}</p><a class="btn-primary" href="{% url 'finance:cash_close' %}?day={{ selected_day|date:'Y-m-d' }}">{% if cash_close_record %}مشاهده صورت‌وضعیت{% else %}بستن صندوق روز{% endif %}</a></div></article>{% endif %}
     </div>
     {% endif %}
 

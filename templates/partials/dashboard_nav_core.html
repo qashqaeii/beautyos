@@ -5,7 +5,7 @@
 </a>
 {% endif %}
 {% if nav_management %}
-<a href="{% url 'dashboard:management' %}" class="nav-link {% if request.resolver_match.namespace == 'salons_members' or request.resolver_match.app_name == 'customers' or request.resolver_match.app_name == 'dashboard' and request.resolver_match.url_name == 'management' %}nav-link-active{% endif %}" {% if request.resolver_match.namespace == 'salons_members' or request.resolver_match.app_name == 'customers' or request.resolver_match.app_name == 'dashboard' and request.resolver_match.url_name == 'management' %}aria-current="page"{% endif %} title="مدیریت">
+<a href="{% url 'dashboard:management' %}" class="nav-link {% if request.resolver_match.app_name == 'finance' or request.resolver_match.app_name == 'expenses' or request.resolver_match.namespace == 'salons_members' or request.resolver_match.app_name == 'customers' or request.resolver_match.app_name == 'dashboard' and request.resolver_match.url_name == 'management' %}nav-link-active{% endif %}" {% if request.resolver_match.app_name == 'finance' or request.resolver_match.app_name == 'expenses' or request.resolver_match.namespace == 'salons_members' or request.resolver_match.app_name == 'customers' or request.resolver_match.app_name == 'dashboard' and request.resolver_match.url_name == 'management' %}aria-current="page"{% endif %} title="مدیریت">
   <i data-lucide="briefcase" class="beautyos-lucide beautyos-lucide--nav"></i>
   <span class="nav-label">مدیریت</span>
 </a>

@@ -15,7 +15,7 @@
   {% if form.errors %}<div class="luna-modal-errors" role="alert">{{ form.errors }}</div>{% endif %}
   {% if close %}
   <section class="fin-panel cash-close-result">
-    <header class="fin-panel-head"><h2><i data-lucide="lock" aria-hidden="true"></i>صندوق بسته شده</h2><span>{{ close.created_at|fa_jalali_datetime }}</span></header>
+    <header class="fin-panel-head"><h2><i data-lucide="lock" aria-hidden="true"></i>صندوق بسته شده</h2><span>{{ close.created_at|fa_jalali_datetime }}</span><button type="button" class="btn-secondary cash-print-button" onclick="window.print()">چاپ گزارش پایان روز</button></header>
     <div class="fin-line"><span>موجودی آغاز روز</span><bdi>{{ close.opening_toman|fa_money }} تومان</bdi></div>
     <div class="fin-line"><span>دریافتی نقدی هنگام بستن</span><bdi>{{ close.cash_received_toman|fa_money }} تومان</bdi></div>
     <div class="fin-line"><span>سایر ورود / خروج</span><bdi>{{ close.other_in_toman|fa_money }} / {{ close.cash_out_toman|fa_money }} تومان</bdi></div>
