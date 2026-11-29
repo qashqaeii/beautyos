@@ -1,0 +1,12 @@
+/* Approved BeautyOS artwork. Preserve SVG layout and Lucide fallback. */
+svg.beautyos-art-icon { background-image:var(--beautyos-art); background-position:center; background-size:contain; background-repeat:no-repeat; flex-shrink:0; }
+svg.beautyos-art-icon > * { opacity:0; }
+body.theme-app .maison-app :is(.management-hub-emblem,.management-hub-link-icon,.dashboard-mgmt-card__icon,.management-hero-emblem):has(.beautyos-art-icon) {
+ background:transparent!important; border:0!important; box-shadow:none!important;
+}
+body.theme-app .maison-app .management-hub-link-icon:has(.beautyos-art-icon) { width:32px; height:32px; }
+body.theme-app .maison-app .management-hub-link-icon svg.beautyos-art-icon { width:30px; height:30px; }
+body.theme-app .maison-app .management-hub-emblem svg.beautyos-art-icon { width:32px; height:32px; }
+body.theme-app .maison-app .management-hero-emblem svg.beautyos-art-icon { width:46px; height:46px; }
+body.theme-app .maison-app > .executive-sidebar .nav-link svg.beautyos-art-icon { width:25px; height:25px; }
+body.theme-app .maison-app > .executive-sidebar .luna-active-salon svg.beautyos-art-icon { width:24px; height:24px; }
