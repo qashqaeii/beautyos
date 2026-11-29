@@ -22,7 +22,8 @@
     "user-plus":"members","percent":"commission","sparkles":"specialist",
     "concierge-bell":"reception","briefcase":"management","briefcase-business":"management",
     "settings":"management","layout-dashboard":"overview","images":"portfolio","image":"portfolio",
-    "life-buoy":"support","headset":"support","calendar-days":"calendar","calendar":"calendar"
+    "life-buoy":"support","headset":"support","calendar-days":"calendar","calendar":"calendar",
+    "calendar-check":"calendar","calendar-clock":"calendar","user-round-check":"staff"
   };
   var cache = Object.create(null);
   function paintBrandIcons() {

@@ -11,7 +11,7 @@
 
 {% block content %}
 <div
-  class="staff-team-page staff-board-v2{% if view_mode == 'card' and staff_list|length >= 4 %} staff-board-v2--balanced{% elif view_mode == 'table' and staff_list|length >= 6 %} staff-board-v2--table-balanced{% endif %}"
+  class="staff-team-page staff-board-v2 staff-editorial-team{% if view_mode == 'card' and staff_list|length == 1 %} staff-editorial-team--single{% elif view_mode == 'card' and staff_list|length == 2 %} staff-editorial-team--pair{% endif %}{% if view_mode == 'card' and staff_list|length >= 4 %} staff-board-v2--balanced{% elif view_mode == 'table' and staff_list|length >= 6 %} staff-board-v2--table-balanced{% endif %}"
   {% if can_add_staff %}
   x-data="{
     createOpen: {{ create_modal_open|yesno:'true,false' }},
@@ -136,11 +136,11 @@
           {% if s.directory_bookable %}<span class="staff-team-badge staff-team-badge--ok">قابل رزرو</span>{% elif not s.directory_active %}<span class="staff-team-badge staff-team-badge--muted">غیرفعال</span>{% else %}<span class="staff-team-badge staff-team-badge--muted">غیرقابل رزرو</span>{% endif %}
         </header>
         <dl class="staff-team-card__stats">
-          <div class="staff-team-card__stat"><dt><i data-lucide="calendar-days" aria-hidden="true"></i>نوبت امروز</dt><dd>{{ s.today_count|fa_num }}</dd></div>
-          <div class="staff-team-card__stat"><dt><i data-lucide="layers-2" aria-hidden="true"></i>خدمت</dt><dd>{{ s.service_count|fa_num }}</dd></div>
+          <div class="staff-team-card__stat"><dt><i data-lucide="calendar-days" aria-hidden="true"></i>نوبت‌های امروز</dt><dd>{{ s.today_count|fa_num }}</dd></div>
+          <div class="staff-team-card__stat"><dt><i data-lucide="scissors" aria-hidden="true"></i>تعداد خدمات</dt><dd>{{ s.service_count|fa_num }}</dd></div>
         </dl>
         <div class="suite-card-actions">
-          <a href="{% url 'staff:detail' pk=s.pk %}" class="staff-team-card__profile-link"><i data-lucide="user-round" aria-hidden="true"></i>مشاهده پروفایل</a>
+          <a href="{% url 'staff:detail' pk=s.pk %}" class="staff-team-card__profile-link"><i data-lucide="contact-round" aria-hidden="true"></i>مشاهده پروفایل</a>
           <a class="suite-icon-action suite-icon-action--label" href="{% url 'staff:detail' pk=s.pk %}?edit=1" aria-label="ویرایش {{ s.full_display_name }}"><i data-lucide="pencil" aria-hidden="true"></i><span>ویرایش</span></a>
           <a class="suite-icon-action" href="{% url 'staff:hours' pk=s.pk %}" title="ساعات کاری" aria-label="ساعات کاری {{ s.full_display_name }}"><i data-lucide="clock" aria-hidden="true"></i></a>
         </div>
