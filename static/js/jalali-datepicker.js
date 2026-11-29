@@ -242,6 +242,7 @@
       },
       handleEscapeKey(event) {
         if (!this.open) return;
+        event.preventDefault();
         event.stopPropagation();
         this.closeCalendar();
       },
@@ -335,6 +336,13 @@
             /* noop */
           }
         }
+        const dialog = anchor?.closest("dialog");
+        if (dialog && this._jalaliDialog !== dialog) {
+          if (this._jalaliDialog && this._jalaliDialogClose) this._jalaliDialog.removeEventListener("close", this._jalaliDialogClose);
+          this._jalaliDialog = dialog;
+          this._jalaliDialogClose = () => this.closeCalendar();
+          dialog.addEventListener("close", this._jalaliDialogClose);
+        }
         this.open = true;
         const finalizeOpen = () => {
           const ready = this._finishPopoverPosition();
@@ -361,6 +369,11 @@
         });
       },
       closeCalendar() {
+        if (this._jalaliDialog && this._jalaliDialogClose) {
+          this._jalaliDialog.removeEventListener("close", this._jalaliDialogClose);
+          this._jalaliDialog = null;
+          this._jalaliDialogClose = null;
+        }
         this.open = false;
         this._unbindPopoverFollow();
         window.__beautyosJalaliCalendarOpen = false;

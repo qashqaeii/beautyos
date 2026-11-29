@@ -130,3 +130,11 @@ process.stdout.write(JSON.stringify(result));
         assert display.translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹", "0123456789")) == to_jalali(day), day
         assert selected == jalali.day, day
         assert length == (31 if jalali.month <= 6 else 30 if jalali.month <= 11 or jalali.isleap() else 29), day
+
+
+def test_debt_due_date_calendar_targets_native_dialog():
+    from apps.finance.forms import SalonDebtForm
+    form = SalonDebtForm()
+    assert form.fields["due_date"].required is False
+    assert form.fields["due_date"].widget.attrs["portal_target"] == "#debt-add-dialog"
+    assert 'x-teleport="#debt-add-dialog"' in str(form["due_date"])

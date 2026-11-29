@@ -164,6 +164,7 @@ class SalonDebtForm(PersianModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["due_date"].required = False
+        self.fields["due_date"].widget.attrs["portal_target"] = "#debt-add-dialog"
         self.fields["note"].required = False
         for name, field in self.fields.items():
             field.error_messages.update({"required": f"لطفاً {field.label} را وارد کنید.", "invalid": "مقدار واردشده معتبر نیست.", "invalid_choice": "لطفاً یک گزینه معتبر انتخاب کنید.", "max_length": "متن واردشده بیش از حد طولانی است.", "max_value": "مبلغ واردشده بیش از حد مجاز است.", "min_value": "مبلغ باید بزرگ‌تر از صفر باشد."})
