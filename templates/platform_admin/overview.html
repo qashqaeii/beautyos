@@ -12,26 +12,26 @@
       <a class="pc-button" href="{% url 'platform_admin:reports' %}"><i data-lucide="chart-no-axes-combined"></i> گزارش کامل</a>
     </div>
   </header>
-  <section class="pc-exec__kpis" aria-label="شاخص‌های اصلی">
+  <section class="pc-exec__kpis" aria-label="شاخص‌های اصلی مدیریت پلتفرم">
     <a class="pc-exec__kpi pc-exec__kpi--featured" href="{% url 'platform_admin:salons' %}">
       <span class="pc-exec__kpi-top"><span>کل سالن‌ها</span><i data-lucide="store"></i></span>
       <strong data-count="{{ kpis.salons_total }}">{{ kpis.salons_total|fa_num }}</strong>
-      <small>{{ kpis.salons_active|fa_num }} سالن فعال</small>
+      <small>{{ kpis.salons_active|fa_num }} سالن فعال · {{ kpis.salons_pending_setup|fa_num }} راه‌اندازی ناتمام</small>
     </a>
-    <a class="pc-exec__kpi" href="{% url 'platform_admin:users' %}">
-      <span class="pc-exec__kpi-top"><span>کاربران سیستم</span><i data-lucide="users-round"></i></span>
-      <strong data-count="{{ kpis.users_total }}">{{ kpis.users_total|fa_num }}</strong>
-      <small>{{ kpis.users_recent|fa_num }} ثبت‌نام در بازه</small>
+    <a class="pc-exec__kpi" href="{% url 'platform_admin:subscriptions' %}">
+      <span class="pc-exec__kpi-top"><span>اشتراک‌های فعال زمانی</span><i data-lucide="badge-check"></i></span>
+      <strong data-count="{{ command.subscription_active }}">{{ command.subscription_active|fa_num }}</strong>
+      <small>براساس وضعیت و تاریخ اعتبار؛ نه پرداخت تأییدشده</small>
     </a>
-    <a class="pc-exec__kpi" href="{% url 'platform_admin:reports' %}">
-      <span class="pc-exec__kpi-top"><span>نوبت‌های ثبت‌شده</span><i data-lucide="calendar-check"></i></span>
-      <strong data-count="{{ kpis.bookings_count }}">{{ kpis.bookings_count|fa_num }}</strong>
-      <small>{{ kpis.bookings_public|fa_num }} رزرو آنلاین در بازه</small>
+    <a class="pc-exec__kpi" href="{% url 'platform_admin:salons' %}">
+      <span class="pc-exec__kpi-top"><span>سالن‌های جدید</span><i data-lucide="trending-up"></i></span>
+      <strong data-count="{{ kpis.salons_recent }}">{{ kpis.salons_recent|fa_num }}</strong>
+      <small>ثبت‌نام در {{ days|fa_num }} روز اخیر</small>
     </a>
-    <a class="pc-exec__kpi" href="{% url 'platform_admin:reports' %}">
-      <span class="pc-exec__kpi-top"><span>وصولی سالن‌ها</span><i data-lucide="wallet"></i></span>
-      <strong class="pc-exec__money">{{ kpis.salon_receipts_toman|fa_money }} <em>تومان</em></strong>
-      <small>گردش مالی سالن‌ها، نه درآمد پلتفرم</small>
+    <a class="pc-exec__kpi" href="{% url 'platform_admin:salons' %}?status=setup">
+      <span class="pc-exec__kpi-top"><span>راه‌اندازی‌های ناتمام</span><i data-lucide="circle-alert"></i></span>
+      <strong data-count="{{ kpis.salons_pending_setup }}">{{ kpis.salons_pending_setup|fa_num }}</strong>
+      <small>سالن‌های نیازمند بررسی تکمیل راه‌اندازی</small>
     </a>
   </section>
   <section class="pc-exec__attention" aria-label="اقدامات نیازمند توجه">
