@@ -3,6 +3,8 @@ from django.core.paginator import Paginator
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db.models import F, Sum, Q
+from django.db import transaction
+from apps.salons.models import Salon
 from django.http import HttpResponse
 from urllib.parse import urlencode
 import csv
@@ -99,13 +101,18 @@ def rules_list(request):
 @require_permission(P_COMMISSION_MANAGE)
 def rule_create(request):
     form = CommissionRuleForm(request.POST or None, salon=request.salon)
-    if request.method == "POST" and form.is_valid():
-        rule = form.save(commit=False)
-        rule.salon = request.salon
-        rule.save()
-        messages.success(request, "قانون پورسانت ذخیره شد.")
-        return redirect("commissions:rules")
-    return render(request, "commissions/rule_form.html", {"form": form})
+    if request.method == "POST":
+        with transaction.atomic():
+            Salon.objects.select_for_update().get(pk=request.salon.pk)
+            if form.is_valid():
+                rule = form.save(commit=False)
+                rule.salon = request.salon
+                rule.save()
+                messages.success(request, "قانون پورسانت ذخیره شد.")
+                return redirect("commissions:rules")
+    staff_services = {str(staff.pk): [str(service.pk) for service in staff.services.all() if service.salon_id == request.salon.pk] for staff in form.fields["staff"].queryset.prefetch_related("services")}
+    service_prices = {str(service.pk): str(service.price_toman) for service in form.fields["service"].queryset}
+    return render(request, "commissions/rule_form.html", {"form": form, "staff_services": staff_services, "service_prices": service_prices}, status=400 if request.method == "POST" else 200)
 
 
 @salon_required

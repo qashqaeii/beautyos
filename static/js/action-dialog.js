@@ -1,7 +1,30 @@
 (function(){"use strict";
-function setup(d,remote){if(!d||d.open)return;d.addEventListener("click",e=>{const close=e.target.closest("[data-bo-close]");if(close&&remote){e.preventDefault();d.close();}});d.addEventListener("cancel",e=>{if(!remote){const a=d.querySelector("[data-bo-close]");if(a){e.preventDefault();location.assign(a.href);}}});if(remote)d.addEventListener("close",()=>d.remove(),{once:true});d.showModal();if(window.beautyosInitIcons)window.beautyosInitIcons();}
+function initCommissionRule(d){
+ const f=d.querySelector("[data-rule-form]");if(!f||f.dataset.ready)return;f.dataset.ready="1";
+ const map=JSON.parse(d.querySelector("#commission-staff-services").textContent),prices=JSON.parse(d.querySelector("#commission-service-prices").textContent);
+ const percent=f.elements.percent, fixedGroup=f.querySelector("[data-rule-fixed]"), percentGroup=f.querySelector("[data-rule-percent]");
+ const fixed=f.elements.fixed_amount_toman, staff=f.elements.staff, service=f.elements.service;
+ const fmt=new Intl.NumberFormat("fa-IR");
+ function digits(s){return String(s||"").replace(/[۰-۹٠-٩]/g,c=>String(c.charCodeAt(0)-(c.charCodeAt(0)>=1776?1776:1632))).replace(/[,٬]/g,"").replace(/٫/g,".");}
+ const fixedInputs=[...fixedGroup.querySelectorAll("input")];
+ const fixedDisplay=fixedInputs.find(x=>x.type==="text")||fixed;
+ if(digits(fixedDisplay?.value||fixed?.value)!==""&&digits(percent.value)==="")f.elements.calculation_type.value="fixed";
+ function services(){const allowed=map[staff.value]||[];for(const option of service.options){option.disabled=!!staff.value&&!!option.value&&!allowed.includes(option.value);option.hidden=option.disabled;}if(service.selectedOptions[0]?.disabled)service.value="";}
+ function sync(){const isFixed=f.elements.calculation_type.value==="fixed";percentGroup.hidden=isFixed;fixedGroup.hidden=!isFixed;percent.disabled=isFixed;percent.required=!isFixed;for(const input of fixedInputs)input.disabled=!isFixed;if(fixedDisplay)fixedDisplay.required=isFixed;
+ const raw=digits(isFixed?(fixedDisplay?.value||fixed?.value):percent.value);const amount=Number(raw),base=Number(prices[service.value]??1000000);const valid=raw!==""&&Number.isFinite(amount)&&amount>=0&&(isFixed?Number.isSafeInteger(amount):amount<=100);
+ const share=valid?(isFixed?amount:Math.floor(base*amount/100)):0;
+ d.querySelector("[data-rule-basis]").textContent=(service.value?"پیش‌نمایش با قیمت فعلی خدمت: ":"پیش‌نمایش نمونه: ")+fmt.format(base)+" تومان";
+ d.querySelector("[data-rule-share]").textContent=valid?fmt.format(share)+" تومان":"—";
+ d.querySelector("[data-rule-salon]").textContent=valid?fmt.format(base-share)+" تومان":"—";
+ d.querySelector("[data-rule-bar]").style.width=(valid&&base>0?Math.max(0,Math.min(100,share/base*100)):0)+"%";
+ d.querySelector("[data-rule-warning]").textContent=valid&&share>base?"سهم متخصص از مبلغ نمونه بیشتر است.":"مبلغ واقعی بر اساس قیمت ثبت‌شده خدمت محاسبه می‌شود.";
+ }
+ staff.addEventListener("change",()=>{services();sync();});f.addEventListener("input",sync);f.addEventListener("change",sync);f.addEventListener("click",e=>{const p=e.target.closest("[data-rule-preset]");if(p){percent.value=p.dataset.rulePreset;sync();}});
+ services();sync();
+}
+function setup(d,remote){if(!d||d.open)return;d.addEventListener("click",e=>{const close=e.target.closest("[data-bo-close]");if(close&&remote){e.preventDefault();d.close();}});d.addEventListener("cancel",e=>{if(!remote){const a=d.querySelector("[data-bo-close]");if(a){e.preventDefault();location.assign(a.href);}}});if(remote)d.addEventListener("close",()=>d.remove(),{once:true});d.showModal();if(d.matches(".bo-commission-rule"))initCommissionRule(d);if(window.beautyosInitIcons)window.beautyosInitIcons();}
 function init(){document.querySelectorAll("dialog[data-bo-auto-dialog]").forEach(d=>setup(d,false));}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 const routes=/\/(?:commissions\/rules\/new|packages\/new|portfolio\/(?:new|\d+\/edit)|staff\/\d+\/time-off|finance\/(?:product-sales\/\d+\/return|payments\/\d+\/refund))\/$/;
-let busy=false;document.addEventListener("click",async e=>{const a=e.target.closest("a[href]");if(!a||e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||a.target||a.hasAttribute("download")||a.closest("dialog"))return;const url=new URL(a.href,location.href);if(url.origin!==location.origin||!routes.test(url.pathname))return;e.preventDefault();if(busy)return;busy=true;try{const response=await fetch(url.href,{credentials:"same-origin"});if(!response.ok||response.redirected)throw Error();const doc=new DOMParser().parseFromString(await response.text(),"text/html");const source=doc.querySelector("dialog[data-bo-remote-dialog]");if(!source)throw Error();const d=document.importNode(source,true);d.removeAttribute("data-bo-auto-dialog");d.querySelectorAll("script").forEach(s=>s.remove());d.querySelectorAll("form").forEach(f=>f.action=url.href);document.body.append(d);setup(d,true);}catch(err){location.assign(url.href);}finally{busy=false;}});
+let busy=false;document.addEventListener("click",async e=>{const a=e.target.closest("a[href]");if(!a||e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||a.target||a.hasAttribute("download")||a.closest("dialog"))return;const url=new URL(a.href,location.href);if(url.origin!==location.origin||!routes.test(url.pathname))return;e.preventDefault();if(busy)return;busy=true;try{const response=await fetch(url.href,{credentials:"same-origin"});if(!response.ok||response.redirected)throw Error();const doc=new DOMParser().parseFromString(await response.text(),"text/html");const source=doc.querySelector("dialog[data-bo-remote-dialog]");if(!source)throw Error();const d=document.importNode(source,true);d.removeAttribute("data-bo-auto-dialog");d.querySelectorAll("script:not([type=\"application/json\"])").forEach(s=>s.remove());d.querySelectorAll("form").forEach(f=>f.action=url.href);document.body.append(d);setup(d,true);}catch(err){location.assign(url.href);}finally{busy=false;}});
 })();

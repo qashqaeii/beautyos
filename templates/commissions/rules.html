@@ -8,7 +8,7 @@
   {% for r in rules %}
   <article class="editorial-module-card">
     <div class="editorial-module-card__head"><span class="editorial-directory-icon" aria-hidden="true"><i data-lucide="percent"></i></span><div><h3>{{ r.name|default:"قانون" }}</h3><p>{% if r.staff %}{{ r.staff.display_name }}{% else %}همه متخصصان{% endif %}</p></div></div>
-    <div class="editorial-module-value">{% if r.percent %}{{ r.percent|fa_num }}٪{% elif r.fixed_amount_toman %}{{ r.fixed_amount_toman|fa_money }} تومان{% else %}—{% endif %}</div>
+    <div class="editorial-module-value">{% if r.percent != None %}{{ r.percent|fa_num }}٪{% elif r.fixed_amount_toman != None %}{{ r.fixed_amount_toman|fa_money }} تومان{% else %}—{% endif %}</div>
   </article>
   {% endfor %}
 </div>

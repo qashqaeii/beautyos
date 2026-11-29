@@ -1,11 +1,22 @@
 {% extends "layouts/app_shell.html" %}
 {% block page_title %}قانون پورسانت{% endblock %}
-{% block content %}<dialog class="bo-action-dialog" data-bo-auto-dialog data-bo-remote-dialog aria-labelledby="bo-action-title" dir="rtl"><header><h2 id="bo-action-title">قانون پورسانت</h2><a href="{% url 'commissions:rules' %}" data-bo-close aria-label="بستن"><i data-lucide="x" aria-hidden="true"></i></a></header><div class="bo-action-body">
-<form method="post" class="card max-w-lg space-y-4">
-  {% csrf_token %}
-  {% for field in form %}
-  <div><label class="mb-1 block text-sm">{{ field.label }}</label>{{ field }}{% if field.errors %}<p class="text-xs text-danger">{{ field.errors.0 }}</p>{% endif %}</div>
-  {% endfor %}
-  <button class="btn-primary">ذخیره</button>
+{% block content %}
+<dialog class="bo-action-dialog bo-commission-rule" data-bo-auto-dialog data-bo-remote-dialog data-fa-validation aria-labelledby="bo-action-title" dir="rtl">
+<header><div class="cr-heading"><i data-lucide="percent" aria-hidden="true"></i><div><h2 id="bo-action-title">قانون جدید پورسانت</h2><p>تعیین نحوه محاسبه سهم متخصصان</p></div></div><a class="debt-dialog-close" href="{% url 'commissions:rules' %}" data-bo-close aria-label="بستن"><i data-lucide="x" aria-hidden="true"></i></a></header>
+<form method="post" action="{% url 'commissions:rule_create' %}" data-rule-form>
+{% csrf_token %}
+<div class="cr-body">
+{{ form.non_field_errors }}
+<div class="cr-field cr-full"><label for="{{ form.name.id_for_label }}">عنوان قانون (اختیاری)</label>{{ form.name }}{{ form.name.errors }}</div>
+<div class="cr-field"><label for="{{ form.staff.id_for_label }}">متخصص</label>{{ form.staff }}{{ form.staff.errors }}</div>
+<div class="cr-field"><label for="{{ form.service.id_for_label }}">خدمت</label>{{ form.service }}{{ form.service.errors }}</div>
+<fieldset class="cr-full cr-kind"><legend>نوع محاسبه پورسانت</legend><div class="cr-kind-options"><label><input type="radio" name="calculation_type" value="percent" checked><i data-lucide="percent" aria-hidden="true"></i>درصدی</label><label><input type="radio" name="calculation_type" value="fixed"><i data-lucide="banknote" aria-hidden="true"></i>مبلغ ثابت</label></div></fieldset>
+<div class="cr-full cr-field" data-rule-percent><label for="{{ form.percent.id_for_label }}">درصد سهم متخصص</label><div class="cr-percent-row">{{ form.percent }}<div class="cr-presets">{% for value in "23456" %}<button type="button" data-rule-preset="{{ value }}0">{{ value }}۰٪</button>{% endfor %}</div></div>{{ form.percent.errors }}</div>
+<div class="cr-full cr-field" data-rule-fixed><label for="{{ form.fixed_amount_toman.id_for_label }}">مبلغ ثابت پورسانت (تومان)</label>{{ form.fixed_amount_toman }}{{ form.fixed_amount_toman.errors }}</div>
+<section class="cr-preview cr-full" aria-live="polite"><p data-rule-basis>پیش‌نمایش نمونه برای خدمت یک میلیون تومانی</p><div class="cr-preview-values"><div><small>سهم متخصص</small><strong data-rule-share>—</strong></div><div><small>سهم سالن پیش از هزینه‌ها</small><strong data-rule-salon>—</strong></div></div><div class="cr-bar"><span data-rule-bar></span></div><small data-rule-warning></small></section>
+<label class="cr-active cr-full">{{ form.is_active }}<span>قانون فعال باشد <small>فقط در محاسبات جدید اعمال می‌شود.</small></span></label>{{ form.is_active.errors }}
+</div>
+<footer><button type="submit" class="btn-primary">ذخیره قانون</button><a class="btn-secondary" href="{% url 'commissions:rules' %}" data-bo-close>انصراف</a></footer>
 </form>
-</div><footer><a class="btn-secondary" href="{% url 'commissions:rules' %}" data-bo-close>انصراف</a></footer></dialog>{% endblock %}
+{{ staff_services|json_script:"commission-staff-services" }}{{ service_prices|json_script:"commission-service-prices" }}
+</dialog>{% endblock %}
