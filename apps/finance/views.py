@@ -193,11 +193,22 @@ def _finance_overview_context(
         overdue = [x for x in all_debts if not x.is_closed and x.due_date and x.due_date < today]
         upcoming = [x for x in all_debts if not x.is_closed and x.due_date and today <= x.due_date <= today + timedelta(days=7)]
         rows = [x for x in all_debts if (state == "all" or state == "closed" and x.is_closed or state == "open" and not x.is_closed or state == "overdue" and x in overdue) and (not q or q.casefold() in (x.creditor_name + " " + x.note).casefold())]
-        receivables = [x for x in dashboard["all_receivables"] if not q or q.casefold() in (x["appointment"].customer.full_name + " " + x["appointment"].service.name).casefold()]
+        from apps.finance.models import StaffPeriod
+        staff_claims = {row["staff_id"]: {**row, "commission": row["amount"], "salary": 0} for row in dashboard["all_staff_due"]}
+        salary_periods = StaffPeriod.scoped(request.salon).filter(kind="salary", month__lte=today).select_related("staff").prefetch_related("payments")
+        for period in salary_periods:
+            paid = sum(payment.amount_toman for payment in period.payments.all() if payment.salon_id == request.salon.pk)
+            balance = max(0, period.amount_toman - paid)
+            if balance:
+                row = staff_claims.setdefault(period.staff_id, {"staff_id": period.staff_id, "name": period.staff.full_display_name, "commission": 0, "salary": 0, "amount": 0})
+                row["salary"] += balance
+                row["amount"] += balance
+        claims = sorted(staff_claims.values(), key=lambda row: (-row["amount"], row["staff_id"]))
+        claim_rows = [row for row in claims if not q or q.casefold() in row["name"].casefold()]
         debt_directory = {"debt_q": q, "debt_state": state, "debt_today": today,
             "debt_overdue": sum(x.balance_toman for x in overdue),
             "debt_upcoming": sum(x.balance_toman for x in upcoming),
-            "debt_rows": rows, "receivable_rows": receivables}
+            "debt_rows": rows, "staff_claim_rows": claim_rows, "staff_claim_total": sum(row["amount"] for row in claims), "staff_claim_count": len(claims)}
     return {
         **range_ctx,
         **debt_directory,
@@ -308,7 +319,7 @@ def finance_overview(request):
                     messages.success(request, "تسویه متخصص ثبت شد.")
             else:
                 messages.error(request, "مبلغ تسویه معتبر نیست.")
-            redirect_params["tab"] = "commissions"
+            redirect_params["tab"] = "debts" if tab == "debts" else "commissions"
             return redirect(_finance_redirect(**redirect_params))
 
     payment_modal_open = request.GET.get("payment") == "1"

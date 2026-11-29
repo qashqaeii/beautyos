@@ -167,7 +167,7 @@ def finance_dashboard(salon, range_ctx):
         "receivable_total": sum(row["amount"] for row in receivables),
         "receivables": receivables[:30], "all_receivables": receivables, "receivable_count": len(receivables),
         "debt_total": debt["total_balance"], "debts": debt["open_debts"][:4],
-        "staff_due_total": sum(row["amount"] for row in staff_rows), "staff_due": staff_rows[:5],
+        "staff_due_total": sum(row["amount"] for row in staff_rows), "staff_due": staff_rows[:5], "all_staff_due": staff_rows,
         "recent_expenses": expenses.order_by("-expense_date", "-pk")[:4],
         "service_rows": sorted(service_rows.values(), key=lambda row: -row["revenue"]),
         "chart": _chart(receipts, expenses, first, last),
