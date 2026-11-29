@@ -2,7 +2,10 @@ from datetime import date
 from django.core.paginator import Paginator
 from django.contrib import messages
 from django.core.exceptions import ValidationError
-from django.db.models import F, Sum
+from django.db.models import F, Sum, Q
+from django.http import HttpResponse
+from urllib.parse import urlencode
+import csv
 from django.shortcuts import get_object_or_404, redirect, render
 
 from apps.commissions.forms import CommissionRuleForm, SettlementForm
@@ -50,14 +53,38 @@ def overview(request):
         entries = entries.filter(status=status)
     else:
         status = ""
-    page = Paginator(entries, 6).get_page(request.GET.get("page"))
+    q = request.GET.get("q", "").strip()[:100]
+    if q:
+        entries = entries.filter(Q(staff__display_name__icontains=q) | Q(appointment__service__name__icontains=q))
+    filter_query = urlencode({"staff": selected.pk if selected else "", "status": status, "day": day.isoformat() if day else "", "q": q})
+    if request.GET.get("export") == "csv":
+        response = HttpResponse(content_type="text/csv; charset=utf-8")
+        response["Content-Disposition"] = 'attachment; filename="commissions.csv"'
+        response.write("\ufeff")
+        writer = csv.writer(response)
+        writer.writerow(["متخصص", "خدمت", "تاریخ", "مبنای محاسبه", "پورسانت", "تسویه‌شده", "وضعیت"])
+        def safe(value):
+            value = str(value or "")
+            return "'" + value if value.lstrip().startswith(("=", "+", "-", "@")) else value
+        for entry in entries.iterator():
+            writer.writerow([safe(entry.staff.display_name), safe(entry.appointment.service.name if entry.appointment_id else ""), to_jalali(timezone.localdate(entry.created_at)), entry.base_amount_toman, entry.commission_amount_toman, entry.settled_amount_toman, entry.get_status_display()])
+        return response
+    page = Paginator(entries, 5).get_page(request.GET.get("page"))
+    from apps.finance.models import AccountMovement
+    history = list(payments.select_related("staff").order_by("-settled_at", "-pk")[:30])
+    posted = dict(AccountMovement.scoped(request.salon).filter(source_kind="commission", source_id__in=[row.pk for row in history]).values_list("source_id", "from_account__name"))
+    for row in history:
+        row.account_name = posted.get(row.pk)
+    for row in balances:
+        row["staff_id"] = int(row["staff_id"])
     return render(request, "commissions/overview.html", {
         "entries": page, "by_staff": balances, "staff_list": staff_list,
         "selected_staff": selected, "selected_status": status,
         "statuses": CommissionEntry.Status.choices, "selected_day": day,
         "day_jalali": to_jalali(day) if day else "",
         "paid": paid, "outstanding": outstanding,
-        "total": paid + outstanding,
+        "total": paid + outstanding, "q": q, "filter_query": filter_query,
+        "balance_count": len(balances), "payment_history": history, "debt_today": timezone.localdate(),
     })
 
 
