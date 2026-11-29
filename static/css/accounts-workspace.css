@@ -3,3 +3,39 @@
 body.theme-app .maison-app.luna-finance-shell:has(.finance-page--accounts) .maison-content{padding:12px 16px;min-width:0}.finance-page--accounts .finance-page__header{box-sizing:border-box;padding:10px 16px}.finance-page--accounts .luna-finance-hero-art img{object-fit:cover;object-position:left center}.accounts-kpi strong{font-size:24px;line-height:1.3}.accounts-kpi--pending{background:#f5ebda;color:#795b32}.accounts-quick button{min-height:34px;height:34px;padding:4px 10px}.accounts-quick svg{width:20px;height:20px}.accounts-quick button:disabled{opacity:.45;cursor:not-allowed}.accounts-upper{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:8px;align-items:stretch}.accounts-workspace .accounts-panel{padding:8px 10px}.accounts-workspace .fin-panel-head{margin-bottom:5px;min-height:28px}.accounts-workspace .fin-accounts-empty{min-height:54px;border:0;padding:6px;gap:8px}.accounts-workspace .fin-accounts-empty button{min-height:32px;padding:4px 10px;box-shadow:none}.accounts-pending>div{display:grid;gap:4px;justify-items:start;font-size:11px}.accounts-pending strong{font-size:20px}.accounts-pending p{line-height:1.5}.accounts-pending button{min-height:30px;padding:4px 9px;font-size:11px}.accounts-report-actions{display:flex;gap:6px}.accounts-report-actions a{display:inline-flex;align-items:center;gap:4px;padding:4px 8px}.accounts-report-actions svg{width:16px;height:16px}.accounts-filter select.input-field{padding:0 8px 0 22px;line-height:normal}.accounts-day{flex:0 0 126px}.accounts-day[hidden]{display:none!important}.accounts-day .jalali-date__inline-trigger{height:38px;min-height:38px;width:100%}.accounts-table-scroll{max-height:clamp(90px,calc(100dvh - 490px),240px)}.accounts-card-scroll{max-height:115px}.accounts-workspace .fin-account-card{gap:3px}.accounts-empty{padding:8px}.accounts-history .accounts-filter{margin-bottom:4px}.accounts-workspace .fin-account-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr))}@media(max-width:900px){.accounts-upper{grid-template-columns:1fr}.accounts-kpi strong{font-size:19px}.accounts-table-scroll{max-height:220px}}@media print{.accounts-print-mode .accounts-upper,.accounts-print-mode .accounts-kpis,.accounts-print-mode .accounts-report-actions,.accounts-print-mode .finance-page__header,.accounts-print-mode .accounts-quick{display:none!important}.accounts-print-mode .accounts-table-scroll{max-height:none!important;overflow:visible!important}.accounts-print-mode .accounts-table{min-width:0}.accounts-print-mode .accounts-table th{position:static}.accounts-print-mode tr{break-inside:avoid}}
 
 .accounts-quick{grid-template-columns:repeat(4,minmax(0,1fr))}.accounts-card-link{border:0;background:none;text-align:right;cursor:pointer}.accounts-batch{border-top:1px solid #e5d3cb;padding-top:10px!important;margin-top:10px!important}.accounts-batch select[multiple]{width:100%;min-height:120px;font-size:12px;border:1px solid #dfcbbf;border-radius:8px}.accounts-kpi,.fin-account-card{animation:accounts-in .35s ease-out both}.accounts-kpi:nth-child(2){animation-delay:45ms}.accounts-kpi:nth-child(3){animation-delay:90ms}.accounts-kpi:nth-child(4){animation-delay:135ms}@keyframes accounts-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){.accounts-kpi,.fin-account-card{animation:none}}@media(max-width:600px){.accounts-quick{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Account modal layout: one scrolling body, stable header and footer. */
+.accounts-quick{grid-template-columns:repeat(6,minmax(0,1fr))}.accounts-quick button{white-space:normal;line-height:1.35}
+dialog.accounts-modal{width:min(520px,calc(100% - 24px));max-height:calc(100dvh - 32px);padding:0;overflow:visible;border-radius:16px}
+dialog.accounts-modal--wide{width:min(680px,calc(100% - 24px))}
+dialog.accounts-modal[open]{display:flex;flex-direction:column;animation:accounts-modal-in .18s ease-out}
+dialog.accounts-modal::backdrop{background:#35251f55;backdrop-filter:blur(2px)}
+.accounts-modal>header{flex:none;padding:14px 16px;margin:0;border-bottom:1px solid #eadbd6}
+.accounts-modal>header h2{font-size:17px;margin:0;line-height:1.5}
+.accounts-modal>header h2 svg{width:36px;height:36px;flex:none}
+.accounts-modal .debt-dialog-close{width:34px;height:34px;flex:none}
+dialog.accounts-modal>form{display:flex;flex-direction:column;gap:0;min-height:0;overflow:visible;margin:0}
+.accounts-modal-body{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 16px;display:grid;gap:10px;font-size:12px;line-height:1.6}
+.accounts-form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.accounts-form-grid>:is(p,small,.errorlist,.accounts-default-list,.accounts-deactivate){grid-column:1/-1}
+.accounts-modal-body label{min-width:0;display:block;margin:0;font-size:12px;font-weight:600}
+.accounts-modal-body label>span{display:block;margin-bottom:4px}
+body .maison-app .accounts-modal select.input-field,body .maison-app .accounts-filter select.input-field{box-sizing:border-box!important;height:38px!important;min-height:38px!important;padding-block:0!important;padding-inline:10px 22px!important;line-height:normal!important;font-size:13px!important;vertical-align:middle}
+.accounts-modal .input-field{width:100%;min-width:0;height:38px;min-height:38px;box-sizing:border-box;font-size:13px;padding-block:0;line-height:normal}
+.accounts-modal .jalali-date__control,.accounts-modal .jalali-date__display,.accounts-modal .jalali-date__calendar-btn,.accounts-modal .toman-amount__control,.accounts-modal .toman-amount__display{height:38px;min-height:38px;box-sizing:border-box}
+.accounts-modal .jalali-date__display,.accounts-modal .toman-amount__display{min-width:0;flex:1}
+.accounts-modal .toman-amount__suffix{min-width:38px;padding-inline:6px;font-size:11px}
+.accounts-modal .jalali-date__popover--portal{z-index:300}
+.accounts-modal footer{flex:none;border-top:1px solid #eadbd6;padding:12px 16px;margin:0;display:flex;justify-content:flex-start;gap:8px}
+.accounts-modal footer .btn-primary{flex:0 1 auto;width:auto;min-width:105px}
+.accounts-modal footer button{min-height:38px}
+.accounts-help,.accounts-error{padding:8px 10px;border-radius:8px;background:#f4eae4;margin:0;font-size:12px;line-height:1.6}
+.accounts-error{background:#f5e4df;color:#8a4638}
+.accounts-default-list{display:grid;gap:5px}.accounts-default-list>div{display:flex;justify-content:space-between;padding:6px 8px;background:#f5ece6;border-radius:7px}
+.accounts-doc-tools{display:flex;gap:8px}.accounts-doc-tools input{flex:1}.accounts-doc-tools select{flex:0 0 125px}
+.accounts-doc-scroll{max-height:220px;overflow:auto;border:1px solid #eadbd6;border-radius:8px}
+.accounts-doc-table{width:100%;border-collapse:collapse;font-size:12px;text-align:right}.accounts-doc-table th,.accounts-doc-table td{padding:7px;border-bottom:1px solid #eadbd6;text-align:right}.accounts-doc-table th{position:sticky;top:0;background:#f0e3dc;z-index:1}.accounts-doc-table small{display:block;font-size:10px;color:#85665e}.accounts-doc-table tr[hidden],.accounts-modal label[hidden]{display:none!important}
+.accounts-modal input[type=checkbox]{accent-color:#9d726e;width:16px;height:16px;vertical-align:middle}
+@keyframes accounts-modal-in{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){dialog.accounts-modal[open]{animation:none}}
+@media(max-width:800px){.accounts-quick{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){.accounts-form-grid{grid-template-columns:1fr}.accounts-doc-table{min-width:460px}}

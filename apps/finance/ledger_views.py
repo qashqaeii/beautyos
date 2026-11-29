@@ -41,6 +41,7 @@ class AccountForm(StyledForm):
     def __init__(self,*args,**kwargs):
         super().__init__(*args,**kwargs)
         self.fields["opening_day"].widget.attrs["portal_target"]="#account-create-dialog"
+        self.fields["name"].widget.attrs["placeholder"]="مثلاً صندوق پذیرش"
 
 
 class MovementForm(StyledForm):
@@ -76,6 +77,7 @@ class PostingForm(StyledForm):
         from apps.finance.models import StaffPeriodPayment
         sources.extend([("staff_period",StaffPeriodPayment.scoped(salon).exclude(kind="rent"),"حقوق متخصص","amount_toman",False),("staff_period",StaffPeriodPayment.scoped(salon).filter(kind="rent"),"دریافت اجاره","amount_toman",True)])
         self.directions={}
+        self.documents=[]
         self.unposted_count=0
         choices=[]
         for key,qs,label,field,inbound in sources:
@@ -86,6 +88,12 @@ class PostingForm(StyledForm):
                 val=f"{key}:{obj.pk}"
                 choices.append((val,f"{label} #{obj.pk} — {getattr(obj,field):,} تومان"))
                 self.directions[val]=inbound
+                from apps.finance.ledger import source_event
+                try:
+                    amount, day, direction, method = source_event(salon,key,obj.pk)
+                except ValidationError:
+                    continue
+                self.documents.append({"value":val,"label":label,"pk":obj.pk,"amount":amount,"day":day,"inbound":direction,"method":method or "", "person": str(obj.customer) if key=="payment" else ""})
         # Bound retries may refer to a just-posted document. The service revalidates the source.
         if self.is_bound:
             event=self.data.get("event","")
@@ -116,6 +124,7 @@ class RefundForm(StyledForm):
 def accounts_view(request):
     salon=request.salon
     action=request.POST.get("action")
+    operation_error=""
     account_form=AccountForm(request.POST if action=="account" else None,auto_id="account_%s")
     movement=MovementForm(request.POST if action=="movement" else None,salon=salon,initial={"request_key":uuid4()},auto_id="movement_%s")
     posting=PostingForm(request.POST if action=="posting" else None,salon=salon,initial={"request_key":uuid4()},auto_id="posting_%s")
@@ -124,6 +133,8 @@ def accounts_view(request):
             try:
                 if action=="edit_account":
                     account=get_object_or_404(FinancialAccount.scoped(salon),pk=request.POST.get("account_id"))
+                    if request.POST.get("active")!="1" and request.POST.get("confirm_deactivate")!="1":
+                        raise ValidationError("غیرفعال‌سازی را تأیید کنید.")
                     configure_account(salon=salon,account_id=account.pk,name=request.POST.get("name",""),active=request.POST.get("active")=="1",actor=request.user)
                     messages.success(request,"حساب به‌روزرسانی شد.")
                 elif action=="default_account":
@@ -131,6 +142,8 @@ def accounts_view(request):
                     set_default_account(salon=salon,method=request.POST.get("method"),account_id=account.pk,actor=request.user)
                     messages.success(request,"حساب پیش‌فرض ذخیره شد.")
                 elif action=="allocate_defaults":
+                    if request.POST.get("confirmed")!="1":
+                        raise ValidationError("تأیید تخصیص الزامی است.")
                     done, skipped=allocate_default_receipts(salon=salon,actor=request.user)
                     messages.success(request,f"{done} سند تخصیص یافت؛ {skipped} سند نیازمند بررسی است.")
                 else:
@@ -147,8 +160,9 @@ def accounts_view(request):
                             post_movement(salon=salon,kind=kind,source_id=pk,to_id=account.pk if inbound else None,from_id=None if inbound else account.pk,request_key=uuid4(),actor=request.user)
                     messages.success(request,"اسناد انتخابی تخصیص یافتند.")
             except (ValidationError, ValueError, IntegrityError, FinancialAccount.DoesNotExist) as exc:
-                messages.error(request, "؛ ".join(exc.messages) if isinstance(exc,ValidationError) else "اطلاعات عملیات معتبر نیست.")
-            return redirect("finance:accounts")
+                operation_error="؛ ".join(exc.messages) if isinstance(exc,ValidationError) else "اطلاعات عملیات معتبر نیست."
+            else:
+                return redirect("finance:accounts")
         if action=="account" and account_form.is_valid():
             d=account_form.cleaned_data
             if d["opening_day"]>timezone.localdate():
@@ -236,8 +250,17 @@ def accounts_view(request):
     filter_query=request.GET.copy()
     for key in ("page","print","export"):
         filter_query.pop(key,None)
+    default_rows=list(AccountDefault.scoped(salon).select_related("account"))
+    default_map={row.method:row.account for row in default_rows if row.account.is_active}
+    posted_ids=AccountMovement.scoped(salon).filter(source_kind="payment",source_id__isnull=False).values("source_id")
+    smart_rows=[]
+    for receipt in Payment.scoped(salon).filter(paid_amount_toman__gt=0,method__in=default_map).exclude(status=Payment.Status.REFUNDED).exclude(pk__in=posted_ids).order_by("created_at","pk").select_related("customer")[:200]:
+        account=default_map[receipt.method]
+        day=timezone.localdate(receipt.created_at)
+        reason="تاریخ سند پیش از افتتاح حساب است." if day<account.opening_day else "نوع حساب ناسازگار است." if (receipt.method=="cash")!=(account.kind=="cash") else ""
+        smart_rows.append({"receipt":receipt,"account":account,"day":day,"reason":reason})
     history=historical_balances(salon,list(filtered if print_mode else page.object_list))
-    return render(request,"finance/accounts.html",{"accounts":accounts,"active_accounts":active_accounts,"defaults":AccountDefault.scoped(salon).select_related("account"),"bulk_choices":posting.fields["event"].choices[1:],"account_form":account_form,
+    return render(request,"finance/accounts.html",{"accounts":accounts,"active_accounts":active_accounts,"defaults":default_rows,"smart_rows":smart_rows,"smart_total":sum(row["receipt"].paid_amount_toman for row in smart_rows if not row["reason"]),"smart_count":sum(not row["reason"] for row in smart_rows),"bulk_documents":posting.documents,"operation_error":operation_error,"retry_account":request.POST.get("account_id",""),"retry_method":request.POST.get("method",""),"retry_name":request.POST.get("name",""),"retry_active":request.POST.get("active",""),"retry_events":request.POST.getlist("events"),"bulk_choices":posting.fields["event"].choices[1:],"account_form":account_form,
         "movement_form":movement,"posting_form":posting,"movements":history,"page":page,"print_mode":print_mode,"filter_query":filter_query.urlencode(),"range_key":range_key,"range_ctx":range_ctx,
         "cash_total":sum(row["balance"] for row in accounts if row["account"].kind=="cash"),
         "bank_total":sum(row["balance"] for row in accounts if row["account"].kind=="bank"),
