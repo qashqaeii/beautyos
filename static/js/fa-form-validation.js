@@ -1,0 +1,6 @@
+(function(){"use strict";
+function localize(el){if(!el.validity||!el.closest("[data-fa-validation]"))return;el.setCustomValidity("");const v=el.validity;if(v.valid)return;let msg="مقدار واردشده معتبر نیست.";if(v.valueMissing){msg=el.name==="creditor_name"?"لطفاً نام طلبکار را وارد کنید.":el.name==="creditor_type"?"لطفاً نوع طلبکار را انتخاب کنید.":["principal_toman","amount_toman"].includes(el.name)?"لطفاً مبلغ را وارد کنید.":"لطفاً این فیلد را تکمیل کنید.";}else if(v.rangeUnderflow)msg="مبلغ باید بزرگ‌تر از صفر باشد.";else if(v.rangeOverflow)msg="مقدار بیش از حد مجاز است.";else if(v.tooLong)msg="متن واردشده بیش از حد طولانی است.";else if(v.badInput||v.stepMismatch)msg="لطفاً عدد معتبر وارد کنید.";el.setCustomValidity(msg);}
+document.addEventListener("invalid",e=>localize(e.target),true);
+document.addEventListener("input",e=>{if(e.target.closest("[data-fa-validation]")&&e.target.setCustomValidity)e.target.setCustomValidity("");},true);
+document.addEventListener("change",e=>{if(e.target.closest("[data-fa-validation]")&&e.target.setCustomValidity)e.target.setCustomValidity("");},true);
+})();

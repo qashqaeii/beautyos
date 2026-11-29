@@ -152,18 +152,21 @@ class SalonDebtForm(PersianModelForm):
     class Meta:
         model = SalonDebt
         fields = ["creditor_name", "creditor_type", "principal_toman", "due_date", "note"]
+        labels = {"creditor_name": "نام طلبکار", "creditor_type": "نوع طلبکار", "principal_toman": "مبلغ بدهی (تومان)", "due_date": "تاریخ سررسید (اختیاری)", "note": "یادداشت (اختیاری)"}
         widgets = {
-            "creditor_name": forms.TextInput(attrs={"class": "input-field"}),
+            "creditor_name": forms.TextInput(attrs={"class": "input-field", "placeholder": "نام طلبکار را وارد کنید"}),
             "creditor_type": forms.Select(attrs={"class": "input-field"}),
-            "principal_toman": forms.NumberInput(attrs={"class": "input-field"}),
+            "principal_toman": forms.NumberInput(attrs={"class": "input-field", "placeholder": "مبلغ بدهی را وارد کنید", "min": 1}),
             "due_date": forms.DateInput(attrs={"class": "input-field"}),
-            "note": forms.Textarea(attrs={"class": "input-field", "rows": 2}),
+            "note": forms.Textarea(attrs={"class": "input-field", "rows": 2, "placeholder": "توضیحات بدهی"}),
         }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["due_date"].required = False
         self.fields["note"].required = False
+        for name, field in self.fields.items():
+            field.error_messages.update({"required": f"لطفاً {field.label} را وارد کنید.", "invalid": "مقدار واردشده معتبر نیست.", "invalid_choice": "لطفاً یک گزینه معتبر انتخاب کنید.", "max_length": "متن واردشده بیش از حد طولانی است.", "max_value": "مبلغ واردشده بیش از حد مجاز است.", "min_value": "مبلغ باید بزرگ‌تر از صفر باشد."})
 
     def clean_principal_toman(self):
         value = self.cleaned_data["principal_toman"]
@@ -173,5 +176,5 @@ class SalonDebtForm(PersianModelForm):
 
 
 class SalonDebtPaymentForm(PersianForm):
-    amount_toman = forms.IntegerField(min_value=1, max_value=2**63 - 1, widget=forms.NumberInput(attrs={"class": "input-field"}))
-    note = forms.CharField(required=False, widget=forms.TextInput(attrs={"class": "input-field"}))
+    amount_toman = forms.IntegerField(label="مبلغ پرداخت (تومان)", error_messages={"required": "لطفاً مبلغ پرداخت را وارد کنید.", "invalid": "مبلغ پرداخت معتبر نیست.", "min_value": "مبلغ باید بزرگ‌تر از صفر باشد.", "max_value": "مبلغ بیش از حد مجاز است."}, min_value=1, max_value=2**63 - 1, widget=forms.NumberInput(attrs={"class": "input-field"}))
+    note = forms.CharField(label="یادداشت (اختیاری)", required=False, widget=forms.TextInput(attrs={"class": "input-field"}))
