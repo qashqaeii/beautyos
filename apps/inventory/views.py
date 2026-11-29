@@ -141,35 +141,32 @@ def item_create(request):
 @salon_required
 @require_permission(P_INVENTORY_MANAGE)
 def categories_manage(request):
+    create_form = InventoryCategoryQuickForm(salon=request.salon)
+    edit_error = None
     if request.method == "POST":
         if request.POST.get("intent") == "create":
-            form = InventoryCategoryQuickForm({"name": request.POST.get("name", "")}, salon=request.salon)
-            if form.is_valid():
-                form.save()
+            create_form = InventoryCategoryQuickForm({"name": request.POST.get("name", "")}, salon=request.salon)
+            if create_form.is_valid():
+                create_form.save()
                 messages.success(request, "دسته‌بندی اضافه شد.")
                 return redirect("inventory:categories")
-            messages.error(request, form.errors.get("name", ["خطا در ثبت دسته"])[0])
         elif request.POST.get("intent") == "edit":
-            pk = request.POST.get("category_id")
-            category = get_object_or_404(InventoryCategory.scoped(request.salon), pk=pk)
+            category = get_object_or_404(InventoryCategory.scoped(request.salon), pk=request.POST.get("category_id"))
             form = InventoryCategoryForm(request.POST, instance=category)
             if form.is_valid():
                 form.save()
                 messages.success(request, "نام دسته به‌روزرسانی شد.")
                 return redirect("inventory:categories")
-
-    categories = inventory_category_queryset(request.salon)
-    uncategorized_count = InventoryItem.scoped(request.salon).filter(category__isnull=True).count()
-
-    return render(
-        request,
-        "inventory/categories.html",
-        {
-            "categories": categories,
-            "uncategorized_count": uncategorized_count,
-            "category_presets": INVENTORY_CATEGORY_PRESETS,
-        },
-    )
+            edit_error = {"pk": category.pk, "form": form}
+    context = _inventory_list_context(request)
+    context.update({
+        "category_dialog_open": True,
+        "category_create_form": create_form,
+        "category_edit_error": edit_error,
+        "uncategorized_count": InventoryItem.scoped(request.salon).filter(category__isnull=True).count(),
+        "category_presets": INVENTORY_CATEGORY_PRESETS,
+    })
+    return render(request, "inventory/list.html", context)
 
 
 @salon_required

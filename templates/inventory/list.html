@@ -173,6 +173,7 @@
   {% include "partials/suite_pagination.html" with pager=inventory_page %}
   {% include "inventory/partials/item_create_modal.html" %}
   {% if operation %}{% include "inventory/partials/operation_dialog.html" %}{% endif %}
+  {% if category_dialog_open %}{% include "inventory/partials/categories_dialog.html" %}{% endif %}
 </div>
 <script>
   document.addEventListener("DOMContentLoaded", function () {

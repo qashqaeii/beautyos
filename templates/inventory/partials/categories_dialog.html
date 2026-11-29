@@ -1,0 +1,13 @@
+{% load format_tags %}
+<dialog class="bo-action-dialog bo-category-dialog" data-bo-auto-dialog aria-labelledby="inventory-categories-title" dir="rtl">
+<header><div class="bo-category-heading"><i data-lucide="boxes" aria-hidden="true"></i><div><h2 id="inventory-categories-title">مدیریت دسته‌ها</h2><p>{{ uncategorized_count|fa_num }} محصول بدون دسته‌بندی</p></div></div><a href="{% url 'inventory:list' %}" data-bo-close aria-label="بستن"><i data-lucide="x" aria-hidden="true"></i></a></header>
+<form method="post" action="{% url 'inventory:categories' %}" x-data="{ name: '{{ category_create_form.name.value|default_if_none:''|escapejs }}' }">
+{% csrf_token %}<input type="hidden" name="intent" value="create">
+<label for="id_new_inventory_category">دسته جدید</label>
+<div class="bo-category-row"><input id="id_new_inventory_category" name="name" class="input-field" x-model="name" placeholder="نام دسته" maxlength="80" required autocomplete="off"><button class="btn-primary" type="submit">افزودن</button></div>
+{{ category_create_form.name.errors }}
+<div class="bo-category-presets">{% for preset in category_presets %}<button type="button" class="btn-secondary" @click="name = '{{ preset|escapejs }}'">{{ preset }}</button>{% endfor %}</div>
+</form>
+<section class="bo-category-list"><h3>دسته‌های ثبت‌شده</h3>
+{% for cat in categories %}<form method="post" action="{% url 'inventory:categories' %}">{% csrf_token %}<input type="hidden" name="intent" value="edit"><input type="hidden" name="category_id" value="{{ cat.pk }}"><div class="bo-category-row"><input class="input-field" name="name" maxlength="80" required aria-label="نام دسته {{ cat.name }}" value="{% if category_edit_error.pk == cat.pk %}{{ category_edit_error.form.name.value }}{% else %}{{ cat.name }}{% endif %}"><button class="btn-secondary" type="submit">ذخیره</button></div>{% if category_edit_error.pk == cat.pk %}{{ category_edit_error.form.errors }}{% endif %}</form>{% empty %}<p>هنوز دسته‌ای ثبت نشده است.</p>{% endfor %}
+</section><footer><a class="btn-secondary" href="{% url 'inventory:list' %}" data-bo-close>بستن</a></footer></dialog>
