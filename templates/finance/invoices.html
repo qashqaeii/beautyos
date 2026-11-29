@@ -1,10 +1,42 @@
 {% extends "layouts/app_shell.html" %}
-{% load format_tags l10n %}
-{% block page_title %}فاکتورهای خدمات{% endblock %}
+{% load static format_tags l10n %}
+{% block title %}فاکتورهای خدمات{% endblock %}
+{% block workspace_header %}{% endblock %}
+{% block shell_modifier %}luna-finance-shell{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/luna-finance.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">{% endblock %}
+{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/finance-premium-header.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">{% endblock %}
 {% block content %}
-<section class="premium-card p-4 space-y-3">
-  {% if can_checkout %}<a class="btn-primary" href="{% url 'finance:checkout_customers' %}">صدور فاکتور</a>{% endif %}
-  {% for invoice in page %}<a class="flex flex-wrap justify-between gap-3 border-b border-line py-3" href="{% url 'finance:invoice_detail' invoice.pk %}"><span><strong>{{ invoice.customer_name }}</strong><small class="block text-xs text-ink-secondary">فاکتور {{ invoice.invoice_number }} · {{ invoice.created_at|fa_jalali }}</small></span><span>{{ invoice.gross_toman|fa_money }} تومان</span></a>{% empty %}<p class="text-sm text-ink-secondary">فاکتوری ثبت نشده است.</p>{% endfor %}
-  <div class="flex gap-3">{% if page.has_previous %}<a class="btn-secondary" href="?page={{ page.previous_page_number|unlocalize }}">قبلی</a>{% endif %}{% if page.has_next %}<a class="btn-secondary" href="?page={{ page.next_page_number|unlocalize }}">بعدی</a>{% endif %}</div>
-</section>
+<div class="finance-page invoice-directory" dir="rtl">
+  <header class="finance-page__header finance-page__header--premium invoice-directory-hero">
+    <div class="luna-finance-hero-art" aria-hidden="true"><img src="{% static 'images/finance-hero-approved.webp' %}?v={{ BEAUTYOS_ASSET_VERSION }}" alt=""></div>
+    <div class="finance-page__headline"><span class="finance-page__head-icon"><i data-lucide="receipt-text" aria-hidden="true"></i></span><div class="finance-page__heading-copy"><h1 class="finance-page__title">فاکتورهای خدمات</h1><p class="luna-finance-subtitle">صدور، پیگیری و مدیریت فاکتورهای سالن</p></div></div>
+    {% if can_checkout %}<a class="btn-primary invoice-directory-create" href="{% url 'finance:checkout_customers' %}"><i data-lucide="plus" aria-hidden="true"></i>صدور فاکتور جدید</a>{% endif %}
+  </header>
+  {% if can_view_finance %}{% include "finance/partials/workspace_tabs.html" with tab="receipts" %}{% endif %}
+  <section class="invoice-directory-kpis" aria-label="خلاصه فاکتورهای انتخاب‌شده">
+    <article class="invoice-kpi invoice-kpi--primary"><i data-lucide="receipt-text" aria-hidden="true"></i><div><span>تعداد فاکتورها</span><strong>{{ totals.count|fa_num }}</strong></div></article>
+    <article class="invoice-kpi"><i data-lucide="wallet" aria-hidden="true"></i><div><span>جمع مبلغ خدمات</span><strong><bdi>{{ totals.gross|fa_money }}</bdi> <small>تومان</small></strong></div></article>
+    <article class="invoice-kpi invoice-kpi--success"><i data-lucide="circle-check" aria-hidden="true"></i><div><span>تسویه‌شده</span><strong>{{ totals.settled|fa_num }} <small>فاکتور</small></strong></div></article>
+    <article class="invoice-kpi"><i data-lucide="coins" aria-hidden="true"></i><div><span>مانده فعلی فاکتورها</span><strong><bdi>{{ totals.balance|fa_money }}</bdi> <small>تومان</small></strong></div></article>
+  </section>
+  <form class="invoice-directory-filter" method="get" role="search">
+    <label class="invoice-directory-search"><i data-lucide="search" aria-hidden="true"></i><input name="q" type="search" value="{{ q }}" placeholder="جست‌وجوی نام، موبایل یا شماره فاکتور" aria-label="جست‌وجوی فاکتور"></label>
+    <select name="status" class="input-field" aria-label="وضعیت تسویه" onchange="this.form.submit()"><option value="">همه وضعیت‌ها</option><option value="settled" {% if status == 'settled' %}selected{% endif %}>تسویه‌شده</option><option value="outstanding" {% if status == 'outstanding' %}selected{% endif %}>دارای مانده</option></select>
+    <select name="range" class="input-field" aria-label="بازه تاریخ" onchange="this.form.submit()"><option value="all">همه تاریخ‌ها</option><option value="today" {% if invoice_range == 'today' %}selected{% endif %}>امروز</option><option value="month" {% if invoice_range == 'month' %}selected{% endif %}>ماه انتخاب‌شده</option><option value="day" {% if invoice_range == 'day' %}selected{% endif %}>روز انتخاب‌شده</option></select>
+    {% include "partials/jalali_day_field.html" with iso_day=selected_day|date:'Y-m-d' fallback_jalali=day_jalali %}
+    <button class="btn-secondary" type="submit">جست‌وجو</button>
+    {% if q or status or invoice_range != 'all' %}<a href="{% url 'finance:invoices' %}" class="invoice-clear">پاک کردن</a>{% endif %}
+  </form>
+  <section class="invoice-directory-panel">
+    <header><h2>فهرست فاکتورها</h2><span>{{ totals.count|fa_num }} فاکتور</span></header>
+    <div class="invoice-directory-table-wrap" tabindex="0" role="region" aria-label="جدول فاکتورهای خدمات">
+      <table class="invoice-directory-table"><thead><tr><th>نام مشتری</th><th>شماره فاکتور</th><th>تاریخ صدور</th><th>مبلغ خدمات (تومان)</th><th>مانده (تومان)</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>
+      {% for row in page %}
+      <tr><td><strong>{{ row.invoice.customer_name }}</strong></td><td><bdi dir="ltr">{{ row.invoice.invoice_number }}</bdi></td><td>{{ row.invoice.created_at|fa_jalali }}</td><td><bdi>{{ row.invoice.gross_toman|fa_money }}</bdi></td><td><bdi>{{ row.balance|fa_money }}</bdi></td><td><span class="invoice-state invoice-state--{{ row.state }}">{% if row.state == 'settled' %}تسویه‌شده{% elif row.state == 'outstanding' %}دارای مانده{% else %}بدون خدمت فعال{% endif %}</span></td><td><div class="invoice-row-actions"><a href="{% url 'finance:invoice_detail' row.invoice.pk %}" title="مشاهده فاکتور"><i data-lucide="eye" aria-hidden="true"></i>مشاهده</a><a href="{% url 'finance:invoice_detail' row.invoice.pk %}?print=1" target="_blank" rel="noopener" title="چاپ فاکتور"><i data-lucide="printer" aria-hidden="true"></i>چاپ</a></div></td></tr>
+      {% empty %}<tr><td colspan="7"><div class="invoice-directory-empty"><i data-lucide="receipt-text" aria-hidden="true"></i><strong>فاکتوری یافت نشد</strong><small>فیلترها را تغییر دهید یا فاکتور جدید صادر کنید.</small></div></td></tr>{% endfor %}
+      </tbody></table>
+    </div>
+    <footer><span>{% if page.paginator.count %}نمایش {{ page.start_index|fa_num }} تا {{ page.end_index|fa_num }} از {{ page.paginator.count|fa_num }}{% else %}۰ فاکتور{% endif %}</span><nav aria-label="صفحه‌بندی فاکتورها">{% if page.has_previous %}<a class="btn-secondary" href="{% querystring page=page.previous_page_number %}">قبلی</a>{% endif %}<span>{{ page.number|fa_num }} از {{ page.paginator.num_pages|fa_num }}</span>{% if page.has_next %}<a class="btn-secondary" href="{% querystring page=page.next_page_number %}">بعدی</a>{% endif %}</nav></footer>
+  </section>
+</div>
 {% endblock %}

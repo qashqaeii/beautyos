@@ -11,9 +11,9 @@ from django.views.decorators.http import require_http_methods
 from apps.appointments.models import Appointment
 from apps.customers.models import Customer
 from apps.finance.checkout import MAX_MONEY, appointment_amounts, issue_invoice
-from apps.finance.models import Invoice, Payment
+from apps.finance.models import Invoice, Payment, InvoiceLine
 from apps.salons.decorators import salon_required
-from apps.salons.permissions_policy import P_PAYMENT_CREATE, P_PAYMENT_VIEW, has_permission
+from apps.salons.permissions_policy import P_PAYMENT_CREATE, P_PAYMENT_VIEW, P_FINANCE_REPORTS, P_EXPENSE_MANAGE, has_permission
 
 
 class CheckoutForm(forms.Form):
@@ -105,10 +105,54 @@ def checkout(request, customer_id):
 @require_http_methods(["GET"])
 def invoice_list(request):
     _require(request, P_PAYMENT_VIEW)
-    qs = Invoice.scoped(request.salon).order_by("-created_at","-pk")
-    page=Paginator(qs, 25).get_page(request.GET.get("page",1))
-    return render(request, "finance/invoices.html", {"page":page,
-        "can_checkout":has_permission(request.membership,P_PAYMENT_CREATE)})
+    from django.db.models import Prefetch
+    from apps.finance.services import parse_finance_range
+
+    q = request.GET.get("q", "").strip()[:100]
+    status = request.GET.get("status", "")
+    if status not in ("settled", "outstanding"):
+        status = ""
+    span = parse_finance_range(request)
+    range_key = request.GET.get("range", "all")
+    if range_key not in ("all", "today", "day", "month"):
+        range_key = "all"
+    qs = Invoice.scoped(request.salon).order_by("-created_at", "-pk")
+    if range_key != "all":
+        qs = qs.filter(created_at__gte=span["start_dt"], created_at__lt=span["end_dt"])
+    if q:
+        number = q.translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")).upper().removeprefix("BF-")
+        match = Q(customer_name__icontains=q) | Q(customer__phone__icontains=q)
+        if number.isascii() and number.isdecimal() and len(number) <= 19 and int(number) <= 2**63-1:
+            match |= Q(pk=int(number))
+        qs = qs.filter(match)
+
+    # Use the same live balance calculation as invoice_detail, including
+    # later payments, refunds and cancelled appointments. Never use the
+    # immutable issue-time balance as the present settlement status.
+    lines = InvoiceLine.scoped(request.salon).select_related("appointment").prefetch_related("appointment__payments__refunds")
+    qs = qs.prefetch_related(Prefetch("lines", queryset=lines, to_attr="directory_lines"))
+    rows = []
+    totals = {"count": 0, "gross": 0, "settled": 0, "balance": 0}
+    for invoice in qs.iterator(chunk_size=200):
+        completed = [line for line in invoice.directory_lines if line.appointment.status == Appointment.Status.COMPLETED]
+        balance = sum(appointment_amounts(line.appointment)[3] for line in completed)
+        # A cancelled invoice is not evidence of payment or settlement.
+        state = "cancelled" if not completed else "outstanding" if balance else "settled"
+        if status and state != status:
+            continue
+        totals["count"] += 1
+        totals["gross"] += invoice.gross_toman
+        totals["settled"] += int(state == "settled")
+        totals["balance"] += balance
+        rows.append({"invoice": invoice, "balance": balance, "state": state})
+    page = Paginator(rows, 8).get_page(request.GET.get("page", 1))
+    return render(request, "finance/invoices.html", {
+        **span, "page": page, "totals": totals, "q": q, "status": status,
+        "invoice_range": range_key,
+        "can_checkout": has_permission(request.membership, P_PAYMENT_CREATE),
+        "can_view_finance": has_permission(request.membership, P_FINANCE_REPORTS),
+        "can_manage_expenses": has_permission(request.membership, P_EXPENSE_MANAGE),
+    })
 
 
 @salon_required
