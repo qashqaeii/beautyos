@@ -11,7 +11,7 @@
 
 {% block content %}
 <div
-  class="staff-team-page staff-board-v2 staff-editorial-team{% if view_mode == 'card' and staff_list|length == 1 %} staff-editorial-team--single{% elif view_mode == 'card' and staff_list|length == 2 %} staff-editorial-team--pair{% endif %}{% if view_mode == 'card' and staff_list|length >= 4 %} staff-board-v2--balanced{% elif view_mode == 'table' and staff_list|length >= 6 %} staff-board-v2--table-balanced{% endif %}"
+  class="staff-team-page staff-board-v2 staff-editorial-team{% if view_mode == 'card' and staff_list|length >= 4 %} staff-board-v2--balanced{% elif view_mode == 'table' and staff_list|length >= 6 %} staff-board-v2--table-balanced{% endif %}"
   {% if can_add_staff %}
   x-data="{
     createOpen: {{ create_modal_open|yesno:'true,false' }},
@@ -58,7 +58,7 @@
     <article class="suite-kpi"><span class="suite-icon"><i data-lucide="users-round" aria-hidden="true"></i></span><div><small>کل متخصصان</small><strong>{{ directory_stats.total|fa_num }}</strong></div></article>
     <article class="suite-kpi"><span class="suite-icon suite-icon--sage"><i data-lucide="user-round-check" aria-hidden="true"></i></span><div><small>متخصصان فعال</small><strong>{{ directory_stats.active|fa_num }}</strong></div></article>
     <article class="suite-kpi"><span class="suite-icon"><i data-lucide="calendar-check" aria-hidden="true"></i></span><div><small>رزروهای امروز</small><strong>{{ directory_stats.today|fa_num }}</strong></div></article>
-    <article class="suite-kpi"><span class="suite-icon suite-icon--sage"><i data-lucide="calendar-clock" aria-hidden="true"></i></span><div><small>متخصصان قابل رزرو</small><strong>{{ directory_stats.bookable|fa_num }}</strong></div></article>
+    <article class="suite-kpi"><span class="suite-icon suite-icon--sage"><i data-lucide="calendar-check-2" aria-hidden="true"></i></span><div><small>متخصصان قابل رزرو</small><strong>{{ directory_stats.bookable|fa_num }}</strong></div></article>
   </section>
 
   <div class="staff-team-page__toolbar suite-toolbar staff-board-toolbar suite-filter-bar suite-filter-bar--row">

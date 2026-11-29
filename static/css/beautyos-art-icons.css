@@ -43,23 +43,11 @@ body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-c
 body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-card .staff-team-card__profile-link { min-height:42px;font-size:13px;background:var(--color-primary);border-color:var(--color-primary);color:#fff; }
 body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-card .suite-icon-action { min-height:42px;height:42px; }
 @media(min-width:1024px) {
- body.theme-app .maison-app.management-suite .staff-editorial-team--single .staff-board-grid { grid-template-columns:minmax(0,1fr);grid-template-rows:none;max-width:850px;width:100%;margin-inline:auto; }
- body.theme-app .maison-app.management-suite .staff-editorial-team--pair .staff-board-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
- body.theme-app .maison-app.management-suite .staff-editorial-team--single .staff-board-card { padding:20px 26px;gap:14px;min-height:260px; }
- body.theme-app .maison-app.management-suite .staff-editorial-team--single .staff-board-card .staff-team-avatar { width:88px;height:88px; }
- body.theme-app .maison-app.management-suite .staff-editorial-team--single .staff-board-card .staff-team-card__name { font-size:23px; }
- body.theme-app .maison-app.management-suite .staff-editorial-team--single .staff-board-card .staff-team-card__role { font-size:14px; }
- body.theme-app .maison-app.management-suite .staff-editorial-team--single .staff-board-card .staff-team-card__stat { flex-direction:row;gap:12px; }
- body.theme-app .maison-app.management-suite .staff-editorial-team--single .staff-board-card .staff-team-card__stat dd { font-size:26px; }
- body.theme-app .maison-app.management-suite .staff-editorial-team--single .staff-board-card .suite-card-actions { gap:10px; }
- body.theme-app .maison-app.management-suite .staff-editorial-team--single .staff-board-card .suite-icon-action--label { min-width:112px; }
  body.theme-app .maison-app > .executive-sidebar .nav-link svg.beautyos-art-icon { width:29px;height:29px; }
 }
 @media(min-width:1024px) and (max-height:680px) {
  body.theme-app .maison-app.management-suite .staff-editorial-team { gap:8px; }
  body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-kpis .suite-kpi { min-height:72px;padding-block:7px; }
- body.theme-app .maison-app.management-suite .staff-editorial-team--single .staff-board-card { min-height:230px;padding-block:14px;gap:10px; }
- body.theme-app .maison-app.management-suite .staff-editorial-team--single .staff-board-card .staff-team-avatar { width:76px;height:76px; }
 }
 @media(max-width:570px) {
  body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-card { padding:12px; }
@@ -69,4 +57,34 @@ body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-c
  body.theme-app .maison-app.management-suite .staff-editorial-team .staff-team-page__add { font-size:11px;padding-inline:8px; }
  body.theme-app .maison-app.management-suite .staff-editorial-team .staff-team-page__head-icon { width:34px;height:34px; }
  body.theme-app .maison-app.management-suite .staff-editorial-team .staff-team-page__head-icon svg { width:32px;height:32px; }
+}
+
+/* Team cards retain the same footprint regardless of the number of results. */
+body.theme-app .maison-app.management-suite:has(.staff-editorial-team) {
+ background-image:linear-gradient(color-mix(in srgb,var(--color-background) 62%,transparent),color-mix(in srgb,var(--color-background) 62%,transparent)),var(--beautyos-bg-image,none);
+}
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-team-page__title { font-size:clamp(19px,1.65vw,23px);font-weight:750; }
+body.theme-app .maison-app.management-suite .staff-editorial-team .editorial-directory-copy p { font-size:12px; }
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-kpis .suite-kpi small { font-size:13px;font-weight:550;line-height:1.5; }
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-search input.input-field { border:0!important;box-shadow:none!important;outline:0;background:transparent; }
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-search { box-shadow:none;border:1px solid var(--color-border-strong); }
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-search:focus-within { border-color:var(--color-focus);outline:2px solid color-mix(in srgb,var(--color-focus) 25%,transparent); }
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-grid { display:grid;direction:rtl;width:100%;max-width:none;margin:0;grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-rows:max-content;align-content:start;justify-content:start;height:auto; }
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-card { min-height:190px;height:auto;gap:9px;padding:12px;border-radius:15px; }
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-card .staff-team-card__identity { gap:8px;min-height:60px; }
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-card .staff-team-avatar { width:60px;height:60px; }
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-card .staff-team-card__name { font-size:15px; }
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-card .staff-team-card__stat dt { font-size:11px; }
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-card .staff-team-card__stat dd { font-size:20px; }
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-card .staff-team-card__stats { padding:7px 0; }
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-card .staff-team-card__profile-link { font-size:12px;min-height:40px;white-space:normal; }
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-card .suite-icon-action--label { min-width:68px;padding-inline:7px;font-size:11px; }
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-kpis .suite-icon svg.lucide-calendar-check-2 { color:var(--color-success-text); }
+@media(min-width:571px) { body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(min-width:1280px) { body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(max-width:570px) {
+ body.theme-app .maison-app.management-suite .staff-editorial-team .staff-team-page__title { font-size:17px; }
+ body.theme-app .maison-app.management-suite .staff-editorial-team .editorial-directory-copy p { font-size:10px; }
+ body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-kpis .suite-kpi small { font-size:11px; }
+ body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-card .suite-icon-action--label { min-width:44px; }
 }
