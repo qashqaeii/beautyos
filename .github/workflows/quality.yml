@@ -43,6 +43,8 @@ jobs:
           node-version: '22'
           cache: npm
       - run: pip install -r requirements/dev.txt
+      - name: Verify installed dependency compatibility
+        run: python -m pip check
       - run: npm ci
       - run: npm run build:css
       - run: python manage.py check
