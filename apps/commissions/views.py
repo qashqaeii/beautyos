@@ -127,9 +127,26 @@ def rules_list(request):
             rules = rules.filter(**{key+"__isnull": True})
         elif value.isascii() and value.isdecimal() and len(value)<19:
             rules = rules.filter(**{key+"_id": int(value)})
+    calculation = request.GET.get("calculation", "")
+    if calculation == "percent":
+        rules = rules.filter(percent__isnull=False)
+    elif calculation == "fixed":
+        rules = rules.filter(fixed_amount_toman__isnull=False)
+    else:
+        calculation = ""
+    stats["percent"] = base.filter(percent__isnull=False).count()
     page = Paginator(rules, 6 if mode=="card" else 8).get_page(request.GET.get("page"))
+    from apps.audit.models import AuditLog
+    rule_ids = [str(rule.pk) for rule in page]
+    logs = {}
+    for log in AuditLog.objects.filter(salon=request.salon, entity_type="commission_rule", entity_id__in=rule_ids).select_related("actor").order_by("-created_at", "-pk"):
+        bucket = logs.setdefault(log.entity_id, [])
+        if len(bucket) < 5:
+            bucket.append(log)
     for rule in page:
+        rule.audit_history = logs.get(str(rule.pk), [])
         rule.priority = 1 if rule.staff_id and rule.service_id else 2 if rule.staff_id else 3 if rule.service_id else 4
+        rule.priority_label = ("اختصاصی متخصص و خدمت", "اختصاصی متخصص", "اختصاصی خدمت", "عمومی سالن")[rule.priority-1]
         if rule.percent is not None:
             rule.percent_text = format(rule.percent.normalize(), "f")
             rule.salon_percent = format((100-rule.percent).normalize(), "f")
@@ -137,7 +154,7 @@ def rules_list(request):
     params.pop("page", None)
     params.pop("view", None)
     return render(request, "commissions/rules.html", {"rules": page, "stats": stats, "q": q, "status": status,
-        "staff_filter": staff, "service_filter": service, "view_mode": mode, "filter_query": params.urlencode(),
+        "staff_filter": staff, "service_filter": service, "calculation": calculation, "has_filters": bool(q or staff or service or status or calculation), "view_mode": mode, "filter_query": params.urlencode(),
         "staff_list": StaffProfile.scoped(request.salon).order_by("display_name"),
         "service_list": Service.scoped(request.salon).order_by("name")})
 
