@@ -1,4 +1,9 @@
 from django.contrib import messages
+from django.db.models import Q, Count
+from django.views.decorators.http import require_POST
+from django.utils import timezone
+from django.urls import reverse
+from urllib.parse import urlencode
 from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 
@@ -13,8 +18,30 @@ from apps.salons.permissions import require_role
 @require_role(SalonMembership.Role.MANAGER)
 def portfolio_list(request):
     items = PortfolioItem.scoped(request.salon).filter(is_deleted=False).order_by("sort_order", "-created_at")
-    pager = Paginator(items, 6).get_page(request.GET.get("page"))
-    return render(request, "portfolio/list.html", {"items": pager.object_list, "portfolio_page": pager})
+    missing = Q(image="") | Q(image__isnull=True)
+    stats = items.aggregate(total=Count("pk"), missing=Count("pk", filter=missing),
+        published=Count("pk", filter=Q(is_published=True) & ~missing),
+        draft=Count("pk", filter=Q(is_published=False)))
+    q = request.GET.get("q", "").strip()[:100]
+    status = request.GET.get("status", "")
+    service = request.GET.get("service", "")
+    mode = "list" if request.GET.get("view") == "list" else "grid"
+    from apps.services.models import Service
+    services = Service.scoped(request.salon).filter(is_deleted=False).order_by("name")
+    if q:
+        items = items.filter(Q(title__icontains=q)|Q(category__icontains=q)|Q(description__icontains=q))
+    if status == "published":
+        items = items.filter(is_published=True).exclude(missing)
+    elif status == "draft":
+        items = items.filter(is_published=False)
+    elif status == "missing":
+        items = items.filter(missing)
+    if service.isascii() and service.isdecimal() and len(service)<19:
+        items = items.filter(service_id=int(service))
+    pager = Paginator(items.select_related("service"), 6).get_page(request.GET.get("page"))
+    params = urlencode({"q": q, "status": status, "service": service})
+    return render(request, "portfolio/list.html", {"items": pager.object_list, "portfolio_page": pager,
+        "stats": stats, "q": q, "status": status, "service_filter": service, "services": services, "mode": mode, "params": params})
 
 
 @salon_required
@@ -26,7 +53,7 @@ def portfolio_create(request):
             item = form.save(commit=False)
             item.salon = request.salon
             item.save()
-            messages.success(request, "نمونه‌کار منتشر شد.")
+            messages.success(request, "نمونه‌کار ذخیره شد.")
             return redirect("portfolio:list")
     else:
         form = PortfolioItemForm(salon=request.salon)
@@ -46,3 +73,29 @@ def portfolio_edit(request, pk):
     else:
         form = PortfolioItemForm(instance=item, salon=request.salon)
     return render(request, "portfolio/form.html", {"form": form, "item": item})
+
+@salon_required
+@require_role(SalonMembership.Role.MANAGER)
+@require_POST
+def portfolio_action(request, pk):
+    item = get_object_or_404(PortfolioItem.scoped(request.salon), pk=pk, is_deleted=False)
+    action = request.POST.get("action")
+    if action == "delete":
+        item.is_deleted = True
+        item.deleted_at = timezone.now()
+        item.is_published = False
+        item.save(update_fields=["is_deleted", "deleted_at", "is_published", "updated_at"])
+        messages.success(request, "نمونه‌کار حذف شد.")
+    elif action == "unpublish":
+        item.is_published = False
+        item.save(update_fields=["is_published", "updated_at"])
+        messages.success(request, "انتشار نمونه‌کار متوقف شد.")
+    elif action == "publish":
+        if not item.image or not item.image.storage.exists(item.image.name):
+            messages.error(request, "برای انتشار ابتدا تصویر معتبر اضافه کنید.")
+        else:
+            item.is_published = True
+            item.save(update_fields=["is_published", "updated_at"])
+            messages.success(request, "نمونه‌کار منتشر شد.")
+    params = urlencode({k: request.GET[k] for k in ("q","status","service","view","page") if k in request.GET})
+    return redirect(reverse("portfolio:list") + ("?" + params if params else ""))

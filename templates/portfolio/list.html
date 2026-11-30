@@ -1,63 +1,17 @@
 {% extends "layouts/app_shell.html" %}
-{% load static format_tags %}
+{% load static format_tags l10n %}
 {% block title %}نمونه‌کارها{% endblock %}
 {% block workspace_header %}{% endblock %}
-{% block page_styles_after_suite %}
-<link rel="stylesheet" href="{% static 'css/phase1-catalog.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">
-{% endblock %}
+{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/portfolio-luxe.css' %}?v=1">{% endblock %}
 {% block content %}
-<div class="phase1-directory phase1-directory--portfolio">
-  <header class="phase1-directory__hero">
-    <div class="phase1-directory__identity">
-      <span class="phase1-directory__hero-icon" aria-hidden="true"><i data-lucide="images"></i></span>
-      <div class="phase1-directory__heading">
-        <h1>نمونه‌کارهای سالن</h1>
-        <p>مدیریت گالری و تصاویر قابل‌نمایش در صفحه عمومی</p>
-      </div>
-    </div>
-    <div class="phase1-directory__actions">
-      <a href="{% url 'portfolio:create' %}" class="phase1-directory__button phase1-directory__button--primary"><i data-lucide="image-plus" aria-hidden="true"></i>افزودن تصویر</a>
-    </div>
-    <span class="phase1-directory__hero-decoration" aria-hidden="true"><i data-lucide="image"></i></span>
-  </header>
-
-  <div class="phase1-directory__summary" aria-label="خلاصه نمونه‌کارها">
-    <div class="phase1-directory__summary-item"><i data-lucide="images" aria-hidden="true"></i><span>نمونه‌کارهای ثبت‌شده</span><strong>{{ portfolio_page.paginator.count|fa_num }}</strong></div>
-    <p class="phase1-directory__summary-note">فقط تصاویر منتشرشده در صفحه عمومی سالن نمایش داده می‌شوند.</p>
-  </div>
-
-  <section class="phase1-directory__section" aria-labelledby="portfolio-gallery-heading">
-    <div class="phase1-directory__section-head">
-      <h2 id="portfolio-gallery-heading"><i data-lucide="grid-2x2" aria-hidden="true"></i>گالری سالن</h2>
-      <p>وضعیت انتشار و ویرایش تصاویر</p>
-    </div>
-    {% if items %}
-      <div class="phase1-directory__gallery">
-        {% for item in items %}
-          <article class="phase1-directory__gallery-card">
-            <div class="phase1-directory__gallery-media">
-              {% if item.image %}
-                <img src="{{ item.image.url }}" alt="{{ item.title }}" loading="lazy" decoding="async" width="480" height="300">
-              {% else %}
-                <div class="phase1-directory__gallery-fallback"><i data-lucide="image-off" aria-hidden="true"></i><span>بدون تصویر</span></div>
-              {% endif %}
-              <span class="phase1-directory__status phase1-directory__gallery-status {% if item.is_published %}phase1-directory__status--active{% else %}phase1-directory__status--inactive{% endif %}">{% if item.is_published %}منتشر{% else %}پیش‌نویس{% endif %}</span>
-            </div>
-            <div class="phase1-directory__gallery-details">
-              <div class="phase1-directory__gallery-copy">
-                <h3>{{ item.title }}</h3>
-                {% if item.category %}<p>{{ item.category }}</p>{% endif %}
-              </div>
-              <a href="{% url 'portfolio:edit' pk=item.pk %}" class="phase1-directory__gallery-edit"><i data-lucide="pencil" aria-hidden="true"></i>ویرایش</a>
-            </div>
-          </article>
-        {% endfor %}
-      </div>
-    {% else %}
-      {% url 'portfolio:create' as create_url %}
-      {% include "partials/empty_state.html" with icon="images" title="گالری خالی است" description="نمونه‌کارهای سالن را اضافه کنید." cta_url=create_url cta_label="افزودن تصویر" %}
-    {% endif %}
-  </section>
-  {% include "partials/suite_pagination.html" with pager=portfolio_page %}
-</div>
-{% endblock %}
+<div class="pf-luxe" dir="rtl">
+<header class="pf-hero"><div class="pf-heading"><i data-lucide="images"></i><div><h1>نمونه‌کارهای سالن</h1><p>مدیریت گالری، نمایش هنر و زیبایی خدمات سالن</p></div></div><a class="btn-primary" href="{% url 'portfolio:create' %}"><i data-lucide="image-plus"></i>افزودن نمونه‌کار</a></header>
+<section class="pf-kpis"><article><i data-lucide="images"></i><div>کل نمونه‌کارها<strong>{{ stats.total|fa_num }}</strong></div></article><article><i data-lucide="circle-check"></i><div>منتشرشده با تصویر<strong>{{ stats.published|fa_num }}</strong></div></article><article><i data-lucide="file-pen"></i><div>پیش‌نویس<strong>{{ stats.draft|fa_num }}</strong></div></article><article><i data-lucide="image-off"></i><div>بدون تصویر<strong>{{ stats.missing|fa_num }}</strong></div></article></section>
+<form class="pf-filter" method="get"><input type="hidden" name="view" value="{{ mode }}"><input class="input-field" name="q" value="{{ q }}" placeholder="جستجوی عنوان یا دسته‌بندی..." aria-label="جستجو"><select class="input-field" name="service" aria-label="خدمت"><option value="">همه خدمات</option>{% for s in services %}<option value="{{ s.pk|unlocalize }}" {% if service_filter == s.pk|stringformat:'s' %}selected{% endif %}>{{ s.name }}</option>{% endfor %}</select><select class="input-field" name="status" aria-label="وضعیت"><option value="">همه وضعیت‌ها</option><option value="published" {% if status == 'published' %}selected{% endif %}>منتشرشده</option><option value="draft" {% if status == 'draft' %}selected{% endif %}>پیش‌نویس</option><option value="missing" {% if status == 'missing' %}selected{% endif %}>بدون تصویر</option></select><button class="btn-primary pf-square" aria-label="جستجو"><i data-lucide="search"></i></button><a class="pf-square {% if mode == 'grid' %}pf-selected{% endif %}" href="?{{ params }}&amp;view=grid" aria-label="نمای کارتی"><i data-lucide="layout-grid"></i></a><a class="pf-square {% if mode == 'list' %}pf-selected{% endif %}" href="?{{ params }}&amp;view=list" aria-label="نمای فهرست"><i data-lucide="list"></i></a></form>
+{% if stats.missing %}<p class="pf-note"><i data-lucide="info"></i>نمونه‌کارهای بدون تصویر نیازمند تکمیل هستند؛ برای انتشار تصویر معتبر لازم است.</p>{% endif %}
+<div class="pf-gallery {% if mode == 'list' %}pf-list{% endif %}">
+{% for item in items %}<article class="pf-card"><div class="pf-media">{% if item.image %}<a href="{{ item.image.url }}" target="_blank" rel="noopener" aria-label="مشاهده تصویر"><img src="{{ item.image.url }}" alt="{{ item.title }}" loading="lazy" decoding="async"></a>{% else %}<a class="pf-placeholder" href="{% url 'portfolio:edit' item.pk %}"><i data-lucide="image-plus"></i><strong>افزودن تصویر</strong><small>نمونه‌کار را تکمیل کنید</small></a>{% endif %}<span class="pf-status {% if item.image and item.is_published %}pf-live{% endif %}">{% if not item.image %}نیازمند تصویر{% elif item.is_published %}منتشرشده{% else %}پیش‌نویس{% endif %}</span></div><div class="pf-details"><h2>{{ item.title }}</h2><p>{{ item.category|default:"بدون دسته‌بندی" }}{% if item.service %} · {{ item.service.name }}{% endif %}</p><footer><a class="btn-secondary" href="{% url 'portfolio:edit' item.pk %}"><i data-lucide="pencil"></i>ویرایش</a><form method="post" action="{% url 'portfolio:action' item.pk %}?{{ params }}&amp;view={{ mode }}">{% csrf_token %}<button class="btn-secondary" name="action" value="{% if item.is_published %}unpublish{% else %}publish{% endif %}" {% if not item.image and not item.is_published %}disabled{% endif %}>{% if item.is_published %}لغو انتشار{% else %}انتشار{% endif %}</button></form><button class="btn-secondary pf-trash" type="button" aria-label="حذف" onclick="document.getElementById('pf-delete-{{ item.pk|unlocalize }}').showModal()"><i data-lucide="trash-2"></i></button></footer></div></article>
+<dialog class="bo-action-dialog pf-delete" id="pf-delete-{{ item.pk|unlocalize }}" aria-label="حذف نمونه‌کار"><header><h2>حذف نمونه‌کار</h2></header><p>آیا از حذف «{{ item.title }}» مطمئن هستید؟</p><form method="post" action="{% url 'portfolio:action' item.pk %}?{{ params }}&amp;view={{ mode }}">{% csrf_token %}<footer><button name="action" value="delete" class="btn-primary">تأیید حذف</button><button type="button" class="btn-secondary" onclick="this.closest('dialog').close()">انصراف</button></footer></form></dialog>
+{% empty %}<p class="pf-empty">نمونه‌کاری مطابق فیلترها یافت نشد.</p>{% endfor %}</div>
+{% if portfolio_page.paginator.num_pages > 1 %}<nav class="pf-pagination">{% if portfolio_page.has_previous %}<a href="?{{ params }}&amp;view={{ mode }}&amp;page={{ portfolio_page.previous_page_number|unlocalize }}">قبلی</a>{% endif %}صفحه {{ portfolio_page.number|fa_num }} از {{ portfolio_page.paginator.num_pages|fa_num }}{% if portfolio_page.has_next %}<a href="?{{ params }}&amp;view={{ mode }}&amp;page={{ portfolio_page.next_page_number|unlocalize }}">بعدی</a>{% endif %}</nav>{% endif %}
+</div>{% endblock %}

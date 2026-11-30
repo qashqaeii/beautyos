@@ -5,6 +5,8 @@ from apps.portfolio.models import PortfolioItem
 
 
 class PortfolioItemForm(PersianModelForm):
+    image = forms.ImageField(label="تصویر نمونه‌کار", required=False, widget=forms.FileInput(attrs={"accept":"image/jpeg,image/png,image/webp", "class":"input-field"}))
+
     class Meta:
         model = PortfolioItem
         fields = ["title", "description", "image", "category", "service", "sort_order", "is_published"]
@@ -19,8 +21,30 @@ class PortfolioItemForm(PersianModelForm):
 
     def __init__(self, *args, salon=None, **kwargs):
         super().__init__(*args, **kwargs)
+        labels = {"title":"عنوان نمونه‌کار","description":"توضیحات","category":"دسته‌بندی","service":"خدمت مرتبط","sort_order":"ترتیب نمایش","is_published":"انتشار در گالری عمومی"}
+        for key, label in labels.items():
+            self.fields[key].label = label
+        self.fields["service"].empty_label = "بدون خدمت مرتبط"
         if salon:
             from apps.services.models import Service
 
             self.fields["service"].queryset = Service.scoped(salon).filter(is_deleted=False)
             self.fields["service"].required = False
+
+    def clean_image(self):
+        image = self.cleaned_data.get("image")
+        if image and hasattr(image, "image"):
+            if image.size > 10 * 1024 * 1024:
+                raise forms.ValidationError("حجم تصویر نباید بیشتر از ۱۰ مگابایت باشد.")
+            if image.image.format not in ("JPEG", "PNG", "WEBP"):
+                raise forms.ValidationError("فرمت تصویر باید JPG، PNG یا WebP باشد.")
+            if image.image.width * image.image.height > 25000000:
+                raise forms.ValidationError("ابعاد تصویر بیش از حد بزرگ است.")
+        return image
+
+    def clean(self):
+        cleaned = super().clean()
+        image = cleaned.get("image")
+        if cleaned.get("is_published") and not image:
+            self.add_error("image", "برای انتشار نمونه‌کار، تصویر الزامی است.")
+        return cleaned
