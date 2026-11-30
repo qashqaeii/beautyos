@@ -61,6 +61,7 @@
   <link rel="stylesheet" href="{% static 'css/workspace-final-polish.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-final1">
   {# Page-specific Alpine.data registrations must run before startup. #}
   <script defer src="{% static 'js/vendor/alpine-3.14.8.min.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
+  {% block final_page_styles %}{% endblock %}
 </head>
 <body
   class="min-h-screen theme-app beautyos-main-bg"

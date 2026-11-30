@@ -5,7 +5,7 @@
   <header class="pc-exec__heading">
     <div class="pc-exec__title">
       <span class="pc-exec__brand-icon"><i data-lucide="layout-dashboard" aria-hidden="true"></i></span>
-      <div><h1>مرکز فرمان BeautyOS</h1><p>نمای یکپارچه عملکرد و وضعیت پلتفرم</p></div>
+      <div><h1>مرکز فرماندهی</h1><p>نمای یکپارچه عملکرد و وضعیت پلتفرم</p></div>
     </div>
     <div class="pc-exec__actions">
       <nav class="pc-period" aria-label="بازه گزارش"><span><i data-lucide="calendar-range"></i> بازه</span><a href="?days=7" class="{% if days == 7 %}is-active{% endif %}" {% if days == 7 %}aria-current="page"{% endif %}>۷ روز</a><a href="?days=30" class="{% if days == 30 %}is-active{% endif %}" {% if days == 30 %}aria-current="page"{% endif %}>۳۰ روز</a><a href="?days=90" class="{% if days == 90 %}is-active{% endif %}" {% if days == 90 %}aria-current="page"{% endif %}>۹۰ روز</a></nav>
@@ -21,7 +21,7 @@
     <a class="pc-exec__kpi" href="{% url 'platform_admin:subscriptions' %}">
       <span class="pc-exec__kpi-top"><span>اشتراک‌های فعال زمانی</span><i data-lucide="badge-check"></i></span>
       <strong data-count="{{ command.subscription_active }}">{{ command.subscription_active|fa_num }}</strong>
-      <small>براساس وضعیت و تاریخ اعتبار؛ نه پرداخت تأییدشده</small>
+      <small>اعتبار زمانی، نه پرداخت تأییدشده</small>
     </a>
     <a class="pc-exec__kpi" href="{% url 'platform_admin:salons' %}">
       <span class="pc-exec__kpi-top"><span>سالن‌های جدید</span><i data-lucide="trending-up"></i></span>
@@ -31,7 +31,7 @@
     <a class="pc-exec__kpi" href="{% url 'platform_admin:salons' %}?status=setup">
       <span class="pc-exec__kpi-top"><span>راه‌اندازی‌های ناتمام</span><i data-lucide="circle-alert"></i></span>
       <strong data-count="{{ kpis.salons_pending_setup }}">{{ kpis.salons_pending_setup|fa_num }}</strong>
-      <small>سالن‌های نیازمند بررسی تکمیل راه‌اندازی</small>
+      <small>نیازمند تکمیل راه‌اندازی</small>
     </a>
   </section>
   <section class="pc-exec__attention" aria-label="اقدامات نیازمند توجه">
@@ -40,7 +40,7 @@
     <a href="{% url 'platform_admin:support' %}"><b>{{ kpis.tickets_open|fa_num }}</b> درخواست پشتیبانی <i data-lucide="arrow-up-left"></i></a>
     <a href="{% url 'platform_admin:salons' %}"><b>{{ kpis.salons_recent|fa_num }}</b> سالن جدید در بازه <i data-lucide="arrow-up-left"></i></a>
   </section>
-  <div class="pc-exec__panels">
+  <div class="pc-exec__panels pc-exec__primary">
     <section class="pc-exec__panel" aria-labelledby="exec-salons-title">
       <div class="pc-exec__panel-heading"><h2 id="exec-salons-title"><i data-lucide="store"></i> سالن‌های تازه‌وارد</h2><a href="{% url 'platform_admin:salons' %}">مشاهده همه <i data-lucide="arrow-up-left"></i></a></div>
       <div class="pc-exec__list">
@@ -49,7 +49,18 @@
         {% empty %}<div class="pc-exec__empty"><i data-lucide="store"></i><span>هنوز سالنی ثبت نشده است.</span></div>{% endfor %}
       </div>
     </section>
-    <section class="pc-exec__panel" aria-labelledby="exec-support-title">
+    <section class="pc-exec__panel" aria-labelledby="exec-activity-title">
+      <div class="pc-exec__panel-heading"><h2 id="exec-activity-title"><i data-lucide="activity"></i> آخرین رویدادها</h2><a href="{% url 'platform_admin:audit' %}">مشاهده همه <i data-lucide="arrow-up-left"></i></a></div>
+      <div class="pc-exec__list">
+        {% for event in recent_audit|slice:":4" %}
+        <div class="pc-exec__row"><span class="pc-exec__avatar"><i data-lucide="activity"></i></span><span class="pc-exec__row-main"><strong>{{ event.message|default:event.entity_type|truncatechars:65 }}</strong><small>{{ event.actor.full_name|default:"رویداد سیستمی" }}{% if event.salon %} · {{ event.salon.name }}{% endif %}</small></span><time class="pc-exec__time">{{ event.created_at|fa_jalali_datetime }}</time></div>
+        {% empty %}<div class="pc-exec__empty"><i data-lucide="activity"></i><span>هنوز رویدادی ثبت نشده است.</span></div>{% endfor %}
+      </div>
+    </section>
+  </div>
+  <div class="pc-exec__secondary" aria-label="وضعیت پشتیبانی و فعالیت">
+    {% if latest_tickets %}
+    <section class="pc-exec__panel pc-exec__secondary-panel" aria-labelledby="exec-support-title">
       <div class="pc-exec__panel-heading"><h2 id="exec-support-title"><i data-lucide="headset"></i> وضعیت پشتیبانی</h2><a href="{% url 'platform_admin:support' %}">صندوق پشتیبانی <i data-lucide="arrow-up-left"></i></a></div>
       {% if latest_tickets %}
       <div class="pc-exec__list">
@@ -61,7 +72,13 @@
       <div class="pc-exec__empty pc-exec__empty--support"><i data-lucide="check-check"></i><strong>درخواستی ثبت نشده است</strong><span>در حال حاضر موردی برای پیگیری وجود ندارد.</span></div>
       {% endif %}
     </section>
-    <section class="pc-exec__panel" aria-labelledby="exec-trend-title">
+    {% else %}
+    <a class="pc-exec__signal" href="{% url 'platform_admin:support' %}">
+      <i data-lucide="headset" aria-hidden="true"></i><span><strong>وضعیت پشتیبانی</strong><small>درخواستی ثبت نشده است</small></span><i data-lucide="arrow-up-left" aria-hidden="true"></i>
+    </a>
+    {% endif %}
+    {% if command.usage_events %}
+    <section class="pc-exec__panel pc-exec__secondary-panel" aria-labelledby="exec-trend-title">
       <div class="pc-exec__panel-heading"><h2 id="exec-trend-title"><i data-lucide="chart-no-axes-column"></i> روند فعالیت پلتفرم</h2><span class="pc-exec__panel-note">{{ days|fa_num }} روز اخیر</span></div>
       {% if command.usage_events %}
       <div class="pc-exec__trend" role="img" aria-label="نمودار تعداد رویدادهای ثبت‌شده در هر روز؛ جزئیات هر ستون در عنوان آن آمده است">
@@ -74,14 +91,11 @@
       <div class="pc-exec__empty"><i data-lucide="chart-no-axes-column"></i><span>در این بازه فعالیت ردیابی‌شده‌ای ثبت نشده است.</span></div>
       {% endif %}
     </section>
-    <section class="pc-exec__panel" aria-labelledby="exec-activity-title">
-      <div class="pc-exec__panel-heading"><h2 id="exec-activity-title"><i data-lucide="activity"></i> آخرین رویدادها</h2><a href="{% url 'platform_admin:audit' %}">مشاهده همه <i data-lucide="arrow-up-left"></i></a></div>
-      <div class="pc-exec__list">
-        {% for event in recent_audit|slice:":4" %}
-        <div class="pc-exec__row"><span class="pc-exec__avatar"><i data-lucide="activity"></i></span><span class="pc-exec__row-main"><strong>{{ event.message|default:event.entity_type|truncatechars:65 }}</strong><small>{{ event.actor.full_name|default:"رویداد سیستمی" }}{% if event.salon %} · {{ event.salon.name }}{% endif %}</small></span><time class="pc-exec__time">{{ event.created_at|fa_jalali_datetime }}</time></div>
-        {% empty %}<div class="pc-exec__empty"><i data-lucide="activity"></i><span>هنوز رویدادی ثبت نشده است.</span></div>{% endfor %}
-      </div>
-    </section>
+    {% else %}
+    <a class="pc-exec__signal" href="{% url 'platform_admin:reports' %}?days={{ days }}">
+      <i data-lucide="chart-no-axes-column" aria-hidden="true"></i><span><strong>روند فعالیت پلتفرم</strong><small>بدون رویداد ردیابی‌شده در بازه</small></span><i data-lucide="arrow-up-left" aria-hidden="true"></i>
+    </a>
+    {% endif %}
   </div>
 <details class="pc-insights pc-exec__details" id="platform-insights">
   <summary class="pc-insights__trigger"><span class="pc-insights__symbol"><i data-lucide="chart-no-axes-combined"></i></span><span><strong>تحلیل‌های پیشرفته پلتفرم</strong><small>نگهداشت سالن‌ها، روند فعالیت، پیگیری و استفاده از قابلیت‌ها</small></span><i data-lucide="chevron-down" class="pc-insights__chevron"></i></summary>

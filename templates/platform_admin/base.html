@@ -3,8 +3,11 @@
 {% block page_styles_after_suite %}
 <link rel="stylesheet" href="{% static 'css/platform-control.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">
 {% endblock %}
+{% block final_page_styles %}
+<link rel="stylesheet" href="{% static 'css/platform-executive.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-executive2">
+{% endblock %}
 {% block body %}
-<div class="pc-shell">
+<div class="pc-shell pc-shell--executive">
   <a class="pc-skip" href="#pc-content">رفتن به محتوا</a>
   <aside class="pc-sidebar" aria-label="مدیریت مرکزی">
     <a href="{% url 'platform_admin:overview' %}" class="pc-brand">
@@ -34,7 +37,7 @@
     </div>
   </aside>
   <div class="pc-main">
-    <details class="pc-mobile-menu"><summary><i data-lucide="menu"></i> بخش‌های مدیریت <i data-lucide="chevron-down"></i></summary>
+    <details class="pc-mobile-menu"><summary><i data-lucide="menu"></i> مدیریت BeautyOS <i data-lucide="chevron-down"></i></summary>
       <nav aria-label="منوی موبایل مدیریت">
         <a href="{% url 'platform_admin:overview' %}">نمای کلی</a>
         <a href="{% url 'platform_admin:salons' %}">سالن‌ها</a>

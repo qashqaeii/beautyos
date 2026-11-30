@@ -12,7 +12,7 @@ pw = pytest.importorskip("playwright.sync_api")
 
 
 @pytest.mark.django_db(transaction=True)
-@pytest.mark.parametrize("width,height", [(375, 812), (1366, 768)])
+@pytest.mark.parametrize("width,height", [(375, 812), (1366, 608), (1366, 768)])
 def test_platform_control_center_responsive_and_private(
     live_server, client, owner_membership, width, height
 ):
@@ -79,6 +79,19 @@ def test_platform_control_center_responsive_and_private(
         assert page.locator(".pc-subscriptions__filter label").is_visible()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 3")
         page.goto(live_server.url + reverse("platform_admin:overview"), wait_until="load")
+        assert page.locator(".pc-exec__primary > .pc-exec__panel").count() == 2
+        assert page.locator(".pc-exec__secondary").is_visible()
+        assert page.locator("#platform-insights summary").is_visible()
+        if width >= 961:
+            assert page.locator(".pc-sidebar").evaluate(
+                "(el) => getComputedStyle(el).overflowY === 'visible'"
+            )
+            assert page.locator(".pc-exec__heading").evaluate(
+                "(el) => el.getBoundingClientRect().top >= -1"
+            )
+        page.locator("#platform-insights summary").click()
+        assert page.locator("#platform-insights").get_attribute("open") is not None
+        page.locator("#platform-insights summary").click()
         # CI normally requests reduced motion; no movement or counter rewrite is allowed.
         assert page.evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches")
         card = page.locator(".pc-exec__kpi").first
