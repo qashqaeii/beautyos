@@ -14,8 +14,9 @@
       <span class="pc-brand__mark"><i data-lucide="flower-2" aria-hidden="true"></i></span>
       <span><strong>BeautyOS</strong><small>مرکز مدیریت پلتفرم</small></span>
     </a>
-    <p class="pc-nav-label">مدیریت مجموعه</p>
+    <p class="pc-nav-label">فضای مدیریت</p>
     <nav class="pc-navigation" aria-label="بخش‌های پنل مرکزی">
+      {% include "platform_admin/_departments_nav.html" %}
       <a href="{% url 'platform_admin:overview' %}" class="pc-nav-item {% if request.resolver_match.url_name == 'overview' %}is-active{% endif %}"><i data-lucide="layout-dashboard"></i><span>نمای کلی</span></a>
       <a href="{% url 'platform_admin:salons' %}" class="pc-nav-item {% if request.resolver_match.url_name == 'salons' or request.resolver_match.url_name == 'salon_detail' %}is-active{% endif %}"><i data-lucide="store"></i><span>سالن‌ها</span></a>
       <a href="{% url 'platform_admin:users' %}" class="pc-nav-item {% if request.resolver_match.url_name == 'users' or request.resolver_match.url_name == 'user_detail' %}is-active{% endif %}"><i data-lucide="users-round"></i><span>کاربران</span></a>
@@ -39,6 +40,7 @@
   <div class="pc-main">
     <details class="pc-mobile-menu"><summary><i data-lucide="menu"></i> مدیریت BeautyOS <i data-lucide="chevron-down"></i></summary>
       <nav aria-label="منوی موبایل مدیریت">
+        {% include "platform_admin/_departments_nav.html" %}
         <a href="{% url 'platform_admin:overview' %}">نمای کلی</a>
         <a href="{% url 'platform_admin:salons' %}">سالن‌ها</a>
         <a href="{% url 'platform_admin:users' %}">کاربران</a>

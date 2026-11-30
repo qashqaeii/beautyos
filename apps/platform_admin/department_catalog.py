@@ -1,0 +1,79 @@
+"""Capability inventory: only implemented destinations are exposed as active."""
+from django.urls import reverse
+
+# Each row is (title, existing URL name or None, optional suffix).
+DEPARTMENTS = (
+    ("command", "مرکز فرماندهی", "layout-dashboard", (
+        ("نمای کلی کسب‌وکار", "overview", ""), ("مرکز اقدامات روزانه", "department", "#actions"),
+        ("اهداف و شاخص‌های عملکرد", None, ""), ("مرکز اعلان‌های مدیریتی", None, ""), ("گزارش عملکرد دوره‌ای", "reports", ""),
+    )),
+    ("growth", "بازاریابی و رشد", "megaphone", (
+        ("داشبورد بازاریابی", None, ""), ("مدیریت جذب مشتری", None, ""), ("کانال‌های بازاریابی", None, ""),
+        ("کمپین‌ها", None, ""), ("قیف تبدیل", None, ""), ("بخش‌بندی مخاطبان", None, ""), ("کدهای تخفیف", None, ""),
+        ("معرفی مشتریان", None, ""), ("همکاری‌های تجاری", None, ""), ("آزمایش‌های رشد", None, ""),
+        ("تحقیقات بازار", None, ""), ("بودجه بازاریابی", None, ""), ("لینک‌ساز UTM", "utm_builder", ""),
+    )),
+    ("sales", "فروش و سرنخ‌ها", "kanban", (
+        ("داشبورد فروش", None, ""), ("بانک سرنخ‌ها", None, ""), ("پایپ‌لاین فروش", None, ""),
+        ("امتیازدهی سرنخ", None, ""), ("تماس‌ها و پیگیری‌ها", None, ""), ("تقویم فروش", None, ""),
+        ("دلایل عدم خرید", None, ""), ("پیش‌بینی فروش", None, ""), ("عملکرد تیم فروش", None, ""), ("فروش مجدد", None, ""),
+    )),
+    ("customers", "مدیریت و موفقیت مشتریان", "heart-handshake", (
+        ("مدیریت سالن‌ها", "salons", ""), ("پرونده سالن", "salons", ""), ("راه‌اندازی ناتمام", "salons", "?status=setup"),
+        ("موفقیت مشتریان", "department", "#actions"), ("امتیاز سلامت", None, ""), ("نگهداشت و ریزش", None, ""),
+        ("بازیابی مشتری", None, ""), ("رضایت CSAT", None, ""), ("وفاداری NPS", None, ""),
+        ("مصاحبه مشتریان", None, ""), ("درخواست امکانات", None, ""),
+    )),
+    ("finance", "درآمد و امور مالی", "wallet", (
+        ("داشبورد مالی", "department", "#metrics"), ("اشتراک‌ها و پلن‌ها", "subscriptions", ""),
+        ("سفارش‌ها و پرداخت‌ها", "subscriptions", ""), ("تمدید اشتراک‌ها", "subscriptions", "#subscription-health-heading"),
+        ("پرداخت ناموفق", None, ""), ("بازپرداخت‌ها", None, ""), ("هزینه پلتفرم", None, ""), ("سود و زیان", None, ""),
+        ("اقتصاد مشتری CAC / LTV", None, ""), ("MRR / ARR", None, ""), ("قیمت‌گذاری", None, ""), ("بودجه و پیش‌بینی مالی", None, ""),
+    )),
+    ("content", "سئو و بازاریابی محتوا", "search", (
+        ("داشبورد سئو", None, ""), ("مدیریت مقالات", "articles", ""), ("تقویم محتوا", None, ""), ("کلمات کلیدی", None, ""),
+        ("صفحات فرود", None, ""), ("تحلیل رقبا", None, ""), ("سرچ کنسول", None, ""), ("گوگل آنالیتیکس", None, ""),
+        ("سلامت فنی سئو", None, ""), ("فرصت محتوایی", None, ""), ("رسانه‌ها و تصاویر", None, ""), ("تبدیل محتوا", None, ""),
+    )),
+    ("social", "شبکه‌های اجتماعی", "instagram", (
+        ("داشبورد اجتماعی", None, ""), ("اینستاگرام", None, ""), ("تلگرام", None, ""), ("تقویم انتشار", None, ""),
+        ("بانک ایده", None, ""), ("تعامل مخاطبان", None, ""), ("تبدیل به مشتری", None, ""), ("اینفلوئنسرها", None, ""),
+    )),
+    ("intelligence", "هوشمندی کسب‌وکار و محصول", "brain", (
+        ("تحلیل رفتار", "reports", ""), ("استفاده از امکانات", "reports", "#product-performance-heading"),
+        ("تحلیل گروهی Cohort", None, ""), ("گزارش‌های مدیریتی", "reports", ""), ("عملکرد محصول", "reports", ""),
+        ("شاخص ستاره شمالی", "department", "#metrics"), ("مسیر کاربران", None, ""), ("نقشه راه محصول", None, ""),
+        ("اولویت‌بندی امکانات", None, ""), ("کیفیت داده", None, ""), ("خروجی گزارش‌ها", None, ""),
+    )),
+    ("automation", "اتوماسیون و ارتباطات", "workflow", (
+        ("گردش‌کارهای خودکار", None, ""), ("اتوماسیون بازاریابی", None, ""), ("اتوماسیون فروش", None, ""),
+        ("اتوماسیون نگهداشت", None, ""), ("مدیریت پیامک", None, ""), ("بازاریابی ایمیلی", None, ""),
+        ("قالب پیام", None, ""), ("زمان‌بندی ارسال", None, ""), ("گزارش ارسال", None, ""), ("رضایت و لغو دریافت", None, ""),
+    )),
+    ("support", "پشتیبانی و تجربه مشتری", "headset", (
+        ("صندوق پشتیبانی", "support", ""), ("پیام‌های سایت", "inquiries", ""), ("عملکرد پشتیبانی", "department", "#metrics"),
+        ("زمان پاسخ SLA", None, ""), ("مرکز بازخورد", None, ""), ("شکایات", None, ""), ("پایگاه دانش", None, ""), ("سؤالات متداول", None, ""),
+    )),
+    ("system", "عملیات و مدیریت سیستم", "settings-2", (
+        ("مدیریت کاربران", "users", ""), ("تیم داخلی", None, ""), ("نقش‌ها و دسترسی‌ها", None, ""),
+        ("امنیت و لاگ‌ها", "audit", ""), ("وضعیت پیکربندی سیستم", "system", ""), ("مانیتورینگ خطا", None, ""),
+        ("نسخه‌ها و انتشار", None, ""), ("پشتیبان‌گیری و بازیابی", None, ""), ("یکپارچه‌سازی‌ها", None, ""),
+        ("حریم خصوصی داده‌ها", None, ""), ("تنظیمات پلتفرم", None, ""),
+    )),
+)
+
+
+def departments():
+    output = []
+    for slug, title, icon, items in DEPARTMENTS:
+        links = []
+        for label, route, suffix in items:
+            url = None
+            if route == "department":
+                url = reverse("platform_admin:department", kwargs={"slug": slug}) + suffix
+            elif route:
+                url = reverse("platform_admin:" + route) + suffix
+            links.append({"label": label, "url": url})
+        output.append({"slug": slug, "title": title, "icon": icon, "items": links,
+                       "url": reverse("platform_admin:department", kwargs={"slug": slug})})
+    return output

@@ -1,0 +1,7 @@
+{% load platform_departments %}
+{% department_navigation as department_navigation %}
+<details class="pc-department-nav" {% if request.resolver_match.url_name == 'department' or request.resolver_match.url_name == 'utm_builder' %}open{% endif %}>
+<summary><i data-lucide="layers"></i><span>دپارتمان‌های کسب‌وکار</span><i data-lucide="chevron-down"></i></summary>
+<div class="pc-department-nav__links">
+{% for slug,title,icon in department_navigation %}<a href="{% url 'platform_admin:department' slug=slug %}" {% if request.resolver_match.kwargs.slug == slug %}aria-current="page"{% endif %}><i data-lucide="{{ icon }}"></i>{{ title }}</a>{% endfor %}
+</div></details>

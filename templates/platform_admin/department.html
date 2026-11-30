@@ -1,0 +1,11 @@
+{% extends "platform_admin/base.html" %}
+{% block title %}{{ department.title }} · BeautyOS{% endblock %}
+{% block control_content %}
+<div class="pc-exec pc-department">
+<header class="pc-exec__heading"><div class="pc-exec__title"><span class="pc-exec__brand-icon"><i data-lucide="{{ department.icon }}"></i></span><div><h1>{{ department.title }}</h1><p>فضای تخصصی مدیریت کسب‌وکار</p></div></div><a class="pc-button" href="{% url 'platform_admin:overview' %}">نمای کلی</a></header>
+{% if metrics %}<section id="metrics" class="pc-kpis" aria-label="شاخص‌های ثبت‌شده">{% for label,value in metrics %}<article class="pc-kpi"><span>{{ label }}</span><strong>{{ value|fa_num }}</strong></article>{% endfor %}</section>{% endif %}
+{% if actions %}<section class="pc-panel" id="actions"><div class="pc-panel__header"><h2>سالن‌های نیازمند پیگیری</h2><span>{{ actions.total|fa_num }}</span></div><div class="pc-list">{% for item in actions.items %}<a class="pc-list-row" href="{% url 'platform_admin:salon_detail' salon_id=item.salon.pk %}"><span class="pc-list-main"><strong>{{ item.salon.name }}</strong><small>{{ item.reasons|join:" · " }}</small></span><i data-lucide="arrow-up-left"></i></a>{% empty %}<div class="pc-empty">موردی ثبت نشده است.</div>{% endfor %}</div><p class="pc-subtle">نشانه‌های عملیاتی، نه پیش‌بینی قطعی ریزش.</p></section>{% endif %}
+<section class="pc-panel pc-panel--padded"><div class="pc-panel__header"><div><h2>ابزارهای قابل استفاده</h2><p>فقط امکانات متصل به مسیرهای واقعی</p></div></div><div class="pc-department-grid">{% for item in department.items %}{% if item.url %}<a href="{{ item.url }}"><span>{{ item.label }}</span><i data-lucide="arrow-up-left"></i></a>{% endif %}{% endfor %}</div></section>
+<details class="pc-insights"><summary class="pc-insights__trigger">نقشه توسعه این دپارتمان <i data-lucide="chevron-down"></i></summary><div class="pc-department-grid pc-department-grid--planned">{% for item in department.items %}{% if not item.url %}<div><span>{{ item.label }}</span><small>برنامه توسعه</small></div>{% endif %}{% endfor %}</div><p class="pc-subtle">این موارد هنوز فعال نیستند و داده یا عملکرد ساختگی ندارند.</p></details>
+</div>
+{% endblock %}

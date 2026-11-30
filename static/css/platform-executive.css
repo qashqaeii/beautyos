@@ -143,3 +143,19 @@ body:has(.pc-shell--executive){margin:0;overflow-y:visible;min-height:100dvh}
  .pc-shell--executive .pc-exec__details .pc-insights__trigger{min-height:58px}
 }
 @media(prefers-reduced-motion:reduce){.pc-shell--executive *{animation:none!important;transition:none!important}}
+
+/* Department directory; existing routes remain available. */
+.pc-department-nav{margin:4px 0 8px;border:1px solid var(--pc-border);border-radius:10px;background:var(--pc-surface);min-width:0}
+.pc-department-nav summary{display:flex;align-items:center;gap:7px;cursor:pointer;list-style:none;padding:9px 8px;font-size:.75rem;font-weight:700;color:var(--pc-ink)}
+.pc-department-nav summary::-webkit-details-marker{display:none}
+.pc-department-nav summary svg:last-child{margin-inline-start:auto;width:14px}
+.pc-department-nav__links{display:grid;gap:2px;padding:4px}
+.pc-department-nav__links a{display:flex;align-items:center;gap:7px;padding:7px 6px;font-size:.73rem;border-radius:6px}
+.pc-department-nav__links a:hover,.pc-department-nav__links a[aria-current=page]{background:var(--pc-lavender)}
+.pc-department-nav__links svg{width:15px;height:15px}
+.pc-department-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;padding:10px}
+.pc-department-grid>a,.pc-department-grid>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;border:1px solid var(--pc-border);border-radius:10px;font-size:.85rem;background:var(--pc-surface);min-width:0}
+.pc-department-grid>a:hover{border-color:var(--pc-accent)}
+.pc-department-grid--planned small{font-size:.68rem;color:var(--pc-muted)}
+.pc-mobile-menu .pc-department-nav{grid-column:1/-1}
+@media(min-width:961px){.pc-shell--executive .pc-sidebar:has(.pc-department-nav[open]){position:static}}

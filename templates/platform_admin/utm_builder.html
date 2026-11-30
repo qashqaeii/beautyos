@@ -1,0 +1,8 @@
+{% extends "platform_admin/base.html" %}
+{% block title %}لینک‌ساز UTM · BeautyOS{% endblock %}
+{% block control_content %}
+<div class="pc-exec"><header class="pc-exec__heading"><div class="pc-exec__title"><h1>لینک‌ساز UTM</h1></div><a class="pc-button" href="{% url 'platform_admin:department' slug='growth' %}">بازاریابی و رشد</a></header>
+<section class="pc-panel pc-panel--padded"><form method="post">{% csrf_token %}<div class="pc-form-grid">{{ form.as_p }}</div><button class="pc-button" type="submit">ساخت لینک</button></form>
+{% if result %}<label for="utm-result">لینک آماده</label><textarea id="utm-result" class="input-field" readonly rows="3">{{ result }}</textarea>{% endif %}
+<p class="pc-subtle">این ابزار لینک را تولید می‌کند؛ ثبت بازدید و انتساب فروش هنوز به زیرساخت ردیابی نیاز دارد.</p></section></div>
+{% endblock %}

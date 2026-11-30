@@ -1,13 +1,15 @@
 from django.urls import path
 from apps.platform_admin.auth_views import PlatformLoginView
 
-from apps.platform_admin import views, subscription_views
+from apps.platform_admin import views, subscription_views, department_views
 
 app_name = "platform_admin"
 
 urlpatterns = [
     path("login/", PlatformLoginView.as_view(), name="login"),
     path("", views.overview, name="overview"),
+    path("departments/<slug:slug>/", department_views.department, name="department"),
+    path("marketing/utm/", department_views.utm_builder, name="utm_builder"),
     path("salons/", views.salons, name="salons"),
     path("subscriptions/", subscription_views.subscriptions, name="subscriptions"),
     path("subscriptions/<int:subscription_id>/correct/", subscription_views.correct_subscription_status, name="subscription_correct"),
