@@ -1,11 +1,14 @@
 from django.urls import path
 from apps.platform_admin.auth_views import PlatformLoginView
 
-from apps.platform_admin import views, subscription_views, department_views
+from apps.platform_admin import views, subscription_views, department_views, sales_views
 
 app_name = "platform_admin"
 
 urlpatterns = [
+    path('sales/', sales_views.sales_list, name='sales_list'),
+    path('sales/new/', sales_views.sales_edit, name='sales_new'),
+    path('sales/<int:pk>/', sales_views.sales_edit, name='sales_edit'),
     path("login/", PlatformLoginView.as_view(), name="login"),
     path("", views.overview, name="overview"),
     path("departments/<slug:slug>/", department_views.department, name="department"),

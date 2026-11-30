@@ -1,0 +1,5 @@
+{% extends "platform_admin/base.html" %}
+{% block title %}پرونده فروش · BeautyOS{% endblock %}
+{% block control_content %}<div class="pc-exec"><header class="pc-exec__heading"><div class="pc-exec__title"><h1>{% if lead.pk %}{{ lead.name }}{% else %}ثبت سرنخ{% endif %}</h1></div><a class="pc-button" href="{% url 'platform_admin:sales_list' %}">بانک سرنخ‌ها</a></header>
+<section class="pc-panel pc-panel--padded"><form method="post">{% csrf_token %}<div class="pc-form-grid">{{ form.as_p }}</div><button class="pc-button">ذخیره</button></form></section>
+{% if lead.pk %}<section class="pc-panel pc-panel--padded"><h2>تماس‌ها و پیگیری‌ها</h2><form method="post">{% csrf_token %}<input type="hidden" name="action" value="activity">{{ activity.as_p }}<button class="pc-button">ثبت پیگیری</button></form>{% for item in activities %}<article><strong>{{ item.get_kind_display }}</strong> · {{ item.created_at|date:"Y/m/d H:i" }}<p>{{ item.note|linebreaksbr }}</p></article>{% empty %}<p>هنوز پیگیری ثبت نشده است.</p>{% endfor %}</section>{% endif %}</div>{% endblock %}

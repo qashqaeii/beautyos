@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.validators import MaxValueValidator
 from django.db import models
 from django.utils import timezone
 
@@ -225,3 +226,31 @@ class PlatformSubscriptionOrder(TimeStampedModel):
                 name="plat_order_verified_ref_unique",
             ),
         ]
+
+
+class SalesLead(TimeStampedModel):
+    name = models.CharField(max_length=180)
+    phone = models.CharField(max_length=32, blank=True, db_index=True)
+    source = models.CharField(max_length=120, blank=True)
+    stage = models.CharField(max_length=20, choices=[("new", "سرنخ جدید"), ("contacted", "تماس اولیه"), ("demo", "معرفی محصول"), ("trial", "آزمایشی"), ("won", "خرید موفق"), ("lost", "عدم خرید")], default="new", db_index=True)
+    score = models.PositiveSmallIntegerField(default=0, validators=[MaxValueValidator(100)])
+    next_followup = models.DateTimeField(null=True, blank=True, db_index=True)
+    loss_reason = models.CharField(max_length=250, blank=True)
+    salon = models.ForeignKey("salons.Salon", null=True, blank=True, on_delete=models.SET_NULL, related_name="sales_leads")
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="platform_sales_leads")
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+
+    def __str__(self):
+        return self.name
+
+
+class SalesActivity(TimeStampedModel):
+    lead = models.ForeignKey(SalesLead, on_delete=models.CASCADE, related_name="activities")
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    kind = models.CharField(max_length=20, choices=[("call", "تماس"), ("meeting", "جلسه"), ("note", "یادداشت")])
+    note = models.TextField(max_length=4000)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]

@@ -1,0 +1,10 @@
+{% extends "platform_admin/base.html" %}
+{% block title %}CRM فروش · BeautyOS{% endblock %}
+{% block control_content %}
+<div class="pc-exec">
+<header class="pc-exec__heading"><div class="pc-exec__title"><h1>CRM فروش</h1><p>مدیریت سرنخ‌ها و پیگیری فروش BeautyOS</p></div><a class="pc-button" href="{% url 'platform_admin:sales_new' %}">ثبت سرنخ</a></header>
+<section class="pc-panel pc-panel--padded"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px">{% for key,label,count in stages %}<a class="pc-button" href="?stage={{ key }}">{{ label }} · {{ count }}</a>{% endfor %}</div></section>
+<section class="pc-panel pc-panel--padded"><form method="get" class="pc-form-grid"><label>جستجو <input class="input-field" name="q" value="{{ q }}" placeholder="نام، تلفن، منبع"></label><label>مرحله<select name="stage" class="input-field"><option value="">همه</option>{% for key,label,count in stages %}<option value="{{ key }}" {% if stage == key %}selected{% endif %}>{{ label }}</option>{% endfor %}<option value="due" {% if stage == 'due' %}selected{% endif %}>پیگیری سررسید شده</option></select></label><button class="pc-button">جستجو</button></form>
+<div style="overflow-x:auto"><table style="width:100%;text-align:start"><thead><tr><th>سالن</th><th>تلفن</th><th>منبع</th><th>مرحله</th><th>امتیاز</th><th>پیگیری</th></tr></thead><tbody>{% for lead in page %}<tr><td><a href="{% url 'platform_admin:sales_edit' lead.pk %}">{{ lead.name }}</a></td><td>{{ lead.phone|default:"—" }}</td><td>{{ lead.source|default:"—" }}</td><td>{{ lead.get_stage_display }}</td><td>{{ lead.score }}</td><td>{{ lead.next_followup|date:"Y/m/d H:i"|default:"—" }}</td></tr>{% empty %}<tr><td colspan="6">سرنخی یافت نشد.</td></tr>{% endfor %}</tbody></table></div>
+<nav>{% if page.has_previous %}<a href="?q={{ q|urlencode }}&stage={{ stage|urlencode }}&page={{ page.previous_page_number }}">قبلی</a>{% endif %} {{ page.number }} / {{ page.paginator.num_pages }} {% if page.has_next %}<a href="?q={{ q|urlencode }}&stage={{ stage|urlencode }}&page={{ page.next_page_number }}">بعدی</a>{% endif %}</nav></section></div>
+{% endblock %}
