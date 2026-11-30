@@ -45,8 +45,14 @@ def overview(request):
             note = form.cleaned_data["note"]
             try:
                 with transaction.atomic():
+                    from apps.salons.models import Salon
+                    Salon.objects.select_for_update().get(pk=salon.pk)
+                    key = form.cleaned_data.get("request_key")
+                    if key and AuditLog.objects.filter(salon=salon, entity_type="loyalty_transaction", metadata__request_key=str(key)).exists():
+                        messages.info(request, "این تغییر امتیاز قبلاً ثبت شده است.")
+                        return redirect("loyalty:overview")
                     tx = ledger_adjust_points(salon=salon, customer=customer, points_delta=delta, note=note)
-                    AuditLog.objects.create(salon=salon, actor=request.user, action=AuditLog.Action.CREATE, entity_type="loyalty_transaction", entity_id=str(tx.pk), message="اصلاح دستی امتیاز", metadata={"delta":delta})
+                    AuditLog.objects.create(salon=salon, actor=request.user, action=AuditLog.Action.CREATE, entity_type="loyalty_transaction", entity_id=str(tx.pk), message="اصلاح دستی امتیاز", metadata={"delta":delta,"request_key":str(key) if key else None})
                 messages.success(request, "امتیاز مشتری به‌روزرسانی شد.")
             except ValueError as exc:
                 messages.error(request, "امتیاز کافی نیست." if "insufficient" in str(exc) else "مقدار امتیاز نامعتبر است.")
@@ -110,8 +116,9 @@ def _render_overview(request, form=None, policy_form=None):
         return response
     page = Paginator(accounts_qs, 8).get_page(request.GET.get("page"))
     members = [_enrich_account(acc) for acc in page]
-    for idx, row in enumerate(members, page.start_index()):
-        row["rank"] = idx
+    for row in members:
+        acc = row["account"]
+        row["rank"] = 1 + LoyaltyAccount.scoped(salon).filter(Q(points_balance__gt=acc.points_balance) | Q(points_balance=acc.points_balance, customer__full_name__lt=acc.customer.full_name) | Q(points_balance=acc.points_balance, customer__full_name=acc.customer.full_name, pk__lt=acc.pk)).count()
         row["remaining"] = max(0, row["next_tier"].min_points - row["account"].points_balance) if row["next_tier"] else 0
 
     recent_transactions = (

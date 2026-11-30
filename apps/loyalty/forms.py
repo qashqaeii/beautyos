@@ -1,9 +1,11 @@
 from django import forms
+from uuid import uuid4
 
 from apps.customers.models import Customer
 
 
 class LoyaltyAdjustForm(forms.Form):
+    request_key = forms.UUIDField(widget=forms.HiddenInput, required=False)
     customer = forms.ModelChoiceField(
         queryset=Customer.objects.none(),
         label="مشتری",
@@ -21,6 +23,9 @@ class LoyaltyAdjustForm(forms.Form):
 
     def __init__(self, *, salon, **kwargs):
         super().__init__(**kwargs)
+        if not self.is_bound:
+            self.initial.setdefault("request_key", uuid4())
+        self.fields["customer"].empty_label = "انتخاب مشتری"
         self.fields["customer"].queryset = Customer.scoped(salon).filter(is_deleted=False).order_by(
             "full_name"
         )

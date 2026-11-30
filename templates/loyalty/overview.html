@@ -1,5 +1,5 @@
 {% extends "layouts/app_shell.html" %}
-{% load static format_tags %}
+{% load static format_tags l10n %}
 {% block title %}باشگاه مشتریان{% endblock %}
 {% block header_modifier %}dashboard-lite-app-header{% endblock %}
 {% block shell_modifier %}club-shell{% endblock %}
@@ -35,19 +35,19 @@
       <header class="club-section-head"><h2><i data-lucide="layers" aria-hidden="true"></i>سطوح عضویت</h2><span>براساس موجودی امتیاز{% if not policy.enabled %} · توقف امتیازدهی خودکار، امتیازهای قبلی معتبرند{% endif %}</span></header>
       <div class="loyalty-tier-grid">
       {% for row in tier_rows %}
-      <article class="loyalty-tier-chip loyalty-tier-chip--{{ row.key }}"><span class="club-tier-icon"><i data-lucide="{% if row.key == 'platinum' %}gem{% elif row.key == 'gold' %}crown{% elif row.key == 'silver' %}star{% else %}leaf{% endif %}" aria-hidden="true"></i></span><div><span class="loyalty-tier-chip__label">{{ row.label }}</span><span class="loyalty-tier-chip__min">از {{ row.min_points|fa_num }} امتیاز</span><span class="loyalty-tier-chip__count tabular-nums">{{ row.count|fa_num }} نفر</span></div></article>
+      <article class="loyalty-tier-chip loyalty-tier-chip--{{ row.key }}"><span class="club-tier-icon"><img src="{% static 'icons/loyalty-tiers/' %}{{ row.key }}.svg" alt="" width="32" height="32"></span><div><span class="loyalty-tier-chip__label">{{ row.label }}</span><span class="loyalty-tier-chip__min">از {{ row.min_points|fa_num }} امتیاز</span><span class="loyalty-tier-chip__count tabular-nums">{{ row.count|fa_num }} نفر</span></div></article>
       {% endfor %}
       </div>
     </section>
     {% if messages %}<div class="loyalty-panel__messages space-y-2">{% for message in messages %}<p role="status" class="loyalty-panel__flash text-sm{% if message.tags %} loyalty-panel__flash--{{ message.tags }}{% endif %}">{{ message }}</p>{% endfor %}</div>{% endif %}
   <div class="club-overview-columns"><section class="loyalty-members-panel dashboard-enter">
     <div class="loyalty-members-panel__head suite-filter-bar suite-filter-bar--row suite-filter-bar--loyalty">
-      <h2 class="loyalty-panel__heading">
+      <div class="club-ranking-title"><h2 class="loyalty-panel__heading">
         <i data-lucide="trophy" aria-hidden="true"></i> رتبه‌بندی اعضا
         {% if search_q %}
         <span class="loyalty-members-panel__filtered">· نتیجه جستجو</span>
         {% endif %}
-      </h2>
+      </h2><a class="club-export btn-secondary" href="?{{ filter_query }}&amp;export=csv" aria-label="خروجی اکسل" title="خروجی اکسل (CSV)"><i data-lucide="download"></i></a></div>
       <form method="get" class="loyalty-search-form" role="search">
         <label class="sr-only" for="loyalty-search-q">جستجوی مشتری</label>
         <input
@@ -56,10 +56,10 @@
           id="loyalty-search-q"
           value="{{ search_q }}"
           class="input-field loyalty-search-form__input text-sm"
-          placeholder="نام یا موبایل"
+          placeholder="جستجوی نام یا موبایل..."
           autocomplete="off"
         >
-        <select name="tier" class="input-field club-tier-filter" aria-label="سطح عضویت" onchange="this.form.submit()"><option value="">همه سطوح</option>{% for tier in tier_choices %}<option value="{{ tier.key }}" {% if tier_filter == tier.key %}selected{% endif %}>{{ tier.label_fa }}</option>{% endfor %}</select><button type="submit" class="btn-secondary club-search-submit" aria-label="جستجو"><i data-lucide="search"></i></button>
+        <select name="tier" class="input-field club-tier-filter" aria-label="سطح عضویت" onchange="this.form.submit()"><option value="">همه سطوح</option>{% for tier in tier_choices %}<option value="{{ tier.key }}" {% if tier_filter == tier.key %}selected{% endif %}>{{ tier.label_fa }}</option>{% endfor %}</select><button type="submit" class="btn-primary club-search-submit" aria-label="جستجو"><i data-lucide="search"></i></button>
         {% if search_q or tier_filter %}
         <a href="{% url 'loyalty:overview' %}" class="btn-secondary loyalty-search-form__clear text-xs">پاک کردن</a>
         {% endif %}
@@ -72,7 +72,7 @@
         <span class="loyalty-members-table__cell loyalty-members-table__cell--member" role="columnheader">عضو</span>
         <span class="loyalty-members-table__cell loyalty-members-table__cell--tier" role="columnheader">سطح</span>
         <span class="loyalty-members-table__cell loyalty-members-table__cell--points" role="columnheader">امتیاز</span>
-        <span class="loyalty-members-table__cell loyalty-members-table__cell--meta" role="columnheader">خلاصه</span>
+        <span class="loyalty-members-table__cell loyalty-members-table__cell--meta" role="columnheader">پیشرفت</span><span role="columnheader">عملیات</span>
       </div>
       {% if members %}
       <ul class="loyalty-members-list m-0 list-none p-0">
@@ -99,9 +99,9 @@
             </div>
             <span class="loyalty-members-table__cell loyalty-members-table__cell--points tabular-nums font-semibold" role="cell">{{ acc.points_balance|fa_num }}</span>
             <div class="loyalty-members-table__cell loyalty-members-table__cell--meta" role="cell">
-              <span>{{ member.total_visits|fa_num }} مراجعه</span>{% if row.next_tier %}<small class="club-next-tier">{{ row.remaining|fa_num }} تا {{ row.next_tier.label_fa }}</small>{% endif %}
+              <span>{{ member.total_visits|fa_num }} مراجعه</span>{% if row.next_tier %}<small class="club-next-tier">{{ row.remaining|fa_num }} تا {{ row.next_tier.label_fa }}</small><progress class="club-tier-progress" max="100" value="{{ row.progress_pct|unlocalize }}" aria-label="پیشرفت تا سطح بعدی"></progress>{% endif %}
               {% if member.is_vip %}<span class="loyalty-member-cell__vip">ویژه</span>{% endif %}
-            </div>
+            </div><div class="club-row-actions" role="cell"><a href="{% url 'loyalty:member' pk=acc.pk %}" title="تاریخچه امتیاز" aria-label="تاریخچه امتیاز"><i data-lucide="eye"></i></a><button type="button" data-club-open="club-adjust" data-club-customer="{{ member.pk|unlocalize }}" title="تغییر امتیاز" aria-label="تغییر امتیاز"><i data-lucide="plus"></i></button></div>
           </div>
         </li>
         {% endwith %}
@@ -109,10 +109,10 @@
       </ul>
     {% endif %}
     </div>
-    {% if members %}<div class="club-member-footer"><a href="?{{ filter_query }}&amp;export=csv" class="btn-secondary">خروجی اکسل (CSV)</a><nav aria-label="صفحه‌بندی">{% if member_page.has_previous %}<a href="?{{ filter_query }}&amp;page={{ member_page.previous_page_number }}">قبلی</a>{% endif %}<span>{{ member_page.number|fa_num }} از {{ member_page.paginator.num_pages|fa_num }}</span>{% if member_page.has_next %}<a href="?{{ filter_query }}&amp;page={{ member_page.next_page_number }}">بعدی</a>{% endif %}</nav></div>
+    {% if members %}{% if member_page.paginator.num_pages > 1 %}<div class="club-member-footer"><nav aria-label="صفحه‌بندی">{% if member_page.has_previous %}<a href="?{{ filter_query }}&amp;page={{ member_page.previous_page_number|unlocalize }}">قبلی</a>{% endif %}<span>{{ member_page.number|fa_num }} از {{ member_page.paginator.num_pages|fa_num }}</span>{% if member_page.has_next %}<a href="?{{ filter_query }}&amp;page={{ member_page.next_page_number|unlocalize }}">بعدی</a>{% endif %}</nav></div>{% endif %}
     {% else %}
     <p class="loyalty-panel__empty"><i data-lucide="users-round" aria-hidden="true"></i>
-      {% if search_q %}عضوی با این جستجو پیدا نشد.{% else %}هنوز امتیازی برای مشتریان ثبت نشده است. برنامه امتیازدهی را فعال کنید یا امتیاز دستی ثبت کنید.{% endif %}
+      {% if search_q or tier_filter %}عضوی با این جستجو پیدا نشد.{% else %}هنوز امتیازی برای مشتریان ثبت نشده است. برنامه امتیازدهی را فعال کنید یا امتیاز دستی ثبت کنید.{% endif %}
     </p>
     {% endif %}
   </section>

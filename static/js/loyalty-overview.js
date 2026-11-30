@@ -5,6 +5,7 @@
     if (!dialog || typeof dialog.showModal !== "function") return false;
     if (active && active !== dialog) active.close();
     opener=trigger || null;
+    if (trigger?.dataset.clubCustomer) { const field=dialog.querySelector("[name=customer]"); if(field) field.value=trigger.dataset.clubCustomer; }
     if (!dialog.open) dialog.showModal();
     active=dialog;
     document.documentElement.classList.add("club-dialog-open");
