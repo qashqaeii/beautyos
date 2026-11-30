@@ -1,44 +1,15 @@
 {% extends "layouts/app_shell.html" %}
+{% load static %}
+{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/salon-settings-luxe.css' %}?v=1">{% endblock %}
 {% block title %}اطلاعات سالن{% endblock %}
 {% block page_title %}اطلاعات سالن{% endblock %}
 {% block page_subtitle %}مدیریت هویت، تماس، صفحه عمومی و ساعات فعالیت سالن شما{% endblock %}
 
 {% block workspace_header %}{% endblock %}
 {% block content %}
-<style>
-#workspace-content .salon-settings-board{display:flex!important;flex-direction:column;gap:10px;margin:0!important;padding:0!important;max-width:none;min-width:0}
-.salon-settings-board .ss-hero{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:88px;padding:10px 16px;border:1px solid #e6d3ca;border-radius:15px;background:linear-gradient(105deg,#ead5cb,#fff8f4 70%)}
-.ss-hero h1{font-size:20px;font-weight:700;margin:0}.ss-hero p{font-size:12px;margin:3px 0;color:#806961}.ss-hero svg{width:82px;height:58px;flex:none}
-#workspace-content .salon-settings-board .ss-profile{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px;align-items:start;margin:0!important}
-#workspace-content .salon-settings-board .premium-card{padding:12px 14px!important;margin:0!important;min-width:0;min-height:0;height:auto;border-radius:13px}
-#workspace-content .ss-profile>section:first-of-type{grid-row:span 2}
-#workspace-content .ss-profile{grid-template-rows:auto 1fr auto}
-#workspace-content .salon-settings-board [x-cloak]{display:none!important}
-#workspace-content .salon-settings-board .ss-profile[style*="display: none"],#workspace-content .salon-settings-board .ss-extra[style*="display: none"]{display:none!important}
-#workspace-content .ss-extra form{margin:0!important}
-#workspace-content .ss-extra .ss-rules-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-#workspace-content .ss-rules-grid .public-auth-field{margin:0!important;min-width:0}
-@media(max-width:720px){#workspace-content .ss-extra .ss-rules-grid{grid-template-columns:1fr}}
-#workspace-content .ss-profile>section{display:flex;flex-direction:column;gap:8px}
-#workspace-content .ss-profile>section>*{margin-block:0!important}
-#workspace-content .ss-profile .public-auth-field{display:flex;flex-direction:column;gap:4px;margin:0!important}
-#workspace-content .ss-profile .public-auth-field label{font-size:12px;font-weight:600}
-#workspace-content .ss-profile .input-field{min-height:36px!important;height:36px!important;padding-block:5px!important;font-size:13px}
-#workspace-content .ss-profile textarea.input-field{height:56px!important;min-height:56px!important;resize:vertical}
-#workspace-content .ss-profile .grid{gap:8px}
-.ss-profile h3,.ss-extra h3{font-size:15px;font-weight:700}
-.ss-profile input[type=checkbox],.ss-extra input[type=checkbox]{accent-color:#66896c;width:16px;height:16px}
-.ss-profile input[type=file]{font-size:0;max-width:100%;padding:5px!important;height:auto!important}
-.ss-profile input[type=file]::file-selector-button{font-size:0;color:#78554d;background:#f3e6df;border:1px solid #dfc9be;border-radius:8px;padding:8px 12px;cursor:pointer}
-.ss-upload input[type=file]{position:absolute;width:1px;height:1px!important;opacity:0;overflow:hidden}.ss-upload:focus-within label{outline:2px solid #9c716b}.ss-save{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px}
-.ss-save .btn-primary{min-height:38px!important}
-.ss-tabs{display:flex;gap:6px;flex-wrap:wrap}.ss-tabs button{padding:7px 13px;border-radius:9px;border:1px solid #e1cec5;font-size:13px}.ss-tabs button[aria-pressed=true]{background:#9c716b;color:white}
-.ss-extra{display:flex;flex-direction:column;gap:10px}.ss-extra .suite-hours-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.ss-extra .input-field{min-height:36px}
-@media(max-width:850px){#workspace-content .salon-settings-board .ss-profile{grid-template-columns:1fr}.ss-extra .suite-hours-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:480px){.ss-hero svg{width:50px}.ss-extra .suite-hours-grid{grid-template-columns:1fr}}
-</style>
+
 <div class="suite-settings salon-settings-board" x-data="{ tab: '{{ active_tab|default:'profile'|escapejs }}' }">
-<header class="ss-hero"><div><h1>اطلاعات سالن</h1><p>{{ salon.name }} · {{ business_type_label }} · {% if salon.is_active %}فعال{% else %}غیرفعال{% endif %}</p></div><svg viewBox="0 0 100 70" aria-hidden="true"><rect x="14" y="24" width="72" height="39" rx="7" fill="#f9eee8" stroke="#b78b7e"/><path d="M9 25L20 8h60l11 17" fill="#d9b5a5" stroke="#a7796d"/><path d="M30 9l-5 16m20-16-2 16m12-16 2 16m13-16 5 16" stroke="#fff5ed" stroke-width="3"/><rect x="42" y="37" width="16" height="26" rx="3" fill="#b98c80"/><rect x="21" y="37" width="14" height="13" rx="3" fill="#e5c9bc"/><rect x="65" y="37" width="14" height="13" rx="3" fill="#e5c9bc"/></svg></header>
+<header class="ss-hero"><div class="ss-hero-art" aria-hidden="true"></div><div class="ss-heading"><i data-lucide="store" aria-hidden="true"></i><div><h1>اطلاعات سالن</h1><p>{{ salon.name }} · {{ business_type_label }} · {% if salon.is_active %}فعال{% else %}غیرفعال{% endif %}</p></div></div><div class="ss-header-actions"><a class="btn-secondary" href="{{ public_url }}" target="_blank" rel="noopener">مشاهده سالن <i data-lucide="external-link"></i></a><button type="submit" class="btn-primary" :form="tab === 'profile' ? 'ss-profile-form' : tab === 'hours' ? 'ss-hours-form' : 'ss-rules-form'"><i data-lucide="check"></i>ذخیره تغییرات</button></div></header>
 <nav class="ss-tabs" aria-label="بخش‌های اطلاعات سالن"><button type="button" @click="tab='profile'" :aria-pressed="tab==='profile'">اطلاعات و هویت سالن</button><button type="button" @click="tab='hours'" :aria-pressed="tab==='hours'">ساعات فعالیت</button><button type="button" @click="tab='rules'" :aria-pressed="tab==='rules'">قوانین رزرو</button></nav>
   {% if salon_onboarding_available %}
   <section class="salon-onboarding-settings-banner premium-card" aria-labelledby="salon-onboarding-settings-title">
@@ -56,125 +27,20 @@
   <form
     method="post"
     enctype="multipart/form-data"
-    class="ss-profile"
+    id="ss-profile-form" class="ss-profile"
     x-show.important="tab === 'profile'" x-cloak
     x-data="{ submitting: false }"
-    @submit="submitting = true"
+    
   >
     {% csrf_token %}
     <input type="hidden" name="form_kind" value="profile">
 
-    <section class="premium-card editorial-module-card space-y-4 p-5 sm:p-6">
-      <h3 class="text-base font-semibold text-espresso">اطلاعات عمومی</h3>
-      <p class="text-xs text-ink-muted">فیلدهای ستاره‌دار برای نمایش در صفحه عمومی توصیه می‌شوند.</p>
-      <div class="public-auth-field">
-        <label for="id_name">{{ profile_form.name.label }}</label>
-        {{ profile_form.name }}
-        {% if profile_form.name.errors %}<p class="mt-1 text-xs text-coral">{{ profile_form.name.errors.0 }}</p>{% endif %}
-      </div>
-      <div class="grid gap-4 sm:grid-cols-2">
-        <div class="public-auth-field">
-          <label for="id_public_phone">{{ profile_form.public_phone.label }}</label>
-          {{ profile_form.public_phone }}
-          {% if profile_form.public_phone.errors %}<p class="mt-1 text-xs text-coral">{{ profile_form.public_phone.errors.0 }}</p>{% endif %}
-        </div>
-        <div class="public-auth-field">
-          <label for="id_city">{{ profile_form.city.label }}</label>
-          {{ profile_form.city }}
-        </div>
-      </div>
-      <div class="public-auth-field">
-        <label for="id_address">{{ profile_form.address.label }}</label>
-        {{ profile_form.address }}
-      </div>
-      <div class="public-auth-field">
-        <label for="id_tagline">{{ profile_form.tagline.label }}</label>
-        {{ profile_form.tagline }}
-        <p class="field-hint">اختیاری — یک جمله کوتاه زیر نام سالن</p>
-      </div>
-      <div class="public-auth-field">
-        <label for="id_description">{{ profile_form.description.label }}</label>
-        {{ profile_form.description }}
-      </div>
-    </section>
-
-    <section class="premium-card space-y-4 p-5 sm:p-6">
-      <h3 class="text-base font-semibold text-espresso">هویت بصری</h3>
-      <div class="flex flex-col gap-4 sm:flex-row sm:items-start">
-        <div class="flex h-20 w-20 items-center justify-center rounded-2xl border border-dashed border-line bg-surface">
-          {% if salon.logo %}
-          <img src="{{ salon.logo.url }}" alt="" class="h-full w-full rounded-2xl object-cover">
-          {% else %}
-          <span class="text-sm text-ink-muted">بدون لوگو</span>
-          {% endif %}
-        </div>
-        <div class="min-w-0 flex-1 space-y-2">
-          <label class="text-sm font-medium text-espresso" for="id_logo">انتخاب تصویر لوگو</label>
-          <div class="ss-upload" x-data="{ filename: '' }" @change="filename = $event.target.files?.[0]?.name || ''"><label for="id_logo" class="btn-secondary">انتخاب تصویر</label>{{ profile_form.logo }}<span x-text="filename" class="text-xs"></span></div>
-          <p class="text-xs text-ink-muted">JPG، PNG یا WebP — حداکثر ۲ مگابایت</p>
-          {% if profile_form.logo.errors %}<p class="text-xs text-coral">{{ profile_form.logo.errors.0 }}</p>{% endif %}
-        </div>
-      </div>
-    </section>
-
-    <section class="premium-card space-y-4 p-5 sm:p-6">
-      <h3 class="text-base font-semibold text-espresso">صفحه عمومی</h3>
-      <div class="public-auth-field">
-        <label for="id_slug">{{ profile_form.slug.label }}</label>
-        {{ profile_form.slug }}
-        <p class="field-hint">تغییر آدرس ممکن است لینک‌های قبلی را باطل کند.</p>
-        {% if profile_form.slug.errors %}<p class="mt-1 text-xs text-coral">{{ profile_form.slug.errors.0 }}</p>{% endif %}
-      </div>
-      <p class="text-sm">
-        <a href="{{ public_url }}" class="text-accent hover:underline" target="_blank" rel="noopener noreferrer">مشاهده صفحه عمومی</a>
-      </p>
-      <div class="grid gap-4 sm:grid-cols-2">
-        <div class="public-auth-field">
-          <label for="id_instagram">{{ profile_form.instagram.label }}</label>
-          {{ profile_form.instagram }}
-        </div>
-        <div class="public-auth-field">
-          <label for="id_whatsapp">{{ profile_form.whatsapp.label }}</label>
-          {{ profile_form.whatsapp }}
-        </div>
-      </div>
-      <div class="flex flex-wrap gap-4 text-sm">
-        <label class="flex items-center gap-2">
-          {{ profile_form.is_accepting_bookings }}
-          {{ profile_form.is_accepting_bookings.label }}
-        </label>
-        <label class="flex items-center gap-2">
-          {{ profile_form.is_active }}
-          {{ profile_form.is_active.label }}
-        </label>
-      </div>
-      {% if profile_form.is_accepting_bookings.errors %}
-      <p class="text-xs text-coral" role="alert">{{ profile_form.is_accepting_bookings.errors.0 }}</p>
-      {% endif %}
-      {% if not salon.is_accepting_bookings %}
-      <p class="text-xs text-ink-muted">رزرو آنلاین تا زمانی که خودتان آن را فعال نکنید غیرفعال می‌ماند. ابتدا خدمات، متخصصان و ساعات فعالیت سالن را ثبت کنید.</p>
-      {% endif %}
-    </section>
-
-    <div class="ss-save"><button
-      type="submit"
-      class="btn-primary"
-      :disabled="submitting"
-      :class="{ 'opacity-70': submitting }"
-    >
-      <span x-show="!submitting">ذخیره اطلاعات سالن</span>
-      <span x-show="submitting" x-cloak>در حال ذخیره…</span>
-    </button></div>
+    {% if profile_form.errors %}<div class="ss-errors" role="alert">{{ profile_form.non_field_errors }}{% for field in profile_form %}{% if field.errors %}<p>{{ field.label }}: {{ field.errors|striptags }}</p>{% endif %}{% endfor %}</div>{% endif %}
+    <section class="premium-card ss-general"><h3><i data-lucide="building-2"></i>اطلاعات عمومی</h3><div class="ss-fields">
+    {% for field in profile_form %}{% if field.name == 'name' or field.name == 'city' or field.name == 'public_phone' or field.name == 'address' or field.name == 'tagline' or field.name == 'description' %}<div class="public-auth-field {% if field.name == 'address' or field.name == 'description' %}ss-wide{% endif %}"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endif %}{% endfor %}</div></section>
+    <section class="premium-card ss-brand"><h3><i data-lucide="image"></i>هویت بصری</h3><div class="ss-brand-row"><div class="ss-logo"><img id="ss-logo-preview" {% if salon.logo %}src="{{ salon.logo.url }}"{% else %}hidden{% endif %} alt="لوگوی سالن"><span id="ss-logo-empty" {% if salon.logo %}hidden{% endif %}>بدون لوگو</span></div><div class="ss-upload"><label class="btn-secondary" for="id_logo">انتخاب تصویر</label>{{ profile_form.logo }}{{ profile_form.clear_logo }}<small>JPG، PNG یا WebP · حداکثر ۲ مگابایت</small>{% if salon.logo %}<button type="button" id="ss-clear-logo" class="ss-text-button">حذف لوگو</button>{% endif %}<span id="ss-logo-filename" aria-live="polite"></span></div></div></section>
+    <section class="premium-card ss-public"><h3><i data-lucide="globe"></i>صفحه عمومی سالن</h3><div class="public-auth-field"><label for="id_slug">آدرس اختصاصی سالن</label>{{ profile_form.slug }}{{ profile_form.slug.errors }}<small>تغییر آدرس، لینک‌های قبلی را نامعتبر می‌کند.</small></div><div class="ss-public-actions"><a class="btn-secondary" href="{{ public_url }}" target="_blank" rel="noopener">مشاهده صفحه</a><button type="button" class="btn-secondary" id="ss-copy" data-url="{{ public_url }}">کپی لینک سالن</button></div><div class="ss-fields">{% for field in profile_form %}{% if field.name == 'instagram' or field.name == 'whatsapp' %}<div class="public-auth-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endif %}{% endfor %}</div><div class="ss-switches"><label class="ss-switch">{{ profile_form.is_accepting_bookings }}<span>پذیرش رزرو آنلاین</span></label><label class="ss-switch">{{ profile_form.is_active }}<span>سالن فعال است</span></label></div>{% if not salon.is_accepting_bookings %}<small>برای فعال‌سازی رزرو، ابتدا خدمات، متخصصان و ساعات فعالیت را تکمیل کنید.</small>{% endif %}</section>
   </form>
-
-  {% if salon.logo %}
-  <form method="post" class="premium-card" x-show.important="tab === 'profile'" x-cloak onsubmit="return confirm('لوگو حذف شود؟');">
-    {% csrf_token %}
-    <input type="hidden" name="form_kind" value="clear_logo">
-    <button type="submit" class="btn-secondary min-h-[44px] text-sm text-coral">حذف لوگو</button>
-  </form>
-  {% endif %}
-
   {# ساعات فعالیت مستقل سالن، بدون وابستگی به تخصص یا تقویم مالک #}
   <section class="premium-card ss-extra" x-show.important="tab === 'hours'" x-cloak>
     <div>
@@ -191,7 +57,7 @@
       {% endfor %}
     </div>
     {% endif %}
-    <form method="post" class="space-y-3">
+    <form method="post" id="ss-hours-form" class="space-y-3">
       {% csrf_token %}
       <input type="hidden" name="form_kind" value="hours">
       <ul class="suite-hours-grid">
@@ -211,13 +77,13 @@
         </li>
         {% endfor %}
       </ul>
-      <button type="submit" class="btn-primary min-h-[44px] w-full sm:w-auto">ذخیره ساعات</button>
+      
     </form>
   </section>
 
   <section class="premium-card ss-extra" x-show.important="tab === 'rules'" x-cloak>
     <h3>قوانین رزرو و پیگیری</h3>
-    <form method="post" class="ss-rules-grid">
+    <form method="post" id="ss-rules-form" class="ss-rules-grid">
       {% csrf_token %}
       <input type="hidden" name="form_kind" value="retention">
       {% for field in retention_form %}
@@ -227,12 +93,22 @@
         {{ field.errors }}
       </div>
       {% endfor %}
-      <div class="ss-save"><button type="submit" class="btn-primary">ذخیره قوانین</button></div>
+      
     </form>
   </section>
 </div>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
+  const form=document.getElementById("ss-profile-form"), logo=document.getElementById("id_logo"), preview=document.getElementById("ss-logo-preview"), empty=document.getElementById("ss-logo-empty"), clear=document.getElementById("id_clear_logo");
+  let dirty=false, objectUrl=null;
+  form.addEventListener("change",()=>{dirty=true;});
+  form.addEventListener("input",()=>{dirty=true;});
+  form.addEventListener("submit",event=>{if(form.dataset.sending){event.preventDefault();return;}if({% if salon.is_active %}true{% else %}false{% endif %} && !document.getElementById("id_is_active").checked && !confirm("آیا از غیرفعال کردن سالن مطمئن هستید؟")){event.preventDefault();return;}dirty=false;form.dataset.sending="1";});
+  window.addEventListener("beforeunload",event=>{if(dirty){event.preventDefault();event.returnValue="";}});
+  logo.addEventListener("change",()=>{if(objectUrl)URL.revokeObjectURL(objectUrl);if(logo.files[0]){objectUrl=URL.createObjectURL(logo.files[0]);preview.src=objectUrl;preview.hidden=false;empty.hidden=true;clear.value="";document.getElementById("ss-logo-filename").textContent=logo.files[0].name;}});
+  document.getElementById("ss-clear-logo")?.addEventListener("click",()=>{if(!confirm("لوگو پس از ذخیره حذف شود؟"))return;clear.value="True";logo.value="";preview.hidden=true;empty.hidden=false;dirty=true;document.getElementById("ss-logo-filename").textContent="لوگو پس از ذخیره حذف می‌شود.";});
+  document.getElementById("ss-copy").addEventListener("click",async function(){try{await navigator.clipboard.writeText(this.dataset.url);this.textContent="لینک کپی شد";}catch(e){window.prompt("لینک سالن",this.dataset.url);}});
+
   document.querySelectorAll("[data-hours-closed]").forEach(function (cb) {
     function sync() {
       var row = cb.closest("li");

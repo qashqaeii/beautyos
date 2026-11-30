@@ -28,7 +28,6 @@ def salon_settings(request):
 
         if form_kind == "clear_logo":
             if salon.logo:
-                salon.logo.delete(save=False)
                 salon.logo = None
                 salon.save(update_fields=["logo", "updated_at"])
             messages.success(request, "لوگو حذف شد.")
@@ -53,6 +52,7 @@ def salon_settings(request):
                 return redirect(reverse("salons_settings:home") + "?tab=rules")
 
         if form_kind == "profile":
+            active_tab = "profile"
             profile_form = SalonProfileForm(request.POST, request.FILES, instance=salon)
             if profile_form.is_valid():
                 profile_form.save()

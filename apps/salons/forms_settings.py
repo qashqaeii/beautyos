@@ -45,7 +45,7 @@ class SalonProfileForm(PersianModelForm):
             "whatsapp": forms.TextInput(attrs={"class": "input-field input-field--tel", "type": "tel", "dir": "ltr"}),
             "is_accepting_bookings": forms.CheckboxInput(attrs={"class": "rounded"}),
             "is_active": forms.CheckboxInput(attrs={"class": "rounded"}),
-            "logo": forms.ClearableFileInput(attrs={"class": "input-field"}),
+            "logo": forms.FileInput(attrs={"class": "input-field", "accept": "image/jpeg,image/png,image/webp"}),
         }
 
     def __init__(self, *args, **kwargs):
@@ -78,6 +78,8 @@ class SalonProfileForm(PersianModelForm):
         content_type = getattr(logo, "content_type", "") or ""
         if content_type and content_type not in LOGO_ALLOWED_CONTENT_TYPES:
             raise ValidationError("فرمت مجاز: JPG، PNG یا WebP.")
+        if getattr(getattr(logo, "image", None), "format", None) not in {"JPEG", "PNG", "WEBP"}:
+            raise ValidationError("تصویر معتبر JPG، PNG یا WebP انتخاب کنید.")
         return logo
 
     def clean(self):
@@ -119,8 +121,7 @@ class SalonProfileForm(PersianModelForm):
         instance = super().save(commit=False)
         instance.slug = self.cleaned_data["slug"]
         if self.cleaned_data.get("clear_logo"):
-            if instance.logo:
-                instance.logo.delete(save=False)
+            # Keep the old file until storage cleanup can safely verify references.
             instance.logo = None
         if commit:
             instance.save()
