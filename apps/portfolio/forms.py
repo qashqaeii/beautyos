@@ -25,6 +25,8 @@ class PortfolioItemForm(PersianModelForm):
         for key, label in labels.items():
             self.fields[key].label = label
         self.fields["service"].empty_label = "بدون خدمت مرتبط"
+        if not self.is_bound and not self.instance.image:
+            self.initial["is_published"] = False
         if salon:
             from apps.services.models import Service
 
@@ -45,6 +47,6 @@ class PortfolioItemForm(PersianModelForm):
     def clean(self):
         cleaned = super().clean()
         image = cleaned.get("image")
-        if cleaned.get("is_published") and not image:
+        if cleaned.get("is_published") and (not image or (not hasattr(image, "image") and not image.storage.exists(image.name))):
             self.add_error("image", "برای انتشار نمونه‌کار، تصویر الزامی است.")
         return cleaned

@@ -21,7 +21,7 @@ def portfolio_list(request):
     missing = Q(image="") | Q(image__isnull=True)
     stats = items.aggregate(total=Count("pk"), missing=Count("pk", filter=missing),
         published=Count("pk", filter=Q(is_published=True) & ~missing),
-        draft=Count("pk", filter=Q(is_published=False)))
+        draft=Count("pk", filter=Q(is_published=False) | missing))
     q = request.GET.get("q", "").strip()[:100]
     status = request.GET.get("status", "")
     service = request.GET.get("service", "")
@@ -33,7 +33,7 @@ def portfolio_list(request):
     if status == "published":
         items = items.filter(is_published=True).exclude(missing)
     elif status == "draft":
-        items = items.filter(is_published=False)
+        items = items.filter(Q(is_published=False) | missing)
     elif status == "missing":
         items = items.filter(missing)
     if service.isascii() and service.isdecimal() and len(service)<19:
