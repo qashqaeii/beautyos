@@ -16,6 +16,7 @@ class SalonProfileForm(PersianModelForm):
         widget=forms.TextInput(attrs={"class": "input-field", "dir": "ltr"}),
     )
     clear_logo = forms.BooleanField(required=False, widget=forms.HiddenInput())
+    clear_cover = forms.BooleanField(required=False, widget=forms.HiddenInput())
 
     class Meta:
         model = Salon
@@ -31,6 +32,7 @@ class SalonProfileForm(PersianModelForm):
             "is_accepting_bookings",
             "is_active",
             "logo",
+            "cover_image",
         ]
         widgets = {
             "name": forms.TextInput(attrs={"class": "input-field"}),
@@ -45,6 +47,7 @@ class SalonProfileForm(PersianModelForm):
             "whatsapp": forms.TextInput(attrs={"class": "input-field input-field--tel", "type": "tel", "dir": "ltr"}),
             "is_accepting_bookings": forms.CheckboxInput(attrs={"class": "rounded"}),
             "is_active": forms.CheckboxInput(attrs={"class": "rounded"}),
+            "cover_image": forms.FileInput(attrs={"accept": "image/jpeg,image/png,image/webp"}),
             "logo": forms.FileInput(attrs={"class": "input-field", "accept": "image/jpeg,image/png,image/webp"}),
         }
 
@@ -81,6 +84,15 @@ class SalonProfileForm(PersianModelForm):
         if getattr(getattr(logo, "image", None), "format", None) not in {"JPEG", "PNG", "WEBP"}:
             raise ValidationError("تصویر معتبر JPG، PNG یا WebP انتخاب کنید.")
         return logo
+
+    def clean_cover_image(self):
+        image = self.cleaned_data.get("cover_image")
+        if image and hasattr(image, "content_type"):
+            if image.size > 5 * 1024 * 1024:
+                raise ValidationError("حداکثر حجم کاور ۵ مگابایت است.")
+            if getattr(getattr(image, "image", None), "format", None) not in {"JPEG", "PNG", "WEBP"}:
+                raise ValidationError("فرمت مجاز کاور: JPG، PNG یا WebP.")
+        return image
 
     def clean(self):
         cleaned = super().clean()
@@ -123,6 +135,8 @@ class SalonProfileForm(PersianModelForm):
         if self.cleaned_data.get("clear_logo"):
             # Keep the old file until storage cleanup can safely verify references.
             instance.logo = None
+        if self.cleaned_data.get("clear_cover"):
+            instance.cover_image = None
         if commit:
             instance.save()
         return instance
