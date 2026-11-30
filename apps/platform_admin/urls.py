@@ -6,6 +6,9 @@ from apps.platform_admin import views, subscription_views, department_views, sal
 app_name = "platform_admin"
 
 urlpatterns = [
+    path('sales/board/', sales_views.sales_board, name='sales_board'),
+    path('sales/calendar/', sales_views.sales_calendar, name='sales_calendar'),
+    path('sales/<int:pk>/move/', sales_views.sales_move, name='sales_move'),
     path('sales/', sales_views.sales_list, name='sales_list'),
     path('sales/new/', sales_views.sales_edit, name='sales_new'),
     path('sales/<int:pk>/', sales_views.sales_edit, name='sales_edit'),

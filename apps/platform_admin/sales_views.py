@@ -68,3 +68,63 @@ def sales_edit(request, pk=None):
             lead = form.save()
             return redirect("platform_admin:sales_edit", pk=lead.pk)
     return render(request, "platform_admin/sales_edit.html", {"form": form, "activity": activity, "lead": lead, "activities": lead.activities.all()[:100] if pk else []})
+
+@platform_required
+@require_http_methods(["GET"])
+def sales_board(request):
+    columns = []
+    for key, label in SalesLead._meta.get_field("stage").choices:
+        qs = SalesLead.objects.filter(stage=key).order_by("-updated_at", "-pk")
+        columns.append({"key": key, "label": label, "count": qs.count(), "leads": list(qs[:50])})
+    return render(request, "platform_admin/sales_board.html", {"columns": columns, "choices": SalesLead._meta.get_field("stage").choices})
+
+
+@platform_required
+@require_http_methods(["POST"])
+def sales_move(request, pk):
+    from django.db import transaction
+    from django.http import HttpResponseBadRequest
+    stage = request.POST.get("stage", "")
+    choices = dict(SalesLead._meta.get_field("stage").choices)
+    if stage not in choices:
+        return HttpResponseBadRequest("مرحله نامعتبر")
+    with transaction.atomic():
+        lead = get_object_or_404(SalesLead.objects.select_for_update(), pk=pk)
+        reason = request.POST.get("loss_reason", "").strip()
+        if stage == "lost" and not (reason or lead.loss_reason):
+            return HttpResponseBadRequest("دلیل عدم خرید الزامی است.")
+        if len(reason) > 250:
+            return HttpResponseBadRequest("دلیل عدم خرید بیش از حد طولانی است.")
+        if lead.stage != stage:
+            previous = lead.get_stage_display()
+            lead.stage = stage
+            lead.loss_reason = (reason or lead.loss_reason) if stage == "lost" else ""
+            lead.save(update_fields=["stage", "loss_reason", "updated_at"])
+            SalesActivity.objects.create(lead=lead, author=request.user, kind="note", note=f"تغییر مرحله: {previous} ← {choices[stage]}")
+    return redirect("platform_admin:sales_board")
+
+
+@platform_required
+@require_http_methods(["GET"])
+def sales_calendar(request):
+    from datetime import date, timedelta
+    from django.core.exceptions import ValidationError
+    today = timezone.localdate()
+    try:
+        start = date.fromisoformat(request.GET.get("week", today.isoformat()))
+        start -= timedelta(days=(start.weekday()+2)%7)
+        end = start + timedelta(days=7)
+        previous = start - timedelta(days=7)
+    except (ValueError, OverflowError):
+        start = today - timedelta(days=(today.weekday()+2)%7)
+        end = start + timedelta(days=7)
+        previous = start - timedelta(days=7)
+    active = SalesLead.objects.exclude(stage__in=["won", "lost"]).filter(next_followup__isnull=False)
+    events = active.filter(next_followup__date__gte=start, next_followup__date__lt=end).order_by("next_followup", "pk")
+    days = [{"date": start+timedelta(days=i), "leads": []} for i in range(7)]
+    for lead in events:
+        index = (timezone.localtime(lead.next_followup).date()-start).days
+        if 0 <= index < 7:
+            days[index]["leads"].append(lead)
+    overdue = active.filter(next_followup__lt=timezone.now()).order_by("next_followup", "pk")
+    return render(request, "platform_admin/sales_calendar.html", {"days": days, "today": today, "previous": previous, "next": end, "overdue_count": overdue.count(), "overdue": overdue[:30]})
