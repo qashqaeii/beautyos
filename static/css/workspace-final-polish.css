@@ -1,0 +1,70 @@
+/* Final shared workspace polish. Screen-only; preserve print and business logic. */
+@media screen {
+.maison-app {--bo-touch:44px;--bo-gap:8px;--bo-focus:#986f68}
+.maison-app :is(.pf-hero,.ss-hero,.sl-hero,.members-hero,.cr-dir-header,.club-hero,.expenses-hero,.cash-close-hero,.appt-month-page-head,.reception-desk-header){box-sizing:border-box;min-width:0}
+.maison-app :is(.pf-kpis,.sl-kpis,.cs-kpis,.members-kpis,.cr-dir-kpis,.club-kpis,.accounts-kpis,.expenses-kpis,.invoice-directory-kpis,.retail-kpis,.finance-cash-kpis)>*{min-width:0;box-sizing:border-box}
+.maison-app :is(.pf-kpis,.sl-kpis,.cs-kpis,.members-kpis,.cr-dir-kpis,.club-kpis,.accounts-kpis,.expenses-kpis,.invoice-directory-kpis,.retail-kpis,.finance-cash-kpis) strong{font-variant-numeric:tabular-nums;overflow-wrap:anywhere;line-height:1.3}
+.maison-app :is(a,button,input,select,textarea):focus-visible,.bo-action-dialog :is(a,button,input,select,textarea):focus-visible{outline:2px solid var(--bo-focus,#986f68);outline-offset:2px}
+.maison-app :is(.input-field, .jalali-date__display),.bo-action-dialog .input-field{box-sizing:border-box;min-width:0;max-width:100%}
+.maison-app select.input-field,.bo-action-dialog select.input-field{line-height:normal!important;padding-block:0!important;min-height:38px;box-sizing:border-box;text-overflow:ellipsis}
+.maison-app :is(.accounts-filter,.invoice-directory-filter,.retail-filter,.cr-dir-filter,.pf-filter,.members-filter,.sl-filter)>*{min-width:0}
+.maison-app :is(.accounts-panel,.invoice-directory-panel,.retail-panel,.members-panel,.sl-panel,.pf-card,.rc-lane,.appt-month-card,.appt-month-day-list){min-width:0}
+.maison-app :is(.invoice-directory-table-wrap,.retail-table-wrap,.cr-dir-table-wrap,.finance-table-wrap,.expenses-table-scroll,.accounts-doc-table-wrap,.customers-list-table-wrap,.inventory-table-wrap){max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain}
+.maison-app :is(.pf-details,.sl-ticket-main,.ss-upload,.rc-lane-body,.appt-month-day-list__customer,.appt-month-day-list__service){overflow-wrap:anywhere}
+.bo-action-dialog[open]{box-sizing:border-box;max-inline-size:calc(100vw - 24px);max-block-size:calc(100dvh - 24px);overscroll-behavior:contain}
+.bo-action-dialog [data-bo-close]{min-width:36px;min-height:36px;display:inline-flex;align-items:center;justify-content:center}
+.bo-action-dialog :is(.sl-form-body,.cr-body,.accounts-modal-body,.pf-editor-body){min-height:0;overscroll-behavior:contain}
+.bo-action-dialog .jalali-date__popover--portal{z-index:280;max-width:calc(100vw - 24px)}
+@media(min-width:1180px) and (min-height:560px){
+.maison-app :is(.pf-hero,.ss-hero,.sl-hero,.members-hero,.cr-dir-header,.club-hero,.expenses-hero,.cash-close-hero){height:88px;min-height:88px;flex-shrink:0}
+}
+@media(max-width:1023px){
+body.theme-app .maison-app{height:auto!important;max-height:none!important;min-height:100dvh;overflow:visible!important}
+body.theme-app .maison-app>.maison-main{height:auto!important;max-height:none!important;overflow:visible!important;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
+body.theme-app .maison-app #workspace-content{height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;padding-inline:12px!important}
+.maison-app :is(.sl-page,.club-luxe,.reception-desk-page,.appt-month-page,.salon-settings-board){height:auto!important;max-height:none!important;overflow:visible!important}
+.maison-app .maison-mobile-bar{padding-bottom:calc(5px + env(safe-area-inset-bottom,0px));background:var(--color-surface,#fffaf7)}
+.maison-app .luna-mobile-nav .maison-mobile-bar__link{min-height:52px;min-width:0;gap:4px}
+.maison-app .luna-mobile-nav .maison-mobile-bar__link:focus-visible{outline-offset:-2px}
+html:has(dialog[open]) .maison-mobile-bar{pointer-events:none}
+.maison-app :is(.sl-body,.appt-month-body,.club-overview-columns,.members-panels,.cash-close-layout){grid-template-columns:minmax(0,1fr)!important}
+.maison-app .sl-thread{max-height:55dvh;overflow:auto}
+.maison-app .rc-board{grid-auto-columns:minmax(220px,75%);grid-auto-flow:column;overflow-x:auto!important;scroll-snap-type:x proximity}
+.maison-app .rc-lane{scroll-snap-align:start;min-height:180px}
+.maison-app .rc-lane-body{max-height:55dvh}
+.maison-app .appt-month-day-list__items{max-height:55dvh}
+}
+@media(max-width:639px){
+.maison-app :is(.pf-hero,.ss-hero,.sl-hero,.members-hero,.cr-dir-header,.club-hero,.expenses-hero,.cash-close-hero,.appt-month-page-head,.reception-desk-header){height:auto!important;max-height:none!important;min-height:88px!important;flex-wrap:wrap;gap:8px;padding:12px!important}
+.maison-app :is(.pf-hero-art,.ss-hero-art,.club-hero__art){display:none}
+.maison-app :is(.pf-kpis,.sl-kpis,.cs-kpis,.members-kpis,.cr-dir-kpis,.club-kpis,.accounts-kpis,.expenses-kpis,.invoice-directory-kpis,.retail-kpis,.finance-cash-kpis){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+.maison-app :is(.pf-kpis,.sl-kpis,.cs-kpis,.members-kpis,.cr-dir-kpis,.club-kpis,.accounts-kpis,.expenses-kpis,.invoice-directory-kpis,.retail-kpis,.finance-cash-kpis)>*{min-height:68px;padding:8px!important}
+.maison-app :is(.pf-filter,.members-filter,.sl-filter,.cr-dir-filter,.accounts-filter,.invoice-directory-filter,.retail-filter,.expenses-toolbar){flex-wrap:wrap!important;gap:6px}
+.maison-app :is(.pf-filter,.members-filter,.sl-filter,.cr-dir-filter,.accounts-filter,.invoice-directory-filter,.retail-filter) input[name=q]{flex:1 1 100%!important;width:100%!important;min-width:0!important}
+.maison-app :is(.pf-filter,.members-filter,.sl-filter,.accounts-filter,.invoice-directory-filter,.retail-filter) select{flex:1 1 40%!important;width:auto!important;min-width:0!important}
+.maison-app :is(.pf-gallery,.cr-dir-grid){grid-template-columns:minmax(0,1fr)!important}
+.maison-app .pf-list .pf-media{width:100%;height:145px}
+.maison-app .pf-list .pf-card{display:block}
+.maison-app .ss-header-actions{width:100%;flex-wrap:wrap}
+.maison-app .ss-header-actions>*{flex:1 1 120px;justify-content:center}
+.maison-app .ss-public-grid{grid-template-columns:minmax(0,1fr)}
+.maison-app .ss-tabs button{min-height:44px;height:auto;padding:5px;line-height:1.4}
+.maison-app .club-feature-nav{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.maison-app .reception-week__days{gap:3px!important}
+.maison-app .reception-week__day{min-width:0;padding:3px 1px!important}
+.maison-app .reception-week__day span,.maison-app .rc-day-count{font-size:9px}
+.maison-app .cs-petal-calendar .appt-month-card__head{grid-template-columns:1fr auto;grid-template-areas:"month month" "today filter"}
+.maison-app .cs-petal-calendar .appt-month-card__weekday{font-size:9px;white-space:normal;overflow-wrap:anywhere}
+.maison-app .cs-petal-calendar .appt-month-card__day{min-height:43px}
+.maison-app .cs-petal-calendar .cs-day-count{font-size:9px;padding:1px 2px}
+.maison-app :is(.btn-primary,.btn-secondary),.bo-action-dialog :is(.btn-primary,.btn-secondary){min-height:44px;white-space:normal;line-height:1.4}
+.maison-app :is(input.input-field:not([type=hidden]),select.input-field,textarea.input-field),.bo-action-dialog :is(input.input-field:not([type=hidden]),select.input-field,textarea.input-field){font-size:16px!important}
+.maison-app :is(input.input-field:not([type=hidden]),select.input-field),.bo-action-dialog :is(input.input-field:not([type=hidden]),select.input-field){min-height:44px!important;height:44px!important}
+.bo-action-dialog[open]{max-height:calc(100dvh - 16px - env(safe-area-inset-bottom,0px));max-width:calc(100vw - 16px);border-radius:14px}
+.bo-action-dialog :is(.sl-form-body,.cr-body,.accounts-form-grid,.inventory-form-grid,.pf-editor-body){grid-template-columns:minmax(0,1fr)!important}
+.bo-action-dialog footer{flex-wrap:wrap;gap:7px}
+.bo-action-dialog footer :is(a,button){min-height:44px;flex:1 1 100px}
+.bo-action-dialog [data-bo-close]{min-width:44px;min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){.maison-app *,.bo-action-dialog *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+}

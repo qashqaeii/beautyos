@@ -3,7 +3,7 @@
 <html lang="fa" dir="rtl" data-theme="{{ dashboard_theme_key|default:'luna_signature' }}">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{% block title %}{{ BEAUTYOS_PRODUCT_NAME }}{% endblock %}</title>
   {% if seo_canonical %}<link rel="canonical" href="{{ seo_canonical }}">{% endif %}
   {% if seo_description %}<meta name="description" content="{{ seo_description }}">{% endif %}
@@ -56,8 +56,9 @@
   <link rel="stylesheet" href="{% static 'css/action-dialog.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-commission5">
   <script defer src="{% static 'js/fa-form-validation.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
   <script defer src="{% static 'js/debt-payment-preview.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
-  <script defer src="{% static 'js/action-dialog.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}-commission6"></script>
+  <script defer src="{% static 'js/action-dialog.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}-support7"></script>
   <script defer src="{% static 'js/beautyos-motion.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
+  <link rel="stylesheet" href="{% static 'css/workspace-final-polish.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-final1">
   {# Page-specific Alpine.data registrations must run before startup. #}
   <script defer src="{% static 'js/vendor/alpine-3.14.8.min.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
 </head>
