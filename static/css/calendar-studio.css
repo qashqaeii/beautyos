@@ -1,0 +1,64 @@
+/* Calendar Studio — scoped to the monthly calendar, keep booking overlay intact. */
+.editorial-calendar-shell .maison-content{padding:10px 16px!important}
+.editorial-calendar-shell .appt-month-page{display:flex;flex-direction:column;gap:8px;max-width:none;margin:0;min-width:0;direction:rtl;--cs-rose:#986f68;--cs-line:#e7d5cc}
+.editorial-calendar-shell .appt-month-page-head{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-wrap:nowrap;min-height:88px;height:88px;box-sizing:border-box;margin:0;padding:12px 16px;border:1px solid var(--cs-line);border-radius:13px;background:linear-gradient(105deg,#e9d1c5,#fff8f3 74%);flex:none}
+.editorial-calendar-shell .appt-month-page-head:before{content:"";position:absolute;inset:0 auto 0 24%;width:28%;background:url('../images/photos/bg3.webp') center/contain no-repeat;mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent);opacity:.6;z-index:-1;pointer-events:none}
+.editorial-calendar-shell .editorial-calendar-heading__icon{background:transparent;border:0;box-shadow:none;width:42px;height:42px}
+.editorial-calendar-shell .editorial-calendar-heading__icon svg{width:36px;height:36px;color:#b58a7c}
+.editorial-calendar-shell .appt-month-page-head__title{font-size:22px;font-weight:750}
+.editorial-calendar-shell .editorial-calendar-heading__copy p{font-size:12px;margin:2px 0;line-height:1.4}
+.editorial-calendar-shell .editorial-calendar-heading__actions{gap:7px;flex:none}
+.editorial-calendar-shell .editorial-calendar-today,.editorial-calendar-shell .cs-book{display:flex;align-items:center;gap:6px;height:38px;min-height:38px;padding:6px 10px;box-sizing:border-box;border-radius:8px;font-size:12px;box-shadow:none}
+.cs-book svg{width:17px;height:17px}
+.cs-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;flex:none}
+.cs-kpis article{display:flex;align-items:center;gap:10px;background:#fffaf7;border:1px solid var(--cs-line);border-radius:12px;min-height:66px;padding:7px 12px;box-sizing:border-box}
+.cs-kpis article:first-child{background:var(--cs-rose);color:white}.cs-kpis article:last-child{background:#e5ecde;color:#416b4d}
+.cs-kpis article svg{width:30px;height:30px;flex:none;color:#b58a7c}.cs-kpis article:first-child svg,.cs-kpis article:last-child svg{color:inherit}
+.cs-kpis span{display:block;font-size:11px;line-height:1.4}.cs-kpis strong{display:block;font-size:23px;line-height:1.2;font-variant-numeric:tabular-nums}
+.editorial-calendar-shell .appt-month-body{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:8px;align-items:stretch;min-height:0}
+.editorial-calendar-shell .appt-month-card,.editorial-calendar-shell .appt-month-day-list{display:flex;flex-direction:column;min-height:0;padding:10px 12px;border-radius:12px;box-shadow:none;margin:0;background:#fffaf7}
+.editorial-calendar-shell .appt-month-card__head{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:0 0 8px;flex:none}
+.editorial-calendar-shell .editorial-calendar-month-nav{gap:8px;flex:none}
+.editorial-calendar-shell .appt-month-card__title{font-size:17px;margin:0}
+.editorial-calendar-shell .appt-month-card__nav{width:34px;height:34px;border-radius:8px;display:grid;place-items:center}
+.editorial-calendar-shell .editorial-calendar-filter{width:auto;min-width:0;max-width:48%}
+.editorial-calendar-shell .appt-month-staff-filter__trigger{min-height:34px;height:34px;font-size:12px;padding:4px 8px;gap:5px}
+.editorial-calendar-shell .appt-month-staff-filter__value{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.editorial-calendar-shell .appt-month-legend{padding:0 0 5px;max-height:38px;overflow:auto;flex:none}
+.editorial-calendar-shell .appt-month-card__matrix{display:flex;flex-direction:column;flex:1;min-height:0}
+.editorial-calendar-shell .appt-month-card__weekdays{background:transparent;border:0;gap:4px;flex:none}
+.editorial-calendar-shell .appt-month-card__weekday{padding:4px 0;font-size:11px}
+.editorial-calendar-shell .appt-month-card__grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(35px,1fr);gap:4px;background:transparent;border:0;border-radius:0;overflow:visible;flex:1;min-height:0}
+.editorial-calendar-shell .appt-month-card__day,.editorial-calendar-shell .appt-month-card__pad{min-height:35px;height:auto;border:0;border-radius:7px;background:#f5ebe5}
+.editorial-calendar-shell .appt-month-card__pad{background:transparent}
+.editorial-calendar-shell .appt-month-card__day{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3px 1px;gap:2px;transition:background .16s}
+.editorial-calendar-shell .appt-month-card__day-num{font-size:14px;line-height:1.2;min-height:0;height:auto}
+.editorial-calendar-shell .appt-month-card__day--selected{background:var(--cs-rose)!important;color:white}
+.editorial-calendar-shell .appt-month-card__day--selected:before{display:none}
+.editorial-calendar-shell .appt-month-card__day--selected .appt-month-card__day-num{color:white}
+.cs-day-count{font-size:9px;line-height:1.2;color:inherit;white-space:nowrap}
+.editorial-calendar-shell .appt-month-card__dots{position:static;transform:none;display:flex;justify-content:center;gap:2px;min-height:0}
+.editorial-calendar-shell .appt-month-card__dot{width:4px;height:4px}
+.editorial-calendar-shell .appt-month-day-list__head{min-height:34px;flex:none;gap:6px;border-bottom:1px solid var(--cs-line);padding-bottom:7px}
+.editorial-calendar-shell .appt-month-day-list__title{font-size:14px;gap:5px;margin:0}
+.cs-list-count{font-size:11px;color:#79564a;background:#f2e4dc;border-radius:6px;padding:4px 6px;white-space:nowrap}
+.editorial-calendar-shell .appt-month-day-list__items{margin:5px 0 0;padding:0;list-style:none;overflow:auto;min-height:0;flex:1;border:0}
+.editorial-calendar-shell .appt-month-day-list__row{min-height:52px;padding:6px 5px;gap:6px;border-bottom:1px solid var(--cs-line)}
+.editorial-calendar-shell .appt-month-day-list__meta{display:flex;flex-wrap:wrap;gap:3px}
+.editorial-calendar-shell .appt-month-day-list__time{font-size:12px}
+.editorial-calendar-shell .appt-month-day-list__customer{font-weight:700;font-size:12px}
+.editorial-calendar-shell .appt-month-day-list__service{font-size:11px}
+.editorial-calendar-shell .appt-month-day-list__status{white-space:normal;font-size:10px}
+.editorial-calendar-shell .editorial-calendar-empty{flex:1;min-height:100px;padding:8px 0;gap:4px}
+.editorial-calendar-shell .editorial-calendar-empty__art{width:104px;height:85px}
+.editorial-calendar-shell .appt-month-day-list__empty{font-size:12px;margin:0;padding:0}
+.cs-empty-book{font-size:12px;color:#986f68;font-weight:650;padding:5px}
+@media(min-width:1180px) and (min-height:560px){
+body.beautyos-main-bg .maison-app.editorial-calendar-shell,.maison-app.editorial-calendar-shell>.maison-main{height:100dvh;min-height:0;max-height:100dvh;overflow:hidden}
+.editorial-calendar-shell #workspace-content{height:100%;min-height:0;box-sizing:border-box;overflow:hidden!important}
+.editorial-calendar-shell .appt-month-page{height:100%;min-height:0}
+.editorial-calendar-shell .appt-month-body{flex:1 1 0}
+}
+@media(max-width:1179px),(max-height:559px){.editorial-calendar-shell .appt-month-card__grid{grid-auto-rows:minmax(45px,1fr)}.editorial-calendar-shell .appt-month-day-list__items{max-height:350px}}
+@media(max-width:850px){.editorial-calendar-shell .appt-month-body{grid-template-columns:1fr}.editorial-calendar-shell .appt-month-page-head{height:auto;flex-wrap:wrap;min-height:88px}.editorial-calendar-shell .appt-month-page-head:before{display:none}.cs-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.editorial-calendar-shell .appt-month-card__head{flex-wrap:wrap}.editorial-calendar-shell .editorial-calendar-filter{max-width:100%}}
+@media(prefers-reduced-motion:reduce){.editorial-calendar-shell .appt-month-card__day{transition:none}}

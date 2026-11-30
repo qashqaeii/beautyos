@@ -104,6 +104,9 @@ def calendar_day(request):
     range_start = timezone.make_aware(datetime.combine(month_start, datetime.min.time()))
     range_end = timezone.make_aware(datetime.combine(month_end + timedelta(days=1), datetime.min.time()))
 
+    if selected_day is None:
+        selected_day = month_start
+
     month_qs = _appointment_qs(request).filter(
         start_at__gte=range_start,
         start_at__lt=range_end,
@@ -116,6 +119,8 @@ def calendar_day(request):
             month_qs = month_qs.none()
 
     month_appointments = list(month_qs.select_related("customer", "staff", "service").order_by("start_at"))
+    from collections import Counter
+    day_counts = Counter(timezone.localtime(a.start_at).date() for a in month_appointments)
     dots = staff_dots_by_day(month_appointments)
 
     day_appointments = []
@@ -203,11 +208,20 @@ def calendar_day(request):
         selected_staff_color=selected_staff_color,
     )
 
+    for cell in calendar_month["cells"]:
+        if not cell["pad"]:
+            cell["count"] = day_counts[cell["gregorian"]]
     today_year, today_month, today_day = (int(part) for part in to_jalali(today).split("/"))
     weekday_names = ("دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه", "یکشنبه")
     calendar_today_label = f"{weekday_names[today.weekday()]} {today_day} {JALALI_MONTH_NAMES_FA[today_month - 1]} {today_year}"
     ctx = {
         "calendar_today_label": calendar_today_label,
+        "calendar_month_total": len(month_appointments),
+        "calendar_day_total": len(day_appointments),
+        "calendar_pending": sum(a.status == Appointment.Status.PENDING for a in day_appointments),
+        "calendar_completed": sum(a.status == Appointment.Status.COMPLETED for a in day_appointments),
+        "calendar_today_href": "?" + calendar_query(month=jalali_month_query_value(today_year, today_month), day=today),
+        "calendar_week_start": (selected_day - timedelta(days=(selected_day.weekday()+2)%7)).isoformat(),
         "month_day_query": f"month={month_param}{staff_suffix}",
         "can_book_appointment": can_book,
         "jalali_year": jy,

@@ -119,9 +119,10 @@
       {% if cell.selected_tint %}style="--appt-day-tint: {{ cell.selected_tint }}"{% endif %}
       role="gridcell"
       aria-current="{% if cell.is_selected %}date{% else %}false{% endif %}"
-      aria-label="{{ cell.jd|persian_digits }} {{ jalali_month_name }} {{ jalali_year|persian_digits }}{% if cell.is_today %}، امروز{% endif %}"
+      aria-label="{{ cell.jd|persian_digits }} {{ jalali_month_name }} {{ jalali_year|persian_digits }}{% if cell.is_today %}، امروز{% endif %}، {{ cell.count|fa_num }} نوبت"
     >
       <span class="appt-month-card__day-num tabular-nums">{{ cell.jd|persian_digits }}</span>
+      {% if cell.count %}<span class="cs-day-count">{{ cell.count|fa_num }} نوبت</span>{% endif %}
       {% if cell.dots or cell.dots_extra %}
       <span class="appt-month-card__dots" aria-hidden="true">
         {% for dot in cell.dots %}

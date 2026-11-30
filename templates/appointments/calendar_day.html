@@ -3,6 +3,7 @@
 {% block title %}تقویم {{ jalali_year|persian_digits }} · BeautyOS{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/editorial-calendar.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">
+<link rel="stylesheet" href="{% static 'css/calendar-studio.css' %}?v=1">
 {% if can_book_appointment and appointment_form %}
 <script defer src="{% static 'js/appointment-customer-picker.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
 <script defer src="{% static 'js/time24-input.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
@@ -38,6 +39,12 @@
 >
   {% include "appointments/partials/calendar_day_header.html" %}
 
+  <section class="cs-kpis" aria-label="آمار نوبت‌ها">
+  <article><i data-lucide="calendar-days"></i><div><span>نوبت‌های ماه</span><strong>{{ calendar_month_total|fa_num }}</strong></div></article>
+  <article><i data-lucide="calendar-check"></i><div><span>نوبت‌های روز</span><strong>{{ calendar_day_total|fa_num }}</strong></div></article>
+  <article><i data-lucide="hourglass"></i><div><span>در انتظار تأیید روز</span><strong>{{ calendar_pending|fa_num }}</strong></div></article>
+  <article><i data-lucide="circle-check"></i><div><span>تکمیل‌شده روز</span><strong>{{ calendar_completed|fa_num }}</strong></div></article>
+  </section>
   <div class="appt-month-body">
     {% include "appointments/partials/calendar_month_card.html" %}
     {% include "appointments/partials/calendar_day_appointments.html" %}

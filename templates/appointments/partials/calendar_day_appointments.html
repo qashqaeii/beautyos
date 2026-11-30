@@ -6,15 +6,8 @@
       <i data-lucide="calendar-days" class="editorial-calendar-day-icon" aria-hidden="true"></i>
       <span>نوبت‌های <span class="tabular-nums">{{ day_jalali|persian_digits }}</span></span>
     </h2>
-    {% if can_book_appointment %}
-    <a
-      href="?{{ month_query }}&amp;book=1"
-      class="btn-primary appt-month-day-list__book text-xs sm:text-sm"
-    >
-      <i data-lucide="plus" class="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true"></i>
-      ثبت نوبت
-    </a>
-    {% endif %}
+    <span class="cs-list-count">{{ calendar_day_total|fa_num }} نوبت</span>
+
   </header>
   {% if appointments %}
   <ul class="appt-month-day-list__items">
@@ -40,7 +33,7 @@
   {% else %}
   <div class="editorial-calendar-empty">
     <div class="editorial-calendar-empty__art" aria-hidden="true"><img src="{% static 'images/photos/bg3.webp' %}?v={{ BEAUTYOS_ASSET_VERSION }}" width="1254" height="1254" alt="" decoding="async"></div>
-    <p class="appt-month-day-list__empty">برای این روز نوبتی ثبت نشده است.</p>
+    <p class="appt-month-day-list__empty">برای این روز نوبتی ثبت نشده است.</p>{% if can_book_appointment %}<a class="cs-empty-book" href="?{{ month_query }}&amp;book=1">ثبت اولین نوبت</a>{% endif %}
   </div>
   {% endif %}
 </section>
