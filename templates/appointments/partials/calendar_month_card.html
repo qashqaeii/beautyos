@@ -1,16 +1,16 @@
 {% load format_tags appointment_tags %}
-<section class="appt-month-card dashboard-enter" aria-labelledby="appt-month-heading">
+<section class="appt-month-card dashboard-enter cs-petal-calendar" aria-labelledby="appt-month-heading">
   <header class="appt-month-card__head">
     <div class="editorial-calendar-month-nav">
       <a href="{{ prev_month_href }}" class="appt-month-card__nav" aria-label="ماه قبل">
         <i data-lucide="chevron-right" class="appt-month-card__nav-icon" aria-hidden="true"></i>
       </a>
-      <h2 id="appt-month-heading" class="appt-month-card__title">{{ jalali_month_name }} {{ jalali_year|persian_digits }}</h2>
+      <h2 id="appt-month-heading" class="appt-month-card__title"><span>{{ jalali_month_name }} {{ jalali_year|persian_digits }}</span></h2>
       <a href="{{ next_month_href }}" class="appt-month-card__nav" aria-label="ماه بعد">
         <i data-lucide="chevron-left" class="appt-month-card__nav-icon" aria-hidden="true"></i>
       </a>
     </div>
-    <div class="editorial-calendar-filter">
+    <a class="cs-calendar-today" href="{{ calendar_today_href }}"><i data-lucide="calendar-days" aria-hidden="true"></i>امروز</a><div class="editorial-calendar-filter">
       {% if show_staff_filter %}
       <div
         class="appt-month-staff-filter"
@@ -104,9 +104,7 @@
   {% endif %}
   <div class="appt-month-card__matrix">
     <div class="appt-month-card__weekdays" aria-hidden="true">
-      {% for w in calendar_month.weekday_labels %}
-      <span class="appt-month-card__weekday">{{ w }}</span>
-      {% endfor %}
+      <span class="appt-month-card__weekday">شنبه</span><span class="appt-month-card__weekday">یکشنبه</span><span class="appt-month-card__weekday">دوشنبه</span><span class="appt-month-card__weekday">سه‌شنبه</span><span class="appt-month-card__weekday">چهارشنبه</span><span class="appt-month-card__weekday">پنجشنبه</span><span class="appt-month-card__weekday">جمعه</span>
     </div>
     <div class="appt-month-card__grid" role="grid" aria-label="روزهای {{ jalali_month_name }}">
     {% for cell in calendar_month.cells %}
@@ -122,7 +120,7 @@
       aria-label="{{ cell.jd|persian_digits }} {{ jalali_month_name }} {{ jalali_year|persian_digits }}{% if cell.is_today %}، امروز{% endif %}، {{ cell.count|fa_num }} نوبت"
     >
       <span class="appt-month-card__day-num tabular-nums">{{ cell.jd|persian_digits }}</span>
-      {% if cell.count %}<span class="cs-day-count">{{ cell.count|fa_num }} نوبت</span>{% endif %}
+      {% if cell.count or cell.is_selected %}<span class="cs-day-count">{{ cell.count|fa_num }} نوبت</span>{% endif %}
       {% if cell.dots or cell.dots_extra %}
       <span class="appt-month-card__dots" aria-hidden="true">
         {% for dot in cell.dots %}
