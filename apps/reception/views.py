@@ -15,7 +15,10 @@ from apps.audit.models import AuditLog
 from apps.appointments.booking import appointment_booking_context
 from apps.appointments.views import _appointment_qs
 from apps.core.utils.dates import to_jalali
-from apps.dashboard.role_services import get_reception_context, parse_dashboard_day
+from apps.dashboard.role_services import get_reception_context, parse_dashboard_day, day_bounds
+from django.utils import timezone
+from django.db.models import Count
+from django.db.models.functions import TruncDate
 from apps.dashboard.nav import can_see_reception, reception_quick_access_links
 from apps.reception.operations import day_operations
 from apps.salons.decorators import salon_required
@@ -58,12 +61,32 @@ def desk(request):
     )
     ctx.update(day_operations(salon=request.salon, queue=ctx["queue"]))
     week_start = day - timedelta(days=(day.weekday() + 2) % 7)
+    week_begin, _ = day_bounds(week_start)
+    week_end, _ = day_bounds(week_start + timedelta(days=7))
+    daily_counts = dict(_appointment_qs(request).filter(start_at__gte=week_begin, start_at__lt=week_end)
+        .exclude(status__in=[Appointment.Status.CANCELLED, Appointment.Status.NO_SHOW])
+        .annotate(local_day=TruncDate("start_at", tzinfo=timezone.get_current_timezone()))
+        .values("local_day").annotate(n=Count("pk")).values_list("local_day", "n"))
+    lanes = [
+        {"key": "pending", "title": "در انتظار تأیید", "icon": "hourglass", "rows": []},
+        {"key": "confirmed", "title": "در انتظار ورود", "icon": "calendar-check", "rows": []},
+        {"key": "checked_in", "title": "پذیرش و انجام خدمت", "icon": "scissors", "rows": []},
+        {"key": "completed", "title": "تکمیل و تسویه", "icon": "wallet", "rows": []},
+    ]
+    by_status = {lane["key"]: lane for lane in lanes}
+    closed = {"key": "closed", "title": "لغو و عدم حضور", "icon": "calendar-x", "rows": []}
+    for row in ctx["day_operations"]:
+        by_status.get(row["appointment"].status, closed)["rows"].append(row)
+    if closed["rows"]:
+        lanes.append(closed)
+    ctx["reception_lanes"] = lanes
     ctx["reception_week_days"] = [
         {
             "iso": (week_start + timedelta(days=offset)).isoformat(),
             "day": week_start + timedelta(days=offset),
             "jalali_day": int(to_jalali(week_start + timedelta(days=offset)).split("/")[-1]),
             "selected": week_start + timedelta(days=offset) == day,
+            "count": daily_counts.get(week_start + timedelta(days=offset), 0),
         }
         for offset in range(7)
     ]
