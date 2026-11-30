@@ -2,7 +2,7 @@
 {% load static format_tags l10n %}
 {% block title %}قوانین پورسانت{% endblock %}
 {% block workspace_header %}{% endblock %}
-{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/commission-rules.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-polish2">{% endblock %}
+{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/commission-rules.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-toolbar3">{% endblock %}
 {% block content %}
 <div class="cr-directory" dir="rtl">
 <header class="cr-dir-header"><div class="cr-header-art" aria-hidden="true"></div><div class="cr-dir-identity"><i data-lucide="percent" aria-hidden="true"></i><div><h1>قوانین پورسانت</h1><p>مدیریت سهم متخصصان و اولویت محاسبه خدمات سالن</p></div></div><div class="cr-dir-actions"><a class="btn-secondary" href="{% url 'commissions:overview' %}"><i data-lucide="arrow-right" aria-hidden="true"></i>بازگشت</a><a class="btn-primary" href="{% url 'commissions:rule_create' %}"><i data-lucide="plus"></i>قانون جدید</a></div></header>
