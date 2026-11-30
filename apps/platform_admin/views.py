@@ -472,10 +472,34 @@ def system(request):
 @salon_required
 @require_permission(P_SALON_SETTINGS)
 def salon_support(request):
+    from urllib.parse import urlencode
+    base = SupportTicket.objects.filter(salon=request.salon)
+    stats = base.aggregate(total=Count("pk"), open=Count("pk", filter=Q(status="open")),
+        progress=Count("pk", filter=Q(status="in_progress")),
+        done=Count("pk", filter=Q(status__in=["resolved", "closed"])))
+    q = (request.GET.get("q") or "").strip()[:100]
+    status = request.GET.get("status", "")
+    priority = request.GET.get("priority", "")
+    qs = base
+    if q:
+        lookup = Q(title__icontains=q)
+        number = q.lstrip("#").strip()
+        if number.isdecimal() and len(number) < 19:
+            lookup |= Q(pk=int(number))
+        qs = qs.filter(lookup)
+    if status in SupportTicket.Status.values:
+        qs = qs.filter(status=status)
+    else:
+        status = ""
+    if priority in SupportTicket.Priority.values:
+        qs = qs.filter(priority=priority)
+    else:
+        priority = ""
     return render(request, "platform_admin/salon_support.html", {
-        "page": _page(request, SupportTicket.objects.filter(
-            salon=request.salon
-        ).order_by("-last_activity_at")),
+        "page": _page(request, qs.order_by("-last_activity_at", "-pk"), size=8),
+        "stats": stats, "q": q, "status": status, "priority": priority,
+        "statuses": SupportTicket.Status.choices, "priorities": SupportTicket.Priority.choices,
+        "filter_query": urlencode({"q": q, "status": status, "priority": priority}),
     })
 
 
@@ -517,6 +541,9 @@ def salon_ticket_detail(request, ticket_id):
         if form.is_valid():
             with transaction.atomic():
                 ticket = SupportTicket.objects.select_for_update().get(pk=ticket.pk, salon=request.salon)
+                if ticket.status == SupportTicket.Status.CLOSED:
+                    messages.error(request, "این درخواست بسته شده است.")
+                    return redirect("salon_support:detail", ticket_id=ticket.pk)
                 SupportMessage.objects.create(
                     ticket=ticket, author=request.user,
                     body=form.cleaned_data["body"], is_internal=False,

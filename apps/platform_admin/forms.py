@@ -13,8 +13,8 @@ class TicketForm(forms.ModelForm):
 
     class Meta:
         model = SupportTicket
-        fields = ["title", "category"]
-        labels = {"title": "عنوان درخواست", "category": "دسته‌بندی"}
+        fields = ["title", "category", "priority"]
+        labels = {"title": "عنوان درخواست", "category": "دسته‌بندی", "priority": "اولویت"}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -22,7 +22,10 @@ class TicketForm(forms.ModelForm):
             field.widget.attrs["class"] = "input-field"
 
     def clean_title(self):
-        return self.cleaned_data["title"].strip()
+        title = self.cleaned_data["title"].strip()
+        if not title:
+            raise forms.ValidationError("عنوان درخواست را وارد کنید.")
+        return title
 
 
 class MessageForm(forms.ModelForm):
