@@ -25,6 +25,16 @@
     }
   });
   function init() {
+    document.querySelectorAll(".club-dialog__form").forEach(form=>{
+      form.addEventListener("submit",event=>{
+        if(form.dataset.submitting){event.preventDefault();return;}
+        if(event.defaultPrevented)return;
+        form.dataset.submitting="1";
+        const button=form.querySelector("button[type=submit]");
+        if(button)button.disabled=true;
+      });
+    });
+    window.addEventListener("pageshow",()=>document.querySelectorAll(".club-dialog__form").forEach(form=>{delete form.dataset.submitting;const button=form.querySelector("button[type=submit]");if(button)button.disabled=false;}));
     document.querySelectorAll(".club-dialog").forEach(dialog => {
       dialog.addEventListener("close", () => {
         if (active!==dialog) return;

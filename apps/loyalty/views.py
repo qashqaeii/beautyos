@@ -3,6 +3,10 @@ from django.db import transaction
 from django.views.decorators.http import require_http_methods
 from apps.audit.models import AuditLog
 from django.db.models import Q
+from django.core.paginator import Paginator
+from django.http import HttpResponse
+from urllib.parse import urlencode
+import csv
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
@@ -62,7 +66,7 @@ def _policy_form(salon, data=None):
 
 def _render_overview(request, form=None, policy_form=None):
     salon=request.salon
-    q=(request.GET.get("q") or "").strip()
+    q=(request.GET.get("q") or "").strip()[:100]
     if form is None:
         form=LoyaltyAdjustForm(salon=salon)
     policy,default_policy_form=_policy_form(salon)
@@ -80,7 +84,35 @@ def _render_overview(request, form=None, policy_form=None):
             Q(customer__full_name__icontains=q) | Q(customer__phone__icontains=q)
         )
 
-    members = [_enrich_account(acc) for acc in accounts_qs[:80]]
+    tier_key = request.GET.get("tier", "")
+    tiers = list(LOYALTY_TIERS)
+    selected = next((tier for tier in tiers if tier.key == tier_key), None)
+    if selected:
+        accounts_qs = accounts_qs.filter(points_balance__gte=selected.min_points)
+        higher = [tier.min_points for tier in tiers if tier.min_points > selected.min_points]
+        if higher:
+            accounts_qs = accounts_qs.filter(points_balance__lt=min(higher))
+    else:
+        tier_key = ""
+    accounts_qs = accounts_qs.order_by("-points_balance", "customer__full_name", "pk")
+    filter_query = urlencode({"q": q, "tier": tier_key})
+    if request.method == "GET" and request.GET.get("export") == "csv":
+        response = HttpResponse(content_type="text/csv; charset=utf-8")
+        response["Content-Disposition"] = 'attachment; filename="loyalty-members.csv"'
+        response.write("\ufeff")
+        writer = csv.writer(response)
+        writer.writerow(["عضو", "موبایل", "سطح", "امتیاز", "مراجعات"])
+        def safe(value):
+            value = str(value or "")
+            return "'" + value if value.lstrip().startswith(("=", "+", "-", "@")) else value
+        for acc in accounts_qs.iterator():
+            writer.writerow([safe(acc.customer.full_name), safe(acc.customer.phone), tier_for_points(acc.points_balance).label_fa, acc.points_balance, acc.customer.total_visits])
+        return response
+    page = Paginator(accounts_qs, 8).get_page(request.GET.get("page"))
+    members = [_enrich_account(acc) for acc in page]
+    for idx, row in enumerate(members, page.start_index()):
+        row["rank"] = idx
+        row["remaining"] = max(0, row["next_tier"].min_points - row["account"].points_balance) if row["next_tier"] else 0
 
     recent_transactions = (
         LoyaltyTransaction.scoped(salon)
@@ -112,6 +144,7 @@ def _render_overview(request, form=None, policy_form=None):
             "tier_rows": tier_count_rows(stats),
             "members": members,
             "member_count": len(members),
+            "member_page": page, "tier_filter": tier_key, "filter_query": filter_query, "tier_choices": tiers,
             "total_members": stats.member_count,
             "recent_rows": recent_rows,
             "rules": rules,
