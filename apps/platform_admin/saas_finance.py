@@ -43,9 +43,11 @@ def finance_metrics(*, days=30, now=None):
     costs = expense_summary(days=days, now=now)
     from apps.platform_admin.platform_refunds import refund_summary
     refunds = refund_summary(days=days, now=now)
+    from apps.platform_admin.unit_economics import unit_economics
+    economics = unit_economics(days=days, now=now)
     repeat = current.filter(repeat_purchase=True)
     return {
-        "costs": costs, "refunds": refunds, "net_receipts": receipts - refunds["total"],
+        "economics": economics, "costs": costs, "refunds": refunds, "net_receipts": receipts - refunds["total"],
         "net_recorded_cash": receipts - costs["total"] - refunds["total"],
         "days": days, "receipts": receipts, "previous_receipts": previous_receipts,
         "orders": current.count(), "buyers": current.values("salon_id").distinct().count(),
