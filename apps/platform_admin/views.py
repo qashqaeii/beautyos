@@ -11,9 +11,10 @@ from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Count, Q, Sum
+from django.db.models import Count, Q, Sum, Exists, OuterRef, Subquery, F
 from django.db.models.functions import TruncDate
 from django.shortcuts import get_object_or_404, redirect, render
+from django.http import HttpResponse
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_POST
@@ -148,43 +149,91 @@ def overview(request):
 
 @platform_required
 def salons(request):
+    import csv
+    from apps.platform_admin.models import PlatformSubscriptionOrder
+
     q = (request.GET.get("q") or "").strip()[:80]
     status = (request.GET.get("status") or "").strip()
-    qs = Salon.objects.select_related("settings").annotate(
-        owners_count=Count(
-            "memberships", filter=Q(memberships__role=SalonMembership.Role.OWNER,
-                                   memberships__is_active=True), distinct=True,
-        ),
+    booking = request.GET.get("booking", "")
+    if booking not in ("on", "off"):
+        booking = ""
+    now = timezone.now()
+    valid = Q(platform_subscription__status=SalonSubscription.Status.ACTIVE,
+              platform_subscription__starts_at__lte=now,
+              platform_subscription__ends_at__gt=now)
+    expiring = valid & Q(platform_subscription__ends_at__lte=now + timedelta(days=7))
+    payment = PlatformSubscriptionOrder.objects.filter(
+        salon_id=OuterRef("pk"), plan_id=OuterRef("platform_subscription__plan_id"),
+        status=PlatformSubscriptionOrder.Status.VERIFIED, verified_at__lte=now,
+        amount_toman__gt=0,
+    )
+    owners = SalonMembership.objects.filter(
+        salon_id=OuterRef("pk"), role=SalonMembership.Role.OWNER, is_active=True,
+    ).order_by("created_at", "pk")
+    events = PlatformActivityEvent.objects.filter(salon_id=OuterRef("pk"), occurred_at__lte=now).order_by("-occurred_at")
+    base = Salon.objects.annotate(verified_purchase=Exists(payment))
+    filters = {
+        "active": Q(is_active=True), "inactive": Q(is_active=False),
+        "setup": Q(settings__onboarding_completed_at__isnull=True),
+        "paid": valid & Q(verified_purchase=True), "expiring": expiring,
+    }
+    totals = base.aggregate(total=Count("pk"), **{
+        key: Count("pk", filter=value) for key, value in filters.items()
+    })
+    qs = base.select_related("settings", "platform_subscription__plan").annotate(
+        owners_count=Count("memberships", filter=Q(memberships__role=SalonMembership.Role.OWNER,
+                           memberships__is_active=True), distinct=True),
         members_count=Count("memberships", distinct=True),
+        owner_name=Subquery(owners.values("user__full_name")[:1]),
+        last_activity=Subquery(events.values("occurred_at")[:1]),
     )
     if q:
         qs = qs.filter(Q(name__icontains=q) | Q(slug__icontains=q) |
-                       Q(city__icontains=q) | Q(public_phone__icontains=q))
-    if status == "active":
-        qs = qs.filter(is_active=True)
-    elif status == "inactive":
-        qs = qs.filter(is_active=False)
-    elif status == "setup":
-        qs = qs.filter(settings__onboarding_completed_at__isnull=True)
+                       Q(city__icontains=q) | Q(public_phone__icontains=q) |
+                       Q(address__icontains=q))
+    if status in filters:
+        qs = qs.filter(filters[status])
     else:
         status = ""
-    totals = Salon.objects.aggregate(
-        total=Count("pk"),
-        active=Count("pk", filter=Q(is_active=True)),
-        inactive=Count("pk", filter=Q(is_active=False)),
-        setup=Count("pk", filter=Q(settings__onboarding_completed_at__isnull=True)),
-    )
+    if booking:
+        qs = qs.filter(is_accepting_bookings=(booking == "on"))
     sort = (request.GET.get("sort") or "newest").strip()
     ordering = {
-        "newest": ("-created_at", "pk"),
-        "oldest": ("created_at", "pk"),
-        "name": ("name", "pk"),
+        "newest": ("-created_at", "pk"), "oldest": ("created_at", "pk"),
+        "name": ("name", "pk"), "activity": (F("last_activity").desc(nulls_last=True), "pk"),
     }
     if sort not in ordering:
         sort = "newest"
+    qs = qs.order_by(*ordering[sort])
+    if request.GET.get("export") == "csv":
+        response = HttpResponse(content_type="text/csv; charset=utf-8")
+        response["Content-Disposition"] = 'attachment; filename="beautyos-salons.csv"'
+        response.write("\ufeff")
+        writer = csv.writer(response)
+        def safe(value):
+            value = str(value or "")
+            return "'" + value if value.lstrip().startswith(("=", "+", "-", "@")) or value.startswith(("\t", "\r", "\n")) else value
+        writer.writerow(["سالن", "شهر", "شماره عمومی", "مالک", "اعضا", "فعال", "راه‌اندازی", "رزرو آنلاین", "پلن", "پایان اشتراک", "آخرین فعالیت ثبت‌شده"])
+        for salon in qs.iterator(chunk_size=500):
+            subscription = getattr(salon, "platform_subscription", None)
+            writer.writerow([safe(salon.name), safe(salon.city), safe(salon.public_phone),
+                safe(salon.owner_name), salon.members_count, salon.is_active,
+                bool(getattr(getattr(salon, "settings", None), "onboarding_completed_at", None)),
+                salon.is_accepting_bookings, safe(subscription.plan.name) if subscription else "",
+                subscription.ends_at.isoformat() if subscription else "",
+                salon.last_activity.isoformat() if salon.last_activity else ""])
+        return response
+    page = _page(request, qs, size=15)
+    for salon in page:
+        subscription = getattr(salon, "platform_subscription", None)
+        salon.subscription_valid = bool(subscription and subscription.status == SalonSubscription.Status.ACTIVE
+                                        and subscription.starts_at <= now < subscription.ends_at)
+    params = request.GET.copy()
+    for key in ("page", "export"):
+        params.pop(key, None)
     return render(request, "platform_admin/salons.html", {
-        "page": _page(request, qs.order_by(*ordering[sort])),
-        "q": q, "status": status, "sort": sort, "totals": totals,
+        "page": page, "q": q, "status": status, "sort": sort, "booking": booking,
+        "totals": totals, "filter_query": params.urlencode(),
     })
 
 
