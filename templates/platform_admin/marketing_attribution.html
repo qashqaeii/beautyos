@@ -1,0 +1,9 @@
+{% extends "platform_admin/base.html" %}
+{% load format_tags %}
+{% block title %}انتساب بازاریابی · BeautyOS{% endblock %}
+{% block control_content %}
+<div class="pc-exec"><header class="pc-exec__heading"><div class="pc-exec__title"><h1>انتساب ثبت‌نام و خرید</h1><p>اولین ورود معتبر از کمپین ثبت‌شده</p></div><a class="pc-button" href="{% url 'platform_admin:marketing_campaigns' %}">کمپین‌ها</a></header>
+<nav class="sales-nav"><a href="?days=7" class="pc-button">۷ روز</a><a href="?days=30" class="pc-button">۳۰ روز</a><a href="?days=90" class="pc-button">۹۰ روز</a><a href="{% url 'platform_admin:utm_builder' %}" class="pc-button">لینک‌ساز UTM</a></nav>
+<section class="pc-kpis"><article class="pc-kpi pc-kpi--primary"><span>ثبت‌نام دارای انتساب در بازه</span><strong>{{ registered|fa_num }}</strong></article><article class="pc-kpi"><span>سالن دارای خرید تأییدشده بعدی</span><strong>{{ buyers|fa_num }}</strong></article></section>
+<section class="pc-panel pc-panel--padded"><h2>عملکرد ثبت‌نام کمپین‌ها</h2><div class="sales-team-scroll"><table class="sales-team-table"><thead><tr><th>کمپین</th><th>منبع</th><th>ثبت‌نام</th><th>خریدار یکتا</th></tr></thead><tbody>{% for row in rows %}<tr><th>{{ row.campaign__name }}<small>{{ row.campaign_code }}</small></th><td>{{ row.source }}</td><td>{{ row.registered|fa_num }}</td><td>{{ row.buyers|fa_num }}</td></tr>{% empty %}<tr><td colspan="4">ثبت‌نام منتسبی در بازه وجود ندارد.</td></tr>{% endfor %}</tbody></table></div><p class="pc-subtle">حداکثر ۵۰ ترکیب کمپین و منبع. اولین ورود معتبر در نشست موجود تا ۳۰ روز نگهداری می‌شود. شناسه کمپین فعال و منبع کانال فعال باید دقیقاً منطبق باشند. فقط ثبت‌نام تأییدشده جدید و خرید تأییدشده بعد از ثبت‌نام محاسبه می‌شود. این مدل انتساب مشاهده‌ای است، نه اثبات اثر تبلیغات؛ بدون شناسه دستگاه یا ردیابی بین مرورگرها.</p></section></div>
+{% endblock %}

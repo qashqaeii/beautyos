@@ -48,6 +48,12 @@ class CampaignForm(forms.ModelForm):
         for field in self.fields.values():
             field.widget.attrs["class"] = "input-field"
 
+    def clean_code(self):
+        code = self.cleaned_data["code"]
+        if self.instance.pk and self.instance.code != code:
+            raise forms.ValidationError("شناسه کمپین پس از ایجاد ثابت است.")
+        return code
+
     def clean(self):
         data = super().clean()
         start, end = data.get("starts_on"), data.get("ends_on")

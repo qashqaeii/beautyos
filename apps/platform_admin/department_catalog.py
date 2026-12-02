@@ -11,7 +11,7 @@ DEPARTMENTS = (
         ("داشبورد بازاریابی", "growth_dashboard", ""), ("مدیریت جذب مشتری", "sales_list", ""), ("کانال‌های بازاریابی", "marketing_channels", ""), ("منابع ثبت‌شده جذب", "growth_dashboard", "#sources"),
         ("کمپین‌ها", "marketing_campaigns", ""), ("قیف تبدیل", None, ""), ("بخش‌بندی مخاطبان", None, ""), ("کدهای تخفیف", None, ""),
         ("معرفی مشتریان", None, ""), ("همکاری‌های تجاری", None, ""), ("آزمایش‌های رشد", None, ""),
-        ("تحقیقات بازار", None, ""), ("بودجه بازاریابی", "platform_budget", "#marketing-budget"), ("لینک‌ساز UTM", "utm_builder", ""),
+        ("تحقیقات بازار", None, ""), ("بودجه بازاریابی", "platform_budget", "#marketing-budget"), ("لینک‌ساز UTM", "utm_builder", ""), ("انتساب ثبت‌نام و خرید", "marketing_attribution", ""),
     )),
     ("sales", "فروش و سرنخ‌ها", "kanban", (
         ("داشبورد فروش", "sales_dashboard", ""), ("بانک سرنخ‌ها", "sales_list", ""), ("پایپ‌لاین فروش", "sales_board", ""),

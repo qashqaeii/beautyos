@@ -167,6 +167,8 @@ def complete_register_profile(
     salon.save(update_fields=["is_accepting_bookings", "updated_at"])
     from apps.platform_admin.sales_lifecycle import capture_registration
     capture_registration(salon=salon, user=user)
+    from apps.platform_admin.attribution import capture_registration_attribution
+    capture_registration_attribution(request=request, salon=salon)
     locked.consumed_at = timezone.now()
     locked.save(update_fields=["consumed_at", "updated_at"])
     return user

@@ -424,3 +424,17 @@ class MarketingChannel(TimeStampedModel):
 
     def __str__(self):
         return self.name
+
+
+class RegistrationAttribution(TimeStampedModel):
+    """One first-touch campaign label per verified new salon; not causal attribution."""
+    salon = models.OneToOneField("salons.Salon", on_delete=models.CASCADE, related_name="registration_attribution")
+    campaign = models.ForeignKey(MarketingCampaign, on_delete=models.PROTECT, related_name="registrations")
+    channel = models.ForeignKey(MarketingChannel, on_delete=models.PROTECT, related_name="registrations")
+    touched_at = models.DateTimeField(db_index=True)
+    source = models.CharField(max_length=80)
+    medium = models.CharField(max_length=100, blank=True)
+    campaign_code = models.CharField(max_length=80)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
