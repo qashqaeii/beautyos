@@ -20,5 +20,11 @@
 <section class="pc-panel pc-panel--padded"><h2>منابع جذب در بازه</h2><div class="pc-list">{% for source in sources %}<div class="pc-list-row"><span class="pc-list-main"><strong>{{ source.source|default:"نامشخص" }}</strong><small>{{ source.paid|fa_num }} سرنخ متصل به خریدار</small></span><strong>{{ source.total|fa_num }}</strong></div>{% empty %}<p>سرنخی در بازه ثبت نشده است.</p>{% endfor %}</div></section>
 <section id="loss-reasons" class="pc-panel pc-panel--padded"><h2>دلایل ثبت‌شده عدم خرید (کل)</h2><div class="pc-list">{% for reason in loss_reasons %}<div class="pc-list-row"><span class="pc-list-main">{{ reason.loss_reason }}</span><strong>{{ reason.total|fa_num }}</strong></div>{% empty %}<p>دلیلی ثبت نشده است.</p>{% endfor %}</div></section>
 <section class="pc-panel pc-panel--padded"><h2>عملیات پیگیری</h2><p>{{ activities|fa_num }} فعالیت ثبت‌شده در بازه</p><p>{{ unscheduled|fa_num }} فرصت باز بدون زمان پیگیری</p><a class="pc-button" href="{% url 'platform_admin:sales_calendar' %}">تقویم پیگیری</a></section>
-</div></div>
+</div>
+<section id="sales-team" class="pc-panel pc-panel--padded">
+<div class="pc-panel__header"><div><h2>عملکرد و ظرفیت تیم فروش</h2><p>مسئول فعلی پرونده و فعالیت ثبت‌شده توسط هر کارشناس</p></div><a class="pc-button" href="{% url 'platform_admin:sales_list' %}?responsible=unassigned">بدون مسئول: {{ unassigned|fa_num }}</a></div>
+<p>{{ unassigned_active|fa_num }} فرصت باز بدون مسئول</p>
+<div class="sales-team-scroll" tabindex="0" role="region" aria-label="جدول عملکرد تیم فروش"><table class="sales-team-table"><thead><tr><th>کارشناس</th><th>تخصیص فعلی</th><th>باز</th><th>سررسید</th><th>مرحله موفق</th><th>عدم خرید</th><th>تماس در بازه</th><th>جلسه در بازه</th><th>یادداشت در بازه</th></tr></thead><tbody>{% for member in team %}<tr><th scope="row">{{ member.name }}{% if not member.available %}<small> · غیرفعال / فاقد دسترسی فعلی</small>{% endif %}</th><td>{{ member.assigned|fa_num }}</td><td>{{ member.active|fa_num }}</td><td>{{ member.due|fa_num }}</td><td>{{ member.won|fa_num }}</td><td>{{ member.lost|fa_num }}</td><td>{{ member.calls|fa_num }}</td><td>{{ member.meetings|fa_num }}</td><td>{{ member.notes|fa_num }}</td></tr>{% empty %}<tr><td colspan="9">کارشناسی ثبت نشده است.</td></tr>{% endfor %}</tbody></table></div>
+<p class="pc-subtle">تخصیص و مراحل، وضعیت فعلی هستند. تماس و جلسه براساس نویسنده واقعی فعالیت در بازه انتخاب‌شده محاسبه می‌شوند. مرحله موفق معادل پرداخت تأییدشده یا درآمد منتسب به کارشناس نیست.</p>
+</section></div>
 {% endblock %}

@@ -22,7 +22,38 @@ def sales_metrics(*, days=30, now=None):
     cohort_paid = cohort.filter(salon_id__in=paid_salons).count()
     stages = dict(leads.order_by().values_list("stage").annotate(total=Count("pk")))
     total = sum(stages.values())
+    # Workload is attributed to the current assignee; activity to its actual author.
+    # Neither is a historical commission or revenue attribution.
+    workload = leads.order_by().values("owner_id").annotate(
+        assigned=Count("pk"),
+        active=Count("pk", filter=~Q(stage__in=["won", "lost"])),
+        due=Count("pk", filter=~Q(stage__in=["won", "lost"]) & Q(next_followup__lte=now)),
+        won=Count("pk", filter=Q(stage="won")),
+        lost=Count("pk", filter=Q(stage="lost")),
+    )
+    activity = SalesActivity.objects.filter(created_at__gte=start, created_at__lte=now,
+        author__isnull=False).order_by().values("author_id").annotate(
+        calls=Count("pk", filter=Q(kind="call")),
+        meetings=Count("pk", filter=Q(kind="meeting")),
+        notes=Count("pk", filter=Q(kind="note")),
+    )
+    from django.contrib.auth import get_user_model
+    workload = {row["owner_id"]: row for row in workload}
+    activity = {row["author_id"]: row for row in activity}
+    operators = get_user_model().objects.filter(
+        Q(is_active=True, is_superuser=True) | Q(pk__in=set(workload) - {None}) | Q(pk__in=activity),
+    ).order_by("full_name", "pk")
+    team = []
+    for operator in operators:
+        team.append({
+            "name": str(operator), "id": operator.pk,
+            "available": operator.is_active and operator.is_superuser,
+            **{key: workload.get(operator.pk, {}).get(key, 0) for key in ("assigned", "active", "due", "won", "lost")},
+            **{key: activity.get(operator.pk, {}).get(key, 0) for key in ("calls", "meetings", "notes")},
+        })
     return {
+        "team": team, "unassigned": workload.get(None, {}).get("assigned", 0),
+        "unassigned_active": workload.get(None, {}).get("active", 0),
         "days": days, "total": total, "cohort_total": cohort_total,
         "cohort_paid": cohort_paid,
         "conversion": round(100 * cohort_paid / cohort_total, 1) if cohort_total else None,

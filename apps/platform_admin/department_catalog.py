@@ -16,7 +16,7 @@ DEPARTMENTS = (
     ("sales", "فروش و سرنخ‌ها", "kanban", (
         ("داشبورد فروش", "sales_dashboard", ""), ("بانک سرنخ‌ها", "sales_list", ""), ("پایپ‌لاین فروش", "sales_board", ""),
         ("امتیازدهی سرنخ", "sales_list", "?sort=priority"), ("تماس‌ها و پیگیری‌ها", "sales_list", "?stage=due"), ("تقویم فروش", "sales_calendar", ""),
-        ("دلایل عدم خرید", "sales_dashboard", "#loss-reasons"), ("پیش‌بینی فروش", None, ""), ("عملکرد تیم فروش", None, ""), ("فروش مجدد", None, ""),
+        ("دلایل عدم خرید", "sales_dashboard", "#loss-reasons"), ("پیش‌بینی فروش", None, ""), ("عملکرد تیم فروش", "sales_dashboard", "#sales-team"), ("فروش مجدد", None, ""),
     )),
     ("customers", "مدیریت و موفقیت مشتریان", "heart-handshake", (
         ("مدیریت سالن‌ها", "salons", ""), ("پرونده سالن", "salons", ""), ("راه‌اندازی ناتمام", "salons", "?status=setup"),
