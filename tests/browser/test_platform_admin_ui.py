@@ -89,6 +89,17 @@ def test_platform_control_center_responsive_and_private(
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 3")
 
             assert page.locator('link[href*="phase7-ui-polish.css"]').count() == 1
+        for report_tab in ("overview", "finance", "growth", "salons", "retention", "sales", "support"):
+            report_url = live_server.url + reverse("platform_admin:reports") + "?days=7&tab=" + report_tab
+            response = page.goto(report_url, wait_until="load")
+            assert response and response.status == 200, report_tab
+            assert page.locator(".ar-tabs a").count() == 7
+            assert page.locator(".ar-tabs a[aria-current=page]").count() == 1
+            assert page.locator(".ar-kpis .pc-kpi").count() >= 4
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 3")
+            exported = page.request.get(report_url + "&export=csv")
+            assert exported.status == 200
+            assert "text/csv" in exported.headers["content-type"]
         page.goto(live_server.url + reverse("platform_admin:salons"), wait_until="load")
         assert page.locator(".salon-directory .pc-directory__kpi").count() == 6
         assert page.locator("select[name=booking]").is_visible()
