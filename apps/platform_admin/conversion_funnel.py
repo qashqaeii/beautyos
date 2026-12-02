@@ -23,8 +23,8 @@ def funnel_metrics(*, days=30, horizon=30, campaign_id=None, now=None):
     mature = cohort.filter(created_at__lte=now-timedelta(days=horizon))
     mature = mature.annotate(deadline=F("created_at")+timedelta(days=horizon))
     activity = PlatformActivityEvent.objects.filter(
+        Q(occurred_at__gte=OuterRef("salon__settings__onboarding_completed_at")),
         salon_id=OuterRef("salon_id"), kind__in=ACTIVATION_EVENTS,
-        occurred_at__gte=OuterRef("salon__settings__onboarding_completed_at"),
         occurred_at__gte=OuterRef("created_at"), occurred_at__lte=OuterRef("deadline"),
     ).order_by("occurred_at", "pk")
     mature = mature.annotate(activation_at=Subquery(activity.values("occurred_at")[:1]))

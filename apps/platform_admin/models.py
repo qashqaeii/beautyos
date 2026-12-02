@@ -438,3 +438,9 @@ class RegistrationAttribution(TimeStampedModel):
 
     class Meta:
         ordering = ["-created_at", "-pk"]
+
+
+class CampaignExpenseLink(TimeStampedModel):
+    expense = models.OneToOneField(PlatformExpense, on_delete=models.PROTECT, related_name="campaign_link")
+    campaign = models.ForeignKey(MarketingCampaign, on_delete=models.PROTECT, related_name="expense_links")
+    recorded_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
