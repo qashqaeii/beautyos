@@ -254,3 +254,25 @@ class SalesActivity(TimeStampedModel):
 
     class Meta:
         ordering = ["-created_at", "-pk"]
+
+
+class CustomerSuccessTask(TimeStampedModel):
+    class Kind(models.TextChoices):
+        ONBOARDING = "onboarding", "راه‌اندازی"
+        RECOVERY = "recovery", "بازیابی فعالیت"
+        RENEWAL = "renewal", "تمدید اشتراک"
+        SUPPORT = "support", "پیگیری پشتیبانی"
+        OTHER = "other", "سایر"
+
+    salon = models.ForeignKey("salons.Salon", on_delete=models.CASCADE, related_name="success_tasks")
+    kind = models.CharField(max_length=20, choices=Kind.choices)
+    note = models.TextField(max_length=2000)
+    due_at = models.DateTimeField(db_index=True)
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="success_tasks")
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="created_success_tasks")
+    completed_at = models.DateTimeField(null=True, blank=True)
+    completed_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="completed_success_tasks")
+    outcome = models.TextField(max_length=2000, blank=True)
+
+    class Meta:
+        ordering = ["due_at", "pk"]

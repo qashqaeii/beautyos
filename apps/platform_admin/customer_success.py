@@ -85,3 +85,82 @@ def dashboard(request):
         "cohort": len(cohort), "retained": retained,
         "retention": round(100 * retained / len(cohort), 1) if cohort else None,
     })
+
+
+from django import forms
+from django.contrib.auth import get_user_model
+from django.db import transaction
+from django.shortcuts import redirect, get_object_or_404
+from django.views.decorators.http import require_http_methods, require_POST
+from django.http import HttpResponseBadRequest
+from apps.platform_admin.models import CustomerSuccessTask
+
+
+class SuccessTaskForm(forms.ModelForm):
+    class Meta:
+        model = CustomerSuccessTask
+        fields = ("salon", "kind", "note", "due_at", "owner")
+        labels = {"salon": "سالن", "kind": "نوع پیگیری", "note": "شرح اقدام",
+                  "due_at": "زمان پیگیری", "owner": "مسئول"}
+        widgets = {"due_at": forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
+                   "note": forms.Textarea(attrs={"rows": 3})}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["owner"].queryset = get_user_model().objects.filter(is_active=True, is_superuser=True)
+        for field in self.fields.values():
+            field.widget.attrs["class"] = "input-field"
+
+
+@platform_required
+@require_http_methods(["GET", "POST"])
+def tasks(request):
+    import uuid
+    salon = None
+    try:
+        salon = Salon.objects.filter(pk=uuid.UUID(request.GET.get("salon", ""))).first()
+    except (ValueError, TypeError):
+        pass
+    kind = request.GET.get("kind", "")
+    if kind not in CustomerSuccessTask.Kind.values:
+        kind = ""
+    form = SuccessTaskForm(request.POST if request.method == "POST" else None,
+                           initial={"salon": salon, "kind": kind, "owner": request.user})
+    if request.method == "POST" and form.is_valid():
+        task = form.save(commit=False)
+        task.created_by = request.user
+        task.save()
+        return redirect("platform_admin:success_tasks")
+    qs = CustomerSuccessTask.objects.select_related("salon", "owner")
+    if salon:
+        qs = qs.filter(salon=salon)
+    if kind:
+        qs = qs.filter(kind=kind)
+    status = request.GET.get("status", "open")
+    if status not in ("open", "done", "all"):
+        status = "open"
+    overdue = qs.filter(completed_at__isnull=True, due_at__lte=timezone.now()).count()
+    if status != "all":
+        qs = qs.filter(completed_at__isnull=status == "open")
+    return render(request, "platform_admin/success_tasks.html", {
+        "form": form, "page": Paginator(qs, 25).get_page(request.GET.get("page")),
+        "salon": salon, "kind": kind, "status": status, "overdue": overdue,
+        "kinds": CustomerSuccessTask.Kind.choices, "now": timezone.now(),
+    })
+
+
+@platform_required
+@require_POST
+@transaction.atomic
+def complete_task(request, pk):
+    task = get_object_or_404(CustomerSuccessTask.objects.select_for_update(), pk=pk)
+    if task.completed_at:
+        return redirect("platform_admin:success_tasks")
+    outcome = request.POST.get("outcome", "").strip()
+    if not outcome or len(outcome) > 2000:
+        return HttpResponseBadRequest("نتیجه پیگیری الزامی است و حداکثر ۲۰۰۰ نویسه دارد.")
+    task.completed_at = timezone.now()
+    task.completed_by = request.user
+    task.outcome = outcome
+    task.save(update_fields=["completed_at", "completed_by", "outcome", "updated_at"])
+    return redirect("platform_admin:success_tasks")

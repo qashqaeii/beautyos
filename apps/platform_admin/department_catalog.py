@@ -21,7 +21,7 @@ DEPARTMENTS = (
     ("customers", "مدیریت و موفقیت مشتریان", "heart-handshake", (
         ("مدیریت سالن‌ها", "salons", ""), ("پرونده سالن", "salons", ""), ("راه‌اندازی ناتمام", "salons", "?status=setup"),
         ("موفقیت مشتریان", "customer_success", ""), ("امتیاز سلامت", "customer_success", "#health-directory"), ("نگهداشت و ریزش", "customer_success", "#retention"),
-        ("بازیابی مشتری", None, ""), ("رضایت CSAT", None, ""), ("وفاداری NPS", None, ""),
+        ("بازیابی مشتری", "success_tasks", "?kind=recovery"), ("رضایت CSAT", None, ""), ("وفاداری NPS", None, ""),
         ("مصاحبه مشتریان", None, ""), ("درخواست امکانات", None, ""),
     )),
     ("finance", "درآمد و امور مالی", "wallet", (
