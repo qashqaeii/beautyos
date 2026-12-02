@@ -60,13 +60,28 @@ def test_platform_control_center_responsive_and_private(
             reverse("platform_admin:article_new"),
             reverse("platform_admin:audit"),
             reverse("platform_admin:system"),
+            reverse("platform_admin:seo_dashboard"),
+            reverse("platform_admin:seo_keywords"),
+            reverse("platform_admin:seo_plans"),
+            reverse("platform_admin:social_dashboard"),
+            reverse("platform_admin:social_desk", args=["calendar"]),
+            reverse("platform_admin:bi_dashboard"),
+            reverse("platform_admin:bi_cohorts"),
+            reverse("platform_admin:bi_roadmap"),
+            reverse("platform_admin:support_center"),
+            reverse("platform_admin:support_knowledge"),
+            reverse("platform_admin:operations_health"),
+            reverse("platform_admin:operations_registry"),
+            reverse("platform_admin:platform_communications"),
+            reverse("platform_admin:platform_workflows"),
             reverse("platform_admin:salon_detail", kwargs={"salon_id": owner_membership.salon_id}),
             reverse("platform_admin:user_detail", kwargs={"user_id": operator.pk}),
         ]
         for route in routes:
             response = page.goto(live_server.url + route, wait_until="load")
             assert response and response.status == 200, route
-            assert page.locator(".pc-exec__title h1" if route == reverse("platform_admin:overview") else ".pc-heading h1").count() == 1, route
+            assert page.locator(".pc-content h1").count() == 1, route
+            assert page.locator(".pc-content h1").is_visible(), route
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 3"), route
             assert page.locator("html").get_attribute("dir") == "rtl"
             assert page.locator('link[href*="beautyos-motion.css"]').count() == 1

@@ -6,6 +6,7 @@
 {% block final_page_styles %}
 <link rel="stylesheet" href="{% static 'css/platform-executive.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-executive2">
 <link rel="stylesheet" href="{% static 'css/platform-sales.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">
+<link rel="stylesheet" href="{% static 'css/platform-final.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">
 {% endblock %}
 {% block body %}
 <div class="pc-shell pc-shell--executive">
@@ -15,7 +16,6 @@
       <span class="pc-brand__mark"><i data-lucide="flower-2" aria-hidden="true"></i></span>
       <span><strong>BeautyOS</strong><small>مرکز مدیریت پلتفرم</small></span>
     </a>
-    <p class="pc-nav-label">فضای مدیریت</p>
     <nav class="pc-navigation" aria-label="بخش‌های پنل مرکزی">
       {% include "platform_admin/_departments_nav.html" %}
       <a href="{% url 'platform_admin:overview' %}" class="pc-nav-item {% if request.resolver_match.url_name == 'overview' %}is-active{% endif %}"><i data-lucide="layout-dashboard"></i><span>نمای کلی</span></a>
@@ -24,7 +24,6 @@
       <a href="{% url 'platform_admin:subscriptions' %}" class="pc-nav-item {% if request.resolver_match.url_name == 'subscriptions' %}is-active{% endif %}"><i data-lucide="credit-card"></i><span>اشتراک‌ها و پلن‌ها</span></a>
       <a href="{% url 'platform_admin:reports' %}" class="pc-nav-item {% if request.resolver_match.url_name == 'reports' %}is-active{% endif %}"><i data-lucide="chart-no-axes-combined"></i><span>گزارش‌ها</span></a>
       <a href="{% url 'platform_admin:support' %}" class="pc-nav-item {% if request.resolver_match.url_name == 'support' or request.resolver_match.url_name == 'ticket_detail' %}is-active{% endif %}"><i data-lucide="messages-square"></i><span>پشتیبانی</span></a>
-      <p class="pc-nav-label pc-nav-label--group">محتوا و سیستم</p>
       <a href="{% url 'platform_admin:inquiries' %}" class="pc-nav-item {% if request.resolver_match.url_name == 'inquiries' or request.resolver_match.url_name == 'inquiry_detail' %}is-active{% endif %}"><i data-lucide="mail-open"></i><span>پیام‌های سایت</span></a>
       <a href="{% url 'platform_admin:articles' %}" class="pc-nav-item {% if request.resolver_match.url_name == 'articles' or request.resolver_match.url_name == 'article_edit' or request.resolver_match.url_name == 'article_new' %}is-active{% endif %}"><i data-lucide="newspaper"></i><span>مقالات</span></a>
       <a href="{% url 'platform_admin:audit' %}" class="pc-nav-item {% if request.resolver_match.url_name == 'audit' %}is-active{% endif %}"><i data-lucide="shield-check"></i><span>لاگ و امنیت</span></a>

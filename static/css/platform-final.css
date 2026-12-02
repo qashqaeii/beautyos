@@ -1,0 +1,52 @@
+/* Final central workspace contract; use existing theme tokens, not a second palette.
+   Keep content reachable: tables scroll locally, long forms use document scroll. */
+.pc-shell--executive .pc-exec{display:grid;align-content:start;gap:var(--control-gap);min-width:0}
+.pc-shell--executive .pc-exec>*{min-width:0;max-width:100%}
+.pc-shell--executive .pc-exec__title{min-width:0;flex:1}
+.pc-shell--executive .pc-exec__title h1{overflow-wrap:anywhere;margin:0}
+.pc-shell--executive .pc-exec__title p{margin:3px 0 0}
+.pc-shell--executive .pc-exec .pc-kpis{grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px}
+.pc-shell--executive .pc-exec .pc-kpi{min-height:102px;padding:12px 15px;gap:5px;border-radius:14px;background:var(--pc-surface);border-color:var(--pc-border);color:var(--pc-ink)}
+.pc-shell--executive .pc-exec .pc-kpi>span,.pc-shell--executive .pc-exec .pc-kpi>small{color:var(--pc-muted)}
+.pc-shell--executive .pc-exec .pc-kpi>strong{color:var(--pc-ink);font-size:1.65rem}
+.pc-shell--executive .pc-exec .pc-kpi--primary{background:linear-gradient(125deg,var(--control-accent-strong),var(--pc-accent));border-color:transparent}
+.pc-shell--executive .pc-exec .pc-kpi--primary :is(span,strong,small,p){color:white!important}
+.pc-shell--executive .pc-exec .pc-panel{background:var(--pc-surface);min-width:0;overflow-wrap:anywhere}
+.pc-shell--executive .pc-exec .pc-panel--padded{padding:16px}
+.pc-shell--executive .pc-exec .pc-panel h2{font-size:1rem;font-weight:750;margin:0 0 10px;color:var(--pc-ink)}
+.pc-shell--executive .pc-exec .pc-panel p{line-height:1.7;font-size:.85rem;color:var(--pc-muted)}
+.pc-shell--executive .pc-exec .pc-panel form{max-width:100%;min-width:0}
+.pc-shell--executive .pc-exec .pc-form-grid{gap:10px 14px;align-items:start}
+.pc-shell--executive .pc-exec .pc-form-grid>p{display:grid;gap:5px;margin:0;min-width:0}
+.pc-shell--executive .pc-exec .pc-form-grid>p:has(textarea){grid-column:1/-1}
+.pc-shell--executive .pc-exec form label{color:var(--pc-ink);font-size:.8rem;font-weight:650}
+.pc-shell--executive .pc-exec form :is(input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select,textarea){max-width:100%;min-width:0;border:1px solid var(--pc-border);border-radius:9px;background:var(--pc-surface);color:var(--pc-ink);padding:8px 10px;font:inherit;font-size:.85rem;min-height:40px;box-sizing:border-box}
+.pc-shell--executive .pc-exec .pc-form-grid :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea){width:100%}
+.pc-shell--executive .pc-exec textarea{resize:vertical;min-height:90px}
+.pc-shell--executive .pc-exec .pc-form-grid+button{margin-block-start:12px}
+.pc-shell--executive .pc-exec .errorlist{color:#a83243;font-size:.8rem;white-space:normal}
+.pc-shell--executive .pc-button:not(.pc-button--ghost):not(.pc-button--danger){background:var(--control-accent-strong);border-color:var(--control-accent-strong);min-height:40px;padding:8px 14px}
+.pc-shell--executive .sales-nav{margin:0;gap:6px;align-items:center}
+.pc-shell--executive .sales-nav a{background:var(--pc-surface);border:1px solid var(--pc-border);border-radius:8px;padding:7px 11px;font-size:.8rem;color:var(--pc-ink);text-decoration:none}
+.pc-shell--executive .sales-nav a:hover{background:var(--pc-lavender)}
+.pc-shell--executive .sales-report-grid{margin-top:0;gap:var(--control-gap)}
+.pc-shell--executive .sales-report-grid>*{min-width:0;max-width:100%}
+.pc-shell--executive .sales-team-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;margin-block:8px}
+.pc-shell--executive .sales-team-table{font-size:.82rem;white-space:normal;overflow-wrap:anywhere}
+.pc-shell--executive .sales-team-table :is(th,td){padding:9px 10px;border-color:var(--pc-border);min-width:75px}
+.pc-shell--executive .sales-team-table thead{background:var(--pc-lavender);color:var(--pc-ink)}
+.pc-shell--executive .sales-team-table tbody tr:hover{background:color-mix(in srgb,var(--pc-lavender) 45%,transparent)}
+.pc-shell--executive .pc-exec details:not(.pc-exec__details){border-bottom:1px solid var(--pc-border);padding:8px 0}
+.pc-shell--executive .pc-exec details summary{cursor:pointer;font-weight:650}
+.pc-shell--executive :is(button,a,input,select,textarea,summary):focus-visible{outline:2px solid var(--control-accent-strong);outline-offset:2px}
+@media(max-width:700px){
+ .pc-shell--executive .pc-exec .pc-form-grid,.pc-shell--executive .sales-report-grid{grid-template-columns:minmax(0,1fr)}
+ .pc-shell--executive .pc-exec .pc-panel--padded{padding:12px}
+ .pc-shell--executive .pc-exec .pc-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .pc-shell--executive .pc-exec .pc-kpi{min-height:90px;padding:10px}
+ .pc-shell--executive .pc-exec .pc-kpi>strong{font-size:1.4rem}
+ .pc-shell--executive .pc-exec .pc-button,.pc-shell--executive .sales-nav a{min-height:44px;display:inline-flex;align-items:center;justify-content:center;white-space:normal}
+ .pc-shell--executive .sales-team-table{min-width:420px}
+ .pc-shell--executive .pc-exec .pc-panel:not(:has(.sales-team-scroll)):has(>.sales-team-table){overflow-x:auto}
+}
+@media(prefers-reduced-motion:reduce){.pc-shell--executive *{animation:none!important;transition:none!important}}

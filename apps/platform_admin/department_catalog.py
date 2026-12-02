@@ -32,7 +32,7 @@ DEPARTMENTS = (
     )),
     ("content", "سئو و بازاریابی محتوا", "search", (
         ("داشبورد سئو", "seo_dashboard", ""), ("مدیریت مقالات", "articles", ""), ("تقویم محتوا", "seo_plans", ""), ("کلمات کلیدی", "seo_keywords", ""),
-        ("صفحات فرود", "seo_landings", ""), ("تحلیل رقبا", "seo_competitors", ""), ("سرچ کنسول", "seo_dashboard", "#external-metrics"), ("گوگل آنالیتیکس", "seo_dashboard", "#external-metrics"),
+        ("صفحات فرود", "seo_landings", ""), ("تحلیل رقبا", "seo_competitors", ""), ("سرچ کنسول (ثبت گزارش)", "seo_dashboard", "#external-metrics"), ("گوگل آنالیتیکس (ثبت گزارش)", "seo_dashboard", "#external-metrics"),
         ("سلامت فنی سئو", "seo_technical", ""), ("فرصت محتوایی", "seo_keywords", "?status=idea"), ("رسانه‌ها و تصاویر", "seo_audit", "?issue=cover"), ("تبدیل محتوا", "seo_conversions", ""),
     )),
     ("social", "شبکه‌های اجتماعی", "instagram", (
@@ -48,17 +48,17 @@ DEPARTMENTS = (
     ("automation", "اتوماسیون و ارتباطات", "workflow", (
         ("گردش‌کارهای خودکار", "platform_workflows", ""), ("اتوماسیون بازاریابی", "platform_communications", ""), ("اتوماسیون فروش", "sales_automation", ""),
         ("اتوماسیون نگهداشت", "automation_lifecycle", ""), ("مدیریت پیامک", "platform_communications", "?channel=sms"), ("بازاریابی ایمیلی", "platform_communications", "?channel=email"),
-        ("قالب پیام", "platform_communications", "#templates"), ("زمان‌بندی ارسال", "platform_communications", "#queue"), ("گزارش ارسال", "platform_communications", "#report"), ("رضایت و لغو دریافت", "communication_preferences", ""),
+        ("قالب پیام", "platform_communications", "#templates"), ("زمان‌بندی ارسال", "platform_communications", "#queue"), ("گزارش صف پیام", "platform_communications", "#report"), ("رضایت و لغو دریافت", "communication_preferences", ""),
     )),
     ("support", "پشتیبانی و تجربه مشتری", "headset", (
         ("صندوق پشتیبانی", "support_center", ""), ("پیام‌های سایت", "inquiries", ""), ("عملکرد پشتیبانی", "support_center", "#team"),
         ("زمان پاسخ SLA", "support_center", "#sla"), ("مرکز بازخورد", "customer_feedback", ""), ("شکایات", "customer_feedback", "?kind=complaint"), ("پایگاه دانش", "support_knowledge", ""), ("سؤالات متداول", "support_knowledge", "?kind=faq"),
     )),
     ("system", "عملیات و مدیریت سیستم", "settings-2", (
-        ("مدیریت کاربران", "users", ""), ("تیم داخلی", "operations_team", ""), ("نقش‌ها و دسترسی‌ها", "operations_access", ""),
-        ("امنیت و لاگ‌ها", "audit", ""), ("وضعیت پیکربندی سیستم", "operations_health", ""), ("مانیتورینگ خطا", "operations_registry", "?kind=incident"),
-        ("نسخه‌ها و انتشار", "operations_registry", "?kind=release"), ("پشتیبان‌گیری و بازیابی", "operations_registry", "?kind=backup"), ("یکپارچه‌سازی‌ها", "operations_health", "#integrations"),
-        ("حریم خصوصی داده‌ها", "operations_registry", "?kind=privacy"), ("تنظیمات پلتفرم", "operations_registry", "?kind=config"),
+        ("مدیریت کاربران", "users", ""), ("تیم داخلی", "operations_team", ""), ("بازبینی دسترسی‌ها", "operations_access", ""),
+        ("امنیت و لاگ‌ها", "audit", ""), ("وضعیت پیکربندی سیستم", "operations_health", ""), ("ثبت رخدادها", "operations_registry", "?kind=incident"),
+        ("نسخه‌ها و انتشار", "operations_registry", "?kind=release"), ("سوابق پشتیبان‌گیری و بازیابی", "operations_registry", "?kind=backup"), ("یکپارچه‌سازی‌ها", "operations_health", "#integrations"),
+        ("حریم خصوصی داده‌ها", "operations_registry", "?kind=privacy"), ("درخواست تغییر تنظیمات", "operations_registry", "?kind=config"),
     )),
 )
 
