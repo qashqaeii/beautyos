@@ -1,4 +1,6 @@
 from django import forms
+from django.contrib.auth import get_user_model
+from django.db import transaction
 from django.core.paginator import Paginator
 from django.db.models import Q, Count
 from django.shortcuts import render, redirect, get_object_or_404
@@ -11,9 +13,14 @@ from apps.platform_admin.models import SalesLead, SalesActivity
 class LeadForm(forms.ModelForm):
     class Meta:
         model = SalesLead
-        fields = ("name", "phone", "source", "stage", "score", "next_followup", "loss_reason", "salon")
-        labels = dict(name="نام سالن", phone="تلفن", source="منبع جذب", stage="مرحله", score="امتیاز از ۱۰۰", next_followup="پیگیری بعدی", loss_reason="دلیل عدم خرید", salon="سالن ثبت‌شده")
+        fields = ("name", "phone", "source", "stage", "score", "next_followup", "loss_reason", "salon", "owner")
+        labels = dict(name="نام سالن", phone="تلفن", source="منبع جذب", stage="مرحله", score="امتیاز از ۱۰۰", next_followup="پیگیری بعدی", loss_reason="دلیل عدم خرید", salon="سالن ثبت‌شده", owner="مسئول فروش")
         widgets = {"next_followup": forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M")}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["owner"].queryset = get_user_model().objects.filter(is_active=True, is_superuser=True).order_by("full_name", "pk")
+        self.fields["owner"].required = False
 
     def clean(self):
         data = super().clean()
@@ -31,8 +38,9 @@ class ActivityForm(forms.ModelForm):
 
 @platform_required
 def sales_list(request):
+    from apps.platform_admin.sales_priority import with_priority
     leads = SalesLead.objects.all()
-    counts = dict(leads.values_list("stage").annotate(total=Count("pk")))
+    counts = dict(leads.order_by().values_list("stage").annotate(total=Count("pk")))
     stages = [(key, label, counts.get(key, 0)) for key, label in SalesLead._meta.get_field("stage").choices]
     q = request.GET.get("q", "").strip()[:200]
     stage = request.GET.get("stage", "")
@@ -44,14 +52,31 @@ def sales_list(request):
         leads = leads.filter(next_followup__lte=timezone.now()).exclude(stage__in=["won", "lost"])
     elif stage:
         leads = leads.none()
+    responsible = request.GET.get("responsible", "")
+    if responsible == "unassigned":
+        leads = leads.filter(owner__isnull=True)
+    elif responsible == "me":
+        leads = leads.filter(owner=request.user)
+    elif responsible:
+        responsible = ""
+    sort = request.GET.get("sort", "")
+    leads = with_priority(leads)
+    if sort == "priority":
+        leads = leads.order_by("-priority_score", "-created_at", "-pk")
+    else:
+        sort = ""
     page = Paginator(leads.select_related("salon", "owner"), 25).get_page(request.GET.get("page"))
-    return render(request, "platform_admin/sales_list.html", {"page": page, "stages": stages, "q": q, "stage": stage})
+    return render(request, "platform_admin/sales_list.html", {"page": page, "stages": stages, "q": q, "stage": stage, "responsible": responsible, "sort": sort})
 
 
 @platform_required
 @require_http_methods(["GET", "POST"])
+@transaction.atomic
 def sales_edit(request, pk=None):
-    lead = get_object_or_404(SalesLead, pk=pk) if pk else SalesLead(owner=request.user)
+    from apps.platform_admin.sales_priority import priority_details
+    lead = get_object_or_404(SalesLead.objects.select_for_update() if request.method == "POST" else SalesLead.objects.all(), pk=pk) if pk else SalesLead(owner=request.user)
+    previous_owner_id = lead.owner_id
+    previous_stage = lead.stage
     form = LeadForm(request.POST if request.method == "POST" and request.POST.get("action") != "activity" else None, instance=lead)
     activity = ActivityForm(request.POST if request.method == "POST" and request.POST.get("action") == "activity" else None)
     if request.method == "POST":
@@ -66,8 +91,12 @@ def sales_edit(request, pk=None):
                 return redirect("platform_admin:sales_edit", pk=lead.pk)
         elif form.is_valid():
             lead = form.save()
+            if previous_owner_id != lead.owner_id:
+                SalesActivity.objects.create(lead=lead, author=request.user, kind="note", note=f"تغییر مسئول فروش: {previous_owner_id or '—'} ← {lead.owner_id or '—'}")
+            if pk and previous_stage != lead.stage:
+                SalesActivity.objects.create(lead=lead, author=request.user, kind="note", note=f"تغییر مرحله: {dict(SalesLead._meta.get_field('stage').choices)[previous_stage]} ← {lead.get_stage_display()}")
             return redirect("platform_admin:sales_edit", pk=lead.pk)
-    return render(request, "platform_admin/sales_edit.html", {"form": form, "activity": activity, "lead": lead, "activities": lead.activities.all()[:100] if pk else []})
+    return render(request, "platform_admin/sales_edit.html", {"form": form, "activity": activity, "lead": lead, "activities": lead.activities.all()[:100] if pk else [], "priority": priority_details(lead) if pk else None})
 
 @platform_required
 @require_http_methods(["GET"])
