@@ -384,39 +384,164 @@ def user_status(request, user_id):
 
 @platform_required
 def reports(request):
-    days = _last_days(request, 90)
-    base = _stats(days)
-    months = []
-    jalali_now = jdatetime.date.fromgregorian(date=timezone.localdate())
-    year, month = jalali_now.year, jalali_now.month
-    for index in range(5, -1, -1):
-        y, m = year, month - index
-        while m < 1:
-            y -= 1
-            m += 12
-        start = jdatetime.date(y, m, 1).togregorian()
-        next_y, next_m = (y + 1, 1) if m == 12 else (y, m + 1)
-        stop = jdatetime.date(next_y, next_m, 1).togregorian()
-        aware_start = timezone.make_aware(datetime.combine(start, time.min))
-        aware_end = timezone.make_aware(datetime.combine(stop, time.min))
-        received = (Payment.objects.filter(
-            created_at__gte=aware_start, created_at__lt=aware_end, paid_amount_toman__gt=0,
-        ).exclude(status=Payment.Status.REFUNDED).aggregate(
-            total=Sum("paid_amount_toman"),
-        )["total"] or 0)
-        months.append({
-            "label": f"{y}/{m:02d}",
-            "salons": Salon.objects.filter(created_at__gte=aware_start, created_at__lt=aware_end).count(),
-            "bookings": Appointment.objects.filter(created_at__gte=aware_start, created_at__lt=aware_end).count(),
-            "received": int(received),
-        })
-    max_bookings = max([p["bookings"] for p in months] or [1]) or 1
-    for record in months:
-        record["bar_width"] = round(record["bookings"] * 100 / max_bookings) if record["bookings"] else 0
-    return render(request, "platform_admin/reports.html", {
-        "days": days, "kpis": base, "months": months,
-        "performance": product_performance(days=days),
-    })
+    """Period analytics using existing domain services; no writes or private customer rows."""
+    import csv
+    from apps.platform_admin.saas_finance import finance_metrics
+    from apps.platform_admin.growth_dashboard import growth_metrics
+    from apps.platform_admin.sales_metrics import sales_metrics
+    from apps.platform_admin.support_center import sla_status
+
+    days = _last_days(request, 30)
+    tab = request.GET.get("tab", "overview")
+    tabs = [("overview", "نمای کلی"), ("finance", "مالی"), ("growth", "رشد و جذب"),
+            ("salons", "عملکرد سالن‌ها"), ("retention", "نگهداشت"),
+            ("sales", "فروش"), ("support", "پشتیبانی")]
+    if tab not in dict(tabs):
+        tab = "overview"
+    now = timezone.now()
+    start = now - timedelta(days=days)
+    prior = start - timedelta(days=days)
+    context = {"days": days, "tab": tab, "tabs": tabs,
+               "start": start, "end": now, "tab_label": dict(tabs)[tab]}
+    metrics, rows, charts, links = [], [], [], []
+
+    def metric(label, value, note="", unit=""):
+        metrics.append({"label": label, "value": value, "note": note, "unit": unit})
+
+    def compare(label, current, previous, unit=""):
+        rows.append({"label": label, "current": current, "previous": previous,
+                     "difference": current - previous,
+                     "percent": round(100 * (current - previous) / previous, 1) if previous else None,
+                     "unit": unit})
+
+    def distribution(title, items, note=""):
+        items = list(items)
+        maximum = max((item[1] for item in items), default=0)
+        charts.append({"title": title, "note": note, "maximum": maximum,
+                       "points": [{"label": label, "count": count,
+                                   "height": round(100 * count / maximum, 2) if maximum else 0}
+                                  for label, count in items]})
+
+    def daily(title, queryset, field):
+        counts = dict(queryset.filter(**{field + "__gte": start, field + "__lt": now})
+                      .annotate(day=TruncDate(field)).order_by().values("day")
+                      .annotate(total=Count("pk")).values_list("day", "total"))
+        first, last = timezone.localtime(start).date(), timezone.localtime(now).date()
+        points = [(first + timedelta(days=i), counts.get(first + timedelta(days=i), 0))
+                  for i in range((last - first).days + 1)]
+        distribution(title, [(jdatetime.date.fromgregorian(date=d).strftime("%m/%d"), n)
+                             for d, n in points], "روزهای بدون رکورد مقدار صفر دارند.")
+
+    if tab in ("overview", "salons"):
+        performance = product_performance(days=days, now=now)
+        for item in performance["comparison"]:
+            compare(item["label"], item["current"], item["previous"])
+        current = {item["key"]: item["current"] for item in performance["comparison"]}
+        for label, model in (("سالن جدید", Salon), ("کاربر جدید", User)):
+            n = model.objects.filter(created_at__gte=start, created_at__lt=now).count()
+            p = model.objects.filter(created_at__gte=prior, created_at__lt=start).count()
+            if tab == "overview":
+                metric(label, n, "دوره قبل: " + str(p))
+                compare(label, n, p)
+        completed = Appointment.objects.filter(created_at__gte=start, created_at__lt=now,
+                                               status=Appointment.Status.COMPLETED).count()
+        if tab == "overview":
+            metric("نوبت تکمیل‌شده", completed, "نوبت‌های ایجادشده در بازه")
+        else:
+            metric("سالن دارای نوبت جدید", performance["active_booking_salons"])
+            metric("سالن دارای مشتری جدید", performance["active_customer_salons"])
+            def receipts(begin, end):
+                return Payment.objects.filter(created_at__gte=begin, created_at__lt=end,
+                    paid_amount_toman__gt=0).exclude(status=Payment.Status.REFUNDED).aggregate(
+                        total=Sum("paid_amount_toman"))["total"] or 0
+            received, previous_received = receipts(start, now), receipts(prior, start)
+            metric("وصولی سالن‌ها", received, "نه درآمد BeautyOS", "تومان")
+            compare("وصولی سالن‌ها", received, previous_received, "تومان")
+        metric("نوبت جدید", current["appointments"])
+        metric("مشتری جدید سالن‌ها", current["customers"])
+        metric("سهم رزرو آنلاین", performance["online_share"], "از نوبت‌های ایجادشده", "٪")
+        daily("روند روزانه نوبت‌ها", Appointment.objects.all(), "created_at")
+        context["coverage"] = performance["coverage_note"]
+        links = [("پرونده سالن‌ها", "platform_admin:salons"), ("تحلیل محصول", "platform_admin:bi_dashboard")]
+    elif tab == "finance":
+        data = finance_metrics(days=days, now=now)
+        metric("وصول تأییدشده", data["receipts"], "قبل از بازپرداخت", "تومان")
+        metric("بازپرداخت", data["refunds"]["total"], "", "تومان")
+        metric("هزینه ثبت‌شده", data["costs"]["total"], "", "تومان")
+        metric("خالص جریان نقد ثبت‌شده", data["net_recorded_cash"], "نه سود حسابداری", "تومان")
+        metric("برآورد MRR", data["mrr"], "اشتراک معتبر دارای پرداخت متناظر", "تومان")
+        metric("برآورد ARR", data["arr"], "برآورد سالانه", "تومان")
+        compare("وصول تأییدشده", data["receipts"], data["previous_receipts"], "تومان")
+        distribution("وصولی به تفکیک پلن", [(r["plan__name"], r["receipts"]) for r in data["plans"]], "تومان؛ پرداخت‌های تأییدشده")
+        context["coverage"] = "برآورد درآمد تکرارشونده فقط برای اشتراک‌های دارای پرداخت متناظر است؛ جریان نقدی معادل سود نیست."
+        links = [("گزارش تخصصی مالی", "platform_admin:saas_finance"), ("اشتراک‌ها", "platform_admin:subscriptions")]
+    elif tab == "growth":
+        data = growth_metrics(days=days, now=now)
+        metric("سرنخ جدید", data["totals"]["total"])
+        metric("سرنخ متصل به سالن", data["totals"]["linked"])
+        metric("سرنخ دارای خرید مشاهده‌شده", data["totals"]["purchased"])
+        metric("نرخ تبدیل مشاهده‌شده", data["ratio"], "نه انتساب قطعی بازاریابی", "٪")
+        daily("روند ثبت سالن‌ها", Salon.objects.all(), "created_at")
+        distribution("منابع ثبت‌شده جذب", [(r["source"] or "نامشخص", r["total"]) for r in data["sources"]])
+        context["coverage"] = "گروه سرنخ‌ها بر اساس روزهای تقویمی محلی انتخاب می‌شود؛ منبع ثبت‌شده اثبات انتساب تبلیغاتی نیست."
+        links = [("بازاریابی و رشد", "platform_admin:growth_dashboard"), ("مسیر فعال‌سازی", "platform_admin:bi_journey")]
+    elif tab == "retention":
+        data = command_center_snapshot(days=days, now=now)
+        metric("سالن فعال در محصول", data["usage_active"], "فعالیت ردیابی‌شده")
+        metric("نرخ بازگشت استفاده", data["retention"] if data["cohort_size"] else None, "", "٪")
+        metric("بدون فعالیت مشاهده‌شده", data["prior_inactive"], "نه ریزش قطعی")
+        metric("رویدادهای ثبت‌شده", data["usage_events"])
+        compare("سالن فعال در محصول", data["usage_active"], data["usage_previous"])
+        distribution("استفاده از قابلیت‌ها", [(r["label"], r["count"]) for r in data["features"]])
+        context["coverage"] = data["coverage_note"]
+        links = [("تحلیل گروهی نگهداشت", "platform_admin:bi_cohorts"), ("تحلیل محصول", "platform_admin:bi_dashboard")]
+    elif tab == "sales":
+        data = sales_metrics(days=days, now=now)
+        metric("سرنخ جدید", data["cohort_total"])
+        metric("سفارش تأییدشده", data["paid_orders"])
+        metric("فعالیت فروش", data["activities"])
+        metric("پیگیری عقب‌افتاده", data["overdue"], "وضعیت فعلی")
+        distribution("توزیع مراحل فعلی فروش", [(r["label"], r["count"]) for r in data["stages"]], "نمای فعلی مراحل؛ قیف تاریخی نیست.")
+        links = [("داشبورد فروش", "platform_admin:sales_dashboard"), ("کانبان فروش", "platform_admin:sales_board")]
+    else:
+        tickets = SupportTicket.objects.filter(created_at__gte=start, created_at__lt=now)
+        counts = {"met": 0, "late": 0, "unknown": 0, "overdue": 0, "pending": 0}
+        for ticket in tickets.iterator():
+            counts[sla_status(ticket, now)] += 1
+        metric("درخواست جدید", tickets.count())
+        metric("درخواست باز", SupportTicket.objects.filter(status__in=["open", "in_progress"]).count(), "وضعیت فعلی")
+        metric("حل‌شده در بازه", SupportTicket.objects.filter(first_resolved_at__gte=start, first_resolved_at__lt=now).count(), "اولین حل ثبت‌شده")
+        metric("پاسخ در مهلت", counts["met"], "از درخواست‌های ایجادشده در بازه")
+        distribution("وضعیت مهلت پاسخ", [(label, counts[key]) for key, label in
+                     (("met", "در مهلت"), ("late", "دیرهنگام"), ("unknown", "نامشخص"),
+                      ("overdue", "سررسید گذشته"), ("pending", "در انتظار"))])
+        context["coverage"] = "گزارش مهلت پاسخ بر اساس اولین پاسخ عمومی ثبت‌شده است؛ سابقه ثبت‌نشده نامشخص محسوب می‌شود."
+        links = [("مرکز پشتیبانی", "platform_admin:support_center"), ("درخواست‌ها", "platform_admin:support")]
+    context.update(metrics=metrics, comparison=rows, charts=charts,
+                   report_links=[{"label": label, "url": reverse(route)} for label, route in links])
+    if request.GET.get("export") == "csv":
+        response = HttpResponse(content_type="text/csv; charset=utf-8")
+        response["Content-Disposition"] = "attachment; filename=beautyos-report.csv"
+        response["Cache-Control"] = "no-store"
+        response.write("\ufeff")
+        writer = csv.writer(response)
+        def safe(value):
+            value = str(value)
+            return "'" + value if value.lstrip().startswith(("=", "+", "-", "@")) or value.startswith(("\t", "\r", "\n")) else value
+        writer.writerow(["گزارش", context["tab_label"], "بازه روز", days])
+        writer.writerow(["شاخص", "مقدار", "واحد", "توضیح"])
+        for m in metrics:
+            writer.writerow([m["label"], m["value"] if m["value"] is not None else "", m["unit"], safe(m["note"])])
+        writer.writerow(["شاخص", "جاری", "قبل", "تغییر", "درصد تغییر", "واحد"])
+        for row in rows:
+            writer.writerow([row["label"], row["current"], row["previous"], row["difference"],
+                             row["percent"] if row["percent"] is not None else "", row["unit"]])
+        for chart in charts:
+            writer.writerow([chart["title"], chart["note"]])
+            for point in chart["points"]:
+                writer.writerow([safe(point["label"]), point["count"]])
+        return response
+    return render(request, "platform_admin/reports.html", context)
 
 
 @platform_required
