@@ -1,11 +1,14 @@
 from django.urls import path
 from apps.platform_admin.auth_views import PlatformLoginView
 
-from apps.platform_admin import views, subscription_views, department_views, sales_views, customer_success, feedback, saas_finance, platform_expenses, platform_refunds, platform_budget, expense_schedules, growth_dashboard, marketing_campaigns, marketing_channels, attribution, conversion_funnel, marketing_returns, audience_segments, subscription_coupons, referrals, growth_experiments
+from apps.platform_admin import views, subscription_views, department_views, sales_views, customer_success, feedback, saas_finance, platform_expenses, platform_refunds, platform_budget, expense_schedules, growth_dashboard, marketing_campaigns, marketing_channels, attribution, conversion_funnel, marketing_returns, audience_segments, subscription_coupons, referrals, growth_experiments, platform_workflows
 
 app_name = "platform_admin"
 
 urlpatterns = [
+    path('automation/workflows/', platform_workflows.desk, name='platform_workflows'),
+    path('automation/workflows/<int:pk>/run/', platform_workflows.run_view, name='platform_workflow_run'),
+    path('automation/workflows/<int:pk>/toggle/', platform_workflows.toggle, name='platform_workflow_toggle'),
     path('marketing/experiments/', growth_experiments.desk, name='growth_experiments'),
     path('marketing/experiments/<int:pk>/', growth_experiments.detail, name='growth_experiment_detail'),
     path('marketing/referrals/', referrals.desk, name='referrals'),

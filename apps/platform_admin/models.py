@@ -525,3 +525,24 @@ class GrowthExperiment(TimeStampedModel):
             models.CheckConstraint(condition=models.Q(ends_on__gte=models.F("starts_on"), min_per_arm__gte=1), name="growth_exp_dates_sample"),
             models.CheckConstraint(condition=models.Q(control_success__lte=models.F("control_n"), variant_success__lte=models.F("variant_n")), name="growth_exp_valid_counts"),
         ]
+
+
+class PlatformWorkflow(TimeStampedModel):
+    name = models.CharField(max_length=160)
+    trigger = models.CharField(max_length=20, choices=[("onboarding", "راه‌اندازی ناتمام"), ("renewal", "نزدیک انقضا"), ("recovery", "افت فعالیت")])
+    note = models.CharField(max_length=500)
+    is_active = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+
+
+class PlatformWorkflowExecution(TimeStampedModel):
+    workflow = models.ForeignKey(PlatformWorkflow, on_delete=models.PROTECT, related_name="executions")
+    salon = models.ForeignKey("salons.Salon", on_delete=models.CASCADE)
+    period_key = models.CharField(max_length=16)
+    task = models.OneToOneField(CustomerSuccessTask, on_delete=models.PROTECT)
+    
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+        constraints = [models.UniqueConstraint(fields=["workflow", "salon", "period_key"], name="plat_workflow_period_unique")]
