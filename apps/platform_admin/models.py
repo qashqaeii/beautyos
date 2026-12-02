@@ -444,3 +444,35 @@ class CampaignExpenseLink(TimeStampedModel):
     expense = models.OneToOneField(PlatformExpense, on_delete=models.PROTECT, related_name="campaign_link")
     campaign = models.ForeignKey(MarketingCampaign, on_delete=models.PROTECT, related_name="expense_links")
     recorded_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+
+
+class SubscriptionCoupon(TimeStampedModel):
+    code = models.SlugField(max_length=60, unique=True)
+    kind = models.CharField(max_length=10, choices=[("percent", "درصدی"), ("fixed", "مبلغ ثابت")])
+    value = models.PositiveBigIntegerField()
+    starts_on = models.DateField()
+    ends_on = models.DateField()
+    max_uses = models.PositiveIntegerField()
+    is_active = models.BooleanField(default=True)
+    plan = models.ForeignKey(SubscriptionPlan, null=True, blank=True, on_delete=models.PROTECT)
+    campaign = models.ForeignKey(MarketingCampaign, null=True, blank=True, on_delete=models.PROTECT)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+        constraints = [
+            models.CheckConstraint(condition=models.Q(ends_on__gte=models.F("starts_on"), max_uses__gte=1, value__gte=1), name="plat_coupon_valid"),
+            models.CheckConstraint(condition=models.Q(kind="fixed") | models.Q(kind="percent", value__lte=99), name="plat_coupon_kind_value"),
+        ]
+
+    def __str__(self):
+        return self.code
+
+
+class CouponRedemption(TimeStampedModel):
+    coupon = models.ForeignKey(SubscriptionCoupon, on_delete=models.PROTECT, related_name="redemptions")
+    order = models.OneToOneField(PlatformSubscriptionOrder, on_delete=models.PROTECT, related_name="coupon_redemption")
+    original_toman = models.PositiveBigIntegerField()
+    discount_toman = models.PositiveBigIntegerField()
+
+    class Meta:
+        constraints = [models.CheckConstraint(condition=models.Q(discount_toman__gt=0, original_toman__gt=models.F("discount_toman")), name="plat_coupon_discount_valid")]

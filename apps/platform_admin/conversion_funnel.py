@@ -33,14 +33,14 @@ def funnel_metrics(*, days=30, horizon=30, campaign_id=None, now=None):
         verified_at__lte=OuterRef("deadline"))
     any_purchase = PlatformSubscriptionOrder.objects.filter(salon_id=OuterRef("salon_id"),
         status="verified", verified_at__gte=OuterRef("created_at"), verified_at__lte=OuterRef("deadline"))
-    mature = mature.annotate(paid_after_activation=Exists(purchase), any_paid=Exists(any_purchase))
+    mature = mature.annotate(paid_after_activation=Exists(purchase), has_any_purchase=Exists(any_purchase))
     setup = Q(salon__settings__onboarding_completed_at__gte=F("created_at"),
               salon__settings__onboarding_completed_at__lte=F("deadline"))
     active = setup & Q(activation_at__isnull=False)
     paid = active & Q(paid_after_activation=True)
     totals = mature.aggregate(registered=Count("pk"), setup=Count("pk",filter=setup),
         activated=Count("pk",filter=active), purchased=Count("pk",filter=paid),
-        any_paid=Count("pk",filter=Q(any_paid=True)))
+        any_paid=Count("pk",filter=Q(has_any_purchase=True)))
     def rate(n,d):
         return round(100*n/d,1) if d else None
     stages = []
@@ -54,7 +54,7 @@ def funnel_metrics(*, days=30, horizon=30, campaign_id=None, now=None):
     rows=list(mature.order_by().values("campaign_id","campaign__name","campaign_code","source").annotate(
         registered=Count("pk"), setup=Count("pk",filter=setup),
         activated=Count("pk",filter=active), purchased=Count("pk",filter=paid),
-        any_paid=Count("pk",filter=Q(any_paid=True))).order_by("-registered","campaign_id","source")[:100])
+        any_paid=Count("pk",filter=Q(has_any_purchase=True))).order_by("-registered","campaign_id","source")[:100])
     for row in rows:
         row["rate"]=rate(row["purchased"],row["registered"])
     return {"days":days,"horizon":horizon,"cohort_total":cohort.count(),
