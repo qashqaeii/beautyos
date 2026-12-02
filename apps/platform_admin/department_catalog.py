@@ -8,7 +8,7 @@ DEPARTMENTS = (
         ("اهداف و شاخص‌های عملکرد", None, ""), ("مرکز اعلان‌های مدیریتی", None, ""), ("گزارش عملکرد دوره‌ای", "reports", ""),
     )),
     ("growth", "بازاریابی و رشد", "megaphone", (
-        ("داشبورد بازاریابی", "growth_dashboard", ""), ("مدیریت جذب مشتری", "sales_list", ""), ("منابع ثبت‌شده جذب", "growth_dashboard", "#sources"),
+        ("داشبورد بازاریابی", "growth_dashboard", ""), ("مدیریت جذب مشتری", "sales_list", ""), ("کانال‌های بازاریابی", "marketing_channels", ""), ("منابع ثبت‌شده جذب", "growth_dashboard", "#sources"),
         ("کمپین‌ها", "marketing_campaigns", ""), ("قیف تبدیل", None, ""), ("بخش‌بندی مخاطبان", None, ""), ("کدهای تخفیف", None, ""),
         ("معرفی مشتریان", None, ""), ("همکاری‌های تجاری", None, ""), ("آزمایش‌های رشد", None, ""),
         ("تحقیقات بازار", None, ""), ("بودجه بازاریابی", "platform_budget", "#marketing-budget"), ("لینک‌ساز UTM", "utm_builder", ""),

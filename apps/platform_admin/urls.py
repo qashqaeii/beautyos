@@ -1,11 +1,13 @@
 from django.urls import path
 from apps.platform_admin.auth_views import PlatformLoginView
 
-from apps.platform_admin import views, subscription_views, department_views, sales_views, customer_success, feedback, saas_finance, platform_expenses, platform_refunds, platform_budget, expense_schedules, growth_dashboard, marketing_campaigns
+from apps.platform_admin import views, subscription_views, department_views, sales_views, customer_success, feedback, saas_finance, platform_expenses, platform_refunds, platform_budget, expense_schedules, growth_dashboard, marketing_campaigns, marketing_channels
 
 app_name = "platform_admin"
 
 urlpatterns = [
+    path('marketing/channels/', marketing_channels.desk, name='marketing_channels'),
+    path('marketing/channels/<int:pk>/', marketing_channels.desk, name='marketing_channel_edit'),
     path('marketing/campaigns/', marketing_campaigns.index, name='marketing_campaigns'),
     path('marketing/campaigns/new/', marketing_campaigns.edit, name='marketing_campaign_new'),
     path('marketing/campaigns/<int:pk>/', marketing_campaigns.edit, name='marketing_campaign_edit'),

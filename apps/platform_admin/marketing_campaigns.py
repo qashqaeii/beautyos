@@ -8,7 +8,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods
 from apps.core.utils.dates import parse_jalali_date, to_jalali
 from apps.platform_admin.guards import platform_required
-from apps.platform_admin.models import MarketingCampaign
+from apps.platform_admin.models import MarketingCampaign, MarketingChannel
 
 
 class JalaliDateField(forms.Field):
@@ -30,7 +30,7 @@ class CampaignForm(forms.ModelForm):
 
     class Meta:
         model = MarketingCampaign
-        fields = ("name", "code", "channel", "objective", "starts_on", "ends_on", "budget_toman", "target_leads", "status")
+        fields = ("name", "code", "channel", "channel_ref", "objective", "starts_on", "ends_on", "budget_toman", "target_leads", "status")
         labels = {"name": "عنوان کمپین", "code": "شناسه یکتای لاتین (UTM)", "channel": "کانال انتشار",
                   "objective": "هدف کمپین", "budget_toman": "بودجه برنامه‌ریزی‌شده (تومان)",
                   "target_leads": "هدف تعداد سرنخ", "status": "وضعیت"}
@@ -38,6 +38,10 @@ class CampaignForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["channel"].required = False
+        self.fields["channel"].label = "برچسب قدیمی کانال (اختیاری)"
+        self.fields["channel_ref"].label = "کانال ثبت‌شده"
+        self.fields["channel_ref"].queryset = MarketingChannel.objects.filter(Q(is_active=True) | Q(pk=self.instance.channel_ref_id))
         for name in ("starts_on", "ends_on"):
             if self.initial.get(name):
                 self.initial[name] = to_jalali(self.initial[name])
@@ -49,13 +53,15 @@ class CampaignForm(forms.ModelForm):
         start, end = data.get("starts_on"), data.get("ends_on")
         if start and end and end < start:
             self.add_error("ends_on", "پایان نباید قبل از شروع باشد.")
+        if not data.get("channel_ref") and not data.get("channel"):
+            self.add_error("channel_ref", "کانال ثبت‌شده یا برچسب منبع الزامی است.")
         return data
 
 
 @platform_required
 @require_GET
 def index(request):
-    qs = MarketingCampaign.objects.all()
+    qs = MarketingCampaign.objects.select_related("channel_ref")
     today = timezone.localdate()
     summary = qs.aggregate(total=Count("pk"), running=Count("pk", filter=Q(status="active", starts_on__lte=today, ends_on__gte=today)),
                            overdue=Count("pk", filter=Q(status="active", ends_on__lt=today)),
@@ -68,7 +74,7 @@ def index(request):
         status = ""
     q = request.GET.get("q", "").strip()[:120]
     if q:
-        qs = qs.filter(Q(name__icontains=q) | Q(code__icontains=q) | Q(channel__icontains=q))
+        qs = qs.filter(Q(name__icontains=q) | Q(code__icontains=q) | Q(channel__icontains=q) | Q(channel_ref__name__icontains=q))
     return render(request, "platform_admin/marketing_campaigns.html", {
         "summary": summary, "page": Paginator(qs, 25).get_page(request.GET.get("page")),
         "status": status, "choices": choices, "q": q, "today": today,
@@ -84,6 +90,8 @@ def edit(request, pk=None):
     form = CampaignForm(request.POST if request.method == "POST" else None, instance=campaign)
     if request.method == "POST" and form.is_valid():
         obj = form.save(commit=False)
+        if obj.channel_ref_id:
+            obj.channel = obj.channel_ref.code
         obj.updated_by = request.user
         obj.save()
         return redirect("platform_admin:marketing_campaigns")

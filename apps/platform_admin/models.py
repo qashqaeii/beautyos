@@ -393,6 +393,7 @@ class MarketingCampaign(TimeStampedModel):
     name = models.CharField(max_length=180)
     code = models.SlugField(max_length=80, unique=True)
     channel = models.CharField(max_length=80)
+    channel_ref = models.ForeignKey("MarketingChannel", null=True, blank=True, on_delete=models.PROTECT, related_name="campaigns")
     objective = models.TextField(max_length=1000)
     starts_on = models.DateField()
     ends_on = models.DateField()
@@ -406,6 +407,20 @@ class MarketingCampaign(TimeStampedModel):
         constraints = [
             models.CheckConstraint(condition=models.Q(ends_on__gte=models.F("starts_on")), name="plat_campaign_dates"),
         ]
+
+    def __str__(self):
+        return self.name
+
+
+class MarketingChannel(TimeStampedModel):
+    name = models.CharField(max_length=100)
+    code = models.SlugField(max_length=80, unique=True)
+    kind = models.CharField(max_length=16, choices=[("paid", "پرداختی"), ("organic", "ارگانیک"), ("partner", "همکاری"), ("other", "سایر")])
+    is_active = models.BooleanField(default=True)
+    note = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        ordering = ["name", "pk"]
 
     def __str__(self):
         return self.name
