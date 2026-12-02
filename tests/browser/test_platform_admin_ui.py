@@ -94,8 +94,15 @@ def test_platform_control_center_responsive_and_private(
         assert page.locator(".pc-subscriptions__filter label").is_visible()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 3")
         page.goto(live_server.url + reverse("platform_admin:overview"), wait_until="load")
+        assert page.locator(".ec-metrics > .pc-exec__kpi").count() == 6
+        assert page.locator(".ec-workspace > .pc-exec__panel").count() == 2
+        assert page.locator(".ec-action-list > a").count() == 4
+        assert page.locator(".ec-departments > a").count() == 4
+        page.locator("#executive-recent summary").click()
         assert page.locator(".pc-exec__primary > .pc-exec__panel").count() == 2
-        assert page.locator(".pc-exec__secondary").is_visible()
+        assert page.locator(".ec-recent-secondary").is_visible()
+        page.locator("#executive-recent summary").click()
+        assert page.locator(".ec-departments").is_visible()
         assert page.locator("#platform-insights summary").is_visible()
         if width >= 961:
             assert page.locator(".pc-sidebar").evaluate(
