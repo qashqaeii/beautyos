@@ -34,13 +34,15 @@ class FirstTouchMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
-        if request.method == "GET" and not request.user.is_authenticated and request.GET.get("utm_campaign"):
+        if request.method == "GET" and not request.user.is_authenticated and (request.GET.get("utm_campaign") or request.GET.get("ref")):
             try:
                 namespace = resolve(request.path_info).namespace
             except Resolver404:
                 namespace = ""
             if namespace in ("website", "accounts"):
                 self.capture(request)
+                from apps.platform_admin.referrals import capture_referral_touch
+                capture_referral_touch(request)
         return self.get_response(request)
 
     @staticmethod

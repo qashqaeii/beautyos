@@ -476,3 +476,27 @@ class CouponRedemption(TimeStampedModel):
 
     class Meta:
         constraints = [models.CheckConstraint(condition=models.Q(discount_toman__gt=0, original_toman__gt=models.F("discount_toman")), name="plat_coupon_discount_valid")]
+
+
+class ReferralCode(TimeStampedModel):
+    salon = models.OneToOneField("salons.Salon", on_delete=models.PROTECT, related_name="platform_referral_code")
+    code = models.SlugField(max_length=40, unique=True)
+    reward_toman = models.PositiveBigIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+
+
+class ReferralRegistration(TimeStampedModel):
+    code = models.ForeignKey(ReferralCode, on_delete=models.PROTECT, related_name="registrations")
+    salon = models.OneToOneField("salons.Salon", on_delete=models.PROTECT, related_name="platform_referral_registration")
+    touched_at = models.DateTimeField()
+    reward_toman = models.PositiveBigIntegerField(default=0)
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
+    decision = models.CharField(max_length=10, choices=[("pending", "در انتظار"), ("approved", "تأیید"), ("rejected", "رد")], default="pending")
+    review_note = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]

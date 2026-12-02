@@ -169,6 +169,8 @@ def complete_register_profile(
     capture_registration(salon=salon, user=user)
     from apps.platform_admin.attribution import capture_registration_attribution
     capture_registration_attribution(request=request, salon=salon)
+    from apps.platform_admin.referrals import capture_referral_registration
+    capture_referral_registration(request=request, salon=salon, user=user)
     locked.consumed_at = timezone.now()
     locked.save(update_fields=["consumed_at", "updated_at"])
     return user
