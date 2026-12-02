@@ -36,8 +36,8 @@ DEPARTMENTS = (
         ("سلامت فنی سئو", "seo_technical", ""), ("فرصت محتوایی", "seo_keywords", "?status=idea"), ("رسانه‌ها و تصاویر", "seo_audit", "?issue=cover"), ("تبدیل محتوا", "seo_conversions", ""),
     )),
     ("social", "شبکه‌های اجتماعی", "instagram", (
-        ("داشبورد اجتماعی", None, ""), ("اینستاگرام", None, ""), ("تلگرام", None, ""), ("تقویم انتشار", None, ""),
-        ("بانک ایده", None, ""), ("تعامل مخاطبان", None, ""), ("تبدیل به مشتری", None, ""), ("اینفلوئنسرها", None, ""),
+        ("داشبورد اجتماعی", "social_dashboard", ""), ("اینستاگرام", "social_dashboard", "?network=instagram#accounts"), ("تلگرام", "social_dashboard", "?network=telegram#accounts"), ("تقویم انتشار", "social_dashboard", "#calendar"),
+        ("بانک ایده", "social_dashboard", "#ideas"), ("تعامل مخاطبان", "social_dashboard", "#engagement"), ("تبدیل به مشتری", "social_dashboard", "#conversion"), ("اینفلوئنسرها", "social_dashboard", "#partners"),
     )),
     ("intelligence", "هوشمندی کسب‌وکار و محصول", "brain", (
         ("تحلیل رفتار", "reports", ""), ("استفاده از امکانات", "reports", "#product-performance-heading"),

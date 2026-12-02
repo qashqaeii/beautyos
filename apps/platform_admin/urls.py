@@ -1,11 +1,14 @@
 from django.urls import path
 from apps.platform_admin.auth_views import PlatformLoginView
 
-from apps.platform_admin import views, subscription_views, department_views, sales_views, customer_success, feedback, saas_finance, platform_expenses, platform_refunds, platform_budget, expense_schedules, growth_dashboard, marketing_campaigns, marketing_channels, attribution, conversion_funnel, marketing_returns, audience_segments, subscription_coupons, referrals, growth_experiments, platform_workflows, sales_automation, communications, seo_workspace, seo_extended
+from apps.platform_admin import views, subscription_views, department_views, sales_views, customer_success, feedback, saas_finance, platform_expenses, platform_refunds, platform_budget, expense_schedules, growth_dashboard, marketing_campaigns, marketing_channels, attribution, conversion_funnel, marketing_returns, audience_segments, subscription_coupons, referrals, growth_experiments, platform_workflows, sales_automation, communications, seo_workspace, seo_extended, social_workspace
 
 app_name = "platform_admin"
 
 urlpatterns = [
+    path('social/', social_workspace.dashboard, name='social_dashboard'),
+    path('social/<str:section>/', social_workspace.desk, name='social_desk'),
+    path('social/<str:section>/<int:pk>/', social_workspace.desk, name='social_edit'),
     path('seo/landings/', seo_extended.landings, name='seo_landings'),
     path('seo/landings/<int:pk>/', seo_extended.landings, name='seo_landing_edit'),
     path('seo/competitors/', seo_extended.competitors, name='seo_competitors'),

@@ -656,3 +656,67 @@ class SEOReportRow(TimeStampedModel):
     class Meta:
         ordering = ["-day","path","pk"]
         constraints = [models.UniqueConstraint(fields=["source","property_key","day","path"],name="plat_seo_report_unique")]
+
+
+class SocialAccount(TimeStampedModel):
+    network = models.CharField(max_length=16, choices=[("instagram","اینستاگرام"),("telegram","تلگرام")])
+    handle = models.CharField(max_length=100)
+    profile_url = models.URLField(max_length=500, blank=True)
+    is_active = models.BooleanField(default=True)
+    class Meta:
+        ordering = ["network","handle","pk"]
+        constraints = [models.UniqueConstraint(fields=["network","handle"],name="plat_social_account_unique")]
+    def __str__(self):
+        return f"{self.get_network_display()} · {self.handle}"
+
+
+class SocialIdea(TimeStampedModel):
+    title = models.CharField(max_length=200)
+    pillar = models.CharField(max_length=100, blank=True)
+    brief = models.TextField(max_length=3000)
+    status = models.CharField(max_length=12, choices=[("idea","ایده"),("planned","برنامه‌ریزی"),("used","استفاده‌شده")],default="idea")
+    class Meta:
+        ordering = ["-created_at","-pk"]
+    def __str__(self):
+        return self.title
+
+
+class SocialPostPlan(TimeStampedModel):
+    account = models.ForeignKey(SocialAccount,on_delete=models.PROTECT)
+    idea = models.ForeignKey(SocialIdea,null=True,blank=True,on_delete=models.SET_NULL)
+    campaign = models.ForeignKey(MarketingCampaign,null=True,blank=True,on_delete=models.SET_NULL)
+    title = models.CharField(max_length=200)
+    caption = models.TextField(max_length=4000,blank=True)
+    format = models.CharField(max_length=16,choices=[("post","پست"),("reel","ریلز"),("story","استوری"),("message","پیام کانال")])
+    scheduled_on = models.DateField(db_index=True)
+    status = models.CharField(max_length=16,choices=[("draft","پیش‌نویس"),("ready","آماده"),("published","منتشرشده دستی"),("canceled","لغوشده")],default="draft")
+    published_url = models.URLField(max_length=500,blank=True)
+    published_at = models.DateTimeField(null=True,blank=True)
+    class Meta:
+        ordering = ["scheduled_on","pk"]
+    def __str__(self):
+        return self.title
+
+
+class SocialSnapshot(TimeStampedModel):
+    post = models.ForeignKey(SocialPostPlan,on_delete=models.PROTECT)
+    day = models.DateField()
+    impressions = models.PositiveBigIntegerField(null=True,blank=True)
+    reach = models.PositiveBigIntegerField(null=True,blank=True)
+    interactions = models.PositiveBigIntegerField(null=True,blank=True)
+    clicks = models.PositiveBigIntegerField(null=True,blank=True)
+    evidence = models.CharField(max_length=500)
+    class Meta:
+        ordering = ["-day","-pk"]
+        constraints = [models.UniqueConstraint(fields=["post","day"],name="plat_social_snapshot_unique")]
+
+
+class SocialPartner(TimeStampedModel):
+    name = models.CharField(max_length=160)
+    profile_url = models.URLField(max_length=500)
+    campaign = models.ForeignKey(MarketingCampaign,null=True,blank=True,on_delete=models.SET_NULL)
+    status = models.CharField(max_length=16,choices=[("prospect","پیشنهاد"),("negotiation","مذاکره"),("agreed","توافق"),("completed","پایان"),("canceled","لغو")],default="prospect")
+    proposed_cost = models.PositiveBigIntegerField(null=True,blank=True)
+    note = models.TextField(max_length=2000,blank=True)
+    class Meta:
+        ordering = ["-updated_at","-pk"]
