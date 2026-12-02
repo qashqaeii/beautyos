@@ -1,11 +1,17 @@
 from django.urls import path
 from apps.platform_admin.auth_views import PlatformLoginView
 
-from apps.platform_admin import views, subscription_views, department_views, sales_views, customer_success, feedback, saas_finance, platform_expenses, platform_refunds, platform_budget, expense_schedules, growth_dashboard, marketing_campaigns, marketing_channels, attribution, conversion_funnel, marketing_returns, audience_segments, subscription_coupons, referrals, growth_experiments, platform_workflows, sales_automation, communications
+from apps.platform_admin import views, subscription_views, department_views, sales_views, customer_success, feedback, saas_finance, platform_expenses, platform_refunds, platform_budget, expense_schedules, growth_dashboard, marketing_campaigns, marketing_channels, attribution, conversion_funnel, marketing_returns, audience_segments, subscription_coupons, referrals, growth_experiments, platform_workflows, sales_automation, communications, seo_workspace
 
 app_name = "platform_admin"
 
 urlpatterns = [
+    path('seo/', seo_workspace.dashboard, name='seo_dashboard'),
+    path('seo/plans/', seo_workspace.plans, name='seo_plans'),
+    path('seo/plans/<int:pk>/', seo_workspace.plans, name='seo_plan_edit'),
+    path('seo/keywords/', seo_workspace.keywords, name='seo_keywords'),
+    path('seo/keywords/<int:pk>/', seo_workspace.keywords, name='seo_keyword_edit'),
+    path('seo/audit/', seo_workspace.audit, name='seo_audit'),
     path('automation/lifecycle/', communications.lifecycle, name='automation_lifecycle'),
     path('automation/communications/', communications.desk, name='platform_communications'),
     path('automation/communications/<int:pk>/cancel/', communications.cancel, name='platform_message_cancel'),

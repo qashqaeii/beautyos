@@ -589,3 +589,32 @@ class PlatformMessage(TimeStampedModel):
     class Meta:
         ordering = ["-created_at", "-pk"]
         constraints = [models.UniqueConstraint(fields=["preference", "template", "scheduled_at"], name="plat_message_unique_slot")]
+
+
+class SEOKeyword(TimeStampedModel):
+    phrase = models.CharField(max_length=160, unique=True)
+    cluster = models.CharField(max_length=100, blank=True)
+    intent = models.CharField(max_length=16, choices=[("info", "اطلاعاتی"), ("commercial", "بررسی خرید"), ("transaction", "خرید"), ("navigation", "ناوبری")], default="info")
+    priority = models.PositiveSmallIntegerField(default=3)
+    status = models.CharField(max_length=16, choices=[("idea", "فرصت"), ("planned", "برنامه‌ریزی‌شده"), ("covered", "پوشش داده‌شده")], default="idea")
+    article = models.ForeignKey("website.BlogPost", null=True, blank=True, on_delete=models.SET_NULL)
+    note = models.CharField(max_length=500, blank=True)
+
+    class Meta:
+        ordering = ["-priority", "phrase", "pk"]
+        constraints = [models.CheckConstraint(condition=models.Q(priority__gte=1, priority__lte=5), name="plat_seo_keyword_priority")]
+
+    def __str__(self):
+        return self.phrase
+
+
+class EditorialPlan(TimeStampedModel):
+    title = models.CharField(max_length=200)
+    keyword = models.ForeignKey(SEOKeyword, null=True, blank=True, on_delete=models.SET_NULL)
+    article = models.OneToOneField("website.BlogPost", null=True, blank=True, on_delete=models.SET_NULL)
+    scheduled_on = models.DateField(db_index=True)
+    status = models.CharField(max_length=16, choices=[("idea", "ایده"), ("writing", "در حال نگارش"), ("review", "بازبینی"), ("ready", "آماده انتشار")], default="idea")
+    brief = models.TextField(max_length=3000, blank=True)
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
+    class Meta:
+        ordering = ["scheduled_on", "pk"]
