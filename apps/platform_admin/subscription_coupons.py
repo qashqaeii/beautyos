@@ -77,6 +77,9 @@ def desk(request):
 @transaction.atomic
 def toggle(request,pk):
     coupon=get_object_or_404(SubscriptionCoupon.objects.select_for_update(),pk=pk)
+    from django.http import HttpResponseBadRequest
+    if request.POST.get("active") not in ("0", "1"):
+        return HttpResponseBadRequest("وضعیت نامعتبر است.")
     coupon.is_active=request.POST.get("active")=="1"
     coupon.save(update_fields=["is_active","updated_at"])
     return redirect("platform_admin:subscription_coupons")

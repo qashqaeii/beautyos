@@ -14,7 +14,7 @@ def growth_metrics(*, days=30, now=None):
     start = timezone.localdate(now) - timedelta(days=days-1)
     cohort = SalesLead.objects.filter(created_at__date__gte=start, created_at__lte=now)
     paid = PlatformSubscriptionOrder.objects.filter(
-        salon_id=OuterRef("salon_id"), status="verified", verified_at__lte=now,
+        salon_id=OuterRef("salon_id"), status=PlatformSubscriptionOrder.Status.VERIFIED, verified_at__lte=now,
         verified_at__gte=OuterRef("created_at"),
     )
     cohort = cohort.annotate(observed_purchase=Exists(paid))

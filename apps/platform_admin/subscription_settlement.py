@@ -24,7 +24,11 @@ def settle_verified_order(*, order_id, verifier):
     """
     if not callable(verifier):
         raise ValidationError("سرویس تأیید پرداخت در دسترس نیست.")
-    order = PlatformSubscriptionOrder.objects.select_for_update().select_related(
+    # Acquire the salon lock before the order lock, matching order creation.
+    from apps.salons.models import Salon
+    salon_id = PlatformSubscriptionOrder.objects.values_list("salon_id", flat=True).get(pk=order_id)
+    Salon.objects.select_for_update().get(pk=salon_id)
+    order = PlatformSubscriptionOrder.objects.select_for_update(of=("self",)).select_related(
         "plan", "salon",
     ).get(pk=order_id)
     if order.status == PlatformSubscriptionOrder.Status.VERIFIED:

@@ -14,9 +14,9 @@ def test_referral_unique_and_no_self_referral(salon, salon_b, user):
     assert KEY in request.session
     assert capture_referral_registration(request=request,salon=salon,user=user) is None
     record=capture_referral_registration(request=request,salon=salon_b,user=user)
-    if record is not None:
-        assert capture_referral_registration(request=request,salon=salon_b,user=user).pk==record.pk
-        assert ReferralRegistration.objects.count()==1
+    assert record is not None
+    assert capture_referral_registration(request=request,salon=salon_b,user=user).pk==record.pk
+    assert ReferralRegistration.objects.count()==1
 
 
 @pytest.mark.django_db

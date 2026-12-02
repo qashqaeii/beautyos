@@ -18,6 +18,8 @@ def create_pending_order(*, salon, plan_id, request_key, coupon_code=None):
     from apps.platform_admin.models import SubscriptionCoupon, CouponRedemption
     from apps.platform_admin.subscription_coupons import discount_for_order
     Salon.objects.select_for_update().get(pk=salon.pk)
+    if coupon_code is not None and (not isinstance(coupon_code, str) or len(coupon_code) > 60):
+        raise ValidationError("کد تخفیف معتبر نیست.")
     code = (coupon_code or "").strip().lower()
     existing = PlatformSubscriptionOrder.objects.select_for_update().filter(
         request_key=request_key,
@@ -54,7 +56,9 @@ def create_pending_order(*, salon, plan_id, request_key, coupon_code=None):
             return order, True
     except IntegrityError:
         # A concurrent retry can race on request_key.
-        existing = PlatformSubscriptionOrder.objects.get(request_key=request_key)
+        existing = PlatformSubscriptionOrder.objects.filter(request_key=request_key).first()
+        if existing is None:
+            raise
         if existing.salon_id != salon.pk or existing.plan_id != plan_id:
             raise ValidationError("شناسه درخواست برای سفارش دیگری استفاده شده است.")
         redemption = CouponRedemption.objects.filter(order=existing).select_related("coupon").first()
