@@ -35,3 +35,9 @@ def owner_membership(user, salon):
         salon=salon,
         role=SalonMembership.Role.OWNER,
     )
+
+
+@pytest.fixture
+def admin_user(db):
+    # The default pytest-django admin username is incompatible with phone login.
+    return User.objects.create_superuser(phone="+989101010001", full_name="مدیر مرکزی", password="test-only-password")
