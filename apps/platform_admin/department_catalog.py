@@ -25,10 +25,10 @@ DEPARTMENTS = (
         ("مصاحبه مشتریان", "customer_feedback", "?kind=interview"), ("درخواست امکانات", "customer_feedback", "?kind=feature"),
     )),
     ("finance", "درآمد و امور مالی", "wallet", (
-        ("داشبورد مالی", "department", "#metrics"), ("اشتراک‌ها و پلن‌ها", "subscriptions", ""),
+        ("داشبورد مالی", "saas_finance", ""), ("اشتراک‌ها و پلن‌ها", "subscriptions", ""),
         ("سفارش‌ها و پرداخت‌ها", "subscriptions", ""), ("تمدید اشتراک‌ها", "subscriptions", "#subscription-health-heading"),
         ("پرداخت ناموفق", None, ""), ("بازپرداخت‌ها", None, ""), ("هزینه پلتفرم", None, ""), ("سود و زیان", None, ""),
-        ("اقتصاد مشتری CAC / LTV", None, ""), ("MRR / ARR", None, ""), ("قیمت‌گذاری", None, ""), ("بودجه و پیش‌بینی مالی", None, ""),
+        ("اقتصاد مشتری CAC / LTV", None, ""), ("MRR / ARR", "saas_finance", "#recurring"), ("قیمت‌گذاری", None, ""), ("بودجه و پیش‌بینی مالی", None, ""),
     )),
     ("content", "سئو و بازاریابی محتوا", "search", (
         ("داشبورد سئو", None, ""), ("مدیریت مقالات", "articles", ""), ("تقویم محتوا", None, ""), ("کلمات کلیدی", None, ""),
