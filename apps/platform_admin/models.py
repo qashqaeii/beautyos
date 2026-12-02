@@ -360,3 +360,30 @@ class PlatformMonthlyBudget(TimeStampedModel):
             models.CheckConstraint(condition=models.Q(jalali_month__gte=1, jalali_month__lte=12, jalali_year__gte=1200, jalali_year__lte=1600), name="plat_budget_valid_month"),
             models.CheckConstraint(condition=models.Q(marketing_limit__lte=models.F("expense_limit")), name="plat_budget_marketing_limit"),
         ]
+
+
+class PlatformExpenseSchedule(TimeStampedModel):
+    title = models.CharField(max_length=180)
+    category = models.CharField(max_length=20, choices=PlatformExpense._meta.get_field("category").choices)
+    expected_toman = models.PositiveBigIntegerField()
+    interval_months = models.PositiveSmallIntegerField(default=1)
+    anchor_day = models.PositiveSmallIntegerField()
+    next_due = models.DateField(db_index=True)
+    is_active = models.BooleanField(default=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+
+    class Meta:
+        ordering = ["next_due", "pk"]
+        constraints = [
+            models.CheckConstraint(condition=models.Q(expected_toman__gt=0), name="plat_schedule_positive"),
+            models.CheckConstraint(condition=models.Q(interval_months__gte=1, interval_months__lte=12, anchor_day__gte=1, anchor_day__lte=31), name="plat_schedule_interval"),
+        ]
+
+
+class PlatformScheduledPayment(TimeStampedModel):
+    schedule = models.ForeignKey(PlatformExpenseSchedule, on_delete=models.PROTECT, related_name="payments")
+    due_on = models.DateField()
+    expense = models.OneToOneField(PlatformExpense, on_delete=models.PROTECT, related_name="scheduled_payment")
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["schedule", "due_on"], name="plat_schedule_unique_due")]

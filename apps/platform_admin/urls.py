@@ -1,11 +1,14 @@
 from django.urls import path
 from apps.platform_admin.auth_views import PlatformLoginView
 
-from apps.platform_admin import views, subscription_views, department_views, sales_views, customer_success, feedback, saas_finance, platform_expenses, platform_refunds, platform_budget
+from apps.platform_admin import views, subscription_views, department_views, sales_views, customer_success, feedback, saas_finance, platform_expenses, platform_refunds, platform_budget, expense_schedules
 
 app_name = "platform_admin"
 
 urlpatterns = [
+    path('finance/expenses/schedules/', expense_schedules.desk, name='expense_schedules'),
+    path('finance/expenses/schedules/<int:pk>/pay/', expense_schedules.pay, name='expense_schedule_pay'),
+    path('finance/expenses/schedules/<int:pk>/pause/', expense_schedules.pause, name='expense_schedule_pause'),
     path('finance/budget/', platform_budget.desk, name='platform_budget'),
     path('finance/refunds/', platform_refunds.desk, name='platform_refunds'),
     path('finance/expenses/', platform_expenses.desk, name='platform_expenses'),
