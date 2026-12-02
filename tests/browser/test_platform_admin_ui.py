@@ -89,6 +89,18 @@ def test_platform_control_center_responsive_and_private(
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 3")
 
             assert page.locator('link[href*="phase7-ui-polish.css"]').count() == 1
+        page.goto(live_server.url + reverse("platform_admin:salons"), wait_until="load")
+        assert page.locator(".salon-directory .pc-directory__kpi").count() == 6
+        assert page.locator("select[name=booking]").is_visible()
+        assert page.locator("select[name=status] option[value=expiring]").count() == 1
+        page.locator(".sd-more[data-dialog]").first.click()
+        assert page.locator(".sd-dialog[open]").is_visible()
+        page.locator(".sd-dialog[open] form button").click()
+        assert page.locator(".sd-dialog[open]").count() == 0
+        response = page.request.get(live_server.url + reverse("platform_admin:salons") + "?export=csv")
+        assert response.status == 200
+        assert "text/csv" in response.headers["content-type"]
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 3")
         page.goto(live_server.url + reverse("platform_admin:subscriptions"), wait_until="load")
         assert page.locator(".pc-subscriptions__filter select").count() == 1
         assert page.locator(".pc-subscriptions__filter label").is_visible()
