@@ -1,5 +1,72 @@
 {% extends "platform_admin/base.html" %}
 {% block title %}مرکز فرمان BeautyOS{% endblock %}
+{% block final_page_styles %}
+{{ block.super }}
+
+<style>
+/* Overview only: keep the shared control shell and theme tokens intact. */
+.pc-shell--executive:has([data-executive-dashboard]) .pc-nav-item{color:var(--pc-ink)!important}
+.pc-shell--executive:has([data-executive-dashboard]) .pc-nav-item.is-active{background:color-mix(in srgb,var(--pc-accent) 14%,var(--pc-surface));color:var(--control-accent-strong)!important}
+.pc-shell--executive [data-executive-dashboard]{--overview-muted:color-mix(in srgb,var(--pc-ink) 72%,var(--pc-surface));gap:12px}
+.pc-shell--executive [data-executive-dashboard] .pc-exec__heading{background:var(--pc-surface);box-shadow:0 3px 14px rgb(60 42 35 / 4%)}
+.pc-shell--executive [data-executive-dashboard] .pc-exec__heading::before{mask-image:linear-gradient(90deg,#000,transparent 32%);opacity:.5}
+.pc-shell--executive [data-executive-dashboard] .pc-exec__title h1{font-size:1.5rem;font-weight:850}
+.pc-shell--executive [data-executive-dashboard] .pc-exec__title p{font-size:.84rem;color:var(--overview-muted)}
+.pc-shell--executive [data-executive-dashboard] .pc-exec__brand-icon{background:var(--pc-lavender);border-radius:13px;color:var(--control-accent-strong)}
+.pc-shell--executive [data-executive-dashboard] .pc-period>a{color:var(--overview-muted)!important;font-size:.82rem}
+.pc-shell--executive [data-executive-dashboard] .pc-period>a.is-active{background:var(--pc-lavender);color:var(--control-accent-strong)!important;box-shadow:inset 0 0 0 1px var(--pc-border)}
+.pc-shell--executive [data-executive-dashboard] .pc-exec__kpi{position:relative;min-height:112px;padding:12px 15px;gap:5px;box-shadow:0 3px 12px rgb(60 42 35 / 4%)}
+.pc-shell--executive [data-executive-dashboard] .pc-exec__kpi-top{font-size:.88rem;line-height:1.5}
+.pc-shell--executive [data-executive-dashboard] .pc-exec__kpi-top svg{width:23px;height:23px;flex:none}
+.pc-shell--executive [data-executive-dashboard] .pc-exec__kpi>strong{font-size:2.15rem;line-height:1.12}
+.pc-shell--executive [data-executive-dashboard] .pc-exec__kpi>small{font-size:.76rem;color:var(--overview-muted)}
+.pc-shell--executive [data-executive-dashboard] .pc-exec__kpi--featured{background:linear-gradient(135deg,var(--control-accent-strong),color-mix(in srgb,var(--pc-accent) 80%,var(--pc-ink)));border-color:transparent}
+.pc-shell--executive [data-executive-dashboard] .pc-exec__kpi--featured>small{color:#fff}
+.pc-shell--executive [data-executive-dashboard] .pc-exec__attention{background:var(--pc-surface);padding:6px 9px;gap:7px}
+.pc-shell--executive [data-executive-dashboard] .pc-exec__attention-label{font-size:.84rem}
+.pc-shell--executive [data-executive-dashboard] .pc-exec__attention>a{border:1px solid var(--pc-border);border-radius:8px;padding:7px 10px;font-size:.8rem;color:var(--pc-ink)}
+.pc-shell--executive [data-executive-dashboard] .pc-exec__attention>a.is-actionable{background:color-mix(in srgb,var(--pc-accent) 10%,var(--pc-surface));border-color:var(--pc-accent)}
+.pc-shell--executive [data-executive-dashboard] .pc-exec__attention>a b{font-size:1rem;color:var(--control-accent-strong)}
+.pc-shell--executive [data-executive-dashboard] .pc-exec__primary{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pc-shell--executive [data-executive-dashboard] .pc-exec__panel{box-shadow:0 3px 14px rgb(60 42 35 / 4%)}
+.pc-shell--executive [data-executive-dashboard] .pc-exec__panel-heading h2{font-size:1rem}
+.pc-shell--executive [data-executive-dashboard] .pc-exec__panel-heading>a{font-size:.8rem;color:var(--control-accent-strong)}
+.pc-shell--executive [data-executive-dashboard] .pc-exec__row{gap:10px;padding-inline:12px}
+.pc-shell--executive [data-executive-dashboard] .pc-exec__row-main strong{font-size:.88rem;line-height:1.45}
+.pc-shell--executive [data-executive-dashboard] :is(.pc-exec__row-main small,.pc-exec__time){font-size:.75rem;color:var(--overview-muted)}
+.pc-shell--executive [data-executive-dashboard] .pc-exec__avatar{background:var(--pc-lavender);border-radius:9px;width:32px;height:32px}
+.pc-shell--executive [data-executive-dashboard] .pc-exec__row .pc-status{font-size:.74rem;padding:4px 9px}
+.pc-shell--executive [data-executive-dashboard] .pc-exec__secondary{align-items:stretch}
+.pc-shell--executive [data-executive-dashboard] .pc-exec__signal{box-shadow:0 3px 12px rgb(60 42 35 / 3%);min-height:60px}
+.pc-shell--executive [data-executive-dashboard] .pc-exec__signal strong{font-size:.91rem}
+.pc-shell--executive [data-executive-dashboard] .pc-exec__signal small{font-size:.77rem;color:var(--overview-muted)}
+.pc-shell--executive [data-executive-dashboard] .pc-exec__trend{background:repeating-linear-gradient(to top,transparent 0 calc(25% - 1px),var(--pc-border) calc(25% - 1px) 25%);flex:none}
+.pc-shell--executive [data-executive-dashboard] .pc-exec__trend>span{background:var(--pc-accent)}
+.pc-shell--executive [data-executive-dashboard] .pc-exec__details .pc-insights__trigger{background:color-mix(in srgb,var(--pc-accent) 6%,var(--pc-surface));border-radius:inherit}
+.pc-shell--executive [data-executive-dashboard] .pc-insights__trigger strong{font-size:.94rem}
+.pc-shell--executive [data-executive-dashboard] .pc-insights__trigger small{font-size:.77rem;color:var(--overview-muted)}
+.pc-shell--executive [data-executive-dashboard] .pc-exec__cta{font-weight:750;color:var(--control-accent-strong)}
+@media(min-width:961px) and (max-height:700px){
+ .pc-shell--executive [data-executive-dashboard]{gap:8px}
+ .pc-shell--executive [data-executive-dashboard] .pc-exec__kpi{min-height:94px;padding:8px 12px}
+ .pc-shell--executive [data-executive-dashboard] .pc-exec__row{min-height:39px;padding-block:3px}
+ .pc-shell--executive [data-executive-dashboard] .pc-exec__signal{min-height:52px}
+}
+@media(max-width:960px){
+ .pc-shell--executive [data-executive-dashboard] .pc-exec__primary{grid-template-columns:minmax(0,1fr)}
+ .pc-shell--executive [data-executive-dashboard] .pc-exec__attention>a{min-height:44px}
+ .pc-shell--executive [data-executive-dashboard] .pc-exec__kpi{min-height:115px;padding:10px}
+ .pc-shell--executive [data-executive-dashboard] .pc-exec__kpi-top{font-size:.8rem}
+ .pc-shell--executive [data-executive-dashboard] .pc-exec__kpi>strong{font-size:1.8rem}
+ .pc-shell--executive [data-executive-dashboard] .pc-period>a{min-height:40px;display:flex;align-items:center}
+ .pc-shell--executive [data-executive-dashboard] .pc-exec__time{font-size:.7rem;max-width:90px}
+}
+@media(max-width:380px){
+ .pc-shell--executive [data-executive-dashboard] .pc-exec__actions .pc-period{flex:1 1 100%}
+ .pc-shell--executive [data-executive-dashboard] .pc-exec__actions .pc-button{width:100%}
+}
+</style>
+{% endblock %}
 {% block control_content %}
 <div class="pc-exec" data-executive-dashboard>
   <header class="pc-exec__heading">
@@ -9,7 +76,7 @@
     </div>
     <div class="pc-exec__actions">
       <nav class="pc-period" aria-label="بازه گزارش"><span><i data-lucide="calendar-range"></i> بازه</span><a href="?days=7" class="{% if days == 7 %}is-active{% endif %}" {% if days == 7 %}aria-current="page"{% endif %}>۷ روز</a><a href="?days=30" class="{% if days == 30 %}is-active{% endif %}" {% if days == 30 %}aria-current="page"{% endif %}>۳۰ روز</a><a href="?days=90" class="{% if days == 90 %}is-active{% endif %}" {% if days == 90 %}aria-current="page"{% endif %}>۹۰ روز</a></nav>
-      <a class="pc-button" href="{% url 'platform_admin:reports' %}"><i data-lucide="chart-no-axes-combined"></i> گزارش کامل</a>
+      <a class="pc-button" href="{% url 'platform_admin:reports' %}?days={{ days }}"><i data-lucide="chart-no-axes-combined"></i> گزارش کامل</a>
     </div>
   </header>
   <section class="pc-exec__kpis" aria-label="شاخص‌های اصلی مدیریت پلتفرم">
@@ -31,13 +98,13 @@
     <a class="pc-exec__kpi" href="{% url 'platform_admin:salons' %}?status=setup">
       <span class="pc-exec__kpi-top"><span>راه‌اندازی‌های ناتمام</span><i data-lucide="circle-alert"></i></span>
       <strong data-count="{{ kpis.salons_pending_setup }}">{{ kpis.salons_pending_setup|fa_num }}</strong>
-      <small>نیازمند تکمیل راه‌اندازی</small>
+      <small class="pc-exec__cta">{% if kpis.salons_pending_setup %}بررسی و تکمیل راه‌اندازی ←{% else %}بدون مورد نیازمند تکمیل{% endif %}</small>
     </a>
   </section>
   <section class="pc-exec__attention" aria-label="اقدامات نیازمند توجه">
     <div class="pc-exec__attention-label"><i data-lucide="circle-alert"></i><strong>نیازمند توجه</strong></div>
-    <a href="{% url 'platform_admin:salons' %}?status=setup"><b>{{ kpis.salons_pending_setup|fa_num }}</b> راه‌اندازی ناتمام <i data-lucide="arrow-up-left"></i></a>
-    <a href="{% url 'platform_admin:support' %}"><b>{{ kpis.tickets_open|fa_num }}</b> درخواست پشتیبانی <i data-lucide="arrow-up-left"></i></a>
+    <a href="{% url 'platform_admin:salons' %}?status=setup" class="{% if kpis.salons_pending_setup %}is-actionable{% endif %}"><b>{{ kpis.salons_pending_setup|fa_num }}</b> راه‌اندازی ناتمام <i data-lucide="arrow-up-left"></i></a>
+    <a href="{% url 'platform_admin:support' %}" class="{% if kpis.tickets_open %}is-actionable{% endif %}"><b>{{ kpis.tickets_open|fa_num }}</b> درخواست پشتیبانی باز <i data-lucide="arrow-up-left"></i></a>
     <a href="{% url 'platform_admin:salons' %}"><b>{{ kpis.salons_recent|fa_num }}</b> سالن جدید در بازه <i data-lucide="arrow-up-left"></i></a>
   </section>
   <div class="pc-exec__panels pc-exec__primary">
@@ -93,14 +160,14 @@
     </section>
     {% else %}
     <a class="pc-exec__signal" href="{% url 'platform_admin:reports' %}?days={{ days }}">
-      <i data-lucide="chart-no-axes-column" aria-hidden="true"></i><span><strong>روند فعالیت پلتفرم</strong><small>بدون رویداد ردیابی‌شده در بازه</small></span><i data-lucide="arrow-up-left" aria-hidden="true"></i>
+      <i data-lucide="chart-no-axes-column" aria-hidden="true"></i><span><strong>روند فعالیت پلتفرم</strong><small>داده‌ای برای نمودار این بازه ثبت نشده است</small></span><i data-lucide="arrow-up-left" aria-hidden="true"></i>
     </a>
     {% endif %}
   </div>
 <details class="pc-insights pc-exec__details" id="platform-insights">
-  <summary class="pc-insights__trigger"><span class="pc-insights__symbol"><i data-lucide="chart-no-axes-combined"></i></span><span><strong>تحلیل‌های پیشرفته پلتفرم</strong><small>نگهداشت سالن‌ها، روند فعالیت، پیگیری و استفاده از قابلیت‌ها</small></span><i data-lucide="chevron-down" class="pc-insights__chevron"></i></summary>
+  <summary class="pc-insights__trigger"><span class="pc-insights__symbol"><i data-lucide="chart-no-axes-combined"></i></span><span><strong>تحلیل‌های پیشرفته پلتفرم</strong><small>مشاهده نگهداشت، پیگیری سالن‌ها و استفاده از قابلیت‌ها</small></span><i data-lucide="chevron-down" class="pc-insights__chevron"></i></summary>
   <div class="pc-insights__body"><section class="pc-panel" aria-labelledby="command-heading" >
-  <div class="pc-panel__header"><div><p class="pc-eyebrow">PLATFORM INTELLIGENCE / ۰۲</p><h2 id="command-heading">فرماندهی و نگهداشت سالن‌ها</h2><p>تحلیل استفاده از محصول در بازه انتخابی؛ مستقل از گردش مالی سالن‌ها</p></div></div>
+  <div class="pc-panel__header"><div><h2 id="command-heading">فرماندهی و نگهداشت سالن‌ها</h2><p>تحلیل استفاده از محصول در بازه انتخابی؛ مستقل از گردش مالی سالن‌ها</p></div></div>
   <div class="pc-kpis" >
     <article class="pc-kpi pc-kpi--primary"><div class="pc-kpi__head"><span>سالن‌های فعال در رویدادهای ردیابی‌شده</span><i data-lucide="activity"></i></div><strong>{{ command.usage_active|fa_num }}</strong><p>بازه قبل: {{ command.usage_previous|fa_num }} سالن</p></article>
     <article class="pc-kpi"><div class="pc-kpi__head"><span>نرخ بازگشت استفاده</span><i data-lucide="repeat-2"></i></div><strong>{% if command.cohort_size %}{{ command.retention|fa_num }}٪{% else %}—{% endif %}</strong><p>{{ command.retained|fa_num }} از {{ command.cohort_size|fa_num }} سالن دوره قبل</p></article>
@@ -114,7 +181,7 @@
 </section>
 <section class="pc-panel" aria-labelledby="followup-heading" >
   <div class="pc-panel__header">
-    <div><p class="pc-eyebrow">OPERATIONAL FOLLOW-UP</p><h2 id="followup-heading">سالن‌های نیازمند پیگیری</h2><p>{{ followups.total|fa_num }} سالن با حداقل یک نشانه قابل پیگیری · ترتیب براساس اولویت عملیاتی</p></div>
+    <div><h2 id="followup-heading">سالن‌های نیازمند پیگیری</h2><p>{{ followups.total|fa_num }} سالن با حداقل یک نشانه قابل پیگیری · ترتیب براساس اولویت عملیاتی</p></div>
     <a href="{% url 'platform_admin:salons' %}" class="pc-text-link">همه سالن‌ها</a>
   </div>
   <div class="pc-list">
@@ -129,16 +196,16 @@
   <p class="pc-subtle">این ترتیب یک قاعده عملیاتی است، نه پیش‌بینی ریزش. فعالیت‌های ردیابی‌نشده ممکن است در این گزارش منعکس نشوند.</p>
 </section>
 <section class="pc-panel pc-panel--padded" aria-labelledby="usage-trend-heading" >
-  <div class="pc-panel__header"><div><p class="pc-eyebrow">ACTIVITY TREND</p><h2 id="usage-trend-heading">روند روزانه فعالیت ثبت‌شده</h2><p>هر ستون تعداد رویدادهای همان روز است؛ روزهای بدون فعالیت نیز نمایش داده می‌شوند.</p></div></div>
+  <div class="pc-panel__header"><div><h2 id="usage-trend-heading">روند روزانه فعالیت ثبت‌شده</h2><p>هر ستون تعداد رویدادهای همان روز است؛ روزهای بدون فعالیت نیز نمایش داده می‌شوند.</p></div></div>
   <div role="img" aria-label="نمودار ستونی تعداد رویدادهای روزانه" style="display:flex;align-items:end;gap:3px;height:148px;overflow:hidden;padding:12px 0;border-bottom:1px solid #ddd">
     {% for point in command.trend %}
-    <span title="{{ point.date }}: {{ point.count }} رویداد" style="display:block;flex:1;min-width:2px;height:{{ point.height }}%;background:#a58bb9;border-radius:5px 5px 0 0"></span>
+    <span title="{{ point.date }}: {{ point.count }} رویداد" style="display:block;flex:1;min-width:2px;height:{{ point.height }}%;background:var(--pc-accent);border-radius:5px 5px 0 0"></span>
     {% endfor %}
   </div>
   <p class="pc-subtle">این نمودار فقط رویدادهای ردیابی‌شده پس از فعال‌سازی ثبت فعالیت را نشان می‌دهد و تاریخچه قدیمی را بازسازی نمی‌کند.</p>
 </section>
 <section class="pc-panel" aria-labelledby="feature-heading" >
-  <div class="pc-panel__header"><div><p class="pc-eyebrow">PRODUCT ADOPTION</p><h2 id="feature-heading">استفاده از قابلیت‌ها</h2><p>{{ command.usage_events|fa_num }} رویداد ثبت‌شده در بازه گزارش</p></div></div>
+  <div class="pc-panel__header"><div><h2 id="feature-heading">استفاده از قابلیت‌ها</h2><p>{{ command.usage_events|fa_num }} رویداد ثبت‌شده در بازه گزارش</p></div></div>
   <div class="pc-list">
     {% for feature in command.features %}
     <div class="pc-list-row"><span class="pc-list-avatar pc-list-avatar--soft"><i data-lucide="chart-no-axes-column"></i></span><span class="pc-list-main"><strong>{{ feature.label }}</strong><small>{{ feature.salons|fa_num }} سالن استفاده‌کننده</small></span><strong>{{ feature.count|fa_num }}</strong></div>
