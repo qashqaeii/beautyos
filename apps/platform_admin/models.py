@@ -532,9 +532,15 @@ class PlatformWorkflow(TimeStampedModel):
     trigger = models.CharField(max_length=20, choices=[("onboarding", "راه‌اندازی ناتمام"), ("renewal", "نزدیک انقضا"), ("recovery", "افت فعالیت")])
     note = models.CharField(max_length=500)
     is_active = models.BooleanField(default=False)
+    audience = models.CharField(max_length=12, choices=[("all", "همه"), ("paid", "خریداران"), ("unpaid", "بدون خرید تأییدشده")], default="all")
+    due_days = models.PositiveSmallIntegerField(default=1)
+    cooldown_days = models.PositiveSmallIntegerField(default=30)
+    batch_limit = models.PositiveSmallIntegerField(default=100)
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
 
     class Meta:
         ordering = ["-created_at", "-pk"]
+        constraints = [models.CheckConstraint(condition=models.Q(due_days__lte=30, cooldown_days__gte=1, cooldown_days__lte=365, batch_limit__gte=1, batch_limit__lte=100), name="plat_workflow_bounds")]
 
 
 class PlatformWorkflowExecution(TimeStampedModel):

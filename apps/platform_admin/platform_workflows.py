@@ -1,6 +1,9 @@
 """Operator-controlled internal automation; no external messaging or billing."""
 from datetime import timedelta
 from django import forms
+from django.contrib.auth import get_user_model
+from django.db.models import Exists, OuterRef
+from apps.platform_admin.models import PlatformSubscriptionOrder
 from django.db import transaction
 from django.db.models import Count
 from django.core.paginator import Paginator
@@ -17,7 +20,11 @@ TRIGGERS = {"onboarding": "setup", "renewal": "renewal", "recovery": "declining"
 
 
 def candidates(workflow, now):
-    return audience_queryset(now).filter(segment_rules(now)[TRIGGERS[workflow.trigger]])
+    qs = audience_queryset(now).filter(segment_rules(now)[TRIGGERS[workflow.trigger]])
+    if workflow.audience != "all":
+        paid = PlatformSubscriptionOrder.objects.filter(salon_id=OuterRef("pk"), status=PlatformSubscriptionOrder.Status.VERIFIED, verified_at__lte=now)
+        qs = qs.annotate(workflow_has_purchase=Exists(paid)).filter(workflow_has_purchase=workflow.audience == "paid")
+    return qs
 
 
 def run_workflow(pk, *, apply=False, actor=None, limit=100):
@@ -26,13 +33,16 @@ def run_workflow(pk, *, apply=False, actor=None, limit=100):
     period = timezone.localdate(now).strftime("%Y-%m")
     with transaction.atomic():
         workflow = PlatformWorkflow.objects.select_for_update().get(pk=pk)
+        limit = min(limit, workflow.batch_limit)
         qs = candidates(workflow, now)
         qs = qs.exclude(pk__in=PlatformWorkflowExecution.objects.filter(workflow=workflow, period_key=period).values("salon_id"))
+        qs = qs.exclude(pk__in=PlatformWorkflowExecution.objects.filter(workflow=workflow, created_at__gt=now-timedelta(days=workflow.cooldown_days)).values("salon_id"))
         qs = qs.exclude(pk__in=CustomerSuccessTask.objects.filter(kind=workflow.trigger, completed_at__isnull=True).values("salon_id"))
         count = qs.count()
-        result = {"eligible": count, "created": 0, "preview": not apply}
+        result = {"eligible": count, "created": 0, "preview": not apply, "limit": limit, "inactive": not workflow.is_active}
         if not apply or not workflow.is_active:
             return result
+        owner = get_user_model().objects.filter(pk=workflow.owner_id, is_active=True, is_superuser=True).first()
         ids = list(qs.order_by("pk").values_list("pk", flat=True)[:limit])
         for salon_id in ids:
             Salon.objects.select_for_update().get(pk=salon_id)
@@ -41,7 +51,7 @@ def run_workflow(pk, *, apply=False, actor=None, limit=100):
             if CustomerSuccessTask.objects.filter(salon_id=salon_id, kind=workflow.trigger, completed_at__isnull=True).exists():
                 continue
             task = CustomerSuccessTask.objects.create(salon_id=salon_id, kind=workflow.trigger,
-                note=workflow.note, due_at=now+timedelta(days=1), created_by=actor)
+                note=workflow.note, due_at=now+timedelta(days=workflow.due_days), created_by=actor, owner=owner)
             PlatformWorkflowExecution.objects.create(workflow=workflow, salon_id=salon_id, period_key=period, task=task)
             result["created"] += 1
         return result
@@ -50,8 +60,34 @@ def run_workflow(pk, *, apply=False, actor=None, limit=100):
 class WorkflowForm(forms.ModelForm):
     class Meta:
         model = PlatformWorkflow
-        fields = ("name", "trigger", "note")
-        labels = {"name": "عنوان گردش‌کار", "trigger": "محرک", "note": "شرح اقدام داخلی"}
+        fields = ("name", "trigger", "audience", "note", "due_days", "cooldown_days", "batch_limit", "owner")
+        labels = {"name": "عنوان گردش‌کار", "trigger": "محرک", "note": "شرح اقدام داخلی", "audience": "شرط خرید", "due_days": "مهلت پیگیری (روز)", "cooldown_days": "حداقل فاصله تکرار (روز)", "batch_limit": "سقف هر اجرا", "owner": "مسئول پیگیری"}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["owner"].queryset = get_user_model().objects.filter(is_active=True, is_superuser=True)
+        for field in self.fields.values():
+            field.widget.attrs["class"] = "input-field"
+        for key, minimum, maximum in (("due_days", 0, 30), ("cooldown_days", 1, 365), ("batch_limit", 1, 100)):
+            self.fields[key].min_value = minimum
+            self.fields[key].max_value = maximum
+            self.fields[key].widget.attrs.update({"min": minimum, "max": maximum})
+
+
+@platform_required
+@require_http_methods(["GET", "POST"])
+@transaction.atomic
+def edit(request, pk):
+    workflow = get_object_or_404(PlatformWorkflow.objects.select_for_update(), pk=pk)
+    if workflow.is_active:
+        return HttpResponseBadRequest("پیش از ویرایش گردش‌کار را متوقف کنید.")
+    form = WorkflowForm(request.POST if request.method == "POST" else None, instance=workflow)
+    if workflow.executions.exists():
+        form.fields["trigger"].disabled = True
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        return redirect("platform_admin:platform_workflows")
+    return render(request, "platform_admin/platform_workflow_edit.html", {"form": form, "workflow": workflow})
 
 
 @platform_required

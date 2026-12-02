@@ -7,6 +7,7 @@ app_name = "platform_admin"
 
 urlpatterns = [
     path('automation/workflows/', platform_workflows.desk, name='platform_workflows'),
+    path('automation/workflows/<int:pk>/edit/', platform_workflows.edit, name='platform_workflow_edit'),
     path('automation/workflows/<int:pk>/run/', platform_workflows.run_view, name='platform_workflow_run'),
     path('automation/workflows/<int:pk>/toggle/', platform_workflows.toggle, name='platform_workflow_toggle'),
     path('marketing/experiments/', growth_experiments.desk, name='growth_experiments'),
