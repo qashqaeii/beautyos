@@ -51,8 +51,8 @@ DEPARTMENTS = (
         ("قالب پیام", "platform_communications", "#templates"), ("زمان‌بندی ارسال", "platform_communications", "#queue"), ("گزارش ارسال", "platform_communications", "#report"), ("رضایت و لغو دریافت", "communication_preferences", ""),
     )),
     ("support", "پشتیبانی و تجربه مشتری", "headset", (
-        ("صندوق پشتیبانی", "support", ""), ("پیام‌های سایت", "inquiries", ""), ("عملکرد پشتیبانی", "department", "#metrics"),
-        ("زمان پاسخ SLA", None, ""), ("مرکز بازخورد", "customer_feedback", ""), ("شکایات", "customer_feedback", "?kind=complaint"), ("پایگاه دانش", None, ""), ("سؤالات متداول", None, ""),
+        ("صندوق پشتیبانی", "support_center", ""), ("پیام‌های سایت", "inquiries", ""), ("عملکرد پشتیبانی", "support_center", "#team"),
+        ("زمان پاسخ SLA", "support_center", "#sla"), ("مرکز بازخورد", "customer_feedback", ""), ("شکایات", "customer_feedback", "?kind=complaint"), ("پایگاه دانش", "support_knowledge", ""), ("سؤالات متداول", "support_knowledge", "?kind=faq"),
     )),
     ("system", "عملیات و مدیریت سیستم", "settings-2", (
         ("مدیریت کاربران", "users", ""), ("تیم داخلی", None, ""), ("نقش‌ها و دسترسی‌ها", None, ""),

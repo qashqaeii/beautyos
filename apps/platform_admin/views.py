@@ -378,6 +378,9 @@ def ticket_reply(request, ticket_id):
                 ticket=ticket, author=request.user, body=form.cleaned_data["body"],
                 is_internal=request.POST.get("is_internal") == "on",
             )
+            if request.POST.get("is_internal") != "on" and ticket.first_staff_reply_at is None:
+                ticket.first_staff_reply_at = timezone.now()
+                ticket.first_staff_reply_by = request.user
             if ticket.status in (SupportTicket.Status.OPEN, SupportTicket.Status.RESOLVED):
                 ticket.status = SupportTicket.Status.IN_PROGRESS
         elif action == "status":
@@ -387,10 +390,12 @@ def ticket_reply(request, ticket_id):
                 messages.error(request, "وضعیت یا اولویت معتبر نیست.")
                 return redirect("platform_admin:ticket_detail", ticket_id=ticket_id)
             ticket.status, ticket.priority = status, priority
+            if status in ("resolved", "closed") and ticket.first_resolved_at is None:
+                ticket.first_resolved_at = timezone.now()
         else:
             raise PermissionDenied
         ticket.last_activity_at = timezone.now()
-        ticket.save(update_fields=["status", "priority", "last_activity_at", "updated_at"])
+        ticket.save(update_fields=["status", "priority", "last_activity_at", "updated_at", "first_staff_reply_at", "first_staff_reply_by", "first_resolved_at"])
         _audit(request, AuditLog.Action.UPDATE, "platform_support", ticket.pk,
                "پاسخ یا وضعیت پشتیبانی به‌روز شد", ticket.salon)
     messages.success(request, "تغییرات درخواست پشتیبانی ثبت شد.")

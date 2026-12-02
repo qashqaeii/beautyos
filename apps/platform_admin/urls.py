@@ -1,7 +1,7 @@
 from django.urls import path
 from apps.platform_admin.auth_views import PlatformLoginView
 
-from apps.platform_admin import views, subscription_views, department_views, sales_views, customer_success, feedback, saas_finance, platform_expenses, platform_refunds, platform_budget, expense_schedules, growth_dashboard, marketing_campaigns, marketing_channels, attribution, conversion_funnel, marketing_returns, audience_segments, subscription_coupons, referrals, growth_experiments, platform_workflows, sales_automation, communications, seo_workspace, seo_extended, social_workspace, business_intelligence
+from apps.platform_admin import views, subscription_views, department_views, sales_views, customer_success, feedback, saas_finance, platform_expenses, platform_refunds, platform_budget, expense_schedules, growth_dashboard, marketing_campaigns, marketing_channels, attribution, conversion_funnel, marketing_returns, audience_segments, subscription_coupons, referrals, growth_experiments, platform_workflows, sales_automation, communications, seo_workspace, seo_extended, social_workspace, business_intelligence, support_center
 
 app_name = "platform_admin"
 
@@ -87,6 +87,10 @@ urlpatterns = [
     path("users/<int:user_id>/", views.user_detail, name="user_detail"),
     path("users/<int:user_id>/status/", views.user_status, name="user_status"),
     path("reports/", views.reports, name="reports"),
+    path("support/center/", support_center.dashboard, name="support_center"),
+    path("support/knowledge/", support_center.knowledge, name="support_knowledge"),
+    path("support/knowledge/<int:pk>/", support_center.knowledge, name="support_knowledge_edit"),
+    path("support/<int:ticket_id>/assign/", support_center.assign, name="support_assign"),
     path("support/", views.support_tickets, name="support"),
     path("support/<int:ticket_id>/", views.ticket_detail, name="ticket_detail"),
     path("support/<int:ticket_id>/reply/", views.ticket_reply, name="ticket_reply"),

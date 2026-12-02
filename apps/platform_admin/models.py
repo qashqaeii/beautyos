@@ -34,6 +34,10 @@ class SupportTicket(TimeStampedModel):
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.OPEN)
     priority = models.CharField(max_length=12, choices=Priority.choices, default=Priority.NORMAL)
     last_activity_at = models.DateTimeField(default=timezone.now, db_index=True)
+    assigned_to = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="assigned_platform_tickets")
+    first_staff_reply_at = models.DateTimeField(null=True, blank=True)
+    first_staff_reply_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    first_resolved_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["-last_activity_at", "-pk"]
@@ -738,3 +742,12 @@ class ProductRoadmapItem(TimeStampedModel):
         constraints = [
             models.CheckConstraint(condition=models.Q(impact__gte=1,impact__lte=3,confidence__lte=100,effort__gte=1),name="plat_roadmap_valid_inputs"),
         ]
+
+
+class SupportKnowledge(TimeStampedModel):
+    title = models.CharField(max_length=180)
+    kind = models.CharField(max_length=12, choices=[("guide","راهنما"),("faq","سؤال متداول")], default="guide")
+    body = models.TextField(max_length=10000)
+    is_active = models.BooleanField(default=False)
+    class Meta:
+        ordering = ["-updated_at","-pk"]
