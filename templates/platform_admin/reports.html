@@ -65,6 +65,17 @@
  .ar-panel,.ar-kpis{break-inside:avoid;margin-block:10px}
  .ar-comparison,.ar-distribution{max-height:none;overflow:visible}
 }
+.ar-line{position:relative;min-width:0;width:100%;direction:ltr}
+.ar-line-svg{display:block;width:100%;height:auto;max-height:220px;overflow:visible;color:var(--pc-accent)}
+.ar-line-svg .ar-grid{stroke:var(--pc-border);stroke-dasharray:3 4}
+.ar-line-svg .ar-axis{fill:var(--report-muted);font-size:11px;font-family:inherit}
+.ar-line-svg .ar-series{stroke:var(--pc-accent);stroke-width:2.5;fill:none;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.ar-line-svg .ar-area{fill:var(--pc-accent);opacity:.10}
+.ar-line-svg .ar-dot{fill:var(--pc-accent);stroke:var(--pc-surface);stroke-width:1.5}
+.ar-line-svg .ar-hit{fill:transparent;cursor:crosshair;outline:none}
+.ar-line-svg .ar-hit:focus{stroke:var(--pc-accent);stroke-dasharray:3 3}
+.ar-line-tooltip{position:absolute;top:4px;left:50%;transform:translateX(-50%);padding:5px 10px;border-radius:8px;border:1px solid var(--pc-border);background:var(--pc-surface);color:var(--pc-ink);font-size:.78rem;direction:rtl;pointer-events:none;white-space:nowrap}
+@media(max-width:960px){.ar-line-svg{max-height:none}}
 </style>
 {% endblock %}
 {% block control_content %}
@@ -83,11 +94,13 @@
   {% for chart in charts %}
     <h3><i data-lucide="chart-no-axes-column"></i>{{ chart.title }}</h3>
     {% if chart.points %}
-      {% if chart.points|length > 15 or tab == "overview" or tab == "salons" %}
-      <div class="ar-chart" role="img" aria-label="{{ chart.title }}؛ بیشترین مقدار {{ chart.maximum|fa_num }}">
-      {% for point in chart.points %}<div class="ar-chart-col" title="{{ point.label|fa_num }}: {{ point.count|fa_num }}"><span style="height:{{ point.height|floatformat:"0u" }}%"></span></div>{% endfor %}
+      {% if tab == "overview" or tab == "salons" or tab == "growth" and forloop.first %}
+      <div class="ar-line" data-line-chart aria-label="{{ chart.title }}">
+        <svg viewBox="0 0 600 180" class="ar-line-svg" role="img" aria-label="{{ chart.title }}؛ بیشترین مقدار {{ chart.maximum|fa_num }}"></svg>
+        <div class="ar-line-data" hidden>{% for point in chart.points %}<span data-value="{{ point.count|floatformat:'0u' }}" data-label="{{ point.label }}"></span>{% endfor %}</div>
+        <output class="ar-line-tooltip" aria-live="polite" hidden></output>
+        <noscript><p>برای نمودار تعاملی جاوااسکریپت را فعال کنید؛ مقادیر در جدول زیر موجودند.</p><table>{% for point in chart.points %}<tr><td>{{ point.label }}</td><td>{{ point.count|fa_num }}</td></tr>{% endfor %}</table></noscript>
       </div>
-      <div class="ar-chart-labels"><span>{{ chart.points.0.label|fa_num }}</span><span>بیشینه: {{ chart.maximum|fa_num }}</span><span>پایان بازه</span></div>
       {% else %}
       <div class="ar-distribution">{% for point in chart.points %}<div class="ar-distribution-row"><span>{{ point.label }}</span><div class="ar-distribution-track"><span style="width:{{ point.height|floatformat:"0u" }}%"></span></div><strong>{{ point.count|fa_num }}</strong></div>{% endfor %}</div>
       {% endif %}
@@ -108,5 +121,33 @@
 </div>
 <script>
 document.getElementById('ar-print').addEventListener('click',function(){window.print();});
+(function(){
+  const ns='http://www.w3.org/2000/svg', fa=new Intl.NumberFormat('fa-IR',{maximumFractionDigits:1});
+  document.querySelectorAll('[data-line-chart]').forEach(root=>{
+    const svg=root.querySelector('svg'), tip=root.querySelector('output');
+    const data=Array.from(root.querySelectorAll('[data-value]'),el=>({value:Number(el.dataset.value),label:el.dataset.label}));
+    if(!data.length || data.some(p=>!Number.isFinite(p.value)||p.value<0))return;
+    const left=42,right=585,top=13,bottom=150;
+    const max=Math.max(0,...data.map(p=>p.value)), step=Math.max(1,Math.ceil(max/4)), ceiling=step*4;
+    const x=i=>left+(right-left)*i/Math.max(1,data.length-1);
+    const y=v=>bottom-(bottom-top)*v/ceiling;
+    const add=(tag,attrs,label)=>{const el=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));if(label!==undefined)el.textContent=label;svg.appendChild(el);return el;};
+    for(let i=0;i<=4;i++){const yy=y(i*step);add('line',{x1:left,y1:yy,x2:right,y2:yy,class:'ar-grid'});add('text',{x:left-7,y:yy+4,'text-anchor':'end',class:'ar-axis'},fa.format(i*step));}
+    const points=data.map((p,i)=>x(i)+','+y(p.value)).join(' ');
+    add('polygon',{points:left+','+bottom+' '+points+' '+x(data.length-1)+','+bottom,class:'ar-area'});
+    add('polyline',{points,class:'ar-series'});
+    const labels=new Set([0,Math.round((data.length-1)/3),Math.round(2*(data.length-1)/3),data.length-1]);
+    data.forEach((p,i)=>{
+      if(labels.has(i))add('text',{x:x(i),y:171,'text-anchor':i===0?'start':i===data.length-1?'end':'middle',class:'ar-axis'},p.label.replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]));
+      if(data.length<=32||p.value>0)add('circle',{cx:x(i),cy:y(p.value),r:2.7,class:'ar-dot'});
+      const half=(right-left)/Math.max(1,data.length-1)/2;
+      const l=Math.max(left,x(i)-half),r=Math.min(right,x(i)+half);
+      const hit=add('rect',{x:l,y:top,width:Math.max(1,r-l),height:bottom-top,class:'ar-hit',tabindex:'0','aria-label':p.label+' : '+fa.format(p.value)});
+      const show=()=>{tip.textContent=p.label.replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)])+' · '+fa.format(p.value);tip.hidden=false;};
+      const hide=()=>{tip.hidden=true;};
+      hit.addEventListener('pointerenter',show);hit.addEventListener('pointerleave',hide);hit.addEventListener('focus',show);hit.addEventListener('blur',hide);hit.addEventListener('click',show);
+    });
+  });
+})();
 </script>
 {% endblock %}
