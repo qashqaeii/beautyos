@@ -11,7 +11,7 @@ DEPARTMENTS = (
         ("داشبورد بازاریابی", None, ""), ("مدیریت جذب مشتری", None, ""), ("کانال‌های بازاریابی", None, ""),
         ("کمپین‌ها", None, ""), ("قیف تبدیل", None, ""), ("بخش‌بندی مخاطبان", None, ""), ("کدهای تخفیف", None, ""),
         ("معرفی مشتریان", None, ""), ("همکاری‌های تجاری", None, ""), ("آزمایش‌های رشد", None, ""),
-        ("تحقیقات بازار", None, ""), ("بودجه بازاریابی", None, ""), ("لینک‌ساز UTM", "utm_builder", ""),
+        ("تحقیقات بازار", None, ""), ("بودجه بازاریابی", "platform_budget", "#marketing-budget"), ("لینک‌ساز UTM", "utm_builder", ""),
     )),
     ("sales", "فروش و سرنخ‌ها", "kanban", (
         ("داشبورد فروش", "sales_dashboard", ""), ("بانک سرنخ‌ها", "sales_list", ""), ("پایپ‌لاین فروش", "sales_board", ""),
@@ -28,7 +28,7 @@ DEPARTMENTS = (
         ("داشبورد مالی", "saas_finance", ""), ("اشتراک‌ها و پلن‌ها", "subscriptions", ""),
         ("سفارش‌ها و پرداخت‌ها", "subscriptions", ""), ("تمدید اشتراک‌ها", "subscriptions", "#subscription-health-heading"),
         ("پرداخت ناموفق", None, ""), ("بازپرداخت‌ها", "platform_refunds", ""), ("هزینه پلتفرم", "platform_expenses", ""), ("جریان نقدی ثبت‌شده", "saas_finance", "#cash-flow"),
-        ("اقتصاد مشتری CAC / LTV", "saas_finance", "#unit-economics"), ("MRR / ARR", "saas_finance", "#recurring"), ("قیمت‌گذاری", None, ""), ("بودجه و پیش‌بینی مالی", None, ""),
+        ("اقتصاد مشتری CAC / LTV", "saas_finance", "#unit-economics"), ("MRR / ARR", "saas_finance", "#recurring"), ("قیمت‌گذاری", None, ""), ("بودجه و پیش‌بینی مالی", "platform_budget", ""),
     )),
     ("content", "سئو و بازاریابی محتوا", "search", (
         ("داشبورد سئو", None, ""), ("مدیریت مقالات", "articles", ""), ("تقویم محتوا", None, ""), ("کلمات کلیدی", None, ""),

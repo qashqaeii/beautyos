@@ -342,3 +342,21 @@ class PlatformRefund(TimeStampedModel):
     class Meta:
         ordering = ["-refunded_on", "-pk"]
         constraints = [models.CheckConstraint(condition=models.Q(amount_toman__gt=0), name="plat_refund_positive")]
+
+
+class PlatformMonthlyBudget(TimeStampedModel):
+    jalali_year = models.PositiveSmallIntegerField()
+    jalali_month = models.PositiveSmallIntegerField()
+    receipts_target = models.PositiveBigIntegerField()
+    expense_limit = models.PositiveBigIntegerField()
+    marketing_limit = models.PositiveBigIntegerField()
+    note = models.CharField(max_length=300, blank=True)
+    updated_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+
+    class Meta:
+        ordering = ["-jalali_year", "-jalali_month"]
+        constraints = [
+            models.UniqueConstraint(fields=["jalali_year", "jalali_month"], name="plat_budget_unique_month"),
+            models.CheckConstraint(condition=models.Q(jalali_month__gte=1, jalali_month__lte=12, jalali_year__gte=1200, jalali_year__lte=1600), name="plat_budget_valid_month"),
+            models.CheckConstraint(condition=models.Q(marketing_limit__lte=models.F("expense_limit")), name="plat_budget_marketing_limit"),
+        ]
