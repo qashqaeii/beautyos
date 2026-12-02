@@ -1,0 +1,90 @@
+"""Internal campaign planning; no automatic ad launch or inferred attribution."""
+from django import forms
+from django.core.paginator import Paginator
+from django.db import transaction
+from django.db.models import Count, Q, Sum
+from django.shortcuts import render, redirect, get_object_or_404
+from django.utils import timezone
+from django.views.decorators.http import require_GET, require_http_methods
+from apps.core.utils.dates import parse_jalali_date, to_jalali
+from apps.platform_admin.guards import platform_required
+from apps.platform_admin.models import MarketingCampaign
+
+
+class JalaliDateField(forms.Field):
+    def to_python(self, value):
+        value = str(value or '').strip()
+        if not value:
+            return None
+        if len(value) > 10:
+            raise forms.ValidationError('تاریخ نامعتبر است.')
+        try:
+            return parse_jalali_date(value)
+        except (ValueError, OverflowError) as exc:
+            raise forms.ValidationError("تاریخ شمسی معتبر وارد کنید.") from exc
+
+
+class CampaignForm(forms.ModelForm):
+    starts_on = JalaliDateField(label="شروع شمسی")
+    ends_on = JalaliDateField(label="پایان شمسی")
+
+    class Meta:
+        model = MarketingCampaign
+        fields = ("name", "code", "channel", "objective", "starts_on", "ends_on", "budget_toman", "target_leads", "status")
+        labels = {"name": "عنوان کمپین", "code": "شناسه یکتای لاتین (UTM)", "channel": "کانال انتشار",
+                  "objective": "هدف کمپین", "budget_toman": "بودجه برنامه‌ریزی‌شده (تومان)",
+                  "target_leads": "هدف تعداد سرنخ", "status": "وضعیت"}
+        widgets = {"objective": forms.Textarea(attrs={"rows": 3})}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name in ("starts_on", "ends_on"):
+            if self.initial.get(name):
+                self.initial[name] = to_jalali(self.initial[name])
+        for field in self.fields.values():
+            field.widget.attrs["class"] = "input-field"
+
+    def clean(self):
+        data = super().clean()
+        start, end = data.get("starts_on"), data.get("ends_on")
+        if start and end and end < start:
+            self.add_error("ends_on", "پایان نباید قبل از شروع باشد.")
+        return data
+
+
+@platform_required
+@require_GET
+def index(request):
+    qs = MarketingCampaign.objects.all()
+    today = timezone.localdate()
+    summary = qs.aggregate(total=Count("pk"), running=Count("pk", filter=Q(status="active", starts_on__lte=today, ends_on__gte=today)),
+                           overdue=Count("pk", filter=Q(status="active", ends_on__lt=today)),
+                           budget=Sum("budget_toman", filter=Q(status="active", starts_on__lte=today, ends_on__gte=today)))
+    status = request.GET.get("status", "")
+    choices = MarketingCampaign._meta.get_field("status").choices
+    if status in dict(choices):
+        qs = qs.filter(status=status)
+    else:
+        status = ""
+    q = request.GET.get("q", "").strip()[:120]
+    if q:
+        qs = qs.filter(Q(name__icontains=q) | Q(code__icontains=q) | Q(channel__icontains=q))
+    return render(request, "platform_admin/marketing_campaigns.html", {
+        "summary": summary, "page": Paginator(qs, 25).get_page(request.GET.get("page")),
+        "status": status, "choices": choices, "q": q, "today": today,
+    })
+
+
+@platform_required
+@require_http_methods(["GET", "POST"])
+@transaction.atomic
+def edit(request, pk=None):
+    query = MarketingCampaign.objects.select_for_update() if request.method == "POST" else MarketingCampaign.objects
+    campaign = get_object_or_404(query, pk=pk) if pk is not None else None
+    form = CampaignForm(request.POST if request.method == "POST" else None, instance=campaign)
+    if request.method == "POST" and form.is_valid():
+        obj = form.save(commit=False)
+        obj.updated_by = request.user
+        obj.save()
+        return redirect("platform_admin:marketing_campaigns")
+    return render(request, "platform_admin/marketing_campaign_edit.html", {"form": form, "campaign": campaign})

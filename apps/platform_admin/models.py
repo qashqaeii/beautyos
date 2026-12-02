@@ -387,3 +387,25 @@ class PlatformScheduledPayment(TimeStampedModel):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["schedule", "due_on"], name="plat_schedule_unique_due")]
+
+
+class MarketingCampaign(TimeStampedModel):
+    name = models.CharField(max_length=180)
+    code = models.SlugField(max_length=80, unique=True)
+    channel = models.CharField(max_length=80)
+    objective = models.TextField(max_length=1000)
+    starts_on = models.DateField()
+    ends_on = models.DateField()
+    budget_toman = models.PositiveBigIntegerField(default=0)
+    target_leads = models.PositiveIntegerField(default=0)
+    status = models.CharField(max_length=20, choices=[("draft", "پیش‌نویس"), ("active", "در حال اجرا"), ("paused", "متوقف"), ("completed", "تکمیل‌شده")], default="draft", db_index=True)
+    updated_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+
+    class Meta:
+        ordering = ["-starts_on", "-pk"]
+        constraints = [
+            models.CheckConstraint(condition=models.Q(ends_on__gte=models.F("starts_on")), name="plat_campaign_dates"),
+        ]
+
+    def __str__(self):
+        return self.name
