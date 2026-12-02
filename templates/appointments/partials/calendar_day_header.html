@@ -9,6 +9,6 @@
   </div>
   <div class="editorial-calendar-heading__actions">
     <a class="editorial-calendar-today" href="{{ calendar_today_href }}" title="رفتن به امروز"><i data-lucide="calendar" aria-hidden="true"></i><span>امروز</span></a>
-{% if can_book_appointment %}<a class="btn-primary cs-book" href="?{{ month_query }}&amp;book=1"><i data-lucide="calendar-plus"></i>ثبت نوبت جدید</a>{% endif %}
+{% if can_book_appointment %}<a class="btn-primary cs-book appt-month-day-list__book" href="?{{ month_query }}&amp;book=1"><i data-lucide="calendar-plus"></i>ثبت نوبت جدید</a>{% endif %}
   </div>
 </header>

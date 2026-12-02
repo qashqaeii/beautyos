@@ -18,8 +18,13 @@ class TicketForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        # Older clients may omit priority; use the model default, not an invalid empty value.
+        self.fields["priority"].required = False
         for field in self.fields.values():
             field.widget.attrs["class"] = "input-field"
+
+    def clean_priority(self):
+        return self.cleaned_data.get("priority") or SupportTicket.Priority.NORMAL
 
     def clean_title(self):
         title = self.cleaned_data["title"].strip()
