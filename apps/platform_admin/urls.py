@@ -1,11 +1,15 @@
 from django.urls import path
 from apps.platform_admin.auth_views import PlatformLoginView
 
-from apps.platform_admin import views, subscription_views, department_views, sales_views, customer_success, feedback, saas_finance, platform_expenses, platform_refunds, platform_budget, expense_schedules, growth_dashboard, marketing_campaigns, marketing_channels, attribution, conversion_funnel, marketing_returns, audience_segments, subscription_coupons, referrals, growth_experiments, platform_workflows, sales_automation
+from apps.platform_admin import views, subscription_views, department_views, sales_views, customer_success, feedback, saas_finance, platform_expenses, platform_refunds, platform_budget, expense_schedules, growth_dashboard, marketing_campaigns, marketing_channels, attribution, conversion_funnel, marketing_returns, audience_segments, subscription_coupons, referrals, growth_experiments, platform_workflows, sales_automation, communications
 
 app_name = "platform_admin"
 
 urlpatterns = [
+    path('automation/lifecycle/', communications.lifecycle, name='automation_lifecycle'),
+    path('automation/communications/', communications.desk, name='platform_communications'),
+    path('automation/communications/<int:pk>/cancel/', communications.cancel, name='platform_message_cancel'),
+    path('automation/preferences/', communications.preferences, name='communication_preferences'),
     path('automation/sales/', sales_automation.desk, name='sales_automation'),
     path('automation/workflows/', platform_workflows.desk, name='platform_workflows'),
     path('automation/workflows/<int:pk>/edit/', platform_workflows.edit, name='platform_workflow_edit'),

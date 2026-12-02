@@ -552,3 +552,40 @@ class PlatformWorkflowExecution(TimeStampedModel):
     class Meta:
         ordering = ["-created_at", "-pk"]
         constraints = [models.UniqueConstraint(fields=["workflow", "salon", "period_key"], name="plat_workflow_period_unique")]
+
+
+class PlatformContactPreference(TimeStampedModel):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="platform_contact_preferences")
+    channel = models.CharField(max_length=8, choices=[("sms", "پیامک"), ("email", "ایمیل")])
+    destination = models.CharField(max_length=254)
+    opted_in = models.BooleanField(default=False)
+    evidence = models.CharField(max_length=500)
+    recorded_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user", "channel"], name="plat_contact_channel_unique")]
+
+
+class PlatformMessageTemplate(TimeStampedModel):
+    title = models.CharField(max_length=120)
+    channel = models.CharField(max_length=8, choices=[("sms", "پیامک"), ("email", "ایمیل")])
+    subject = models.CharField(max_length=160, blank=True)
+    body = models.TextField(max_length=2000)
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+    def __str__(self):
+        return self.title
+
+
+class PlatformMessage(TimeStampedModel):
+    preference = models.ForeignKey(PlatformContactPreference, on_delete=models.CASCADE)
+    template = models.ForeignKey(PlatformMessageTemplate, on_delete=models.PROTECT)
+    destination = models.CharField(max_length=254)
+    subject = models.CharField(max_length=160, blank=True)
+    body = models.TextField(max_length=2000)
+    scheduled_at = models.DateTimeField(db_index=True)
+    status = models.CharField(max_length=12, choices=[("queued", "در صف"), ("canceled", "لغوشده"), ("blocked", "مسدود")], default="queued", db_index=True)
+    reason = models.CharField(max_length=300, blank=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+        constraints = [models.UniqueConstraint(fields=["preference", "template", "scheduled_at"], name="plat_message_unique_slot")]

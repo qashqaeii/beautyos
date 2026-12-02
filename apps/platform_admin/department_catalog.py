@@ -46,9 +46,9 @@ DEPARTMENTS = (
         ("اولویت‌بندی امکانات", None, ""), ("کیفیت داده", None, ""), ("خروجی گزارش‌ها", None, ""),
     )),
     ("automation", "اتوماسیون و ارتباطات", "workflow", (
-        ("گردش‌کارهای خودکار", "platform_workflows", ""), ("اتوماسیون بازاریابی", None, ""), ("اتوماسیون فروش", "sales_automation", ""),
-        ("اتوماسیون نگهداشت", None, ""), ("مدیریت پیامک", None, ""), ("بازاریابی ایمیلی", None, ""),
-        ("قالب پیام", None, ""), ("زمان‌بندی ارسال", None, ""), ("گزارش ارسال", None, ""), ("رضایت و لغو دریافت", None, ""),
+        ("گردش‌کارهای خودکار", "platform_workflows", ""), ("اتوماسیون بازاریابی", "platform_communications", ""), ("اتوماسیون فروش", "sales_automation", ""),
+        ("اتوماسیون نگهداشت", "automation_lifecycle", ""), ("مدیریت پیامک", "platform_communications", "?channel=sms"), ("بازاریابی ایمیلی", "platform_communications", "?channel=email"),
+        ("قالب پیام", "platform_communications", "#templates"), ("زمان‌بندی ارسال", "platform_communications", "#queue"), ("گزارش ارسال", "platform_communications", "#report"), ("رضایت و لغو دریافت", "communication_preferences", ""),
     )),
     ("support", "پشتیبانی و تجربه مشتری", "headset", (
         ("صندوق پشتیبانی", "support", ""), ("پیام‌های سایت", "inquiries", ""), ("عملکرد پشتیبانی", "department", "#metrics"),
