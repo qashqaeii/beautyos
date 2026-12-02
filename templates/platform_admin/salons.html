@@ -1,41 +1,143 @@
 {% extends "platform_admin/base.html" %}
 {% block title %}مدیریت سالن‌ها · BeautyOS{% endblock %}
+{% block final_page_styles %}
+{{ block.super }}
+<style>
+.pc-shell--executive .salon-directory{display:grid;gap:10px;min-width:0;--salon-muted:color-mix(in srgb,var(--pc-ink) 72%,var(--pc-surface))}
+.pc-shell--executive .salon-directory .pc-directory__header{background:var(--pc-surface);box-shadow:0 3px 14px rgb(60 42 35 / 4%)}
+.pc-shell--executive .salon-directory .pc-directory__header h1{font-size:1.5rem}
+.pc-shell--executive .salon-directory .pc-directory__header p{font-size:.84rem;color:var(--salon-muted)}
+.pc-shell--executive .salon-directory .pc-directory__mark{background:var(--pc-lavender);border-radius:13px}
+.sd-header-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pc-shell--executive .salon-directory .pc-directory__kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.pc-shell--executive .salon-directory .pc-directory__kpi{min-height:86px;padding:10px 12px;gap:5px;display:flex;flex-direction:column;justify-content:space-between}
+.pc-shell--executive .salon-directory .pc-directory__kpi span{font-size:.8rem;color:var(--pc-ink);display:flex;justify-content:space-between;gap:4px;align-items:center}
+.pc-shell--executive .salon-directory .pc-directory__kpi svg{flex:none;width:18px;height:18px}
+.pc-shell--executive .salon-directory .pc-directory__kpi strong{font-size:1.8rem;line-height:1.15}
+.pc-shell--executive .salon-directory .pc-directory__kpi.is-current{background:linear-gradient(135deg,var(--control-accent-strong),var(--pc-accent));border-color:transparent}
+.pc-shell--executive .salon-directory .pc-directory__kpi.is-current :is(span,strong,svg){color:white}
+.pc-shell--executive .salon-directory .pc-directory__surface{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:visible}
+.salon-directory .pc-directory__section-head{padding:10px 14px 6px}
+.salon-directory .pc-directory__section-head h2{font-size:1.05rem}
+.salon-directory .pc-directory__section-head p{color:var(--salon-muted)}
+.pc-shell--executive .salon-directory .pc-directory__filters{display:grid;grid-template-columns:minmax(160px,1.6fr) repeat(3,minmax(120px,1fr)) auto auto;gap:7px;padding:4px 14px 10px;align-items:center}
+.salon-directory .pc-directory__filters>*{min-width:0;min-height:39px}
+.salon-directory .pc-directory__select select{min-width:0;width:100%;font-size:.8rem}
+.salon-directory .pc-directory__search input{min-width:0;width:100%;font-size:.82rem}
+.salon-directory .pc-directory__table-wrap{min-height:0;overflow:auto;max-width:100%;overscroll-behavior:contain}
+.pc-shell--executive .salon-directory .pc-directory__table{width:100%;min-width:0;table-layout:auto}
+.pc-shell--executive .salon-directory .pc-directory__table th{position:sticky;top:0;z-index:1;background:var(--color-surface-muted,var(--pc-surface));font-size:.78rem;color:var(--salon-muted);padding:9px 8px;white-space:nowrap}
+.pc-shell--executive .salon-directory .pc-directory__table td{padding:9px 8px;font-size:.82rem;color:var(--pc-ink);vertical-align:middle}
+.salon-directory .pc-directory__salon{min-width:0;gap:8px}
+.salon-directory .pc-directory__salon>div{min-width:0}
+.salon-directory .pc-directory__salon strong{font-size:.87rem;white-space:normal;overflow-wrap:anywhere}
+.salon-directory .pc-directory__salon small,.sd-cell-note{display:block;color:var(--salon-muted);font-size:.73rem;line-height:1.5;overflow-wrap:anywhere}
+.salon-directory .pc-directory__avatar{width:32px;height:32px;flex:none;border-radius:9px}
+.sd-stack{display:grid;justify-items:start;gap:4px}
+.sd-actions{display:flex;align-items:center;justify-content:center;gap:5px}
+.sd-more{border:1px solid var(--pc-border);border-radius:8px;background:var(--pc-surface);color:var(--pc-ink);width:34px;height:34px;display:grid;place-items:center;cursor:pointer}
+.sd-more svg{width:18px;height:18px}
+.sd-dialog{border:1px solid var(--pc-border);border-radius:16px;background:var(--pc-surface);color:var(--pc-ink);padding:18px;width:min(420px,calc(100vw - 32px));max-height:85dvh;overflow:auto;margin:auto}
+.sd-dialog::backdrop{background:rgb(30 20 15 / 35%)}
+.sd-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.sd-dialog-head h3{font-size:1rem;margin:0}
+.sd-dialog-links{display:grid;gap:6px}
+.sd-dialog-links a{display:flex;align-items:center;gap:9px;border:1px solid var(--pc-border);padding:10px;border-radius:9px;color:var(--pc-ink)}
+.sd-dialog-links svg{width:18px;height:18px;color:var(--control-accent-strong)}
+.sd-dialog-links a:hover{background:var(--pc-lavender)}
+.sd-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 14px;border-top:1px solid var(--pc-border);color:var(--salon-muted);font-size:.78rem}
+.sd-footer .pc-pagination{padding:0}
+@media(min-width:1251px) and (min-height:560px){
+ .pc-shell--executive .pc-content:has(>.salon-directory){padding:10px 18px;display:block}
+ .pc-shell--executive .salon-directory{height:calc(100dvh - 20px);grid-template-rows:auto auto minmax(0,1fr)}
+ .salon-directory .pc-directory__table-wrap{flex:1 1 auto}
+ .salon-directory .pc-directory__surface>*:not(.pc-directory__table-wrap){flex:none}
+}
+@media(min-width:961px) and (max-width:1250px){
+ .pc-shell--executive .salon-directory .pc-directory__kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .pc-shell--executive .salon-directory .pc-directory__filters{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:960px){
+ .pc-shell--executive .salon-directory .pc-directory__kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pc-shell--executive .salon-directory .pc-directory__filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .salon-directory .pc-directory__search{grid-column:1/-1}
+ .salon-directory .pc-directory__table-wrap{overflow:visible}
+ .pc-shell--executive .salon-directory .pc-directory__table{display:block;min-width:0}
+ .salon-directory .pc-directory__table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .salon-directory .pc-directory__table tbody{display:grid;gap:10px;padding:10px}
+ .salon-directory .pc-directory__table tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--pc-border);border-radius:12px;padding:6px;background:var(--pc-surface)}
+ .pc-shell--executive .salon-directory .pc-directory__table td{display:block;border:0;white-space:normal;min-width:0;text-align:start;padding:7px}
+ .salon-directory .pc-directory__table td:first-child,.salon-directory .pc-directory__table td:last-child{grid-column:1/-1}
+ .salon-directory .pc-directory__table td[data-label]::before{content:attr(data-label);display:block;color:var(--salon-muted);font-size:.72rem;margin-bottom:4px}
+ .sd-actions{justify-content:flex-start}
+ .sd-footer{flex-wrap:wrap}
+}
+</style>
+{% endblock %}
 {% block control_content %}
-<div class="pc-directory">
+<div class="pc-directory salon-directory">
   <header class="pc-directory__header">
-    <div class="pc-directory__identity"><span class="pc-directory__mark"><i data-lucide="store"></i></span><div><h1>مدیریت سالن‌ها</h1><p>فهرست و وضعیت عملیاتی مجموعه‌های BeautyOS</p></div></div>
-    <a href="{% url 'platform_admin:reports' %}" class="pc-directory__report"><i data-lucide="chart-no-axes-combined"></i> گزارش‌های پلتفرم</a>
+    <div class="pc-directory__identity"><span class="pc-directory__mark"><i data-lucide="store"></i></span><div><h1>مدیریت سالن‌ها</h1><p>پایش مشتریان سازمانی، اشتراک و فعالیت مجموعه‌ها</p></div></div>
+    <div class="sd-header-actions"><a href="{% url 'platform_admin:reports' %}" class="pc-directory__report"><i data-lucide="chart-no-axes-combined"></i> گزارش‌ها</a><a class="pc-button" href="?{{ filter_query }}&amp;export=csv"><i data-lucide="download"></i> خروجی CSV</a></div>
   </header>
   <section class="pc-directory__kpis" aria-label="آمار سالن‌ها">
-    <a href="{% url 'platform_admin:salons' %}" class="pc-directory__kpi {% if not status %}is-current{% endif %}"><span>کل سالن‌ها <i data-lucide="store"></i></span><strong data-count="{{ totals.total }}">{{ totals.total|fa_num }}</strong></a>
-    <a href="?status=active" class="pc-directory__kpi {% if status == 'active' %}is-current{% endif %}"><span>سالن‌های فعال <i data-lucide="check-circle-2"></i></span><strong data-count="{{ totals.active }}">{{ totals.active|fa_num }}</strong></a>
-    <a href="?status=setup" class="pc-directory__kpi {% if status == 'setup' %}is-current{% endif %}"><span>راه‌اندازی ناتمام <i data-lucide="clipboard-list"></i></span><strong data-count="{{ totals.setup }}">{{ totals.setup|fa_num }}</strong></a>
-    <a href="?status=inactive" class="pc-directory__kpi {% if status == 'inactive' %}is-current{% endif %}"><span>سالن‌های غیرفعال <i data-lucide="pause-circle"></i></span><strong data-count="{{ totals.inactive }}">{{ totals.inactive|fa_num }}</strong></a>
+    <a href="?q={{ q|urlencode }}&amp;sort={{ sort }}&amp;booking={{ booking }}" class="pc-directory__kpi {% if not status %}is-current{% endif %}"><span>کل سالن‌ها <i data-lucide="store"></i></span><strong data-count="{{ totals.total }}">{{ totals.total|fa_num }}</strong></a>
+    <a href="?status=active&amp;q={{ q|urlencode }}&amp;sort={{ sort }}&amp;booking={{ booking }}" class="pc-directory__kpi {% if status == 'active' %}is-current{% endif %}"><span>فعال <i data-lucide="check-circle-2"></i></span><strong data-count="{{ totals.active }}">{{ totals.active|fa_num }}</strong></a>
+    <a href="?status=setup&amp;q={{ q|urlencode }}&amp;sort={{ sort }}&amp;booking={{ booking }}" class="pc-directory__kpi {% if status == 'setup' %}is-current{% endif %}"><span>راه‌اندازی ناتمام <i data-lucide="clipboard-list"></i></span><strong data-count="{{ totals.setup }}">{{ totals.setup|fa_num }}</strong></a>
+    <a href="?status=paid&amp;q={{ q|urlencode }}&amp;sort={{ sort }}&amp;booking={{ booking }}" class="pc-directory__kpi {% if status == 'paid' %}is-current{% endif %}"><span>معتبر با سابقه خرید <i data-lucide="credit-card"></i></span><strong data-count="{{ totals.paid }}">{{ totals.paid|fa_num }}</strong></a>
+    <a href="?status=expiring&amp;q={{ q|urlencode }}&amp;sort={{ sort }}&amp;booking={{ booking }}" class="pc-directory__kpi {% if status == 'expiring' %}is-current{% endif %}"><span>انقضا تا ۷ روز <i data-lucide="calendar-clock"></i></span><strong data-count="{{ totals.expiring }}">{{ totals.expiring|fa_num }}</strong></a>
+    <a href="?status=inactive&amp;q={{ q|urlencode }}&amp;sort={{ sort }}&amp;booking={{ booking }}" class="pc-directory__kpi {% if status == 'inactive' %}is-current{% endif %}"><span>غیرفعال <i data-lucide="pause-circle"></i></span><strong data-count="{{ totals.inactive }}">{{ totals.inactive|fa_num }}</strong></a>
   </section>
   <section class="pc-directory__surface" aria-label="فهرست سالن‌ها">
-    <div class="pc-directory__section-head"><div><h2>فهرست سالن‌ها</h2><p>{{ page.paginator.count|fa_num }} سالن مطابق فیلترهای انتخابی</p></div><span class="pc-directory__current">{% if status == 'setup' %}نیازمند تکمیل{% elif status == 'active' %}فعال{% elif status == 'inactive' %}غیرفعال{% else %}همه سالن‌ها{% endif %}</span></div>
+    <div class="pc-directory__section-head"><div><h2>فهرست سالن‌ها</h2><p>{{ page.paginator.count|fa_num }} سالن مطابق فیلترها · اعتبار زمانی مستقل از پرداخت است</p></div></div>
     <form method="get" class="pc-directory__filters" role="search">
-      <label class="pc-directory__search"><i data-lucide="search"></i><input name="q" value="{{ q }}" maxlength="80" placeholder="نام، شهر، شماره یا آدرس سالن" aria-label="جستجوی سالن"></label>
-      <label class="pc-directory__select"><span>وضعیت</span><select name="status" aria-label="فیلتر وضعیت"><option value="">همه سالن‌ها</option><option value="active" {% if status == 'active' %}selected{% endif %}>فعال</option><option value="inactive" {% if status == 'inactive' %}selected{% endif %}>غیرفعال</option><option value="setup" {% if status == 'setup' %}selected{% endif %}>نیازمند تکمیل</option></select></label>
-      <label class="pc-directory__select"><span>مرتب‌سازی</span><select name="sort" aria-label="مرتب‌سازی"><option value="newest" {% if sort == 'newest' %}selected{% endif %}>جدیدترین</option><option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>قدیمی‌ترین</option><option value="name" {% if sort == 'name' %}selected{% endif %}>نام سالن</option></select></label>
-      <button type="submit" class="pc-directory__apply"><i data-lucide="sliders-horizontal"></i> اعمال</button>
-      <a href="{% url 'platform_admin:salons' %}" class="pc-directory__reset">پاک‌سازی</a>
+      <label class="pc-directory__search"><i data-lucide="search"></i><input name="q" value="{{ q }}" maxlength="80" placeholder="نام، شهر، شماره یا آدرس" aria-label="جستجوی سالن"></label>
+      <label class="pc-directory__select"><span>وضعیت</span><select name="status" aria-label="فیلتر وضعیت"><option value="">همه سالن‌ها</option><option value="active" {% if status == 'active' %}selected{% endif %}>فعال</option><option value="inactive" {% if status == 'inactive' %}selected{% endif %}>غیرفعال</option><option value="setup" {% if status == 'setup' %}selected{% endif %}>نیازمند تکمیل</option><option value="paid" {% if status == 'paid' %}selected{% endif %}>معتبر با سابقه خرید</option><option value="expiring" {% if status == 'expiring' %}selected{% endif %}>انقضا تا ۷ روز</option></select></label>
+      <label class="pc-directory__select"><span>رزرو</span><select name="booking" aria-label="رزرو آنلاین"><option value="">همه</option><option value="on" {% if booking == 'on' %}selected{% endif %}>فعال</option><option value="off" {% if booking == 'off' %}selected{% endif %}>غیرفعال</option></select></label>
+      <label class="pc-directory__select"><span>ترتیب</span><select name="sort" aria-label="مرتب‌سازی"><option value="newest" {% if sort == 'newest' %}selected{% endif %}>جدیدترین</option><option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>قدیمی‌ترین</option><option value="name" {% if sort == 'name' %}selected{% endif %}>نام سالن</option><option value="activity" {% if sort == 'activity' %}selected{% endif %}>آخرین فعالیت</option></select></label>
+      <button type="submit" class="pc-directory__apply"><i data-lucide="sliders-horizontal"></i> اعمال</button><a href="{% url 'platform_admin:salons' %}" class="pc-directory__reset">پاک‌سازی</a>
     </form>
-    <div class="pc-directory__table-wrap"><table class="pc-directory__table"><thead><tr><th>سالن</th><th>مالک و اعضا</th><th>راه‌اندازی</th><th>رزرو آنلاین</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>
+    <div class="pc-directory__table-wrap" tabindex="0" aria-label="جدول سالن‌ها"><table class="pc-directory__table"><thead><tr><th>سالن و عضویت</th><th>مالک و اعضا</th><th>راه‌اندازی / رزرو</th><th>اشتراک</th><th>آخرین فعالیت ثبت‌شده</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>
       {% for salon in page %}
-      <tr><td><div class="pc-directory__salon"><span class="pc-directory__avatar">{{ salon.name|slice:":1" }}</span><div><strong>{{ salon.name }}</strong><small>{{ salon.city|default:"شهر نامشخص" }} · {{ salon.slug|truncatechars:26 }}</small></div></div></td><td class="pc-directory__muted">{{ salon.owners_count|fa_num }} مالک · {{ salon.members_count|fa_num }} عضو</td><td>{% if salon.settings.onboarding_completed_at %}<span class="pc-status pc-status--good">تکمیل‌شده</span>{% else %}<span class="pc-status pc-status--warn">در حال تکمیل</span>{% endif %}</td><td>{% if salon.is_accepting_bookings %}<span class="pc-status pc-status--good">فعال</span>{% else %}<span class="pc-status pc-status--muted">غیرفعال</span>{% endif %}</td><td><span class="pc-status {% if salon.is_active %}pc-status--good{% else %}pc-status--muted{% endif %}">{% if salon.is_active %}فعال{% else %}غیرفعال{% endif %}</span></td><td><a class="pc-directory__detail" href="{% url 'platform_admin:salon_detail' salon_id=salon.pk %}">پرونده سالن <i data-lucide="arrow-up-left"></i></a></td></tr>
-      {% empty %}<tr><td colspan="6" class="pc-directory__empty"><i data-lucide="search-x"></i><strong>سالنی پیدا نشد</strong><span>فیلترها یا عبارت جست‌وجو را تغییر دهید.</span></td></tr>{% endfor %}
+      <tr>
+        <td><div class="pc-directory__salon"><span class="pc-directory__avatar">{{ salon.name|slice:":1" }}</span><div><strong><a href="{% url 'platform_admin:salon_detail' salon_id=salon.pk %}">{{ salon.name }}</a></strong><small>{{ salon.city|default:"شهر نامشخص" }} · {{ salon.created_at|fa_jalali }}</small>{% if salon.public_phone %}<small dir="ltr">{{ salon.public_phone }}</small>{% endif %}</div></div></td>
+        <td data-label="مالک و اعضا"><strong>{{ salon.owner_name|default:"نام مالک ثبت نشده" }}</strong><span class="sd-cell-note">{{ salon.owners_count|fa_num }} مالک · {{ salon.members_count|fa_num }} عضو</span></td>
+        <td data-label="راه‌اندازی و رزرو"><div class="sd-stack">{% if salon.settings.onboarding_completed_at %}<span class="pc-status pc-status--good">تکمیل‌شده</span>{% else %}<span class="pc-status pc-status--warn">نیازمند تکمیل</span>{% endif %}<span class="sd-cell-note">رزرو آنلاین: {% if salon.is_accepting_bookings %}فعال{% else %}غیرفعال{% endif %}</span></div></td>
+        <td data-label="اشتراک">{% if salon.platform_subscription %}<strong>{{ salon.platform_subscription.plan.name }}</strong><span class="sd-cell-note">{{ salon.platform_subscription.get_status_display }} · {{ salon.platform_subscription.ends_at|fa_jalali }}</span><span class="sd-cell-note">{% if salon.subscription_valid %}اعتبار زمانی دارد{% else %}اشتراک فعال معتبر ندارد{% endif %} · {% if salon.verified_purchase %}سابقه خرید تأییدشده{% else %}بدون خرید تأییدشده{% endif %}</span>{% else %}<span class="sd-cell-note">اشتراک ثبت نشده</span>{% endif %}</td>
+        <td data-label="آخرین فعالیت ثبت‌شده">{% if salon.last_activity %}{{ salon.last_activity|fa_jalali_datetime }}{% else %}<span class="sd-cell-note">رویدادی ثبت نشده</span>{% endif %}</td>
+        <td data-label="وضعیت"><span class="pc-status {% if salon.is_active %}pc-status--good{% else %}pc-status--muted{% endif %}">{% if salon.is_active %}فعال{% else %}غیرفعال{% endif %}</span></td>
+        <td><div class="sd-actions"><a class="pc-directory__detail" href="{% url 'platform_admin:salon_detail' salon_id=salon.pk %}">پرونده <i data-lucide="arrow-up-left"></i></a><button type="button" class="sd-more" data-dialog="salon-actions-{{ salon.pk }}" aria-label="عملیات {{ salon.name }}" aria-haspopup="dialog"><i data-lucide="ellipsis"></i></button></div>
+          <dialog class="sd-dialog" id="salon-actions-{{ salon.pk }}" aria-labelledby="salon-title-{{ salon.pk }}"><div class="sd-dialog-head"><h3 id="salon-title-{{ salon.pk }}">{{ salon.name }}</h3><form method="dialog"><button class="sd-more" aria-label="بستن"><i data-lucide="x"></i></button></form></div><div class="sd-dialog-links">
+            <a href="{% url 'platform_admin:salon_detail' salon_id=salon.pk %}"><i data-lucide="folder-open"></i> مشاهده پرونده و اعضا</a>
+            <a href="{% url 'platform_admin:salon_detail' salon_id=salon.pk %}#salon-performance-heading"><i data-lucide="chart-no-axes-combined"></i> عملکرد سالن</a>
+            <a href="{% url 'platform_admin:salon_detail' salon_id=salon.pk %}#salon-subscription"><i data-lucide="credit-card"></i> اشتراک و اعتبار</a>
+            {% if salon.public_phone %}<a href="tel:{{ salon.public_phone }}"><i data-lucide="phone"></i> تماس با شماره عمومی سالن</a>{% endif %}
+            <a href="{% url 'salons_public:landing' slug=salon.slug %}" target="_blank" rel="noopener noreferrer"><i data-lucide="external-link"></i> صفحه عمومی سالن</a>
+            <a href="{% url 'platform_admin:salon_detail' salon_id=salon.pk %}#status-reason"><i data-lucide="shield-check"></i> تغییر وضعیت با ثبت دلیل</a>
+          </div></dialog>
+        </td>
+      </tr>
+      {% empty %}<tr><td colspan="7" class="pc-directory__empty"><i data-lucide="search-x"></i><strong>سالنی پیدا نشد</strong><span>فیلترها یا عبارت جست‌وجو را تغییر دهید.</span></td></tr>{% endfor %}
     </tbody></table></div>
-    {% include "platform_admin/_pagination.html" %}
+    <footer class="sd-footer"><span>نمایش {{ page.start_index|fa_num }} تا {{ page.end_index|fa_num }} از {{ page.paginator.count|fa_num }} سالن</span>
+      <nav class="pc-pagination" aria-label="صفحه‌بندی">{% if page.has_previous %}<a href="?{{ filter_query }}&amp;page={{ page.previous_page_number }}">قبلی</a>{% endif %}<span>صفحه {{ page.number|fa_num }} از {{ page.paginator.num_pages|fa_num }}</span>{% if page.has_next %}<a href="?{{ filter_query }}&amp;page={{ page.next_page_number }}">بعدی</a>{% endif %}</nav>
+    </footer>
   </section>
 </div>
 <script>
 (function(){
+  document.querySelectorAll('.salon-directory [data-dialog]').forEach(function(button){
+    button.addEventListener('click',function(){
+      var dialog=document.getElementById(button.dataset.dialog);
+      if(dialog && typeof dialog.showModal==='function')dialog.showModal();
+    });
+  });
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  document.querySelectorAll('.pc-directory__kpi [data-count]').forEach(function(el){
+  var formatter=new Intl.NumberFormat('fa-IR');
+  document.querySelectorAll('.salon-directory [data-count]').forEach(function(el){
     var target=Number(el.dataset.count);
     if(!Number.isSafeInteger(target)||target<0||target>100000000)return;
-    var start;function tick(now){if(start===undefined)start=now;var p=Math.min((now-start)/400,1);el.textContent=new Intl.NumberFormat('fa-IR').format(Math.round(target*(1-Math.pow(1-p,3))));if(p<1)requestAnimationFrame(tick)}requestAnimationFrame(tick);
+    var start;function tick(now){if(start===undefined)start=now;var p=Math.min((now-start)/400,1);el.textContent=formatter.format(Math.round(target*(1-Math.pow(1-p,3))));if(p<1)requestAnimationFrame(tick)}requestAnimationFrame(tick);
   });
 })();
 </script>
