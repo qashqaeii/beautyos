@@ -57,7 +57,7 @@
   <section class="suite-kpis staff-board-kpis" aria-label="خلاصه تیم سالن">
     <article class="suite-kpi"><span class="suite-icon"><i data-lucide="users-round" aria-hidden="true"></i></span><div><small>کل متخصصان</small><strong>{{ directory_stats.total|fa_num }}</strong></div></article>
     <article class="suite-kpi"><span class="suite-icon suite-icon--sage"><i data-lucide="user-round-check" aria-hidden="true"></i></span><div><small>متخصصان فعال</small><strong>{{ directory_stats.active|fa_num }}</strong></div></article>
-    <article class="suite-kpi"><span class="suite-icon"><i data-lucide="calendar-check" aria-hidden="true"></i></span><div><small>رزروهای امروز</small><strong>{{ directory_stats.today|fa_num }}</strong></div></article>
+    <article class="suite-kpi"><span class="suite-icon"><i data-lucide="calendar-check" aria-hidden="true"></i></span><div><small>تعداد نوبت امروز</small><strong>{{ directory_stats.today|fa_num }}</strong></div></article>
     <article class="suite-kpi"><span class="suite-icon suite-icon--sage"><i data-lucide="calendar-check-2" aria-hidden="true"></i></span><div><small>متخصصان قابل رزرو</small><strong>{{ directory_stats.bookable|fa_num }}</strong></div></article>
   </section>
 
@@ -136,7 +136,7 @@
           {% if s.directory_bookable %}<span class="staff-team-badge staff-team-badge--ok">قابل رزرو</span>{% elif not s.directory_active %}<span class="staff-team-badge staff-team-badge--muted">غیرفعال</span>{% else %}<span class="staff-team-badge staff-team-badge--muted">غیرقابل رزرو</span>{% endif %}
         </header>
         <dl class="staff-team-card__stats">
-          <div class="staff-team-card__stat"><dt><i data-lucide="calendar-days" aria-hidden="true"></i>نوبت‌های امروز</dt><dd>{{ s.today_count|fa_num }}</dd></div>
+          <div class="staff-team-card__stat"><dt><i data-lucide="calendar-days" aria-hidden="true"></i>نوبت امروز</dt><dd>{{ s.today_count|fa_num }}</dd></div>
           <div class="staff-team-card__stat"><dt><i data-lucide="scissors" aria-hidden="true"></i>تعداد خدمات</dt><dd>{{ s.service_count|fa_num }}</dd></div>
         </dl>
         <div class="suite-card-actions">

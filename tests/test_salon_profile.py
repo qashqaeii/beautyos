@@ -54,10 +54,14 @@ def test_sole_owner_sees_settings_when_session_targets_manager_role(client, user
     session.save()
     html = client.get("/app/").content.decode()
     assert client.session["active_salon_id"] == str(salon.id)
-    idx = html.index("maison-sidebar__extras")
-    extras = html[idx : idx + 400]
-    assert 'href="/settings/"' in extras
-    assert "اطلاعات سالن" in extras
+    # Settings moved to the grouped management hub to avoid duplicate navigation.
+    assert f'href="{reverse("dashboard:management")}"' in html
+    management = client.get(reverse("dashboard:management"))
+    assert management.status_code == 200
+    assert any(link["url"] == reverse("salons_settings:home") for link in management.context["links"])
+    assert 'href="/settings/"' in management.content.decode()
+    assert "اطلاعات سالن" in management.content.decode()
+    assert client.get(reverse("salons_settings:home")).status_code == 200
 
 
 @pytest.mark.django_db
@@ -74,6 +78,10 @@ def test_manager_only_user_has_no_salon_settings_nav(client, salon):
     session.save()
     html = client.get("/app/").content.decode()
     assert "maison-sidebar__extras" not in html
+    management = client.get(reverse("dashboard:management"))
+    assert management.status_code == 200
+    assert all(link["url"] != reverse("salons_settings:home") for link in management.context["links"])
+    assert client.get(reverse("salons_settings:home")).status_code == 403
 
 
 @pytest.mark.django_db
@@ -83,10 +91,14 @@ def test_owner_sidebar_extras_shows_salon_settings_link(client, owner_membership
     session["active_salon_id"] = str(owner_membership.salon_id)
     session.save()
     html = client.get("/app/").content.decode()
-    idx = html.index("maison-sidebar__extras")
-    extras = html[idx : idx + 400]
-    assert 'href="/settings/"' in extras
-    assert "اطلاعات سالن" in extras
+    # Settings moved to the grouped management hub to avoid duplicate navigation.
+    assert f'href="{reverse("dashboard:management")}"' in html
+    management = client.get(reverse("dashboard:management"))
+    assert management.status_code == 200
+    assert any(link["url"] == reverse("salons_settings:home") for link in management.context["links"])
+    assert 'href="/settings/"' in management.content.decode()
+    assert "اطلاعات سالن" in management.content.decode()
+    assert client.get(reverse("salons_settings:home")).status_code == 200
 
 
 @pytest.mark.django_db

@@ -44,9 +44,9 @@ def test_phase1_portfolio_directory_preserves_publish_status_and_pager(client, o
     assert response.status_code == 200
     html = response.content.decode()
     assert html.count("<h1") == 1
-    assert "phase1-directory--portfolio" in html
-    assert 'class="phase1-directory__gallery"' in html
-    assert html.count('class="phase1-directory__gallery-card"') == 6
+    assert "pf-luxe" in html
+    assert 'class="pf-gallery ' in html
+    assert html.count('class="pf-card"') == 6
     assert 'نمونه‌کارهای ثبت‌شده' in html
     assert 'پیش‌نویس' in html
     assert 'منتشر' in html
@@ -54,7 +54,14 @@ def test_phase1_portfolio_directory_preserves_publish_status_and_pager(client, o
     assert "/edit/" in html
     assert 'aria-label="صفحه‌بندی"' in html
     assert 'page=2' in html
-    assert finders.find("css/phase1-catalog.css")
+    assert "portfolio-luxe.css" in html
+    assert finders.find("css/portfolio-luxe.css")
+    assert response.context["portfolio_page"].paginator.count == 7
+    assert response.context["stats"]["published"] == 4
+    assert response.context["stats"]["draft"] == 3
+    second = client.get(reverse("portfolio:list"), {"page": 2})
+    assert second.status_code == 200
+    assert second.content.decode().count('class="pf-card"') == 1
 
 
 @pytest.mark.django_db
@@ -65,4 +72,4 @@ def test_phase1_portfolio_empty_state_keeps_create_action(client, owner_membersh
     html = response.content.decode()
     assert "گالری خالی است" in html
     assert reverse("portfolio:create") in html
-    assert "phase1-directory--portfolio" in html
+    assert "pf-luxe" in html

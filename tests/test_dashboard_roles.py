@@ -203,7 +203,8 @@ def test_management_editorial_design_preserves_links(client, salon, owner_member
     assert "luna-management-shell" in html
     assert "luna-management.css" in html
     assert "beautyos-management-floral.webp" in html
-    assert html.count('class="dashboard-mgmt-card"') == len(response.context["links"]) == 11
+    assert html.count('class="management-hub-link"') == len(response.context["links"]) == 11
+    assert html.count('class="management-hub-panel"') == 4
     for link in response.context["links"]:
         assert f'href="{link["url"]}"' in html
     assert finders.find("css/luna-management.css")
