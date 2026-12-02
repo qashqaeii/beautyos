@@ -129,3 +129,12 @@ def sales_calendar(request):
             days[index]["leads"].append(lead)
     overdue = active.filter(next_followup__lt=timezone.now()).order_by("next_followup", "pk")
     return render(request, "platform_admin/sales_calendar.html", {"days": days, "today": today, "previous": previous, "next": end, "overdue_count": overdue.count(), "overdue": overdue[:30]})
+
+
+@platform_required
+@require_http_methods(["GET"])
+def sales_dashboard(request):
+    from apps.platform_admin.sales_metrics import sales_metrics
+    days = request.GET.get("days", "30")
+    days = int(days) if days in {"7", "30", "90"} else 30
+    return render(request, "platform_admin/sales_dashboard.html", sales_metrics(days=days))
