@@ -41,9 +41,12 @@ def finance_metrics(*, days=30, now=None):
     rounded = lambda amount: int(amount.quantize(Decimal("1"), rounding=ROUND_HALF_UP))
     from apps.platform_admin.platform_expenses import expense_summary
     costs = expense_summary(days=days, now=now)
+    from apps.platform_admin.platform_refunds import refund_summary
+    refunds = refund_summary(days=days, now=now)
     repeat = current.filter(repeat_purchase=True)
     return {
-        "costs": costs, "net_recorded_cash": receipts - costs["total"],
+        "costs": costs, "refunds": refunds, "net_receipts": receipts - refunds["total"],
+        "net_recorded_cash": receipts - costs["total"] - refunds["total"],
         "days": days, "receipts": receipts, "previous_receipts": previous_receipts,
         "orders": current.count(), "buyers": current.values("salon_id").distinct().count(),
         "repeat_orders": repeat.count(), "repeat_receipts": repeat.aggregate(total=Sum("amount_toman"))["total"] or 0,

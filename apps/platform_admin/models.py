@@ -328,3 +328,17 @@ class PlatformExpense(TimeStampedModel):
     class Meta:
         ordering = ["-paid_on", "-pk"]
         constraints = [models.CheckConstraint(condition=models.Q(amount_toman__gt=0), name="plat_expense_positive")]
+
+
+class PlatformRefund(TimeStampedModel):
+    """Manual record of an externally completed refund; never initiates payment."""
+    order = models.ForeignKey(PlatformSubscriptionOrder, on_delete=models.PROTECT, related_name="refunds")
+    amount_toman = models.PositiveBigIntegerField()
+    refunded_on = models.DateField(db_index=True)
+    reference = models.CharField(max_length=120, unique=True)
+    reason = models.CharField(max_length=300)
+    recorded_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+
+    class Meta:
+        ordering = ["-refunded_on", "-pk"]
+        constraints = [models.CheckConstraint(condition=models.Q(amount_toman__gt=0), name="plat_refund_positive")]

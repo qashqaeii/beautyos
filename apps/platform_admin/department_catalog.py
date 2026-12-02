@@ -27,7 +27,7 @@ DEPARTMENTS = (
     ("finance", "درآمد و امور مالی", "wallet", (
         ("داشبورد مالی", "saas_finance", ""), ("اشتراک‌ها و پلن‌ها", "subscriptions", ""),
         ("سفارش‌ها و پرداخت‌ها", "subscriptions", ""), ("تمدید اشتراک‌ها", "subscriptions", "#subscription-health-heading"),
-        ("پرداخت ناموفق", None, ""), ("بازپرداخت‌ها", None, ""), ("هزینه پلتفرم", "platform_expenses", ""), ("جریان نقدی ثبت‌شده", "saas_finance", "#cash-flow"),
+        ("پرداخت ناموفق", None, ""), ("بازپرداخت‌ها", "platform_refunds", ""), ("هزینه پلتفرم", "platform_expenses", ""), ("جریان نقدی ثبت‌شده", "saas_finance", "#cash-flow"),
         ("اقتصاد مشتری CAC / LTV", None, ""), ("MRR / ARR", "saas_finance", "#recurring"), ("قیمت‌گذاری", None, ""), ("بودجه و پیش‌بینی مالی", None, ""),
     )),
     ("content", "سئو و بازاریابی محتوا", "search", (
