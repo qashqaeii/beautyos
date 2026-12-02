@@ -32,8 +32,8 @@ DEPARTMENTS = (
     )),
     ("content", "سئو و بازاریابی محتوا", "search", (
         ("داشبورد سئو", "seo_dashboard", ""), ("مدیریت مقالات", "articles", ""), ("تقویم محتوا", "seo_plans", ""), ("کلمات کلیدی", "seo_keywords", ""),
-        ("صفحات فرود", None, ""), ("تحلیل رقبا", None, ""), ("سرچ کنسول", None, ""), ("گوگل آنالیتیکس", None, ""),
-        ("سلامت فنی سئو", "seo_audit", ""), ("فرصت محتوایی", "seo_keywords", "?status=idea"), ("رسانه‌ها و تصاویر", "seo_audit", "?issue=cover"), ("تبدیل محتوا", None, ""),
+        ("صفحات فرود", "seo_landings", ""), ("تحلیل رقبا", "seo_competitors", ""), ("سرچ کنسول", "seo_dashboard", "#external-metrics"), ("گوگل آنالیتیکس", "seo_dashboard", "#external-metrics"),
+        ("سلامت فنی سئو", "seo_technical", ""), ("فرصت محتوایی", "seo_keywords", "?status=idea"), ("رسانه‌ها و تصاویر", "seo_audit", "?issue=cover"), ("تبدیل محتوا", "seo_conversions", ""),
     )),
     ("social", "شبکه‌های اجتماعی", "instagram", (
         ("داشبورد اجتماعی", None, ""), ("اینستاگرام", None, ""), ("تلگرام", None, ""), ("تقویم انتشار", None, ""),

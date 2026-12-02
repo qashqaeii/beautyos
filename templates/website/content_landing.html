@@ -1,0 +1,2 @@
+{% extends "layouts/public_site.html" %}
+{% block public_content %}<article class="pub3-article"><div class="pub3-article__container"><header class="pub3-article__header"><h1>{{ page.title }}</h1><p>{{ page.description }}</p></header><div class="pub3-article__content">{{ page.body|linebreaks }}</div><footer class="pub3-article__footer"><a href="{% url 'website:contact' %}">دریافت راهنمایی BeautyOS</a><a href="{% url 'website:features' %}">مشاهده امکانات</a></footer></div></article>{% endblock %}

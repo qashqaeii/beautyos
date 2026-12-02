@@ -47,7 +47,18 @@ class ActiveSalonSitemap(Sitemap):
         return salon.get_public_url()
 
 
+class PublishedLandingSitemap(Sitemap):
+    def items(self):
+        from apps.platform_admin.models import ContentLanding
+        return ContentLanding.objects.filter(is_published=True).order_by("pk")
+    def location(self, page):
+        return reverse("website:content_landing", kwargs={"slug":page.slug})
+    def lastmod(self, page):
+        return page.updated_at
+
+
 SITEMAPS = {
+    "landings": PublishedLandingSitemap,
     "pages": StaticPublicSitemap,
     "blog": PublishedBlogSitemap,
     "salons": ActiveSalonSitemap,

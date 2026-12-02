@@ -1,11 +1,17 @@
 from django.urls import path
 from apps.platform_admin.auth_views import PlatformLoginView
 
-from apps.platform_admin import views, subscription_views, department_views, sales_views, customer_success, feedback, saas_finance, platform_expenses, platform_refunds, platform_budget, expense_schedules, growth_dashboard, marketing_campaigns, marketing_channels, attribution, conversion_funnel, marketing_returns, audience_segments, subscription_coupons, referrals, growth_experiments, platform_workflows, sales_automation, communications, seo_workspace
+from apps.platform_admin import views, subscription_views, department_views, sales_views, customer_success, feedback, saas_finance, platform_expenses, platform_refunds, platform_budget, expense_schedules, growth_dashboard, marketing_campaigns, marketing_channels, attribution, conversion_funnel, marketing_returns, audience_segments, subscription_coupons, referrals, growth_experiments, platform_workflows, sales_automation, communications, seo_workspace, seo_extended
 
 app_name = "platform_admin"
 
 urlpatterns = [
+    path('seo/landings/', seo_extended.landings, name='seo_landings'),
+    path('seo/landings/<int:pk>/', seo_extended.landings, name='seo_landing_edit'),
+    path('seo/competitors/', seo_extended.competitors, name='seo_competitors'),
+    path('seo/metrics/<str:source>/', seo_extended.metrics, name='seo_metrics'),
+    path('seo/conversions/', seo_extended.conversions, name='seo_conversions'),
+    path('seo/technical/', seo_extended.technical, name='seo_technical'),
     path('seo/', seo_workspace.dashboard, name='seo_dashboard'),
     path('seo/plans/', seo_workspace.plans, name='seo_plans'),
     path('seo/plans/<int:pk>/', seo_workspace.plans, name='seo_plan_edit'),

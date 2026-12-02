@@ -618,3 +618,41 @@ class EditorialPlan(TimeStampedModel):
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
     class Meta:
         ordering = ["scheduled_on", "pk"]
+
+
+class ContentLanding(TimeStampedModel):
+    title = models.CharField(max_length=200)
+    slug = models.SlugField(max_length=120, unique=True, allow_unicode=True)
+    description = models.CharField(max_length=320)
+    body = models.TextField(max_length=15000)
+    is_published = models.BooleanField(default=False)
+    campaign = models.ForeignKey(MarketingCampaign, null=True, blank=True, on_delete=models.SET_NULL)
+
+    def __str__(self):
+        return self.title
+
+
+class SEOCompetitor(TimeStampedModel):
+    name = models.CharField(max_length=120)
+    url = models.URLField(max_length=500)
+    observed_on = models.DateField()
+    evidence = models.TextField(max_length=2000)
+    strengths = models.TextField(max_length=2000, blank=True)
+    gaps = models.TextField(max_length=2000, blank=True)
+    class Meta:
+        ordering = ["-observed_on", "-pk"]
+
+
+class SEOReportRow(TimeStampedModel):
+    source = models.CharField(max_length=8, choices=[("gsc","سرچ کنسول"),("ga4","آنالیتیکس")])
+    property_key = models.CharField(max_length=200)
+    day = models.DateField()
+    path = models.CharField(max_length=500)
+    visits = models.PositiveBigIntegerField()
+    impressions = models.PositiveBigIntegerField(null=True, blank=True)
+    position = models.DecimalField(max_digits=10, decimal_places=3, null=True, blank=True)
+    conversions = models.PositiveBigIntegerField(null=True, blank=True)
+    evidence = models.CharField(max_length=300)
+    class Meta:
+        ordering = ["-day","path","pk"]
+        constraints = [models.UniqueConstraint(fields=["source","property_key","day","path"],name="plat_seo_report_unique")]
