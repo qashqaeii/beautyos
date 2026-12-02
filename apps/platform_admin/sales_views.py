@@ -38,7 +38,7 @@ def sales_list(request):
     stage = request.GET.get("stage", "")
     if q:
         leads = leads.filter(Q(name__icontains=q) | Q(phone__icontains=q) | Q(source__icontains=q))
-    if stage in counts:
+    if stage in dict(SalesLead._meta.get_field("stage").choices):
         leads = leads.filter(stage=stage)
     elif stage == "due":
         leads = leads.filter(next_followup__lte=timezone.now()).exclude(stage__in=["won", "lost"])

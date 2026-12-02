@@ -83,6 +83,8 @@ def settle_verified_order(*, order_id, verifier):
         reason=f"تسویه سفارش اشتراک شماره {order.pk}",
         source="verified_provider",
     )
+    from apps.platform_admin.sales_lifecycle import record_verified_purchase
+    record_verified_purchase(order=order)
     return order, True
 
 

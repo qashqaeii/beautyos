@@ -50,6 +50,10 @@ def test_verified_payment_activates_once(pending_order):
     subscription.refresh_from_db()
     assert subscription.ends_at == first_end
     assert SubscriptionChangeLog.objects.filter(subscription=subscription).count() == 1
+    from apps.platform_admin.models import SalesLead
+    lead = SalesLead.objects.get(salon=pending_order.salon)
+    assert lead.stage == 'won'
+    assert lead.activities.count() == 1
 
 
 @pytest.mark.django_db
@@ -62,6 +66,8 @@ def test_invalid_proof_cannot_grant_subscription(pending_order):
     pending_order.refresh_from_db()
     assert pending_order.status == PlatformSubscriptionOrder.Status.PENDING
     assert not SalonSubscription.objects.filter(salon=pending_order.salon).exists()
+    from apps.platform_admin.models import SalesLead
+    assert not SalesLead.objects.filter(salon=pending_order.salon).exists()
 
 
 @pytest.mark.django_db
