@@ -12,6 +12,7 @@ from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Count, Q, Sum
+from django.db.models.functions import TruncDate
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -96,11 +97,46 @@ def _owner_name(salon):
     return membership.user if membership else None
 
 
+def _executive_overview(days):
+    """Read-only business metrics; platform receipts are separate from salon payments."""
+    from apps.platform_admin.saas_finance import finance_metrics
+    from apps.platform_admin.growth_dashboard import growth_metrics
+    from apps.platform_admin.models import SalesLead
+
+    now = timezone.now()
+    start = now - timedelta(days=days)
+    finance = finance_metrics(days=days, now=now)
+    growth = growth_metrics(days=days, now=now)
+    registered = Salon.objects.filter(created_at__gte=start, created_at__lt=now)
+    previous = Salon.objects.filter(
+        created_at__gte=start - timedelta(days=days), created_at__lt=start,
+    ).count()
+    counts = dict(registered.annotate(day=TruncDate("created_at")).order_by()
+                  .values("day").annotate(total=Count("pk")).values_list("day", "total"))
+    first = timezone.localtime(start).date()
+    last = timezone.localtime(now).date()
+    trend = [
+        {"date": first + timedelta(days=i), "count": counts.get(first + timedelta(days=i), 0)}
+        for i in range((last - first).days + 1)
+    ]
+    maximum = max((point["count"] for point in trend), default=0)
+    for point in trend:
+        point["height"] = round(100 * point["count"] / maximum) if maximum else 0
+    return {
+        "finance": finance, "growth": growth, "trend": trend,
+        "registered": sum(point["count"] for point in trend),
+        "previous_registered": previous, "trend_max": maximum,
+        "sales_due": SalesLead.objects.filter(next_followup__lte=now)
+            .exclude(stage__in=["won", "lost"]).count(),
+    }
+
+
 @platform_required
 def overview(request):
     days = _last_days(request)
     return render(request, "platform_admin/overview.html", {
         "days": days,
+        "executive": _executive_overview(days),
         "command": command_center_snapshot(days=days),
         "followups": followup_queue(),
         "kpis": _stats(days),
