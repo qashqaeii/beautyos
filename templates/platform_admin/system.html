@@ -3,6 +3,7 @@
 {% block control_content %}
 <div class="pc-exec pc-system">
 <header class="pc-exec__heading"><div class="pc-exec__title"><span class="pc-exec__brand-icon"><i data-lucide="settings-2" aria-hidden="true"></i></span><div><h1>وضعیت سیستم</h1><p>نمای پیکربندی و آمادگی سرویس‌ها، بدون نمایش اطلاعات محرمانه</p></div></div><a class="pc-directory__report" href="{% url 'platform_admin:audit' %}"><i data-lucide="shield-check" aria-hidden="true"></i> لاگ‌ها و رویدادها</a></header>
+<nav class="sales-nav"><a href="{% url 'platform_admin:operations_health' %}">سلامت عملیاتی</a><a href="{% url 'platform_admin:operations_team' %}">تیم داخلی</a></nav>
 <div class="pc-kpis pc-kpis--three">
   <article class="pc-kpi"><div class="pc-kpi__head"><span>حالت دیباگ</span><i data-lucide="shield"></i></div><strong class="pc-kpi__text {% if diagnostics.debug_disabled %}is-good{% else %}is-warn{% endif %}">{% if diagnostics.debug_disabled %}غیرفعال{% else %}فعال{% endif %}</strong><p>{% if diagnostics.debug_disabled %}مناسب محیط انتشار{% else %}در محیط توسعه قابل انتظار است؛ برای پروداکشن غیرفعال شود{% endif %}</p></article>
   <article class="pc-kpi"><div class="pc-kpi__head"><span>تنظیمات ارائه‌دهنده پیامک</span><i data-lucide="message-square"></i></div><strong class="pc-kpi__text {% if diagnostics.sms_provider_configured %}is-good{% else %}is-warn{% endif %}">{% if diagnostics.sms_provider_configured %}کلید تنظیم شده{% else %}بدون کلید{% endif %}</strong><p>فقط وضعیت تنظیم کلید بررسی می‌شود؛ ارسال واقعی جداگانه نیازمند تست است.</p></article>
