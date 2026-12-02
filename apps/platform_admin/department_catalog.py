@@ -21,8 +21,8 @@ DEPARTMENTS = (
     ("customers", "مدیریت و موفقیت مشتریان", "heart-handshake", (
         ("مدیریت سالن‌ها", "salons", ""), ("پرونده سالن", "salons", ""), ("راه‌اندازی ناتمام", "salons", "?status=setup"),
         ("موفقیت مشتریان", "customer_success", ""), ("امتیاز سلامت", "customer_success", "#health-directory"), ("نگهداشت و ریزش", "customer_success", "#retention"),
-        ("بازیابی مشتری", "success_tasks", "?kind=recovery"), ("رضایت CSAT", None, ""), ("وفاداری NPS", None, ""),
-        ("مصاحبه مشتریان", None, ""), ("درخواست امکانات", None, ""),
+        ("بازیابی مشتری", "success_tasks", "?kind=recovery"), ("رضایت CSAT", "customer_feedback", "?kind=csat"), ("وفاداری NPS", "customer_feedback", "?kind=nps"),
+        ("مصاحبه مشتریان", "customer_feedback", "?kind=interview"), ("درخواست امکانات", "customer_feedback", "?kind=feature"),
     )),
     ("finance", "درآمد و امور مالی", "wallet", (
         ("داشبورد مالی", "department", "#metrics"), ("اشتراک‌ها و پلن‌ها", "subscriptions", ""),
@@ -52,7 +52,7 @@ DEPARTMENTS = (
     )),
     ("support", "پشتیبانی و تجربه مشتری", "headset", (
         ("صندوق پشتیبانی", "support", ""), ("پیام‌های سایت", "inquiries", ""), ("عملکرد پشتیبانی", "department", "#metrics"),
-        ("زمان پاسخ SLA", None, ""), ("مرکز بازخورد", None, ""), ("شکایات", None, ""), ("پایگاه دانش", None, ""), ("سؤالات متداول", None, ""),
+        ("زمان پاسخ SLA", None, ""), ("مرکز بازخورد", "customer_feedback", ""), ("شکایات", "customer_feedback", "?kind=complaint"), ("پایگاه دانش", None, ""), ("سؤالات متداول", None, ""),
     )),
     ("system", "عملیات و مدیریت سیستم", "settings-2", (
         ("مدیریت کاربران", "users", ""), ("تیم داخلی", None, ""), ("نقش‌ها و دسترسی‌ها", None, ""),

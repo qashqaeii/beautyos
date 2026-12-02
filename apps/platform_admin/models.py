@@ -276,3 +276,36 @@ class CustomerSuccessTask(TimeStampedModel):
 
     class Meta:
         ordering = ["due_at", "pk"]
+
+
+class CustomerFeedback(TimeStampedModel):
+    class Kind(models.TextChoices):
+        CSAT = "csat", "رضایت مشتری"
+        NPS = "nps", "وفاداری مشتری"
+        FEATURE = "feature", "درخواست امکانات"
+        INTERVIEW = "interview", "مصاحبه مشتری"
+        COMPLAINT = "complaint", "شکایت"
+
+    class Status(models.TextChoices):
+        NEW = "new", "جدید"
+        REVIEW = "review", "در حال بررسی"
+        CLOSED = "closed", "بسته"
+
+    salon = models.ForeignKey("salons.Salon", on_delete=models.CASCADE, related_name="platform_feedback")
+    kind = models.CharField(max_length=20, choices=Kind.choices, db_index=True)
+    score = models.PositiveSmallIntegerField(null=True, blank=True)
+    comment = models.TextField(max_length=3000, blank=True)
+    source = models.CharField(max_length=120)
+    received_at = models.DateTimeField(db_index=True)
+    recorded_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.NEW, db_index=True)
+
+    class Meta:
+        ordering = ["-received_at", "-pk"]
+        constraints = [
+            models.CheckConstraint(condition=(
+                models.Q(kind="csat", score__isnull=False, score__gte=1, score__lte=5)
+                | models.Q(kind="nps", score__isnull=False, score__gte=0, score__lte=10)
+                | models.Q(kind__in=["feature", "interview", "complaint"], score__isnull=True)
+            ), name="plat_feedback_valid_score"),
+        ]
