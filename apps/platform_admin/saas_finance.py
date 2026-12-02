@@ -39,8 +39,11 @@ def finance_metrics(*, days=30, now=None):
         monthly += Decimal(amount) * Decimal(30) / Decimal(period)
         covered += 1
     rounded = lambda amount: int(amount.quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+    from apps.platform_admin.platform_expenses import expense_summary
+    costs = expense_summary(days=days, now=now)
     repeat = current.filter(repeat_purchase=True)
     return {
+        "costs": costs, "net_recorded_cash": receipts - costs["total"],
         "days": days, "receipts": receipts, "previous_receipts": previous_receipts,
         "orders": current.count(), "buyers": current.values("salon_id").distinct().count(),
         "repeat_orders": repeat.count(), "repeat_receipts": repeat.aggregate(total=Sum("amount_toman"))["total"] or 0,
