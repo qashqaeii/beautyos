@@ -1,11 +1,18 @@
 from django.urls import path
 from apps.platform_admin.auth_views import PlatformLoginView
 
-from apps.platform_admin import views, subscription_views, department_views, sales_views, customer_success, feedback, saas_finance, platform_expenses, platform_refunds, platform_budget, expense_schedules, growth_dashboard, marketing_campaigns, marketing_channels, attribution, conversion_funnel, marketing_returns, audience_segments, subscription_coupons, referrals, growth_experiments, platform_workflows, sales_automation, communications, seo_workspace, seo_extended, social_workspace
+from apps.platform_admin import views, subscription_views, department_views, sales_views, customer_success, feedback, saas_finance, platform_expenses, platform_refunds, platform_budget, expense_schedules, growth_dashboard, marketing_campaigns, marketing_channels, attribution, conversion_funnel, marketing_returns, audience_segments, subscription_coupons, referrals, growth_experiments, platform_workflows, sales_automation, communications, seo_workspace, seo_extended, social_workspace, business_intelligence
 
 app_name = "platform_admin"
 
 urlpatterns = [
+    path('bi/', business_intelligence.dashboard, name='bi_dashboard'),
+    path('bi/cohorts/', business_intelligence.cohorts, name='bi_cohorts'),
+    path('bi/journey/', business_intelligence.journey, name='bi_journey'),
+    path('bi/quality/', business_intelligence.quality, name='bi_quality'),
+    path('bi/roadmap/', business_intelligence.roadmap, name='bi_roadmap'),
+    path('bi/roadmap/<int:pk>/', business_intelligence.roadmap, name='bi_roadmap_edit'),
+    path('bi/export/', business_intelligence.export, name='bi_export'),
     path('social/', social_workspace.dashboard, name='social_dashboard'),
     path('social/<str:section>/', social_workspace.desk, name='social_desk'),
     path('social/<str:section>/<int:pk>/', social_workspace.desk, name='social_edit'),

@@ -40,10 +40,10 @@ DEPARTMENTS = (
         ("بانک ایده", "social_dashboard", "#ideas"), ("تعامل مخاطبان", "social_dashboard", "#engagement"), ("تبدیل به مشتری", "social_dashboard", "#conversion"), ("اینفلوئنسرها", "social_dashboard", "#partners"),
     )),
     ("intelligence", "هوشمندی کسب‌وکار و محصول", "brain", (
-        ("تحلیل رفتار", "reports", ""), ("استفاده از امکانات", "reports", "#product-performance-heading"),
-        ("تحلیل گروهی Cohort", None, ""), ("گزارش‌های مدیریتی", "reports", ""), ("عملکرد محصول", "reports", ""),
-        ("شاخص ستاره شمالی", "department", "#metrics"), ("مسیر کاربران", None, ""), ("نقشه راه محصول", None, ""),
-        ("اولویت‌بندی امکانات", None, ""), ("کیفیت داده", None, ""), ("خروجی گزارش‌ها", None, ""),
+        ("تحلیل رفتار", "bi_dashboard", ""), ("استفاده از امکانات", "bi_dashboard", "#features"),
+        ("تحلیل گروهی Cohort", "bi_cohorts", ""), ("گزارش‌های مدیریتی", "reports", ""), ("عملکرد محصول", "bi_dashboard", ""),
+        ("شاخص ستاره شمالی", "bi_dashboard", "#north-star"), ("مسیر کاربران", "bi_journey", ""), ("نقشه راه محصول", "bi_roadmap", ""),
+        ("اولویت‌بندی امکانات", "bi_roadmap", ""), ("کیفیت داده", "bi_quality", ""), ("خروجی گزارش‌ها", "bi_dashboard", "#exports"),
     )),
     ("automation", "اتوماسیون و ارتباطات", "workflow", (
         ("گردش‌کارهای خودکار", "platform_workflows", ""), ("اتوماسیون بازاریابی", "platform_communications", ""), ("اتوماسیون فروش", "sales_automation", ""),

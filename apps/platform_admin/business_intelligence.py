@@ -1,0 +1,178 @@
+"""Privacy-minimal, salon-level product intelligence using recorded business events."""
+import csv
+from datetime import datetime,time,timedelta
+from django import forms
+from django.contrib.auth import get_user_model
+from django.db import transaction
+from django.db.models import Count,Sum,Exists,OuterRef,F,Q,Subquery,FloatField,ExpressionWrapper
+from django.core.paginator import Paginator
+from django.http import HttpResponse
+from django.shortcuts import render,redirect,get_object_or_404
+from django.utils import timezone
+from django.views.decorators.http import require_GET,require_http_methods
+from apps.core.utils.dates import to_jalali
+from apps.platform_admin.guards import platform_required
+from apps.platform_admin.marketing_campaigns import JalaliDateField
+from apps.platform_admin.models import PlatformActivityEvent,PlatformSubscriptionOrder,ProductRoadmapItem
+from apps.salons.models import Salon
+
+VALUE_EVENTS=("appointment_completed","invoice_created")
+
+
+def midnight(day):
+    return timezone.make_aware(datetime.combine(day,time.min))
+
+
+def window(request):
+    raw=request.GET.get("days","30")
+    return int(raw) if raw in ("7","30","90") else 30
+
+
+def ratio(n,d):
+    return round(100*n/d,1) if d else None
+
+
+def product_metrics(days=30,now=None):
+    now=now or timezone.now()
+    start=midnight(timezone.localdate(now)-timedelta(days=days-1))
+    salons=Salon.objects.filter(created_at__lte=now)
+    events=PlatformActivityEvent.objects.filter(occurred_at__gte=start,occurred_at__lte=now,occurred_at__gte=F("salon__created_at"),
+        kind__in=PlatformActivityEvent.Kind.values)
+    observed=events.values("salon_id").distinct().count()
+    by_kind={r["kind"]:r for r in events.order_by().values("kind").annotate(salons=Count("salon_id",distinct=True),volume=Sum("count"))}
+    rows=[]
+    for kind,label in PlatformActivityEvent.Kind.choices:
+        row=by_kind.get(kind,{})
+        n=row.get("salons",0)
+        rows.append({"label":label,"salons":n,"volume":row.get("volume",0),"rate":ratio(n,observed)})
+    week=midnight(timezone.localdate(now)-timedelta(days=6))
+    north=PlatformActivityEvent.objects.filter(kind__in=VALUE_EVENTS,occurred_at__gte=week,occurred_at__lte=now,
+        occurred_at__gte=F("salon__created_at")).values("salon_id").distinct().count()
+    return {"days":days,"registered":salons.count(),"new":salons.filter(created_at__gte=start).count(),
+        "observed":observed,"north":north,"rows":rows}
+
+
+def cohort_rows(now=None):
+    now=now or timezone.now()
+    today=timezone.localdate(now)
+    current=today-timedelta(days=(today.weekday()+2)%7)
+    rows=[]
+    for offset in range(12,0,-1):
+        start=midnight(current-timedelta(weeks=offset))
+        end=start+timedelta(days=7)
+        base=Salon.objects.filter(created_at__gte=start,created_at__lt=end)
+        total=base.count()
+        cells=[]
+        for i in range(5):
+            # Equal elapsed 7-day windows per salon, not calendar-week survival.
+            left=F("salon__created_at")+timedelta(days=7*i)
+            right=F("salon__created_at")+timedelta(days=7*(i+1))
+            mature=base.filter(created_at__lte=now-timedelta(days=7*(i+1)))
+            denominator=mature.count()
+            event=PlatformActivityEvent.objects.filter(salon_id=OuterRef("pk"),kind__in=VALUE_EVENTS,
+                occurred_at__gte=left,occurred_at__lt=right,occurred_at__lte=now)
+            active=mature.filter(Exists(event)).count()
+            cells.append({"eligible":denominator,"active":active,"rate":ratio(active,denominator)})
+        rows.append({"start":timezone.localdate(start),"total":total,"cells":cells})
+    return rows
+
+
+def journey_metrics(now=None):
+    now=now or timezone.now()
+    horizon=timedelta(days=30)
+    base=Salon.objects.filter(created_at__gte=now-timedelta(days=90),created_at__lte=now-horizon)
+    base=base.annotate(deadline=F("created_at")+horizon)
+    setup=Q(settings__onboarding_completed_at__gte=F("created_at"),settings__onboarding_completed_at__lte=F("deadline"))
+    activity=PlatformActivityEvent.objects.filter(salon_id=OuterRef("pk"),kind__in=VALUE_EVENTS,
+        occurred_at__gte=OuterRef("settings__onboarding_completed_at"),occurred_at__lte=OuterRef("deadline")).order_by("occurred_at","pk")
+    base=base.annotate(first_value=Subquery(activity.values("occurred_at")[:1]))
+    activated=setup & Q(first_value__isnull=False)
+    paid=PlatformSubscriptionOrder.objects.filter(salon_id=OuterRef("pk"),status="verified",verified_at__gte=OuterRef("first_value"),verified_at__lte=OuterRef("deadline"))
+    base=base.annotate(paid_after=Exists(paid))
+    counts=[base.count(),base.filter(setup).count(),base.filter(activated).count(),base.filter(activated,paid_after=True).count()]
+    labels=["ثبت‌نام","تکمیل راه‌اندازی","اولین تکمیل نوبت یا صدور فاکتور","خرید تأییدشده پس از فعال‌سازی"]
+    return [{"label":label,"count":n,"rate":ratio(n,counts[0]),"step_rate":ratio(n,counts[i-1]) if i else ratio(n,n)} for i,(label,n) in enumerate(zip(labels,counts))]
+
+
+@platform_required
+@require_GET
+def dashboard(request):
+    return render(request,"platform_admin/bi_dashboard.html",product_metrics(window(request)))
+
+
+@platform_required
+@require_GET
+def cohorts(request):
+    return render(request,"platform_admin/bi_analysis.html",{"title":"تحلیل گروهی مشتریان","kind":"cohort","rows":cohort_rows(),"weeks":range(5)})
+
+
+@platform_required
+@require_GET
+def journey(request):
+    return render(request,"platform_admin/bi_analysis.html",{"title":"مسیر فعال‌سازی","kind":"journey","rows":journey_metrics()})
+
+
+@platform_required
+@require_GET
+def quality(request):
+    now=timezone.now()
+    events=PlatformActivityEvent.objects.all()
+    orders=PlatformSubscriptionOrder.objects.filter(status="verified")
+    valid_events=events.filter(kind__in=PlatformActivityEvent.Kind.values,occurred_at__lte=now,occurred_at__gte=F("salon__created_at"))
+    rows=[
+        ("رویداد با تاریخ آینده",events.filter(occurred_at__gt=now).count()),
+        ("رویداد پیش از ثبت سالن",events.filter(occurred_at__lt=F("salon__created_at")).count()),
+        ("نوع رویداد خارج از فهرست مجاز",events.exclude(kind__in=PlatformActivityEvent.Kind.values).count()),
+        ("سالن بدون رویداد معتبر ثبت‌شده",Salon.objects.exclude(pk__in=valid_events.values("salon_id")).count()),
+        ("سفارش تأییدشده بدون زمان تأیید",orders.filter(verified_at__isnull=True).count()),
+        ("سفارش تأییدشده پیش از ایجاد",orders.filter(verified_at__lt=F("created_at")).count()),
+    ]
+    return render(request,"platform_admin/bi_analysis.html",{"title":"کیفیت داده","kind":"quality","checks":rows})
+
+
+class RoadmapForm(forms.ModelForm):
+    target_on=JalaliDateField(required=False,label="موعد شمسی")
+    class Meta:
+        model=ProductRoadmapItem
+        fields=("title","problem","evidence","reach","impact","confidence","effort","status","target_on","owner")
+        labels={"title":"عنوان","problem":"مسئله","evidence":"شواهد و مبنای برآورد","reach":"تعداد سالن هدف در ۹۰ روز","impact":"اثر","confidence":"اطمینان درصد","effort":"نفرروز تلاش","status":"وضعیت","owner":"مسئول"}
+    def __init__(self,*args,**kwargs):
+        super().__init__(*args,**kwargs)
+        self.fields["owner"].queryset=get_user_model().objects.filter(is_active=True,is_superuser=True)
+        if self.initial.get("target_on"):
+            self.initial["target_on"]=to_jalali(self.initial["target_on"])
+    def clean(self):
+        data=super().clean()
+        if not 0<=(data.get("confidence") if data.get("confidence") is not None else -1)<=100:
+            self.add_error("confidence","اطمینان باید ۰ تا ۱۰۰ باشد.")
+        if (data.get("effort") or 0)<1:
+            self.add_error("effort","حداقل یک نفرروز.")
+        return data
+
+
+@platform_required
+@require_http_methods(["GET","POST"])
+@transaction.atomic
+def roadmap(request,pk=None):
+    item=get_object_or_404(ProductRoadmapItem.objects.select_for_update(),pk=pk) if pk else None
+    form=RoadmapForm(request.POST if request.method=="POST" else None,instance=item)
+    if request.method=="POST" and form.is_valid():
+        form.save()
+        return redirect("platform_admin:bi_roadmap")
+    qs=ProductRoadmapItem.objects.annotate(score=ExpressionWrapper(1.0*F("reach")*F("impact")*F("confidence")/100/F("effort"),output_field=FloatField())).order_by("-score","pk")
+    return render(request,"platform_admin/bi_roadmap.html",{"form":form,"page":Paginator(qs,25).get_page(request.GET.get("page"))})
+
+
+@platform_required
+@require_GET
+def export(request):
+    response=HttpResponse(content_type="text/csv; charset=utf-8")
+    response["Content-Disposition"]='attachment; filename="beautyos-product-metrics.csv"'
+    response["Cache-Control"]="no-store"
+    response.write("\ufeff")
+    writer=csv.writer(response)
+    data=product_metrics(window(request))
+    writer.writerow(["بازه روز","امکان","تعداد سالن","حجم ثبت‌شده","درصد از سالن‌های مشاهده‌شده"])
+    for row in data["rows"]:
+        writer.writerow([data["days"],row["label"],row["salons"],row["volume"],row["rate"] if row["rate"] is not None else ""])
+    return response
