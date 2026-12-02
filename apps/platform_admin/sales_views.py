@@ -108,10 +108,11 @@ def sales_move(request, pk):
 @require_http_methods(["GET"])
 def sales_calendar(request):
     from datetime import date, timedelta
-    from django.core.exceptions import ValidationError
     today = timezone.localdate()
     try:
         start = date.fromisoformat(request.GET.get("week", today.isoformat()))
+        if not 1900 <= start.year <= 2100:
+            raise ValueError("unsupported calendar year")
         start -= timedelta(days=(start.weekday()+2)%7)
         end = start + timedelta(days=7)
         previous = start - timedelta(days=7)
