@@ -36,9 +36,9 @@ def product_metrics(days=30,now=None):
     now=now or timezone.now()
     start=midnight(timezone.localdate(now)-timedelta(days=days-1))
     salons=Salon.objects.filter(created_at__lte=now)
-    events=PlatformActivityEvent.objects.filter(occurred_at__gte=start,occurred_at__lte=now,occurred_at__gte=F("salon__created_at"),
+    events=PlatformActivityEvent.objects.filter(Q(occurred_at__gte=F("salon__created_at")),occurred_at__gte=start,occurred_at__lte=now,
         kind__in=PlatformActivityEvent.Kind.values)
-    observed=events.values("salon_id").distinct().count()
+    observed=events.order_by().values("salon_id").distinct().count()
     by_kind={r["kind"]:r for r in events.order_by().values("kind").annotate(salons=Count("salon_id",distinct=True),volume=Sum("count"))}
     rows=[]
     for kind,label in PlatformActivityEvent.Kind.choices:
@@ -46,8 +46,7 @@ def product_metrics(days=30,now=None):
         n=row.get("salons",0)
         rows.append({"label":label,"salons":n,"volume":row.get("volume",0),"rate":ratio(n,observed)})
     week=midnight(timezone.localdate(now)-timedelta(days=6))
-    north=PlatformActivityEvent.objects.filter(kind__in=VALUE_EVENTS,occurred_at__gte=week,occurred_at__lte=now,
-        occurred_at__gte=F("salon__created_at")).values("salon_id").distinct().count()
+    north=PlatformActivityEvent.objects.filter(Q(occurred_at__gte=F("salon__created_at")),kind__in=VALUE_EVENTS,occurred_at__gte=week,occurred_at__lte=now).order_by().values("salon_id").distinct().count()
     return {"days":days,"registered":salons.count(),"new":salons.filter(created_at__gte=start).count(),
         "observed":observed,"north":north,"rows":rows}
 

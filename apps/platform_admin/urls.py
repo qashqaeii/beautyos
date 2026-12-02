@@ -1,7 +1,7 @@
 from django.urls import path
 from apps.platform_admin.auth_views import PlatformLoginView
 
-from apps.platform_admin import views, subscription_views, department_views, sales_views, customer_success, feedback, saas_finance, platform_expenses, platform_refunds, platform_budget, expense_schedules, growth_dashboard, marketing_campaigns, marketing_channels, attribution, conversion_funnel, marketing_returns, audience_segments, subscription_coupons, referrals, growth_experiments, platform_workflows, sales_automation, communications, seo_workspace, seo_extended, social_workspace, business_intelligence, support_center, operations_center
+from apps.platform_admin import views, subscription_views, department_views, sales_views, customer_success, feedback, saas_finance, platform_expenses, platform_refunds, platform_budget, expense_schedules, growth_dashboard, marketing_campaigns, marketing_channels, attribution, conversion_funnel, marketing_returns, audience_segments, subscription_coupons, referrals, growth_experiments, platform_workflows, sales_automation, communications, seo_workspace, seo_extended, social_workspace, business_intelligence, support_center, operations_center, operations_registry
 
 app_name = "platform_admin"
 
@@ -100,6 +100,9 @@ urlpatterns = [
     path("articles/new/", views.article_edit, name="article_new"),
     path("articles/<int:article_id>/", views.article_edit, name="article_edit"),
     path("audit/", views.audit, name="audit"),
+    path("system/registry/", operations_registry.desk, name="operations_registry"),
+    path("system/registry/<int:pk>/close/", operations_registry.close, name="operations_record_close"),
+    path("system/access/", operations_registry.access, name="operations_access"),
     path("system/health/", operations_center.health, name="operations_health"),
     path("system/team/", operations_center.team, name="operations_team"),
     path("system/", views.system, name="system"),

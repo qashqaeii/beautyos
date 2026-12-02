@@ -55,10 +55,10 @@ DEPARTMENTS = (
         ("زمان پاسخ SLA", "support_center", "#sla"), ("مرکز بازخورد", "customer_feedback", ""), ("شکایات", "customer_feedback", "?kind=complaint"), ("پایگاه دانش", "support_knowledge", ""), ("سؤالات متداول", "support_knowledge", "?kind=faq"),
     )),
     ("system", "عملیات و مدیریت سیستم", "settings-2", (
-        ("مدیریت کاربران", "users", ""), ("تیم داخلی", "operations_team", ""), ("نقش‌ها و دسترسی‌ها", None, ""),
-        ("امنیت و لاگ‌ها", "audit", ""), ("وضعیت پیکربندی سیستم", "operations_health", ""), ("مانیتورینگ خطا", None, ""),
-        ("نسخه‌ها و انتشار", None, ""), ("پشتیبان‌گیری و بازیابی", None, ""), ("یکپارچه‌سازی‌ها", "operations_health", "#integrations"),
-        ("حریم خصوصی داده‌ها", None, ""), ("تنظیمات پلتفرم", None, ""),
+        ("مدیریت کاربران", "users", ""), ("تیم داخلی", "operations_team", ""), ("نقش‌ها و دسترسی‌ها", "operations_access", ""),
+        ("امنیت و لاگ‌ها", "audit", ""), ("وضعیت پیکربندی سیستم", "operations_health", ""), ("مانیتورینگ خطا", "operations_registry", "?kind=incident"),
+        ("نسخه‌ها و انتشار", "operations_registry", "?kind=release"), ("پشتیبان‌گیری و بازیابی", "operations_registry", "?kind=backup"), ("یکپارچه‌سازی‌ها", "operations_health", "#integrations"),
+        ("حریم خصوصی داده‌ها", "operations_registry", "?kind=privacy"), ("تنظیمات پلتفرم", "operations_registry", "?kind=config"),
     )),
 )
 

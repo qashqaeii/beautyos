@@ -751,3 +751,17 @@ class SupportKnowledge(TimeStampedModel):
     is_active = models.BooleanField(default=False)
     class Meta:
         ordering = ["-updated_at","-pk"]
+
+
+class OperationsRecord(TimeStampedModel):
+    kind = models.CharField(max_length=16,choices=[("incident","رخداد"),("release","انتشار"),("backup","پشتیبان‌گیری"),("restore","آزمون بازیابی"),("privacy","حریم خصوصی"),("config","درخواست تغییر تنظیمات"),("security","بازبینی امنیت"),("health","بررسی سلامت")])
+    title = models.CharField(max_length=180)
+    severity = models.CharField(max_length=12,choices=[("normal","عادی"),("high","بالا"),("critical","بحرانی")],default="normal")
+    evidence = models.TextField(max_length=2000)
+    status = models.CharField(max_length=12,choices=[("open","باز"),("closed","بسته")],default="open")
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL,null=True,on_delete=models.SET_NULL,related_name="+")
+    closed_by = models.ForeignKey(settings.AUTH_USER_MODEL,null=True,blank=True,on_delete=models.SET_NULL,related_name="+")
+    closed_at = models.DateTimeField(null=True,blank=True)
+    resolution = models.TextField(max_length=2000,blank=True)
+    class Meta:
+        ordering = ["-created_at","-pk"]
