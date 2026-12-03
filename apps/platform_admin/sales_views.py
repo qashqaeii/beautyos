@@ -12,12 +12,39 @@ from apps.platform_admin.guards import platform_required
 from apps.platform_admin.models import SalesLead, SalesActivity
 
 
+class JalaliFollowupWidget(forms.MultiWidget):
+    def __init__(self):
+        from apps.core.widgets import JalaliDateWidget
+        super().__init__([JalaliDateWidget(attrs={"portal_target":"#lead-create-dialog"}), forms.TimeInput(format="%H:%M", attrs={"type":"time","aria-label":"ساعت پیگیری"})])
+
+    def decompress(self, value):
+        if not value:
+            return [None,None]
+        if timezone.is_aware(value):
+            value=timezone.localtime(value)
+        return [value.date(),value.time()]
+
+
+class JalaliFollowupField(forms.MultiValueField):
+    def __init__(self, **kwargs):
+        super().__init__(fields=(forms.DateField(required=False),forms.TimeField(required=False)),
+            require_all_fields=False,widget=JalaliFollowupWidget(),**kwargs)
+
+    def compress(self, values):
+        from datetime import datetime
+        if not values or not any(values):
+            return None
+        if len(values)!=2 or not all(values):
+            raise forms.ValidationError("تاریخ و ساعت پیگیری را کامل وارد کنید.")
+        return forms.DateTimeField().clean(datetime.combine(*values))
+
+
 class LeadForm(forms.ModelForm):
+    next_followup = JalaliFollowupField(required=False,label="پیگیری بعدی (شمسی)")
     class Meta:
         model = SalesLead
         fields = ("name", "phone", "source", "stage", "score", "next_followup", "loss_reason", "salon", "owner")
         labels = dict(name="نام سالن", phone="تلفن", source="منبع جذب", stage="مرحله", score="امتیاز از ۱۰۰", next_followup="پیگیری بعدی", loss_reason="دلیل عدم خرید", salon="سالن ثبت‌شده", owner="مسئول فروش")
-        widgets = {"next_followup": forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M")}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -136,6 +163,8 @@ def sales_edit(request, pk=None):
     previous_owner_id = lead.owner_id
     previous_stage = lead.stage
     form = LeadForm(request.POST if request.method == "POST" and request.POST.get("action") != "activity" else None, instance=lead)
+    if not modal:
+        form.fields["next_followup"].widget.widgets[0].attrs["portal_target"] = "body"
     activity = ActivityForm(request.POST if request.method == "POST" and request.POST.get("action") == "activity" else None)
     if request.method == "POST":
         if request.POST.get("action") == "activity":
