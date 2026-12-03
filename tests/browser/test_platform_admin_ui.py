@@ -89,6 +89,22 @@ def test_platform_control_center_responsive_and_private(
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 3")
 
             assert page.locator('link[href*="phase7-ui-polish.css"]').count() == 1
+        for finance_tab in ("overview", "revenue", "expenses", "budget", "refunds", "economics"):
+            url = live_server.url + reverse("platform_admin:saas_finance") + "?days=30&tab=" + finance_tab
+            response = page.goto(url, wait_until="load")
+            assert response and response.status == 200, finance_tab
+            assert page.locator(".fc-tabs a").count() == 6
+            assert page.locator(".fc-tabs a[aria-current=page]").count() == 1
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 3")
+            if finance_tab == "overview":
+                chart = page.locator(".fc-chart-svg")
+                assert chart.locator("polyline").count() == 3
+                assert chart.bounding_box()["width"] > 150
+                assert chart.bounding_box()["height"] >= 170
+                assert page.locator(".fc-card").count() == 6
+                exported = page.request.get(url + "&export=csv")
+                assert exported.status == 200
+                assert "text/csv" in exported.headers["content-type"]
         for report_tab in ("overview", "finance", "growth", "salons", "retention", "sales", "support", "subscriptions"):
             report_url = live_server.url + reverse("platform_admin:reports") + "?days=7&tab=" + report_tab
             response = page.goto(report_url, wait_until="load")
