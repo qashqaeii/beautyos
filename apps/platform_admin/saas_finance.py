@@ -1,7 +1,7 @@
 """Verified subscription collections and explicitly labelled recurring-value estimate."""
 from datetime import timedelta
 from decimal import Decimal, ROUND_HALF_UP
-from django.db.models import Count, Sum, OuterRef, Subquery, Exists
+from django.db.models import Count, Sum, OuterRef, Subquery, Exists, Q
 from django.shortcuts import render
 from django.http import HttpResponse
 from django.db.models.functions import TruncDate
@@ -128,6 +128,70 @@ def dashboard_details(*, days, now, data):
                 if data["previous_receipts"] else None}
 
 
+def revenue_details(*, days, now, data):
+    """Read-only collection analysis with aligned rolling periods."""
+    from apps.core.utils.dates import to_jalali
+
+    start = now - timedelta(days=days)
+    prior = start - timedelta(days=days)
+    verified = PlatformSubscriptionOrder.objects.filter(
+        status=PlatformSubscriptionOrder.Status.VERIFIED, verified_at__lte=now,
+    )
+    current = verified.filter(verified_at__gte=start)
+    previous = verified.filter(verified_at__gte=prior, verified_at__lt=start)
+    def daily(qs):
+        return dict(qs.annotate(day=TruncDate("verified_at")).order_by()
+                    .values("day").annotate(total=Sum("amount_toman")).values_list("day","total"))
+    curr, prev = daily(current), daily(previous)
+    first, prev_first, today = map(timezone.localdate, (start, prior, now))
+    points = []
+    for i in range((today-first).days+1):
+        day, old_day = first+timedelta(days=i), prev_first+timedelta(days=i)
+        points.append({"date":to_jalali(day),"prior_date":to_jalali(old_day),
+                       "current":curr.get(day,0),"previous":prev.get(old_day,0)})
+    peak = max((max(p["current"],p["previous"]) for p in points),default=0)
+    step = max(1,(peak+3)//4)
+    for i,p in enumerate(points):
+        p["x"] = f"{100+650*i/max(1,len(points)-1):.2f}"
+        p["y"] = f"{190-156*p['current']/(step*4):.2f}"
+        p["old_y"] = f"{190-156*p['previous']/(step*4):.2f}"
+        p["tick"] = i in {0,(len(points)-1)//3,2*(len(points)-1)//3,len(points)-1}
+    paid = verified.filter(amount_toman__gt=0)
+    paid_current = paid.filter(verified_at__gte=start)
+    earlier = paid.filter(salon_id=OuterRef("salon_id")).filter(
+        Q(verified_at__lt=OuterRef("verified_at")) |
+        Q(verified_at=OuterRef("verified_at"),pk__lt=OuterRef("pk")))
+    classified = paid_current.annotate(is_repeat=Exists(earlier))
+    first_orders = classified.filter(is_repeat=False)
+    repeat = classified.filter(is_repeat=True)
+    colors = ["#a66e72","#718d80","#bb9868","#8e84aa","#cf9e98","#789aa6"]
+    total = data["receipts"]
+    offset = 0
+    plans = []
+    # Group by actual plan identity, not just its mutable display name.
+    plan_rows = current.order_by().values("plan_id","plan__name").annotate(
+        orders=Count("pk"),buyers=Count("salon_id",distinct=True),receipts=Sum("amount_toman")
+    ).order_by("-receipts","plan_id")
+    for i,row in enumerate(plan_rows):
+        share = 100*row["receipts"]/total if total else 0
+        row.update(share=round(share,1),arc=f"{share:.6f} {100-share:.6f}",
+                   offset=f"{-offset:.6f}",color=colors[i%len(colors)])
+        offset += share
+        plans.append(row)
+    return {
+        "revenue_points":points,"revenue_peak":peak,
+        "revenue_axes":[{"y":190-39*i,"value":step*i} for i in range(5)],
+        "current_line":" ".join(p["x"]+","+p["y"] for p in points),
+        "previous_line":" ".join(p["x"]+","+p["old_y"] for p in points),
+        "first_orders_count":first_orders.count(),
+        "first_receipts":first_orders.aggregate(total=Sum("amount_toman"))["total"] or 0,
+        "paid_repeat_orders":repeat.count(),
+        "paid_repeat_receipts":repeat.aggregate(total=Sum("amount_toman"))["total"] or 0,
+        "revenue_plans":plans,
+        "recent_sales":list(paid_current.select_related("salon","plan").order_by("-verified_at","-pk")[:10]),
+    }
+
+
 @platform_required
 @require_GET
 def dashboard(request):
@@ -141,12 +205,19 @@ def dashboard(request):
     tab = request.GET.get("tab","overview")
     if tab not in dict(tabs):
         tab = "overview"
+    if tab == "revenue":
+        details.update(revenue_details(days=days,now=now,data=data))
     if request.GET.get("export") == "csv":
         response = HttpResponse(content_type="text/csv; charset=utf-8")
         response["Content-Disposition"] = 'attachment; filename="beautyos-finance.csv"'
         response["Cache-Control"] = "no-store"
         response.write("\ufeff")
         writer = csv.writer(response)
+        if tab == "revenue":
+            writer.writerow(["تاریخ جاری","وصول جاری","تاریخ دوره قبل","وصول دوره قبل"])
+            for p in details["revenue_points"]:
+                writer.writerow([p["date"],p["current"],p["prior_date"],p["previous"]])
+            return response
         writer.writerow(["تاریخ شمسی","وصول تأییدشده","هزینه ثبت‌شده","بازپرداخت ثبت‌شده","خالص جریان نقد ثبت‌شده"])
         for point in details["trend"]:
             writer.writerow([point["label"],point["income"],point["expense"],point["refund"],point["cash"]])
