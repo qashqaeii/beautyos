@@ -21,6 +21,12 @@ from apps.platform_admin.subscription_lifecycle import change_subscription
 
 
 class PlanForm(forms.ModelForm):
+    def clean_code(self):
+        code = self.cleaned_data["code"]
+        if self.instance.pk and code != self.instance.code:
+            raise forms.ValidationError("کد پلن موجود قابل تغییر نیست.")
+        return code
+
     class Meta:
         model = SubscriptionPlan
         fields = ("code", "name", "price_toman", "period_days", "trial_days", "description", "is_active")
@@ -136,7 +142,10 @@ def subscriptions(request):
             subscriptions__starts_at__lte=now,subscriptions__ends_at__gt=now))).order_by("price_toman","pk")
     plan_id = request.POST.get("plan_id","") if request.method=="POST" else request.GET.get("edit","")
     instance = get_object_or_404(SubscriptionPlan, pk=int(plan_id)) if plan_id.isdigit() and int(plan_id)>0 else None
-    plan_form = PlanForm(request.POST if request.method=="POST" else None, instance=instance)
+    duplicate_id = request.GET.get("duplicate", "")
+    duplicate = get_object_or_404(SubscriptionPlan, pk=int(duplicate_id)) if tab=="plans" and duplicate_id.isascii() and duplicate_id.isdigit() and len(duplicate_id)<19 and not instance and request.method=="GET" else None
+    initial = {k:getattr(duplicate,k) for k in ("name","price_toman","period_days","trial_days","description")} if duplicate else None
+    plan_form = PlanForm(request.POST if request.method=="POST" else None, instance=instance, initial=initial)
     if request.method=="POST" and not assignment:
         tab="plans"
         if plan_form.is_valid():
@@ -150,6 +159,35 @@ def subscriptions(request):
                 return redirect(request.path+"?tab=plans")
     orders = PlatformSubscriptionOrder.objects.select_related("salon","plan").order_by("-created_at","-pk")
     verified = orders.filter(status=PlatformSubscriptionOrder.Status.VERIFIED,verified_at__isnull=False,verified_at__lte=now)
+    plan_cards = []
+    plan_summary = {}
+    plan_state = request.GET.get("plan_state", "")
+    plan_search = request.GET.get("plan_search", "").strip()[:100]
+    if plan_state not in ("active", "inactive"):
+        plan_state = ""
+    if tab == "plans":
+        sales = verified.filter(amount_toman__gt=0).order_by()
+        stats = {row["plan_id"]: row for row in sales.values("plan_id").annotate(
+            buyers=Count("salon_id", distinct=True), orders=Count("pk"), revenue=Sum("amount_toman"))}
+        all_plans = list(plans)
+        total_enrolled = sum(p.enrolled for p in all_plans)
+        total_revenue = sum(row["revenue"] for row in stats.values())
+        best = max(stats.values(), key=lambda row: row["orders"], default=None)
+        best_names = [p.name for p in all_plans if best and stats.get(p.pk, {}).get("orders") == best["orders"]]
+        plan_summary = {"total":len(all_plans), "active":sum(p.is_active for p in all_plans),
+            "buyers":sales.values("salon_id").distinct().count(), "best":" / ".join(best_names) or "—"}
+        for p in all_plans:
+            row = stats.get(p.pk, {})
+            p.sales_orders = row.get("orders",0)
+            p.sales_buyers = row.get("buyers",0)
+            p.sales_revenue = row.get("revenue",0)
+            p.adoption = round(100*p.enrolled/total_enrolled,1) if total_enrolled else None
+            p.revenue_share = round(100*p.sales_revenue/total_revenue,1) if total_revenue else None
+            if plan_state and p.is_active != (plan_state=="active"):
+                continue
+            if plan_search and plan_search.casefold() not in (p.name+" "+p.code).casefold():
+                continue
+            plan_cards.append(p)
     changes = SubscriptionChangeLog.objects.select_related("subscription__salon","actor").order_by("-changed_at","-pk")
     raw = request.GET.get("horizon","7")
     horizon = int(raw) if raw in ("7","14","30") else 7
@@ -171,9 +209,9 @@ def subscriptions(request):
     from apps.platform_admin.saas_finance import finance_metrics
     finance=finance_metrics(now=now) if tab=="overview" else {}
     return render(request,"platform_admin/subscriptions.html",{
-        "tabs":tabs,"tab":tab,"operational":operational,"scope":scope,"plan_filter":plan_filter,"payment":payment,"sort":sort,
+        "tabs":tabs,"tab":tab,"plan_cards":plan_cards,"plan_summary":plan_summary,"plan_state":plan_state,"plan_search":plan_search,"operational":operational,"scope":scope,"plan_filter":plan_filter,"payment":payment,"sort":sort,
         "assign_form":assign_form,"show_assign":assignment or request.GET.get("assign")=="1","plans":plans,"plan_form":plan_form,"edit_plan":instance,
-        "show_plan_form":request.method=="POST" or bool(instance) or request.GET.get("new")=="1",
+        "show_plan_form":request.method=="POST" or bool(instance) or bool(duplicate) or request.GET.get("new")=="1",
         "recent_orders":orders[:20],"verified_order_count":verified.count(),
         "verified_revenue_toman":verified.aggregate(total=Sum("amount_toman"))["total"] or 0,
         "health":health,"finance":finance,"recent_changes":changes[:15],"subscriptions":items[:100],
