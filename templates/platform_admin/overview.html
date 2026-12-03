@@ -178,22 +178,21 @@
   <section class="pc-exec__kpis ec-metrics" aria-label="شاخص‌های اصلی کسب‌وکار">
     <a class="pc-exec__kpi pc-exec__kpi--featured" href="{% url 'platform_admin:saas_finance' %}?days={{ days }}"><span class="pc-exec__kpi-top">درآمد وصول‌شده <i data-lucide="wallet"></i></span><strong>{{ executive.finance.net_receipts|fa_num }}</strong><small>تومان · پس از بازپرداخت در بازه</small></a>
     <a class="pc-exec__kpi" href="{% url 'platform_admin:saas_finance' %}?days={{ days }}"><span class="pc-exec__kpi-top">ارزش ماهانه اشتراک <i data-lucide="chart-no-axes-combined"></i></span><strong>{% if executive.finance.covered %}{{ executive.finance.mrr|fa_num }}{% else %}—{% endif %}</strong><small>برآورد MRR · {{ executive.finance.covered|fa_num }} اشتراک دارای پرداخت</small></a>
-    <a class="pc-exec__kpi" href="{% url 'platform_admin:salons' %}"><span class="pc-exec__kpi-top">کل سالن‌ها <i data-lucide="store"></i></span><strong data-count="{{ kpis.salons_total }}">{{ kpis.salons_total|fa_num }}</strong><small>{{ kpis.salons_active|fa_num }} سالن فعال</small></a>
+    <a class="pc-exec__kpi" href="{% url 'platform_admin:saas_finance' %}?days={{ days }}"><span class="pc-exec__kpi-top">سالن خریدار <i data-lucide="store"></i></span><strong data-count="{{ executive.paying_buyers }}">{{ executive.paying_buyers|fa_num }}</strong><small>خرید تأییدشده در بازه · {{ kpis.salons_total|fa_num }} کل سالن‌ها</small></a>
     <a class="pc-exec__kpi" href="{% url 'platform_admin:subscriptions' %}"><span class="pc-exec__kpi-top">اشتراک معتبر <i data-lucide="credit-card"></i></span><strong data-count="{{ command.subscription_active }}">{{ command.subscription_active|fa_num }}</strong><small>اعتبار زمانی؛ نه تأیید پرداخت</small></a>
     <a class="pc-exec__kpi" href="{% url 'platform_admin:salons' %}"><span class="pc-exec__kpi-top">سالن جدید <i data-lucide="trending-up"></i></span><strong data-count="{{ executive.registered }}">{{ executive.registered|fa_num }}</strong><small>دوره قبل: {{ executive.previous_registered|fa_num }} سالن</small></a>
     <a class="pc-exec__kpi" href="{% url 'platform_admin:growth_dashboard' %}?days={{ days }}"><span class="pc-exec__kpi-top">تبدیل سرنخ به خرید <i data-lucide="target"></i></span><strong>{% if executive.growth.totals.total %}{{ executive.growth.ratio|fa_num }}٪{% else %}—{% endif %}</strong><small>{{ executive.growth.totals.purchased|fa_num }} از {{ executive.growth.totals.total|fa_num }} سرنخ</small></a>
   </section>
   <div class="ec-workspace">
     <section class="pc-exec__panel ec-growth" aria-labelledby="ec-growth-title">
-      <div class="pc-exec__panel-heading"><h2 id="ec-growth-title"><i data-lucide="chart-no-axes-column"></i> روند ثبت‌نام سالن‌ها</h2><a href="{% url 'platform_admin:reports' %}?days={{ days }}">گزارش رشد <i data-lucide="arrow-up-left"></i></a></div>
+      <div class="pc-exec__panel-heading"><h2 id="ec-growth-title"><i data-lucide="chart-no-axes-column"></i> روند وصول اشتراک</h2><a href="{% url 'platform_admin:reports' %}?tab=finance&amp;days={{ days }}">گزارش مالی <i data-lucide="arrow-up-left"></i></a></div>
       <div class="ec-growth-body">
-        <div class="ec-chart-total"><strong>{{ executive.registered|fa_num }}</strong><span>ثبت‌نام در {{ days|fa_num }} روز اخیر</span></div>
-        {% if executive.trend_max %}
-        <div class="ec-chart" role="img" aria-label="تعداد ثبت‌نام روزانه؛ بیشترین مقدار {{ executive.trend_max|fa_num }} سالن">
-        {% for point in executive.trend %}<span title="{{ point.date|fa_jalali }}: {{ point.count|fa_num }} سالن" style="height:{{ point.height }}%"></span>{% endfor %}
+        <div class="ec-chart-total"><strong>{{ executive.finance.receipts|fa_num }}</strong><span>تومان وصول تأییدشده · {{ days|fa_num }} روز</span></div>
+        <div class="ec-chart" role="img" aria-label="وصول روزانه اشتراک به تومان؛ بیشترین مقدار {{ executive.revenue_max|fa_num }}">
+        {% for point in executive.revenue_trend %}<span title="{{ point.date|fa_jalali }}: {{ point.count|fa_num }} تومان" style="height:{{ point.height|floatformat:'0u' }}%"></span>{% endfor %}
         </div>
-        <div class="ec-chart-labels"><span>{{ executive.trend.0.date|fa_jalali }}</span><span>امروز </span></div>
-        {% else %}<div class="ec-chart-empty">در این بازه ثبت‌نام جدیدی وجود ندارد.</div>{% endif %}
+        <div class="ec-chart-labels"><span>{{ executive.revenue_trend.0.date|fa_jalali }}</span><span>امروز</span></div>
+        {% if not executive.revenue_max %}<small>در این بازه وصول تأییدشده ثبت نشده است.</small>{% endif %}
       </div>
       <div class="ec-finance"><span>هزینه ثبت‌شده <strong>{{ executive.finance.costs.total|fa_num }} تومان</strong></span><span>خالص جریان نقد ثبت‌شده <strong>{{ executive.finance.net_recorded_cash|fa_num }} تومان</strong></span></div>
     </section>
@@ -285,7 +284,7 @@
   </div>
   <div class="pc-list">
     <div class="pc-list-row"><span class="pc-list-avatar pc-list-avatar--soft"><i data-lucide="info"></i></span><span class="pc-list-main"><strong>محدودیت پوشش داده</strong><small>{{ command.coverage_note }}</small></span></div>
-    <div class="pc-list-row"><span class="pc-list-avatar pc-list-avatar--soft"><i data-lucide="wallet"></i></span><span class="pc-list-main"><strong>درآمد پلتفرم</strong><small>وصول اشتراک پلتفرم در بخش مالی مستقل گزارش می‌شود. گردش دریافتی سالن‌ها: {{ kpis.salon_receipts_toman|fa_num }} تومان؛ نه درآمد BeautyOS.</small></span></div>
+    <div class="pc-list-row"><span class="pc-list-avatar pc-list-avatar--soft"><i data-lucide="wallet"></i></span><span class="pc-list-main"><strong>درآمد پلتفرم</strong><small>وصول اشتراک پلتفرم در بخش مالی مستقل گزارش می‌شود. برای بررسی رفتار استفاده سالن‌ها به گزارش تحلیل محصول مراجعه کنید.</small></span></div>
   </div>
 </section>
 <section class="pc-panel" aria-labelledby="followup-heading" >
