@@ -25,7 +25,14 @@ def department(request, slug):
     recent = PlatformActivityEvent.objects.filter(occurred_at__gte=now-timedelta(days=7), occurred_at__lt=now)
     metrics = []
     actions = None
-    if slug in ("command", "customers", "intelligence"):
+    if slug == "command":
+        from apps.platform_admin.executive_command import executive_snapshot
+        raw = request.GET.get("days", "30")
+        days = int(raw) if raw in ("7", "30", "90") else 30
+        return render(request, "platform_admin/executive_command.html", {
+            "department": current, **executive_snapshot(days=days, now=now),
+        })
+    if slug in ("customers", "intelligence"):
         metrics = [
             ("کل سالن‌ها", Salon.objects.count()),
             ("سالن دارای رویداد در ۷ روز", recent.values("salon_id").distinct().count()),
