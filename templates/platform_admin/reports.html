@@ -93,13 +93,17 @@
 .ar-comparison .ar-delta{unicode-bidi:isolate}
 @media(min-width:961px){.pc-shell--executive .analytics-reports .ar-workspace{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
 @media(max-width:640px){.pc-shell--executive .analytics-reports .ar-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pc-shell--executive .analytics-reports .ar-print-button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--report-border);border-radius:10px;background:var(--report-card);color:#74504e;padding:9px 11px;font:inherit;font-size:.8rem;cursor:pointer}
+.pc-shell--executive .analytics-reports .ar-print-button svg{width:16px;height:16px}
+.pc-shell--executive .analytics-reports .ar-actions .pc-button{background:#f2d4d2;border-color:#e5bcba;color:#633f3d}
+@media(min-width:1251px) and (min-height:560px){.pc-shell--executive .analytics-reports{grid-template-rows:auto auto auto auto minmax(0,1fr) auto;min-height:0}}
 </style>
 {% endblock %}
 {% block control_content %}
 <div class="pc-reports pc-exec analytics-reports">
 <header class="pc-exec__heading">
   <div class="pc-exec__title"><span class="pc-exec__brand-icon"><i data-lucide="chart-no-axes-combined" aria-hidden="true"></i></span><div><h1>گزارش‌ها و تحلیل‌ها</h1><p>مرکز هوش تجاری و تحلیل عملکرد BeautyOS</p></div></div>
-  <div class="ar-actions"><nav class="pc-period" aria-label="بازه گزارش"><span><i data-lucide="calendar-range"></i> بازه</span><a href="?tab={{ tab }}&amp;days=7" {% if days == 7 %}class="is-active" aria-current="page"{% endif %}>۷ روز</a><a href="?tab={{ tab }}&amp;days=30" {% if days == 30 %}class="is-active" aria-current="page"{% endif %}>۳۰ روز</a><a href="?tab={{ tab }}&amp;days=90" {% if days == 90 %}class="is-active" aria-current="page"{% endif %}>۹۰ روز</a></nav><a class="pc-button" href="?tab={{ tab }}&amp;days={{ days }}&amp;export=csv"><i data-lucide="download"></i> خروجی CSV</a></div>
+  <div class="ar-actions"><nav class="pc-period" aria-label="بازه گزارش"><span><i data-lucide="calendar-range"></i> بازه</span><a href="?tab={{ tab }}&amp;days=7" {% if days == 7 %}class="is-active" aria-current="page"{% endif %}>۷ روز</a><a href="?tab={{ tab }}&amp;days=30" {% if days == 30 %}class="is-active" aria-current="page"{% endif %}>۳۰ روز</a><a href="?tab={{ tab }}&amp;days=90" {% if days == 90 %}class="is-active" aria-current="page"{% endif %}>۹۰ روز</a></nav><button type="button" class="ar-print-button" id="ar-print"><i data-lucide="printer"></i> چاپ / PDF</button><a class="pc-button" href="?tab={{ tab }}&amp;days={{ days }}&amp;export=csv"><i data-lucide="download"></i> خروجی CSV</a></div>
 </header>
 <nav class="ar-tabs" aria-label="دسته‌بندی گزارش‌ها">{% for key,label in tabs %}<a href="?tab={{ key }}&amp;days={{ days }}" {% if key == tab %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
 <div class="ar-context"><h2>{{ tab_label }}</h2><small>{{ start|fa_jalali }} تا {{ end|fa_jalali }} · {{ days|fa_num }} روز</small></div>
@@ -133,7 +137,7 @@
     {% if comparison %}<p>خط تیره یعنی مبنای دوره قبل صفر است و درصد تغییر قابل محاسبه نیست.</p>{% endif %}
   </section>
 </div>
-<div class="ar-links">{% for link in report_links %}<a href="{{ link.url }}?days={{ days }}">{{ link.label }} ↗</a>{% endfor %}<button type="button" id="ar-print">چاپ / ذخیره PDF</button></div>
+
 {% if coverage %}<div class="ar-note"><i data-lucide="info"></i><span>{{ coverage }}</span></div>{% endif %}
 </div>
 <script>
