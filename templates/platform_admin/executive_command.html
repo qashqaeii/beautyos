@@ -1,37 +1,43 @@
 {% extends "platform_admin/base.html" %}
-{% load static %}
+{% load static l10n %}
 {% block title %}مرکز فرماندهی · BeautyOS{% endblock %}
-{% block final_page_styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/platform-command.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">{% endblock %}
+{% block final_page_styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/platform-command.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-3">{% endblock %}
 {% block control_content %}
 <div class="pc-exec pc-command">
 <header class="pc-exec__heading">
-<div class="pc-exec__title"><span class="pc-exec__brand-icon"><i data-lucide="layout-dashboard"></i></span><div><h1>مرکز فرماندهی</h1><p>رشد، درآمد و اولویت‌های عملیاتی پلتفرم</p></div></div>
+<div class="pc-exec__title"><span class="pc-exec__brand-icon"><i data-lucide="layout-dashboard"></i></span><div><h1>مرکز فرماندهی</h1><p>Executive Command Center · مدیریت رشد و عملکرد پلتفرم</p></div></div>
 <nav class="cc-period" aria-label="بازه گزارش">{% for period in periods %}<a href="?days={{ period }}" {% if days == period %}aria-current="page"{% endif %}>{{ period|fa_num }} روز</a>{% endfor %}</nav>
 </header>
 <section class="cc-kpis" aria-label="شاخص‌های مدیریتی">
-<article class="cc-kpi cc-primary"><span>ارزش ماهانه اشتراک‌های دارای سند (MRR تخمینی)</span><strong>{{ finance.mrr|default_if_none:"—"|fa_num }}</strong><small>تومان · پوشش {{ finance.covered|fa_num }} اشتراک؛ فاقد سند {{ finance.missing|fa_num }}</small></article>
-<article class="cc-kpi"><span>فروش تأییدشده دوره</span><strong>{{ finance.receipts|fa_num }}</strong><small>تومان · {% if delta != None %}{{ delta|fa_num }}٪ تغییر نسبت به دوره قبل{% else %}مبنای مقایسه موجود نیست{% endif %}</small></article>
-<article class="cc-kpi"><span>سالن دارای اشتراک معتبر و فعالیت مؤثر</span><strong>{{ north|fa_num }}</strong><small>۷ روز اخیر · دارای خرید مثبت ثبت‌شده برای پلن فعلی</small></article>
-<article class="cc-kpi"><span>فرصت‌های باز فروش</span><strong>{{ open_leads|fa_num }}</strong><small>وضعیت فعلی · خارج از مراحل برد و باخت</small></article>
+<article class="cc-kpi cc-primary" title="ارزش ماهانه اشتراک‌های معتبر دارای سند خرید؛ تخمین MRR و نه درآمد حسابداری"><div class="cc-kpi-top"><span>Monthly Recurring Revenue (MRR)</span><i data-lucide="wallet"></i></div><strong>{{ finance.mrr|default_if_none:"—"|fa_num }}</strong><small>تومان · تخمینی · پوشش {{ finance.covered|fa_num }} / فاقد سند {{ finance.missing|fa_num }}</small></article>
+<article class="cc-kpi" title="مبالغ تأییدشده فروش اشتراک در بازه انتخابی"><div class="cc-kpi-top"><span>Verified Revenue · فروش تأییدشده</span><i data-lucide="chart-no-axes-combined"></i></div><strong>{{ finance.receipts|fa_num }}</strong><small>تومان · {% if delta == None %}بدون مبنای مقایسه{% elif delta > 0 %}<span class="cc-good">↑ {{ delta|fa_num }}٪</span>{% elif delta < 0 %}<span class="cc-warn">↓ {{ delta|fa_num }}٪</span>{% else %}بدون تغییر{% endif %}</small></article>
+<article class="cc-kpi" title="سالن دارای اشتراک معتبر و فعالیت مؤثر هفتگی، با خرید مثبت ثبت‌شده برای پلن فعلی"><div class="cc-kpi-top"><span>North Star Metric (NSM)</span><i data-lucide="star"></i></div><strong>{{ north|fa_num }}</strong><small>سالن پولی با فعالیت مؤثر · ۷ روز</small></article>
+<article class="cc-kpi"><div class="cc-kpi-top"><span>Sales Pipeline · فرصت‌های باز فروش</span><i data-lucide="target"></i></div><strong>{{ open_leads|fa_num }}</strong><small>وضعیت فعلی · {{ new_leads|fa_num }} سرنخ جدید در دوره</small></article>
+<article class="cc-kpi" title="هزینه ثبت‌شده بازاریابی تقسیم بر خریداران جدید طبق موتور اقتصاد مشتری"><div class="cc-kpi-top"><span>Customer Acquisition Cost (CAC)</span><i data-lucide="user-plus"></i></div><strong>{{ finance.economics.cac|default_if_none:"—"|fa_num }}</strong><small>تومان · {{ finance.economics.new_buyers|fa_num }} خریدار جدید در دوره</small></article>
 </section>
+<section id="actions" class="pc-panel cc-panel cc-priorities"><div class="cc-heading"><h2>Action Center <small>اولویت‌های امروز</small></h2><span class="cc-scope">وضعیت فعلی</span></div>
+<div class="cc-action-grid">{% for item in all_actions %}<a class="cc-action-tile{% if item.count %} cc-attention{% endif %}" href="{{ item.route }}" title="{{ item.reason }}"><i data-lucide="{{ item.icon }}"></i><span>{{ item.label }}</span><b>{{ item.count|fa_num }}</b><i data-lucide="chevron-left"></i></a>{% endfor %}</div>
+{% if not actions %}<small class="cc-clear"><i data-lucide="check-circle"></i> در قواعد فعلی اقدام فوری ثبت نشده است.</small>{% endif %}</section>
 <div class="cc-grid">
-<section class="pc-panel cc-panel"><div class="cc-heading"><h2>روند فروش پلتفرم</h2><a href="{% url 'platform_admin:saas_finance' %}?days={{ days }}">جزئیات</a></div><p>مبالغ تأییدشده اشتراک · تومان · سقف نمودار {{ peak|fa_num }}</p>
-<div class="cc-chart" role="img" aria-label="نمودار فروش روزانه؛ سقف {{ peak|fa_num }} تومان">{% for point in points %}<div class="cc-bar-slot" title="{{ point.day|fa_num }}: {{ point.amount|fa_num }} تومان"><span class="cc-bar" style="height:{{ point.height }}%"></span></div>{% endfor %}</div>
-<div class="cc-ticks">{% for point in points %}{% if point.tick %}<span>{{ point.day|fa_num }}</span>{% endif %}{% endfor %}</div>
-{% if not peak %}<small>در این دوره مبلغ فروش ثبت نشده است.</small>{% endif %}
+<section class="pc-panel cc-panel"><div class="cc-heading"><h2>Revenue Trend <small>روند فروش پلتفرم</small></h2><a href="{% url 'platform_admin:saas_finance' %}?days={{ days }}">جزئیات <i data-lucide="arrow-up-left"></i></a></div>
+{% if peak %}<div class="cc-chart" dir="ltr"><svg viewBox="0 0 490 132" role="img" aria-label="فروش روزانه تأییدشده به تومان">
+{% for axis in axes %}<line x1="58" x2="478" y1="{{ axis.y }}" y2="{{ axis.y }}" class="cc-gridline"/><text x="52" y="{{ axis.y }}" text-anchor="end" dominant-baseline="middle">{{ axis.amount|fa_num }}</text>{% endfor %}
+<polygon points="{{ area_points }}" class="cc-area"/><polyline points="{{ line_points }}" class="cc-line"/>{% for point in points %}{% if point.tick %}<text x="{{ point.x }}" y="125" text-anchor="{% if forloop.first %}start{% elif forloop.last %}end{% else %}middle{% endif %}">{{ point.day|fa_num }}</text>{% endif %}{% endfor %}</svg></div><small>فروش تأییدشده اشتراک · تومان · {{ days|fa_num }} روز</small>
+{% else %}<div class="cc-empty"><i data-lucide="chart-no-axes-combined"></i><strong>هنوز مبلغ فروشی ثبت نشده است</strong><small>با ثبت فروش تأییدشده، نمودار این دوره نمایش داده می‌شود.</small></div>{% endif %}
 </section>
-<section class="pc-panel cc-panel"><div class="cc-heading"><h2>قیف تبدیل مشتری</h2><a href="{% url 'platform_admin:conversion_funnel' %}">جزئیات</a></div><p>ثبت‌نام‌های منتسب ۹۰ روز اخیر؛ فرصت تبدیل ۳۰ روزه</p>
-{% for stage in funnel.stages %}<div class="cc-stage"><div><span>{{ stage.label }}</span><strong>{{ stage.count|fa_num }}</strong></div><div class="cc-track"><span style="width:{{ stage.width|stringformat:'s' }}%"></span></div></div>{% endfor %}
-<small>{% if funnel.conversion == None %}داده بالغ کافی برای نرخ تبدیل وجود ندارد.{% else %}نرخ تبدیل: {{ funnel.conversion|fa_num }}٪{% endif %} · در انتظار بلوغ: {{ funnel.pending|fa_num }}</small>
-</section>
-<section id="actions" class="pc-panel cc-panel"><div class="cc-heading"><h2>اولویت‌های امروز</h2></div>
-{% for item in actions %}<a class="cc-action" href="{{ item.route }}"><i data-lucide="{{ item.icon }}"></i><span><strong>{{ item.label }}</strong><small>{{ item.reason }}</small></span><b>{{ item.count|fa_num }}</b><i data-lucide="chevron-left"></i></a>{% empty %}<p class="cc-empty">در قواعد فعلی اقدام فوری ثبت نشده است.</p>{% endfor %}
-</section>
-<section class="pc-panel cc-panel"><div class="cc-heading"><h2>سلامت مشتریان</h2><a href="{% url 'platform_admin:customer_success' %}">جزئیات</a></div>
-<div class="cc-health"><span>اشتراک معتبر <b>{{ finance.health.valid_active|fa_num }}</b></span><span>آزمایشی معتبر <b>{{ finance.health.trial_valid|fa_num }}</b></span><span>نیازمند پیگیری <b>{{ followups.total|fa_num }}</b></span></div>
-{% for item in followups.items %}<a class="cc-action" href="{% url 'platform_admin:salon_detail' salon_id=item.salon.pk %}"><span><strong>{{ item.salon.name }}</strong><small>{{ item.reasons|join:" · " }}</small></span><i data-lucide="chevron-left"></i></a>{% empty %}<p class="cc-empty">نشانه عملیاتی ثبت نشده است.</p>{% endfor %}
-<small>نشانه‌های ثبت‌شده، نه پیش‌بینی قطعی ریزش.</small></section>
+<section class="pc-panel cc-panel"><div class="cc-heading"><h2>Conversion Funnel <small>قیف تبدیل مشتری</small></h2><a href="{% url 'platform_admin:conversion_funnel' %}">جزئیات <i data-lucide="arrow-up-left"></i></a></div>
+{% if funnel.totals.registered %}<div class="cc-funnel">{% for stage in funnel.stages %}<div class="cc-stage"><div><span>{{ stage.label }}</span><strong>{{ stage.count|fa_num }} · {{ stage.rate|default_if_none:"—"|fa_num }}٪</strong></div><div class="cc-track"><span style="width:{{ stage.width|unlocalize }}%"></span></div></div>{% endfor %}</div><small>Conversion Rate: {{ funnel.conversion|default_if_none:"—"|fa_num }}٪ · در انتظار بلوغ {{ funnel.pending|fa_num }}</small>
+{% else %}<div class="cc-empty"><i data-lucide="filter"></i><strong>هنوز گروه بالغ برای تحلیل وجود ندارد</strong><small>ثبت‌نام در انتظار بلوغ: {{ funnel.pending|fa_num }}</small></div>{% endif %}
+<small>کوهورت ثبت‌نام منتسب ۹۰ روزه · فرصت تبدیل ۳۰ روزه</small></section>
+<section class="pc-panel cc-panel"><div class="cc-heading"><h2>Monthly Targets <small>اهداف مالی ماه شمسی</small></h2><a href="{% url 'platform_admin:platform_budget' %}">بودجه <i data-lucide="arrow-up-left"></i></a></div>
+{% if budget.budget %}{% for item in budget.lines %}<div class="cc-stage"><div><span>{{ item.label }}</span><strong>{{ item.actual|fa_num }} / {{ item.target|fa_num }}</strong></div>{% if item.percent != None %}<div class="cc-track"><span style="width:{{ item.width|unlocalize }}%"></span></div><small>{{ item.percent|fa_num }}٪ از هدف یا سقف</small>{% else %}<small>هدف مثبت تعریف نشده است.</small>{% endif %}</div>{% endfor %}
+{% else %}<div class="cc-empty"><i data-lucide="goal"></i><strong>بودجه ماه هنوز تعریف نشده است</strong><a href="{% url 'platform_admin:platform_budget' %}">تعریف اهداف مالی ماه</a></div>{% endif %}</section>
+<section class="pc-panel cc-panel"><div class="cc-heading"><h2>Customer Health <small>سلامت مشتریان</small></h2><a href="{% url 'platform_admin:customer_success' %}">جزئیات <i data-lucide="arrow-up-left"></i></a></div>
+<div class="cc-health">{% for item in health_rows %}<a href="{% url 'platform_admin:customer_success' %}?segment={{ item.key }}" class="cc-health-item cc-health-{{ item.key }}"><span>{{ item.label }}</span><b>{{ item.count|fa_num }}</b></a>{% endfor %}</div>
+<small>اشتراک معتبر: {{ finance.health.valid_active|fa_num }} · آزمایشی: {{ finance.health.trial_valid|fa_num }} · کل سالن‌ها: {{ health_total|fa_num }}</small>
+{% for item in followups.items|slice:":2" %}<a class="cc-action" href="{% url 'platform_admin:salon_detail' salon_id=item.salon.pk %}"><span><strong>{{ item.salon.name }}</strong><small>{{ item.reasons|join:" · " }}</small></span><i data-lucide="chevron-left"></i></a>{% endfor %}
+<small>نشانه‌های عملیاتی ثبت‌شده؛ نه پیش‌بینی ریزش.</small></section>
 </div>
-<p class="cc-note">درآمد داخلی سالن‌ها در این گزارش لحاظ نمی‌شود. شاخص استفاده مؤثر بر اساس رویدادهای ثبت‌شده است؛ نبود رویداد الزاماً به معنی عدم استفاده نیست.</p>
+<details class="cc-note"><summary>تعاریف شاخص‌ها و پوشش داده</summary><p>فیلتر زمانی بر فروش و CAC و سرنخ جدید اثر دارد؛ MRR و پایپ‌لاین وضعیت فعلی، NSM بازه هفتگی و اهداف مالی ماه شمسی هستند. درآمد داخلی سالن‌ها لحاظ نمی‌شود. نبود رویداد الزاماً به معنی عدم استفاده نیست.</p></details>
 </div>
 {% endblock %}

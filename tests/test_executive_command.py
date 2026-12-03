@@ -24,3 +24,13 @@ def test_command_empty_metrics_are_not_invented():
 @pytest.mark.django_db
 def test_command_route_requires_operator(client):
     assert client.get(reverse("platform_admin:department", kwargs={"slug":"command"})).status_code == 302
+
+@pytest.mark.django_db
+def test_command_polish_preserves_empty_states_and_scope():
+    data = executive_snapshot(days=30)
+    assert len(data["all_actions"]) == 4
+    assert data["health_total"] == sum(row["count"] for row in data["health_rows"])
+    assert data["budget"]["budget"] is None
+    assert data["finance"]["economics"]["cac"] is None
+    assert len(data["axes"]) == 5
+    assert data["new_leads"] == 0

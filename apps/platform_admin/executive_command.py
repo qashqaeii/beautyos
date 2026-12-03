@@ -1,5 +1,7 @@
 """Read-only executive summary; platform revenue is not salon turnover."""
 from datetime import timedelta
+from collections import Counter
+import jdatetime
 
 from django.db.models import Exists, OuterRef, Sum
 from django.db.models.functions import TruncDate
@@ -59,9 +61,34 @@ def executive_snapshot(*, days=30, now=None):
     for i, p in enumerate(points):
         p["height"] = max(2, round(100*p["amount"]/peak)) if peak and p["amount"] else 0
         p["tick"] = i in (0, len(points)//2, len(points)-1)
+    # Use the existing budget and health definitions, not new competing scores.
+    from apps.platform_admin.platform_budget import month_report
+    from apps.platform_admin.customer_success import health_snapshot
+    month = jdatetime.date.fromgregorian(date=timezone.localdate(now))
+    budget = month_report(month.year, month.month, now=now)
+    for line in budget["lines"]:
+        target = line["target"]
+        line["percent"] = round(100 * line["actual"] / target, 1) if target else None
+        line["width"] = min(100, max(0, round(line["percent"]))) if line["percent"] is not None else 0
+    segments = Counter(row["segment"] for row in health_snapshot(now=now))
+    health_rows = [{"label":label,"count":segments[key],"key":key} for key,label in (
+        ("active","فعال مشاهده‌شده"), ("attention","نیازمند پیگیری"),
+        ("unknown","داده ناکافی"), ("disabled","غیرفعال اداری"))]
+    for stage in funnel["stages"]:
+        stage["width"] = round(stage["overall"] or 0)
+    # SVG uses numeric, locale-independent coordinates; dates remain Jalali.
+    ceiling = max(1, (peak + 3) // 4) * 4
+    for i, point in enumerate(points):
+        point["x"] = f"{58 + 420*i/max(1,len(points)-1):.2f}"
+        point["y"] = f"{108 - 96*point['amount']/ceiling:.2f}"
+    line_points = " ".join(p["x"] + "," + p["y"] for p in points)
+    axes = [{"y":108-24*i,"amount":ceiling*i//4} for i in range(5)]
     previous = finance["previous_receipts"]
     delta = round(100*(finance["receipts"]-previous)/previous,1) if previous else None
     return {"days":days,"periods":(7,30,90),"finance":finance,"north":north,
             "open_leads":leads.count(),"actions":[a for a in actions if a["count"]],
             "followups":followup_queue(now=now, limit=4),"funnel":funnel,"points":points,
-            "peak":peak,"delta":delta}
+            "peak":peak,"delta":delta,"all_actions":actions,
+            "budget":budget,"health_rows":health_rows,"health_total":sum(segments.values()),
+            "line_points":line_points,"area_points":"58,108 "+line_points+" 478,108",
+            "axes":axes,"new_leads":SalesLead.objects.filter(created_at__gte=start,created_at__lte=now).count()}
