@@ -44,10 +44,13 @@ def calendar_workspace(request):
     today=timezone.localdate(now)
     raw=request.GET.get("date",request.GET.get("week",today.isoformat()))
     try:
-        selected=date.fromisoformat(raw)
+        if request.GET.get("jalali_date"):
+            selected=JalaliDateField().clean(request.GET["jalali_date"])
+        else:
+            selected=date.fromisoformat(raw)
         if not 1900<=selected.year<=2100:
             raise ValueError
-    except (ValueError,TypeError):
+    except (ValueError,TypeError,forms.ValidationError):
         selected=today
     view=request.GET.get("view","week")
     if view not in ("day","week","month"):
@@ -117,5 +120,5 @@ def calendar_workspace(request):
         "views":[{"key":k,"label":label,"url":url(selected,k)} for k,label in (("day","روزانه"),("week","هفتگی"),("month","ماهانه"))],
         "month_label":f"{JALALI_MONTH_NAMES_FA[jm-1]} {jy}","range_label":jalali_range_label(start,end-timedelta(days=1)),
         "kpis":kpis,"overdue_count":overdue.count(),"overdue":overdue[:30],"form":form,
-        "selected_iso":selected.isoformat(),"schedule_url":url(),
+        "selected_iso":selected.isoformat(),"today_iso":today.isoformat(),"schedule_url":url(),
     })

@@ -842,12 +842,12 @@
       },
     }));
 
-    Alpine.data("jalaliDaySubmit", (initialIso, serverToday) => ({
+    Alpine.data("jalaliDaySubmit", (initialIso, serverToday, fieldName = "day", maxIso = "2200-12-31") => ({
       ...jalaliPopoverMixin(),
       directNavigation: true,
       monthsFaList: MONTHS_FA,
       minIso: "1900-01-01",
-      maxIso: "2200-12-31",
+      maxIso,
       _dayForm: null,
       iso: initialIso || todayIso(),
       display: displayFromIso(initialIso || todayIso()),
@@ -955,7 +955,7 @@
       submitDayForm() {
         const form = this._dayForm;
         if (!form) return;
-        const hidden = form.querySelector('[name="day"]');
+        const hidden = form.elements.namedItem ? form.elements.namedItem(fieldName) : form.querySelector('[name="' + fieldName + '"]');
         if (hidden) hidden.value = this.iso;
         form.submit();
       },
