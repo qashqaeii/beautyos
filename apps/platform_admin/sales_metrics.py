@@ -1,6 +1,8 @@
 """Sales snapshot and period metrics, kept separate from verified receipts."""
 from datetime import timedelta
-from django.db.models import Count, Q, Sum
+from django.db.models import Count, Q, Sum, Exists, OuterRef, Subquery
+from django.db.models.functions import TruncDate
+from apps.core.utils.dates import to_jalali
 from django.utils import timezone
 from apps.platform_admin.models import SalesLead, PlatformSubscriptionOrder, SalesActivity
 
@@ -51,7 +53,60 @@ def sales_metrics(*, days=30, now=None):
             **{key: workload.get(operator.pk, {}).get(key, 0) for key in ("assigned", "active", "due", "won", "lost")},
             **{key: activity.get(operator.pk, {}).get(key, 0) for key in ("calls", "meetings", "notes")},
         })
+    # Keep historical compatibility: the existing linked-buyer ratio is not
+    # a conversion event. For the new cohort metric require a positive purchase
+    # on or after lead creation and a completed 30-day observation window.
+    from django.db.models import F
+    # Use a separate rolling mature cohort so 7/30-day reports remain meaningful.
+    mature = leads.filter(created_at__gte=start-timedelta(days=30),
+        created_at__lt=now-timedelta(days=30)).annotate(deadline=F("created_at")+timedelta(days=30))
+    purchase = PlatformSubscriptionOrder.objects.filter(
+        salon_id=OuterRef("salon_id"),status=PlatformSubscriptionOrder.Status.VERIFIED,
+        amount_toman__gt=0,verified_at__gte=OuterRef("created_at"),verified_at__lte=OuterRef("deadline"))
+    mature = mature.annotate(converted=Exists(purchase))
+    mature_total = mature.count()
+    mature_paid = mature.filter(converted=True).count()
+    ratio = lambda n,d: round(100*n/d,1) if d else None
+    won, lost = stages.get("won",0), stages.get("lost",0)
+    for row in team:
+        row["win_rate"] = ratio(row["won"],row["won"]+row["lost"])
+    source_rows = list(mature.order_by().values("source").annotate(
+        total=Count("pk"),paid=Count("pk",filter=Q(converted=True))).order_by("-total","source")[:20])
+    for row in source_rows:
+        row["rate"] = ratio(row["paid"],row["total"])
+        row["width"] = round(row["rate"] or 0)
+    # First positive verified purchase after creation, within mature cohort window.
+    converted = mature.filter(converted=True).annotate(first_purchase=Subquery(
+        purchase.order_by("verified_at","pk").values("verified_at")[:1]))
+    durations = [(b-a).total_seconds()/86400 for a,b in converted.values_list("created_at","first_purchase")]
+    daily = dict(paid.annotate(day=TruncDate("verified_at")).order_by().values("day")
+                 .annotate(total=Sum("amount_toman")).values_list("day","total"))
+    first,last = timezone.localdate(start),timezone.localdate(now)
+    points = [{"day":to_jalali(first+timedelta(days=i)),"amount":daily.get(first+timedelta(days=i),0)}
+              for i in range((last-first).days+1)]
+    peak = max((p["amount"] for p in points),default=0)
+    ceiling = max(1,(peak+3)//4)*4
+    for i,p in enumerate(points):
+        p["x"] = f"{75+405*i/max(1,len(points)-1):.2f}"
+        p["y"] = f"{106-92*p['amount']/ceiling:.2f}"
+        p["tick"] = i in (0,len(points)//2,len(points)-1)
+    line = " ".join(p["x"]+","+p["y"] for p in points)
+    gross = paid.aggregate(total=Sum("amount_toman"))["total"] or 0
+    positive = paid.filter(amount_toman__gt=0)
+    positive_count = positive.count()
+    previous = PlatformSubscriptionOrder.objects.filter(status=PlatformSubscriptionOrder.Status.VERIFIED,
+        verified_at__gte=start-timedelta(days=days),verified_at__lt=start).aggregate(total=Sum("amount_toman"))["total"] or 0
+    alerts = [{"label":"Overdue Follow-ups","count":active.filter(next_followup__lte=now).count(),"query":"stage=due","icon":"calendar-clock"},
+              {"label":"Unscheduled Leads","count":active.filter(next_followup__isnull=True).count(),"query":"stage=unscheduled","icon":"calendar-x"},
+              {"label":"Unassigned Leads","count":active.filter(owner__isnull=True).count(),"query":"responsible=unassigned","icon":"user-round"}]
     return {
+        "mature_total":mature_total,"mature_paid":mature_paid,"mature_conversion":ratio(mature_paid,mature_total),
+        "mature_sources":source_rows,"win_rate":ratio(won,won+lost),
+        "cycle_days":round(sum(durations)/len(durations),1) if durations else None,
+        "average_order":round(gross/positive_count) if positive_count else None,
+        "revenue_delta":round(100*(gross-previous)/previous,1) if previous else None,
+        "periods":(7,30,90),"points":points,"peak":peak,"line":line,"area":"75,106 "+line+" 480,106",
+        "axes":[{"y":106-23*i,"amount":ceiling*i//4} for i in range(5)],"alerts":alerts,
         "team": team, "unassigned": workload.get(None, {}).get("assigned", 0),
         "unassigned_active": workload.get(None, {}).get("active", 0),
         "days": days, "total": total, "cohort_total": cohort_total,
