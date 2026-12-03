@@ -102,7 +102,7 @@ def _executive_overview(days):
     """Read-only business metrics; platform receipts are separate from salon payments."""
     from apps.platform_admin.saas_finance import finance_metrics
     from apps.platform_admin.growth_dashboard import growth_metrics
-    from apps.platform_admin.models import SalesLead
+    from apps.platform_admin.models import SalesLead, PlatformSubscriptionOrder
 
     now = timezone.now()
     start = now - timedelta(days=days)
@@ -120,11 +120,22 @@ def _executive_overview(days):
         {"date": first + timedelta(days=i), "count": counts.get(first + timedelta(days=i), 0)}
         for i in range((last - first).days + 1)
     ]
+    orders = PlatformSubscriptionOrder.objects.filter(
+        status=PlatformSubscriptionOrder.Status.VERIFIED, verified_at__gte=start, verified_at__lt=now,
+    )
+    revenue = dict(orders.annotate(day=TruncDate("verified_at")).order_by()
+                   .values("day").annotate(total=Sum("amount_toman")).values_list("day", "total"))
+    revenue_trend = [{"date": point["date"], "count": revenue.get(point["date"], 0)} for point in trend]
+    revenue_max = max((point["count"] for point in revenue_trend), default=0)
+    for point in revenue_trend:
+        point["height"] = round(100 * point["count"] / revenue_max) if revenue_max else 0
     maximum = max((point["count"] for point in trend), default=0)
     for point in trend:
         point["height"] = round(100 * point["count"] / maximum) if maximum else 0
     return {
         "finance": finance, "growth": growth, "trend": trend,
+        "revenue_trend": revenue_trend, "revenue_max": revenue_max,
+        "paying_buyers": orders.filter(amount_toman__gt=0).values("salon_id").distinct().count(),
         "registered": sum(point["count"] for point in trend),
         "previous_registered": previous, "trend_max": maximum,
         "sales_due": SalesLead.objects.filter(next_followup__lte=now)
