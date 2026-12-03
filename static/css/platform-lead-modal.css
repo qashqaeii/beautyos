@@ -4,3 +4,25 @@
 .lc-form{padding:16px 20px}.lc-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 14px}.lc-field{display:grid;gap:5px;align-content:start;min-width:0}.lc-field[hidden]{display:none}.lc-field label{font-size:.78rem;color:#392f2d;font-weight:600}.lead-create-dialog .lc-field :is(input,select,textarea){box-sizing:border-box;width:100%;min-width:0;border:1px solid #eae3e0;border-radius:9px;padding:9px 10px;background:white;color:#392f2d;font:inherit;font-size:.85rem;min-height:40px}.lc-field-phone input,.lc-field-next_followup input{direction:ltr;text-align:left}.lc-field small{font-size:.68rem;color:#756663}.lc-field-loss_reason{grid-column:1/-1}.lc-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:15px;padding-top:12px;border-top:1px solid #eae3e0}.lc-save,.lc-cancel{border:1px solid #eae3e0;border-radius:9px;padding:9px 17px;font:inherit;font-size:.82rem;text-decoration:none;cursor:pointer}.lc-save{background:#93645f;color:#fff;border-color:#93645f}.lc-save:disabled{opacity:.55;cursor:wait}.lc-cancel{background:#fff;color:#756663}.lc-form .errorlist,.lc-request-error{color:#a44953;font-size:.76rem}.lead-create-dialog :focus-visible{outline:2px solid #93645f;outline-offset:2px}.lc-fallback{display:grid;place-items:start center;padding:12px}.lc-static{position:static;max-height:none;box-shadow:0 4px 20px #392f2d12}.lead-create-dialog[open]{animation:lc-in .16s ease-out}@keyframes lc-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){.lead-create-dialog[open]{animation:none}}@media(max-width:480px){.lc-fields{grid-template-columns:1fr}.lc-form,.lc-head{padding:13px}.lc-footer>*{flex:1;text-align:center}}
 
 .lc-field-next_followup>div{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:6px;align-items:center}.lc-field-next_followup .jalali-date{min-width:0}.lead-create-dialog .jalali-date__popover{z-index:300}.lead-create-dialog .jalali-date__display{padding-inline-end:30px}
+
+/* Lead form: equal controls and compact semantic sections. */
+.lead-create-dialog{width:min(660px,calc(100vw - 28px))}
+.lc-head{padding:12px 18px}.lc-form{padding:12px 16px}.lc-sections{display:grid;gap:8px}
+.lc-section{border:1px solid #eae3e0;border-radius:11px;padding:10px 12px;background:#fcfaf9;min-width:0}
+.lc-section h3{display:flex;align-items:center;gap:6px;margin:0 0 9px;color:#493936;font-size:.81rem;font-weight:650}
+.lc-section h3 svg{width:15px;height:15px;color:#93645f;flex:none}.lc-section h3 small{margin-inline-start:auto;color:#756663;font-weight:400;font-size:.69rem}
+.lc-section .lc-fields{gap:9px 10px}.lc-section:nth-child(2) .lc-fields{grid-template-columns:repeat(3,minmax(0,1fr))}
+.lc-section .lc-field{gap:4px}.lc-section .lc-field label{font-size:.74rem;line-height:1.45}
+.lead-create-dialog .lc-section .lc-field :is(input:not([type=hidden]),select){height:40px;min-height:40px;max-width:100%;margin:0}
+.lc-field-loss_reason{grid-column:1/-1}
+.lc-followup-section .lc-field-next_followup{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px;row-gap:5px}
+.lc-followup-section .lc-field-next_followup>label,.lc-followup-section .lc-field-next_followup>.errorlist{grid-column:1/-1}
+.lc-followup-section .lc-field-next_followup>.jalali-date{grid-column:1;min-width:0;width:100%;display:block}
+.lc-followup-section .lc-field-next_followup>input[type=time]{grid-column:2;width:100%;min-width:0}
+.lc-followup-section .lc-field-next_followup .jalali-date__control{display:flex;align-items:stretch;width:100%;height:40px;gap:0;min-width:0}
+.lead-create-dialog .lc-followup-section .jalali-date__display{flex:1;min-width:0;width:0;padding:8px 10px;border-radius:0 9px 9px 0}
+.lead-create-dialog .lc-followup-section .jalali-date__calendar-btn{position:static;inset:auto;transform:none;flex:0 0 40px;width:40px;height:40px;margin:0;border:1px solid #eae3e0;border-inline-start:0;border-radius:9px 0 0 9px;background:#f2e5e2;display:grid;place-items:center}
+.lc-followup-section .jalali-date__calendar-btn svg{width:17px;height:17px}
+.lc-footer{margin-top:10px;padding-top:10px}.lc-footer>*{min-height:40px;min-width:92px;text-align:center;box-sizing:border-box}
+@media(max-width:480px){.lc-section:nth-child(2) .lc-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.lc-field-owner{grid-column:1/-1}.lc-section:first-child .lc-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.lc-section{padding:8px}.lc-form{padding:10px}.lc-section h3 small{font-size:.63rem}}
+@media(max-width:350px){.lc-section:first-child .lc-fields,.lc-section:nth-child(2) .lc-fields,.lc-followup-section .lc-field-next_followup{grid-template-columns:1fr}.lc-followup-section .lc-field-next_followup>input[type=time]{grid-column:1}}
