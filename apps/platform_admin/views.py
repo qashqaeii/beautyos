@@ -394,8 +394,8 @@ def reports(request):
     days = _last_days(request, 30)
     tab = request.GET.get("tab", "overview")
     tabs = [("overview", "نمای کلی"), ("finance", "مالی"), ("growth", "رشد و جذب"),
-            ("salons", "عملکرد سالن‌ها"), ("retention", "نگهداشت"),
-            ("sales", "فروش"), ("support", "پشتیبانی")]
+            ("salons", "تحلیل محصول"), ("retention", "نگهداشت"),
+            ("sales", "فروش"), ("support", "پشتیبانی"), ("subscriptions", "اشتراک‌ها")]
     if tab not in dict(tabs):
         tab = "overview"
     now = timezone.now()
@@ -414,10 +414,10 @@ def reports(request):
                      "percent": round(100 * (current - previous) / previous, 1) if previous else None,
                      "unit": unit})
 
-    def distribution(title, items, note=""):
+    def distribution(title, items, note="", kind="distribution"):
         items = list(items)
         maximum = max((item[1] for item in items), default=0)
-        charts.append({"title": title, "note": note, "maximum": maximum,
+        charts.append({"title": title, "note": note, "kind": kind, "maximum": maximum,
                        "points": [{"label": label, "count": count,
                                    "height": round(100 * count / maximum, 2) if maximum else 0}
                                   for label, count in items]})
@@ -430,33 +430,48 @@ def reports(request):
         points = [(first + timedelta(days=i), counts.get(first + timedelta(days=i), 0))
                   for i in range((last - first).days + 1)]
         distribution(title, [(jdatetime.date.fromgregorian(date=d).strftime("%m/%d"), n)
-                             for d, n in points], "روزهای بدون رکورد مقدار صفر دارند.")
+                             for d, n in points], "روزهای بدون رکورد مقدار صفر دارند.", kind="line")
 
-    if tab in ("overview", "salons"):
+    if tab == "overview":
+        from apps.platform_admin.models import PlatformSubscriptionOrder, SalesLead
+        data = finance_metrics(days=days, now=now)
+        growth = growth_metrics(days=days, now=now)
+        orders = PlatformSubscriptionOrder.objects.filter(
+            status=PlatformSubscriptionOrder.Status.VERIFIED, amount_toman__gt=0,
+        )
+        buyers = orders.filter(verified_at__gte=start, verified_at__lt=now).values("salon_id").distinct().count()
+        prior_buyers = orders.filter(verified_at__gte=prior, verified_at__lt=start).values("salon_id").distinct().count()
+        new_salons = Salon.objects.filter(created_at__gte=start, created_at__lt=now)
+        metric("وصول خالص اشتراک", data["net_receipts"], "پس از بازپرداخت", "تومان")
+        metric("سالن خریدار", buyers, "خرید تأییدشده با مبلغ مثبت در بازه")
+        metric("اشتراک معتبر", data["health"]["valid_active"], "وضعیت فعلی؛ مستقل از پرداخت")
+        metric("سالن جدید", new_salons.count())
+        metric("هزینه ثبت‌شده", data["costs"]["total"], "", "تومان")
+        metric("نرخ تبدیل مشاهده‌شده", growth["ratio"], "سرنخ به خرید", "٪")
+        compare("وصول ناخالص اشتراک", data["receipts"], data["previous_receipts"], "تومان")
+        compare("سالن خریدار", buyers, prior_buyers)
+        compare("سالن جدید", new_salons.count(), Salon.objects.filter(created_at__gte=prior, created_at__lt=start).count())
+        compare("سرنخ جدید", SalesLead.objects.filter(created_at__gte=start, created_at__lt=now).count(),
+                SalesLead.objects.filter(created_at__gte=prior, created_at__lt=start).count())
+        verified = PlatformSubscriptionOrder.objects.filter(status=PlatformSubscriptionOrder.Status.VERIFIED,
+                      verified_at__gte=start, verified_at__lt=now)
+        counts = dict(verified.annotate(day=TruncDate("verified_at")).order_by().values("day")
+                      .annotate(total=Sum("amount_toman")).values_list("day", "total"))
+        first, last = timezone.localtime(start).date(), timezone.localtime(now).date()
+        dates = [first + timedelta(days=i) for i in range((last-first).days+1)]
+        distribution("روند روزانه وصول اشتراک", [(jdatetime.date.fromgregorian(date=d).strftime("%m/%d"), counts.get(d, 0)) for d in dates],
+                     "تومان؛ وصول تأییدشده پیش از بازپرداخت", kind="line")
+        context["coverage"] = "وصولی سالن‌ها درآمد BeautyOS نیست. خالص جریان نقد ثبت‌شده معادل سود حسابداری نیست."
+        links = [("گزارش مالی", "platform_admin:saas_finance"), ("اشتراک‌ها", "platform_admin:subscriptions")]
+    elif tab == "salons":
         performance = product_performance(days=days, now=now)
         for item in performance["comparison"]:
             compare(item["label"], item["current"], item["previous"])
         current = {item["key"]: item["current"] for item in performance["comparison"]}
-        for label, model in (("سالن جدید", Salon), ("کاربر جدید", User)):
-            n = model.objects.filter(created_at__gte=start, created_at__lt=now).count()
-            p = model.objects.filter(created_at__gte=prior, created_at__lt=start).count()
-            if tab == "overview":
-                metric(label, n, "دوره قبل: " + str(p))
-                compare(label, n, p)
-        completed = Appointment.objects.filter(created_at__gte=start, created_at__lt=now,
-                                               status=Appointment.Status.COMPLETED).count()
-        if tab == "overview":
-            metric("نوبت تکمیل‌شده", completed, "نوبت‌های ایجادشده در بازه")
-        else:
-            metric("سالن دارای نوبت جدید", performance["active_booking_salons"])
-            metric("سالن دارای مشتری جدید", performance["active_customer_salons"])
-            def receipts(begin, end):
-                return Payment.objects.filter(created_at__gte=begin, created_at__lt=end,
-                    paid_amount_toman__gt=0).exclude(status=Payment.Status.REFUNDED).aggregate(
-                        total=Sum("paid_amount_toman"))["total"] or 0
-            received, previous_received = receipts(start, now), receipts(prior, start)
-            metric("وصولی سالن‌ها", received, "نه درآمد BeautyOS", "تومان")
-            compare("وصولی سالن‌ها", received, previous_received, "تومان")
+        metric("سالن دارای نوبت جدید", performance["active_booking_salons"])
+        metric("سالن دارای مشتری جدید", performance["active_customer_salons"])
+        metric("نوبت تکمیل‌شده", Appointment.objects.filter(created_at__gte=start, created_at__lt=now,
+               status=Appointment.Status.COMPLETED).count(), "نوبت‌های ایجادشده در بازه")
         metric("نوبت جدید", current["appointments"])
         metric("مشتری جدید سالن‌ها", current["customers"])
         metric("سهم رزرو آنلاین", performance["online_share"], "از نوبت‌های ایجادشده", "٪")
@@ -471,6 +486,8 @@ def reports(request):
         metric("خالص جریان نقد ثبت‌شده", data["net_recorded_cash"], "نه سود حسابداری", "تومان")
         metric("برآورد MRR", data["mrr"], "اشتراک معتبر دارای پرداخت متناظر", "تومان")
         metric("برآورد ARR", data["arr"], "برآورد سالانه", "تومان")
+        metric("هزینه جذب مشاهده‌شده", data["economics"]["cac"], "هزینه بازاریابی ثبت‌شده بر خریداران جدید", "تومان")
+        metric("ارزش وصولی تاریخی هر خریدار", data["economics"]["observed_value"], "نه LTV پیش‌بینی‌شده", "تومان")
         compare("وصول تأییدشده", data["receipts"], data["previous_receipts"], "تومان")
         distribution("وصولی به تفکیک پلن", [(r["plan__name"], r["receipts"]) for r in data["plans"]], "تومان؛ پرداخت‌های تأییدشده")
         context["coverage"] = "برآورد درآمد تکرارشونده فقط برای اشتراک‌های دارای پرداخت متناظر است؛ جریان نقدی معادل سود نیست."
@@ -503,6 +520,18 @@ def reports(request):
         metric("پیگیری عقب‌افتاده", data["overdue"], "وضعیت فعلی")
         distribution("توزیع مراحل فعلی فروش", [(r["label"], r["count"]) for r in data["stages"]], "نمای فعلی مراحل؛ قیف تاریخی نیست.")
         links = [("داشبورد فروش", "platform_admin:sales_dashboard"), ("کانبان فروش", "platform_admin:sales_board")]
+    elif tab == "subscriptions":
+        data = finance_metrics(days=days, now=now)
+        health = data["health"]
+        metric("اشتراک معتبر", health["valid_active"], "وضعیت فعلی")
+        metric("انقضا تا ۷ روز", health["expiring_soon"], "وضعیت فعلی")
+        metric("آزمایشی معتبر", health["trial_valid"], "وضعیت فعلی")
+        metric("در انتظار پرداخت", health["past_due"], "وضعیت فعلی")
+        metric("خرید تکراری", data["repeat_orders"], "نه نرخ تمدید")
+        metric("خریداران بازه", data["buyers"])
+        distribution("وضعیت ثبت‌شده اشتراک‌ها", [(label, SalonSubscription.objects.filter(status=key).count()) for key,label in SalonSubscription.Status.choices])
+        context["coverage"] = "وضعیت فعلی اشتراک با تأیید پرداخت متفاوت است؛ نرخ تمدید و ریزش بدون تاریخچه کافی نمایش داده نمی‌شود."
+        links = [("مدیریت اشتراک‌ها", "platform_admin:subscriptions"), ("گزارش مالی", "platform_admin:saas_finance")]
     else:
         tickets = SupportTicket.objects.filter(created_at__gte=start, created_at__lt=now)
         counts = {"met": 0, "late": 0, "unknown": 0, "overdue": 0, "pending": 0}
