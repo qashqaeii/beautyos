@@ -105,11 +105,18 @@ def test_platform_control_center_responsive_and_private(
                 exported = page.request.get(url + "&export=csv")
                 assert exported.status == 200
                 assert "text/csv" in exported.headers["content-type"]
-        for report_tab in ("overview", "finance", "growth", "salons", "retention", "sales", "support", "subscriptions"):
+        legacy = live_server.url + reverse("platform_admin:reports") + "?tab=finance&days=7"
+        response = page.goto(legacy, wait_until="load")
+        assert response and response.status == 200
+        assert reverse("platform_admin:saas_finance") + "?days=7" in page.url
+        exported = page.request.get(legacy + "&export=csv")
+        assert exported.status == 200
+        assert "text/csv" in exported.headers["content-type"]
+        for report_tab in ("overview", "growth", "salons", "retention", "sales", "support", "subscriptions"):
             report_url = live_server.url + reverse("platform_admin:reports") + "?days=7&tab=" + report_tab
             response = page.goto(report_url, wait_until="load")
             assert response and response.status == 200, report_tab
-            assert page.locator(".ar-tabs a").count() == 8
+            assert page.locator(".ar-tabs a").count() == 7
             assert page.locator(".ar-tabs a[aria-current=page]").count() == 1
             assert page.locator(".ar-kpis .pc-kpi").count() >= 4
             if report_tab == "overview":
