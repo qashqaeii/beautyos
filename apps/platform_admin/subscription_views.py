@@ -194,8 +194,43 @@ def subscriptions(request):
     health = subscription_health(now=now,horizon_days=horizon)
     renewal = SalonSubscription.objects.filter(status=SalonSubscription.Status.ACTIVE,starts_at__lte=now,
         ends_at__gt=now,ends_at__lte=now+timedelta(days=horizon)).select_related("salon","plan").order_by("ends_at","pk")
+    renewal_scope = request.GET.get("renewal_scope", "")
+    if renewal_scope not in ("urgent", "high", "medium", "upcoming", "reactivation"):
+        renewal_scope = ""
+    renewal_summary = {}
+    if tab == "renewals":
+        eligible = base.filter(valid, plan__is_active=True, plan__price_toman__gt=0)
+        # Current list price is a commercial opportunity, not recognized revenue.
+        renewal_summary = {
+            "opportunities": eligible.filter(ends_at__lte=now+timedelta(days=horizon)).count(),
+            "urgent": eligible.filter(ends_at__lte=now+timedelta(days=1)).count(),
+            "soon": eligible.filter(ends_at__lte=now+timedelta(days=7)).count(),
+            "value": eligible.filter(ends_at__lte=now+timedelta(days=horizon)).aggregate(
+                total=Sum("plan__price_toman"))["total"] or 0,
+            "reactivation": base.filter(status="expired", ends_at__lte=now,
+                plan__is_active=True, plan__price_toman__gt=0).count(),
+        }
+        windows = {"urgent":(0,1), "high":(1,3), "medium":(3,7), "upcoming":(7,30)}
+        renewal = eligible.filter(ends_at__lte=now+timedelta(days=horizon))
+        if renewal_scope in windows:
+            low, high = windows[renewal_scope]
+            renewal = eligible.filter(ends_at__gt=now+timedelta(days=low),
+                ends_at__lte=now+timedelta(days=high))
+        elif renewal_scope == "reactivation":
+            renewal = base.filter(status="expired",ends_at__lte=now,
+                plan__is_active=True,plan__price_toman__gt=0)
+        if q:
+            renewal = renewal.filter(Q(salon__name__icontains=q)|Q(plan__name__icontains=q))
+        if plan_filter:
+            renewal = renewal.filter(plan_id=int(plan_filter))
+        renewal = renewal.select_related("salon","plan").order_by("ends_at","pk")
     querysets={"subscriptions":items,"orders":orders,"history":changes,"renewals":renewal}
     page=Paginator(querysets.get(tab,items),25).get_page(request.GET.get("page"))
+    if tab=="renewals":
+        for item in page:
+            seconds=(item.ends_at-now).total_seconds()
+            item.renewal_days=max(0,ceil(seconds/86400))
+            item.renewal_priority=("reactivation" if seconds<=0 else "urgent" if seconds<=86400 else "high" if seconds<=3*86400 else "medium" if seconds<=7*86400 else "upcoming")
     if tab=="subscriptions":
         if scope=="unassigned":
             page=Paginator(unassigned.filter(name__icontains=q),25).get_page(request.GET.get("page"))
@@ -209,14 +244,14 @@ def subscriptions(request):
     from apps.platform_admin.saas_finance import finance_metrics
     finance=finance_metrics(now=now) if tab=="overview" else {}
     return render(request,"platform_admin/subscriptions.html",{
-        "tabs":tabs,"tab":tab,"plan_cards":plan_cards,"plan_summary":plan_summary,"plan_state":plan_state,"plan_search":plan_search,"operational":operational,"scope":scope,"plan_filter":plan_filter,"payment":payment,"sort":sort,
+        "tabs":tabs,"tab":tab,"renewal_summary":renewal_summary,"renewal_scope":renewal_scope,"show_integrity":request.GET.get("integrity")=="1","plan_cards":plan_cards,"plan_summary":plan_summary,"plan_state":plan_state,"plan_search":plan_search,"operational":operational,"scope":scope,"plan_filter":plan_filter,"payment":payment,"sort":sort,
         "assign_form":assign_form,"show_assign":assignment or request.GET.get("assign")=="1","plans":plans,"plan_form":plan_form,"edit_plan":instance,
         "show_plan_form":request.method=="POST" or bool(instance) or bool(duplicate) or request.GET.get("new")=="1",
         "recent_orders":orders[:20],"verified_order_count":verified.count(),
         "verified_revenue_toman":verified.aggregate(total=Sum("amount_toman"))["total"] or 0,
         "health":health,"finance":finance,"recent_changes":changes[:15],"subscriptions":items[:100],
         "status_filter":status,"statuses":allowed.items(),"q":q,"page":page,"horizon":horizon,
-        "page_query":urlencode({"tab":tab,"status":status,"q":q,"horizon":horizon,"scope":scope,"plan":plan_filter,"payment":payment,"sort":sort}),
+        "page_query":urlencode({"tab":tab,"status":status,"q":q,"horizon":horizon,"scope":scope,"plan":plan_filter,"payment":payment,"sort":sort,"renewal_scope":renewal_scope}),
         "subscriptions_total":SalonSubscription.objects.count(),"unassigned_count":_unassigned_count(),
         "expired_count":SalonSubscription.objects.filter(status=SalonSubscription.Status.EXPIRED).count(),
         "canceled_count":SalonSubscription.objects.filter(status=SalonSubscription.Status.CANCELED).count(),
