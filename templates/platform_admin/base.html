@@ -4,6 +4,7 @@
 <link rel="stylesheet" href="{% static 'css/platform-control.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">
 {% endblock %}
 {% block final_page_styles %}
+<link rel="stylesheet" href="{% static 'css/platform-lead-modal.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-1">
 <link rel="stylesheet" href="{% static 'css/platform-executive.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-executive2">
 <link rel="stylesheet" href="{% static 'css/platform-sales.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">
 <link rel="stylesheet" href="{% static 'css/platform-final.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">
@@ -57,6 +58,8 @@
     <main class="pc-content" id="pc-content" tabindex="-1">
       {% block control_content %}{% endblock %}
     </main>
+    <dialog id="lead-create-dialog" class="lead-create-dialog" aria-label="ثبت سرنخ"><div data-lead-modal-body></div></dialog>
+    <script defer src="{% static 'js/platform-lead-modal.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}-1"></script>
   </div>
 </div>
 {% endblock %}

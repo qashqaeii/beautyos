@@ -4,6 +4,8 @@ from django.db import transaction
 from django.core.paginator import Paginator
 from django.db.models import Q, Count, OuterRef, Subquery, Case, When, Value, BooleanField
 from django.shortcuts import render, redirect, get_object_or_404
+from django.http import JsonResponse
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 from apps.platform_admin.guards import platform_required
@@ -130,6 +132,7 @@ def sales_edit(request, pk=None):
         requested_stage = request.GET.get("stage", "")
         if requested_stage in dict(SalesLead._meta.get_field("stage").choices) and requested_stage not in ("won","lost"):
             lead.stage = requested_stage
+    modal = not pk and request.headers.get("X-Lead-Modal") == "1"
     previous_owner_id = lead.owner_id
     previous_stage = lead.stage
     form = LeadForm(request.POST if request.method == "POST" and request.POST.get("action") != "activity" else None, instance=lead)
@@ -150,7 +153,14 @@ def sales_edit(request, pk=None):
                 SalesActivity.objects.create(lead=lead, author=request.user, kind="note", note=f"تغییر مسئول فروش: {previous_owner_id or '—'} ← {lead.owner_id or '—'}")
             if pk and previous_stage != lead.stage:
                 SalesActivity.objects.create(lead=lead, author=request.user, kind="note", note=f"تغییر مرحله: {dict(SalesLead._meta.get_field('stage').choices)[previous_stage]} ← {lead.get_stage_display()}")
+            if modal:
+                return JsonResponse({"saved": True, "url": reverse("platform_admin:sales_edit", kwargs={"pk":lead.pk})})
+            if not pk:
+                return redirect("platform_admin:sales_list")
             return redirect("platform_admin:sales_edit", pk=lead.pk)
+    if not pk:
+        return render(request, "platform_admin/_lead_create_form.html" if modal else "platform_admin/sales_new.html",
+                      {"form":form}, status=422 if request.method=="POST" else 200)
     return render(request, "platform_admin/sales_edit.html", {"form": form, "activity": activity, "lead": lead, "activities": lead.activities.all()[:100] if pk else [], "priority": priority_details(lead) if pk else None})
 
 @platform_required
