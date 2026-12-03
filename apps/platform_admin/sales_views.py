@@ -255,30 +255,10 @@ def sales_move(request, pk):
 
 
 @platform_required
-@require_http_methods(["GET"])
+@require_http_methods(["GET", "POST"])
 def sales_calendar(request):
-    from datetime import date, timedelta
-    today = timezone.localdate()
-    try:
-        start = date.fromisoformat(request.GET.get("week", today.isoformat()))
-        if not 1900 <= start.year <= 2100:
-            raise ValueError("unsupported calendar year")
-        start -= timedelta(days=(start.weekday()+2)%7)
-        end = start + timedelta(days=7)
-        previous = start - timedelta(days=7)
-    except (ValueError, OverflowError):
-        start = today - timedelta(days=(today.weekday()+2)%7)
-        end = start + timedelta(days=7)
-        previous = start - timedelta(days=7)
-    active = SalesLead.objects.exclude(stage__in=["won", "lost"]).filter(next_followup__isnull=False)
-    events = active.filter(next_followup__date__gte=start, next_followup__date__lt=end).order_by("next_followup", "pk")
-    days = [{"date": start+timedelta(days=i), "leads": []} for i in range(7)]
-    for lead in events:
-        index = (timezone.localtime(lead.next_followup).date()-start).days
-        if 0 <= index < 7:
-            days[index]["leads"].append(lead)
-    overdue = active.filter(next_followup__lt=timezone.now()).order_by("next_followup", "pk")
-    return render(request, "platform_admin/sales_calendar.html", {"days": days, "today": today, "previous": previous, "next": end, "overdue_count": overdue.count(), "overdue": overdue[:30]})
+    from apps.platform_admin.sales_scheduling import calendar_workspace
+    return calendar_workspace(request)
 
 
 @platform_required
