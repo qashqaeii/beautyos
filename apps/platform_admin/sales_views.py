@@ -2,7 +2,7 @@ from django import forms
 from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.core.paginator import Paginator
-from django.db.models import Q, Count
+from django.db.models import Q, Count, OuterRef, Subquery, Case, When, Value, BooleanField
 from django.shortcuts import render, redirect, get_object_or_404
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
@@ -37,36 +37,87 @@ class ActivityForm(forms.ModelForm):
 
 
 @platform_required
+@require_http_methods(["GET"])
 def sales_list(request):
+    from urllib.parse import urlencode
+    from datetime import timedelta
     from apps.platform_admin.sales_priority import with_priority
-    leads = SalesLead.objects.all()
-    counts = dict(leads.order_by().values_list("stage").annotate(total=Count("pk")))
-    stages = [(key, label, counts.get(key, 0)) for key, label in SalesLead._meta.get_field("stage").choices]
+    now = timezone.now()
+    base = SalesLead.objects.all()
+    open_q = ~Q(stage__in=("won", "lost"))
+    scored = with_priority(base, now=now)
+    counts = dict(base.order_by().values_list("stage").annotate(total=Count("pk")))
+    english = {"new":"New Lead","contacted":"Contacted","demo":"Product Demo",
+               "trial":"Free Trial","won":"Closed Won","lost":"Closed Lost"}
+    stages = [{"key":key,"label":label,"english":english.get(key,key),"count":counts.get(key,0)}
+              for key,label in SalesLead._meta.get_field("stage").choices]
+    kpis = [
+        {"label":"Total Leads","fa":"کل سرنخ‌ها","count":sum(counts.values()),"icon":"users-round","query":""},
+        {"label":"New Leads","fa":"سرنخ جدید · ۷ روز","count":base.filter(created_at__gte=now-timedelta(days=7),created_at__lte=now).count(),"icon":"user-plus","query":"recent=1"},
+        {"label":"Hot Leads","fa":"امتیاز دستی ۷۵ به بالا · باز","count":base.filter(open_q,score__gte=75).count(),"icon":"flame","query":"temperature=hot"},
+        {"label":"Overdue Follow-ups","fa":"پیگیری سررسیدشده","count":base.filter(open_q,next_followup__lte=now).count(),"icon":"calendar-clock","query":"stage=due"},
+        {"label":"Trial Leads","fa":"مرحله آزمایشی","count":counts.get("trial",0),"icon":"hourglass","query":"stage=trial"},
+        {"label":"Closed Won","fa":"مرحله فروش موفق","count":counts.get("won",0),"icon":"trophy","query":"stage=won"},
+    ]
     q = request.GET.get("q", "").strip()[:200]
     stage = request.GET.get("stage", "")
+    responsible = request.GET.get("responsible", "")
+    sort = request.GET.get("sort", "")
+    temperature = request.GET.get("temperature", "")
+    source = request.GET.get("source", "").strip()[:120]
+    recent = request.GET.get("recent", "") == "1"
+    if stage not in ("", "due", "unscheduled", *english):
+        stage = ""
+    if responsible not in ("", "me", "unassigned"):
+        responsible = ""
+    if sort not in ("", "priority", "score", "followup"):
+        sort = ""
+    bands = {"hot":(75,100),"warm":(50,74),"cold":(25,49),"low":(0,24)}
+    if temperature not in bands:
+        temperature = ""
+    leads = scored
     if q:
         leads = leads.filter(Q(name__icontains=q) | Q(phone__icontains=q) | Q(source__icontains=q))
-    if stage in dict(SalesLead._meta.get_field("stage").choices):
-        leads = leads.filter(stage=stage)
-    elif stage == "due":
-        leads = leads.filter(next_followup__lte=timezone.now()).exclude(stage__in=["won", "lost"])
+    if stage == "due":
+        leads = leads.filter(open_q,next_followup__lte=now)
+    elif stage == "unscheduled":
+        leads = leads.filter(open_q,next_followup__isnull=True)
     elif stage:
-        leads = leads.none()
-    responsible = request.GET.get("responsible", "")
-    if responsible == "unassigned":
-        leads = leads.filter(owner__isnull=True)
-    elif responsible == "me":
+        leads = leads.filter(stage=stage)
+    if responsible == "me":
         leads = leads.filter(owner=request.user)
-    elif responsible:
-        responsible = ""
-    sort = request.GET.get("sort", "")
-    leads = with_priority(leads)
+    elif responsible == "unassigned":
+        leads = leads.filter(owner__isnull=True)
+    if temperature:
+        leads = leads.filter(open_q,score__range=bands[temperature])
+    if source:
+        leads = leads.filter(source=source)
+    if recent:
+        leads = leads.filter(created_at__gte=now-timedelta(days=7),created_at__lte=now)
+    last_contact = SalesActivity.objects.filter(lead_id=OuterRef("pk"),kind__in=("call","meeting")).order_by("-created_at","-pk")
+    leads = leads.annotate(last_contact=Subquery(last_contact.values("created_at")[:1]),
+        followup_due=Case(When(open_q & Q(next_followup__lte=now),then=Value(True)),default=Value(False),output_field=BooleanField()))
     if sort == "priority":
-        leads = leads.order_by("-priority_score", "-created_at", "-pk")
+        leads = leads.order_by("-priority_score","-created_at","-pk")
+    elif sort == "score":
+        leads = leads.order_by("-score","-created_at","-pk")
+    elif sort == "followup":
+        from django.db.models import F
+        leads = leads.order_by(F("next_followup").asc(nulls_last=True),"-pk")
     else:
-        sort = ""
-    page = Paginator(leads.select_related("salon", "owner"), 25).get_page(request.GET.get("page"))
-    return render(request, "platform_admin/sales_list.html", {"page": page, "stages": stages, "q": q, "stage": stage, "responsible": responsible, "sort": sort})
+        leads = leads.order_by("-created_at","-pk")
+    page = Paginator(leads.select_related("salon","owner"),25).get_page(request.GET.get("page"))
+    for lead in page:
+        lead.temperature = "closed" if lead.stage in ("won","lost") else next(
+            (key for key,(low,high) in bands.items() if low <= lead.score <= high),"low")
+    params = {"q":q,"stage":stage,"responsible":responsible,"sort":sort,
+              "temperature":temperature,"source":source,"recent":"1" if recent else ""}
+    return render(request,"platform_admin/sales_list.html",{
+        "page":page,"stages":stages,"kpis":kpis,**params,
+        "filter_query":urlencode({k:x for k,x in params.items() if x}),
+        "filtered":any(params.values()),
+        "sources":base.exclude(source="").order_by("source").values_list("source",flat=True).distinct(),
+    })
 
 
 @platform_required
