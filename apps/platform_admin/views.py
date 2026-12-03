@@ -404,7 +404,12 @@ def reports(request):
 
     days = _last_days(request, 30)
     tab = request.GET.get("tab", "overview")
-    tabs = [("overview", "نمای کلی"), ("finance", "مالی"), ("growth", "رشد و جذب"),
+    if tab == "finance":
+        destination = reverse("platform_admin:saas_finance") + f"?days={days}"
+        if request.GET.get("export") == "csv":
+            destination += "&export=csv"
+        return redirect(destination)
+    tabs = [("overview", "نمای کلی"), ("growth", "رشد و جذب"),
             ("salons", "تحلیل محصول"), ("retention", "نگهداشت"),
             ("sales", "فروش"), ("support", "پشتیبانی"), ("subscriptions", "اشتراک‌ها")]
     if tab not in dict(tabs):
@@ -489,20 +494,6 @@ def reports(request):
         daily("روند روزانه نوبت‌ها", Appointment.objects.all(), "created_at")
         context["coverage"] = performance["coverage_note"]
         links = [("پرونده سالن‌ها", "platform_admin:salons"), ("تحلیل محصول", "platform_admin:bi_dashboard")]
-    elif tab == "finance":
-        data = finance_metrics(days=days, now=now)
-        metric("وصول تأییدشده", data["receipts"], "قبل از بازپرداخت", "تومان")
-        metric("بازپرداخت", data["refunds"]["total"], "", "تومان")
-        metric("هزینه ثبت‌شده", data["costs"]["total"], "", "تومان")
-        metric("خالص جریان نقد ثبت‌شده", data["net_recorded_cash"], "نه سود حسابداری", "تومان")
-        metric("برآورد MRR", data["mrr"], "اشتراک معتبر دارای پرداخت متناظر", "تومان")
-        metric("برآورد ARR", data["arr"], "برآورد سالانه", "تومان")
-        metric("هزینه جذب مشاهده‌شده", data["economics"]["cac"], "هزینه بازاریابی ثبت‌شده بر خریداران جدید", "تومان")
-        metric("ارزش وصولی تاریخی هر خریدار", data["economics"]["observed_value"], "نه LTV پیش‌بینی‌شده", "تومان")
-        compare("وصول تأییدشده", data["receipts"], data["previous_receipts"], "تومان")
-        distribution("وصولی به تفکیک پلن", [(r["plan__name"], r["receipts"]) for r in data["plans"]], "تومان؛ پرداخت‌های تأییدشده")
-        context["coverage"] = "برآورد درآمد تکرارشونده فقط برای اشتراک‌های دارای پرداخت متناظر است؛ جریان نقدی معادل سود نیست."
-        links = [("گزارش تخصصی مالی", "platform_admin:saas_finance"), ("اشتراک‌ها", "platform_admin:subscriptions")]
     elif tab == "growth":
         data = growth_metrics(days=days, now=now)
         metric("سرنخ جدید", data["totals"]["total"])
