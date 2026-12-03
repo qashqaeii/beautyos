@@ -76,6 +76,23 @@
 .ar-line-svg .ar-hit:focus{stroke:var(--pc-accent);stroke-dasharray:3 3}
 .ar-line-tooltip{position:absolute;top:4px;left:50%;transform:translateX(-50%);padding:5px 10px;border-radius:8px;border:1px solid var(--pc-border);background:var(--pc-surface);color:var(--pc-ink);font-size:.78rem;direction:rtl;pointer-events:none;white-space:nowrap}
 @media(max-width:960px){.ar-line-svg{max-height:none}}
+
+/* Scope chart sizing above generic icon rules and use the approved blush palette. */
+.pc-shell--executive .analytics-reports{--report-card:#fffdfc;--report-blush:#f9dedf;--report-border:#efdfda;--report-accent:#925756}
+.pc-shell--executive .analytics-reports :is(.ar-panel,.ar-tabs,.pc-kpi,.pc-exec__heading){background:var(--report-card);border-color:var(--report-border)}
+.pc-shell--executive .analytics-reports .ar-kpis .pc-kpi--primary{background:linear-gradient(135deg,#fff1ef,#f9dedf);border-color:#edcdcc}
+.pc-shell--executive .analytics-reports .ar-kpis .pc-kpi--primary :is(strong,p,span,svg,small){color:#49312e!important}
+.pc-shell--executive .analytics-reports .ar-tabs a[aria-current=page],.pc-shell--executive .analytics-reports .pc-period>a.is-active{background:var(--report-blush);color:#74504e!important}
+.pc-shell--executive .analytics-reports .ar-panel .ar-line{width:100%;min-height:180px;flex:0 0 auto}
+.pc-shell--executive .analytics-reports .ar-panel .ar-line>svg.ar-line-svg{display:block!important;width:100%!important;height:clamp(180px,23vw,300px)!important;max-width:none!important;max-height:none!important;min-width:0!important;flex:none!important;overflow:visible}
+.pc-shell--executive .analytics-reports .ar-line-svg .ar-series{stroke:#a66969}
+.pc-shell--executive .analytics-reports .ar-line-svg .ar-dot{fill:#a66969}
+.pc-shell--executive .analytics-reports .ar-line-svg .ar-area{fill:#d7a2a2;opacity:.22}
+.pc-shell--executive .analytics-reports .ar-kpis{grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}
+.ar-comparison td:not(:first-child),.ar-comparison th:not(:first-child){text-align:center;font-variant-numeric:tabular-nums}
+.ar-comparison .ar-delta{unicode-bidi:isolate}
+@media(min-width:961px){.pc-shell--executive .analytics-reports .ar-workspace{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
+@media(max-width:640px){.pc-shell--executive .analytics-reports .ar-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 {% endblock %}
 {% block control_content %}
@@ -87,16 +104,16 @@
 <nav class="ar-tabs" aria-label="دسته‌بندی گزارش‌ها">{% for key,label in tabs %}<a href="?tab={{ key }}&amp;days={{ days }}" {% if key == tab %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
 <div class="ar-context"><h2>{{ tab_label }}</h2><small>{{ start|fa_jalali }} تا {{ end|fa_jalali }} · {{ days|fa_num }} روز</small></div>
 <section class="pc-kpis ar-kpis" aria-label="شاخص‌های گزارش">
-{% for m in metrics %}<article class="pc-kpi {% if forloop.first %}pc-kpi--primary{% endif %}"><span class="pc-kpi__head"><span>{{ m.label }}</span></span><strong>{% if m.value is not None %}{{ m.value|fa_num }} <small class="ar-unit">{{ m.unit }}</small>{% else %}—{% endif %}</strong><p>{{ m.note|default:"بازه انتخابی" }}</p></article>{% endfor %}
+{% for m in metrics %}<article class="pc-kpi {% if forloop.first %}pc-kpi--primary{% endif %}"><span class="pc-kpi__head"><span>{{ m.label }}</span><i data-lucide="chart-no-axes-combined"></i></span><strong>{% if m.value is not None %}{{ m.value|fa_num }} <small class="ar-unit">{{ m.unit }}</small>{% else %}—{% endif %}</strong><p>{{ m.note|default:"بازه انتخابی" }}</p></article>{% endfor %}
 </section>
 <div class="ar-workspace">
   <section class="ar-panel" aria-label="نمودارهای گزارش">
   {% for chart in charts %}
     <h3><i data-lucide="chart-no-axes-column"></i>{{ chart.title }}</h3>
     {% if chart.points %}
-      {% if tab == "overview" or tab == "salons" or tab == "growth" and forloop.first %}
+      {% if chart.kind == "line" %}
       <div class="ar-line" data-line-chart aria-label="{{ chart.title }}">
-        <svg viewBox="0 0 600 180" class="ar-line-svg" role="img" aria-label="{{ chart.title }}؛ بیشترین مقدار {{ chart.maximum|fa_num }}"></svg>
+        <svg viewBox="0 0 600 180" class="ar-line-svg" width="600" height="180" role="img" aria-label="{{ chart.title }}؛ بیشترین مقدار {{ chart.maximum|fa_num }}"></svg>
         <div class="ar-line-data" hidden>{% for point in chart.points %}<span data-value="{{ point.count|floatformat:'0u' }}" data-label="{{ point.label }}"></span>{% endfor %}</div>
         <output class="ar-line-tooltip" aria-live="polite" hidden></output>
         <noscript><p>برای نمودار تعاملی جاوااسکریپت را فعال کنید؛ مقادیر در جدول زیر موجودند.</p><table>{% for point in chart.points %}<tr><td>{{ point.label }}</td><td>{{ point.count|fa_num }}</td></tr>{% endfor %}</table></noscript>
@@ -110,7 +127,7 @@
   </section>
   <section class="ar-panel"><h3><i data-lucide="chart-bar"></i> {% if comparison %}مقایسه با دوره قبل{% else %}جزئیات شاخص‌ها{% endif %}</h3>
     <div class="ar-comparison"><table><thead>{% if comparison %}<tr><th>شاخص</th><th>جاری</th><th>قبل</th><th>تغییر</th><th>درصد</th></tr>{% else %}<tr><th>شاخص</th><th>مقدار</th></tr>{% endif %}</thead><tbody>
-    {% if comparison %}{% for row in comparison %}<tr><td>{{ row.label }}{% if row.unit %} ({{ row.unit }}){% endif %}</td><td>{{ row.current|fa_num }}</td><td>{{ row.previous|fa_num }}</td><td dir="ltr">{{ row.difference|fa_num }}</td><td>{% if row.percent is not None %}{{ row.percent|fa_num }}٪{% else %}—{% endif %}</td></tr>{% endfor %}
+    {% if comparison %}{% for row in comparison %}<tr><td>{{ row.label }}{% if row.unit %} ({{ row.unit }}){% endif %}</td><td>{{ row.current|fa_num }}</td><td>{{ row.previous|fa_num }}</td><td class="ar-delta" dir="ltr">{% if row.difference > 0 %}+{% endif %}{{ row.difference|fa_num }}</td><td>{% if row.percent is not None %}{{ row.percent|fa_num }}٪{% else %}—{% endif %}</td></tr>{% endfor %}
     {% else %}{% for m in metrics %}<tr><td>{{ m.label }}</td><td>{% if m.value is not None %}{{ m.value|fa_num }} {{ m.unit }}{% else %}—{% endif %}</td></tr>{% endfor %}{% endif %}
     </tbody></table></div>
     {% if comparison %}<p>خط تیره یعنی مبنای دوره قبل صفر است و درصد تغییر قابل محاسبه نیست.</p>{% endif %}
@@ -124,10 +141,10 @@ document.getElementById('ar-print').addEventListener('click',function(){window.p
 (function(){
   const ns='http://www.w3.org/2000/svg', fa=new Intl.NumberFormat('fa-IR',{maximumFractionDigits:1});
   document.querySelectorAll('[data-line-chart]').forEach(root=>{
-    const svg=root.querySelector('svg'), tip=root.querySelector('output');
+    const svg=root.querySelector('.ar-line-svg'), tip=root.querySelector('output');
     const data=Array.from(root.querySelectorAll('[data-value]'),el=>({value:Number(el.dataset.value),label:el.dataset.label}));
     if(!data.length || data.some(p=>!Number.isFinite(p.value)||p.value<0))return;
-    const left=42,right=585,top=13,bottom=150;
+    const left=76,right=585,top=15,bottom=150;
     const max=Math.max(0,...data.map(p=>p.value)), step=Math.max(1,Math.ceil(max/4)), ceiling=step*4;
     const x=i=>left+(right-left)*i/Math.max(1,data.length-1);
     const y=v=>bottom-(bottom-top)*v/ceiling;
