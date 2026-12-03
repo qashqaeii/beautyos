@@ -26,3 +26,68 @@
 @media(max-width:1150px){.cc-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.cc-action-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.cc-grid{grid-template-columns:1fr}.cc-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cc-kpi:last-child{grid-column:1/-1}.cc-health{grid-template-columns:repeat(2,minmax(0,1fr))}.cc-action-tile{flex-wrap:wrap}.cc-chart svg{height:auto}}
 @media(prefers-reduced-motion:reduce){.cc-track span{transition:none}}
+
+/* Soft Luxury color polish. Scoped to this workspace; shared theme remains intact.
+   A pale rose featured card with dark text avoids low-contrast white-on-rose. */
+.pc-shell--executive:has(.pc-command) .pc-main {
+  background:#f8f5f3;
+}
+.pc-shell--executive .pc-command {
+  --pc-bg:#f8f5f3;
+  --pc-surface:#fff;
+  --pc-ink:#392f2d;
+  --pc-muted:#756663;
+  --pc-border:#eae3e0;
+  --pc-accent:#93645f;
+  --pc-lavender:#f2e5e2;
+  --control-accent-strong:#80534f;
+  color:var(--pc-ink);
+}
+.pc-shell--executive .pc-command .pc-exec__heading {
+  background:linear-gradient(115deg,#f3e7e4,#fff 78%);
+  border-color:var(--pc-border);
+}
+.pc-shell--executive .pc-command :is(.cc-kpi,.cc-panel) {
+  background:var(--pc-surface);
+  border-color:var(--pc-border);
+  color:var(--pc-ink);
+  box-shadow:0 2px 8px rgba(67,43,39,.035);
+}
+.pc-shell--executive .pc-command .cc-primary {
+  background:linear-gradient(135deg,#e9cfca,#f5e8e5);
+  border-color:#dfc4bf;
+  color:#49312e;
+}
+.pc-shell--executive .pc-command .cc-primary :is(.cc-kpi-top,strong,small,svg) {
+  color:#49312e;
+}
+.pc-shell--executive .pc-command .cc-primary small {
+  color:#644742;
+}
+.pc-command .cc-period a[aria-current] {
+  background:#f2e5e2;
+  color:#714843;
+  font-weight:700;
+}
+.pc-command .cc-kpi-top svg,.pc-command .cc-empty>svg {color:#93645f}
+.pc-command .cc-kpi:nth-child(2) .cc-kpi-top svg {color:#43876c}
+.pc-command .cc-kpi:nth-child(3) .cc-kpi-top svg {color:#956a3d}
+.pc-command .cc-kpi:nth-child(4) .cc-kpi-top svg {color:#77658a}
+.pc-command .cc-kpi:nth-child(5) .cc-kpi-top svg {color:#667e91}
+.pc-command :is(.cc-action-tile,.cc-health-item) {background:#faf7f6}
+.pc-command .cc-action-tile.cc-attention {
+  background:#fff4e8;
+  border-color:#e4c49e;
+}
+.pc-command .cc-attention :is(b,svg) {color:#89551d}
+.pc-command .cc-good,.pc-command .cc-health-active b,.pc-command .cc-clear svg {color:#36765c}
+.pc-command .cc-warn {color:#a44953}
+.pc-command .cc-health-attention b {color:#89551d}
+.pc-command .cc-health-active {background:#edf6f1}
+.pc-command .cc-health-attention {background:#fff5e9}
+.pc-command .cc-health-unknown {background:#f5f1ef}
+.pc-command .cc-health-disabled {background:#f2f1f3}
+.pc-command .cc-line {stroke:#93645f}
+.pc-command .cc-area {fill:#b48782;opacity:.19}
+.pc-command .cc-track span {background:#b48782}
+.pc-command .cc-action-tile:hover,.pc-command .cc-health-item:hover {border-color:#d6b8b2;background:#f2e5e2}
