@@ -20,8 +20,10 @@
 .pc-shell--executive [data-executive-dashboard] .pc-exec__kpi-top svg{width:23px;height:23px;flex:none}
 .pc-shell--executive [data-executive-dashboard] .pc-exec__kpi>strong{font-size:2.15rem;line-height:1.12}
 .pc-shell--executive [data-executive-dashboard] .pc-exec__kpi>small{font-size:.76rem;color:var(--overview-muted)}
-.pc-shell--executive [data-executive-dashboard] .pc-exec__kpi--featured{background:linear-gradient(135deg,var(--control-accent-strong),color-mix(in srgb,var(--pc-accent) 80%,var(--pc-ink)));border-color:transparent}
-.pc-shell--executive [data-executive-dashboard] .pc-exec__kpi--featured>small{color:#fff}
+.pc-shell--executive [data-executive-dashboard] .pc-exec__kpi--featured{background:linear-gradient(135deg,#fff1ef,#f9dedf);border-color:#edcdcc}
+.pc-shell--executive [data-executive-dashboard] .pc-exec__kpi--featured :is(.pc-exec__kpi-top,strong){color:#49312e}
+.pc-shell--executive [data-executive-dashboard] .pc-exec__kpi--featured>small{color:#74504e}
+.pc-shell--executive [data-executive-dashboard] .pc-exec__kpi--featured .pc-exec__kpi-top svg{color:#925756}
 .pc-shell--executive [data-executive-dashboard] .pc-exec__attention{background:var(--pc-surface);padding:6px 9px;gap:7px}
 .pc-shell--executive [data-executive-dashboard] .pc-exec__attention-label{font-size:.84rem}
 .pc-shell--executive [data-executive-dashboard] .pc-exec__attention>a{border:1px solid var(--pc-border);border-radius:8px;padding:7px 10px;font-size:.8rem;color:var(--pc-ink)}
@@ -113,6 +115,51 @@
  .ec-action-list a{min-height:48px}
 }
 @media(max-width:380px){.pc-shell--executive [data-executive-dashboard] .ec-departments{grid-template-columns:minmax(0,1fr)}}
+/* Light blush surfaces, scoped to the command center only. */
+.pc-shell--executive [data-executive-dashboard]{
+ --overview-card:#fffdfc;
+ --overview-border:#efdfda;
+ --overview-soft:#fff5f3;
+ --overview-blush:#f9dedf;
+ --overview-accent:#b67c7b;
+ --overview-accent-ink:#925756;
+ --overview-shadow:0 3px 12px rgb(126 74 68 / 5%);
+}
+.pc-shell--executive [data-executive-dashboard] :is(.pc-exec__heading,.pc-exec__kpi:not(.pc-exec__kpi--featured),.pc-exec__panel,.pc-exec__signal,.ec-recent,.pc-exec__details,.pc-panel,.pc-kpi){
+ background:var(--overview-card);
+ border-color:var(--overview-border);
+ box-shadow:var(--overview-shadow);
+}
+.pc-shell--executive [data-executive-dashboard] .pc-exec__kpi--featured{
+ background:linear-gradient(135deg,#fff1ef,var(--overview-blush));
+ border-color:#edcdcc;
+ box-shadow:var(--overview-shadow);
+}
+.pc-shell--executive [data-executive-dashboard] .pc-exec__kpi:hover{border-color:#d8b1ac}
+.pc-shell--executive [data-executive-dashboard] :is(.pc-exec__brand-icon,.pc-exec__avatar,.ec-action-list b){
+ background:var(--overview-blush);color:var(--overview-accent-ink);
+}
+.pc-shell--executive [data-executive-dashboard] :is(.pc-exec__kpi-top svg,.ec-action-list svg,.pc-exec__panel-heading svg,.pc-exec__signal svg){
+ color:var(--overview-accent-ink);
+}
+.pc-shell--executive [data-executive-dashboard] .pc-exec__actions .pc-period>a.is-active{
+ background:var(--overview-blush);color:#74504e!important;box-shadow:none;
+}
+.pc-shell--executive [data-executive-dashboard] .pc-exec__actions .pc-button{
+ background:#f2d4d2;border-color:#e5bcba;color:#633f3d;
+}
+.pc-shell--executive [data-executive-dashboard] .pc-exec__actions .pc-button:hover{
+ background:#ebc4c1;border-color:#d8a6a4;color:#633f3d;
+}
+.pc-shell--executive [data-executive-dashboard] :is(.ec-action-list a:hover,.pc-exec__signal:hover,.pc-exec__row:hover){
+ background:var(--overview-soft);
+}
+.pc-shell--executive [data-executive-dashboard] :is(.ec-chart>span,.pc-exec__trend>span){
+ background:linear-gradient(180deg,var(--overview-accent),#eac0be);
+}
+.pc-shell--executive [data-executive-dashboard] :is(.pc-exec__details .pc-insights__trigger,.ec-recent .pc-insights__trigger){
+ background:var(--overview-card);border-radius:inherit;
+}
 </style>
 {% endblock %}
 {% block control_content %}
