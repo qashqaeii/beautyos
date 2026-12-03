@@ -185,7 +185,7 @@
   </section>
   <div class="ec-workspace">
     <section class="pc-exec__panel ec-growth" aria-labelledby="ec-growth-title">
-      <div class="pc-exec__panel-heading"><h2 id="ec-growth-title"><i data-lucide="chart-no-axes-column"></i> روند وصول اشتراک</h2><a href="{% url 'platform_admin:reports' %}?tab=finance&amp;days={{ days }}">گزارش مالی <i data-lucide="arrow-up-left"></i></a></div>
+      <div class="pc-exec__panel-heading"><h2 id="ec-growth-title"><i data-lucide="chart-no-axes-column"></i> روند وصول اشتراک</h2><a href="{% url 'platform_admin:saas_finance' %}?days={{ days }}">گزارش مالی <i data-lucide="arrow-up-left"></i></a></div>
       <div class="ec-growth-body">
         <div class="ec-chart-total"><strong>{{ executive.finance.receipts|fa_num }}</strong><span>تومان وصول تأییدشده · {{ days|fa_num }} روز</span></div>
         <div class="ec-chart" role="img" aria-label="وصول روزانه اشتراک به تومان؛ بیشترین مقدار {{ executive.revenue_max|fa_num }}">
