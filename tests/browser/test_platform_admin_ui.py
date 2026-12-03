@@ -96,6 +96,12 @@ def test_platform_control_center_responsive_and_private(
             assert page.locator(".fc-tabs a").count() == 6
             assert page.locator(".fc-tabs a[aria-current=page]").count() == 1
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 3")
+            if finance_tab == "revenue":
+                assert "خریداران یکتا" in page.locator(".fc-kpis").inner_text()
+                assert page.locator(".fc-revenue-trend polyline").count() == 2
+                assert page.locator(".fc-donut-svg").is_visible()
+                assert page.locator(".fc-recent-sales").is_visible()
+                assert "سلامت اشتراک‌ها" not in page.locator(".finance-command").inner_text()
             if finance_tab == "overview":
                 chart = page.locator(".fc-chart-svg")
                 assert chart.locator("polyline").count() == 3
