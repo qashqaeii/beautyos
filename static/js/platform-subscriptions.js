@@ -1,0 +1,1 @@
+(()=>{const d=document.querySelector("#sub-plan-dialog");if(!d)return;if(typeof d.showModal==="function"){d.showModal();d.addEventListener("cancel",e=>{e.preventDefault();location.assign("?tab=plans")});}else d.setAttribute("open","");})();
