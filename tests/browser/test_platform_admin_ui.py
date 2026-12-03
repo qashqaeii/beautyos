@@ -89,13 +89,21 @@ def test_platform_control_center_responsive_and_private(
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 3")
 
             assert page.locator('link[href*="phase7-ui-polish.css"]').count() == 1
-        for report_tab in ("overview", "finance", "growth", "salons", "retention", "sales", "support"):
+        for report_tab in ("overview", "finance", "growth", "salons", "retention", "sales", "support", "subscriptions"):
             report_url = live_server.url + reverse("platform_admin:reports") + "?days=7&tab=" + report_tab
             response = page.goto(report_url, wait_until="load")
             assert response and response.status == 200, report_tab
-            assert page.locator(".ar-tabs a").count() == 7
+            assert page.locator(".ar-tabs a").count() == 8
             assert page.locator(".ar-tabs a[aria-current=page]").count() == 1
             assert page.locator(".ar-kpis .pc-kpi").count() >= 4
+            if report_tab == "overview":
+                assert "وصول خالص اشتراک" in page.locator(".ar-kpis").inner_text()
+                assert "نوبت جدید" not in page.locator(".ar-kpis").inner_text()
+            if report_tab in ("overview", "growth", "salons"):
+                chart = page.locator(".ar-line-svg").first
+                assert chart.locator(".ar-series").count() == 1
+                assert chart.bounding_box()["width"] > 150
+                assert chart.bounding_box()["height"] >= 170
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 3")
             exported = page.request.get(report_url + "&export=csv")
             assert exported.status == 200
