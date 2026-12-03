@@ -126,6 +126,10 @@ def sales_list(request):
 def sales_edit(request, pk=None):
     from apps.platform_admin.sales_priority import priority_details
     lead = get_object_or_404(SalesLead.objects.select_for_update() if request.method == "POST" else SalesLead.objects.all(), pk=pk) if pk else SalesLead(owner=request.user)
+    if not pk and request.method == "GET":
+        requested_stage = request.GET.get("stage", "")
+        if requested_stage in dict(SalesLead._meta.get_field("stage").choices) and requested_stage not in ("won","lost"):
+            lead.stage = requested_stage
     previous_owner_id = lead.owner_id
     previous_stage = lead.stage
     form = LeadForm(request.POST if request.method == "POST" and request.POST.get("action") != "activity" else None, instance=lead)
@@ -152,11 +156,77 @@ def sales_edit(request, pk=None):
 @platform_required
 @require_http_methods(["GET"])
 def sales_board(request):
-    columns = []
-    for key, label in SalesLead._meta.get_field("stage").choices:
-        qs = SalesLead.objects.filter(stage=key).order_by("-updated_at", "-pk")
-        columns.append({"key": key, "label": label, "count": qs.count(), "leads": list(qs[:50])})
-    return render(request, "platform_admin/sales_board.html", {"columns": columns, "choices": SalesLead._meta.get_field("stage").choices})
+    from datetime import timedelta
+    from urllib.parse import urlencode
+    from apps.platform_admin.sales_priority import with_priority
+    now = timezone.now()
+    base = SalesLead.objects.all()
+    q = request.GET.get("q","").strip()[:200]
+    responsible = request.GET.get("responsible","")
+    source = request.GET.get("source","").strip()[:120]
+    temperature = request.GET.get("temperature","")
+    followup = request.GET.get("followup","")
+    closed = request.GET.get("closed","") == "1"
+    if responsible not in ("","me","unassigned"):
+        responsible = ""
+    if temperature not in ("","hot","warm","cold","low"):
+        temperature = ""
+    if followup not in ("","due","unscheduled","stale"):
+        followup = ""
+    choices = SalesLead._meta.get_field("stage").choices
+    english = {"new":"New Lead","contacted":"Contacted","demo":"Product Demo",
+               "trial":"Free Trial","won":"Closed Won","lost":"Closed Lost"}
+    icons = {"new":"user-plus","contacted":"phone-call","demo":"presentation",
+             "trial":"hourglass","won":"trophy","lost":"circle-x"}
+    contacts = SalesActivity.objects.filter(lead_id=OuterRef("pk"),kind__in=("call","meeting"),
+        created_at__lte=now).order_by("-created_at","-pk")
+    transitions = SalesActivity.objects.filter(lead_id=OuterRef("pk"),kind="note",
+        note__startswith="تغییر مرحله:",created_at__lte=now).order_by("-created_at","-pk")
+    leads = with_priority(base,now=now).annotate(last_contact=Subquery(contacts.values("created_at")[:1]),
+        last_transition=Subquery(transitions.values("created_at")[:1]))
+    open_q = ~Q(stage__in=("won","lost"))
+    cutoff = now-timedelta(days=7)
+    stale_q = open_q & Q(created_at__lte=cutoff) & (Q(last_contact__isnull=True)|Q(last_contact__lte=cutoff))
+    if q:
+        leads=leads.filter(Q(name__icontains=q)|Q(phone__icontains=q)|Q(source__icontains=q))
+    if responsible == "me":
+        leads=leads.filter(owner=request.user)
+    elif responsible == "unassigned":
+        leads=leads.filter(owner__isnull=True)
+    if source:
+        leads=leads.filter(source=source)
+    bands={"hot":(75,100),"warm":(50,74),"cold":(25,49),"low":(0,24)}
+    if temperature:
+        leads=leads.filter(open_q,score__range=bands[temperature])
+    if followup == "due":
+        leads=leads.filter(open_q,next_followup__lte=now)
+    elif followup == "unscheduled":
+        leads=leads.filter(open_q,next_followup__isnull=True)
+    elif followup == "stale":
+        leads=leads.filter(stale_q)
+    columns=[]
+    for key,label in choices:
+        qs=leads.filter(stage=key).select_related("owner","salon").order_by("-priority_score","-updated_at","-pk")
+        count=qs.count()
+        cards=list(qs[:50]) if closed or key not in ("won","lost") else []
+        for lead in cards:
+            lead.temperature="closed" if key in ("won","lost") else next(
+                (name for name,(lo,hi) in bands.items() if lo<=lead.score<=hi),"low")
+            lead.followup_due=key not in ("won","lost") and bool(lead.next_followup and lead.next_followup<=now)
+            lead.stale=key not in ("won","lost") and lead.created_at<=cutoff and (not lead.last_contact or lead.last_contact<=cutoff)
+            # Only known stage transitions or the original new stage have a defensible timestamp.
+            entered=lead.last_transition or (lead.created_at if key=="new" else None)
+            lead.stage_age=max(0,(now-entered).days) if entered else None
+        columns.append({"key":key,"label":label,"english":english.get(key,key),"icon":icons.get(key,"circle"),
+            "count":count,"leads":cards,"closed":key in ("won","lost")})
+    params={"q":q,"responsible":responsible,"source":source,"temperature":temperature,"followup":followup}
+    query=urlencode({k:x for k,x in params.items() if x})
+    return render(request,"platform_admin/sales_board.html",{
+        "columns":columns,"choices":choices,**params,"closed":closed,"query":query,
+        "filtered":any(params.values()),"open_count":leads.filter(open_q).count(),
+        "due_count":leads.filter(open_q,next_followup__lte=now).count(),"stale_count":leads.filter(stale_q).count(),
+        "sources":base.exclude(source="").order_by("source").values_list("source",flat=True).distinct(),
+    })
 
 
 @platform_required

@@ -2,6 +2,17 @@
   "use strict";
   const board = document.querySelector("[data-sales-board]");
   if (!board) return;
+  const workspace = board.closest(".kb-workspace");
+  if (workspace) {
+    workspace.classList.add("kb-enhanced");
+    board.addEventListener("click", event => {
+      const toggle = event.target.closest(".kb-move-toggle");
+      if (!toggle) return;
+      const form = toggle.closest("[data-sales-card]").querySelector("form");
+      const open = form.classList.toggle("kb-open");
+      toggle.setAttribute("aria-expanded", String(open));
+    });
+  }
   let card = null;
   const reset = () => {
     if (card) card.classList.remove("sales-dragging");
@@ -35,6 +46,9 @@
     const previous = select.value;
     select.value = column.dataset.stage;
     if (select.value === "lost" && !form.elements.loss_reason.value.trim()) {
+      form.classList.add("kb-open");
+      const toggle = card.querySelector(".kb-move-toggle");
+      if (toggle) toggle.setAttribute("aria-expanded", "true");
       form.elements.loss_reason.focus();
       form.elements.loss_reason.setCustomValidity("دلیل عدم خرید را وارد کنید.");
       form.elements.loss_reason.reportValidity();
