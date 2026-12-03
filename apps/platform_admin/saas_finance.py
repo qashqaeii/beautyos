@@ -3,6 +3,10 @@ from datetime import timedelta
 from decimal import Decimal, ROUND_HALF_UP
 from django.db.models import Count, Sum, OuterRef, Subquery, Exists
 from django.shortcuts import render
+from django.http import HttpResponse
+from django.db.models.functions import TruncDate
+import csv
+import jdatetime
 from django.utils import timezone
 from django.views.decorators.http import require_GET
 from apps.platform_admin.guards import platform_required
@@ -62,9 +66,89 @@ def finance_metrics(*, days=30, now=None):
     }
 
 
+def dashboard_details(*, days, now, data):
+    """Chart totals use exactly the same windows as the headline metrics."""
+    from apps.platform_admin.models import PlatformExpense, PlatformRefund, PlatformExpenseSchedule
+    from apps.platform_admin.platform_budget import month_report
+    from apps.core.utils.dates import to_jalali
+
+    today = timezone.localdate(now)
+    start = now - timedelta(days=days)
+    first = timezone.localdate(start)
+    ledger_first = today - timedelta(days=days-1)
+    orders = PlatformSubscriptionOrder.objects.filter(
+        status=PlatformSubscriptionOrder.Status.VERIFIED, verified_at__gte=start, verified_at__lte=now,
+    )
+    receipts = dict(orders.annotate(day=TruncDate("verified_at")).order_by().values("day")
+                    .annotate(total=Sum("amount_toman")).values_list("day", "total"))
+    expenses = dict(PlatformExpense.objects.filter(voided_at__isnull=True, paid_on__range=(ledger_first,today))
+                    .order_by().values("paid_on").annotate(total=Sum("amount_toman")).values_list("paid_on","total"))
+    refunds = dict(PlatformRefund.objects.filter(refunded_on__range=(ledger_first,today))
+                   .order_by().values("refunded_on").annotate(total=Sum("amount_toman")).values_list("refunded_on","total"))
+    trend = []
+    for i in range((today-first).days+1):
+        day = first+timedelta(days=i)
+        income, expense, refund = receipts.get(day,0), expenses.get(day,0), refunds.get(day,0)
+        trend.append({"label":to_jalali(day), "income":income, "expense":expense, "refund":refund,
+                      "cash":income-expense-refund})
+    # Build native SVG geometry on the server: no dependency on JS or icon rendering.
+    highest = max((max(p["income"], p["expense"], p["refund"]) for p in trend), default=0)
+    step = max(1, (highest+3)//4)
+    ceiling = step*4
+    def coords(key):
+        return " ".join(f"{92+656*i/max(1,len(trend)-1):.2f},{190-156*p[key]/ceiling:.2f}"
+                        for i,p in enumerate(trend))
+    axes = [{"y":190-39*i,"value":step*i} for i in range(5)]
+    for i,p in enumerate(trend):
+        p["x"] = f"{92+656*i/max(1,len(trend)-1):.2f}"
+        p["income_y"] = f"{190-156*p['income']/ceiling:.2f}"
+        p["expense_y"] = f"{190-156*p['expense']/ceiling:.2f}"
+        p["refund_y"] = f"{190-156*p['refund']/ceiling:.2f}"
+        p["tick"] = i in {0,(len(trend)-1)//3,2*(len(trend)-1)//3,len(trend)-1}
+    jd = jdatetime.date.fromgregorian(date=today)
+    budget = month_report(jd.year,jd.month,now=now)
+    budget_lines = budget["lines"]
+    for row in budget_lines:
+        row["width"] = min(100,max(0,round(100*row["actual"]/row["target"]))) if row["target"] else 0
+    categories = dict(PlatformExpense._meta.get_field("category").choices)
+    for row in data["costs"]["categories"]:
+        row["label"] = categories.get(row["category"], row["category"])
+        row["width"] = round(100*row["total"]/data["costs"]["total"]) if data["costs"]["total"] else 0
+    schedules = PlatformExpenseSchedule.objects.filter(is_active=True)
+    upcoming = schedules.filter(next_due__gt=today,next_due__lte=today+timedelta(days=30))
+    paid_buyers = orders.filter(amount_toman__gt=0).values("salon_id").distinct().count()
+    return {"trend":trend,"axes":axes,"income_line":coords("income"),"expense_line":coords("expense"),
+            "refund_line":coords("refund"),"budget_report":budget,"budget_lines":budget_lines,
+            "budget_month":f"{jd.year}/{jd.month:02d}", "upcoming_count":upcoming.count(),
+            "upcoming_amount":upcoming.aggregate(total=Sum("expected_toman"))["total"] or 0,
+            "overdue_count":schedules.filter(next_due__lte=today).count(),
+            "paid_buyers":paid_buyers,
+            "average_receipt":round(data["receipts"]/paid_buyers) if paid_buyers else None,
+            "revenue_change":round(100*(data["receipts"]-data["previous_receipts"])/data["previous_receipts"],1)
+                if data["previous_receipts"] else None}
+
+
 @platform_required
 @require_GET
 def dashboard(request):
     raw = request.GET.get("days", "30")
     days = int(raw) if raw in {"7", "30", "90"} else 30
-    return render(request, "platform_admin/saas_finance.html", finance_metrics(days=days))
+    now = timezone.now()
+    data = finance_metrics(days=days,now=now)
+    details = dashboard_details(days=days,now=now,data=data)
+    tabs = [("overview","نمای مالی"),("revenue","درآمدها"),("expenses","هزینه‌ها"),
+            ("budget","بودجه"),("refunds","بازپرداخت‌ها"),("economics","اقتصاد مشتری")]
+    tab = request.GET.get("tab","overview")
+    if tab not in dict(tabs):
+        tab = "overview"
+    if request.GET.get("export") == "csv":
+        response = HttpResponse(content_type="text/csv; charset=utf-8")
+        response["Content-Disposition"] = 'attachment; filename="beautyos-finance.csv"'
+        response["Cache-Control"] = "no-store"
+        response.write("\ufeff")
+        writer = csv.writer(response)
+        writer.writerow(["تاریخ شمسی","وصول تأییدشده","هزینه ثبت‌شده","بازپرداخت ثبت‌شده","خالص جریان نقد ثبت‌شده"])
+        for point in details["trend"]:
+            writer.writerow([point["label"],point["income"],point["expense"],point["refund"],point["cash"]])
+        return response
+    return render(request,"platform_admin/saas_finance.html",{**data,**details,"tabs":tabs,"tab":tab})
