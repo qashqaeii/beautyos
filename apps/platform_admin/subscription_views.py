@@ -1,5 +1,7 @@
 """Read-only platform subscription inventory. Salon revenue is not SaaS revenue."""
-from django.db.models import Count, Q, Sum
+from django.db.models import Count, Q, Sum, OuterRef, Subquery
+from math import ceil
+from apps.salons.models import Salon
 from django.core.paginator import Paginator
 from django import forms
 from datetime import timedelta
@@ -25,6 +27,40 @@ class PlanForm(forms.ModelForm):
         labels = {"code":"کد پلن", "name":"نام پلن", "price_toman":"قیمت (تومان)", "period_days":"مدت اعتبار (روز)", "trial_days":"دوره آزمایشی (روز)", "description":"توضیحات", "is_active":"فعال برای فروش"}
 
 
+class AssignmentForm(forms.Form):
+    salon = forms.ModelChoiceField(queryset=Salon.objects.none(), label="سالن")
+    plan = forms.ModelChoiceField(queryset=SubscriptionPlan.objects.none(), label="پلن")
+    kind = forms.ChoiceField(choices=[("trial","آزمایشی"),("gift","هدیه بدون پرداخت")], label="نوع تخصیص")
+    reason = forms.CharField(min_length=8,max_length=250,label="دلیل تخصیص",widget=forms.Textarea(attrs={"rows":2}))
+
+    def __init__(self,*args,**kwargs):
+        super().__init__(*args,**kwargs)
+        self.fields["salon"].queryset=Salon.objects.filter(platform_subscription__isnull=True).order_by("name","pk")
+        self.fields["plan"].queryset=SubscriptionPlan.objects.filter(is_active=True)
+
+    @transaction.atomic
+    def assign(self, actor):
+        salon=Salon.objects.select_for_update().get(pk=self.cleaned_data["salon"].pk)
+        plan=SubscriptionPlan.objects.select_for_update().get(pk=self.cleaned_data["plan"].pk)
+        if not plan.is_active or SalonSubscription.objects.filter(salon=salon).exists():
+            raise ValidationError("پلن یا سالن دیگر واجد شرایط تخصیص نیست.")
+        if PlatformSubscriptionOrder.objects.filter(salon=salon,status=PlatformSubscriptionOrder.Status.PENDING).exists():
+            raise ValidationError("ابتدا وضعیت سفارش در انتظار پرداخت را بررسی کنید.")
+        trial=self.cleaned_data["kind"]=="trial"
+        days=plan.trial_days if trial else plan.period_days
+        if not days:
+            raise ValidationError("مدت اعتبار این نوع تخصیص در پلن تعریف نشده است.")
+        now=timezone.now()
+        end=now+timedelta(days=days)
+        sub=SalonSubscription(salon=salon,plan=plan,status=SalonSubscription.Status.TRIAL if trial else SalonSubscription.Status.ACTIVE,
+            starts_at=now,ends_at=end,trial_ends_at=end if trial else None)
+        sub.full_clean()
+        sub.save()
+        SubscriptionChangeLog.objects.create(subscription=sub,actor=actor,old_status="",new_status=sub.status,
+            new_ends_at=end,reason=("تخصیص آزمایشی: " if trial else "تخصیص هدیه: ")+self.cleaned_data["reason"],source="operator")
+        return sub
+
+
 @platform_required
 @require_http_methods(["GET","POST"])
 def subscriptions(request):
@@ -45,13 +81,63 @@ def subscriptions(request):
     q = request.GET.get("q","").strip()[:200]
     if q:
         items = items.filter(Q(salon__name__icontains=q)|Q(plan__name__icontains=q))
+    assignment=request.method=="POST" and request.POST.get("action")=="assign"
+    assign_form=AssignmentForm(request.POST if assignment else None)
+    if assignment:
+        tab="subscriptions"
+        if assign_form.is_valid():
+            try:
+                assign_form.assign(request.user)
+            except (ValidationError,IntegrityError) as exc:
+                assign_form.add_error(None, "؛ ".join(exc.messages) if isinstance(exc,ValidationError) else "تخصیص هم‌زمان انجام شده است.")
+            else:
+                messages.success(request,"اشتراک بدون ثبت پرداخت تخصیص یافت.")
+                return redirect(request.path+"?tab=subscriptions")
+    scope=request.GET.get("scope","")
+    base=SalonSubscription.objects.all()
+    valid=Q(status="active",starts_at__lte=now,ends_at__gt=now)
+    trial=Q(status="trial",starts_at__lte=now,ends_at__gt=now,trial_ends_at__gt=now)
+    scopes={"active":valid,"trial":trial,"expiring":valid & Q(ends_at__lte=now+timedelta(days=7)),
+            "expired":Q(status="expired")|Q(status__in=("active","trial"),ends_at__lte=now)}
+    if scope in scopes:
+        items=items.filter(scopes[scope])
+    elif scope!="unassigned":
+        scope=""
+    plan_filter=request.GET.get("plan","")
+    if plan_filter.isascii() and plan_filter.isdigit() and len(plan_filter)<19:
+        items=items.filter(plan_id=int(plan_filter))
+    else:
+        plan_filter=""
+    payment=request.GET.get("payment","")
+    latest=PlatformSubscriptionOrder.objects.filter(salon_id=OuterRef("salon_id")).order_by("-created_at","-pk")
+    items=items.annotate(latest_payment=Subquery(latest.values("status")[:1]))
+    if payment in ("pending","verified","canceled"):
+        items=items.filter(latest_payment=payment)
+    elif payment=="none":
+        items=items.filter(latest_payment__isnull=True)
+    else:
+        payment=""
+    sort=request.GET.get("sort","")
+    if sort=="latest":
+        items=items.order_by("-created_at","-pk")
+    elif sort=="expiry_desc":
+        items=items.order_by("-ends_at","-pk")
+    else:
+        sort=""
+    unassigned=Salon.objects.filter(platform_subscription__isnull=True).order_by("name","pk")
+    operational=[("","Total Subscriptions","کل اشتراک‌ها",base.count(),"credit-card"),
+        ("active","Active","فعال و معتبر",base.filter(valid).count(),"badge-check"),
+        ("trial","Trial","آزمایشی معتبر",base.filter(trial).count(),"hourglass"),
+        ("expiring","Expiring Soon","نزدیک انقضا · ۷ روز",base.filter(scopes["expiring"]).count(),"calendar-clock"),
+        ("expired","Expired","منقضی یا پایان اعتبار",base.filter(scopes["expired"]).count(),"calendar-x"),
+        ("unassigned","Unsubscribed","بدون اشتراک",unassigned.count(),"store")]
     plans = SubscriptionPlan.objects.annotate(enrolled=Count("subscriptions"), active_enrolled=Count(
         "subscriptions",filter=Q(subscriptions__status=SalonSubscription.Status.ACTIVE,
             subscriptions__starts_at__lte=now,subscriptions__ends_at__gt=now))).order_by("price_toman","pk")
     plan_id = request.POST.get("plan_id","") if request.method=="POST" else request.GET.get("edit","")
     instance = get_object_or_404(SubscriptionPlan, pk=int(plan_id)) if plan_id.isdigit() and int(plan_id)>0 else None
     plan_form = PlanForm(request.POST if request.method=="POST" else None, instance=instance)
-    if request.method=="POST":
+    if request.method=="POST" and not assignment:
         tab="plans"
         if plan_form.is_valid():
             try:
@@ -72,16 +158,27 @@ def subscriptions(request):
         ends_at__gt=now,ends_at__lte=now+timedelta(days=horizon)).select_related("salon","plan").order_by("ends_at","pk")
     querysets={"subscriptions":items,"orders":orders,"history":changes,"renewals":renewal}
     page=Paginator(querysets.get(tab,items),25).get_page(request.GET.get("page"))
+    if tab=="subscriptions":
+        if scope=="unassigned":
+            page=Paginator(unassigned.filter(name__icontains=q),25).get_page(request.GET.get("page"))
+        else:
+            for item in page:
+                remaining=max(0,(item.ends_at-now).total_seconds())
+                total=(item.ends_at-item.starts_at).total_seconds()
+                item.remaining_days=ceil(remaining/86400)
+                item.remaining_percent=min(100,max(0,round(100*remaining/total))) if total>0 else 0
+                item.validity_label="پایان اعتبار" if not remaining else ("شروع نشده" if item.starts_at>now else "دارای اعتبار زمانی")
     from apps.platform_admin.saas_finance import finance_metrics
     finance=finance_metrics(now=now) if tab=="overview" else {}
     return render(request,"platform_admin/subscriptions.html",{
-        "tabs":tabs,"tab":tab,"plans":plans,"plan_form":plan_form,"edit_plan":instance,
+        "tabs":tabs,"tab":tab,"operational":operational,"scope":scope,"plan_filter":plan_filter,"payment":payment,"sort":sort,
+        "assign_form":assign_form,"show_assign":assignment or request.GET.get("assign")=="1","plans":plans,"plan_form":plan_form,"edit_plan":instance,
         "show_plan_form":request.method=="POST" or bool(instance) or request.GET.get("new")=="1",
         "recent_orders":orders[:20],"verified_order_count":verified.count(),
         "verified_revenue_toman":verified.aggregate(total=Sum("amount_toman"))["total"] or 0,
         "health":health,"finance":finance,"recent_changes":changes[:15],"subscriptions":items[:100],
         "status_filter":status,"statuses":allowed.items(),"q":q,"page":page,"horizon":horizon,
-        "page_query":urlencode({"tab":tab,"status":status,"q":q,"horizon":horizon}),
+        "page_query":urlencode({"tab":tab,"status":status,"q":q,"horizon":horizon,"scope":scope,"plan":plan_filter,"payment":payment,"sort":sort}),
         "subscriptions_total":SalonSubscription.objects.count(),"unassigned_count":_unassigned_count(),
         "expired_count":SalonSubscription.objects.filter(status=SalonSubscription.Status.EXPIRED).count(),
         "canceled_count":SalonSubscription.objects.filter(status=SalonSubscription.Status.CANCELED).count(),
