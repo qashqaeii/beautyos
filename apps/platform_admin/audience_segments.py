@@ -2,12 +2,15 @@
 from datetime import timedelta
 from django.db.models import Exists, OuterRef, Q, Subquery, Count
 from django.core.paginator import Paginator
-from django.shortcuts import render
+from django.shortcuts import render, redirect, get_object_or_404
+from django import forms
+from urllib.parse import urlencode
 from django.utils import timezone
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_http_methods
 from apps.platform_admin.guards import platform_required
 from apps.platform_admin.models import PlatformActivityEvent, PlatformSubscriptionOrder, SalonSubscription, MarketingCampaign
 from apps.salons.models import Salon
+from apps.platform_admin.models import SavedAudience, SubscriptionPlan
 
 LABELS = {
     "new": "سالن‌های جدید (۳۰ روز)",
@@ -60,29 +63,98 @@ def segment_rules(now):
     }
 
 
+
+GROUPS = [
+    ("Acquisition & Onboarding", "جذب و راه‌اندازی", "user-plus", ["new","setup"]),
+    ("Conversion", "تبدیل به خریدار", "target", ["trial","unpaid_active"]),
+    ("Retention & Loyalty", "حفظ و وفاداری", "heart-handshake", ["paid_active","renewal","repeat","expired_buyer"]),
+    ("Reactivation", "بررسی فعالیت و بازگشت", "refresh-cw", ["declining","no_events"]),
+]
+ACTIONS = {
+    "new":"معرفی امکانات و خوشامدگویی", "setup":"کمک به تکمیل راه‌اندازی",
+    "trial":"بررسی تجربه دوره آزمایشی", "unpaid_active":"بررسی نیاز به اشتراک",
+    "paid_active":"حفظ رضایت مشتری", "renewal":"بررسی نیاز به تمدید",
+    "repeat":"بررسی فرصت وفاداری", "expired_buyer":"بررسی علت عدم تمدید",
+    "declining":"بررسی کاهش فعالیت ثبت‌شده", "no_events":"بررسی کیفیت داده و راه‌اندازی",
+}
+
+class AudienceFilter(forms.Form):
+    q=forms.CharField(required=False,max_length=120,label="جستجوی سالن یا شهر")
+    city=forms.CharField(required=False,max_length=100,label="شهر")
+    campaign=forms.ModelChoiceField(queryset=MarketingCampaign.objects.all(),required=False,label="کمپین")
+    plan=forms.ModelChoiceField(queryset=SubscriptionPlan.objects.all(),required=False,label="پلن ثبت‌شده")
+    age=forms.ChoiceField(required=False,choices=[("","همه"),("7","۷ روز اخیر"),("30","۳۰ روز اخیر"),("90","۹۰ روز اخیر")],label="زمان ایجاد سالن")
+    setup=forms.ChoiceField(required=False,choices=[("","همه"),("yes","تکمیل"),("no","ناتمام")],label="راه‌اندازی")
+    purchase=forms.ChoiceField(required=False,choices=[("","همه"),("yes","دارای خرید"),("no","بدون خرید"),("repeat","حداقل دو خرید")],label="خرید تأییدشده")
+    activity=forms.ChoiceField(required=False,choices=[("","همه"),("recent","رویداد اخیر"),("declining","فقط دوره قبل"),("none","بدون سابقه رویداد")],label="فعالیت")
+    subscription=forms.ChoiceField(required=False,choices=[("","همه"),("active","فعال و معتبر"),("trial","آزمایشی معتبر"),("ended","پایان اعتبار")],label="اعتبار اشتراک")
+    source=forms.CharField(required=False,max_length=100,label="منبع جذب (شناسه دقیق)")
+    segment=forms.ChoiceField(required=False,choices=[("","همه")]+list(LABELS.items()),label="گروه پایه")
+
+    def criteria(self):
+        return {key: str(value.pk if hasattr(value,"pk") else value)
+                for key,value in self.cleaned_data.items() if value not in ("",None)}
+
+def apply_filters(qs,data,now):
+    if data.get("q"):
+        qs=qs.filter(Q(name__icontains=data["q"])|Q(city__icontains=data["q"]))
+    for key,lookup in (("city","city__iexact"),("campaign","registration_attribution__campaign_id"),
+                       ("plan","platform_subscription__plan_id"),("source","registration_attribution__source")):
+        if data.get(key):
+            qs=qs.filter(**{lookup:data[key]})
+    if data.get("age"):
+        qs=qs.filter(created_at__gte=now-timedelta(days=int(data["age"])))
+    for key,options in {
+        "setup":{"yes":Q(settings__onboarding_completed_at__isnull=False),"no":Q(settings__onboarding_completed_at__isnull=True)},
+        "purchase":{"yes":Q(paid=True),"no":Q(paid=False),"repeat":Q(repeat_paid=True)},
+        "activity":{"recent":Q(recent_event=True),"declining":Q(prior_event=True,recent_event=False),"none":Q(any_event=False)},
+        "subscription":{"active":Q(valid_subscription=True),"trial":Q(trial_valid=True),"ended":Q(ended=True)},
+    }.items():
+        if data.get(key) in options: qs=qs.filter(options[data[key]])
+    return qs
+
 @platform_required
-@require_GET
+@require_http_methods(["GET","POST"])
 def dashboard(request):
     now=timezone.now()
-    qs=audience_queryset(now)
-    campaign=request.GET.get("campaign","")
-    if campaign.isascii() and campaign.isdigit() and len(campaign)<=18:
-        qs=qs.filter(registration_attribution__campaign_id=int(campaign))
-    else:
-        campaign=""
-    q=request.GET.get("q","").strip()[:120]
-    if q:
-        qs=qs.filter(Q(name__icontains=q)|Q(city__icontains=q))
+    saved=SavedAudience.objects.order_by("name","pk")
+    selected=None
+    raw=request.GET.get("saved","")
+    if raw.isascii() and raw.isdigit() and len(raw)<18:
+        selected=get_object_or_404(saved,pk=int(raw))
+    form=AudienceFilter(request.POST if request.method=="POST" else (selected.criteria if selected else request.GET))
+    valid=form.is_valid()
+    criteria=form.criteria() if valid else {}
+    base=audience_queryset(now)
     rules=segment_rules(now)
+    qs=apply_filters(base,criteria,now) if valid else base.none()
     counts=qs.aggregate(total=Count("pk"),**{key:Count("pk",filter=rule) for key,rule in rules.items()})
-    segment=request.GET.get("segment","")
-    if segment in rules:
-        qs=qs.filter(rules[segment])
-    else:
-        segment=""
+    segment=criteria.get("segment","")
+    if segment: qs=qs.filter(rules[segment])
+    name_error=""
+    name=request.POST.get("name","").strip()
+    if request.method=="POST" and request.POST.get("action")=="save":
+        if not name or len(name)>120: name_error="نام گروه را حداکثر در ۱۲۰ نویسه وارد کنید."
+        elif not criteria: name_error="حداقل یک شرط معتبر انتخاب کنید."
+        elif valid:
+            obj=SavedAudience.objects.create(name=name,criteria=criteria,created_by=request.user)
+            return redirect(request.path+"?"+urlencode({"saved":obj.pk}))
+    if request.method=="POST" and request.POST.get("action")=="delete" and selected:
+        selected.delete()
+        return redirect(request.path)
+    query=urlencode(criteria)
+    links=[]
+    for title,label,icon,keys in GROUPS:
+        items=[]
+        for key in keys:
+            params={**criteria,"segment":key}
+            items.append(dict(key=key,label=LABELS[key],count=counts[key],share=round(100*counts[key]/counts["total"]) if counts["total"] else 0,
+                action=ACTIONS[key],query=urlencode(params)))
+        links.append(dict(title=title,label=label,icon=icon,items=items))
     return render(request,"platform_admin/audience_segments.html",{
-        "segments":[{"key":key,"label":label,"count":counts[key]} for key,label in LABELS.items()],
-        "total":counts["total"],"segment":segment,"q":q,"campaign":campaign,
-        "campaigns":MarketingCampaign.objects.order_by("name","pk"),
+        "groups":links,"total":counts["total"],"segment":segment,"form":form,"query":query,
+        "all_query":urlencode({k:v for k,v in criteria.items() if k!="segment"}),
+        "saved_audiences":saved,"selected":selected,"name":name,"name_error":name_error,
+        "show_form":bool(request.GET.get("new") or request.method=="POST"),
         "page":Paginator(qs.order_by("-created_at","pk"),25).get_page(request.GET.get("page")),
     })

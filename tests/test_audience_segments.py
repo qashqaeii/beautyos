@@ -29,3 +29,19 @@ def test_audience_access(client,admin_user,owner_membership):
     assert client.get(url).status_code==403
     client.force_login(admin_user)
     assert client.get(url).status_code==200
+
+
+@pytest.mark.django_db
+def test_saved_audience_is_dynamic(client,admin_user,salon):
+    from apps.platform_admin.models import SavedAudience
+    client.force_login(admin_user)
+    url=reverse("platform_admin:audience_segments")
+    response=client.post(url,{"action":"save","name":"New group","purchase":"no"})
+    assert response.status_code==302
+    obj=SavedAudience.objects.get(name="New group")
+    assert obj.criteria=={"purchase":"no"}
+    assert client.get(response.url).status_code==200
+    salon.is_active=False
+    salon.save(update_fields=["is_active"])
+    result=client.get(response.url)
+    assert salon.pk not in [item.pk for item in result.context["page"]]

@@ -782,3 +782,10 @@ class TrackingLink(TimeStampedModel):
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
     class Meta:
         ordering = ["-created_at", "-pk"]
+
+
+class SavedAudience(TimeStampedModel):
+    """Saved allowlisted audience filters; membership is evaluated at read time."""
+    name = models.CharField(max_length=120)
+    criteria = models.JSONField(default=dict)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.SET_NULL,null=True,related_name="saved_platform_audiences")
