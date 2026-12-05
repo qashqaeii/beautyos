@@ -22,3 +22,17 @@ def test_campaign_creation_validation_and_permissions(client, admin_user, owner_
     assert client.get(reverse("platform_admin:marketing_campaign_edit", args=[item.pk])).status_code == 200
     assert client.post(url, payload).status_code == 200
     assert MarketingCampaign.objects.count() == 1
+
+
+@pytest.mark.django_db
+def test_campaign_modal_accepts_iso_dates_and_grouped_budget(client, admin_user):
+    client.force_login(admin_user)
+    url = reverse("platform_admin:marketing_campaign_new")
+    response = client.get(url)
+    assert response.status_code == 200
+    assert response.context["show_form"]
+    assert b'id="sub-plan-dialog"' in response.content
+    assert response.context["form"].fields["starts_on"].widget.attrs["portal_target"] == "#sub-plan-dialog"
+    response = client.post(url, {"name":"modal", "code":"modal-test", "channel":"organic", "objective":"Lead Generation", "starts_on":"2026-12-05", "ends_on":"2026-12-31", "budget_toman":"۱٬۰۰۰٬۰۰۰", "target_leads":20, "status":"draft"})
+    assert response.status_code == 302
+    assert MarketingCampaign.objects.get(code="modal-test").budget_toman == 1000000

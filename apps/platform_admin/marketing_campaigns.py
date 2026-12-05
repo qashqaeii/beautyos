@@ -1,5 +1,7 @@
 """Internal campaign planning; no automatic ad launch or inferred attribution."""
+from datetime import date
 from django import forms
+from apps.core.widgets import JalaliDateWidget, GroupedTomanInput
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Count, Q, Sum
@@ -19,14 +21,14 @@ class JalaliDateField(forms.Field):
         if len(value) > 10:
             raise forms.ValidationError('تاریخ نامعتبر است.')
         try:
-            return parse_jalali_date(value)
+            return date.fromisoformat(value) if '-' in value else parse_jalali_date(value)
         except (ValueError, OverflowError) as exc:
             raise forms.ValidationError("تاریخ شمسی معتبر وارد کنید.") from exc
 
 
 class CampaignForm(forms.ModelForm):
-    starts_on = JalaliDateField(label="شروع شمسی")
-    ends_on = JalaliDateField(label="پایان شمسی")
+    starts_on = JalaliDateField(label="شروع شمسی", widget=JalaliDateWidget(attrs={"portal_target":"#sub-plan-dialog"}))
+    ends_on = JalaliDateField(label="پایان شمسی", widget=JalaliDateWidget(attrs={"portal_target":"#sub-plan-dialog"}))
 
     class Meta:
         model = MarketingCampaign
@@ -42,11 +44,14 @@ class CampaignForm(forms.ModelForm):
         self.fields["channel"].label = "برچسب قدیمی کانال (اختیاری)"
         self.fields["channel_ref"].label = "کانال ثبت‌شده"
         self.fields["channel_ref"].queryset = MarketingChannel.objects.filter(Q(is_active=True) | Q(pk=self.instance.channel_ref_id))
-        for name in ("starts_on", "ends_on"):
-            if self.initial.get(name):
-                self.initial[name] = to_jalali(self.initial[name])
+        self.fields["budget_toman"].widget = GroupedTomanInput()
+        self.fields["channel_ref"].empty_label = "انتخاب کانال"
+        self.fields["code"].widget.attrs["dir"] = "ltr"
+        if self.instance.pk:
+            self.fields["code"].widget.attrs["readonly"] = True
         for field in self.fields.values():
             field.widget.attrs["class"] = "input-field"
+            field.error_messages.update({"required":"تکمیل این فیلد الزامی است.","invalid":"مقدار معتبر نیست."})
 
     def clean_code(self):
         code = self.cleaned_data["code"]
@@ -64,9 +69,7 @@ class CampaignForm(forms.ModelForm):
         return data
 
 
-@platform_required
-@require_GET
-def index(request):
+def _listing(request, form=None, campaign=None):
     qs = MarketingCampaign.objects.select_related("channel_ref")
     today = timezone.localdate()
     summary = qs.aggregate(total=Count("pk"), running=Count("pk", filter=Q(status="active", starts_on__lte=today, ends_on__gte=today)),
@@ -84,7 +87,14 @@ def index(request):
     return render(request, "platform_admin/marketing_campaigns.html", {
         "summary": summary, "page": Paginator(qs, 25).get_page(request.GET.get("page")),
         "status": status, "choices": choices, "q": q, "today": today,
+        "form": form, "campaign": campaign, "show_form": form is not None,
     })
+
+
+@platform_required
+@require_GET
+def index(request):
+    return _listing(request)
 
 
 @platform_required
@@ -101,4 +111,4 @@ def edit(request, pk=None):
         obj.updated_by = request.user
         obj.save()
         return redirect("platform_admin:marketing_campaigns")
-    return render(request, "platform_admin/marketing_campaign_edit.html", {"form": form, "campaign": campaign})
+    return _listing(request, form=form, campaign=campaign)
