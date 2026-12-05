@@ -40,3 +40,33 @@ def test_channel_directory_filters_and_modal(client, admin_user):
     active.refresh_from_db()
     assert active.code == "ig"
     assert active.name == "Instagram updated"
+
+
+@pytest.mark.django_db
+def test_channel_directory_empty_filter_and_return_context(client, admin_user):
+    client.force_login(admin_user)
+    url = reverse("platform_admin:marketing_channels")
+    response = client.get(url)
+    assert response.status_code == 200
+    assert not response.context["has_filters"]
+    assert response.context["page"].paginator.count == 0
+    assert "channel-clear" not in response.content.decode()
+    response = client.get(url, {"q": "missing", "layout": "table"})
+    assert response.context["has_filters"]
+    assert response.context["layout"] == "table"
+    assert "نمایش همه کانال‌ها" in response.content.decode()
+    response = client.post(url + "?layout=table&new=1", {"name":"Search","code":"search","kind":"organic","is_active":"on"})
+    assert response.status_code == 302
+    assert response.url == url + "?layout=table"
+
+@pytest.mark.django_db
+def test_channel_directory_counts_and_order(client, admin_user):
+    client.force_login(admin_user)
+    url = reverse("platform_admin:marketing_channels")
+    first = MarketingChannel.objects.create(name="A", code="a", kind="organic")
+    second = MarketingChannel.objects.create(name="B", code="b", kind="paid", is_active=False)
+    response = client.get(url)
+    assert [item.pk for item in response.context["page"]] == [first.pk, second.pk]
+    assert all(item.campaign_count == 0 for item in response.context["page"])
+    assert response.context["unmapped"] == 0
+    assert response.context["inactive_usage"] == 0

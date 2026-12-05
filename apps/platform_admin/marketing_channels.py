@@ -3,7 +3,7 @@ from urllib.parse import urlencode
 from django import forms
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
-from django.db.models import Count, Q, Sum
+from django.db.models import Count, Q
 from django.urls import reverse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
@@ -51,12 +51,12 @@ def desk(request, pk=None):
             else:
                 raise
         else:
-            return redirect("platform_admin:marketing_channels")
+            filters = {key: request.GET[key] for key in ("q", "kind", "state", "layout", "page") if key in request.GET}
+            return redirect(reverse("platform_admin:marketing_channels") + ("?" + urlencode(filters) if filters else ""))
     channels = MarketingChannel.objects.annotate(
         campaign_count=Count("campaigns"),
-        planned_budget=Sum("campaigns__budget_toman"),
         active_count=Count("campaigns", filter=Q(campaigns__status="active")),
-    )
+    ).order_by("name", "pk")
     kinds = MarketingChannel._meta.get_field("kind").choices
     q = request.GET.get("q", "").strip()[:100]
     kind = request.GET.get("kind", "")
@@ -72,12 +72,15 @@ def desk(request, pk=None):
         channels = channels.filter(is_active=state == "active")
     else:
         state = ""
-    query = urlencode({"q": q, "kind": kind, "state": state, "layout": layout})
+    query = urlencode({key: value for key, value in {"q": q, "kind": kind, "state": state, "layout": layout}.items() if value})
+    has_filters = bool(q or kind or state)
+    page = Paginator(channels, 24).get_page(request.GET.get("page"))
+    directory_query = query + ("&page=" + str(page.number) if page.number > 1 else "")
     return render(request, "platform_admin/marketing_channels.html", {
         "q": q, "kind": kind, "state": state, "layout": layout, "kinds": kinds,
-        "query": query, "show_form": bool(pk or request.method == "POST" or request.GET.get("new") == "1"),
+        "query": query, "directory_query": directory_query, "has_filters": has_filters, "show_form": bool(pk or request.method == "POST" or request.GET.get("new") == "1"),
         "inactive_usage": MarketingCampaign.objects.filter(channel_ref__is_active=False, status="active").count(),
         "form": form, "instance": instance,
-        "page": Paginator(channels, 24).get_page(request.GET.get("page")),
+        "page": page,
         "unmapped": MarketingCampaign.objects.filter(channel_ref__isnull=True).count(),
     })
