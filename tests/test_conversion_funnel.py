@@ -46,3 +46,12 @@ def test_funnel_access_and_empty(client,admin_user,owner_membership):
     response=client.get(url)
     assert response.status_code == 200
     assert response.context["conversion"] is None
+
+
+@pytest.mark.django_db
+def test_empty_funnel_has_no_fake_rates_or_bottleneck():
+    report=funnel_metrics(days=90,horizon=30,source="not-present",detail="setup")
+    assert report["bottleneck"] is None
+    assert report["trend"] == []
+    assert report["details"].paginator.count == 0
+    assert all(stage["rate"] is None for stage in report["stages"])

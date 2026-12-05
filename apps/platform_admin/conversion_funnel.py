@@ -2,6 +2,9 @@
 from datetime import timedelta
 from django.db.models import Count, Q, OuterRef, Subquery, Exists, F
 from django.shortcuts import render
+from django.core.paginator import Paginator
+from django.db.models.functions import TruncWeek
+from urllib.parse import urlencode
 from django.utils import timezone
 from django.views.decorators.http import require_GET
 from apps.platform_admin.guards import platform_required
@@ -12,12 +15,14 @@ from apps.platform_admin.models import (
 ACTIVATION_EVENTS = (PlatformActivityEvent.Kind.APPOINTMENT_COMPLETED, PlatformActivityEvent.Kind.INVOICE_CREATED)
 
 
-def funnel_metrics(*, days=30, horizon=30, campaign_id=None, now=None):
+def funnel_metrics(*, days=30, horizon=30, campaign_id=None, source=None, now=None, detail=None, detail_page=1, sort='volume', comparison_page=1):
     now = now or timezone.now()
     start = timezone.localdate(now) - timedelta(days=days-1)
     cohort = RegistrationAttribution.objects.filter(created_at__date__gte=start, created_at__lte=now)
     if campaign_id is not None:
         cohort = cohort.filter(campaign_id=campaign_id)
+    if source:
+        cohort = cohort.filter(source=source)
     # Equal observation window for completed cohorts, preventing recent registrations
     # from being reported as failures before they have had time to convert.
     mature = cohort.filter(created_at__lte=now-timedelta(days=horizon))
@@ -51,15 +56,43 @@ def funnel_metrics(*, days=30, horizon=30, campaign_id=None, now=None):
         stages.append({"key":key,"label":label,"count":count,"rate":rate(count,previous),
                        "overall":rate(count,totals["registered"]),"gap":previous-count})
         previous=count
-    rows=list(mature.order_by().values("campaign_id","campaign__name","campaign_code","source").annotate(
+    grouped=mature.order_by().values("campaign_id","campaign__name","campaign_code","source").annotate(
         registered=Count("pk"), setup=Count("pk",filter=setup),
         activated=Count("pk",filter=active), purchased=Count("pk",filter=paid),
-        any_paid=Count("pk",filter=Q(has_any_purchase=True))).order_by("-registered","campaign_id","source")[:100])
+        any_paid=Count("pk",filter=Q(has_any_purchase=True))).order_by("-registered","campaign_id","source","campaign_code")
+    rows=list(grouped)
     for row in rows:
         row["rate"]=rate(row["purchased"],row["registered"])
-    return {"days":days,"horizon":horizon,"cohort_total":cohort.count(),
+    for row in rows:
+        row["setup_rate"]=rate(row["setup"],row["registered"])
+        row["activation_rate"]=rate(row["activated"],row["setup"])
+    if sort == "conversion":
+        rows.sort(key=lambda row: (-(row["rate"] or 0), -row["registered"]))
+    comparison=Paginator(rows,15).get_page(comparison_page)
+    for stage in stages:
+        stage["loss"]=round(100-stage["rate"],1) if stage["rate"] is not None else None
+    candidates=[s for s in stages[1:] if s["loss"] is not None]
+    bottleneck=max(candidates,key=lambda s:s["loss"],default=None)
+    if bottleneck and not bottleneck["gap"]:
+        bottleneck=None
+    weekly=list(mature.order_by().annotate(week=TruncWeek("created_at")).values("week").annotate(
+        registered=Count("pk"),setup=Count("pk",filter=setup),activated=Count("pk",filter=active),
+        purchased=Count("pk",filter=paid)).order_by("week"))
+    trend=[{"date":r["week"].date().isoformat(),"n":r["registered"],
+        "setup":rate(r["setup"],r["registered"]),"activation":rate(r["activated"],r["registered"]),
+        "paid":rate(r["purchased"],r["registered"])} for r in weekly]
+    gaps={"setup":~setup,"activated":setup & ~active,"purchased":active & ~paid}
+    details=None
+    if detail in gaps:
+        # Explicit null check ensures incomplete onboarding is included.
+        condition=gaps[detail]
+        if detail=="setup":
+            condition=Q(salon__settings__onboarding_completed_at__isnull=True)|~setup
+        details=Paginator(mature.filter(condition).select_related("salon","salon__settings").order_by("-created_at","-pk"),20).get_page(detail_page)
+    return {"comparison":comparison,"trend":trend,"bottleneck":bottleneck,"details":details,
+            "days":days,"horizon":horizon,"cohort_total":cohort.count(),
             "pending":cohort.count()-totals["registered"],"totals":totals,"stages":stages,
-            "rows":rows,"conversion":rate(totals["purchased"],totals["registered"]),
+            "rows":comparison,"conversion":rate(totals["purchased"],totals["registered"]),
             "purchase_rate":rate(totals["any_paid"],totals["registered"]),
             "outside_path":totals["any_paid"]-totals["purchased"]}
 
@@ -75,7 +108,15 @@ def dashboard(request):
     raw=request.GET.get("campaign","")
     if raw.isascii() and raw.isdigit() and len(raw)<=18:
         campaign=MarketingCampaign.objects.filter(pk=int(raw)).first()
+    sources=list(RegistrationAttribution.objects.order_by("source").values_list("source",flat=True).distinct())
+    source=request.GET.get("source","")
+    source=source if source in sources else ""
+    detail=request.GET.get("detail","")
+    detail=detail if detail in ("setup","activated","purchased") else ""
+    sort="conversion" if request.GET.get("sort")=="conversion" else "volume"
+    query=urlencode(dict(days=days,horizon=horizon,campaign=campaign.pk if campaign else "",source=source,sort=sort))
     return render(request,"platform_admin/conversion_funnel.html",{
-        **funnel_metrics(days=days,horizon=horizon,campaign_id=campaign.pk if campaign else None),
+        **funnel_metrics(days=days,horizon=horizon,campaign_id=campaign.pk if campaign else None,source=source,detail=detail,detail_page=request.GET.get("detail_page"),sort=sort,comparison_page=request.GET.get("page")),
+        "source":source,"sources":sources,"detail":detail,"sort":sort,"query":query,
         "campaign":campaign,"campaigns":MarketingCampaign.objects.order_by("name","pk"),
     })
