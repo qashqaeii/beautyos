@@ -23,3 +23,17 @@ def test_budget_validation_and_actuals(client, admin_user, owner_membership):
     assert report["marketing"] == 100
     assert report["lines"][1]["variance"] == 400
     assert report["lines"][2]["variance"] == 100
+
+
+def test_budget_controls_distinguish_missing_zero_and_exceeded():
+    from apps.platform_admin.platform_budget import budget_controls
+    report = {"budget": None, "elapsed": 10, "length": 30, "forecast": None,
+              "lines": [{"label": "receipts", "actual": 0, "target": None, "variance": None},
+                        {"label": "expense", "actual": 10, "target": 0, "variance": -10},
+                        {"label": "marketing", "actual": 10, "target": 20, "variance": 10}]}
+    result = budget_controls(report)
+    assert result["controls"][0]["ratio"] is None
+    assert result["controls"][1]["ratio"] is None
+    assert result["controls"][2]["ratio"] == 50
+    assert any(a["level"] == "danger" for a in result["alerts"])
+    assert not result["scenarios"]

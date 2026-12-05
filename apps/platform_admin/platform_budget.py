@@ -20,6 +20,10 @@ class BudgetForm(forms.Form):
     expense_limit = forms.IntegerField(min_value=0, max_value=9223372036854775807, label="سقف کل هزینه (تومان)")
     marketing_limit = forms.IntegerField(min_value=0, max_value=9223372036854775807, label="سقف هزینه بازاریابی (تومان)")
     note = forms.CharField(max_length=300, required=False, label="توضیحات")
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.error_messages.update(required="تکمیل این فیلد الزامی است.", invalid="مقدار معتبر نیست.")
     def clean(self):
         data = super().clean()
         if "marketing_limit" in data and "expense_limit" in data and data["marketing_limit"] > data["expense_limit"]:
@@ -72,7 +76,11 @@ def desk(request):
     year, month = parse_jalali_month_param(request.GET.get("month"))
     report = month_report(year, month)
     budget = report["budget"]
+    previous_year, previous_month = add_jalali_months(year, month, -1)
+    previous_budget = PlatformMonthlyBudget.objects.filter(jalali_year=previous_year, jalali_month=previous_month).first()
     initial = {field: getattr(budget, field) for field in BudgetForm.base_fields} if budget else {}
+    if not budget and previous_budget and request.GET.get("copy") == "1":
+        initial = {field: getattr(previous_budget, field) for field in BudgetForm.base_fields}
     form = BudgetForm(request.POST if request.method == "POST" else None, initial=initial)
     current = jalali_month_query_value(year, month)
     if request.method == "POST" and form.is_valid():
@@ -80,9 +88,52 @@ def desk(request):
             PlatformMonthlyBudget.objects.update_or_create(jalali_year=year, jalali_month=month,
                 defaults={**form.cleaned_data, "updated_by": request.user})
         return redirect(reverse("platform_admin:platform_budget") + "?month=" + current)
+    controls = budget_controls(report)
+    history = PlatformMonthlyBudget.objects.order_by("-jalali_year", "-jalali_month")[:12]
     return render(request, "platform_admin/platform_budget.html", {
+        **controls, "history": history, "year": year, "month_number": month,
+        "months": [(i, name) for i, name in enumerate(JALALI_MONTH_NAMES_FA, 1)],
+        "show_form": request.method == "POST" or request.GET.get("edit") == "1" or request.GET.get("copy") == "1",
+        "can_copy": not budget and previous_budget is not None,
         **report, "form": form, "month": current,
         "label": f"{JALALI_MONTH_NAMES_FA[month-1]} {year}",
         "previous": jalali_month_query_value(*add_jalali_months(year, month, -1)),
         "next": jalali_month_query_value(*add_jalali_months(year, month, 1)),
     })
+
+
+def budget_controls(report):
+    """Presentation metrics; never treat an unset target as zero."""
+    alerts = []
+    elapsed = report["elapsed"]
+    length = report["length"]
+    pace = round(100 * elapsed / length, 1)
+    rows = []
+    for index, line in enumerate(report["lines"]):
+        target, actual = line["target"], line["actual"]
+        ratio = round(100 * actual / target, 1) if target is not None and target > 0 else None
+        scale = max(abs(actual), abs(target or 0), 1)
+        row = dict(line, ratio=ratio, width=max(0, min(100, ratio or 0)),
+                   actual_width=100 * abs(actual) / scale,
+                   target_width=100 * abs(target or 0) / scale)
+        rows.append(row)
+        if index and target is not None:
+            if actual > target:
+                alerts.append({"level": "danger", "text": line["label"] + ": عبور از سقف بودجه"})
+            elif ratio is not None and ratio >= 90:
+                alerts.append({"level": "warning", "text": line["label"] + ": مصرف حداقل ۹۰٪ بودجه"})
+            elif ratio is not None and ratio >= 80:
+                alerts.append({"level": "warning", "text": line["label"] + ": مصرف حداقل ۸۰٪ بودجه"})
+            elif ratio is not None and 0 < elapsed < length and ratio > pace:
+                alerts.append({"level": "warning", "text": line["label"] + ": مصرف بالاتر از سهم زمانی ماه"})
+    if report["budget"] is None:
+        alerts.append({"level": "neutral", "text": "بودجه این ماه هنوز تعریف نشده است."})
+    forecast = report["forecast"]
+    target = rows[0]["target"]
+    scenarios = []
+    if forecast and any(item["amount"] != 0 for item in forecast):
+        for label, item in zip(("محافظه‌کارانه", "سناریوی پایه", "خوش‌بینانه"), forecast):
+            scenarios.append(dict(item, label=label, ratio=round(100 * item["amount"] / target, 1) if target and target > 0 else None))
+        if target and scenarios[1]["amount"] < target:
+            alerts.append({"level": "warning", "text": "سناریوی پایه کمتر از هدف خالص دریافتی است."})
+    return {"controls": rows, "alerts": alerts, "pace": pace, "scenarios": scenarios}
