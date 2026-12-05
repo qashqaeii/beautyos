@@ -21,6 +21,14 @@ from apps.platform_admin.subscription_lifecycle import change_subscription
 
 
 class PlanForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.error_messages.update({"required": "تکمیل این فیلد الزامی است.", "invalid": "مقدار واردشده معتبر نیست.", "min_value": "مقدار کمتر از حد مجاز است.", "max_value": "مقدار بیشتر از حد مجاز است."})
+        self.fields["name"].widget.attrs["placeholder"] = "نام پلن"
+        self.fields["code"].widget.attrs.update({"placeholder": "professional", "dir": "ltr"})
+        self.fields["description"].widget.attrs["placeholder"] = "توضیح کوتاه پلن"
+
     def clean_code(self):
         code = self.cleaned_data["code"]
         if self.instance.pk and code != self.instance.code:

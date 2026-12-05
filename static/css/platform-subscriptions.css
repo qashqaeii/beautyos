@@ -33,3 +33,25 @@
 .assign-dialog[open]{animation:assign-in .16s ease-out}@keyframes assign-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.assign-dialog[open]{animation:none}}
 @media(max-width:480px){.assign-dialog .sub-plan-form{padding:10px}.assign-dialog .sub-modal-head{padding:12px}.assign-dialog .pricing-fields{grid-template-columns:1fr}.assign-dialog .sub-modal-actions>*{flex:1;min-width:0}.assign-dialog .pricing-part h3 small{font-size:.62rem}}
+
+/* Compact pricing form: shared modal chrome, accessible native switch. */
+.pricing-dialog.assign-dialog{width:min(650px,calc(100vw - 28px));max-height:calc(100dvh - 24px);overflow:auto;scrollbar-width:thin;scrollbar-color:#c7aaa5 transparent}
+.pricing-dialog.assign-dialog .sub-modal-head{padding:10px 16px}
+.pricing-dialog.assign-dialog .sub-plan-form{padding:10px 14px;gap:7px}
+.pricing-dialog .pricing-part{padding:8px 10px}
+.pricing-dialog .pricing-part h3{margin-bottom:6px}
+.pricing-dialog .pricing-fields{gap:6px 9px}
+.pricing-dialog .sub-field{gap:3px}
+.pricing-dialog.assign-dialog .sub-field input:not([type=checkbox]){height:38px;min-height:38px;margin:0}
+.pricing-dialog .sub-field-description input{width:100%}
+.pricing-dialog .sub-field-is_active{display:grid;gap:4px}
+.pricing-dialog .pricing-switch{display:flex;align-items:center;gap:8px;position:relative;cursor:pointer;min-height:25px}
+.pricing-switch input{position:absolute;opacity:0;width:34px!important;height:22px;margin:0;cursor:pointer}
+.pricing-switch-track{display:block;position:relative;width:34px;height:20px;background:#d8d1cf;border-radius:20px;flex:none;transition:background .15s}
+.pricing-switch-track::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:14px;height:14px;background:#fff;border-radius:50%;transition:transform .15s}
+.pricing-switch input:checked+.pricing-switch-track{background:#93645f}
+.pricing-switch input:checked+.pricing-switch-track::after{transform:translateX(-14px)}
+.pricing-switch input:focus-visible+.pricing-switch-track{outline:2px solid #93645f;outline-offset:3px}
+.pricing-dialog .sub-modal-actions{padding-top:7px}
+@media(max-width:480px){.pricing-dialog .pricing-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.pricing-dialog .pricing-three{grid-template-columns:repeat(2,minmax(0,1fr))}.pricing-dialog .sub-plan-form{padding:9px}.pricing-dialog .pricing-part{padding:8px}}
+@media(max-width:340px){.pricing-dialog .pricing-fields{grid-template-columns:1fr}}
