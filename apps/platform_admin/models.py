@@ -507,6 +507,11 @@ class ReferralRegistration(TimeStampedModel):
 
 
 class GrowthExperiment(TimeStampedModel):
+    impact = models.PositiveSmallIntegerField(default=5)
+    confidence = models.PositiveSmallIntegerField(default=5)
+    ease = models.PositiveSmallIntegerField(default=5)
+    learnings = models.TextField(max_length=2000, blank=True)
+    decision = models.CharField(max_length=500, blank=True)
     name = models.CharField(max_length=160)
     hypothesis = models.TextField(max_length=1500)
     metric = models.CharField(max_length=160)

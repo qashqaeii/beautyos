@@ -16,3 +16,9 @@ def test_empty_and_degenerate_counts_are_not_significant():
     assert analyze(exp)["difference"] is None
     exp.control_n=100
     assert analyze(exp)["p_value"] is None
+
+
+def test_relative_lift_is_descriptive():
+    exp=SimpleNamespace(control_n=100,variant_n=100,control_success=10,variant_success=15,min_per_arm=100,status="running")
+    assert analyze(exp)["relative_lift"] == 50
+    assert analyze(exp)["p_value"] is None
