@@ -1,8 +1,10 @@
 """First eligible campaign touch in the existing session, no third-party trackers."""
 from datetime import datetime, timedelta
 import re
-from django.db.models import Count, Exists, OuterRef, Q
-from django.shortcuts import render
+from django.db.models import Count, Exists, OuterRef, Q, Subquery
+from django.core.paginator import Paginator
+from urllib.parse import urlencode
+from django.shortcuts import render, get_object_or_404
 from django.utils import timezone
 from django.urls import resolve, Resolver404
 from django.views.decorators.http import require_GET
@@ -95,9 +97,67 @@ def attribution_metrics(*, days=30, now=None):
             "buyers": registrations.filter(purchased=True).count()}
 
 
+def dashboard_data(request):
+    raw = request.GET.get("days", "30")
+    days = int(raw) if raw in {"7", "30", "90"} else 30
+    now = timezone.now()
+    start = timezone.localdate(now) - timedelta(days=days-1)
+    base = RegistrationAttribution.objects.filter(created_at__date__gte=start, created_at__lte=now)
+    # Coverage denominator is deliberately unavailable until an explicit registration
+    # event exists for every signup (the legacy verification has no salon FK).
+    purchase = PlatformSubscriptionOrder.objects.filter(salon_id=OuterRef("salon_id"),
+        status="verified", verified_at__gte=OuterRef("created_at"), verified_at__lte=now).order_by("verified_at", "pk")
+    base = base.annotate(purchased=Exists(purchase), first_purchase=Subquery(purchase.values("verified_at")[:1]))
+    registered = base.count()
+    buyers = base.filter(purchased=True).count()
+    qs = base.select_related("salon", "campaign", "channel")
+    campaigns = list(base.order_by("campaign__name", "campaign_id").values_list("campaign_id", "campaign__name").distinct())
+    sources = list(base.order_by("source").values_list("source", flat=True).distinct())
+    mediums = list(base.order_by("medium").values_list("medium", flat=True).distinct())
+    q = request.GET.get("q", "").strip()[:100]
+    campaign = request.GET.get("campaign", "")
+    source = request.GET.get("source", "")
+    medium = request.GET.get("medium", "")
+    paid = request.GET.get("paid", "")
+    if campaign in {str(pk) for pk, name in campaigns}:
+        qs = qs.filter(campaign_id=int(campaign))
+    else:
+        campaign = ""
+    if source in sources and source:
+        qs = qs.filter(source=source)
+    else:
+        source = ""
+    if medium == "__missing__":
+        qs = qs.filter(medium="")
+    elif medium in mediums and medium:
+        qs = qs.filter(medium=medium)
+    else:
+        medium = ""
+    if paid in ("yes", "no"):
+        qs = qs.filter(purchased=paid == "yes")
+    else:
+        paid = ""
+    if q:
+        qs = qs.filter(Q(salon__name__icontains=q)|Q(campaign__name__icontains=q)|Q(campaign_code__icontains=q)|Q(source__icontains=q))
+    filters = {k:v for k,v in dict(days=days,q=q,campaign=campaign,source=source,medium=medium,paid=paid).items() if v}
+    view = "records" if request.GET.get("view") == "records" else "summary"
+    filters["view"] = view
+    query = urlencode(filters)
+    grouped = qs.order_by().values("campaign_id","campaign__name","campaign_code","source","medium").annotate(
+        registered=Count("pk"),buyers=Count("pk",filter=Q(purchased=True))).order_by("-registered","campaign_id","source","medium","campaign_code")
+    page = Paginator(qs.order_by("-created_at","-pk") if view == "records" else grouped, 25).get_page(request.GET.get("page"))
+    detail = None
+    raw_detail = request.GET.get("detail","")
+    if raw_detail.isascii() and raw_detail.isdigit() and len(raw_detail)<18:
+        detail = get_object_or_404(qs, pk=int(raw_detail))
+    return dict(days=days, registered=registered, buyers=buyers, coverage=None, unattributed=None,
+        campaigns=[(str(pk),name) for pk,name in campaigns], sources=sources, mediums=[m for m in mediums if m],
+        missing_medium=base.filter(medium="").count(), q=q, campaign=campaign, source=source, medium=medium,
+        paid=paid, view=view, query=query, page=page, detail=detail,
+        has_filters=bool(q or campaign or source or medium or paid))
+
+
 @platform_required
 @require_GET
 def dashboard(request):
-    raw = request.GET.get("days", "30")
-    return render(request, "platform_admin/marketing_attribution.html",
-        attribution_metrics(days=int(raw) if raw in {"7", "30", "90"} else 30))
+    return render(request, "platform_admin/marketing_attribution.html", dashboard_data(request))
