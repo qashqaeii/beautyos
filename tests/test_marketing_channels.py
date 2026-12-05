@@ -70,3 +70,25 @@ def test_channel_directory_counts_and_order(client, admin_user):
     assert all(item.campaign_count == 0 for item in response.context["page"])
     assert response.context["unmapped"] == 0
     assert response.context["inactive_usage"] == 0
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("layout", ["grid", "table"])
+@pytest.mark.parametrize("populated", [False, True])
+def test_channel_layout_has_distinct_results(client, admin_user, layout, populated):
+    client.force_login(admin_user)
+    if populated:
+        MarketingChannel.objects.create(name="Instagram", code="ig", kind="organic")
+    response = client.get(reverse("platform_admin:marketing_channels"), {"layout": layout})
+    assert response.status_code == 200
+    html = response.content.decode()
+    assert 'id="channel-results-grid"' in html
+    assert 'id="channel-results-table"' in html
+    assert 'class="sales-team-table channel-directory-table"' in html
+    hidden = "grid" if layout == "table" else "table"
+    assert f'id="channel-results-{hidden}" class="channel-results" hidden' in html
+    if populated:
+        assert 'class="pc-panel channel-card"' in html
+        assert "<th>Instagram</th>" in html
+    else:
+        assert 'colspan="7"' in html
