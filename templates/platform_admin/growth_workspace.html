@@ -1,0 +1,11 @@
+{% extends "platform_admin/base.html" %}
+{% load static %}
+{% block title %}بازاریابی و رشد · BeautyOS{% endblock %}
+{% block final_page_styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/platform-growth-workspace.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-1">{% endblock %}
+{% block control_content %}
+<div class="pc-exec growth-workspace">
+<header class="pc-exec__heading"><div class="pc-exec__title"><span class="pc-exec__brand-icon"><i data-lucide="megaphone" aria-hidden="true"></i></span><div><h1>بازاریابی و رشد</h1><p>Marketing &amp; Growth Workspace</p></div></div></header>
+<section class="pc-panel growth-actions" aria-labelledby="growth-actions-title"><div class="growth-section-heading"><i data-lucide="zap" aria-hidden="true"></i><h2 id="growth-actions-title">Growth Action Center <small>شروع اقدامات بازاریابی</small></h2></div><div class="growth-action-grid"><a href="{% url 'platform_admin:marketing_campaign_new' %}"><i data-lucide="plus-circle" aria-hidden="true"></i> ایجاد کمپین</a><a href="{% url 'platform_admin:utm_builder' %}"><i data-lucide="link" aria-hidden="true"></i> ساخت لینک UTM</a><a href="{% url 'platform_admin:growth_experiments' %}"><i data-lucide="flask-conical" aria-hidden="true"></i> مدیریت آزمایش رشد</a><a href="{% url 'platform_admin:subscription_coupons' %}"><i data-lucide="ticket-percent" aria-hidden="true"></i> مدیریت کد تخفیف</a></div></section>
+<div class="growth-sections">{% for group in sections %}<section class="pc-panel growth-group" aria-labelledby="growth-group-{{ forloop.counter }}"><div class="growth-section-heading"><span class="growth-icon"><i data-lucide="{{ group.icon }}" aria-hidden="true"></i></span><div><h2 id="growth-group-{{ forloop.counter }}">{{ group.title }}</h2><p>{{ group.label }}</p></div></div><div class="growth-links">{% for item in group.items %}<a class="growth-tool" href="{{ item.url }}"><i data-lucide="{{ item.icon }}" aria-hidden="true"></i><span><strong>{{ item.label }}</strong><small>{{ item.description }}</small></span><i class="growth-arrow" data-lucide="chevron-left" aria-hidden="true"></i></a>{% endfor %}</div></section>{% endfor %}</div>
+</div>
+{% endblock %}

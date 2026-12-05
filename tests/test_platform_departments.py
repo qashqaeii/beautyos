@@ -26,3 +26,19 @@ def test_department_requires_platform_operator(client):
     url = reverse("platform_admin:department", kwargs={"slug":"finance"})
     assert client.get(url).status_code == 302
     assert client.get(reverse("platform_admin:utm_builder")).status_code == 302
+
+
+@pytest.mark.django_db
+def test_growth_workspace_preserves_all_active_destinations(client):
+    from apps.accounts.models import User
+    operator = User.objects.create_superuser(phone="+989101010089", full_name="مدیر", password="growth-test")
+    client.force_login(operator)
+    response = client.get(reverse("platform_admin:department", kwargs={"slug":"growth"}))
+    assert response.status_code == 200
+    expected = {item["url"] for department in departments() if department["slug"] == "growth" for item in department["items"] if item["url"]}
+    actual = [item["url"] for group in response.context["sections"] for item in group["items"]]
+    assert len(actual) == len(set(actual)) == 14
+    assert set(actual) == expected
+    assert len(response.context["sections"]) == 5
+    assert "نقشه توسعه این دپارتمان" not in response.content.decode()
+    assert reverse("platform_admin:marketing_campaign_new") in response.content.decode()

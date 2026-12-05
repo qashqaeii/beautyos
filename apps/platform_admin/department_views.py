@@ -4,6 +4,7 @@ from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 from django import forms
 from django.http import Http404
 from django.shortcuts import render
+from django.urls import reverse
 from django.utils import timezone
 from django.db.models import Sum
 from apps.platform_admin.guards import platform_required
@@ -21,6 +22,18 @@ def department(request, slug):
     current = next((d for d in departments() if d["slug"] == slug), None)
     if current is None:
         raise Http404
+    if slug == "growth":
+        groups = [["Marketing Intelligence","تحلیل عملکرد جذب","chart-no-axes-combined",[["داشبورد بازاریابی","growth_dashboard","","chart-no-axes-combined","شاخص‌های جذب و هزینه مشتری"],["قیف تبدیل","conversion_funnel","","filter","تحلیل مراحل تبدیل"],["منابع ثبت‌شده جذب","growth_dashboard","#sources","chart-bar","برچسب‌های واقعی ثبت‌شده در CRM"]]],["Acquisition Management","مدیریت جذب و کمپین","target",[["بانک سرنخ‌ها","sales_list","","users","دسترسی به CRM فروش موجود"],["کمپین‌ها","marketing_campaigns","","megaphone","برنامه‌ریزی و مدیریت کمپین"],["بخش‌بندی مخاطبان","audience_segments","","list-filter","گروه‌بندی مخاطبان"]]],["Attribution & Tracking","ردیابی و انتساب","git-branch",[["کانال‌های بازاریابی","marketing_channels","","radio","تعریف کانال‌های رسمی"],["لینک‌ساز UTM","utm_builder","","link","ساخت لینک ردیابی"],["انتساب ثبت‌نام و خرید","marketing_attribution","","scan-search","انتساب ثبت‌نام و خرید تأییدشده"]]],["Growth Engineering","مهندسی رشد","flask-conical",[["آزمایش‌های رشد","growth_experiments","","flask-conical","مدیریت فرضیه‌ها و آزمایش‌ها"],["معرفی مشتریان","referrals","","share-2","بازاریابی ارجاعی"],["کدهای تخفیف","subscription_coupons","","ticket-percent","مدیریت تخفیف اشتراک"]]],["Marketing Economics","اقتصاد بازاریابی","wallet",[["بودجه بازاریابی","platform_budget","#marketing-budget","wallet","بودجه در مرکز مالی موجود"],["بازده نقدی بازاریابی","marketing_returns","","trending-up","بازده نقدی مستند کمپین‌ها"]]]]
+        sections = [
+            {"title": title, "label": label, "icon": icon,
+             "items": [{"label": name, "url": reverse("platform_admin:" + route) + suffix,
+                        "icon": item_icon, "description": description}
+                       for name, route, suffix, item_icon, description in items]}
+            for title, label, icon, items in groups
+        ]
+        return render(request, "platform_admin/growth_workspace.html", {
+            "department": current, "sections": sections,
+        })
     now = timezone.now()
     recent = PlatformActivityEvent.objects.filter(occurred_at__gte=now-timedelta(days=7), occurred_at__lt=now)
     metrics = []
