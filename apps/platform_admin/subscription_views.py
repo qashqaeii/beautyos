@@ -76,6 +76,9 @@ def subscriptions(request):
     tab = request.GET.get("tab", "subscriptions" if request.GET.get("status") else "overview")
     if tab not in {x[0] for x in tabs}:
         tab = "overview"
+    if tab == "history":
+        from apps.platform_admin.subscription_audit import audit_workspace
+        return audit_workspace(request, tabs)
     if tab == "orders" and request.method == "GET":
         from apps.platform_admin.order_workspace import order_context
         return render(request, "platform_admin/subscriptions.html", {

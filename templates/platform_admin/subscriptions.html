@@ -1,7 +1,7 @@
 {% extends "platform_admin/base.html" %}
 {% load static l10n %}
 {% block title %}اشتراک‌ها و پلن‌ها · BeautyOS{% endblock %}
-{% block final_page_styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/platform-leads.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}"><link rel="stylesheet" href="{% static 'css/platform-subscriptions.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-5">{% endblock %}
+{% block final_page_styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/platform-leads.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}"><link rel="stylesheet" href="{% static 'css/platform-subscriptions.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-6">{% endblock %}
 {% block control_content %}
 <div class="pc-exec lead-workspace sub-workspace">
 <header class="pc-exec__heading"><div class="pc-exec__title"><span class="pc-exec__brand-icon"><i data-lucide="credit-card"></i></span><div><h1>اشتراک‌ها و پلن‌ها</h1><p>Subscription Lifecycle Management</p></div></div>{% if tab == 'subscriptions' %}<a class="lead-primary" href="?tab=subscriptions&amp;assign=1"><i data-lucide="plus"></i> تخصیص اشتراک</a>{% elif tab == 'plans' %}<a class="lead-primary" href="?tab=plans&amp;new=1"><i data-lucide="plus"></i> ایجاد پلن</a>{% endif %}</header>
@@ -65,18 +65,8 @@
 </div></dialog><script defer src="{% static 'js/platform-subscriptions.js' %}?v=2"></script><noscript><style>#sub-plan-dialog{display:block;position:static}</style></noscript>{% endif %}
 {% elif tab == 'orders' %}
 {% include "platform_admin/_subscription_orders.html" %}
-{% elif tab == 'history' %}<section class="pc-panel pc-panel--padded" aria-labelledby="subscription-changes-heading">
-  <div class="pc-panel__header"><div><h2 id="subscription-changes-heading"><i data-lucide="history" aria-hidden="true"></i> تاریخچه تغییرات اشتراک</h2><p>تغییرات ثبت‌شده از مسیر مدیریت چرخه عمر</p></div></div>
-  <div class="pc-table-wrap"><table class="pc-table"><thead><tr><th>سالن</th><th>وضعیت قبلی</th><th>وضعیت جدید</th><th>زمان تغییر</th><th>دلیل</th></tr></thead><tbody>
-  {% for item in page %}<tr>
-    <td><a href="{% url 'platform_admin:salon_detail' salon_id=item.subscription.salon_id %}">{{ item.subscription.salon.name }}</a></td>
-    <td>{{ item.old_status|default:"ثبت اولیه" }}</td><td>{{ item.get_new_status_display }}</td>
-    <td>{{ item.changed_at|fa_jalali_datetime }}</td><td>{{ item.reason }}</td>
-  </tr>{% empty %}<tr><td colspan="5" class="pc-empty">هنوز تغییری در تاریخچه جدید ثبت نشده است. وضعیت‌های قدیمی به‌صورت خودکار بازسازی نمی‌شوند.</td></tr>{% endfor %}
-  </tbody></table></div>
-  <p class="pc-subtle">این تاریخچه سند پرداخت یا تأیید تمدید مالی نیست. فقط تغییراتی را ثبت می‌کند که از سرویس جدید مدیریت اشتراک عبور کنند.</p>
-</section>
-
+{% elif tab == 'history' %}
+{% include "platform_admin/_subscription_audit.html" %}
 {% endif %}
 {% if tab != 'overview' and tab != 'plans' and page.has_other_pages %}<nav class="lead-pagination">{% if page.has_previous %}<a href="?{{ page_query }}&amp;page={{ page.previous_page_number }}">قبلی</a>{% endif %}<span>{{ page.number|fa_num }} / {{ page.paginator.num_pages|fa_num }}</span>{% if page.has_next %}<a href="?{{ page_query }}&amp;page={{ page.next_page_number }}">بعدی</a>{% endif %}</nav>{% endif %}
 <details class="lead-help"><summary>تعاریف و محدودیت‌های Subscription Lifecycle</summary><p>این بخش مستقل از درآمد داخلی سالن‌هاست. پرداخت تنها با تأیید معتبر سمت سرور محاسبه می‌شود. درگاه و کنترل دسترسی خودکار در این تغییر فعال نشده‌اند. تاریخچه تغییر وضعیت سند پرداخت نیست. MRR تخمینی بر مبنای سند خرید موجود است.</p></details>
