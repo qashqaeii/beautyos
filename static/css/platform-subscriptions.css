@@ -8,3 +8,28 @@
 .order-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.order-filter{display:grid;grid-template-columns:1.5fr repeat(4,minmax(0,1fr)) auto;gap:8px;align-items:end}.order-filter>div{min-width:0;display:grid;gap:4px;font-size:.75rem}.order-filter input:not([type=hidden]),.order-filter select{box-sizing:border-box;width:100%;min-width:0;height:40px;border:1px solid #eae3e0;border-radius:8px;padding:8px;background:white;font:inherit}.order-filter .errorlist{color:#a44953;font-size:.75rem}.order-status{display:inline-block;border-radius:6px;padding:4px 8px;background:#f2f1f3;color:#756663;font-size:.75rem}.order-pending{background:#fff4e8;color:#89551d}.order-verified{background:#edf6f1;color:#36765c}.order-detail{padding:14px;display:grid;gap:10px}.order-detail section{border:1px solid #eae3e0;border-radius:10px;padding:12px;background:#fcfaf9}.order-detail h3{margin:0;font-size:.85rem}.order-detail dl{display:grid;grid-template-columns:1fr 1.5fr;gap:8px;font-size:.8rem}.order-detail dd{margin:0;overflow-wrap:anywhere}.order-detail dt{color:#756663}@media(max-width:1000px){.order-filter{grid-template-columns:repeat(3,minmax(0,1fr))}.order-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:600px){.order-filter,.order-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .audit-filter{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;align-items:end}.audit-field{display:grid;gap:4px;min-width:0;font-size:.75rem}.audit-q{grid-column:span 2}.audit-field :is(input:not([type=hidden]),select){width:100%;min-width:0;height:40px;box-sizing:border-box;border:1px solid #eae3e0;border-radius:8px;padding:8px;background:#fff;font:inherit;color:#392f2d}.audit-field .jalali-date{min-width:0}.audit-field .errorlist,.audit-filter>.errorlist{color:#a44953;font-size:.75rem}.audit-filter>.errorlist{grid-column:1/-1}.audit-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.audit-actions a,.audit-table a{color:#93645f;text-decoration:none;font-size:.78rem}.audit-table svg,.audit-workspace h2 svg{width:15px;height:15px;vertical-align:middle}.audit-state{display:inline-block;border-radius:5px;padding:3px 6px;background:#f5f3f2;color:#756663;font-size:.72rem}.audit-after{background:#f2e5e2;color:#714843}.audit-dialog{width:min(620px,calc(100vw - 28px))}.audit-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:9px}.audit-compare>div{display:grid;gap:5px;padding:10px;background:#f5f3f2;border-radius:8px;font-size:.8rem;overflow-wrap:anywhere}.audit-compare>div:last-child{background:#f2e5e2}@media(max-width:1000px){.audit-filter{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:600px){.audit-filter{grid-template-columns:repeat(2,minmax(0,1fr))}.audit-actions{grid-column:1/-1}}
+
+/* Assignment modal follows the shared pricing and lead modal layout. */
+.assign-dialog{width:min(650px,calc(100vw - 28px));box-shadow:0 20px 70px #392f2d30;border-radius:18px}
+.assign-dialog .sub-modal-head{justify-content:flex-start;gap:10px;padding:14px 18px;background:linear-gradient(115deg,#f3e7e4,#fff);border-bottom:1px solid #eae3e0}
+.assign-dialog .sub-modal-head h2{font-size:1.05rem;font-weight:650}
+.assign-dialog .assign-close{margin-inline-start:auto;width:32px;height:32px;display:grid;place-items:center;border-radius:8px}
+.assign-dialog .assign-close:hover{background:#f2e5e2}
+.assign-dialog .sub-plan-form{grid-template-columns:minmax(0,1fr);gap:9px;padding:12px 16px}
+.assign-dialog .pricing-part{min-width:0;margin:0}
+.assign-dialog .pricing-part h3{align-items:center;gap:6px}
+.assign-dialog .pricing-part h3>span{display:flex;align-items:center;gap:6px}
+.assign-dialog .pricing-part h3 svg,.assign-info svg,.assign-value svg,.assign-close svg{width:16px;height:16px;color:#93645f;flex:none}
+.assign-dialog .sub-field label,.assign-label{font-size:.76rem;font-weight:600;color:#493936;line-height:1.5}
+.assign-dialog .sub-field select,.assign-dialog .assign-value{box-sizing:border-box;width:100%;height:42px;min-height:42px;border:1px solid #eae3e0;border-radius:9px;font:inherit;padding:8px 10px;margin:0}
+.assign-dialog .assign-value{display:flex;align-items:center;gap:7px;background:#f5f0ee;color:#756663;font-size:.74rem}
+.assign-dialog .sub-field textarea{width:100%;min-height:65px;resize:vertical;border-radius:9px}
+.assign-info{display:flex;gap:7px;align-items:flex-start;margin:8px 0 0;font-size:.72rem;line-height:1.7;color:#756663}
+.assign-dialog .sub-modal-actions{padding-top:10px;border-top:1px solid #eae3e0;gap:8px}
+.assign-dialog .sub-modal-actions>*{display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;min-height:42px;min-width:112px;border-radius:9px;padding:8px 15px;font-size:.8rem}
+.assign-dialog .assign-cancel{border:1px solid #eae3e0;background:#fff;color:#756663}
+.assign-dialog .sub-modal-actions svg{width:16px;height:16px}
+.assign-dialog :focus-visible{outline:2px solid #93645f;outline-offset:2px}
+.assign-dialog[open]{animation:assign-in .16s ease-out}@keyframes assign-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.assign-dialog[open]{animation:none}}
+@media(max-width:480px){.assign-dialog .sub-plan-form{padding:10px}.assign-dialog .sub-modal-head{padding:12px}.assign-dialog .pricing-fields{grid-template-columns:1fr}.assign-dialog .sub-modal-actions>*{flex:1;min-width:0}.assign-dialog .pricing-part h3 small{font-size:.62rem}}

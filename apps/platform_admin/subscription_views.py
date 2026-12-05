@@ -43,6 +43,15 @@ class AssignmentForm(forms.Form):
         super().__init__(*args,**kwargs)
         self.fields["salon"].queryset=Salon.objects.filter(platform_subscription__isnull=True).order_by("name","pk")
         self.fields["plan"].queryset=SubscriptionPlan.objects.filter(is_active=True)
+        self.fields["salon"].empty_label = "انتخاب سالن"
+        self.fields["plan"].empty_label = "انتخاب پلن"
+        self.fields["reason"].widget.attrs.update({"placeholder": "دلیل تخصیص را بنویسید (حداقل ۸ نویسه)"})
+        for field in self.fields.values():
+            field.error_messages["required"] = "تکمیل این فیلد الزامی است."
+        for key in ("salon", "plan", "kind"):
+            self.fields[key].error_messages["invalid_choice"] = "گزینه انتخاب‌شده معتبر نیست."
+        self.fields["reason"].error_messages["min_length"] = "دلیل تخصیص باید حداقل ۸ نویسه باشد."
+        self.fields["reason"].error_messages["max_length"] = "دلیل تخصیص نباید بیش از ۲۵۰ نویسه باشد."
 
     @transaction.atomic
     def assign(self, actor):
