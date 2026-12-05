@@ -577,18 +577,94 @@ def reports(request):
 
 @platform_required
 def support_tickets(request):
-    q = (request.GET.get("q") or "").strip()[:80]
-    status = (request.GET.get("status") or "").strip()
-    qs = SupportTicket.objects.select_related("salon", "opened_by")
-    if q:
-        qs = qs.filter(Q(title__icontains=q) | Q(salon__name__icontains=q))
-    if status in SupportTicket.Status.values:
-        qs = qs.filter(status=status)
+    from urllib.parse import urlencode
+    from apps.platform_admin.support_center import TARGETS, sla_status, staff
+    from apps.platform_admin.models import SupportKnowledge
+    from apps.core.widgets import JalaliDateWidget
+    from django import forms
+
+    class Filters(forms.Form):
+        q = forms.CharField(required=False, max_length=80, label="جستجو")
+        status = forms.ChoiceField(required=False, choices=[("", "همه وضعیت‌ها"), *SupportTicket.Status.choices], label="وضعیت")
+        priority = forms.ChoiceField(required=False, choices=[("", "همه اولویت‌ها"), *SupportTicket.Priority.choices], label="اولویت")
+        category = forms.ChoiceField(required=False, choices=[("", "همه دسته‌ها"), *SupportTicket.Category.choices], label="دسته‌بندی")
+        owner = forms.ModelChoiceField(required=False, queryset=staff(), label="مسئول")
+        scope = forms.ChoiceField(required=False, choices=[("", "همه"), ("unassigned", "بدون مسئول"), ("overdue", "سررسید گذشته"), ("unanswered", "بدون پاسخ نخست")], label="صف عملیاتی")
+        start = forms.DateField(required=False, widget=JalaliDateWidget(), label="از تاریخ ثبت")
+        end = forms.DateField(required=False, widget=JalaliDateWidget(), label="تا تاریخ ثبت")
+        sort = forms.ChoiceField(required=False, choices=[("", "آخرین فعالیت"), ("oldest", "قدیمی‌ترین"), ("priority", "فوریت")], label="ترتیب")
+        def clean(self):
+            data = super().clean()
+            if data.get("start") and data.get("end") and data["start"] > data["end"]:
+                raise forms.ValidationError("بازه تاریخ معتبر نیست.")
+            return data
+
+    form = Filters(request.GET)
+    qs = SupportTicket.objects.select_related("salon", "opened_by", "assigned_to")
+    now = timezone.now()
+    open_states = ["open", "in_progress"]
+    overdue = Q(pk__in=[])
+    for priority, hours in TARGETS.items():
+        overdue |= Q(priority=priority, created_at__lt=now-timedelta(hours=hours))
+    overdue &= Q(status__in=open_states, first_staff_reply_at__isnull=True)
+    if form.is_valid():
+        data = form.cleaned_data
+        q = data.get("q", "").strip()
+        if q:
+            lookup = Q(title__icontains=q) | Q(salon__name__icontains=q)
+            number = q.lstrip("#").strip()
+            if number.isdecimal() and len(number)<19:
+                lookup |= Q(pk=int(number))
+            qs = qs.filter(lookup)
+        for key in ("status", "priority", "category"):
+            if data.get(key):
+                qs = qs.filter(**{key:data[key]})
+        if data.get("owner"):
+            qs = qs.filter(assigned_to=data["owner"])
+        if data.get("scope") == "unassigned":
+            qs = qs.filter(status__in=open_states, assigned_to__isnull=True)
+        elif data.get("scope") == "overdue":
+            qs = qs.filter(overdue)
+        elif data.get("scope") == "unanswered":
+            qs = qs.filter(status__in=open_states, first_staff_reply_at__isnull=True)
+        if data.get("start"):
+            qs = qs.filter(created_at__date__gte=data["start"])
+        if data.get("end"):
+            qs = qs.filter(created_at__date__lte=data["end"])
+        if data.get("sort") == "oldest":
+            qs = qs.order_by("created_at", "pk")
+        elif data.get("sort") == "priority":
+            from django.db.models import Case, When, Value, IntegerField
+            qs = qs.annotate(priority_rank=Case(When(priority="urgent",then=Value(0)),When(priority="high",then=Value(1)),default=Value(2),output_field=IntegerField())).order_by("priority_rank","created_at","pk")
+        else:
+            qs = qs.order_by("-last_activity_at","-pk")
     else:
-        status = ""
+        qs = qs.none()
+    page = _page(request, qs, size=20)
+    selected = None
+    raw = request.GET.get("ticket","")
+    if raw.isascii() and raw.isdigit() and len(raw)<19:
+        selected = get_object_or_404(qs, pk=int(raw))
+    elif page.object_list:
+        selected = page.object_list[0]
+    labels = {"met":"در مهلت","late":"پاسخ دیرهنگام","unknown":"نامشخص","overdue":"سررسید گذشته","pending":"در انتظار پاسخ"}
+    def decorate(ticket):
+        ticket.sla_state = sla_status(ticket,now)
+        ticket.sla_label = labels[ticket.sla_state]
+        deadline = ticket.created_at + timedelta(hours=TARGETS[ticket.priority])
+        ticket.sla_minutes = int(abs((deadline-now).total_seconds())/60)
+        return ticket
+    for ticket in page:
+        decorate(ticket)
+    if selected:
+        decorate(selected)
+    params = {key:request.GET[key] for key in form.fields if request.GET.get(key)}
     return render(request, "platform_admin/support.html", {
-        "page": _page(request, qs.order_by("-last_activity_at")),
-        "q": q, "status": status, "statuses": SupportTicket.Status.choices,
+        "page":page,"filter_form":form,"ticket":selected,"thread":selected.messages.select_related("author").all() if selected else [],
+        "reply_form":MessageForm(),"statuses":SupportTicket.Status.choices,"priorities":SupportTicket.Priority.choices,
+        "agents":staff(),"knowledge":SupportKnowledge.objects.filter(is_active=True).order_by("title")[:50],
+        "filter_query":urlencode(params),"ticket_query":urlencode({**params,"page":page.number}),
+        "filtered":bool(params),"quick_status":request.GET.get("status",""),"quick_scope":request.GET.get("scope",""),
     })
 
 
@@ -614,7 +690,7 @@ def ticket_reply(request, ticket_id):
             form = MessageForm(request.POST)
             if not form.is_valid():
                 messages.error(request, "پاسخ خالی یا نامعتبر است؛ متن را بررسی کنید.")
-                return redirect("platform_admin:ticket_detail", ticket_id=ticket_id)
+                return redirect(reverse("platform_admin:support")+"?ticket="+str(ticket_id)) if request.POST.get("inbox") == "1" else redirect("platform_admin:ticket_detail", ticket_id=ticket_id)
             SupportMessage.objects.create(
                 ticket=ticket, author=request.user, body=form.cleaned_data["body"],
                 is_internal=request.POST.get("is_internal") == "on",
@@ -629,7 +705,7 @@ def ticket_reply(request, ticket_id):
             priority = request.POST.get("priority")
             if status not in SupportTicket.Status.values or priority not in SupportTicket.Priority.values:
                 messages.error(request, "وضعیت یا اولویت معتبر نیست.")
-                return redirect("platform_admin:ticket_detail", ticket_id=ticket_id)
+                return redirect(reverse("platform_admin:support")+"?ticket="+str(ticket_id)) if request.POST.get("inbox") == "1" else redirect("platform_admin:ticket_detail", ticket_id=ticket_id)
             ticket.status, ticket.priority = status, priority
             if status in ("resolved", "closed") and ticket.first_resolved_at is None:
                 ticket.first_resolved_at = timezone.now()
@@ -640,7 +716,7 @@ def ticket_reply(request, ticket_id):
         _audit(request, AuditLog.Action.UPDATE, "platform_support", ticket.pk,
                "پاسخ یا وضعیت پشتیبانی به‌روز شد", ticket.salon)
     messages.success(request, "تغییرات درخواست پشتیبانی ثبت شد.")
-    return redirect("platform_admin:ticket_detail", ticket_id=ticket_id)
+    return redirect(reverse("platform_admin:support")+"?ticket="+str(ticket_id)) if request.POST.get("inbox") == "1" else redirect("platform_admin:ticket_detail", ticket_id=ticket_id)
 
 
 @platform_required
