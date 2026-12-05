@@ -18,3 +18,11 @@ def test_only_linked_nonvoided_expenses_count():
     expense.voided_at=timezone.now()
     expense.save()
     assert campaign_returns()["rows"][0]["roas"] is None
+
+
+def test_aggregate_returns_uses_weighted_ratios():
+    from apps.platform_admin.marketing_returns import aggregate_returns
+    result=aggregate_returns([dict(spend=100,net=200,buyers=2),dict(spend=300,net=300,buyers=1)])
+    assert result["cash_return"]==25
+    assert result["buyers"]==3
+    assert aggregate_returns([])["cash_return"] is None
