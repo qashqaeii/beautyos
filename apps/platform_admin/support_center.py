@@ -119,6 +119,13 @@ def assign(request,ticket_id):
 
 
 class KnowledgeForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.error_messages.update({'required': 'تکمیل این فیلد الزامی است.', 'invalid': 'مقدار معتبر نیست.'})
+        self.fields['body'].widget.attrs.update({'rows': 6, 'placeholder': 'متن راهنما یا پاسخ آماده...'})
+        self.fields['title'].widget.attrs['placeholder'] = 'عنوان محتوا'
+
     class Meta:
         model=SupportKnowledge
         fields=("title","kind","body","is_active")
@@ -141,4 +148,19 @@ def knowledge(request,pk=None):
         qs=qs.filter(kind=kind)
     if q:
         qs=qs.filter(Q(title__icontains=q)|Q(body__icontains=q))
-    return render(request,"platform_admin/support_knowledge.html",{"form":form,"page":Paginator(qs,25).get_page(request.GET.get("page")),"kind":kind,"q":q})
+    state = request.GET.get("state", "")
+    if state in ("active", "draft"):
+        qs = qs.filter(is_active=state == "active")
+    else:
+        state = ""
+    preview = None
+    raw = request.GET.get("preview", "")
+    if raw.isascii() and raw.isdigit() and len(raw) < 19:
+        preview = get_object_or_404(SupportKnowledge, pk=int(raw))
+    params = urlencode({"kind":kind,"q":q,"state":state})
+    return render(request,"platform_admin/support_knowledge.html",{
+        "form":form,"page":Paginator(qs,24).get_page(request.GET.get("page")),
+        "kind":kind,"q":q,"state":state,"query":params,"preview":preview,
+        "show_form":bool(pk or request.method=="POST" or request.GET.get("new")=="1"),
+        "editing":item,
+    })
