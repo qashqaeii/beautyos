@@ -76,6 +76,11 @@ def subscriptions(request):
     tab = request.GET.get("tab", "subscriptions" if request.GET.get("status") else "overview")
     if tab not in {x[0] for x in tabs}:
         tab = "overview"
+    if tab == "orders" and request.method == "GET":
+        from apps.platform_admin.order_workspace import order_context
+        return render(request, "platform_admin/subscriptions.html", {
+            "tabs": tabs, "tab": tab, **order_context(request),
+        })
     now = timezone.now()
     status = request.GET.get("status", "")
     allowed = dict(SalonSubscription.Status.choices)

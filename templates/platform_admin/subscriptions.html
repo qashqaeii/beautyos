@@ -1,7 +1,7 @@
 {% extends "platform_admin/base.html" %}
 {% load static l10n %}
 {% block title %}اشتراک‌ها و پلن‌ها · BeautyOS{% endblock %}
-{% block final_page_styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/platform-leads.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}"><link rel="stylesheet" href="{% static 'css/platform-subscriptions.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-4">{% endblock %}
+{% block final_page_styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/platform-leads.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}"><link rel="stylesheet" href="{% static 'css/platform-subscriptions.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-5">{% endblock %}
 {% block control_content %}
 <div class="pc-exec lead-workspace sub-workspace">
 <header class="pc-exec__heading"><div class="pc-exec__title"><span class="pc-exec__brand-icon"><i data-lucide="credit-card"></i></span><div><h1>اشتراک‌ها و پلن‌ها</h1><p>Subscription Lifecycle Management</p></div></div>{% if tab == 'subscriptions' %}<a class="lead-primary" href="?tab=subscriptions&amp;assign=1"><i data-lucide="plus"></i> تخصیص اشتراک</a>{% elif tab == 'plans' %}<a class="lead-primary" href="?tab=plans&amp;new=1"><i data-lucide="plus"></i> ایجاد پلن</a>{% endif %}</header>
@@ -63,15 +63,8 @@
   </div>
   <p class="pc-subtle">عملیات فقط برای مدیر ارشد پلتفرم مجاز است و در تاریخچه اشتراک ثبت می‌شود.</p>
 </div></dialog><script defer src="{% static 'js/platform-subscriptions.js' %}?v=2"></script><noscript><style>#sub-plan-dialog{display:block;position:static}</style></noscript>{% endif %}
-{% elif tab == 'orders' %}<section class="pc-panel pc-panel--padded" aria-labelledby="saas-orders-heading">
-  <div class="pc-panel__header"><div><h2 id="saas-orders-heading"><i data-lucide="receipt-text" aria-hidden="true"></i> سفارش‌های اشتراک پلتفرم</h2><p>سفارش‌های اشتراک · مستقل از فاکتور و دریافت‌های سالن</p></div></div>
-  <div class="pc-table-wrap"><table class="pc-table"><thead><tr><th>سالن</th><th>پلن</th><th>مبلغ ثابت سفارش</th><th>وضعیت</th><th>تاریخ</th></tr></thead><tbody>
-  {% for order in page %}<tr><td>{{ order.salon.name }}</td><td>{{ order.plan.name }}</td><td>{{ order.amount_toman|fa_money }} تومان</td><td>{{ order.get_status_display }}</td><td>{{ order.created_at|fa_jalali_datetime }}</td></tr>
-  {% empty %}<tr><td colspan="5" class="pc-empty">هنوز سفارش اشتراک ثبت نشده است.</td></tr>{% endfor %}
-  </tbody></table></div>
-  <p class="pc-subtle">سفارش در انتظار پرداخت، درآمد محسوب نمی‌شود. سرویس تسویه امن آماده اتصال است، اما درگاه پرداخت هنوز متصل نشده و هیچ تراکنشی بدون تأیید سمت سرور معتبر نیست.</p>
-</section>
-
+{% elif tab == 'orders' %}
+{% include "platform_admin/_subscription_orders.html" %}
 {% elif tab == 'history' %}<section class="pc-panel pc-panel--padded" aria-labelledby="subscription-changes-heading">
   <div class="pc-panel__header"><div><h2 id="subscription-changes-heading"><i data-lucide="history" aria-hidden="true"></i> تاریخچه تغییرات اشتراک</h2><p>تغییرات ثبت‌شده از مسیر مدیریت چرخه عمر</p></div></div>
   <div class="pc-table-wrap"><table class="pc-table"><thead><tr><th>سالن</th><th>وضعیت قبلی</th><th>وضعیت جدید</th><th>زمان تغییر</th><th>دلیل</th></tr></thead><tbody>
