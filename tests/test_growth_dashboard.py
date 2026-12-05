@@ -33,3 +33,19 @@ def test_growth_dashboard_private(client, admin_user, owner_membership):
     assert client.get(url).status_code == 403
     client.force_login(admin_user)
     assert client.get(url).status_code == 200
+
+
+@pytest.mark.django_db
+def test_growth_dashboard_empty_and_daily_trend(client, admin_user):
+    client.force_login(admin_user)
+    url = reverse("platform_admin:growth_dashboard")
+    response = client.get(url, {"days": 7})
+    assert response.status_code == 200
+    assert len(response.context["kpis"]) == 6
+    assert response.context["kpis"][3]["value"] is None
+    assert not response.context["has_trend"]
+    SalesLead.objects.create(name="test", source="organic")
+    response = client.get(url, {"days": 7})
+    assert response.context["has_trend"]
+    assert sum(p["leads"] for p in response.context["trend"]) == 1
+    assert response.context["sources"][0]["share"] == 100
