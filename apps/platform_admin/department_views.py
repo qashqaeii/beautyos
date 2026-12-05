@@ -52,7 +52,12 @@ def department(request, slug):
         return render(request, "platform_admin/executive_command.html", {
             "department": current, **executive_snapshot(days=days, now=now),
         })
-    if slug in ("customers", "intelligence"):
+    if slug == "customers":
+        from apps.platform_admin.customer_workspace import workspace_context
+        return render(request, "platform_admin/customer_workspace.html", {
+            "department": current, **workspace_context(now=now),
+        })
+    if slug == "intelligence":
         metrics = [
             ("کل سالن‌ها", Salon.objects.count()),
             ("سالن دارای رویداد در ۷ روز", recent.values("salon_id").distinct().count()),

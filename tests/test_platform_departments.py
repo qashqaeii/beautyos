@@ -42,3 +42,17 @@ def test_growth_workspace_preserves_all_active_destinations(client):
     assert len(response.context["sections"]) == 5
     assert "نقشه توسعه این دپارتمان" not in response.content.decode()
     assert reverse("platform_admin:marketing_campaign_new") in response.content.decode()
+
+
+@pytest.mark.django_db
+def test_customer_workspace_uses_existing_routes_and_no_roadmap(client):
+    from apps.accounts.models import User
+    operator = User.objects.create_superuser(phone="+989101010088", full_name="مدیر", password="customer-test")
+    client.force_login(operator)
+    response = client.get(reverse("platform_admin:department", kwargs={"slug":"customers"}))
+    assert response.status_code == 200
+    assert len(response.context["kpis"]) == 6
+    assert len(response.context["groups"]) == 4
+    assert "نقشه توسعه این دپارتمان" not in response.content.decode()
+    assert reverse("platform_admin:success_tasks") in response.content.decode()
+    assert sum(row["count"] for row in response.context["health"]) == response.context["kpis"][0][1]
