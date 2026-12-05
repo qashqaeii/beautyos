@@ -81,13 +81,22 @@ def _listing(request, form=None, campaign=None):
         qs = qs.filter(status=status)
     else:
         status = ""
+    channel = request.GET.get("channel", "")
+    if channel == "unmapped":
+        qs = qs.filter(channel_ref__isnull=True)
+    elif channel == "inactive":
+        qs = qs.filter(channel_ref__is_active=False, status="active")
+    elif channel.isascii() and channel.isdigit() and len(channel) < 19:
+        qs = qs.filter(channel_ref_id=int(channel))
+    else:
+        channel = ""
     q = request.GET.get("q", "").strip()[:120]
     if q:
         qs = qs.filter(Q(name__icontains=q) | Q(code__icontains=q) | Q(channel__icontains=q) | Q(channel_ref__name__icontains=q))
     return render(request, "platform_admin/marketing_campaigns.html", {
         "summary": summary, "page": Paginator(qs, 25).get_page(request.GET.get("page")),
         "status": status, "choices": choices, "q": q, "today": today,
-        "form": form, "campaign": campaign, "show_form": form is not None,
+        "channel_filter": channel, "form": form, "campaign": campaign, "show_form": form is not None,
     })
 
 
