@@ -886,37 +886,81 @@ def salon_ticket_detail(request, ticket_id):
 
 
 @platform_required
+@require_http_methods(["GET"])
 def public_inquiries(request):
-    query = (request.GET.get("q") or "").strip()[:80]
-    status = (request.GET.get("status") or "").strip()
-    qs = ContactInquiry.objects.all()
-    if query:
-        qs = qs.filter(
-            Q(name__icontains=query) | Q(phone__icontains=query)
-            | Q(email__icontains=query) | Q(message__icontains=query)
-        )
-    if status in ContactInquiry.Status.values:
-        qs = qs.filter(status=status)
+    from urllib.parse import urlencode
+    from django import forms
+    from apps.core.widgets import JalaliDateWidget
+    class Filters(forms.Form):
+        q = forms.CharField(required=False,max_length=80,label="جستجو")
+        status = forms.ChoiceField(required=False,choices=[("", "همه وضعیت‌ها"), *ContactInquiry.Status.choices],label="وضعیت")
+        topic = forms.ChoiceField(required=False,choices=[("", "همه موضوعات"), *ContactInquiry.Topic.choices],label="موضوع")
+        handler = forms.ChoiceField(required=False,choices=[("", "همه"), ("mine","پیگیری من"), ("none","بدون پیگیری‌کننده")],label="پیگیری‌کننده")
+        start = forms.DateField(required=False,widget=JalaliDateWidget(),label="از تاریخ")
+        end = forms.DateField(required=False,widget=JalaliDateWidget(),label="تا تاریخ")
+        sort = forms.ChoiceField(required=False,choices=[("", "جدیدترین"), ("oldest","قدیمی‌ترین")],label="ترتیب")
+        def clean(self):
+            data=super().clean()
+            if data.get("start") and data.get("end") and data["start"]>data["end"]:
+                raise forms.ValidationError("بازه تاریخ معتبر نیست.")
+            return data
+    form=Filters(request.GET)
+    qs=ContactInquiry.objects.select_related("handled_by")
+    if form.is_valid():
+        data=form.cleaned_data
+        query=data.get("q","").strip()
+        if query:
+            match=Q(name__icontains=query)|Q(phone__icontains=query)|Q(email__icontains=query)|Q(message__icontains=query)
+            number=query.lstrip("#")
+            if number.isdecimal() and len(number)<19:
+                match|=Q(pk=int(number))
+            qs=qs.filter(match)
+        for key in ("status","topic"):
+            if data.get(key):
+                qs=qs.filter(**{key:data[key]})
+        if data.get("handler")=="mine":
+            qs=qs.filter(handled_by=request.user)
+        elif data.get("handler")=="none":
+            qs=qs.filter(handled_by__isnull=True)
+        if data.get("start"):
+            qs=qs.filter(created_at__date__gte=data["start"])
+        if data.get("end"):
+            qs=qs.filter(created_at__date__lte=data["end"])
+        qs=qs.order_by("created_at","pk") if data.get("sort")=="oldest" else qs.order_by("-created_at","-pk")
     else:
-        status = ""
-    return render(request, "platform_admin/inquiries.html", {
-        "page": _page(request, qs.order_by("-created_at")),
-        "q": query, "status": status, "statuses": ContactInquiry.Status.choices,
+        qs=qs.none()
+    page=_page(request,qs)
+    selected=None
+    raw=request.GET.get("message","")
+    if raw.isascii() and raw.isdigit() and len(raw)<19:
+        selected=qs.filter(pk=int(raw)).first()
+    if selected is None and page.object_list:
+        selected=page.object_list[0]
+    params={key:request.GET[key] for key in form.fields if request.GET.get(key)}
+    return render(request,"platform_admin/inquiries.html",{
+        "page":page,"filter_form":form,"inquiry":selected,"statuses":ContactInquiry.Status.choices,
+        "filter_query":urlencode(params),"message_query":urlencode({**params,"page":page.number}),
+        "filtered":bool(params),"status":request.GET.get("status",""),
+        "topic":request.GET.get("topic",""),"handler":request.GET.get("handler",""),
     })
 
 
 @platform_required
 @require_http_methods(["GET", "POST"])
 def public_inquiry_detail(request, inquiry_id):
+    def return_to_message():
+        if request.POST.get("inbox") == "1":
+            return redirect("platform_admin:inquiries") if not inquiry_id else redirect(reverse("platform_admin:inquiries")+"?message="+str(inquiry_id))
+        return redirect("platform_admin:inquiry_detail", inquiry_id=inquiry_id)
     if request.method == "POST":
         status = (request.POST.get("status") or "").strip()
         note = (request.POST.get("internal_note") or "").strip()
         if status not in ContactInquiry.Status.values or len(note) > 3000:
             messages.error(request, "وضعیت یا یادداشت معتبر نیست.")
-            return redirect("platform_admin:inquiry_detail", inquiry_id=inquiry_id)
+            return return_to_message()
         if status == ContactInquiry.Status.CLOSED and not note:
             messages.error(request, "برای بستن پیام، نتیجه پیگیری را در یادداشت داخلی ثبت کنید.")
-            return redirect("platform_admin:inquiry_detail", inquiry_id=inquiry_id)
+            return return_to_message()
         with transaction.atomic():
             inquiry = get_object_or_404(ContactInquiry.objects.select_for_update(), pk=inquiry_id)
             inquiry.status = status
@@ -928,7 +972,7 @@ def public_inquiry_detail(request, inquiry_id):
                 "وضعیت پیگیری پیام عمومی به‌روزرسانی شد",
             )
         messages.success(request, "وضعیت پیام ثبت شد.")
-        return redirect("platform_admin:inquiry_detail", inquiry_id=inquiry_id)
+        return return_to_message()
     inquiry = get_object_or_404(ContactInquiry.objects.select_related("handled_by"), pk=inquiry_id)
     return render(request, "platform_admin/inquiry_detail.html", {
         "inquiry": inquiry, "statuses": ContactInquiry.Status.choices,
