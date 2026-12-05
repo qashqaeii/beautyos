@@ -765,3 +765,15 @@ class OperationsRecord(TimeStampedModel):
     resolution = models.TextField(max_length=2000,blank=True)
     class Meta:
         ordering = ["-created_at","-pk"]
+
+
+class TrackingLink(TimeStampedModel):
+    title = models.CharField(max_length=150)
+    url = models.TextField()
+    fingerprint = models.CharField(max_length=64, unique=True)
+    source = models.CharField(max_length=80)
+    medium = models.CharField(max_length=100)
+    campaign_code = models.CharField(max_length=80)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+    class Meta:
+        ordering = ["-created_at", "-pk"]

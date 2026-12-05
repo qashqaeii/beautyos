@@ -2,6 +2,13 @@
 from datetime import timedelta
 from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 from django import forms
+import hashlib
+from django.core.paginator import Paginator
+from django.db.models import Q
+from django.shortcuts import redirect
+from django.views.decorators.http import require_http_methods
+from apps.platform_admin.models import MarketingChannel, MarketingCampaign, TrackingLink
+from apps.platform_admin.attribution import CODE, MEDIUM
 from django.http import Http404
 from django.shortcuts import render
 from django.urls import reverse
@@ -77,11 +84,22 @@ def department(request, slug):
 
 class UTMForm(forms.Form):
     url = forms.URLField(label="آدرس صفحه مقصد", max_length=1500)
-    source = forms.CharField(label="منبع", max_length=100)
+    source = forms.CharField(label="Campaign Source", max_length=80)
     medium = forms.CharField(label="رسانه", max_length=100)
-    campaign = forms.CharField(label="کمپین", max_length=100)
+    campaign = forms.CharField(label="Campaign Name", max_length=80)
     content = forms.CharField(label="محتوا", max_length=100, required=False)
     term = forms.CharField(label="عبارت", max_length=100, required=False)
+
+    title = forms.CharField(label="عنوان لینک", max_length=150, required=False)
+    def clean(self):
+        data = super().clean()
+        for key, pattern in (("source", CODE), ("campaign", CODE), ("medium", MEDIUM)):
+            if data.get(key) and not pattern.fullmatch(data[key]):
+                self.add_error(key, "فقط حروف لاتین، عدد، خط تیره و زیرخط مجاز است.")
+        campaign = MarketingCampaign.objects.select_related("channel_ref").filter(code=data.get("campaign")).first()
+        if campaign and (not campaign.channel_ref or not campaign.channel_ref.is_active or campaign.channel_ref.code != data.get("source")):
+            self.add_error("source", "منبع باید با کانال فعال ثبت‌شده کمپین یکسان باشد.")
+        return data
 
     def clean_url(self):
         value = self.cleaned_data["url"]
@@ -99,7 +117,29 @@ class UTMForm(forms.Form):
 
 
 @platform_required
+@require_http_methods(["GET", "POST"])
 def utm_builder(request):
     form = UTMForm(request.POST if request.method == "POST" else None)
-    result = form.build() if request.method == "POST" and form.is_valid() else ""
-    return render(request,"platform_admin/utm_builder.html",{"form":form,"result":result})
+    result = ""
+    if request.method == "POST" and form.is_valid():
+        result = form.build()
+        if request.POST.get("action") == "save":
+            data = form.cleaned_data
+            link, created = TrackingLink.objects.get_or_create(
+                fingerprint=hashlib.sha256(result.encode()).hexdigest(),
+                defaults={"title": data["title"] or data["campaign"], "url": result,
+                    "source": data["source"], "medium": data["medium"], "campaign_code": data["campaign"],
+                    "created_by": request.user})
+            return redirect(reverse("platform_admin:utm_builder") + "?saved=" + str(link.pk) + ("&duplicate=1" if not created else ""))
+    q = request.GET.get("q", "").strip()[:100]
+    links = TrackingLink.objects.all()
+    if q:
+        links = links.filter(Q(title__icontains=q)|Q(source__icontains=q)|Q(campaign_code__icontains=q)|Q(medium__icontains=q))
+    saved = request.GET.get("saved", "")
+    selected = TrackingLink.objects.filter(pk=int(saved)).first() if saved.isascii() and saved.isdigit() and len(saved)<18 else None
+    if selected:
+        result = selected.url
+    campaigns = list(MarketingCampaign.objects.filter(channel_ref__is_active=True).values("name","code","channel_ref__code","status"))
+    channels = list(MarketingChannel.objects.filter(is_active=True).values("name","code"))
+    return render(request,"platform_admin/utm_builder.html",{"form":form,"result":result,"campaigns":campaigns,"channels":channels,
+        "page":Paginator(links,20).get_page(request.GET.get("page")),"q":q,"saved":selected,"duplicate":request.GET.get("duplicate")=="1"})
