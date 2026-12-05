@@ -26,3 +26,15 @@ def test_feedback_metrics_and_access(client, admin_user, owner_membership):
         "source": "test", "received_at": timezone.localtime().strftime("%Y-%m-%dT%H:%M")})
     assert response.status_code == 200
     assert CustomerFeedback.objects.count() == 5
+
+
+@pytest.mark.django_db
+def test_feedback_modal_and_passive_distribution(client, admin_user, owner_membership):
+    client.force_login(admin_user)
+    url=reverse("platform_admin:customer_feedback")
+    CustomerFeedback.objects.create(salon=owner_membership.salon,kind="nps",score=8,source="test",received_at=timezone.now(),recorded_by=admin_user)
+    response=client.get(url,{"new":"1"})
+    assert response.status_code==200
+    assert response.context["show_form"]
+    assert response.context["metrics"]["passives"]==1
+    assert response.context["metrics"]["nps"]==0
