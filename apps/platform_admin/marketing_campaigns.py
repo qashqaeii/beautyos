@@ -1,11 +1,13 @@
 """Internal campaign planning; no automatic ad launch or inferred attribution."""
-from datetime import date
+from datetime import date, timedelta
+from urllib.parse import urlencode
 from django import forms
 from apps.core.widgets import JalaliDateWidget, GroupedTomanInput
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Count, Q, Sum
 from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods
 from apps.core.utils.dates import parse_jalali_date, to_jalali
@@ -69,34 +71,78 @@ class CampaignForm(forms.ModelForm):
         return data
 
 
+def _directory_filters(request):
+    return {key: request.GET[key] for key in ("q", "status", "channel", "scope", "layout", "page") if request.GET.get(key)}
+
+
 def _listing(request, form=None, campaign=None):
     qs = MarketingCampaign.objects.select_related("channel_ref")
     today = timezone.localdate()
-    summary = qs.aggregate(total=Count("pk"), running=Count("pk", filter=Q(status="active", starts_on__lte=today, ends_on__gte=today)),
-                           overdue=Count("pk", filter=Q(status="active", ends_on__lt=today)),
-                           budget=Sum("budget_toman", filter=Q(status="active", starts_on__lte=today, ends_on__gte=today)))
-    status = request.GET.get("status", "")
+    running = Q(status="active", starts_on__lte=today, ends_on__gte=today)
+    overdue = Q(status="active", ends_on__lt=today)
+    ending = running & Q(ends_on__lte=today + timedelta(days=7))
+    missing = Q(objective__regex=r"^\\s*$")
+    unmapped = Q(channel_ref__isnull=True)
+    review = overdue | missing | unmapped | Q(status="active", channel_ref__is_active=False)
+    scopes = {"running": (running, "فعال در بازه زمانی"), "ending": (ending, "نزدیک پایان (۷ روز)"),
+              "overdue": (overdue, "تاریخ پایان گذشته و هنوز فعال"), "review": (review, "نیازمند بررسی"),
+              "missing": (missing, "بدون هدف مشخص"), "scheduled": (Q(status="active", starts_on__gt=today), "شروع در آینده")}
+    summary = qs.aggregate(total=Count("pk"), running=Count("pk", filter=running),
+        drafts=Count("pk", filter=Q(status="draft")), ending=Count("pk", filter=ending),
+        overdue=Count("pk", filter=overdue), review=Count("pk", filter=review),
+        unmapped=Count("pk", filter=unmapped), missing=Count("pk", filter=missing),
+        budget=Sum("budget_toman", filter=running))
     choices = MarketingCampaign._meta.get_field("status").choices
+    status = request.GET.get("status", "")
     if status in dict(choices):
         qs = qs.filter(status=status)
     else:
         status = ""
+    channels = list(MarketingChannel.objects.all())
     channel = request.GET.get("channel", "")
+    channel_options = [("unmapped", "بدون کانال ساختاریافته"), ("inactive", "کمپین فعال با کانال غیرفعال")] + [(str(c.pk), c.name) for c in channels]
     if channel == "unmapped":
-        qs = qs.filter(channel_ref__isnull=True)
+        qs = qs.filter(unmapped)
     elif channel == "inactive":
         qs = qs.filter(channel_ref__is_active=False, status="active")
-    elif channel.isascii() and channel.isdigit() and len(channel) < 19:
+    elif channel in dict(channel_options):
         qs = qs.filter(channel_ref_id=int(channel))
     else:
         channel = ""
+    scope = request.GET.get("scope", "")
+    if scope in scopes:
+        qs = qs.filter(scopes[scope][0])
+    else:
+        scope = ""
     q = request.GET.get("q", "").strip()[:120]
     if q:
-        qs = qs.filter(Q(name__icontains=q) | Q(code__icontains=q) | Q(channel__icontains=q) | Q(channel_ref__name__icontains=q))
+        qs = qs.filter(Q(name__icontains=q) | Q(code__icontains=q) | Q(channel__icontains=q) | Q(channel_ref__name__icontains=q) | Q(objective__icontains=q))
+    layout = "grid" if request.GET.get("layout") == "grid" else "table"
+    filters = {k: val for k, val in dict(q=q,status=status,channel=channel,scope=scope).items() if val}
+    query = urlencode({**filters, "layout": layout})
+    page = Paginator(qs.order_by("-starts_on", "-pk"), 24).get_page(request.GET.get("page"))
+    for item in page:
+        duration = (item.ends_on - item.starts_on).days + 1
+        item.elapsed = max(0, min(100, round(100 * (today-item.starts_on).days / duration))) if duration > 0 else 0
+        if today > item.ends_on:
+            item.elapsed = 100
+        item.needs_review = (item.status == "active" and item.ends_on < today)
+    directory_query = query + ("&page=" + str(page.number) if page.number > 1 else "")
+    kpis = [
+        ("Total Campaigns", "کل کمپین‌ها", "megaphone", summary["total"], "", ""),
+        ("Active Campaigns", "فعال در بازه زمانی", "play-circle", summary["running"], "scope=running", ""),
+        ("Draft Campaigns", "پیش‌نویس‌ها", "file-text", summary["drafts"], "status=draft", ""),
+        ("Ending Soon", "نزدیک پایان", "calendar-clock", summary["ending"], "scope=ending", ""),
+        ("Needs Review", "نیازمند بررسی", "alert-circle", summary["review"], "scope=review", ""),
+        ("Planned Budget", "بودجه کمپین‌های جاری", "wallet", summary["budget"] or 0, "scope=running", "تومان"),
+    ]
     return render(request, "platform_admin/marketing_campaigns.html", {
-        "summary": summary, "page": Paginator(qs, 25).get_page(request.GET.get("page")),
+        "summary": summary, "page": page, "kpis": kpis,
         "status": status, "choices": choices, "q": q, "today": today,
-        "channel_filter": channel, "form": form, "campaign": campaign, "show_form": form is not None,
+        "channel_filter": channel, "channel_options": channel_options, "channel_label": dict(channel_options).get(channel, ""),
+        "scope": scope, "scope_options": [(k, val[1]) for k,val in scopes.items()], "scope_label": scopes[scope][1] if scope else "",
+        "layout": layout, "query": query, "directory_query": directory_query, "filter_query": urlencode(filters),
+        "has_filters": bool(filters), "form": form, "campaign": campaign, "show_form": form is not None,
     })
 
 
@@ -119,5 +165,6 @@ def edit(request, pk=None):
             obj.channel = obj.channel_ref.code
         obj.updated_by = request.user
         obj.save()
-        return redirect("platform_admin:marketing_campaigns")
+        filters = _directory_filters(request)
+        return redirect(reverse("platform_admin:marketing_campaigns") + ("?" + urlencode(filters) if filters else ""))
     return _listing(request, form=form, campaign=campaign)
