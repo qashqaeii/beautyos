@@ -30,3 +30,15 @@ def test_referral_access_and_unpaid_review(client,admin_user,owner_membership,sa
     client.force_login(admin_user)
     assert client.post(url,{"decision":"approved","note":"test review"}).status_code==400
     assert client.get(reverse("platform_admin:referrals")).status_code==200
+
+
+@pytest.mark.django_db
+def test_referral_directory_tabs(client, admin_user, salon):
+    ReferralCode.objects.create(salon=salon,code="directory-test")
+    client.force_login(admin_user)
+    url=reverse("platform_admin:referrals")
+    response=client.get(url,{"tab":"codes","layout":"grid","q":"directory-test"})
+    assert response.status_code==200
+    assert response.context["codes"].paginator.count==1
+    assert response.context["summary"]["rate"] is None
+    assert client.get(url,{"tab":"rewards"}).status_code==200
