@@ -17,7 +17,7 @@ from apps.platform_admin.models import CustomerFeedback
 
 class FeedbackDateTimeWidget(forms.MultiWidget):
     def __init__(self):
-        super().__init__([JalaliDateWidget(max_iso="today"), forms.TimeInput(format="%H:%M", attrs={"type":"time"})])
+        super().__init__([JalaliDateWidget(attrs={"portal_target":"#sub-plan-dialog","aria-label":"تاریخ دریافت"}, max_iso="today"), forms.TimeInput(format="%H:%M", attrs={"type":"time","aria-label":"ساعت دریافت"})])
 
     def decompress(self, value):
         if not value:
@@ -50,6 +50,8 @@ class FeedbackForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["salon"].empty_label = "انتخاب سالن"
+        self.fields["kind"].choices = [("", "انتخاب نوع بازخورد")] + [(key, label) for key, label in self.fields["kind"].choices if key]
+        self.fields["source"].widget.attrs["placeholder"] = "مثلاً تماس تلفنی یا فرم نظرسنجی"
         for field in self.fields.values():
             field.error_messages.update({"required":"تکمیل این فیلد الزامی است.", "invalid":"مقدار واردشده معتبر نیست."})
         self.fields["score"].help_text = "CSAT: ۱ تا ۵؛ NPS: صفر تا ۱۰؛ سایر موارد بدون امتیاز"

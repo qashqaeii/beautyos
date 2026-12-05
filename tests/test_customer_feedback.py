@@ -61,3 +61,10 @@ def test_unresolved_complaints_queue_includes_older_records(client, admin_user, 
     legacy = client.get(url, {"kind":"complaint"})
     assert legacy.status_code == 200
     assert all(item.kind == "complaint" for item in legacy.context["page"])
+
+
+def test_feedback_datetime_widget_uses_dialog_portal_and_combines_parts():
+    from apps.platform_admin.feedback import FeedbackDateTimeWidget
+    widget = FeedbackDateTimeWidget()
+    assert widget.widgets[0].attrs["portal_target"] == "#sub-plan-dialog"
+    assert widget.value_from_datadict({"received_at_0":"2026-12-04","received_at_1":"10:30"}, {}, "received_at") == "2026-12-04T10:30"

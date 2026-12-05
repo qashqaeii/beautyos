@@ -194,3 +194,30 @@ def test_platform_control_center_responsive_and_private(
         assert not errors, errors
         context.close()
         browser.close()
+
+
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.parametrize("width,height", [(1366,608),(375,812)])
+def test_feedback_calendar_inside_dialog(live_server,client,width,height):
+    operator=User.objects.create_superuser(phone="+989101010019",full_name="مدیر",password="browser-feedback-test")
+    client.force_login(operator)
+    with pw.sync_playwright() as playwright:
+        browser=playwright.chromium.launch(headless=True)
+        context=browser.new_context(viewport={"width":width,"height":height}, reduced_motion="reduce")
+        context.add_cookies([{"name":settings.SESSION_COOKIE_NAME,"value":client.cookies[settings.SESSION_COOKIE_NAME].value,"url":live_server.url}])
+        page=context.new_page()
+        errors=[]
+        page.on("pageerror",lambda e: errors.append(str(e)))
+        response=page.goto(live_server.url+reverse("platform_admin:customer_feedback")+"?new=1",wait_until="load")
+        assert response.status==200
+        dialog=page.locator("#sub-plan-dialog")
+        assert dialog.is_visible()
+        dialog.locator("[data-jalali-calendar-trigger]").click()
+        popover=dialog.locator(".jalali-date__popover--portal")
+        popover.wait_for(state="visible")
+        popover.locator(".jalali-date__day:not([disabled])").first.click()
+        popover.wait_for(state="hidden")
+        assert dialog.locator("[data-jalali-iso]").input_value()
+        assert dialog.is_visible()
+        assert not errors,errors
+        browser.close()
