@@ -38,3 +38,26 @@ def test_feedback_modal_and_passive_distribution(client, admin_user, owner_membe
     assert response.context["show_form"]
     assert response.context["metrics"]["passives"]==1
     assert response.context["metrics"]["nps"]==0
+
+
+@pytest.mark.django_db
+def test_unresolved_complaints_queue_includes_older_records(client, admin_user, owner_membership):
+    from datetime import timedelta
+    client.force_login(admin_user)
+    url = reverse("platform_admin:customer_feedback")
+    now = timezone.now()
+    common = dict(salon=owner_membership.salon, source="test", recorded_by=admin_user, comment="test")
+    old = CustomerFeedback.objects.create(**common, kind="complaint", status="review", received_at=now-timedelta(days=100))
+    recent = CustomerFeedback.objects.create(**common, kind="complaint", status="new", received_at=now)
+    CustomerFeedback.objects.create(**common, kind="complaint", status="closed", received_at=now)
+    CustomerFeedback.objects.create(**common, kind="feature", status="new", received_at=now)
+    response = client.get(url, {"scope":"complaints", "days":"7"})
+    assert response.status_code == 200
+    assert response.context["actions"]["complaints"] == 2
+    assert {item.pk for item in response.context["page"]} == {old.pk, recent.pk}
+    assert response.context["kind"] == "complaint"
+    assert response.context["metrics"]["total"] == 3
+    assert b"?kind=complaint" not in response.content
+    legacy = client.get(url, {"kind":"complaint"})
+    assert legacy.status_code == 200
+    assert all(item.kind == "complaint" for item in legacy.context["page"])

@@ -93,7 +93,7 @@ def feedback_desk(request):
         kind = ""
     days = int(request.GET.get("days")) if request.GET.get("days") in ("7", "30", "90") else 30
     form = FeedbackForm(request.POST if request.method == "POST" else None,
-                        initial={"kind": kind, "received_at": timezone.localtime()})
+                        initial={"kind": "complaint" if request.GET.get("scope") == "complaints" else kind, "received_at": timezone.localtime()})
     if request.method == "POST" and form.is_valid():
         item = form.save(commit=False)
         item.recorded_by = request.user
@@ -105,7 +105,7 @@ def feedback_desk(request):
         status = ""
     q = request.GET.get("q", "").strip()[:100]
     scope = request.GET.get("scope", "")
-    if scope not in ("detractors", "features", "new"):
+    if scope not in ("detractors", "features", "new", "complaints"):
         scope = ""
     source = request.GET.get("source", "").strip()[:120]
     now = timezone.now()
@@ -113,7 +113,12 @@ def feedback_desk(request):
     pending = recent.exclude(status="closed")
     low = Q(kind="nps",score__range=(0,6)) | Q(kind="csat",score__range=(1,2))
     actions = {"detractors":pending.filter(low).count(), "features":pending.filter(kind="feature").count(), "new":recent.filter(status="new").count()}
-    qs = recent
+    # Unresolved complaints remain actionable even outside the analytics window.
+    unresolved_complaints = qs.filter(kind="complaint", received_at__lte=now).exclude(status="closed")
+    actions["complaints"] = unresolved_complaints.count()
+    if scope == "complaints":
+        kind = "complaint"
+    qs = unresolved_complaints if scope == "complaints" else recent
     if kind:
         qs = qs.filter(kind=kind)
     if status:
