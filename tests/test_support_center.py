@@ -33,3 +33,24 @@ def test_access(client,admin_user,owner_membership,route):
     assert client.get(url).status_code==403
     client.force_login(admin_user)
     assert client.get(url).status_code==200
+
+
+def test_response_minutes_uses_observed_samples():
+    from types import SimpleNamespace
+    from apps.platform_admin.support_center import response_minutes
+    now=timezone.now()
+    tickets=[SimpleNamespace(created_at=now-timedelta(minutes=20),first_staff_reply_at=now),
+             SimpleNamespace(created_at=now,first_staff_reply_at=None)]
+    assert response_minutes(tickets,"first_staff_reply_at",now)==(20,1)
+    assert response_minutes([],"first_staff_reply_at",now)==(None,0)
+
+
+@pytest.mark.django_db
+def test_support_queue_unassigned_filter(client,admin_user,salon):
+    SupportTicket.objects.create(salon=salon,title="Unassigned")
+    SupportTicket.objects.create(salon=salon,title="Assigned",assigned_to=admin_user)
+    client.force_login(admin_user)
+    response=client.get(reverse("platform_admin:support_center"),{"scope":"unassigned"})
+    assert response.status_code==200
+    assert response.context["page"].paginator.count==1
+    assert response.context["rows"][0]["ticket"].title=="Unassigned"

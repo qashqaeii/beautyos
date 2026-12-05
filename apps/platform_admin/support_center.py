@@ -1,5 +1,6 @@
 """Operational support metrics: elapsed hours, explicit observation coverage."""
 from datetime import timedelta
+from urllib.parse import urlencode
 from django import forms
 from django.contrib.auth import get_user_model
 from django.core.paginator import Paginator
@@ -29,6 +30,12 @@ def sla_status(ticket,now):
     return "overdue" if now>deadline else "pending"
 
 
+def response_minutes(tickets, field, now):
+    values = [(getattr(t, field)-t.created_at).total_seconds()/60
+              for t in tickets if getattr(t, field) and t.created_at <= getattr(t, field) <= now]
+    return round(sum(values)/len(values)) if values else None, len(values)
+
+
 @platform_required
 @require_GET
 def dashboard(request):
@@ -36,16 +43,60 @@ def dashboard(request):
     qs=SupportTicket.objects.select_related("salon","assigned_to").order_by("-last_activity_at","-pk")
     open_qs=qs.filter(status__in=["open","in_progress"])
     counts={"met":0,"late":0,"unknown":0,"overdue":0,"pending":0}
-    recent=qs.filter(created_at__gte=now-timedelta(days=30),created_at__lte=now)
-    for ticket in recent.iterator():
+    recent=list(qs.filter(created_at__gte=now-timedelta(days=30),created_at__lte=now))
+    for ticket in recent:
         counts[sla_status(ticket,now)]+=1
     labels={"met":"در مهلت","late":"پاسخ دیرهنگام","unknown":"نامشخص","overdue":"سررسید گذشته","pending":"در مهلت انتظار"}
+    first, first_n=response_minutes(recent,"first_staff_reply_at",now)
+    resolution, resolution_n=response_minutes(recent,"first_resolved_at",now)
+    evaluated=counts["met"]+counts["late"]+counts["overdue"]
+    compliance=round(100*counts["met"]/evaluated,1) if evaluated else None
+    all_open=list(open_qs)
+    overdue=sum(sla_status(t,now)=="overdue" for t in all_open)
+    urgent=sum(t.priority=="urgent" for t in all_open)
+    waiting=sum(t.first_staff_reply_at is None for t in all_open)
+    unassigned=sum(t.assigned_to_id is None for t in all_open)
+    inquiries=ContactInquiry.objects.exclude(status="closed").count()
+    scope=request.GET.get("scope","")
+    if scope not in ("urgent","overdue","unassigned","waiting"):
+        scope=""
+    q=request.GET.get("q","").strip()[:80]
+    priority=request.GET.get("priority","")
+    if priority not in TARGETS:
+        priority=""
+    owner=request.GET.get("owner","")
+    if not (owner.isascii() and owner.isdigit() and len(owner)<19):
+        owner=""
+    filtered=[t for t in all_open if
+        (not q or q.casefold() in (t.title+" "+t.salon.name).casefold()) and
+        (not priority or t.priority==priority) and
+        (not owner or t.assigned_to_id==int(owner)) and
+        (not scope or (scope=="urgent" and t.priority=="urgent") or
+         (scope=="overdue" and sla_status(t,now)=="overdue") or
+         (scope=="unassigned" and t.assigned_to_id is None) or
+         (scope=="waiting" and t.first_staff_reply_at is None))]
+    def queue_key(t):
+        return (sla_status(t,now)!="overdue", {"urgent":0,"high":1,"normal":2}.get(t.priority,3),
+                t.created_at, t.pk)
+    filtered.sort(key=queue_key)
+    page=Paginator(filtered,25).get_page(request.GET.get("page"))
+    rows=[]
+    for ticket in page:
+        state=sla_status(ticket,now)
+        deadline=ticket.created_at+timedelta(hours=TARGETS[ticket.priority])
+        minutes=int(abs((deadline-now).total_seconds())/60)
+        rows.append({"ticket":ticket,"sla":labels[state],"state":state,"minutes":minutes,
+                     "near":state=="pending" and minutes<=60})
     team=list(staff().annotate(open_work=Count("assigned_platform_tickets",filter=Q(assigned_platform_tickets__status__in=["open","in_progress"]))))
-    page=Paginator(open_qs,25).get_page(request.GET.get("page"))
-    rows=[{"ticket":ticket,"sla":labels[sla_status(ticket,now)]} for ticket in page]
-    return render(request,"platform_admin/support_center.html",{"open_count":open_qs.count(),"unassigned":open_qs.filter(assigned_to__isnull=True).count(),
-        "inquiries":ContactInquiry.objects.exclude(status="closed").count(),"rows":rows,"page":page,"staff":staff(),"team":team,
-        "sla":[(labels[key],n) for key,n in counts.items()],"targets":TARGETS})
+    max_work=max((p.open_work for p in team),default=0)
+    for person in team:
+        person.work_percent=round(100*person.open_work/max_work) if max_work else 0
+    return render(request,"platform_admin/support_center.html",{
+        "open_count":len(all_open),"unassigned":unassigned,"inquiries":inquiries,"rows":rows,"page":page,"staff":staff(),"team":team,
+        "sla":[(labels[key],n) for key,n in counts.items()],"targets":TARGETS,"overdue":overdue,"urgent":urgent,"waiting":waiting,
+        "first":first,"first_n":first_n,"resolution":resolution,"resolution_n":resolution_n,
+        "compliance":compliance,"evaluated":evaluated,"scope":scope,"q":q,"priority":priority,"owner":owner,
+        "priorities":SupportTicket.Priority.choices,"page_query":urlencode({"scope":scope,"q":q,"priority":priority,"owner":owner})})
 
 
 @platform_required
