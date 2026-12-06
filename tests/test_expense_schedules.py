@@ -27,3 +27,20 @@ def test_schedule_never_creates_cash_until_confirmed_and_replay_is_rejected(clie
     assert client.post(url, payload).status_code == 400
     assert PlatformExpense.objects.count() == 1
     assert expense_summary()["total"] == 120
+
+
+@pytest.mark.django_db
+def test_schedule_workspace_modal_and_upcoming(client, admin_user):
+    from datetime import timedelta
+    client.force_login(admin_user)
+    url = reverse("platform_admin:expense_schedules")
+    today = timezone.localdate()
+    response = client.post(url, {"title":"server", "category":"hosting", "expected_toman":"1,000", "interval_months":"3", "next_due":(today+timedelta(days=3)).isoformat()})
+    assert response.status_code == 302
+    response = client.get(url, {"state":"upcoming", "new":"1"})
+    assert response.status_code == 200
+    assert response.context["show_form"]
+    assert response.context["cards"][3][1] == 1000
+    assert response.context["page"].paginator.count == 1
+    assert PlatformExpense.objects.count() == 0
+    assert b'id="sub-plan-dialog"' in response.content
