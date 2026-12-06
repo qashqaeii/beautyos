@@ -9,8 +9,8 @@
   --pv-muted:#6e5a56;
   --pv-accent:#9b6c63;
   --pv-tint:#f4e8e4;
-  --pv-highlight:#e8d4cf;
-  --pv-highlight-border:#bc9188;
+  --pv-highlight:#f3e5e1;
+  --pv-highlight-border:#c5a39b;
   --pv-highlight-ink:#6a4540;
   --pv-icon-highlight:#e2c9c2;
   --pv-healthy:#7e9f8a;
@@ -88,3 +88,19 @@
 .pc-shell.pc-shell--executive .pc-content :is(.cs-kpis,.st-kpis,.bd-kpis,.mr-kpis,.at-kpis,.fn-kpis,.rf-kpis,.gi-kpis,.cd-kpis,.cp-kpis,.exp-kpis,.fc-kpis,.pc-kpis,.pc-exec__kpis,.pc-directory__kpis,.lead-kpis,.cc-kpis,.feedback-kpis){gap:8px;}
 }
 @media(prefers-reduced-motion:reduce){.pc-shell.pc-shell--executive .pc-content :is(.pc-kpi,.pc-exec__kpi,.pc-directory__kpi,.lead-kpi,.cc-kpi,.cs-kpi,.st-kpi,.at-kpi,.fn-kpi,.bd-kpi,.mr-kpi,.rf-kpi,.gi-kpi,.cd-kpi,.cp-kpi,.exp-kpi,.fc-kpis>.fc-card){animation:none!important;transition:none!important;}}
+
+/* Keep foreground and background together for legacy high-specificity tiles. */
+.pc-shell.pc-shell--executive .pc-content .pc-exec:is(.st-workspace,.cs-workspace) :is(.st-kpis,.cs-kpis)>a:is(.st-kpi,.cs-kpi) {
+ background:var(--pv-tile-bg)!important;
+ color:var(--pv-tile-ink)!important;
+ border-color:var(--pv-tile-line)!important;
+}
+.pc-shell.pc-shell--executive .pc-content .pc-exec.st-workspace .st-filter .st-search>input {
+ padding-inline-start:38px;
+ padding-inline-end:12px;
+}
+.pc-shell.pc-shell--executive .pc-content .pc-exec.st-workspace .st-search>svg {
+ inset-inline-start:12px; inset-inline-end:auto;
+}
+.pc-shell.pc-shell--executive .pc-content .pc-exec.st-workspace .st-kpi[aria-current] {outline:none;box-shadow:inset 0 0 0 1px var(--pv-highlight-border)!important;}
+.pc-shell.pc-shell--executive .pc-content .pc-exec.st-workspace .st-kpi:focus-visible {outline:2px solid #80544c!important;outline-offset:3px;}

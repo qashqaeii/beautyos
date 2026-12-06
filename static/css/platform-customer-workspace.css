@@ -4,12 +4,12 @@
 
 /* Soft Luxury: local palette, consistent contrast and compact action rows. */
 .pc-exec.cs-workspace{--cs-card:#fffdfc;--cs-border:#e8dcd7;--cs-ink:#4e3a36;--cs-muted:#75615c;--cs-accent:#9e6e66;--cs-icon-bg:#f3e8e4;--cs-feature:#f4e6e2;--cs-feature-border:#b7877e;--cs-feature-ink:#6b443e}
-.pc-exec.cs-workspace .cs-kpis>a.cs-kpi{background:var(--cs-card)!important;border:1px solid var(--cs-border);color:var(--cs-ink);padding:12px;min-height:100px;gap:9px;align-content:space-between;border-radius:14px;box-shadow:0 2px 6px #4e3a3605;transition:border-color .16s,box-shadow .16s,background-color .16s}
+.pc-exec.cs-workspace .cs-kpis>a.cs-kpi{border:1px solid var(--cs-border);color:var(--cs-ink);padding:12px;min-height:100px;gap:9px;align-content:space-between;border-radius:14px;box-shadow:0 2px 6px #4e3a3605;transition:border-color .16s,box-shadow .16s,background-color .16s}
 .pc-exec.cs-workspace .cs-kpis>a.cs-kpi .cs-kpi-top{display:flex;gap:8px;align-items:center;min-height:34px}
 .pc-exec.cs-workspace .cs-kpis>a.cs-kpi .cs-icon{width:34px;height:34px;flex:0 0 34px;background:var(--cs-icon-bg);color:var(--cs-accent)}
 .pc-exec.cs-workspace .cs-kpis>a.cs-kpi .cs-kpi-label{color:var(--cs-muted);font-size:.77rem;font-weight:500;line-height:1.5;overflow-wrap:normal;min-width:0}
 .pc-exec.cs-workspace .cs-kpis>a.cs-kpi strong{color:var(--cs-ink);font-size:1.85rem;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
-.pc-exec.cs-workspace .cs-kpis>a.cs-kpi.cs-primary{background:var(--cs-feature)!important;border-color:var(--cs-feature-border);color:var(--cs-feature-ink)}
+.pc-exec.cs-workspace .cs-kpis>a.cs-kpi.cs-primary{border-color:var(--cs-feature-border);color:var(--cs-feature-ink)}
 .pc-exec.cs-workspace .cs-kpis>a.cs-kpi.cs-primary .cs-icon{background:#e8d1cc;color:#80544c}
 .pc-exec.cs-workspace .cs-kpis>a.cs-kpi.cs-primary :is(strong,.cs-kpi-label){color:var(--cs-feature-ink)}
 .pc-exec.cs-workspace .cs-kpis>a.cs-kpi:hover{border-color:var(--cs-feature-border);box-shadow:0 3px 10px #6b443e12}
