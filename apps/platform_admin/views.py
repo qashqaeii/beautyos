@@ -806,7 +806,11 @@ def article_action(request, article_id):
 def article_edit(request, article_id=None):
     article = get_object_or_404(BlogPost, pk=article_id) if article_id is not None else None
     if request.method == "POST":
-        form = ArticleForm(request.POST, request.FILES, instance=article)
+        data = request.POST.copy()
+        intent = data.get("intent")
+        if intent in ("draft", "publish"):
+            data["status"] = BlogPost.Status.DRAFT if intent == "draft" else BlogPost.Status.PUBLISHED
+        form = ArticleForm(data, request.FILES, instance=article)
         if form.is_valid():
             with transaction.atomic():
                 saved = form.save(commit=False)

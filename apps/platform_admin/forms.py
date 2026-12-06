@@ -62,8 +62,9 @@ class ArticleForm(forms.ModelForm):
             "body": "محتوا", "cover_image": "تصویر شاخص", "status": "وضعیت انتشار",
         }
         widgets = {
-            "body": forms.Textarea(attrs={"rows": 16}),
-            "summary": forms.Textarea(attrs={"rows": 3}),
+            "body": forms.Textarea(attrs={"rows": 12, "placeholder": "متن مقاله را بنویسید…"}),
+            "summary": forms.Textarea(attrs={"rows": 3, "maxlength": 320}),
+            "cover_image": forms.FileInput(attrs={"accept": "image/jpeg,image/png,image/webp"}),
         }
 
     def clean_slug(self):
