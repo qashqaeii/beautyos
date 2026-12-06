@@ -6,6 +6,7 @@ from django.utils import timezone
 from apps.platform_admin.models import EditorialPlan, SEOKeyword, SEOReportRow
 from apps.platform_admin.seo_workspace import ISSUES, audit_queryset, published_plan_rule
 from apps.website.models import BlogPost
+from apps.platform_admin.google_reporting import TOTAL, property_for, status
 
 
 def workspace_context(params, *, now=None):
@@ -20,14 +21,14 @@ def workspace_context(params, *, now=None):
     ga4 = reverse("platform_admin:seo_metrics", args=["ga4"])
     reports = SEOReportRow.objects.filter(source="gsc", day__lte=today)
     properties = list(reports.order_by("property_key").values_list("property_key", flat=True).distinct())
-    prop = params.get("property", "")[:200]
-    if prop not in properties:
+    prop = property_for("gsc") or params.get("property", "")[:200]
+    if prop not in properties and not property_for("gsc"):
         prop = properties[0] if len(properties) == 1 else ""
     scoped = reports.filter(property_key=prop) if prop else reports.none()
     paths = list(scoped.order_by("path").values_list("path", flat=True).distinct())
     path = params.get("path", "")[:500]
     if path not in paths:
-        path = paths[0] if len(paths) == 1 else ""
+        path = TOTAL if TOTAL in paths else paths[0] if len(paths) == 1 else ""
     scoped = scoped.filter(path=path) if path else scoped.none()
     latest = scoped.order_by("-day").values_list("day", flat=True).first()
     rows = list(scoped.filter(day__gte=start).order_by("day"))
@@ -63,7 +64,7 @@ def workspace_context(params, *, now=None):
         actions.append((label, audit_queryset().filter(rule).count(), "file-search", url("seo_audit", "?issue=" + key)))
     actions.append(("فرصت‌های محتوایی ثبت‌شده", SEOKeyword.objects.filter(status="idea").count(), "lightbulb", url("seo_keywords", "?status=idea")))
     groups = [
-        ("تحلیل و گزارش سئو", "chart-line", [("داشبورد سئو", url("seo_dashboard")), ("سرچ کنسول · ثبت گزارش", gsc), ("گوگل آنالیتیکس · ثبت گزارش", ga4)]),
+        ("تحلیل و گزارش سئو", "chart-line", [("داشبورد سئو", url("seo_dashboard")), ("سرچ کنسول", gsc), ("گوگل آنالیتیکس", ga4)]),
         ("مدیریت محتوا", "newspaper", [("مدیریت مقالات", url("articles")), ("تقویم محتوا", url("seo_plans")), ("رسانه‌ها و تصاویر", url("seo_audit", "?issue=cover"))]),
         ("استراتژی و رشد", "target", [("کلمات کلیدی", url("seo_keywords")), ("تحلیل رقبا", url("seo_competitors")), ("فرصت محتوایی", url("seo_keywords", "?status=idea"))]),
         ("بهینه‌سازی و تبدیل", "settings", [("سلامت فنی سئو", url("seo_technical")), ("صفحات فرود", url("seo_landings")), ("تبدیل محتوا", url("seo_conversions"))]),
@@ -71,7 +72,7 @@ def workspace_context(params, *, now=None):
     report_url = gsc + ("?" + urlencode({"property": prop}) if prop else "")
     return {"days": days, "periods": (7, 30, 90), "start": start, "today": today,
             "properties": properties, "paths": paths, "property": prop, "path": path, "latest": latest,
-            "coverage": len(rows), "series": series, "ctr": ctr, "gsc_url": gsc,
+            "connection": status("gsc"), "coverage": len(rows), "series": series, "ctr": ctr, "gsc_url": gsc,
             "kpis": [("کلیک ارگانیک ثبت‌شده", clicks, "mouse-pointer-click", report_url, "مسیر انتخاب‌شده"),
                      ("نمایش ثبت‌شده گوگل", impressions, "eye", report_url, "مسیر انتخاب‌شده"),
                      ("میانگین رتبه ثبت‌شده", position, "chart-line", report_url, "وزن‌دهی بر اساس نمایش"),

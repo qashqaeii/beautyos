@@ -13,6 +13,8 @@ from apps.platform_admin.guards import platform_required
 from apps.platform_admin.marketing_campaigns import JalaliDateField
 from apps.platform_admin.models import ContentLanding,SEOCompetitor,SEOReportRow,RegistrationAttribution,PlatformSubscriptionOrder
 from apps.website.models import BlogPost
+from apps.platform_admin.google_reporting import TOTAL, property_for, status, sync
+from django.contrib import messages
 
 
 class LandingForm(forms.ModelForm):
@@ -52,6 +54,14 @@ class MetricForm(forms.Form):
     def __init__(self,*args,source,**kwargs):
         super().__init__(*args,**kwargs)
         self.source=source
+        if source == 'gsc':
+            self.fields.pop('conversions')
+            self.fields['visits'].label='کلیک گوگل'
+        else:
+            self.fields.pop('impressions')
+            self.fields.pop('position')
+            self.fields['visits'].label='نشست‌ها'
+        self.fields['property_key'].label='شناسه سایت در گوگل'
     def clean(self):
         data=super().clean()
         if data.get("day") and data["day"]>timezone.localdate():
@@ -95,20 +105,30 @@ def competitors(request):
 def metrics(request,source):
     if source not in ("gsc","ga4"):
         raise Http404
-    form=MetricForm(request.POST if request.method=="POST" else None,source=source)
+    if request.method == "POST" and request.POST.get("action") == "sync":
+        try:
+            count = sync(source, 1)
+            messages.success(request, f"همگام‌سازی انجام شد؛ {count} ردیف دریافت شد.")
+        except Exception:
+            messages.error(request, "دریافت گزارش ناموفق بود؛ تنظیمات و دسترسی گوگل را بررسی کنید.")
+        return redirect("platform_admin:seo_metrics", source=source)
+    form=MetricForm(request.POST if request.method=="POST" else None,source=source, initial={"property_key": property_for(source)})
     if request.method=="POST" and form.is_valid():
         data=dict(form.cleaned_data)
         keys={k:data.pop(k) for k in ("property_key","day","path")}
-        SEOReportRow.objects.update_or_create(source=source,**keys,defaults=data)
-        return redirect("platform_admin:seo_metrics",source=source)
+        if keys["path"] == TOTAL or SEOReportRow.objects.filter(source=source, **keys, evidence="Google API · automatic").exists():
+            form.add_error("path", "گزارش خودکار قابل جایگزینی دستی نیست.")
+        else:
+            SEOReportRow.objects.update_or_create(source=source,**keys,defaults=data)
+            return redirect("platform_admin:seo_metrics",source=source)
     qs=SEOReportRow.objects.filter(source=source)
-    property_key=request.GET.get("property","")[:200]
+    property_key=property_for(source) or request.GET.get("property","")[:200]
     if property_key:
         qs=qs.filter(property_key=property_key)
     # Avoid pooling overlapping properties and differently scoped data.
-    return render(request,"platform_admin/seo_extended.html",{"title":"سرچ کنسول" if source=="gsc" else "گوگل آنالیتیکس",
+    return render(request,"platform_admin/google_metrics.html",{"title":"سرچ کنسول" if source=="gsc" else "گوگل آنالیتیکس",
         "kind":"metric","source":source,"form":form,"page":Paginator(qs,25).get_page(request.GET.get("page")),
-        "property_key":property_key})
+        "property_key":property_key, "connection":status(source), "show_form":request.method=="POST" or request.GET.get("new")=="1"})
 
 
 @platform_required

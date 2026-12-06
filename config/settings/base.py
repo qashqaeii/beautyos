@@ -237,3 +237,8 @@ def _beautyos_asset_version() -> str:
 
 
 BEAUTYOS_ASSET_VERSION = env("BEAUTYOS_ASSET_VERSION", default=_beautyos_asset_version())
+
+# Read-only Google reporting. Secrets stay outside the repository and database.
+BEAUTYOS_GOOGLE_CREDENTIALS = env("BEAUTYOS_GOOGLE_CREDENTIALS", default="")
+BEAUTYOS_GSC_PROPERTY = env("BEAUTYOS_GSC_PROPERTY", default="")
+BEAUTYOS_GA4_PROPERTY = env("BEAUTYOS_GA4_PROPERTY", default="")
