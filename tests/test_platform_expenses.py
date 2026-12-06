@@ -26,3 +26,20 @@ def test_expenses_are_private_and_void_retains_record(client, admin_user, owner_
     assert expense.voided_by == admin_user
     assert expense_summary()["total"] == 0
     assert PlatformExpense.objects.count() == 1
+
+
+@pytest.mark.django_db
+def test_expense_ledger_modal_scope_and_recurring(client, admin_user):
+    client.force_login(admin_user)
+    url = reverse("platform_admin:platform_expenses")
+    today = timezone.localdate()
+    payload = {"title":"سرور", "category":"hosting", "amount_toman":"1,000", "paid_on":today.isoformat(), "recurring":"on", "reference":"test-1"}
+    assert client.post(url+"?days=7", payload).status_code == 302
+    assert client.post(url+"?days=7", payload).status_code == 200
+    assert PlatformExpense.objects.count() == 1
+    response = client.get(url, {"days":"7","kind":"recurring","q":"test-1","new":"1"})
+    assert response.context["show_form"]
+    assert response.context["summary"]["recurring"] == 1000
+    assert response.context["summary"]["single"] == 0
+    assert response.context["page"].paginator.count == 1
+    assert b'id="sub-plan-dialog"' in response.content
