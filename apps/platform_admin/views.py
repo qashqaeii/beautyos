@@ -720,20 +720,85 @@ def ticket_reply(request, ticket_id):
 
 
 @platform_required
+@require_http_methods(["GET"])
 def articles(request):
+    from urllib.parse import urlencode
     q = (request.GET.get("q") or "").strip()[:80]
     status = request.GET.get("status", "")
-    qs = BlogPost.objects.all()
+    category = request.GET.get("category", "")[:80]
+    sort = request.GET.get("sort", "newest")
+    orders = {"newest": ("-created_at", "-pk"), "oldest": ("created_at", "pk"),
+              "updated": ("-updated_at", "-pk"), "title": ("title", "pk")}
+    if sort not in orders:
+        sort = "newest"
+    base = BlogPost.objects.all()
+    qs = base
     if q:
         qs = qs.filter(Q(title__icontains=q) | Q(category__icontains=q))
     if status in BlogPost.Status.values:
         qs = qs.filter(status=status)
     else:
         status = ""
+    if category:
+        qs = qs.filter(category=category)
+    page = _page(request, qs.order_by(*orders[sort]))
+    params = {"q": q, "category": category, "sort": sort, "status": status}
+    tabs = [(label, key, urlencode({**params, "status": key})) for key, label in
+            [("", "همه مقالات"), *BlogPost.Status.choices]]
     return render(request, "platform_admin/articles.html", {
-        "page": _page(request, qs.order_by("-created_at")),
-        "q": q, "status": status,
+        "page": page, "q": q, "status": status, "category": category, "sort": sort,
+        "categories": base.exclude(category="").order_by("category").values_list("category", flat=True).distinct(),
+        "has_articles": base.exists(), "filtered": bool(q or status or category),
+        "tabs": tabs, "filter_query": urlencode(params), "now": timezone.now(),
     })
+
+
+@platform_required
+@require_http_methods(["GET"])
+def article_preview(request, article_id):
+    article = get_object_or_404(BlogPost, pk=article_id)
+    response = render(request, "platform_admin/article_preview.html", {"article": article})
+    response["Cache-Control"] = "private, no-store"
+    response["X-Robots-Tag"] = "noindex, nofollow"
+    return response
+
+
+@platform_required
+@require_POST
+def article_action(request, article_id):
+    action = request.POST.get("action")
+    with transaction.atomic():
+        article = get_object_or_404(BlogPost.objects.select_for_update(), pk=article_id)
+        if action == "duplicate":
+            copy = BlogPost.objects.create(title=("نسخه کپی · " + article.title)[:200],
+                category=article.category, summary=article.summary, body=article.body,
+                status=BlogPost.Status.DRAFT, cover_image=article.cover_image.name if article.cover_image else None)
+            _audit(request, AuditLog.Action.CREATE, "platform_article", copy.pk, "نسخه پیش‌نویس مقاله ایجاد شد")
+            messages.success(request, "نسخه پیش‌نویس ایجاد شد.")
+            return redirect("platform_admin:article_edit", article_id=copy.pk)
+        if action == "publish":
+            if not article.body.strip() or not article.summary.strip():
+                messages.error(request, "برای انتشار، متن کامل و خلاصه مقاله ضروری است.")
+            elif article.status != BlogPost.Status.PUBLISHED:
+                article.status = BlogPost.Status.PUBLISHED
+                article.save()
+                _audit(request, AuditLog.Action.UPDATE, "platform_article", article.pk, "مقاله منتشر شد")
+                messages.success(request, "مقاله منتشر شد.")
+        elif action == "draft":
+            if article.status != BlogPost.Status.DRAFT:
+                article.status = BlogPost.Status.DRAFT
+                article.published_at = None
+                article.save()
+                _audit(request, AuditLog.Action.UPDATE, "platform_article", article.pk, "مقاله به پیش‌نویس بازگشت")
+                messages.success(request, "مقاله به پیش‌نویس بازگشت.")
+        elif action == "delete" and request.POST.get("confirmed") == "1":
+            pk, title = article.pk, article.title
+            article.delete()
+            _audit(request, AuditLog.Action.DELETE, "platform_article", pk, f"مقاله «{title[:80]}» حذف شد")
+            messages.success(request, "مقاله حذف شد.")
+        else:
+            messages.error(request, "عملیات معتبر نیست یا تأیید نشده است.")
+    return redirect("platform_admin:articles")
 
 
 @platform_required
