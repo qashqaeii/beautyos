@@ -1,7 +1,7 @@
 {% extends "platform_admin/base.html" %}
 {% load static format_tags %}
 {% block title %}موفقیت مشتریان · BeautyOS{% endblock %}
-{% block final_page_styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/platform-customer-workspace.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">{% endblock %}
+{% block final_page_styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/platform-customer-workspace.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-2">{% endblock %}
 {% block control_content %}
 <div class="pc-exec cs-workspace">
 <header class="pc-exec__heading"><div class="pc-exec__title"><span class="pc-exec__brand-icon"><i data-lucide="heart-handshake"></i></span><div><h1>مدیریت و موفقیت مشتریان</h1><p>Customer Success Command Center</p></div></div><a class="pc-button" href="{% url 'platform_admin:success_tasks' %}">مدیریت پیگیری‌ها</a></header>
