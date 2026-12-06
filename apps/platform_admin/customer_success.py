@@ -75,6 +75,13 @@ def dashboard(request):
     q = request.GET.get("q", "").strip()[:120]
     filtered = [row for row in rows if (segment not in labels or row["segment"] == segment)
                 and (not q or q.casefold() in row["salon"].name.casefold())]
+    activity = request.GET.get("activity", "")
+    if activity == "7":
+        now = timezone.now()
+        active_ids = set(PlatformActivityEvent.objects.filter(
+            occurred_at__gte=now-timedelta(days=7), occurred_at__lt=now,
+            salon__is_active=True).values_list("salon_id", flat=True))
+        filtered = [row for row in filtered if row["salon"].pk in active_ids]
     filtered.sort(key=lambda r: (r["segment"] != "attention", -len(r["reasons"]), r["salon"].name, str(r["salon"].pk)))
     return render(request, "platform_admin/customer_success.html", {
         "total": len(rows), "setup": sum(row["setup"] for row in rows),
@@ -129,18 +136,25 @@ def tasks(request):
     if request.method == "POST" and form.is_valid():
         task = form.save(commit=False)
         task.created_by = request.user
-        task.save()
-        return redirect("platform_admin:success_tasks")
+        with transaction.atomic():
+            Salon.objects.select_for_update().get(pk=task.salon_id)
+            if CustomerSuccessTask.objects.filter(salon_id=task.salon_id, kind=task.kind, completed_at__isnull=True).exists():
+                form.add_error("kind", "برای این سالن و موضوع، پیگیری باز وجود دارد.")
+            else:
+                task.save()
+                return redirect("platform_admin:success_tasks")
     qs = CustomerSuccessTask.objects.select_related("salon", "owner")
     if salon:
         qs = qs.filter(salon=salon)
     if kind:
         qs = qs.filter(kind=kind)
     status = request.GET.get("status", "open")
-    if status not in ("open", "done", "all"):
+    if status not in ("open", "done", "all", "overdue"):
         status = "open"
     overdue = qs.filter(completed_at__isnull=True, due_at__lte=timezone.now()).count()
-    if status != "all":
+    if status == "overdue":
+        qs = qs.filter(completed_at__isnull=True, due_at__lte=timezone.now())
+    elif status != "all":
         qs = qs.filter(completed_at__isnull=status == "open")
     return render(request, "platform_admin/success_tasks.html", {
         "form": form, "page": Paginator(qs, 25).get_page(request.GET.get("page")),

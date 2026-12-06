@@ -56,3 +56,14 @@ def test_customer_workspace_uses_existing_routes_and_no_roadmap(client):
     assert "نقشه توسعه این دپارتمان" not in response.content.decode()
     assert reverse("platform_admin:success_tasks") in response.content.decode()
     assert sum(row["count"] for row in response.context["health"]) == response.context["kpis"][0][1]
+
+
+@pytest.mark.django_db
+def test_customer_workspace_empty_actions_and_ring(client):
+    from apps.accounts.models import User
+    operator = User.objects.create_superuser(phone="+989101010087", full_name="مدیر", password="customer-test")
+    client.force_login(operator)
+    response = client.get(reverse("platform_admin:department", kwargs={"slug":"customers"}))
+    assert response.status_code == 200
+    assert all(a[1] > 0 for a in response.context["action_rows"])
+    assert abs(sum(h["arc"] for h in response.context["health"]) - (100 if response.context["health_total"] else 0)) < 0.001

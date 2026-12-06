@@ -1,5 +1,6 @@
 """Read-only action center built on existing customer health and task services."""
 from datetime import timedelta
+from apps.salons.models import SalonMembership
 from django.urls import reverse
 from django.utils import timezone
 from apps.platform_admin.customer_success import health_snapshot
@@ -20,8 +21,12 @@ def workspace_context(*, now=None):
         task_map.setdefault(task.salon_id, task)
     def url(route, suffix=""):
         return reverse("platform_admin:"+route)+suffix
+    owners = {}
+    for membership in SalonMembership.objects.filter(salon_id__in=[i["salon"].pk for i in items], role=SalonMembership.Role.OWNER, is_active=True).select_related("user").order_by("pk"):
+        owners.setdefault(membership.salon_id, membership.user.full_name)
     for item in items:
         salon = item["salon"]
+        item["owner_name"] = owners.get(salon.pk, "")
         item["last"] = by_id[salon.pk]["last"]
         item["task"] = task_map.get(salon.pk)
         reasons = item["reasons"]
@@ -33,12 +38,16 @@ def workspace_context(*, now=None):
     recovery = sum(bool(r["previous"] and not r["recent"]) for r in active)
     complaints = CustomerFeedback.objects.filter(kind="complaint", salon__is_active=True).exclude(status="closed").count()
     health = [{"label":label,"count":sum(r["segment"]==key for r in rows),"key":key,"url":url("customer_success","?segment="+key)} for key,label in (("active","فعال مشاهده‌شده"),("attention","نیازمند توجه"),("unknown","داده فعالیت ناکافی"),("disabled","غیرفعال اداری"))]
+    offset = 0
     for h in health:
         h["share"] = round(h["count"]*100/len(rows),1) if rows else 0
+        h["arc"] = h["count"]*100/len(rows) if rows else 0
+        h["offset"] = -offset
+        offset += h["arc"]
     kpis = [
         ("کل سالن‌ها",len(rows),"store",url("salons")),
         ("راه‌اندازی ناتمام",setup,"rocket",url("salons","?status=setup")),
-        ("دارای رویداد در ۷ روز",recent,"activity",url("customer_success")),
+        ("دارای رویداد در ۷ روز",recent,"activity",url("customer_success","?activity=7")),
         ("نیازمند پیگیری",len(items),"heart-pulse","#cs-queue"),
         ("انقضا تا ۷ روز",expiring,"calendar-clock",url("subscriptions","?tab=renewals")),
         ("پیگیری باز",len(open_tasks),"clipboard-list",url("success_tasks")),
@@ -48,7 +57,7 @@ def workspace_context(*, now=None):
         ("بررسی تمدید اشتراک",expiring,"calendar-clock",url("subscriptions","?tab=renewals")),
         ("بررسی افت فعالیت ثبت‌شده",recovery,"activity",url("customer_success","?segment=attention#health-directory")),
         ("شکایات تعیین‌تکلیف‌نشده",complaints,"message-square",url("customer_feedback","?kind=complaint")),
-        ("پیگیری‌های سررسیدشده",sum(t.due_at<=now for t in open_tasks),"clock",url("success_tasks")),
+        ("پیگیری‌های سررسیدشده",sum(t.due_at<=now for t in open_tasks),"clock",url("success_tasks","?status=overdue")),
     ]
     groups = [
         ("مدیریت مشتریان","users-round",[("مدیریت سالن‌ها","salons",""),("راه‌اندازی ناتمام","salons","?status=setup")]),
@@ -56,5 +65,5 @@ def workspace_context(*, now=None):
         ("نگهداشت و بازگشت","refresh-cw",[("نگهداشت و ریزش","customer_success","#retention"),("بازیابی مشتری","success_tasks","?kind=recovery")]),
         ("صدای مشتری","messages-square",[("رضایت و بازخورد مشتریان","customer_feedback","")]),
     ]
-    return {"kpis":kpis,"action_rows":actions,"health":health,"queue_items":items[:12],"queue_total":len(items),
+    return {"kpis":kpis,"action_rows":[a for a in actions if a[1]],"health_total":len(rows),"health":health,"queue_items":items[:12],"queue_total":len(items),
             "groups":[(label,icon,[(name,url(route,suffix)) for name,route,suffix in links]) for label,icon,links in groups]}
