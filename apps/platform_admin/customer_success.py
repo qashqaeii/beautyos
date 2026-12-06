@@ -8,7 +8,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET
 from apps.platform_admin.guards import platform_required
 from apps.platform_admin.models import PlatformActivityEvent, SalonSubscription, SupportTicket
-from apps.salons.models import Salon
+from apps.salons.models import Salon, SalonMembership
 
 
 def health_snapshot(*, now=None):
@@ -66,29 +66,59 @@ def health_snapshot(*, now=None):
 @platform_required
 @require_GET
 def dashboard(request):
-    rows = health_snapshot()
-    labels = {"attention": "نیازمند پیگیری", "active": "فعال مشاهده‌شده",
+    now = timezone.now()
+    rows = health_snapshot(now=now)
+    labels = {"active": "فعال مشاهده‌شده", "attention": "نیازمند توجه",
               "unknown": "بدون رویداد اخیر و بدون نشانه دیگر", "disabled": "غیرفعال اداری"}
-    counts = {key: sum(row["segment"] == key for row in rows) for key in labels}
+    icons = {"active": "activity", "attention": "heart-pulse", "unknown": "database", "disabled": "user-round-x"}
+    owners = {}
+    for member in SalonMembership.objects.filter(
+        role__in=[SalonMembership.Role.OWNER, SalonMembership.Role.MANAGER], is_active=True,
+    ).select_related("user").order_by("role", "pk"):
+        owners.setdefault(member.salon_id, []).append(member.user.full_name)
+    open_tasks = set(CustomerSuccessTask.objects.filter(completed_at__isnull=True).values_list("salon_id", flat=True))
+    for row in rows:
+        salon = row["salon"]
+        row["owner_name"] = "، ".join(n for n in owners.get(salon.pk, []) if n)
+        row["has_task"] = salon.pk in open_tasks
+        row["label"] = labels[row["segment"]]
+        reasons = row["reasons"]
+        row["kind"] = ("support" if "پشتیبانی باز" in reasons else
+                       "renewal" if row["expiring"] or "پایان تاریخ اشتراک" in reasons else
+                       "onboarding" if not row["setup"] else "recovery")
     cohort = [row for row in rows if row["previous"]]
     retained = sum(bool(row["recent"]) for row in cohort)
     segment = request.GET.get("segment", "")
+    if segment not in labels:
+        segment = ""
     q = request.GET.get("q", "").strip()[:120]
-    filtered = [row for row in rows if (segment not in labels or row["segment"] == segment)
-                and (not q or q.casefold() in row["salon"].name.casefold())]
     activity = request.GET.get("activity", "")
+    if activity not in ("7", "drop"):
+        activity = ""
+    base = rows
     if activity == "7":
-        now = timezone.now()
         active_ids = set(PlatformActivityEvent.objects.filter(
             occurred_at__gte=now-timedelta(days=7), occurred_at__lt=now,
             salon__is_active=True).values_list("salon_id", flat=True))
-        filtered = [row for row in filtered if row["salon"].pk in active_ids]
+        base = [row for row in base if row["salon"].pk in active_ids]
+    elif activity == "drop":
+        base = [row for row in base if row["salon"].is_active and row["previous"] and not row["recent"]]
+    if q:
+        base = [row for row in base if q.casefold() in
+                (row["salon"].name + " " + row["owner_name"] + " " + (row["salon"].city or "")).casefold()]
+    counts = {key: sum(row["segment"] == key for row in base) for key in labels}
+    filtered = [row for row in base if not segment or row["segment"] == segment]
     filtered.sort(key=lambda r: (r["segment"] != "attention", -len(r["reasons"]), r["salon"].name, str(r["salon"].pk)))
+    query = urlencode(dict(segment=segment, q=q, activity=activity))
+    def segment_url(key):
+        return "?" + urlencode(dict(segment=key, q=q, activity=activity)) + "#health-directory"
     return render(request, "platform_admin/customer_success.html", {
         "total": len(rows), "setup": sum(row["setup"] for row in rows),
         "expiring": sum(row["expiring"] for row in rows), "counts": counts,
-        "segments": [(key, label, counts[key]) for key, label in labels.items()],
-        "segment": segment if segment in labels else "", "q": q,
+        "segments": [(key, label, counts[key], icons[key], segment_url(key)) for key, label in labels.items()],
+        "segment": segment, "q": q, "activity": activity, "query": query,
+        "all_url": segment_url(""), "scope_total": len(base),
+        "filters_active": bool(segment or q or activity),
         "page": Paginator(filtered, 25).get_page(request.GET.get("page")),
         "cohort": len(cohort), "retained": retained,
         "retention": round(100 * retained / len(cohort), 1) if cohort else None,

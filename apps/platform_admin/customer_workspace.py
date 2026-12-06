@@ -55,13 +55,13 @@ def workspace_context(*, now=None):
     actions = [
         ("تکمیل راه‌اندازی",setup,"rocket",url("salons","?status=setup")),
         ("بررسی تمدید اشتراک",expiring,"calendar-clock",url("subscriptions","?tab=renewals")),
-        ("بررسی افت فعالیت ثبت‌شده",recovery,"activity",url("customer_success","?segment=attention#health-directory")),
+        ("بررسی افت فعالیت ثبت‌شده",recovery,"activity",url("customer_success","?activity=drop#health-directory")),
         ("شکایات تعیین‌تکلیف‌نشده",complaints,"message-square",url("customer_feedback","?kind=complaint")),
         ("پیگیری‌های سررسیدشده",sum(t.due_at<=now for t in open_tasks),"clock",url("success_tasks","?status=overdue")),
     ]
     groups = [
         ("مدیریت مشتریان","users-round",[("مدیریت سالن‌ها","salons",""),("راه‌اندازی ناتمام","salons","?status=setup")]),
-        ("سلامت و استفاده","heart-pulse",[("سلامت مشتریان","customer_success","#health-directory")]),
+        ("سلامت و استفاده","heart-pulse",[("سلامت و نگهداشت مشتریان","customer_success","#health-directory")]),
         ("نگهداشت و بازگشت","refresh-cw",[("نگهداشت و ریزش","customer_success","#retention"),("بازیابی مشتری","success_tasks","?kind=recovery")]),
         ("صدای مشتری","messages-square",[("رضایت و بازخورد مشتریان","customer_feedback","")]),
     ]
