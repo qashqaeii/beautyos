@@ -23,3 +23,19 @@ def test_task_completion_requires_operator_post_and_outcome(client, admin_user, 
     assert task.completed_at == first
     assert task.outcome == "تماس انجام شد"
     assert client.get(reverse("platform_admin:success_tasks")).status_code == 200
+
+
+@pytest.mark.django_db
+def test_followup_workspace_modal_and_filters(client, admin_user, owner_membership):
+    client.force_login(admin_user)
+    url = reverse("platform_admin:success_tasks")
+    task = CustomerSuccessTask.objects.create(salon=owner_membership.salon, kind="renewal", note="unique-followup", due_at=timezone.now(), created_by=admin_user)
+    response = client.get(url, {"status": "overdue", "q": "unique-followup"})
+    assert response.status_code == 200
+    assert list(response.context["page"]) == [task]
+    assert not response.context["show_form"]
+    response = client.get(url, {"new": "1", "salon": str(task.salon_id)})
+    assert response.context["show_form"]
+    assert b'id="sub-plan-dialog"' in response.content
+    response = client.get(url, {"complete": task.pk})
+    assert response.context["complete"] == task

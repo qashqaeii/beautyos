@@ -95,6 +95,9 @@ def dashboard(request):
 
 
 from django import forms
+from urllib.parse import urlencode
+from apps.core.widgets import JalaliDateWidget
+from apps.platform_admin.feedback import FeedbackDateTimeWidget
 from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.shortcuts import redirect, get_object_or_404
@@ -103,20 +106,31 @@ from django.http import HttpResponseBadRequest
 from apps.platform_admin.models import CustomerSuccessTask
 
 
+class FollowupDateTimeWidget(FeedbackDateTimeWidget):
+    def __init__(self):
+        forms.MultiWidget.__init__(self, [
+            JalaliDateWidget(attrs={"portal_target": "#sub-plan-dialog", "aria-label": "تاریخ پیگیری"}),
+            forms.TimeInput(format="%H:%M", attrs={"type": "time", "aria-label": "ساعت پیگیری"}),
+        ])
+
+
 class SuccessTaskForm(forms.ModelForm):
     class Meta:
         model = CustomerSuccessTask
         fields = ("salon", "kind", "note", "due_at", "owner")
         labels = {"salon": "سالن", "kind": "نوع پیگیری", "note": "شرح اقدام",
                   "due_at": "زمان پیگیری", "owner": "مسئول"}
-        widgets = {"due_at": forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
+        widgets = {"due_at": FollowupDateTimeWidget(),
                    "note": forms.Textarea(attrs={"rows": 3})}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["owner"].queryset = get_user_model().objects.filter(is_active=True, is_superuser=True)
+        self.fields["salon"].empty_label = "جستجو و انتخاب سالن"
+        self.fields["kind"].choices = [("", "انتخاب نوع پیگیری")] + [(k, label) for k, label in self.fields["kind"].choices if k]
         for field in self.fields.values():
             field.widget.attrs["class"] = "input-field"
+            field.error_messages.update(required="تکمیل این فیلد الزامی است.", invalid="مقدار واردشده معتبر نیست.")
 
 
 @platform_required
@@ -148,18 +162,51 @@ def tasks(request):
         qs = qs.filter(salon=salon)
     if kind:
         qs = qs.filter(kind=kind)
+    q = request.GET.get("q", "").strip()[:120]
+    if q:
+        qs = qs.filter(Q(salon__name__icontains=q) | Q(note__icontains=q) | Q(outcome__icontains=q))
+    now = timezone.now()
+    today = timezone.localdate(now)
+    opened = qs.filter(completed_at__isnull=True)
+    counts = {
+        "open": opened.count(),
+        "overdue": opened.filter(due_at__lte=now).count(),
+        "today": opened.filter(due_at__date=today).count(),
+        "done": qs.filter(completed_at__isnull=False).count(),
+    }
     status = request.GET.get("status", "open")
-    if status not in ("open", "done", "all", "overdue"):
+    if status not in ("open", "done", "all", "overdue", "today"):
         status = "open"
-    overdue = qs.filter(completed_at__isnull=True, due_at__lte=timezone.now()).count()
     if status == "overdue":
-        qs = qs.filter(completed_at__isnull=True, due_at__lte=timezone.now())
-    elif status != "all":
-        qs = qs.filter(completed_at__isnull=status == "open")
+        qs = opened.filter(due_at__lte=now)
+    elif status == "today":
+        qs = opened.filter(due_at__date=today)
+    elif status == "open":
+        qs = opened
+    elif status == "done":
+        qs = qs.filter(completed_at__isnull=False)
+    query = dict(kind=kind, q=q, status=status)
+    if salon:
+        query["salon"] = str(salon.pk)
+    query_string = urlencode(query)
+    query.pop("status")
+    base_query = urlencode(query)
+    complete = None
+    if request.GET.get("complete") and request.method == "GET" and request.GET.get("new") != "1":
+        try:
+            complete = CustomerSuccessTask.objects.select_related("salon", "owner").filter(
+                pk=request.GET["complete"], completed_at__isnull=True).first()
+        except (ValueError, TypeError, forms.ValidationError):
+            pass
     return render(request, "platform_admin/success_tasks.html", {
-        "form": form, "page": Paginator(qs, 25).get_page(request.GET.get("page")),
-        "salon": salon, "kind": kind, "status": status, "overdue": overdue,
-        "kinds": CustomerSuccessTask.Kind.choices, "now": timezone.now(),
+        "form": form, "page": Paginator(qs.order_by("due_at", "pk"), 25).get_page(request.GET.get("page")),
+        "salon": salon, "kind": kind, "status": status, "overdue": counts["overdue"], "q": q,
+        "kinds": CustomerSuccessTask.Kind.choices, "now": now, "today": today,
+        "query": query_string, "base_query": base_query, "complete": complete,
+        "show_form": request.method == "POST" or request.GET.get("new") == "1",
+        "cards": [(label, counts[key], icon, key) for key, label, icon in (
+            ("open", "پیگیری باز", "clipboard-list"), ("overdue", "سررسیدشده", "clock"),
+            ("today", "موعد امروز", "calendar-days"), ("done", "تکمیل‌شده", "check-circle"))],
     })
 
 

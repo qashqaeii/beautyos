@@ -31,7 +31,7 @@ def workspace_context(*, now=None):
         item["task"] = task_map.get(salon.pk)
         reasons = item["reasons"]
         kind = "support" if "پشتیبانی باز" in reasons else "renewal" if "پایان تاریخ اشتراک" in reasons else "recovery" if "افت فعالیت ثبت‌شده" in reasons else "onboarding"
-        item["task_url"] = url("success_tasks", f"?salon={salon.pk}&kind={kind}" if not item["task"] else f"?salon={salon.pk}")
+        item["task_url"] = url("success_tasks", f"?salon={salon.pk}&kind={kind}&new=1" if not item["task"] else f"?salon={salon.pk}")
     setup = sum(not r["setup"] for r in active)
     expiring = sum(r["expiring"] for r in active)
     recent = PlatformActivityEvent.objects.filter(occurred_at__gte=now-timedelta(days=7), occurred_at__lt=now, salon__is_active=True).values("salon_id").distinct().count()
