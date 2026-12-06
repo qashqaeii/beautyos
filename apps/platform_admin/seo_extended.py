@@ -145,10 +145,54 @@ def conversions(request):
 
 
 @platform_required
-@require_GET
+@require_http_methods(["GET", "POST"])
 def technical(request):
-    from apps.website.sitemaps import SITEMAPS
-    routes=("home","features","blog","faq","contact","privacy","terms","sitemap","robots")
-    return render(request,"platform_admin/seo_extended.html",{"title":"سلامت فنی سئو","kind":"technical",
-        "routes":[reverse("website:"+name) for name in routes],"sections":list(SITEMAPS),
-        "public_articles":BlogPost.published_qs().count(),"public_landings":ContentLanding.objects.filter(is_published=True).count()})
+    from apps.platform_admin.models import TechnicalSEOScan
+    from apps.platform_admin.technical_seo import origin
+    from django.core.management import call_command
+    from django.core.management.base import CommandError
+    try:
+        base = origin()
+    except ValueError:
+        base = ""
+    if request.method == "POST":
+        if not base:
+            messages.error(request, "ابتدا نشانی عمومی سایت را در تنظیمات سرور تعیین کنید.")
+        else:
+            try:
+                # Small bounded interactive scan; full scan is CLI-only.
+                call_command("scan_technical_seo", limit=3, inspect_limit=0)
+                messages.success(request, "بررسی نمونه انجام شد.")
+            except CommandError:
+                messages.error(request, "بررسی انجام نشد؛ تنظیمات سرور را بررسی کنید.")
+        return redirect("platform_admin:seo_technical")
+    scan = TechnicalSEOScan.objects.filter(origin=base).first() if base else None
+    rows = scan.results if scan else []
+    labels = {"http_error":"خطای HTTP", "redirect":"تغییر مسیر", "fetch_failed":"عدم دریافت پاسخ",
+              "body_limit":"حجم بیش از حد بررسی", "missing_title":"عنوان خالی", "missing_meta":"توضیح متا خالی",
+              "h1":"تعداد H1 غیر از یک", "missing_canonical":"Canonical خالی", "external_canonical":"Canonical خارج از دامنه",
+              "missing_alt":"تصویر بدون ویژگی alt", "invalid_jsonld":"JSON-LD نامعتبر", "noindex":"دستور عدم ایندکس",
+              "invalid_sitemap":"نقشه سایت نامعتبر", "invalid_robots":"ساختار robots نامعتبر",
+              "unexpected_content":"نوع محتوای غیرمنتظره", "broken_link":"لینک خراب در نمونه",
+              "duplicate_title":"عنوان تکراری", "duplicate_description":"توضیح تکراری"}
+    critical = {"http_error","fetch_failed","invalid_sitemap","invalid_robots"}
+    counts = {key:sum(key in row["issues"] for row in rows) for key in labels}
+    score = round(100 * sum(not row["issues"] for row in rows) / len(rows)) if rows else None
+    inspected = [row for row in rows if row.get("index") and row["index"].get("verdict")]
+    kpis = [("سلامت نمونه", score, "shield-check", "درصد صفحات بدون هشدار ثبت‌شده"),
+            ("مسیرهای بررسی‌شده", len(rows) if scan else None, "files", "نمونه محدود"),
+            ("خطاهای بحرانی", sum(counts[k] for k in critical) if scan else None, "shield-alert", "تعداد رخداد"),
+            ("هشدارها", sum(counts[k] for k in labels if k not in critical) if scan else None, "triangle-alert", "تعداد رخداد"),
+            ("ایندکس تأییدشده در نمونه", sum(r["index"]["verdict"]=="PASS" for r in inspected) if inspected else None, "file-check", f"{len(inspected)} URL بررسی‌شده توسط گوگل"),
+            ("لینک خراب", sum(len(r["broken"]) for r in rows) if scan else None, "unlink", "در محدوده نمونه")]
+    q = request.GET.get("q","").strip()[:120]
+    issue = request.GET.get("issue","")
+    for row in rows:
+        row["labels"] = [labels.get(k,k) for k in row["issues"]]
+    filtered = [r for r in rows if (not q or q.casefold() in r["path"].casefold()) and (not issue or issue in r["issues"])]
+    return render(request,"platform_admin/technical_seo.html", {
+        "base":base, "scan":scan, "kpis":kpis, "rows":filtered, "q":q, "issue":issue,
+        "issues":[(k,labels[k],n) for k,n in counts.items() if n],
+        "files":[r for r in rows if r["path"] in (reverse("website:robots"),reverse("website:sitemap"))],
+        "history":TechnicalSEOScan.objects.filter(origin=base)[:5] if base else [],
+    })

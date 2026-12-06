@@ -1,0 +1,4 @@
+# Technical SEO audit
+Set BEAUTYOS_SEO_ORIGIN to the trusted public HTTPS site origin (not a local or private service). Only deployment operators configure it. Use a network egress policy to restrict the worker to the public site and Google APIs. No redirect following, arbitrary link fetching, cookies or authentication to the public site.
+Run migrate, then python manage.py scan_technical_seo --limit 30 --inspect-limit 10.
+Schedule that command daily using the existing server scheduler, with overlap prevention. The manual panel button scans only three paths. The scanner checks a bounded sitemap-derived inventory, not every site URL. Google inspection is optional and uses existing credentials, with a maximum of 20 requests per invocation. It does not represent total indexed URLs. No paid API, no content changes. Core Web Vitals, mobile browser testing, full robots rules evaluation, comprehensive crawling and scheduled automation deployment are not implemented.

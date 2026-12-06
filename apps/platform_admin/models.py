@@ -789,3 +789,13 @@ class SavedAudience(TimeStampedModel):
     name = models.CharField(max_length=120)
     criteria = models.JSONField(default=dict)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.SET_NULL,null=True,related_name="saved_platform_audiences")
+
+
+class TechnicalSEOScan(models.Model):
+    created_at = models.DateTimeField(auto_now_add=True)
+    origin = models.URLField(max_length=500)
+    results = models.JSONField(default=list)
+    coverage = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
