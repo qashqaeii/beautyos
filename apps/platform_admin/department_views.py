@@ -79,7 +79,10 @@ def department(request, slug):
             ("پیام جدید سایت", ContactInquiry.objects.filter(status=ContactInquiry.Status.NEW).count()),
         ]
     elif slug == "content":
-        metrics = [("مقاله منتشرشده", BlogPost.published_qs().count())]
+        from apps.platform_admin.content_workspace import workspace_context
+        return render(request, "platform_admin/content_workspace.html", {
+            "department": current, **workspace_context(request.GET, now=now),
+        })
     elif slug == "system":
         metrics = [("کاربران ثبت‌شده", User.objects.count()), ("مدیر فعال پلتفرم", User.objects.filter(is_active=True,is_superuser=True).count())]
     return render(request, "platform_admin/department.html", {"department":current,"metrics":metrics,"actions":actions})

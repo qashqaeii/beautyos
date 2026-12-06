@@ -84,3 +84,29 @@ def test_finance_workspace_uses_ledger_totals_and_existing_destinations(client, 
     assert "نقشه توسعه این دپارتمان" not in response.content.decode()
     assert reverse("platform_admin:saas_finance") in response.content.decode()
     assert all(link.startswith("/control/") for _, _, links in response.context["groups"] for _, link in links)
+
+
+@pytest.mark.django_db
+def test_content_workspace_scopes_reports_and_distinguishes_missing(client):
+    from apps.accounts.models import User
+    from apps.platform_admin.models import SEOReportRow
+    from django.utils import timezone
+    operator = User.objects.create_superuser(phone="+989101010086", full_name="مدیر", password="content-test")
+    client.force_login(operator)
+    url = reverse("platform_admin:department", kwargs={"slug":"content"})
+    response = client.get(url)
+    assert response.status_code == 200
+    assert response.context["kpis"][0][1] is None
+    assert response.context["kpis"][3][1] is None
+    assert len(response.context["groups"]) == 4
+    assert "نقشه توسعه این دپارتمان" not in response.content.decode()
+    for path, clicks in [("/a", 0), ("/b", 50)]:
+        SEOReportRow.objects.create(source="gsc", property_key="example", day=timezone.localdate(), path=path, visits=clicks, impressions=100, position=5, evidence="manual")
+    response = client.get(url, {"property":"example", "path":"/a", "days":"7"})
+    assert response.status_code == 200
+    assert response.context["kpis"][0][1] == 0
+    assert response.context["kpis"][1][1] == 100
+    assert response.context["coverage"] == 1
+    assert response.context["kpis"][2][1] == 5
+    assert response.context["kpis"][3][1] is None
+    assert client.get(url).context["kpis"][0][1] is None
