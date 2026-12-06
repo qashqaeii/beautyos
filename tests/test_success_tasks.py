@@ -39,3 +39,19 @@ def test_followup_workspace_modal_and_filters(client, admin_user, owner_membersh
     assert b'id="sub-plan-dialog"' in response.content
     response = client.get(url, {"complete": task.pk})
     assert response.context["complete"] == task
+
+
+@pytest.mark.django_db
+def test_followup_empty_states_and_completion_filter(client, admin_user, owner_membership):
+    client.force_login(admin_user)
+    url = reverse("platform_admin:success_tasks")
+    response = client.get(url)
+    assert not response.context["has_tasks"]
+    assert not response.context["filters_active"]
+    task = CustomerSuccessTask.objects.create(salon=owner_membership.salon, kind="renewal", note="followup", due_at=timezone.now(), created_by=admin_user)
+    response = client.get(url, {"q": "no-match"})
+    assert response.context["has_tasks"]
+    assert response.context["filters_active"]
+    assert not response.context["page"].object_list
+    response = client.post(reverse("platform_admin:success_task_complete", args=[task.pk]) + "?status=overdue", {"outcome":"done"})
+    assert response.url == url + "?status=overdue"

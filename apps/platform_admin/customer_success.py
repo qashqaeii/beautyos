@@ -1,3 +1,4 @@
+from django.urls import reverse
 """Observable customer health, not a predictive churn model."""
 from datetime import timedelta
 from django.db.models import Count, Max, Q
@@ -156,7 +157,7 @@ def tasks(request):
                 form.add_error("kind", "برای این سالن و موضوع، پیگیری باز وجود دارد.")
             else:
                 task.save()
-                return redirect("platform_admin:success_tasks")
+                return redirect(reverse("platform_admin:success_tasks") + "?" + urlencode({k: request.GET[k] for k in ("salon", "kind", "q", "status") if k in request.GET}))
     qs = CustomerSuccessTask.objects.select_related("salon", "owner")
     if salon:
         qs = qs.filter(salon=salon)
@@ -203,6 +204,8 @@ def tasks(request):
         "salon": salon, "kind": kind, "status": status, "overdue": counts["overdue"], "q": q,
         "kinds": CustomerSuccessTask.Kind.choices, "now": now, "today": today,
         "query": query_string, "base_query": base_query, "complete": complete,
+        "has_tasks": CustomerSuccessTask.objects.exists(),
+        "filters_active": bool(salon or kind or q or status != "open"),
         "show_form": request.method == "POST" or request.GET.get("new") == "1",
         "cards": [(label, counts[key], icon, key) for key, label, icon in (
             ("open", "پیگیری باز", "clipboard-list"), ("overdue", "سررسیدشده", "clock"),
@@ -216,7 +219,7 @@ def tasks(request):
 def complete_task(request, pk):
     task = get_object_or_404(CustomerSuccessTask.objects.select_for_update(), pk=pk)
     if task.completed_at:
-        return redirect("platform_admin:success_tasks")
+        return redirect(reverse("platform_admin:success_tasks") + ("?" + urlencode({k: request.GET[k] for k in ("salon", "kind", "q", "status") if k in request.GET}) if request.GET else ""))
     outcome = request.POST.get("outcome", "").strip()
     if not outcome or len(outcome) > 2000:
         return HttpResponseBadRequest("نتیجه پیگیری الزامی است و حداکثر ۲۰۰۰ نویسه دارد.")
@@ -224,4 +227,4 @@ def complete_task(request, pk):
     task.completed_by = request.user
     task.outcome = outcome
     task.save(update_fields=["completed_at", "completed_by", "outcome", "updated_at"])
-    return redirect("platform_admin:success_tasks")
+    return redirect(reverse("platform_admin:success_tasks") + ("?" + urlencode({k: request.GET[k] for k in ("salon", "kind", "q", "status") if k in request.GET}) if request.GET else ""))
