@@ -87,26 +87,25 @@ def test_finance_workspace_uses_ledger_totals_and_existing_destinations(client, 
 
 
 @pytest.mark.django_db
-def test_content_workspace_scopes_reports_and_distinguishes_missing(client):
-    from apps.accounts.models import User
+def test_content_workspace_does_not_duplicate_search_performance(client, admin_user, settings):
     from apps.platform_admin.models import SEOReportRow
+    from apps.platform_admin.google_reporting import TOTAL, EVIDENCE
     from django.utils import timezone
-    operator = User.objects.create_superuser(phone="+989101010086", full_name="مدیر", password="content-test")
-    client.force_login(operator)
+    from datetime import timedelta
+    settings.BEAUTYOS_GSC_PROPERTY = "example"
+    settings.BEAUTYOS_SEO_ORIGIN = ""
+    client.force_login(admin_user)
     url = reverse("platform_admin:department", kwargs={"slug":"content"})
-    response = client.get(url)
+    SEOReportRow.objects.create(source="gsc", property_key="example", day=timezone.localdate()-timedelta(days=3), path=TOTAL, visits=50, impressions=100, position=5, evidence=EVIDENCE)
+    response = client.get(url, {"property":"example", "days":"7"})
     assert response.status_code == 200
-    assert response.context["kpis"][0][1] is None
-    assert response.context["kpis"][3][1] is None
-    assert len(response.context["groups"]) == 4
+    assert len(response.context["kpis"]) == 4
+    assert "series" not in response.context
+    assert "روند عملکرد ارگانیک" not in response.content.decode()
     assert "نقشه توسعه این دپارتمان" not in response.content.decode()
-    for path, clicks in [("/a", 0), ("/b", 50)]:
-        SEOReportRow.objects.create(source="gsc", property_key="example", day=timezone.localdate(), path=path, visits=clicks, impressions=100, position=5, evidence="manual")
-    response = client.get(url, {"property":"example", "path":"/a", "days":"7"})
-    assert response.status_code == 200
-    assert response.context["kpis"][0][1] == 0
-    assert response.context["kpis"][1][1] == 100
-    assert response.context["coverage"] == 1
-    assert response.context["kpis"][2][1] == 5
-    assert response.context["kpis"][3][1] is None
-    assert client.get(url).context["kpis"][0][1] is None
+    assert reverse("platform_admin:article_new") in response.content.decode()
+    assert reverse("platform_admin:seo_dashboard") in response.content.decode()
+    dashboard = client.get(reverse("platform_admin:seo_dashboard"))
+    assert dashboard.status_code == 200
+    assert dashboard.context["cards"][0][1] == 50
+    assert all("seo/audit/" not in row[2] for row in dashboard.context["actions"])

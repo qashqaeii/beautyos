@@ -30,9 +30,9 @@ DEPARTMENTS = (
         ("پرداخت ناموفق", None, ""), ("بازپرداخت‌ها", "platform_refunds", ""), ("هزینه پلتفرم", "platform_expenses", ""), ("هزینه‌های دوره‌ای", "expense_schedules", ""), ("جریان نقدی ثبت‌شده", "saas_finance", "#cash-flow"),
         ("اقتصاد مشتری CAC / LTV", "saas_finance", "#unit-economics"), ("MRR / ARR", "saas_finance", "#recurring"), ("قیمت‌گذاری", None, ""), ("بودجه و پیش‌بینی مالی", "platform_budget", ""),
     )),
-    ("content", "سئو و بازاریابی محتوا", "search", (
+    ("content", "مدیریت محتوا", "newspaper", (
         ("داشبورد سئو", "seo_dashboard", ""), ("مدیریت مقالات", "articles", ""), ("تقویم محتوا", "seo_plans", ""), ("کلمات کلیدی", "seo_keywords", ""),
-        ("صفحات فرود", "seo_landings", ""), ("تحلیل رقبا", "seo_competitors", ""), ("سرچ کنسول (ثبت گزارش)", "seo_dashboard", "#external-metrics"), ("گوگل آنالیتیکس (ثبت گزارش)", "seo_dashboard", "#external-metrics"),
+        ("صفحات فرود", "seo_landings", ""), ("تحلیل رقبا", "seo_competitors", ""), ("سرچ کنسول", "seo_dashboard", "#external-metrics"), ("گوگل آنالیتیکس", "seo_dashboard", "#external-metrics"),
         ("سلامت فنی سئو", "seo_technical", ""), ("فرصت محتوایی", "seo_keywords", "?status=idea"), ("رسانه‌ها و تصاویر", "seo_audit", "?issue=cover"), ("تبدیل محتوا", "seo_conversions", ""),
     )),
     ("social", "شبکه‌های اجتماعی", "instagram", (

@@ -6,7 +6,6 @@ from django.utils import timezone
 from apps.platform_admin.google_reporting import TOTAL, property_for, status, EVIDENCE
 from apps.platform_admin.models import SEOReportRow, SEOSearchQuery, TechnicalSEOScan
 from apps.platform_admin.technical_seo import origin
-from apps.platform_admin.seo_workspace import ISSUES, audit_queryset
 
 
 def metrics(rows):
@@ -76,6 +75,5 @@ def dashboard_context(params):
     pages = ranked(qs.filter(day__range=(start,end)).exclude(path=TOTAL),"path","visits")
     queries = ranked(SEOSearchQuery.objects.filter(property_key=prop,day__range=(start,end)) if prop else SEOSearchQuery.objects.none(),"phrase","clicks")
     opportunities = sorted([row for row in queries if row["position"] is not None and 4<=row["position"]<=20 and (row["impressions"] or 0)>=100],key=lambda r:-r["impressions"])[:5]
-    actions = [(label,audit_queryset().filter(rule).count(),links("seo_audit")+"?issue="+key) for key,(label,rule) in ISSUES.items()]
-    actions += [("مسیرهای دارای هشدار فنی",sum(bool(r["issues"]) for r in rows),tech),("URLهای بررسی‌شده بدون تأیید ایندکس",sum(r["index"]["verdict"]!="PASS" for r in inspected),tech)]
+    actions = [("مسیرهای دارای هشدار فنی",sum(bool(r["issues"]) for r in rows),tech),("URLهای بررسی‌شده بدون تأیید ایندکس",sum(r["index"]["verdict"]!="PASS" for r in inspected),tech)]
     return {"days":days,"periods":(7,30,90),"metric":metric,"metric_options":zip(keys,labels),"start":start,"end":end,"coverage":len(current),"cards":cards,"chart":chart,"lines":lines,"maximum":round(maximum,2),"pages":pages[:5],"queries":queries[:5],"opportunities":opportunities,"actions":[a for a in actions if a[1]],"gsc":status("gsc"),"ga4":status("ga4"),"scan":scan,"comparable":comparable}
