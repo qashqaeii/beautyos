@@ -9,6 +9,9 @@
 <link rel="stylesheet" href="{% static 'css/platform-sales.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">
 <link rel="stylesheet" href="{% static 'css/platform-final.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">
 {% endblock %}
+{% block shared_visual_styles %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/platform-visual-system.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-visual1">
+{% endblock %}
 {% block body %}
 <div class="pc-shell pc-shell--executive">
   <a class="pc-skip" href="#pc-content">رفتن به محتوا</a>

@@ -1,0 +1,90 @@
+/* Shared visual contract for the central platform only.
+   Loaded after page-specific styles to reconcile legacy KPI variants.
+   Important declarations intentionally override historical important white text.
+   Semantic status colors, financial values, layouts and business logic are unchanged. */
+.pc-shell.pc-shell--executive {
+  --pv-card:#fffdfc;
+  --pv-border:#e9ddda;
+  --pv-ink:#4c3a37;
+  --pv-muted:#6e5a56;
+  --pv-accent:#9b6c63;
+  --pv-tint:#f4e8e4;
+  --pv-highlight:#e8d4cf;
+  --pv-highlight-border:#bc9188;
+  --pv-highlight-ink:#6a4540;
+  --pv-icon-highlight:#e2c9c2;
+  --pv-healthy:#7e9f8a;
+  --pv-attention:#c79b57;
+  --pv-unknown:#9d948e;
+  --pv-inactive:#d8d1cd;
+  --pc-surface:var(--pv-card);
+  --pc-border:var(--pv-border);
+  --pc-ink:var(--pv-ink);
+  --pc-muted:var(--pv-muted);
+}
+.pc-shell.pc-shell--executive .pc-content :is(.pc-kpi,.pc-exec__kpi,.pc-directory__kpi,.lead-kpi,.cc-kpi,.cs-kpi,.st-kpi,.at-kpi,.fn-kpi,.bd-kpi,.mr-kpi,.rf-kpi,.gi-kpi,.cd-kpi,.cp-kpi,.exp-kpi,.fc-kpis>.fc-card) {
+  --pv-tile-bg:var(--pv-card);
+  --pv-tile-line:var(--pv-border);
+  --pv-tile-ink:var(--pv-ink);
+  --pv-tile-label:var(--pv-muted);
+  --pv-tile-icon:var(--pv-accent);
+  --pv-tile-icon-bg:var(--pv-tint);
+  box-sizing:border-box;
+  min-width:0;
+  border-radius:14px;
+  border:1px solid var(--pv-tile-line)!important;
+  background:var(--pv-tile-bg)!important;
+  color:var(--pv-tile-ink)!important;
+  box-shadow:0 2px 8px rgb(76 58 55 / 4%)!important;
+}
+.pc-shell.pc-shell--executive .pc-content :is(.pc-kpi,.pc-exec__kpi,.pc-directory__kpi,.lead-kpi,.cc-kpi,.cs-kpi,.st-kpi,.at-kpi,.fn-kpi,.bd-kpi,.mr-kpi,.rf-kpi,.gi-kpi,.cd-kpi,.cp-kpi,.exp-kpi,.fc-kpis>.fc-card):is(.pc-kpi--primary,.pc-exec__kpi--featured,.is-current,.lead-featured,.cc-primary,.cs-primary,.st-featured,.at-primary,.fn-primary,.bd-primary,.mr-primary,.rf-primary,.fc-primary),.pc-shell.pc-shell--executive .pc-content :is(.cd-kpi,.cp-kpi,.exp-kpi):nth-child(2),.pc-shell.pc-shell--executive .pc-content .gi-kpi:nth-child(5) {
+  --pv-tile-bg:var(--pv-highlight);
+  --pv-tile-line:var(--pv-highlight-border);
+  --pv-tile-ink:var(--pv-highlight-ink);
+  --pv-tile-label:var(--pv-highlight-ink);
+  --pv-tile-icon:#80544c;
+  --pv-tile-icon-bg:var(--pv-icon-highlight);
+}
+.pc-shell.pc-shell--executive .pc-content :is(.pc-kpi,.pc-exec__kpi,.pc-directory__kpi,.lead-kpi,.cc-kpi,.cs-kpi,.st-kpi,.at-kpi,.fn-kpi,.bd-kpi,.mr-kpi,.rf-kpi,.gi-kpi,.cd-kpi,.cp-kpi,.exp-kpi,.fc-kpis>.fc-card) :is(span,p,small):not([class*="status"]):not([class*="badge"]) {
+  color:var(--pv-tile-label)!important;
+}
+.pc-shell.pc-shell--executive .pc-content :is(.pc-kpi,.pc-exec__kpi,.pc-directory__kpi,.lead-kpi,.cc-kpi,.cs-kpi,.st-kpi,.at-kpi,.fn-kpi,.bd-kpi,.mr-kpi,.rf-kpi,.gi-kpi,.cd-kpi,.cp-kpi,.exp-kpi,.fc-kpis>.fc-card) strong:not(.is-good):not(.is-warn):not([class*="status"]) {
+  color:var(--pv-tile-ink)!important;
+  font-variant-numeric:tabular-nums;
+  font-weight:700;
+  line-height:1.2;
+  overflow-wrap:anywhere;
+}
+.pc-shell.pc-shell--executive .pc-content :is(.pc-kpi,.pc-exec__kpi,.pc-directory__kpi,.lead-kpi,.cc-kpi,.cs-kpi,.st-kpi,.at-kpi,.fn-kpi,.bd-kpi,.mr-kpi,.rf-kpi,.gi-kpi,.cd-kpi,.cp-kpi,.exp-kpi,.fc-kpis>.fc-card) :is(svg,i[data-lucide]) {
+  color:var(--pv-tile-icon)!important;
+  flex-shrink:0;
+}
+.pc-shell.pc-shell--executive .pc-content :is(.pc-kpi,.pc-exec__kpi,.pc-directory__kpi,.lead-kpi,.cc-kpi,.cs-kpi,.st-kpi,.at-kpi,.fn-kpi,.bd-kpi,.mr-kpi,.rf-kpi,.gi-kpi,.cd-kpi,.cp-kpi,.exp-kpi,.fc-kpis>.fc-card) :is(.cs-icon,.st-kpi-icon) {
+  background:var(--pv-tile-icon-bg)!important;
+  color:var(--pv-tile-icon)!important;
+  width:34px;height:34px;flex:0 0 34px;
+  border-radius:9px;
+}
+.pc-shell.pc-shell--executive .pc-content :is(.cs-kpis,.st-kpis,.bd-kpis,.mr-kpis,.at-kpis,.fn-kpis,.rf-kpis,.gi-kpis,.cd-kpis,.cp-kpis,.exp-kpis,.fc-kpis,.pc-kpis,.pc-exec__kpis,.pc-directory__kpis,.lead-kpis,.cc-kpis,.feedback-kpis) {
+  gap:12px;
+}
+.pc-shell.pc-shell--executive .pc-content :is(.pc-kpi,.pc-exec__kpi,.pc-directory__kpi,.lead-kpi,.cc-kpi,.cs-kpi,.st-kpi,.at-kpi,.fn-kpi,.bd-kpi,.mr-kpi,.rf-kpi,.gi-kpi,.cd-kpi,.cp-kpi,.exp-kpi,.fc-kpis>.fc-card):is(a,button):hover {border-color:var(--pv-highlight-border)!important;}
+.pc-shell.pc-shell--executive .pc-content :is(.pc-kpi,.pc-exec__kpi,.pc-directory__kpi,.lead-kpi,.cc-kpi,.cs-kpi,.st-kpi,.at-kpi,.fn-kpi,.bd-kpi,.mr-kpi,.rf-kpi,.gi-kpi,.cd-kpi,.cp-kpi,.exp-kpi,.fc-kpis>.fc-card):is(a,button)[aria-current] {box-shadow:inset 0 0 0 1px var(--pv-highlight-border)!important;}
+.pc-shell.pc-shell--executive .pc-content :is(.pc-kpi,.pc-exec__kpi,.pc-directory__kpi,.lead-kpi,.cc-kpi,.cs-kpi,.st-kpi,.at-kpi,.fn-kpi,.bd-kpi,.mr-kpi,.rf-kpi,.gi-kpi,.cd-kpi,.cp-kpi,.exp-kpi,.fc-kpis>.fc-card):is(a,button):focus-visible {outline:2px solid #80544c!important;outline-offset:3px;}
+.pc-shell.pc-shell--executive .pc-content .au-item {background:var(--pv-card);border-color:var(--pv-border);color:var(--pv-ink);}
+.pc-shell.pc-shell--executive .pc-content .au-item[aria-current=page] {background:var(--pv-highlight);border-color:var(--pv-highlight-border);color:var(--pv-highlight-ink);}
+.pc-shell.pc-shell--executive .pc-content .cs-priority {background:#fcf8f7;padding:8px 10px;border-radius:9px;}
+.pc-shell.pc-shell--executive .pc-content .cs-priority:hover {background:var(--pv-tint);}
+.pc-shell.pc-shell--executive .pc-content .cs-priority>.cs-icon {flex:0 0 34px!important;width:34px!important;height:34px;background:var(--pv-tint);color:var(--pv-accent);}
+.pc-shell.pc-shell--executive .pc-content .cs-priority>span:not(.cs-icon) {flex:1;min-width:0;}
+.pc-shell.pc-shell--executive .pc-content .cs-ring-active {stroke:var(--pv-healthy);--dot:var(--pv-healthy);}
+.pc-shell.pc-shell--executive .pc-content .cs-ring-attention {stroke:var(--pv-attention);--dot:var(--pv-attention);}
+.pc-shell.pc-shell--executive .pc-content .cs-ring-unknown {stroke:var(--pv-unknown);--dot:var(--pv-unknown);}
+.pc-shell.pc-shell--executive .pc-content .cs-ring-disabled {stroke:var(--pv-inactive);--dot:var(--pv-inactive);}
+.pc-shell.pc-shell--executive .pc-content :is(.cs-tool .cs-icon,.pc-exec__brand-icon,.pc-directory__mark) {background:var(--pv-tint);color:var(--pv-accent);}
+.pc-shell.pc-shell--executive :is(.sub-dialog,.assign-dialog) {scrollbar-color:var(--pv-highlight-border) var(--pv-tint);scrollbar-width:thin;}
+.pc-shell.pc-shell--executive :is(.sub-dialog,.assign-dialog) .sub-modal-head {background:linear-gradient(115deg,var(--pv-tint),var(--pv-card));color:var(--pv-ink);border-color:var(--pv-border);}
+@media(max-width:650px){
+.pc-shell.pc-shell--executive .pc-content :is(.cs-kpis,.st-kpis,.bd-kpis,.mr-kpis,.at-kpis,.fn-kpis,.rf-kpis,.gi-kpis,.cd-kpis,.cp-kpis,.exp-kpis,.fc-kpis,.pc-kpis,.pc-exec__kpis,.pc-directory__kpis,.lead-kpis,.cc-kpis,.feedback-kpis){gap:8px;}
+}
+@media(prefers-reduced-motion:reduce){.pc-shell.pc-shell--executive .pc-content :is(.pc-kpi,.pc-exec__kpi,.pc-directory__kpi,.lead-kpi,.cc-kpi,.cs-kpi,.st-kpi,.at-kpi,.fn-kpi,.bd-kpi,.mr-kpi,.rf-kpi,.gi-kpi,.cd-kpi,.cp-kpi,.exp-kpi,.fc-kpis>.fc-card){animation:none!important;transition:none!important;}}
