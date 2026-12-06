@@ -66,14 +66,12 @@ def department(request, slug):
         ]
         actions = followup_queue(now=now)
     elif slug == "finance":
-        health = subscription_health(now=now)
-        paid = PlatformSubscriptionOrder.objects.filter(status=PlatformSubscriptionOrder.Status.VERIFIED, verified_at__lte=now)
-        metrics = [
-            ("اشتراک معتبر زمانی", health["valid_active"]),
-            ("انقضا تا ۷ روز", health["expiring_soon"]),
-            ("سفارش تأییدشده", paid.count()),
-            ("فروش تأییدشده ۳۰ روز اخیر (تومان)", paid.filter(verified_at__gte=now-timedelta(days=30)).aggregate(total=Sum("amount_toman"))["total"] or 0),
-        ]
+        from apps.platform_admin.finance_workspace import workspace_context
+        raw = request.GET.get("days", "30")
+        days = int(raw) if raw in ("7", "30", "90") else 30
+        return render(request, "platform_admin/finance_workspace.html", {
+            "department": current, **workspace_context(days=days, now=now),
+        })
     elif slug == "support":
         metrics = [
             ("درخواست باز", SupportTicket.objects.filter(status=SupportTicket.Status.OPEN).count()),

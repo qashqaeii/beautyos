@@ -67,3 +67,20 @@ def test_customer_workspace_empty_actions_and_ring(client):
     assert response.status_code == 200
     assert all(a[1] > 0 for a in response.context["action_rows"])
     assert abs(sum(h["arc"] for h in response.context["health"]) - (100 if response.context["health_total"] else 0)) < 0.001
+
+
+@pytest.mark.django_db
+def test_finance_workspace_uses_ledger_totals_and_existing_destinations(client, admin_user):
+    from apps.platform_admin.saas_finance import finance_metrics
+    client.force_login(admin_user)
+    response = client.get(reverse("platform_admin:department", kwargs={"slug": "finance"}), {"days": "7"})
+    assert response.status_code == 200
+    assert response.context["days"] == 7
+    report = finance_metrics(days=7)
+    cards = response.context["kpis"]
+    assert [row[1] for row in cards] == [report["net_receipts"], report["costs"]["total"], report["net_recorded_cash"], report["health"]["valid_active"], report["health"]["expiring_soon"], report["mrr"]]
+    assert len(response.context["groups"]) == 4
+    assert all(row[1] > 0 for row in response.context["actions"])
+    assert "نقشه توسعه این دپارتمان" not in response.content.decode()
+    assert reverse("platform_admin:saas_finance") in response.content.decode()
+    assert all(link.startswith("/control/") for _, _, links in response.context["groups"] for _, link in links)
