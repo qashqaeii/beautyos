@@ -35,17 +35,8 @@ ISSUES = {
 @platform_required
 @require_GET
 def dashboard(request):
-    today=timezone.localdate()
-    now=timezone.now()
-    plans=EditorialPlan.objects.exclude(published_plan_rule(now))
-    return render(request,"platform_admin/seo_dashboard.html",{
-        "published":BlogPost.published_qs().count(),"drafts":BlogPost.objects.filter(status="draft").count(),
-        "overdue":plans.filter(scheduled_on__lt=today).count(),
-        "upcoming":plans.filter(scheduled_on__range=(today,today+timedelta(days=7))).count(),
-        "ideas":SEOKeyword.objects.filter(status="idea").count(),
-        "issues":[{"key":key,"label":label,"count":audit_queryset().filter(rule).count()} for key,(label,rule) in ISSUES.items()],
-        "recent":plans.select_related("keyword","article")[:10],
-    })
+    from apps.platform_admin.seo_dashboard import dashboard_context
+    return render(request, "platform_admin/seo_dashboard.html", dashboard_context(request.GET))
 
 
 class KeywordForm(forms.ModelForm):

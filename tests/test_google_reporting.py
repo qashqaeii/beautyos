@@ -13,14 +13,18 @@ def test_gsc_sync_idempotent(settings):
         keys = [day.isoformat()]
         if "page" in json["dimensions"]:
             keys.append("https://example.com/")
+        if "query" in json["dimensions"]:
+            keys.append("beautyos")
         result = Mock()
         result.json.return_value = {"rows":[{"keys":keys,"clicks":4,"impressions":20,"position":5}]}
         return result
     client.post.side_effect = response
-    assert sync_day(client, "gsc", day) == 2
-    assert sync_day(client, "gsc", day) == 2
+    assert sync_day(client, "gsc", day) == 3
+    assert sync_day(client, "gsc", day) == 3
     assert SEOReportRow.objects.count() == 2
     assert SEOReportRow.objects.get(path=TOTAL).visits == 4
+    from apps.platform_admin.models import SEOSearchQuery
+    assert SEOSearchQuery.objects.get().phrase == "beautyos"
 
 @pytest.mark.django_db
 def test_missing_gsc_rows_are_not_zero(settings):

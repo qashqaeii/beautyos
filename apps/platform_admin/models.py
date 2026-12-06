@@ -799,3 +799,15 @@ class TechnicalSEOScan(models.Model):
 
     class Meta:
         ordering = ["-created_at", "-pk"]
+
+
+class SEOSearchQuery(models.Model):
+    property_key = models.CharField(max_length=200)
+    day = models.DateField()
+    phrase = models.CharField(max_length=500)
+    clicks = models.PositiveBigIntegerField()
+    impressions = models.PositiveBigIntegerField()
+    position = models.DecimalField(max_digits=10, decimal_places=3, null=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["property_key", "day", "phrase"], name="plat_seo_query_unique")]

@@ -5,7 +5,7 @@ from urllib.parse import quote
 from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
-from apps.platform_admin.models import SEOReportRow
+from apps.platform_admin.models import SEOReportRow, SEOSearchQuery
 
 TOTAL = "@site-total"
 SCOPES = ["https://www.googleapis.com/auth/webmasters.readonly",
@@ -76,10 +76,12 @@ def ga_rows(client, prop, day, pages=False):
 
 def sync_day(client, source, day):
     prop = property_for(source)
+    queries = []
     if source == "gsc":
         rows = list(gsc_rows(client, prop, day))
         if rows:
             rows += list(gsc_rows(client, prop, day, "page"))
+            queries = list(gsc_rows(client, prop, day, "query"))
     elif source == "ga4":
         rows = list(ga_rows(client, prop, day))
         if rows:
@@ -91,7 +93,10 @@ def sync_day(client, source, day):
         for path, values in rows:
             SEOReportRow.objects.update_or_create(source=source, property_key=prop,
                 day=day, path=path, defaults=values)
-    return len(rows)
+        if source == 'gsc' and rows:
+            SEOSearchQuery.objects.filter(property_key=prop, day=day).delete()
+            SEOSearchQuery.objects.bulk_create([SEOSearchQuery(property_key=prop, day=day, phrase=phrase, clicks=data['visits'], impressions=data['impressions'], position=data['position']) for phrase, data in queries])
+    return len(rows) + len(queries)
 
 def sync(source, days=7, client=None):
     if not configured(source):
