@@ -1,4 +1,8 @@
 {% extends "layouts/public_site.html" %}
+{% load static %}
+{% block public_shell_modifier %}journal-editorial{% endblock %}
+{% block public_announcement %}{% endblock %}
+{% block final_page_styles %}<link rel="stylesheet" href="{% static 'css/journal-editorial.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-journal1">{% endblock %}
 {% block title %}مجله مدیریت سالن زیبایی · {{ BEAUTYOS_PRODUCT_NAME }}{% endblock %}
 {% block public_content %}
 <section class="pub3-blog">
@@ -8,11 +12,11 @@
     </nav>
     <header class="pub3-blog__hero">
       <div>
-        <span class="pub3-eyebrow"><i data-lucide="book-open-text" aria-hidden="true"></i> BEAUTYOS JOURNAL</span>
-        <h1>مجله مدیریت سالن‌های زیبایی</h1>
+        <span class="pub3-eyebrow"><i data-lucide="book-open-text" aria-hidden="true"></i> دانش، زیبایی و مدیریت</span>
+        <h1>مجله تخصصی <span>مدیریت سالن زیبایی</span></h1>
         <p>از سامان‌دهی نوبت‌ها تا تجربه بهتر مشتری؛ راهنماهای کاربردی برای مدیریت و رشد سالن زیبایی زنانه.</p>
       </div>
-      <div class="pub3-blog__illustration" aria-hidden="true"><i data-lucide="book-open"></i><span>دانش و تجربه</span></div>
+      <div class="journal-art" aria-hidden="true"><svg viewBox="0 0 320 190" xmlns="http://www.w3.org/2000/svg"><ellipse cx="160" cy="162" rx="116" ry="13" fill="#d6b4a4" opacity=".35"/><g transform="rotate(-8 151 95)"><rect x="48" y="30" width="208" height="128" rx="8" fill="#a77c73"/><path d="M152 45 Q106 28 55 43 V145 Q106 130 152 148 Q199 130 249 145 V43 Q200 28 152 45Z" fill="#fffcfa" stroke="#ddc5b8"/><path d="M152 45 V148" stroke="#d9b9ad"/><rect x="66" y="52" width="72" height="54" rx="4" fill="#e9d5ca"/><path d="M72 99 Q94 48 130 99" fill="#c69c89"/><path d="M168 60H231 M168 69H222 M168 83H235 M168 92H218 M168 106H230 M168 115H214 M68 117H135 M68 127H122" stroke="#bda49a" stroke-width="3" stroke-linecap="round"/></g><path d="M266 39Q286 65 268 111 M276 69Q251 50 253 35Q278 42 276 69 M273 89Q298 74 303 57Q279 58 273 89" fill="#c3b5a1" stroke="#a39680" stroke-width="1.5"/><circle cx="31" cy="51" r="3" fill="#b98e7e"/><path d="M30 30V42M24 36H36" stroke="#a77c73" stroke-width="2"/></svg><span>مجله BeautyOS</span></div>
     </header>
 
     <div class="pub3-blog__toolbar">
@@ -27,32 +31,30 @@
       <a href="{% url 'website:blog' %}" class="pub3-blog__clear"><i data-lucide="x"></i> حذف فیلترها</a>
       {% endif %}
     </div>
-    {% if categories %}
     <nav class="pub3-blog__categories" aria-label="دسته‌بندی مقالات">
       <a href="{% url 'website:blog' %}{% if q %}?q={{ q|urlencode }}{% endif %}" class="{% if not active_category %}is-active{% endif %}" {% if not active_category %}aria-current="page"{% endif %}>همه موضوعات</a>
       {% for cat in categories %}
       <a href="{% url 'website:blog' %}?category={{ cat|urlencode }}{% if q %}&q={{ q|urlencode }}{% endif %}" class="{% if active_category == cat %}is-active{% endif %}" {% if active_category == cat %}aria-current="page"{% endif %}>{{ cat }}</a>
       {% endfor %}
     </nav>
-    {% endif %}
 
     <div class="pub3-blog__section-heading">
-      <div><span class="pub3-eyebrow">ARTICLES</span><h2>{% if q %}نتایج جستجو{% elif active_category %}مقالات {{ active_category }}{% else %}تازه‌ترین مقالات{% endif %}</h2></div>
+      <div><span class="pub3-eyebrow">مطالعه و یادگیری</span><h2>{% if q %}نتایج جستجو{% elif active_category %}مقالات {{ active_category }}{% else %}تازه‌ترین مقالات{% endif %}</h2></div>
       <span>{{ results_count|fa_num }} مقاله</span>
     </div>
 
     {% if posts %}
-    <div class="pub3-blog__grid">
+    <div class="pub3-blog__grid{% if not q and not active_category and page_obj.number == 1 %} journal-grid--featured{% endif %}">
       {% for post in posts %}
-      {% include "website/partials/blog_card.html" with post=post %}
+      {% if forloop.first and not q and not active_category and page_obj.number == 1 %}{% include "website/partials/blog_card.html" with post=post featured=True %}{% else %}{% include "website/partials/blog_card.html" with post=post %}{% endif %}
       {% endfor %}
     </div>
     {% else %}
     <div class="pub3-blog__empty">
-      <i data-lucide="search-x" aria-hidden="true"></i>
-      <h2>{% if q or active_category %}مقاله‌ای با این مشخصات پیدا نشد{% else %}مقالات به‌زودی منتشر می‌شوند{% endif %}</h2>
-      <p>{% if q or active_category %}عبارت یا دسته‌بندی دیگری را امتحان کنید.{% else %}راهنماها و نکات کاربردی مدیریت سالن را همین‌جا دنبال کنید.{% endif %}</p>
-      {% if q or active_category %}<a class="pub3-button pub3-button--soft" href="{% url 'website:blog' %}">نمایش همه مقالات</a>{% endif %}
+      <span class="journal-empty-icon"><i data-lucide="{% if q or active_category %}search-x{% else %}book-open{% endif %}" aria-hidden="true"></i></span>
+      <h2>{% if q %}نتیجه‌ای برای جستجوی شما پیدا نشد{% elif active_category %}هنوز مقاله‌ای در این موضوع منتشر نشده{% else %}در حال آماده‌سازی مطالب ارزشمند برای شما{% endif %}</h2>
+      <p>{% if q or active_category %}عبارت یا دسته‌بندی دیگری را امتحان کنید.{% else %}به‌زودی راهنماهای تخصصی مدیریت، رشد و بازاریابی سالن‌های زیبایی را اینجا بخوانید.{% endif %}</p>
+      {% if q or active_category %}<a class="pub3-button pub3-button--soft" href="{% url 'website:blog' %}">نمایش همه مقالات</a>{% else %}<a class="pub3-button pub3-button--soft" href="{% url 'website:features' %}">آشنایی با امکانات BeautyOS</a>{% endif %}
     </div>
     {% endif %}
 
@@ -68,7 +70,7 @@
     </nav>
     {% endif %}
 
-    <aside class="pub3-blog__cta"><div><span class="pub3-eyebrow">YOUR BEAUTY BUSINESS</span><h2>دانش را به نظم روزانه سالن تبدیل کنید.</h2><p>نوبت‌ها، مشتریان و تیم را از یک فضای هماهنگ مدیریت کنید.</p></div><a href="{% url 'accounts:register' %}" class="pub3-button pub3-button--primary">شروع با BeautyOS <i data-lucide="arrow-up-left"></i></a></aside>
+    <aside class="pub3-blog__cta"><div><span class="pub3-eyebrow">از دانش تا عمل</span><h2>دانش را به نظم روزانه سالن تبدیل کنید.</h2><p>نوبت‌ها، مشتریان و تیم را از یک فضای هماهنگ مدیریت کنید.</p></div><a href="{% url 'accounts:register' %}" class="pub3-button pub3-button--primary">ثبت‌نام سالن <i data-lucide="arrow-up-left"></i></a></aside>
   </div>
 </section>
 {% endblock %}
