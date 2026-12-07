@@ -29,6 +29,9 @@ def department(request, slug):
     current = next((d for d in departments() if d["slug"] == slug), None)
     if current is None:
         raise Http404
+    if slug == "social":
+        from apps.platform_admin.social_workspace import dashboard
+        return dashboard(request)
     if slug == "growth":
         groups = [["Marketing Intelligence","تحلیل عملکرد جذب","chart-no-axes-combined",[["داشبورد بازاریابی","growth_dashboard","","chart-no-axes-combined","شاخص‌های جذب و هزینه مشتری"],["قیف تبدیل","conversion_funnel","","filter","تحلیل مراحل تبدیل"],["منابع ثبت‌شده جذب","growth_dashboard","#sources","chart-bar","برچسب‌های واقعی ثبت‌شده در CRM"]]],["Acquisition Management","مدیریت جذب و کمپین","target",[["بانک سرنخ‌ها","sales_list","","users","دسترسی به CRM فروش موجود"],["کمپین‌ها","marketing_campaigns","","megaphone","برنامه‌ریزی و مدیریت کمپین"],["بخش‌بندی مخاطبان","audience_segments","","list-filter","گروه‌بندی مخاطبان"]]],["Attribution & Tracking","ردیابی و انتساب","git-branch",[["کانال‌های بازاریابی","marketing_channels","","radio","تعریف کانال‌های رسمی"],["لینک‌ساز UTM","utm_builder","","link","ساخت لینک ردیابی"],["انتساب ثبت‌نام و خرید","marketing_attribution","","scan-search","انتساب ثبت‌نام و خرید تأییدشده"]]],["Growth Engineering","مهندسی رشد","flask-conical",[["آزمایش‌های رشد","growth_experiments","","flask-conical","مدیریت فرضیه‌ها و آزمایش‌ها"],["معرفی مشتریان","referrals","","share-2","بازاریابی ارجاعی"],["کدهای تخفیف","subscription_coupons","","ticket-percent","مدیریت تخفیف اشتراک"]]],["Marketing Economics","اقتصاد بازاریابی","wallet",[["بودجه بازاریابی","platform_budget","#marketing-budget","wallet","بودجه در مرکز مالی موجود"],["بازده نقدی بازاریابی","marketing_returns","","trending-up","بازده نقدی مستند کمپین‌ها"]]]]
         sections = [
