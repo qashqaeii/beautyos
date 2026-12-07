@@ -342,22 +342,68 @@ def salon_status(request, salon_id):
 
 @platform_required
 def users(request):
+    from django import forms
+    from urllib.parse import urlencode
+    from apps.core.widgets import JalaliDateWidget
+
+    class RegistrationFilter(forms.Form):
+        start = forms.DateField(required=False, widget=JalaliDateWidget(max_iso="today"), label="ثبت‌نام از")
+        end = forms.DateField(required=False, widget=JalaliDateWidget(max_iso="today"), label="تا تاریخ")
+
+        def clean(self):
+            data = super().clean()
+            if data.get("start") and data.get("end") and data["start"] > data["end"]:
+                self.add_error("end", "تاریخ پایان نباید قبل از شروع باشد.")
+            return data
+
     q = (request.GET.get("q") or "").strip()[:80]
     status = request.GET.get("status", "")
+    role = request.GET.get("role", "")
+    membership = request.GET.get("membership", "")
+    sort = request.GET.get("sort", "newest")
+    if status == "operators":
+        role, status = "admin", ""
+    status = status if status in ("active", "inactive") else ""
+    role = role if role in ("admin", "staff", "salon") else ""
+    membership = membership if membership in ("yes", "no") else ""
+    orders = {"newest": ("-created_at", "pk"), "oldest": ("created_at", "pk"),
+              "name": ("full_name", "pk"), "login": (F("last_login").desc(nulls_last=True), "pk")}
+    sort = sort if sort in orders else "newest"
+    summary = User.objects.aggregate(total=Count("pk"), active=Count("pk", filter=Q(is_active=True)),
+        inactive=Count("pk", filter=Q(is_active=False)),
+        admins=Count("pk", filter=Q(is_active=True, is_superuser=True)))
     qs = User.objects.annotate(salons_count=Count("salon_memberships", distinct=True))
     if q:
-        qs = qs.filter(Q(phone__icontains=q) | Q(full_name__icontains=q))
-    if status == "active":
-        qs = qs.filter(is_active=True)
-    elif status == "inactive":
-        qs = qs.filter(is_active=False)
-    elif status == "operators":
+        digits = q.translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789"))
+        phone = digits[1:] if digits.startswith("09") else digits
+        qs = qs.filter(Q(phone__icontains=phone) | Q(full_name__icontains=q))
+    if status:
+        qs = qs.filter(is_active=status == "active")
+    if role == "admin":
         qs = qs.filter(is_superuser=True)
+    elif role == "staff":
+        qs = qs.filter(is_superuser=False, is_staff=True)
+    elif role == "salon":
+        qs = qs.filter(is_superuser=False, is_staff=False)
+    if membership == "yes":
+        qs = qs.filter(salons_count__gt=0)
+    elif membership == "no":
+        qs = qs.filter(salons_count=0)
+    dates = RegistrationFilter(request.GET)
+    if dates.is_valid():
+        if dates.cleaned_data.get("start"):
+            qs = qs.filter(created_at__date__gte=dates.cleaned_data["start"])
+        if dates.cleaned_data.get("end"):
+            qs = qs.filter(created_at__date__lte=dates.cleaned_data["end"])
     else:
-        status = ""
+        qs = qs.none()
+    page = _page(request, qs.order_by(*orders[sort]), size=15)
+    params = {"q":q,"status":status,"role":role,"membership":membership,"sort":sort,
+              "start":request.GET.get("start","")[:30],"end":request.GET.get("end","")[:30]}
     return render(request, "platform_admin/users.html", {
-        "page": _page(request, qs.order_by("-created_at", "pk")),
-        "q": q, "status": status,
+        "page":page,"summary":summary,"dates":dates,"page_query":urlencode(params),**params,
+        "roles":[("", "همه حساب‌ها"),("admin","مدیر پلتفرم"),("staff","کارمند سیستم"),("salon","کاربر عادی")],
+        "sorts":[("newest","جدیدترین"),("oldest","قدیمی‌ترین"),("name","نام کاربر"),("login","آخرین ورود")],
     })
 
 
