@@ -127,8 +127,38 @@ def close(request,pk):
 @platform_required
 @require_GET
 def access(request):
-    users=get_user_model().objects
-    return render(request,"platform_admin/operations_access.html",{
-        "superusers":users.filter(is_superuser=True,is_active=True).count(),
-        "staff_only":users.filter(is_staff=True,is_superuser=False,is_active=True).count(),
-        "inactive_admin":users.filter(is_superuser=True,is_active=False).count()})
+    from datetime import timedelta
+
+    now = timezone.now()
+    cutoff = now - timedelta(days=30)
+    active_admin = Q(is_superuser=True, is_active=True)
+    stale = Q(last_login__isnull=True) | Q(last_login__lt=cutoff)
+    summary = get_user_model().objects.aggregate(
+        superusers=Count("pk", filter=active_admin),
+        staff_only=Count("pk", filter=Q(is_staff=True, is_superuser=False, is_active=True)),
+        inactive_admin=Count("pk", filter=Q(is_superuser=True, is_active=False)),
+        stale_admin=Count("pk", filter=active_admin & stale),
+        never_login=Count("pk", filter=active_admin & Q(last_login__isnull=True)),
+    )
+    alerts = []
+    if summary["superusers"] <= 1:
+        alerts.append({
+            "title": "تنها یک مدیر کل فعال" if summary["superusers"] else "هیچ مدیر کل فعالی ثبت نشده است",
+            "description": "برنامه بازیابی امن دسترسی مدیریتی را بررسی کنید؛ این هشدار به معنی ضرورت اعطای دسترسی بیشتر نیست.",
+            "tone": "warning", "icon": "shield-alert",
+        })
+    if summary["stale_admin"]:
+        alerts.append({
+            "title": "مدیران فعال بدون ورود ثبت‌شده در ۳۰ روز اخیر",
+            "description": "نیاز به حفظ دسترسی این حساب‌ها را بازبینی کنید. نبود ورود اخیر به‌تنهایی نشانه رخداد امنیتی نیست.",
+            "count": summary["stale_admin"], "tone": "warning", "icon": "clock",
+        })
+    return render(request, "platform_admin/operations_access.html", {
+        **summary, "checked_at": now, "alerts": alerts,
+        "policies": [
+            {"title": "مدیر کل فعال", "description": "شرط دسترسی مدیریت مرکزی پس از احراز هویت", "allowed": True},
+            {"title": "مدیر کل غیرفعال", "description": "حساب غیرفعال اجازه ورود به مدیریت مرکزی ندارد", "allowed": False},
+            {"title": "کارمند بدون سطح مدیر کل", "description": "وضعیت کارمند به‌تنهایی مجوز مدیریت مرکزی نیست", "allowed": False},
+            {"title": "اعضای سالن", "description": "عضویت یا نقش سالن به‌تنهایی مجوز مدیریت مرکزی نیست", "allowed": False},
+        ],
+    })
