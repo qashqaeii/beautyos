@@ -1,4 +1,7 @@
 {% extends "layouts/public_site.html" %}
+{% load static %}
+{% block public_shell_modifier %}contact-editorial{% endblock %}
+{% block final_page_styles %}<link rel="stylesheet" href="{% static 'css/contact-editorial.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-contact1">{% endblock %}
 {% block title %}تماس با ما و پشتیبانی · {{ BEAUTYOS_PRODUCT_NAME }}{% endblock %}
 {% block public_content %}
 <section class="pub3-contact">
@@ -10,15 +13,12 @@
     </nav>
     <div class="pub3-contact__intro">
       <span class="pub3-eyebrow"><i data-lucide="messages-square" aria-hidden="true"></i> ارتباط با BeautyOS</span>
-      <h1>ما اینجا هستیم تا کار سالن شما ساده‌تر شود.</h1>
-      <p>سؤالی درباره شروع کار، امکانات یا همکاری دارید؟ پیام بفرستید. اگر از قبل سالن دارید، صندوق پشتیبانی داخل پنل نیز در دسترس شماست.</p>
+      <h1>چطور می‌توانیم کمکتان کنیم؟</h1>
+      <p>برای راهنمایی، شروع همکاری یا پشتیبانی BeautyOS با ما در ارتباط باشید.</p>
     </div>
     <div class="pub3-contact__grid">
       <div class="pub3-contact__information">
-        <div class="pub3-contact__illustration" aria-hidden="true">
-          <div class="pub3-contact__emblem"><i data-lucide="heart-handshake"></i></div>
-          <p>گفت‌وگو، آغاز یک تجربه بهتر است.</p>
-        </div>
+        <h2 class="contact-assist-title">مسیر مناسب ارتباط با ما</h2>
         <div class="pub3-contact__assist">
           <article>
             <span><i data-lucide="life-buoy"></i></span>
@@ -54,42 +54,42 @@
       </div>
       <div class="pub3-contact__form-card">
         <div class="pub3-contact__form-title">
-          <span class="pub3-eyebrow">ارسال پیام</span>
-          <h2>پیام شما را می‌خوانیم</h2>
-          <p>لطفاً اطلاعات تماس صحیح وارد کنید تا امکان پاسخ‌گویی وجود داشته باشد.</p>
+          <span class="contact-form-icon"><i data-lucide="mail" aria-hidden="true"></i></span><div><h2>ارسال پیام به تیم ما</h2><p>اطلاعات تماس خود را برای دریافت پاسخ وارد کنید.</p></div>
         </div>
         {% if contact_sent %}
         <div class="pub3-contact__success" role="status"><i data-lucide="check-circle-2"></i> پیام دریافت شد.</div>
         {% endif %}
-        <form method="post" class="pub3-contact-form" novalidate>
+        <form method="post" class="pub3-contact-form" x-data="{ sending: false }" @submit="sending = true" @pageshow.window="sending = false">
           {% csrf_token %}
           {{ contact_form.website_url }}
           {% if contact_form.non_field_errors %}
           <div class="pub3-form-error" role="alert">{{ contact_form.non_field_errors }}</div>
           {% endif %}
+          <div class="contact-name-topic">
           <div class="pub3-field">
             <label for="{{ contact_form.name.id_for_label }}">نام و نام خانوادگی <span aria-hidden="true">*</span></label>
             {{ contact_form.name }}
             {% for error in contact_form.name.errors %}<span class="pub3-field__error" role="alert">{{ error }}</span>{% endfor %}
           </div>
-          <div class="pub3-fields-two">
-            <div class="pub3-field">
-              <label for="{{ contact_form.phone.id_for_label }}">شماره موبایل</label>
-              {{ contact_form.phone }}
-              {% for error in contact_form.phone.errors %}<span class="pub3-field__error" role="alert">{{ error }}</span>{% endfor %}
-            </div>
-            <div class="pub3-field">
-              <label for="{{ contact_form.email.id_for_label }}">ایمیل</label>
-              {{ contact_form.email }}
-              {% for error in contact_form.email.errors %}<span class="pub3-field__error" role="alert">{{ error }}</span>{% endfor %}
-            </div>
-          </div>
-          <p class="pub3-field__hint">حداقل یکی از راه‌های تماس را وارد کنید.</p>
           <div class="pub3-field">
             <label for="{{ contact_form.topic.id_for_label }}">موضوع درخواست</label>
             {{ contact_form.topic }}
             {% for error in contact_form.topic.errors %}<span class="pub3-field__error" role="alert">{{ error }}</span>{% endfor %}
           </div>
+          </div>
+          <div class="pub3-fields-two">
+            <div class="pub3-field">
+              <label for="{{ contact_form.phone.id_for_label }}">شماره موبایل <small>(اختیاری)</small></label>
+              {{ contact_form.phone }}
+              {% for error in contact_form.phone.errors %}<span class="pub3-field__error" role="alert">{{ error }}</span>{% endfor %}
+            </div>
+            <div class="pub3-field">
+              <label for="{{ contact_form.email.id_for_label }}">ایمیل <small>(اختیاری)</small></label>
+              {{ contact_form.email }}
+              {% for error in contact_form.email.errors %}<span class="pub3-field__error" role="alert">{{ error }}</span>{% endfor %}
+            </div>
+          </div>
+          <p class="pub3-field__hint">حداقل یکی از راه‌های تماس را وارد کنید.</p>
           <div class="pub3-field">
             <label for="{{ contact_form.message.id_for_label }}">متن پیام <span aria-hidden="true">*</span></label>
             {{ contact_form.message }}
@@ -100,7 +100,8 @@
             <span>با پردازش اطلاعاتم برای پاسخ‌گویی مطابق <a href="{% url 'website:privacy' %}" target="_blank" rel="noopener noreferrer">حریم خصوصی</a> موافقم.</span>
           </label>
           {% for error in contact_form.consent.errors %}<span class="pub3-field__error" role="alert">{{ error }}</span>{% endfor %}
-          <button type="submit" class="pub3-button pub3-button--primary">ثبت و ارسال پیام <i data-lucide="arrow-up-left" aria-hidden="true"></i></button>
+          <button type="submit" :disabled="sending" class="pub3-button pub3-button--primary"><span x-text="sending ? 'در حال ارسال…' : 'ارسال پیام'">ارسال پیام</span> <i data-lucide="send" aria-hidden="true"></i></button>
+          <p class="contact-privacy-note"><i data-lucide="shield-check" aria-hidden="true"></i> اطلاعات تماس برای پاسخ‌گویی به درخواست شما دریافت می‌شود.</p>
         </form>
       </div>
     </div>
