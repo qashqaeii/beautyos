@@ -69,9 +69,30 @@ def health(request):
 @platform_required
 @require_GET
 def team(request):
-    users=get_user_model().objects.filter(is_superuser=True).order_by("-is_active","full_name","pk")
-    return render(request,"platform_admin/operations_team.html",{"page":Paginator(users,25).get_page(request.GET.get("page")),
-        "total":users.count(),"active":users.filter(is_active=True).count()})
+    from urllib.parse import urlencode
+    users = get_user_model().objects.filter(is_superuser=True)
+    since = timezone.now() - timedelta(days=30)
+    summary = users.aggregate(
+        total=Count("pk"),
+        active=Count("pk", filter=Q(is_active=True)),
+        inactive=Count("pk", filter=Q(is_active=False)),
+        recent_login=Count("pk", filter=Q(last_login__gte=since, last_login__lte=timezone.now())),
+    )
+    q = request.GET.get("q", "").strip()[:80]
+    status = request.GET.get("status", "")
+    status = status if status in ("active", "inactive") else ""
+    if q:
+        digits = q.translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789"))
+        phone = digits[1:] if digits.startswith("09") else digits
+        users = users.filter(Q(full_name__icontains=q) | Q(phone__icontains=phone))
+    if status:
+        users = users.filter(is_active=status == "active")
+    page = Paginator(users.order_by("-is_active", "full_name", "pk"), 15).get_page(request.GET.get("page"))
+    return render(request, "platform_admin/operations_team.html", {
+        "page": page, "summary": summary, "q": q, "status": status,
+        "total": summary["total"], "active": summary["active"],
+        "page_query": urlencode({"q": q, "status": status}),
+    })
 
 
 def overview_context(days=30):
