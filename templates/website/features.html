@@ -3,7 +3,7 @@
 {% block title %}امکانات مدیریت سالن زیبایی · {{ BEAUTYOS_PRODUCT_NAME }}{% endblock %}
 {% block public_shell_modifier %}features-editorial{% endblock %}
 {% block final_page_styles %}
-<link rel="stylesheet" href="{% static 'css/features-editorial.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-editorial3">
+<link rel="stylesheet" href="{% static 'css/features-editorial.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-editorial4">
 {% endblock %}
 {% block public_content %}
 <div class="fe-page">
@@ -24,8 +24,7 @@
         </div>
       </div>
       <figure class="fe-plate fe-hero-plate">
-        <div class="fe-preview-label"><span>فضای کاری سالن</span><strong>BeautyOS</strong></div>
-        {% include "website/partials/home_ui_preview.html" with variant="calendar" chrome_label="تقویم سالن" only %}
+        {% include "website/partials/features_calendar_preview.html" only %}
         <figcaption>نمای نمونه از فضای کاری BeautyOS</figcaption>
       </figure>
     </section>
@@ -42,7 +41,7 @@
           </div>
           <figure class="fe-plate">
             {% if feature.slug == "scheduling" %}
-            {% include "website/partials/home_ui_preview.html" with variant="calendar" chrome_label=feature.title only %}
+            {% include "website/partials/features_calendar_preview.html" only %}
             {% elif feature.slug == "customers" %}
             {% include "website/partials/home_ui_preview.html" with variant="customers" chrome_label=feature.title only %}
             {% elif feature.slug == "team-finance" %}
