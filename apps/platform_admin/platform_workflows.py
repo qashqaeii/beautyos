@@ -8,6 +8,7 @@ from django.db import transaction
 from django.db.models import Count
 from django.core.paginator import Paginator
 from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse
 from django.http import HttpResponseBadRequest
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_POST
@@ -68,6 +69,7 @@ class WorkflowForm(forms.ModelForm):
         self.fields["owner"].queryset = get_user_model().objects.filter(is_active=True, is_superuser=True)
         for field in self.fields.values():
             field.widget.attrs["class"] = "input-field"
+        self.fields["owner"].empty_label = "بدون مسئول"
         for key, minimum, maximum in (("due_days", 0, 30), ("cooldown_days", 1, 365), ("batch_limit", 1, 100)):
             self.fields[key].min_value = minimum
             self.fields[key].max_value = maximum
@@ -87,7 +89,7 @@ def edit(request, pk):
     if request.method == "POST" and form.is_valid():
         form.save()
         return redirect("platform_admin:platform_workflows")
-    return render(request, "platform_admin/platform_workflow_edit.html", {"form": form, "workflow": workflow})
+    return render(request, "platform_admin/platform_workflows.html", workflow_context(request, form, workflow))
 
 
 @platform_required
@@ -97,10 +99,21 @@ def desk(request):
     if request.method == "POST" and form.is_valid():
         form.save()
         return redirect("platform_admin:platform_workflows")
-    return render(request, "platform_admin/platform_workflows.html", {
-        "form": form, "page": Paginator(PlatformWorkflow.objects.annotate(total=Count("executions")),25).get_page(request.GET.get("page")),
-        "history": PlatformWorkflowExecution.objects.select_related("workflow","salon","task")[:30],
-    })
+    return render(request, "platform_admin/platform_workflows.html", workflow_context(request, form))
+
+
+def workflow_context(request, form, workflow=None):
+    page = Paginator(PlatformWorkflow.objects.annotate(total=Count("executions")), 25).get_page(request.GET.get("page"))
+    return_url = reverse("platform_admin:platform_workflows")
+    if page.number > 1:
+        return_url += "?page=" + str(page.number)
+    return {
+        "form": form, "workflow": workflow, "page": page,
+        "history": PlatformWorkflowExecution.objects.select_related("workflow", "salon", "task")[:30],
+        "show_form": bool(workflow or request.method == "POST" or request.GET.get("new") == "1"),
+        "return_url": return_url,
+        "new_url": return_url + ("&" if "?" in return_url else "?") + "new=1",
+    }
 
 
 @platform_required
