@@ -1,4 +1,8 @@
 {% extends "layouts/public_site.html" %}
+{% load static %}
+{% block public_shell_modifier %}journal-editorial{% endblock %}
+{% block public_announcement %}{% endblock %}
+{% block final_page_styles %}<link rel="stylesheet" href="{% static 'css/journal-editorial.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-journal1">{% endblock %}
 {% block title %}{{ post.title }} · مجله {{ BEAUTYOS_PRODUCT_NAME }}{% endblock %}
 {% block public_content %}
 <article class="pub3-article" itemscope itemtype="https://schema.org/BlogPosting">
@@ -9,7 +13,7 @@
       <span aria-current="page">{{ post.title|truncatechars:42 }}</span>
     </nav>
     <header class="pub3-article__header">
-      <div class="pub3-article__tagline"><span class="pub3-eyebrow">BEAUTYOS JOURNAL</span>{% if post.category %}<a href="{% url 'website:blog' %}?category={{ post.category|urlencode }}" class="pub3-article__category">{{ post.category }}</a>{% endif %}</div>
+      <div class="pub3-article__tagline"><span class="pub3-eyebrow">مجله تخصصی BeautyOS</span>{% if post.category %}<a href="{% url 'website:blog' %}?category={{ post.category|urlencode }}" class="pub3-article__category">{{ post.category }}</a>{% endif %}</div>
       <h1 itemprop="headline">{{ post.title }}</h1>
       {% if post.summary %}<p class="pub3-article__summary" itemprop="description">{{ post.summary }}</p>{% endif %}
       <div class="pub3-article__byline">
@@ -21,8 +25,6 @@
     </header>
     {% if post.cover_image %}
     <figure class="pub3-article__cover"><img src="{{ post.cover_image.url }}" alt="تصویر شاخص مقاله {{ post.title }}" itemprop="image" width="1200" height="750" fetchpriority="high" decoding="async"></figure>
-    {% else %}
-    <div class="pub3-article__cover pub3-article__cover--empty" aria-hidden="true"><i data-lucide="book-heart"></i></div>
     {% endif %}
     <div class="pub3-article__content" itemprop="articleBody">
       {{ post.body|linebreaks }}
@@ -33,7 +35,7 @@
 {% if related_posts %}
 <section class="pub3-related" aria-labelledby="related-title">
   <div class="pub3-container">
-    <div class="pub3-blog__section-heading"><div><span class="pub3-eyebrow">KEEP READING</span><h2 id="related-title">مقالات مرتبط</h2></div><a href="{% url 'website:blog' %}">مشاهده همه مقالات <i data-lucide="arrow-up-left"></i></a></div>
+    <div class="pub3-blog__section-heading"><div><span class="pub3-eyebrow">بیشتر بخوانید</span><h2 id="related-title">مقالات مرتبط</h2></div><a href="{% url 'website:blog' %}">مشاهده همه مقالات <i data-lucide="arrow-up-left"></i></a></div>
     <div class="pub3-blog__grid">{% for post in related_posts %}{% include "website/partials/blog_card.html" with post=post %}{% endfor %}</div>
   </div>
 </section>
