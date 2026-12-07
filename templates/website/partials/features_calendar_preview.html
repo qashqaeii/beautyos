@@ -1,0 +1,31 @@
+{# Static, illustrative calendar for the public features page; not a booking control. #}
+<div class="fe-calendar" dir="rtl" aria-hidden="true">
+  <div class="fe-cal-head">
+    <span class="fe-cal-icon"><i data-lucide="calendar-days"></i></span>
+    <div class="fe-cal-title"><strong>تقویم زیبایی</strong><small>برنامه‌ریزی نوبت‌های سالن</small></div>
+    <span class="fe-cal-mode">نمای ماهانه</span>
+  </div>
+  <div class="fe-cal-month"><strong>آذر ۱۴۰۵</strong><span>تقویم شمسی</span><span class="fe-cal-sample">نمای نمونه</span></div>
+  <div class="fe-cal-week"><span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span>ج</span></div>
+  <div class="fe-cal-grid">
+    <span class="fe-cal-empty"></span>
+    {% for day in "123456789012345678901234567890" %}
+    <span class="fe-cal-day{% if forloop.counter == 16 %} is-selected{% elif forloop.counter == 18 %} is-outline{% endif %}">
+      <b>{{ forloop.counter|fa_num }}</b>
+      <span class="fe-cal-dots">
+        {% if forloop.counter == 3 or forloop.counter == 5 or forloop.counter == 8 or forloop.counter == 10 or forloop.counter == 12 or forloop.counter == 16 or forloop.counter == 18 or forloop.counter == 21 or forloop.counter == 23 or forloop.counter == 26 or forloop.counter == 29 %}<i class="fe-dot-rose"></i>{% endif %}
+        {% if forloop.counter == 5 or forloop.counter == 8 or forloop.counter == 16 or forloop.counter == 21 or forloop.counter == 26 %}<i class="fe-dot-sage"></i>{% endif %}
+        {% if forloop.counter == 8 or forloop.counter == 16 or forloop.counter == 26 %}<i class="fe-dot-gold"></i>{% endif %}
+      </span>
+    </span>
+    {% endfor %}
+    <span class="fe-cal-empty"></span><span class="fe-cal-empty"></span><span class="fe-cal-empty"></span><span class="fe-cal-empty"></span>
+  </div>
+  <div class="fe-cal-legend"><span><i class="fe-dot-rose"></i>مو</span><span><i class="fe-dot-sage"></i>پوست</span><span><i class="fe-dot-gold"></i>ناخن</span></div>
+  <div class="fe-cal-agenda-head"><span class="fe-cal-icon"><i data-lucide="clock"></i></span><div class="fe-cal-title"><strong>نوبت‌های روز انتخاب‌شده</strong><small>دوشنبه، ۱۶ آذر</small></div><span class="fe-cal-mode">۳ نوبت</span></div>
+  <div class="fe-cal-agenda">
+    <div class="fe-cal-event fe-event-rose"><span class="fe-cal-avatar">س</span><div><strong>سارا احمدی</strong><small>رنگ و مش مو</small></div><time>۱۰:۰۰</time></div>
+    <div class="fe-cal-event fe-event-sage"><span class="fe-cal-avatar">م</span><div><strong>مریم رضایی</strong><small>پاکسازی پوست</small></div><time>۱۲:۳۰</time></div>
+    <div class="fe-cal-event fe-event-gold"><span class="fe-cal-avatar">ن</span><div><strong>نگین محمدی</strong><small>طراحی ناخن</small></div><time>۱۵:۰۰</time></div>
+  </div>
+</div>
