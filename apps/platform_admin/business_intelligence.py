@@ -8,6 +8,8 @@ from django.db.models.functions import TruncDate
 from django.db.models import Count,Sum,Exists,OuterRef,F,Q,Subquery,FloatField,ExpressionWrapper
 from django.core.paginator import Paginator
 from django.http import HttpResponse
+from django.urls import reverse
+from urllib.parse import urlencode
 from django.shortcuts import render,redirect,get_object_or_404
 from django.utils import timezone
 from django.views.decorators.http import require_GET,require_http_methods
@@ -227,6 +229,11 @@ class RoadmapForm(forms.ModelForm):
     def __init__(self,*args,**kwargs):
         super().__init__(*args,**kwargs)
         self.fields["owner"].queryset=get_user_model().objects.filter(is_active=True,is_superuser=True)
+        for field in self.fields.values():
+            field.widget.attrs["class"] = (field.widget.attrs.get("class", "") + " input-field").strip()
+            if isinstance(field.widget, forms.Textarea):
+                field.widget.attrs["rows"] = 3
+        self.fields["owner"].empty_label = "بدون مسئول"
         if self.initial.get("target_on"):
             self.initial["target_on"]=to_jalali(self.initial["target_on"])
     def clean(self):
@@ -244,11 +251,63 @@ class RoadmapForm(forms.ModelForm):
 def roadmap(request,pk=None):
     item=get_object_or_404(ProductRoadmapItem.objects.select_for_update(),pk=pk) if pk else None
     form=RoadmapForm(request.POST if request.method=="POST" else None,instance=item)
-    if request.method=="POST" and form.is_valid():
+    choices = list(ProductRoadmapItem._meta.get_field("status").choices)
+    q = request.GET.get("q", "").strip()[:200]
+    status = request.GET.get("status", "")
+    if status not in dict(choices):
+        status = ""
+    owner = request.GET.get("owner", "")
+    owners = list(get_user_model().objects.filter(is_active=True, is_superuser=True))
+    if owner not in ("", "none") and owner not in {str(user.pk) for user in owners}:
+        owner = ""
+    layout = "board" if request.GET.get("view") == "board" else "list"
+    sort = request.GET.get("sort", "priority")
+    if sort not in ("priority", "newest", "due"):
+        sort = "priority"
+    params = {"q": q, "status": status, "owner": owner, "view": layout, "sort": sort}
+    query = urlencode(params)
+    base_url = reverse("platform_admin:bi_roadmap")
+    return_url = base_url + "?" + query
+    if request.method == "POST" and form.is_valid():
         form.save()
-        return redirect("platform_admin:bi_roadmap")
-    qs=ProductRoadmapItem.objects.annotate(score=ExpressionWrapper(1.0*F("reach")*F("impact")*F("confidence")/100/F("effort"),output_field=FloatField())).order_by("-score","pk")
-    return render(request,"platform_admin/bi_roadmap.html",{"form":form,"page":Paginator(qs,25).get_page(request.GET.get("page"))})
+        return redirect(return_url)
+    all_items = ProductRoadmapItem.objects.all()
+    counts = {r["status"]: r["total"] for r in all_items.values("status").annotate(total=Count("pk")).order_by()}
+    qs = all_items.select_related("owner").annotate(
+        score=ExpressionWrapper(1.0*F("reach")*F("impact")*F("confidence")/100/F("effort"), output_field=FloatField()))
+    if q:
+        qs = qs.filter(Q(title__icontains=q) | Q(problem__icontains=q))
+    if status:
+        qs = qs.filter(status=status)
+    if owner == "none":
+        qs = qs.filter(owner__isnull=True)
+    elif owner:
+        qs = qs.filter(owner_id=owner)
+    ordering = {"priority": ("-score", "pk"), "newest": ("-created_at", "-pk"),
+                "due": (F("target_on").asc(nulls_last=True), "-score", "pk")}
+    qs = qs.order_by(*ordering[sort])
+    page = Paginator(qs, 25).get_page(request.GET.get("page"))
+    board = []
+    if layout == "board":
+        for key, label in choices:
+            if status and key != status:
+                continue
+            column = qs.filter(status=key)
+            board.append({"key": key, "label": label, "count": column.count(),
+                          "items": list(column[:25])})
+    if layout == "list" and page.number > 1:
+        return_url += "&page=" + str(page.number)
+    return render(request, "platform_admin/bi_roadmap.html", {
+        "form": form, "item": item, "page": page, "board": board,
+        "show_form": bool(pk or request.method == "POST" or request.GET.get("new") == "1"),
+        "return_url": return_url, "new_url": return_url + "&new=1",
+        "query": query, "q": q, "status": status, "owner": owner,
+        "layout": layout, "sort": sort, "choices": choices, "owners": owners,
+        "total": sum(counts.values()), "waiting": counts.get("idea", 0)+counts.get("planned", 0),
+        "doing": counts.get("doing", 0), "done": counts.get("done", 0),
+        "views": [(key, label, base_url + "?" + urlencode({**params, "view": key}))
+                  for key, label in (("list", "فهرست"), ("board", "کانبان"))],
+    })
 
 
 @platform_required
