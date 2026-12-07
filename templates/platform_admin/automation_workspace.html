@@ -1,0 +1,30 @@
+{% extends "platform_admin/base.html" %}
+{% load static format_tags %}
+{% block title %}اتوماسیون و ارتباطات · BeautyOS{% endblock %}
+{% block final_page_styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/platform-bi-workspace.css' %}?v=1"><link rel="stylesheet" href="{% static 'css/platform-automation-workspace.css' %}?v=1">{% endblock %}
+{% block control_content %}
+<div class="pc-exec bi-workspace aw-workspace" dir="rtl">
+<header class="pc-exec__heading"><div class="pc-exec__title"><span class="pc-exec__brand-icon"><i data-lucide="workflow" aria-hidden="true"></i></span><div><h1>اتوماسیون و ارتباطات</h1><p>مدیریت گردش‌کارها، اقدامات داخلی و ارتباطات BeautyOS</p></div></div><a class="pc-button bi-action" href="{% url 'platform_admin:platform_workflows' %}?new=1"><i data-lucide="plus"></i> گردش‌کار جدید</a></header>
+<div class="bi-toolbar"><h2>نمای کلی عملیات</h2><nav class="bi-tabs" aria-label="بازه نمودار"><a href="?days=7" {% if days == 7 %}aria-current="page"{% endif %}>۷ روز</a><a href="?days=30" {% if days == 30 %}aria-current="page"{% endif %}>۳۰ روز</a><a href="?days=90" {% if days == 90 %}aria-current="page"{% endif %}>۹۰ روز</a></nav></div>
+<section class="pc-kpis bi-kpis" aria-label="وضعیت فعلی">
+<article class="pc-kpi pc-kpi--primary"><span><i data-lucide="workflow"></i> گردش‌کار فعال</span><strong>{{ active|fa_num }}</strong><small>از {{ workflow_count|fa_num }} گردش‌کار</small></article>
+<article class="pc-kpi"><span><i data-lucide="list-checks"></i> پیام در صف</span><strong>{{ queue.queued|fa_num }}</strong><small>وضعیت فعلی</small></article>
+<article class="pc-kpi"><span><i data-lucide="clock"></i> پیام سررسیدشده</span><strong>{{ queue.due|fa_num }}</strong><small>زیرمجموعه صف</small></article>
+<article class="pc-kpi"><span><i data-lucide="shield-alert"></i> پیام مسدود</span><strong>{{ queue.blocked|fa_num }}</strong><small>{{ queue.canceled|fa_num }} پیام لغوشده</small></article>
+</section>
+<div class="bi-analytics">
+<section class="pc-panel bi-panel"><div class="bi-heading"><h2><i data-lucide="chart-no-axes-combined"></i> روند آماده‌سازی و اقدامات</h2><span>{{ days|fa_num }} روز اخیر</span></div>
+<div class="aw-legend"><span><i></i> اقدامات داخلی {{ created_tasks|fa_num }}</span><span><i></i> پیام آماده‌شده {{ prepared_messages|fa_num }}</span></div>
+<div class="bi-chart" dir="ltr"><svg viewBox="0 0 620 150" role="img" aria-label="تعداد روزانه اقدامات ایجادشده و پیام‌های ثبت‌شده" preserveAspectRatio="none"><g class="bi-gridlines"><path d="M20 20H580 M20 73H580 M20 126H580"/></g><polyline class="bi-line" points="{{ task_points }}" fill="none" vector-effect="non-scaling-stroke"/><polyline class="aw-message-line" points="{{ message_points }}" fill="none" vector-effect="non-scaling-stroke"/><g class="bi-axis-labels"><text x="610" y="24" text-anchor="end">{{ chart_max|fa_num }}</text><text x="610" y="130" text-anchor="end">۰</text></g></svg><div class="bi-dates">{% for day in chart_ticks %}<span>{{ day|fa_jalali }}</span>{% endfor %}</div></div>
+{% if not chart_has_activity %}<p class="bi-empty">در این بازه اقدامی یا پیامی ثبت نشده است.</p>{% endif %}<p class="bi-note">نمودار ثبت اقدامات و آماده‌سازی پیام را نشان می‌دهد، نه ارسال یا تحویل.</p></section>
+<section class="pc-panel bi-panel"><div class="bi-heading"><h2><i data-lucide="radio"></i> کانال‌های ارتباطی</h2></div>{% for channel in channels %}<a class="aw-channel" href="{% url 'platform_admin:platform_communications' %}?channel={{ channel.key }}"><span class="aw-icon"><i data-lucide="{{ channel.icon }}"></i></span><span><strong>{{ channel.label }}</strong><small>{{ channel.queued|fa_num }} در صف · {{ channel.consents|fa_num }} رضایت فعال</small></span><i data-lucide="chevron-left"></i></a>{% endfor %}<div class="aw-notice"><i data-lucide="info"></i><span>درگاه ارسال خارجی در این مرکز متصل نیست؛ ارسال و تحویل قابل اندازه‌گیری نیست.</span></div></section>
+</div>
+{% if queue.due or queue.blocked or overdue_tasks %}<section class="pc-panel bi-panel"><div class="bi-heading"><h2><i data-lucide="alert-triangle"></i> نیازمند توجه</h2></div><div class="aw-alerts">{% if queue.due %}<a href="{% url 'platform_admin:platform_communications' %}#queue">{{ queue.due|fa_num }} پیام سررسیدشده</a>{% endif %}{% if queue.blocked %}<a href="{% url 'platform_admin:platform_communications' %}#queue">{{ queue.blocked|fa_num }} پیام مسدود</a>{% endif %}{% if overdue_tasks %}<a href="{% url 'platform_admin:automation_lifecycle' %}">{{ overdue_tasks|fa_num }} اقدام داخلی عقب‌افتاده</a>{% endif %}</div></section>{% endif %}
+<section class="pc-panel bi-panel"><div class="bi-heading"><h2><i data-lucide="layout-grid"></i> مراکز مدیریت</h2></div><div class="bi-tools">
+<a href="{% url 'platform_admin:platform_workflows' %}"><i data-lucide="workflow"></i><span><strong>گردش‌کارهای خودکار</strong><small>قوانین و ایجاد اقدامات داخلی</small></span><i data-lucide="chevron-left"></i></a>
+<a href="{% url 'platform_admin:sales_automation' %}"><i data-lucide="target"></i><span><strong>اتوماسیون فروش</strong><small>پیگیری سرنخ‌های فروش</small></span><i data-lucide="chevron-left"></i></a>
+<a href="{% url 'platform_admin:automation_lifecycle' %}"><i data-lucide="heart-handshake"></i><span><strong>اتوماسیون نگهداشت</strong><small>پیگیری راه‌اندازی و تمدید</small></span><i data-lucide="chevron-left"></i></a>
+<a href="{% url 'platform_admin:platform_communications' %}"><i data-lucide="messages-square"></i><span><strong>مرکز ارتباطات</strong><small>قالب پیام، زمان‌بندی و صف مشترک</small></span><i data-lucide="chevron-left"></i></a>
+<a href="{% url 'platform_admin:communication_preferences' %}"><i data-lucide="shield-check"></i><span><strong>رضایت و لغو دریافت</strong><small>مدیریت مجوز ارتباط با مخاطبان</small></span><i data-lucide="chevron-left"></i></a>
+</div></section>
+</div>{% endblock %}
