@@ -4,7 +4,7 @@
 {% block final_page_styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/platform-social-workspace.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-1">{% endblock %}
 {% block control_content %}
 <div class="pc-exec social-workspace" dir="rtl">
-<header class="pc-exec__heading"><div class="pc-exec__title"><span class="pc-exec__brand-icon"><i data-lucide="instagram" aria-hidden="true"></i></span><div><h1>شبکه‌های اجتماعی</h1><p>مدیریت محتوا، کانال‌ها و عملکرد اجتماعی BeautyOS</p></div></div><a class="pc-button" href="{% url 'platform_admin:social_desk' 'calendar' %}"><i data-lucide="plus" aria-hidden="true"></i> برنامه انتشار جدید</a></header>
+<header class="pc-exec__heading"><div class="pc-exec__title"><span class="pc-exec__brand-icon"><i data-lucide="instagram" aria-hidden="true"></i></span><div><h1>شبکه‌های اجتماعی</h1><p>مدیریت محتوا، کانال‌ها و عملکرد اجتماعی BeautyOS</p></div></div><a class="pc-button" href="{% url 'platform_admin:social_desk' 'calendar' %}?new=1"><i data-lucide="plus" aria-hidden="true"></i> برنامه انتشار جدید</a></header>
 <nav class="sw-tabs" aria-label="فیلتر شبکه اجتماعی">
 <a href="?" {% if not network %}aria-current="page"{% endif %}>همه شبکه‌ها</a>
 <a href="?network=instagram" {% if network == 'instagram' %}aria-current="page"{% endif %}><i data-lucide="instagram" aria-hidden="true"></i> اینستاگرام</a>
