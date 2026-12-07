@@ -4,6 +4,7 @@ from datetime import datetime,time,timedelta
 from django import forms
 from django.contrib.auth import get_user_model
 from django.db import transaction
+from django.db.models.functions import TruncDate
 from django.db.models import Count,Sum,Exists,OuterRef,F,Q,Subquery,FloatField,ExpressionWrapper
 from django.core.paginator import Paginator
 from django.http import HttpResponse
@@ -96,7 +97,32 @@ def journey_metrics(now=None):
 @platform_required
 @require_GET
 def dashboard(request):
-    return render(request,"platform_admin/bi_dashboard.html",product_metrics(window(request)))
+    days = window(request)
+    now = timezone.now()
+    today = timezone.localdate(now)
+    first = today - timedelta(days=days-1)
+    data = product_metrics(days, now)
+    events = PlatformActivityEvent.objects.filter(
+        occurred_at__gte=midnight(first), occurred_at__lte=now,
+        occurred_at__gte=F("salon__created_at"),
+        kind__in=PlatformActivityEvent.Kind.values,
+    ).order_by()
+    daily = {row["day"]: row["salons"] for row in events.annotate(
+        day=TruncDate("occurred_at", tzinfo=timezone.get_current_timezone())
+    ).values("day").annotate(salons=Count("salon_id", distinct=True))}
+    counts = [daily.get(first + timedelta(days=i), 0) for i in range(days)]
+    maximum = max(max(counts), 1)
+    data["chart_points"] = " ".join(
+        f"{20 + i*560/(days-1):.2f},{126 - count*106/maximum:.2f}"
+        for i, count in enumerate(counts)
+    )
+    data["chart_max"] = maximum
+    data["chart_has_activity"] = any(counts)
+    data["chart_ticks"] = [
+        {"x": round(20+i*560/(days-1), 2), "day": first+timedelta(days=i)}
+        for i in (0, (days-1)//4, (days-1)//2, 3*(days-1)//4, days-1)
+    ]
+    return render(request,"platform_admin/bi_dashboard.html",data)
 
 
 @platform_required
