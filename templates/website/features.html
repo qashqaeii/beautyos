@@ -3,7 +3,7 @@
 {% block title %}امکانات مدیریت سالن زیبایی · {{ BEAUTYOS_PRODUCT_NAME }}{% endblock %}
 {% block public_shell_modifier %}features-editorial{% endblock %}
 {% block final_page_styles %}
-<link rel="stylesheet" href="{% static 'css/features-editorial.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-editorial2">
+<link rel="stylesheet" href="{% static 'css/features-editorial.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-editorial3">
 {% endblock %}
 {% block public_content %}
 <div class="fe-page">
@@ -11,8 +11,8 @@
     <nav class="fe-crumb" aria-label="موقعیت صفحه"><a href="{% url 'website:home' %}">خانه</a><i data-lucide="chevron-left" aria-hidden="true"></i><span aria-current="page">امکانات</span></nav>
     <section class="fe-hero" aria-labelledby="features-hero-title">
       <div>
-        <span class="fe-kicker">تجربه مدیریت متفاوت با BeautyOS</span>
-        <h1 id="features-hero-title">زیبایی در کار شما، <span>نظم در مدیریت سالن.</span></h1>
+        <span class="fe-kicker"><i data-lucide="sparkles" aria-hidden="true"></i> نرم‌افزار تخصصی سالن زیبایی</span>
+        <h1 id="features-hero-title">مدیریت سالن زیبایی، <span>به سبک حرفه‌ای شما.</span></h1>
         <p>از برنامه‌ریزی نوبت‌ها و پرونده مشتریان تا مدیریت تیم و امور مالی؛ همه در یک فضای کاری هماهنگ، ویژه سالن‌های زیبایی زنانه.</p>
         <div class="fe-actions">
           {% if user.is_authenticated %}
@@ -23,16 +23,17 @@
           <a href="#features-sections" class="fe-btn fe-btn--quiet">آشنایی با امکانات</a>
         </div>
       </div>
-      <figure class="fe-plate">
+      <figure class="fe-plate fe-hero-plate">
+        <div class="fe-preview-label"><span>فضای کاری سالن</span><strong>BeautyOS</strong></div>
         {% include "website/partials/home_ui_preview.html" with variant="calendar" chrome_label="تقویم سالن" only %}
-        <figcaption>نمای شماتیک تقویم و برنامه روزانه سالن</figcaption>
+        <figcaption>نمای نمونه از فضای کاری BeautyOS</figcaption>
       </figure>
     </section>
   </div>
   <section id="features-sections" class="fe-section" aria-labelledby="features-modules-title">
     <div class="fe-wrap">
-      <header class="fe-heading"><span class="fe-kicker">امکانات محصول</span><h2 id="features-modules-title">جزئیات کوچک، مدیریت حرفه‌ای‌تر</h2><p>ابزارهای کاربردی برای نظم دادن به کارهای روزانه سالن.</p></header>
-      <div>
+      <header class="fe-heading"><span class="fe-kicker">امکانات محصول</span><h2 id="features-modules-title">تمام ابزارهای سالن، در یک جا</h2><p>ابزارهای کاربردی برای نظم دادن به کارهای روزانه سالن.</p></header>
+      <div class="fe-module-grid">
       {% for feature in feature_groups %}
         <article class="fe-module">
           <div class="fe-module-copy">
@@ -67,8 +68,7 @@
       <div class="fe-roles">
       {% for panel in role_panels %}
         <article class="fe-role">
-          <span class="fe-role-icon"><i data-lucide="{{ panel.icon }}" aria-hidden="true"></i></span>
-          <h3>{{ panel.role }}</h3><p>{{ panel.subtitle }}</p>
+          <div class="fe-role-head"><span class="fe-role-icon"><i data-lucide="{{ panel.icon }}" aria-hidden="true"></i></span><div><h3>{{ panel.role }}</h3><p>{{ panel.subtitle }}</p></div></div>
           <ul class="fe-points">{% for item in panel.capabilities %}<li><i data-lucide="check" aria-hidden="true"></i><span>{{ item }}</span></li>{% endfor %}</ul>
         </article>
       {% endfor %}
@@ -80,7 +80,7 @@
       <header class="fe-heading"><span class="fe-kicker">راه‌اندازی آسان</span><h2 id="features-start-title">شروع کار در سه مرحله</h2><p>اطلاعات سالن را بدون فرم‌های طولانی و در زمان مناسب خود تکمیل کنید.</p></header>
       <ol class="fe-steps">{% for item in start_steps %}<li><span aria-hidden="true">{{ item.step }}</span><h3>{{ item.title }}</h3><p>{{ item.description }}</p></li>{% endfor %}</ol>
       <div class="fe-closing">
-        <div><h2>برای نظم بیشتر سالن آماده‌اید؟</h2><p>زمان بیشتری برای هنر و مشتریان خود داشته باشید.</p></div>
+        <div><h2>برای نظم بیشتر سالن آماده‌اید؟</h2><p>نوبت‌ها، مشتریان و تیم خود را در یک فضای کاری مدیریت کنید.</p></div>
         {% if user.is_authenticated %}
         <a href="{% if user.is_superuser %}{% url 'platform_admin:overview' %}{% else %}{% url 'dashboard:home' %}{% endif %}" class="fe-btn">ورود به پنل <i data-lucide="arrow-up-left" aria-hidden="true"></i></a>
         {% else %}
