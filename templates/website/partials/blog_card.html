@@ -1,5 +1,5 @@
 {% load static %}
-<article class="pub3-blog-card">
+<article class="pub3-blog-card{% if featured %} journal-card--featured{% endif %}">
   <a class="pub3-blog-card__media" href="{% url 'website:blog_post' slug=post.slug %}" aria-label="مطالعه مقاله {{ post.title }}">
     {% if post.cover_image %}
     <img src="{{ post.cover_image.url }}" alt="" class="pub3-blog-card__image" loading="lazy" decoding="async" width="800" height="500">
@@ -8,6 +8,7 @@
     {% endif %}
   </a>
   <div class="pub3-blog-card__body">
+    {% if featured %}<span class="journal-featured-label"><i data-lucide="sparkles" aria-hidden="true"></i> تازه‌ترین مقاله</span>{% endif %}
     {% if post.category %}<span class="pub3-blog-card__category">{{ post.category }}</span>{% endif %}
     <h3><a href="{% url 'website:blog_post' slug=post.slug %}">{{ post.title }}</a></h3>
     {% if post.summary %}<p>{{ post.summary|truncatechars:150 }}</p>{% endif %}
