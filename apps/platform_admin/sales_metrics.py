@@ -99,7 +99,18 @@ def sales_metrics(*, days=30, now=None):
     alerts = [{"label":"Overdue Follow-ups","count":active.filter(next_followup__lte=now).count(),"query":"stage=due","icon":"calendar-clock"},
               {"label":"Unscheduled Leads","count":active.filter(next_followup__isnull=True).count(),"query":"stage=unscheduled","icon":"calendar-x"},
               {"label":"Unassigned Leads","count":active.filter(owner__isnull=True).count(),"query":"responsible=unassigned","icon":"user-round"}]
+    today = timezone.localdate(now)
+    lead_first = today - timedelta(days=days-1)
+    lead_daily = dict(leads.filter(created_at__date__gte=lead_first, created_at__lte=now)
+        .order_by().annotate(day=TruncDate("created_at", tzinfo=timezone.get_current_timezone()))
+        .values("day").annotate(total=Count("pk")).values_list("day", "total"))
+    lead_values = [lead_daily.get(lead_first+timedelta(days=i), 0) for i in range(days)]
+    lead_ceiling = max(1, (max(lead_values)+3)//4)*4
+    lead_points = " ".join(f"{20+560*i/(days-1):.2f},{126-106*n/lead_ceiling:.2f}" for i,n in enumerate(lead_values))
     return {
+        "today_followups": active.filter(next_followup__date=today).count(),
+        "lead_points": lead_points, "lead_peak": lead_ceiling, "lead_total": sum(lead_values),
+        "lead_ticks": [lead_first+timedelta(days=i) for i in (0,(days-1)//4,(days-1)//2,3*(days-1)//4,days-1)],
         "mature_total":mature_total,"mature_paid":mature_paid,"mature_conversion":ratio(mature_paid,mature_total),
         "mature_sources":source_rows,"win_rate":ratio(won,won+lost),
         "cycle_days":round(sum(durations)/len(durations),1) if durations else None,
