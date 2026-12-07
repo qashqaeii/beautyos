@@ -1,9 +1,9 @@
 
 /* Luxury editorial features — scoped to the public features route. */
 .public-site.features-editorial {
-  --fe-paper:#fcfaf7; --fe-cream:#f3ece5; --fe-ink:#382d29;
-  --fe-muted:#685a53; --fe-line:#e4d8cf; --fe-accent:#885d50;
-  --fe-dark:#49362f;
+  --fe-paper:var(--pub-card,#fffcfa); --fe-cream:var(--pub-bg-secondary,#f1e9e4); --fe-ink:var(--color-text-primary,#51443f);
+  --fe-muted:#685a53; --fe-line:var(--pub-border,#e9ded8); --fe-accent:var(--pub-primary-hover,#90665f);
+  --fe-dark:var(--color-text-primary,#51443f);
   background:var(--fe-paper); color:var(--fe-ink);
 }
 .features-editorial #public-content,.features-editorial .fe-page{background:var(--fe-paper);color:var(--fe-ink)}
@@ -75,3 +75,10 @@
  .features-editorial .fe-actions>a{flex:1 1 100%}
 }
 @media(prefers-reduced-motion:reduce){.features-editorial .fe-btn{transition:none}}
+
+.features-editorial .fe-plate .pub-ui__chrome{background:var(--fe-cream);color:var(--fe-ink)}
+.features-editorial .fe-plate .pub-ui-cal__day.is-active,.features-editorial .fe-plate .pub-ui-book__steps .is-on{background:var(--fe-accent);color:white}
+.features-editorial .fe-plate .pub-ui-crm__av,.features-editorial .fe-plate .pub-ui-cal__filter{background:var(--fe-cream);color:var(--fe-ink)}
+.features-editorial .fe-plate .pub-ui-fin__bar span{background:var(--fe-accent)}
+.features-editorial .fe-module-copy,.features-editorial .fe-hero>div{min-width:0}
+.features-editorial .fe-kicker{margin-bottom:12px}
