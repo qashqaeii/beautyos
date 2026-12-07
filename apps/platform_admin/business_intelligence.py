@@ -205,19 +205,56 @@ def journey(request):
 @platform_required
 @require_GET
 def quality(request):
-    now=timezone.now()
-    events=PlatformActivityEvent.objects.all()
-    orders=PlatformSubscriptionOrder.objects.filter(status="verified")
-    valid_events=events.filter(kind__in=PlatformActivityEvent.Kind.values,occurred_at__lte=now,occurred_at__gte=F("salon__created_at"))
-    rows=[
-        ("رویداد با تاریخ آینده",events.filter(occurred_at__gt=now).count()),
-        ("رویداد پیش از ثبت سالن",events.filter(occurred_at__lt=F("salon__created_at")).count()),
-        ("نوع رویداد خارج از فهرست مجاز",events.exclude(kind__in=PlatformActivityEvent.Kind.values).count()),
-        ("سالن بدون رویداد معتبر ثبت‌شده",Salon.objects.exclude(pk__in=valid_events.values("salon_id")).count()),
-        ("سفارش تأییدشده بدون زمان تأیید",orders.filter(verified_at__isnull=True).count()),
-        ("سفارش تأییدشده پیش از ایجاد",orders.filter(verified_at__lt=F("created_at")).count()),
+    now = timezone.now()
+    events = PlatformActivityEvent.objects.all()
+    orders = PlatformSubscriptionOrder.objects.filter(status="verified")
+    valid_events = events.filter(kind__in=PlatformActivityEvent.Kind.values,
+                                 occurred_at__lte=now, occurred_at__gte=F("salon__created_at"))
+    salons = Salon.objects.all()
+    missing = salons.exclude(pk__in=valid_events.values("salon_id"))
+    specs = [
+        ("future", "رویداد با تاریخ آینده", "اعتبار رویدادها", "زمان رویداد از زمان بررسی جلوتر است.", "error", events.filter(occurred_at__gt=now), "event"),
+        ("before", "رویداد پیش از ثبت سالن", "اعتبار رویدادها", "زمان رویداد پیش از ایجاد سالن ثبت شده است.", "error", events.filter(occurred_at__lt=F("salon__created_at")), "event"),
+        ("kind", "نوع رویداد نامعتبر", "اعتبار رویدادها", "نوع رویداد در فهرست مجاز محصول نیست.", "error", events.exclude(kind__in=PlatformActivityEvent.Kind.values), "event"),
+        ("coverage", "سالن بدون رویداد معتبر", "پوشش اطلاعات", "ممکن است سالن تازه ثبت شده باشد یا هنوز فعالیتی ثبت نکرده باشد؛ این مورد الزاماً خطا نیست.", "warning", missing, "salon"),
+        ("missing_verified", "سفارش تأییدشده بدون زمان تأیید", "سلامت داده‌های مالی", "زمان تأیید سفارش ثبت نشده است.", "error", orders.filter(verified_at__isnull=True), "order"),
+        ("early_verified", "سفارش تأییدشده پیش از ایجاد", "سلامت داده‌های مالی", "زمان تأیید پیش از زمان ایجاد سفارش است.", "error", orders.filter(verified_at__lt=F("created_at")), "order"),
     ]
-    return render(request,"platform_admin/bi_analysis.html",{"title":"کیفیت داده","kind":"quality","checks":rows})
+    selected = request.GET.get("detail", "")
+    state = request.GET.get("state", "")
+    if state not in ("ok", "warning", "error"):
+        state = ""
+    checks = []
+    detail = None
+    missing_count = 0
+    for key, label, group, description, severity, qs, kind in specs:
+        count = qs.count()
+        if key == "coverage":
+            missing_count = count
+        row = {"key": key, "label": label, "group": group, "description": description,
+               "count": count, "state": severity if count else "ok"}
+        checks.append(row)
+        if selected == key:
+            records = qs.order_by("pk")
+            if kind != "salon":
+                records = records.select_related("salon")
+            detail = {**row, "kind": kind, "page": Paginator(records, 20).get_page(request.GET.get("page"))}
+    summary = {key: sum(row["state"] == key for row in checks) for key in ("ok", "warning", "error")}
+    salon_count = salons.count()
+    covered = max(0, salon_count - missing_count)
+    coverage = ratio(covered, salon_count)
+    return_url = reverse("platform_admin:bi_quality")
+    if state:
+        return_url += "?" + urlencode({"state": state})
+    return render(request, "platform_admin/bi_quality.html", {
+        "checks": [row for row in checks if not state or row["state"] == state],
+        "issues": [row for row in checks if row["count"]],
+        "summary": summary, "total": len(checks), "state": state,
+        "checked_at": timezone.localtime(now), "covered": covered, "salon_count": salon_count,
+        "coverage": coverage, "detail": detail, "return_url": return_url,
+        "ok_angle": summary["ok"] * 360 / len(checks),
+        "warning_angle": (summary["ok"] + summary["warning"]) * 360 / len(checks),
+    })
 
 
 class RoadmapForm(forms.ModelForm):
