@@ -954,17 +954,13 @@ def audit(request):
 
 
 @platform_required
+@require_http_methods(["GET"])
 def system(request):
-    return render(request, "platform_admin/system.html", {
-        "diagnostics": {
-            "debug_disabled": not settings.DEBUG,
-            "sms_provider_configured": bool(getattr(settings, "BEAUTYOS_KAVENEGAR_API_KEY", "")),
-            "automation_enabled": bool(getattr(settings, "BEAUTYOS_AUTOMATION_SEND_ENABLED", False)),
-        },
-        "tickets_open": SupportTicket.objects.filter(
-            status__in=[SupportTicket.Status.OPEN, SupportTicket.Status.IN_PROGRESS]
-        ).count(),
-    })
+    from apps.platform_admin.release_readiness import readiness_context
+    context = readiness_context()
+    key = request.GET.get("detail", "")
+    context["detail"] = next((row for row in context["rows"] if row["key"] == key), None)
+    return render(request, "platform_admin/system.html", context)
 
 
 # The salon support portal deliberately uses the existing tenant resolver and permissions.
