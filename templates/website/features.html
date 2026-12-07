@@ -2,8 +2,9 @@
 {% load static %}
 {% block title %}امکانات مدیریت سالن زیبایی · {{ BEAUTYOS_PRODUCT_NAME }}{% endblock %}
 {% block public_shell_modifier %}features-editorial{% endblock %}
+{% block public_announcement %}{% endblock %}
 {% block final_page_styles %}
-<link rel="stylesheet" href="{% static 'css/features-editorial.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-editorial4">
+<link rel="stylesheet" href="{% static 'css/features-editorial.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-editorial5">
 {% endblock %}
 {% block public_content %}
 <div class="fe-page">
@@ -12,8 +13,9 @@
     <section class="fe-hero" aria-labelledby="features-hero-title">
       <div>
         <span class="fe-kicker"><i data-lucide="sparkles" aria-hidden="true"></i> نرم‌افزار تخصصی سالن زیبایی</span>
-        <h1 id="features-hero-title">مدیریت سالن زیبایی، <span>به سبک حرفه‌ای شما.</span></h1>
-        <p>از برنامه‌ریزی نوبت‌ها و پرونده مشتریان تا مدیریت تیم و امور مالی؛ همه در یک فضای کاری هماهنگ، ویژه سالن‌های زیبایی زنانه.</p>
+        <h1 id="features-hero-title">سالن زیبایی شما، <span>منظم‌تر از همیشه.</span></h1>
+        <p>نوبت‌ها را مرتب کنید، مشتریان را بهتر بشناسید و درآمد و تیم سالن را در یک میزکار مدیریت کنید.</p>
+        <ul class="fe-benefits"><li><i data-lucide="calendar-check" aria-hidden="true"></i> نوبت‌دهی شمسی</li><li><i data-lucide="smartphone" aria-hidden="true"></i> رزرو آنلاین</li><li><i data-lucide="users-round" aria-hidden="true"></i> مدیریت تیم</li></ul>
         <div class="fe-actions">
           {% if user.is_authenticated %}
           <a href="{% if user.is_superuser %}{% url 'platform_admin:overview' %}{% else %}{% url 'dashboard:home' %}{% endif %}" class="fe-btn">ورود به پنل <i data-lucide="arrow-up-left" aria-hidden="true"></i></a>
@@ -41,11 +43,11 @@
           </div>
           <figure class="fe-plate">
             {% if feature.slug == "scheduling" %}
-            {% include "website/partials/features_calendar_preview.html" only %}
+            {% include "website/partials/features_module_preview.html" with variant="reception" only %}
             {% elif feature.slug == "customers" %}
-            {% include "website/partials/home_ui_preview.html" with variant="customers" chrome_label=feature.title only %}
+            {% include "website/partials/features_module_preview.html" with variant="customers" only %}
             {% elif feature.slug == "team-finance" %}
-            {% include "website/partials/home_ui_preview.html" with variant="finance" chrome_label=feature.title only %}
+            {% include "website/partials/features_module_preview.html" with variant="finance" only %}
             {% endif %}
             <figcaption>پیش‌نمایش شماتیک {{ feature.title }}</figcaption>
           </figure>
@@ -54,10 +56,16 @@
         <article class="fe-module">
           <div class="fe-module-copy"><span class="fe-number"><i data-lucide="store" aria-hidden="true"></i>۰۴</span><h3>رزرو آنلاین اختصاصی</h3><p>پس از فعال‌سازی رزرو آنلاین، مشتریان می‌توانند خدمت، متخصص و زمان را از صفحه اختصاصی سالن انتخاب کنند.</p></div>
           <figure class="fe-plate">
-            {% include "website/partials/home_ui_preview.html" with variant="booking" chrome_label="رزرو آنلاین" only %}
+            {% include "website/partials/features_module_preview.html" with variant="booking" only %}
             <figcaption>پیش‌نمایش شماتیک رزرو آنلاین</figcaption>
           </figure>
         </article>
+      </div>
+      <div class="fe-extra-grid">
+        <article><i data-lucide="scissors" aria-hidden="true"></i><h3>تیم و متخصصان</h3><p>ساعات کاری، خدمات و دسترسی اعضای تیم.</p></article>
+        <article><i data-lucide="heart-handshake" aria-hidden="true"></i><h3>باشگاه مشتریان</h3><p>وفاداری، پکیج خدمات و پیگیری مشتریان.</p></article>
+        <article><i data-lucide="package" aria-hidden="true"></i><h3>مدیریت انبار</h3><p>مدیریت موجودی و محصولات سالن.</p></article>
+        <article><i data-lucide="chart-no-axes-combined" aria-hidden="true"></i><h3>گزارش‌های مدیریتی</h3><p>بررسی درآمد، هزینه و عملکرد سالن.</p></article>
       </div>
     </div>
   </section>
@@ -79,7 +87,7 @@
       <header class="fe-heading"><span class="fe-kicker">راه‌اندازی آسان</span><h2 id="features-start-title">شروع کار در سه مرحله</h2><p>اطلاعات سالن را بدون فرم‌های طولانی و در زمان مناسب خود تکمیل کنید.</p></header>
       <ol class="fe-steps">{% for item in start_steps %}<li><span aria-hidden="true">{{ item.step }}</span><h3>{{ item.title }}</h3><p>{{ item.description }}</p></li>{% endfor %}</ol>
       <div class="fe-closing">
-        <div><h2>برای نظم بیشتر سالن آماده‌اید؟</h2><p>نوبت‌ها، مشتریان و تیم خود را در یک فضای کاری مدیریت کنید.</p></div>
+        <div><h2>زمان بیشتری برای زیبایی، نظم بیشتر برای سالن</h2><p>با ثبت شماره موبایل شروع کنید و فضای کاری سالن خود را آماده کنید.</p></div>
         {% if user.is_authenticated %}
         <a href="{% if user.is_superuser %}{% url 'platform_admin:overview' %}{% else %}{% url 'dashboard:home' %}{% endif %}" class="fe-btn">ورود به پنل <i data-lucide="arrow-up-left" aria-hidden="true"></i></a>
         {% else %}
