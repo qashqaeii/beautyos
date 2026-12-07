@@ -77,10 +77,10 @@ def cohort_rows(now=None, weeks=12):
     return rows
 
 
-def journey_metrics(now=None):
+def journey_metrics(now=None, days=90):
     now=now or timezone.now()
     horizon=timedelta(days=30)
-    base=Salon.objects.filter(created_at__gte=now-timedelta(days=90),created_at__lte=now-horizon)
+    base=Salon.objects.filter(created_at__gte=now-timedelta(days=days),created_at__lte=now-horizon)
     base=base.annotate(deadline=F("created_at")+horizon)
     setup=Q(settings__onboarding_completed_at__gte=F("created_at"),settings__onboarding_completed_at__lte=F("deadline"))
     activity=PlatformActivityEvent.objects.filter(salon_id=OuterRef("pk"),kind__in=VALUE_EVENTS,
@@ -174,7 +174,30 @@ def cohorts(request):
 @platform_required
 @require_GET
 def journey(request):
-    return render(request,"platform_admin/bi_analysis.html",{"title":"مسیر فعال‌سازی","kind":"journey","rows":journey_metrics()})
+    raw = request.GET.get("days", "90")
+    days = int(raw) if raw in ("60", "90", "180") else 90
+    rows = journey_metrics(days=days)
+    icons = ("user-plus", "check-circle", "zap", "wallet")
+    kpis = ("ثبت‌نام واجد شرایط", "نرخ تکمیل راه‌اندازی", "نرخ فعال‌سازی", "نرخ تبدیل به خرید")
+    transitions = ("ثبت‌نام تا راه‌اندازی", "راه‌اندازی تا فعال‌سازی", "فعال‌سازی تا خرید")
+    drops = []
+    for i, row in enumerate(rows):
+        row["icon"] = icons[i]
+        row["kpi"] = kpis[i]
+        if i:
+            previous = rows[i-1]["count"]
+            row["previous_count"] = previous
+            lost = previous - row["count"]
+            row["lost"] = lost
+            row["drop_rate"] = ratio(lost, previous)
+            row["transition"] = transitions[i-1]
+            drops.append(row)
+    measurable = [row for row in drops if row["previous_count"] and row["lost"] > 0]
+    bottleneck = max(measurable, key=lambda row: (row["drop_rate"], row["lost"])) if measurable else None
+    return render(request, "platform_admin/bi_journey.html", {
+        "rows": rows, "days": days, "eligible": rows[0]["count"],
+        "drops": drops, "bottleneck": bottleneck,
+    })
 
 
 @platform_required
