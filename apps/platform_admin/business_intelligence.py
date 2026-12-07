@@ -104,9 +104,8 @@ def dashboard(request):
     data = product_metrics(days, now)
     events = PlatformActivityEvent.objects.filter(
         occurred_at__gte=midnight(first), occurred_at__lte=now,
-        occurred_at__gte=F("salon__created_at"),
         kind__in=PlatformActivityEvent.Kind.values,
-    ).order_by()
+    ).filter(occurred_at__gte=F("salon__created_at")).order_by()
     daily = {row["day"]: row["salons"] for row in events.annotate(
         day=TruncDate("occurred_at", tzinfo=timezone.get_current_timezone())
     ).values("day").annotate(salons=Count("salon_id", distinct=True))}
