@@ -29,6 +29,9 @@ def department(request, slug):
     current = next((d for d in departments() if d["slug"] == slug), None)
     if current is None:
         raise Http404
+    if slug == "sales":
+        from apps.platform_admin.sales_views import sales_dashboard
+        return sales_dashboard(request)
     if slug == "automation":
         from apps.platform_admin.automation_workspace import workspace_context
         raw = request.GET.get("days", "30")
