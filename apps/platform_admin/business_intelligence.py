@@ -52,12 +52,12 @@ def product_metrics(days=30,now=None):
         "observed":observed,"north":north,"rows":rows}
 
 
-def cohort_rows(now=None):
+def cohort_rows(now=None, weeks=12):
     now=now or timezone.now()
     today=timezone.localdate(now)
     current=today-timedelta(days=(today.weekday()+2)%7)
     rows=[]
-    for offset in range(12,0,-1):
+    for offset in range(weeks,0,-1):
         start=midnight(current-timedelta(weeks=offset))
         end=start+timedelta(days=7)
         base=Salon.objects.filter(created_at__gte=start,created_at__lt=end)
@@ -127,7 +127,48 @@ def dashboard(request):
 @platform_required
 @require_GET
 def cohorts(request):
-    return render(request,"platform_admin/bi_analysis.html",{"title":"تحلیل گروهی مشتریان","kind":"cohort","rows":cohort_rows(),"weeks":range(5)})
+    raw = request.GET.get("weeks", "12")
+    period = int(raw) if raw in ("4", "8", "12") else 12
+    show_empty = request.GET.get("empty") == "1"
+    rows = cohort_rows(weeks=period)
+    totals = []
+    for i in range(5):
+        eligible = sum(row["cells"][i]["eligible"] for row in rows)
+        active = sum(row["cells"][i]["active"] for row in rows)
+        totals.append({"week": i+1, "eligible": eligible, "active": active,
+                       "rate": ratio(active, eligible)})
+    for row in rows:
+        for cell in row["cells"]:
+            rate = cell["rate"]
+            cell["tone"] = "missing" if rate is None else (
+                "zero" if rate == 0 else "low" if rate <= 25 else
+                "mid" if rate <= 50 else "high" if rate <= 75 else "full"
+            )
+    segments = []
+    segment = []
+    points = []
+    for total in totals:
+        if total["rate"] is None:
+            if segment:
+                segments.append(" ".join(segment))
+                segment = []
+            continue
+        x = 40 + (total["week"]-1)*130
+        y = 120 - total["rate"]
+        segment.append(f"{x},{y:.2f}")
+        points.append({"x": x, "y": f"{y:.2f}", **total})
+    if segment:
+        segments.append(" ".join(segment))
+    return render(request, "platform_admin/bi_cohorts.html", {
+        "title": "تحلیل گروهی سالن‌ها",
+        "rows": [row for row in rows if show_empty or row["total"]],
+        "weeks": range(1, 6), "period": period, "show_empty": show_empty,
+        "registered": sum(row["total"] for row in rows),
+        "group_count": sum(bool(row["total"]) for row in rows),
+        "empty_count": sum(not row["total"] for row in rows),
+        "first": totals[0], "last": totals[-1], "totals": totals,
+        "chart_segments": segments, "chart_points": points,
+    })
 
 
 @platform_required
