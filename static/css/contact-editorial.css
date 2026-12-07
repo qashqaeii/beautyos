@@ -1,0 +1,49 @@
+/* Contact page — shared BeautyOS warm brand, independent of legacy purple styles. */
+.public-site.contact-editorial{--pub3-ink:#51443f;--pub3-muted:#685a53;--pub3-primary:#90665f;--pub3-primary-deep:#74504a;--pub3-line:#e9ded8;--pub3-soft:#f3e6df;background:#faf7f4;color:var(--pub3-ink)}
+.contact-editorial #public-content{background:#faf7f4}
+.contact-editorial .pub3-container{width:min(1180px,calc(100% - 48px))}
+.contact-editorial .pub3-contact{padding-bottom:32px}
+.contact-editorial .pub3-breadcrumb{padding-block:10px 3px;color:var(--pub3-muted)}
+.contact-editorial .pub3-eyebrow{color:var(--pub3-primary);letter-spacing:0;font-size:.8rem}
+.contact-editorial .pub3-contact__intro{max-width:none;margin:10px 0 18px;padding:18px 24px;text-align:center;border:1px solid var(--pub3-line);border-radius:18px;background:radial-gradient(ellipse at 0 0,#ead4ca,transparent 70%),#f9eee8}
+.contact-editorial .pub3-contact__intro h1{font-size:clamp(1.5rem,2.8vw,2.15rem);line-height:1.5;margin-top:5px;text-wrap:balance}
+.contact-editorial .pub3-contact__intro>p{margin-top:5px;font-size:.88rem}
+.contact-editorial .pub3-contact__grid{grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);gap:18px;align-items:start}
+.contact-editorial .pub3-contact__information{min-width:0}
+.contact-editorial .contact-assist-title{font-size:1.05rem;font-weight:750;margin:0 0 12px;color:var(--pub3-ink)}
+.contact-editorial .pub3-contact__assist{background:transparent;border:0;padding:0;margin:0;gap:12px}
+.contact-editorial .pub3-contact__assist article,.contact-editorial .pub3-contact__assist article:last-child{padding:15px;background:#fffdfb;border:1px solid var(--pub3-line);border-radius:16px;gap:12px;min-width:0}
+.contact-editorial .pub3-contact__assist article>div{min-width:0}
+.contact-editorial .pub3-contact__assist article>span,.contact-editorial .contact-form-icon{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:12px;background:#f2e3dc;color:var(--pub3-primary)}
+.contact-editorial .pub3-contact__assist article>span svg,.contact-editorial .contact-form-icon svg{width:23px;height:23px}
+.contact-editorial .pub3-contact__assist h2{font-size:.96rem;margin:0}
+.contact-editorial .pub3-contact__assist p{font-size:.81rem;margin-top:4px}
+.contact-editorial .pub3-contact__assist a{font-size:.82rem;margin-top:6px;min-height:32px}
+.contact-editorial .pub3-contact__form-card{background:#fffdfb;border:1px solid var(--pub3-line);border-radius:18px;padding:clamp(16px,2vw,24px);box-shadow:0 5px 20px #51443f08;min-width:0}
+.contact-editorial .pub3-contact__form-title{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--pub3-line);padding-bottom:12px}
+.contact-editorial .pub3-contact__form-title h2{font-size:1.15rem;margin:0;color:var(--pub3-ink)}
+.contact-editorial .pub3-contact__form-title p{margin-top:3px;font-size:.8rem}
+.contact-editorial .pub3-contact-form{gap:12px;margin-top:14px}
+.contact-editorial .contact-name-topic,.contact-editorial .pub3-fields-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.contact-editorial .pub3-field{gap:5px}
+.contact-editorial .pub3-field>label{font-size:.82rem;color:var(--pub3-ink)}
+.contact-editorial .pub3-field>label small{font-size:.7rem;color:var(--pub3-muted);font-weight:400}
+.contact-editorial .pub3-field :is(input,select,textarea){border:1px solid var(--pub3-line);background:#faf7f4;color:var(--pub3-ink);border-radius:10px;min-height:44px;padding:9px 12px;font-size:.88rem}
+.contact-editorial .pub3-field textarea{min-height:96px;height:96px;resize:vertical}
+.contact-editorial .pub3-field :is(input,select,textarea):focus{border-color:var(--pub3-primary);box-shadow:0 0 0 3px #90665f22}
+.contact-editorial .pub3-field :is(input,textarea)::placeholder{color:#796b64}
+.contact-editorial .pub3-field [aria-invalid=true]{border-color:#ad4755}
+.contact-editorial .pub3-field__hint{margin:-5px 0 0;color:var(--pub3-muted);font-size:.76rem}
+.contact-editorial .pub3-contact-form__consent{font-size:.8rem;color:var(--pub3-muted);gap:8px}
+.contact-editorial .pub3-contact-form__consent input{accent-color:var(--pub3-primary)}
+.contact-editorial .pub3-contact-form>.pub3-button{background:var(--pub3-primary);color:#fff;border-radius:10px;min-height:44px;padding:9px 16px;box-shadow:none}
+.contact-editorial .pub3-contact-form>.pub3-button:hover{background:var(--pub3-primary-deep)}
+.contact-editorial .pub3-contact-form>.pub3-button:disabled{opacity:.7;cursor:wait;transform:none}
+.contact-editorial .contact-privacy-note{display:flex;justify-content:center;align-items:center;gap:6px;font-size:.72rem;color:var(--pub3-muted);line-height:1.7;text-align:center}
+.contact-editorial .contact-privacy-note svg{width:16px;height:16px;flex:none;color:#55755c}
+.contact-editorial .pub3-form-error{padding:10px;border:1px solid #efcdd1;background:#fff3f4;border-radius:9px}
+.contact-editorial .pub3-contact__success{color:#365c43;background:#edf5ee;border-color:#c9dfce}
+.contact-editorial :is(a,button,input,select,textarea):focus-visible{outline:2px solid var(--pub3-primary);outline-offset:2px}
+@media(max-width:800px){.contact-editorial .pub3-container{width:calc(100% - 28px)}.contact-editorial .pub3-contact__grid{grid-template-columns:minmax(0,1fr)}.contact-editorial .pub3-contact__form-card{grid-row:1}.contact-editorial .pub3-contact__intro{padding:16px}.contact-editorial .pub3-contact__information{margin-top:4px}}
+@media(max-width:480px){.contact-editorial .contact-name-topic,.contact-editorial .pub3-fields-two{grid-template-columns:minmax(0,1fr)}.contact-editorial .pub3-field :is(input,select,textarea){font-size:16px}.contact-editorial .pub3-contact__form-title{gap:9px}}
+@media(prefers-reduced-motion:reduce){.contact-editorial .pub3-button,.contact-editorial .pub3-field :is(input,select,textarea){transition:none;transform:none}}
