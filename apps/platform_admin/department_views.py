@@ -78,11 +78,8 @@ def department(request, slug):
             "department": current, **workspace_context(days=days, now=now),
         })
     elif slug == "support":
-        metrics = [
-            ("درخواست باز", SupportTicket.objects.filter(status=SupportTicket.Status.OPEN).count()),
-            ("در حال پیگیری", SupportTicket.objects.filter(status=SupportTicket.Status.IN_PROGRESS).count()),
-            ("پیام جدید سایت", ContactInquiry.objects.filter(status=ContactInquiry.Status.NEW).count()),
-        ]
+        from apps.platform_admin.support_center import dashboard
+        return dashboard(request)
     elif slug == "content":
         from apps.platform_admin.content_workspace import workspace_context
         return render(request, "platform_admin/content_workspace.html", {
