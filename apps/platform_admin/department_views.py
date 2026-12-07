@@ -86,7 +86,12 @@ def department(request, slug):
             "department": current, **workspace_context(request.GET, now=now),
         })
     elif slug == "system":
-        metrics = [("کاربران ثبت‌شده", User.objects.count()), ("مدیر فعال پلتفرم", User.objects.filter(is_active=True,is_superuser=True).count())]
+        from apps.platform_admin.operations_center import overview_context
+        raw = request.GET.get("days", "30")
+        days = int(raw) if raw in ("7", "30", "90") else 30
+        return render(request, "platform_admin/operations_overview.html", {
+            "department": current, **overview_context(days=days),
+        })
     return render(request, "platform_admin/department.html", {"department":current,"metrics":metrics,"actions":actions})
 
 
