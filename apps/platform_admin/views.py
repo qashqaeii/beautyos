@@ -874,20 +874,82 @@ def article_edit(request, article_id=None):
 
 @platform_required
 def audit(request):
-    action = request.GET.get("action", "")
-    q = (request.GET.get("q") or "").strip()[:80]
-    logs = AuditLog.objects.select_related("actor", "salon")
-    if action in AuditLog.Action.values:
-        logs = logs.filter(action=action)
-    else:
-        action = ""
-    if q:
-        logs = logs.filter(
-            Q(message__icontains=q) | Q(entity_type__icontains=q) | Q(salon__name__icontains=q)
-        )
-    return render(request, "platform_admin/audit.html", {
-        "page": _page(request, logs.order_by("-created_at")),
-        "action": action, "q": q, "actions": AuditLog.Action.choices,
+    from django import forms
+    from urllib.parse import urlencode
+    from apps.core.widgets import JalaliDateWidget
+
+    if request.method != "GET":
+        return HttpResponse(status=405, headers={"Allow": "GET"})
+    now = timezone.now()
+    today = timezone.localdate(now)
+    days = _last_days(request)
+    start = today - timedelta(days=days-1)
+    base = AuditLog.objects.all()
+    central = Q(metadata__scope="platform") | Q(entity_type="operations_record", salon__isnull=True)
+    summary = base.aggregate(total=Count("pk"), today=Count("pk", filter=Q(created_at__date=today)),
+        security=Count("pk", filter=Q(action=AuditLog.Action.SECURITY)),
+        central=Count("pk", filter=central))
+    daily = dict(base.filter(created_at__date__gte=start, created_at__lte=now).order_by()
+        .annotate(day=TruncDate("created_at", tzinfo=timezone.get_current_timezone()))
+        .values("day").annotate(total=Count("pk")).values_list("day","total"))
+    dates = [start + timedelta(days=i) for i in range(days)]
+    counts = [daily.get(day,0) for day in dates]
+    maximum = max([1]+counts)
+    points = " ".join(f"{20+i*560/(days-1):.2f},{126-n*106/maximum:.2f}" for i,n in enumerate(counts))
+    class Filters(forms.Form):
+        salon = forms.ModelChoiceField(queryset=Salon.objects.filter(audit_logs__isnull=False).distinct().order_by("name"), required=False, label="سالن")
+        actor = forms.ModelChoiceField(queryset=User.objects.filter(pk__in=base.values("actor_id")).order_by("full_name"), required=False, label="اقدام‌کننده")
+        start = forms.DateField(required=False, widget=JalaliDateWidget(max_iso="today"), label="از تاریخ")
+        end = forms.DateField(required=False, widget=JalaliDateWidget(max_iso="today"), label="تا تاریخ")
+        def clean(self):
+            data = super().clean()
+            if data.get("start") and data.get("end") and data["start"] > data["end"]:
+                self.add_error("end", "تاریخ پایان قبل از شروع است.")
+            return data
+    filters = Filters(request.GET)
+    action = request.GET.get("action","")
+    action = action if action in AuditLog.Action.values else ""
+    scope = request.GET.get("scope","")
+    scope = scope if scope in ("security","central","salon","unknown") else ""
+    q = request.GET.get("q","").strip()[:80]
+    entity = request.GET.get("entity","")[:64]
+    sort = "oldest" if request.GET.get("sort")=="oldest" else "newest"
+    labels = {"financial_account":"حساب مالی","inventory_price":"قیمت محصول","appointment":"نوبت","invoice":"فاکتور","payment":"پرداخت","operations_record":"پرونده عملیاتی","support_ticket":"درخواست پشتیبانی","user":"کاربر","salon":"سالن","article":"مقاله","product":"محصول","customer":"مشتری"}
+    entities = [(key,labels.get(key,key)) for key in base.exclude(entity_type="").order_by("entity_type").values_list("entity_type",flat=True).distinct()]
+    logs = base.select_related("actor","salon")
+    if scope=="security": logs=logs.filter(action=AuditLog.Action.SECURITY)
+    elif scope=="central": logs=logs.filter(central)
+    elif scope=="salon": logs=logs.exclude(central).filter(salon__isnull=False)
+    elif scope=="unknown": logs=logs.exclude(central).filter(salon__isnull=True)
+    if action: logs=logs.filter(action=action)
+    if entity: logs=logs.filter(entity_type=entity)
+    if q: logs=logs.filter(Q(message__icontains=q)|Q(entity_type__icontains=q)|Q(salon__name__icontains=q)|Q(actor__full_name__icontains=q)|Q(entity_id__iexact=q))
+    if filters.is_valid():
+        for key, lookup in (("salon","salon"),("actor","actor"),("start","created_at__date__gte"),("end","created_at__date__lte")):
+            if filters.cleaned_data.get(key): logs=logs.filter(**{lookup:filters.cleaned_data[key]})
+    else: logs=logs.none()
+    page = _page(request, logs.order_by(*(("created_at","pk") if sort=="oldest" else ("-created_at","-pk"))), size=12)
+    params = {"q":q,"action":action,"scope":scope,"entity":entity,"sort":sort,"days":days,
+              **{key:request.GET.get(key,"")[:80] for key in ("salon","actor","start","end")}}
+    query = urlencode(params)
+    return_url = "?" + query + "&page=" + str(page.number)
+    icons = {"create":"plus-circle","update":"pencil","delete":"trash-2","login":"log-in","security":"shield-alert"}
+    def decorate(row):
+        row.entity_label=labels.get(row.entity_type,"سایر موجودیت‌ها")
+        row.action_icon=icons.get(row.action,"activity")
+        row.scope_label=("مدیریت مرکزی" if (isinstance(row.metadata,dict) and row.metadata.get("scope")=="platform") or (row.entity_type=="operations_record" and not row.salon_id) else "سالن مرتبط" if row.salon_id else "نامشخص")
+        return row
+    for row in page: decorate(row)
+    detail = None
+    raw = request.GET.get("detail","")
+    if raw:
+        detail = decorate(get_object_or_404(logs,pk=raw)) if raw.isascii() and raw.isdigit() and len(raw)<19 else None
+    return render(request,"platform_admin/audit.html",{
+        **params,"page":page,"summary":summary,"filters":filters,"actions":AuditLog.Action.choices,
+        "entities":entities,"query":query,"return_url":return_url,"detail":detail,
+        "tabs":[(key,label,"?"+urlencode({**params,"scope":key,"action":""})) for key,label in (("","همه"),("security","امنیتی"),("central","مدیریت مرکزی"),("salon","سالن‌ها"),("unknown","محدوده نامشخص"))],
+        "periods":[(n,"?"+urlencode({**params,"days":n})) for n in (7,30,90)],
+        "points":points,"maximum":maximum,"chart_total":sum(counts),"ticks":[dates[i] for i in (0,(days-1)//4,(days-1)//2,3*(days-1)//4,days-1)],
     })
 
 
