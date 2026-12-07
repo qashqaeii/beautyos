@@ -61,13 +61,8 @@ def department(request, slug):
             "department": current, **workspace_context(now=now),
         })
     if slug == "intelligence":
-        metrics = [
-            ("کل سالن‌ها", Salon.objects.count()),
-            ("سالن دارای رویداد در ۷ روز", recent.values("salon_id").distinct().count()),
-            ("سالن با تکمیل نوبت در ۷ روز", recent.filter(kind=PlatformActivityEvent.Kind.APPOINTMENT_COMPLETED).values("salon_id").distinct().count()),
-            ("راه‌اندازی ناتمام", Salon.objects.filter(settings__onboarding_completed_at__isnull=True).count()),
-        ]
-        actions = followup_queue(now=now)
+        from apps.platform_admin.business_intelligence import dashboard
+        return dashboard(request)
     elif slug == "finance":
         from apps.platform_admin.finance_workspace import workspace_context
         raw = request.GET.get("days", "30")
