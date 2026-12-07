@@ -6,6 +6,7 @@ from django.db import transaction
 from django.db.models import Exists, OuterRef
 from django.http import Http404
 from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods
 from apps.core.utils.dates import to_jalali
@@ -110,8 +111,20 @@ def desk(request,section,pk=None):
         qs=qs.select_related("account","campaign","idea")
     elif section=="engagement":
         qs=qs.select_related("post","post__account")
+    page = Paginator(qs,25).get_page(request.GET.get("page"))
+    return_url = reverse("platform_admin:social_desk", kwargs={"section": section})
+    if page.number > 1:
+        return_url += "?page=" + str(page.number)
+    for field in form.fields.values():
+        if not isinstance(field.widget, forms.CheckboxInput):
+            field.widget.attrs["class"] = (field.widget.attrs.get("class", "") + " input-field").strip()
+        if isinstance(field.widget, forms.Textarea):
+            field.widget.attrs["rows"] = 3
+        if isinstance(field, forms.ModelChoiceField):
+            field.empty_label = "انتخاب کنید"
     return render(request,"platform_admin/social_desk.html",{"section":section,"title":title,"form":form,
-        "page":Paginator(qs,25).get_page(request.GET.get("page"))})
+        "page":page,"item":obj,"show_form":bool(pk or request.method=="POST" or request.GET.get("new")=="1"),
+        "return_url":return_url,"new_url":return_url + ("&" if "?" in return_url else "?") + "new=1"})
 
 
 @platform_required
