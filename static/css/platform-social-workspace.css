@@ -37,3 +37,19 @@
 @media(hover:hover){.sw-tabs a:hover,.sw-tool:hover{background:#f3e8e3}.sw-heading a:hover{text-decoration:underline}}
 @media(prefers-reduced-motion:no-preference){.sw-tool,.sw-tabs a{transition:background .18s ease,border-color .18s ease}}
 @media(max-width:760px){.social-workspace .sw-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.sw-grid{grid-template-columns:1fr}.social-workspace .sw-panel,.social-workspace .sw-tool{padding:12px}.sw-table{min-width:460px}.sw-tabs{width:100%}.sw-tabs a{flex:1;padding:8px}.sw-conversion strong{flex-basis:100%}}
+
+/* Social desk uses the shared assignment modal chrome and scrollable body. */
+.sw-desk-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.social-workspace .sw-desk-table{min-width:540px}
+.sw-desk-empty svg{width:30px;height:30px;color:#93645f}
+.sw-desk-empty span{color:var(--sw-muted)}
+.sw-dialog .sub-modal-head h2{margin:0 0 4px}
+.sw-dialog .sub-modal-head small{font-size:.75rem;color:var(--sw-muted)}
+.sw-dialog .sub-modal-actions{background:#fffdfc}
+.sw-dialog .pe-field label{font-weight:600;color:var(--sw-ink)}
+.sw-dialog .pe-field textarea{height:76px;min-height:65px;max-height:220px}
+.sw-dialog .pe-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sw-dialog .pe-field :is(input,select,textarea):not([type=checkbox]){max-width:100%;min-width:0}
+.sw-dialog :is(.sw-field-brief,.sw-field-note,.sw-field-evidence){grid-column:1/-1}
+.sw-dialog .pe-body{scrollbar-color:#c7aaa5 #f3e7e4}
+@media(max-width:550px){.sw-dialog .pe-fields{grid-template-columns:1fr}.sw-desk-actions{width:100%}.sw-desk-actions a{flex:1}.sw-dialog .sub-modal-actions>*{flex:1}}
