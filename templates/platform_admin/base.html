@@ -11,57 +11,39 @@
 {% endblock %}
 {% block shared_visual_styles %}{{ block.super }}
 <link rel="stylesheet" href="{% static 'css/platform-visual-system.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-visual2">
+<link rel="stylesheet" href="{% static 'css/platform-sidebar.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-sidebar1">
 {% endblock %}
 {% block body %}
 <div class="pc-shell pc-shell--executive">
   <a class="pc-skip" href="#pc-content">رفتن به محتوا</a>
   <aside class="pc-sidebar" aria-label="مدیریت مرکزی">
-    <a href="{% url 'platform_admin:overview' %}" class="pc-brand">
+    <div class="pc-sidebar-head"><a href="{% url 'platform_admin:overview' %}" class="pc-brand" aria-label="BeautyOS، نمای کلی" title="نمای کلی">
       <span class="pc-brand__mark"><i data-lucide="flower-2" aria-hidden="true"></i></span>
       <span><strong>BeautyOS</strong><small>مرکز مدیریت پلتفرم</small></span>
-    </a>
-    <nav class="pc-navigation" aria-label="بخش‌های پنل مرکزی">
-      {% include "platform_admin/_departments_nav.html" %}
-      <a href="{% url 'platform_admin:overview' %}" class="pc-nav-item {% if request.resolver_match.url_name == 'overview' %}is-active{% endif %}"><i data-lucide="layout-dashboard"></i><span>نمای کلی</span></a>
-      <a href="{% url 'platform_admin:salons' %}" class="pc-nav-item {% if request.resolver_match.url_name == 'salons' or request.resolver_match.url_name == 'salon_detail' %}is-active{% endif %}"><i data-lucide="store"></i><span>سالن‌ها</span></a>
-      <a href="{% url 'platform_admin:users' %}" class="pc-nav-item {% if request.resolver_match.url_name == 'users' or request.resolver_match.url_name == 'user_detail' %}is-active{% endif %}"><i data-lucide="users-round"></i><span>کاربران</span></a>
-      <a href="{% url 'platform_admin:subscriptions' %}" class="pc-nav-item {% if request.resolver_match.url_name == 'subscriptions' %}is-active{% endif %}"><i data-lucide="credit-card"></i><span>اشتراک‌ها و پلن‌ها</span></a>
-      <a href="{% url 'platform_admin:reports' %}" class="pc-nav-item {% if request.resolver_match.url_name == 'reports' %}is-active{% endif %}"><i data-lucide="chart-no-axes-combined"></i><span>گزارش‌ها</span></a>
-      <a href="{% url 'platform_admin:support' %}" class="pc-nav-item {% if request.resolver_match.url_name == 'support' or request.resolver_match.url_name == 'ticket_detail' %}is-active{% endif %}"><i data-lucide="messages-square"></i><span>پشتیبانی</span></a>
-      <a href="{% url 'platform_admin:inquiries' %}" class="pc-nav-item {% if request.resolver_match.url_name == 'inquiries' or request.resolver_match.url_name == 'inquiry_detail' %}is-active{% endif %}"><i data-lucide="mail-open"></i><span>پیام‌های سایت</span></a>
-      <a href="{% url 'platform_admin:articles' %}" class="pc-nav-item {% if request.resolver_match.url_name == 'articles' or request.resolver_match.url_name == 'article_edit' or request.resolver_match.url_name == 'article_new' %}is-active{% endif %}"><i data-lucide="newspaper"></i><span>مقالات</span></a>
-      <a href="{% url 'platform_admin:audit' %}" class="pc-nav-item {% if request.resolver_match.url_name == 'audit' %}is-active{% endif %}"><i data-lucide="shield-check"></i><span>لاگ و امنیت</span></a>
-      <a href="{% url 'platform_admin:system' %}" class="pc-nav-item {% if request.resolver_match.url_name == 'system' %}is-active{% endif %}"><i data-lucide="settings-2"></i><span>وضعیت سیستم</span></a>
+    </a><button type="button" class="pc-sidebar-toggle" data-sidebar-toggle hidden aria-expanded="true" aria-controls="pc-sidebar-navigation" aria-label="جمع کردن سایدبار"><i data-lucide="panel-right-close" aria-hidden="true"></i></button></div>
+    <nav class="pc-navigation" id="pc-sidebar-navigation" aria-label="بخش‌های پنل مرکزی" tabindex="0">
+      {% include "platform_admin/_sidebar_navigation.html" %}
     </nav>
     <div class="pc-sidebar__footer">
       <div class="pc-operator"><span class="pc-operator__avatar"><i data-lucide="user-round"></i></span><span><strong>{{ request.user.full_name|default:"مدیر پلتفرم" }}</strong><small>مدیر ارشد سیستم</small></span></div>
       <div class="pc-sidebar__bottom">
-        <a href="{% url 'website:home' %}" class="pc-link-muted"><i data-lucide="external-link"></i> سایت اصلی</a>
-        <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit" class="pc-link-muted"><i data-lucide="log-out"></i> خروج</button></form>
+        <a href="{% url 'website:home' %}" class="pc-link-muted" title="سایت اصلی" aria-label="سایت اصلی"><i data-lucide="external-link"></i><span>سایت اصلی</span></a>
+        <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit" class="pc-link-muted" title="خروج" aria-label="خروج"><i data-lucide="log-out"></i><span>خروج</span></button></form>
       </div>
     </div>
   </aside>
   <div class="pc-main">
     <details class="pc-mobile-menu"><summary><i data-lucide="menu"></i> مدیریت BeautyOS <i data-lucide="chevron-down"></i></summary>
       <nav aria-label="منوی موبایل مدیریت">
-        {% include "platform_admin/_departments_nav.html" %}
-        <a href="{% url 'platform_admin:overview' %}">نمای کلی</a>
-        <a href="{% url 'platform_admin:salons' %}">سالن‌ها</a>
-        <a href="{% url 'platform_admin:users' %}">کاربران</a>
-        <a href="{% url 'platform_admin:reports' %}">گزارش‌ها</a>
-        <a href="{% url 'platform_admin:subscriptions' %}">اشتراک‌ها و پلن‌ها</a>
-        <a href="{% url 'platform_admin:support' %}">پشتیبانی</a>
-        <a href="{% url 'platform_admin:inquiries' %}">پیام‌های سایت</a>
-        <a href="{% url 'platform_admin:articles' %}">مقالات</a>
-        <a href="{% url 'platform_admin:audit' %}">لاگ‌ها</a>
-        <a href="{% url 'platform_admin:system' %}">وضعیت سیستم</a>
-        <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit">خروج از حساب</button></form>
+        {% include "platform_admin/_sidebar_navigation.html" %}
+        <div class="pc-mobile-exit"><a href="{% url 'website:home' %}">سایت اصلی</a><form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit">خروج از حساب</button></form></div>
       </nav>
     </details>
     <main class="pc-content" id="pc-content" tabindex="-1">
       {% block control_content %}{% endblock %}
     </main>
     <dialog id="lead-create-dialog" class="lead-create-dialog" aria-label="ثبت سرنخ"><div data-lead-modal-body></div></dialog>
+    <script defer src="{% static 'js/platform-sidebar.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}-sidebar1"></script>
     <script defer src="{% static 'js/platform-lead-modal.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}-1"></script>
   </div>
 </div>
