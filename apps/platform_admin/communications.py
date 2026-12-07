@@ -21,20 +21,35 @@ from apps.platform_admin.platform_workflows import candidates
 
 
 class PreferenceForm(forms.Form):
-    user = forms.ModelChoiceField(queryset=get_user_model().objects.filter(is_active=True), label="کاربر")
-    channel = forms.ChoiceField(choices=[("sms","پیامک"),("email","ایمیل")],label="کانال")
-    destination = forms.CharField(max_length=254,label="مقصد (برای پیامک شماره حساب)")
-    opted_in = forms.BooleanField(required=False,label="رضایت صریح ثبت‌شده")
-    evidence = forms.CharField(max_length=500,label="مستند رضایت یا لغو دریافت")
+    user = forms.ModelChoiceField(queryset=get_user_model().objects.filter(is_active=True), label="مخاطب")
+    channel = forms.ChoiceField(choices=[("sms","پیامک"),("email","ایمیل")], label="کانال")
+    destination = forms.CharField(required=False, max_length=254, label="آدرس ایمیل")
+    opted_in = forms.TypedChoiceField(choices=[("0","عدم رضایت یا لغو دریافت"),("1","رضایت صریح دریافت پیام")], coerce=lambda value: value == "1", initial="0", widget=forms.RadioSelect, label="وضعیت رضایت")
+    evidence = forms.CharField(max_length=500, label="مستند رضایت یا لغو دریافت", widget=forms.Textarea(attrs={"rows":3}))
+    def __init__(self, *args, record=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.record = record
+        self.fields["user"].empty_label = "انتخاب مخاطب"
+        self.fields["user"].label_from_instance = lambda user: f"{user.full_name or 'بدون نام'} · {user.display_phone}"
+        for name, field in self.fields.items():
+            if name != "opted_in":
+                field.widget.attrs["class"] = "input-field"
+        if record:
+            self.fields["user"].queryset = get_user_model().objects.filter(pk=record.user_id)
+            for name in ("user", "channel"):
+                self.fields[name].disabled = True
     def clean(self):
-        data=super().clean()
-        if data.get("channel")=="sms" and data.get("user"):
-            data["destination"]=data["user"].phone
-        elif data.get("channel")=="email" and data.get("destination"):
+        data = super().clean()
+        user = data.get("user")
+        if user and not user.is_active and data.get("opted_in"):
+            self.add_error("opted_in", "ثبت رضایت فعال برای کاربر غیرفعال مجاز نیست.")
+        if data.get("channel") == "sms" and user:
+            data["destination"] = user.phone
+        elif data.get("channel") == "email":
             try:
-                validate_email(data["destination"])
+                validate_email(data.get("destination", ""))
             except ValidationError:
-                self.add_error("destination","ایمیل نامعتبر است.")
+                self.add_error("destination", "ایمیل معتبر وارد کنید.")
         return data
 
 
@@ -126,12 +141,57 @@ def queue_message(*, preference, template, scheduled_at, actor):
 @platform_required
 @require_http_methods(["GET","POST"])
 def preferences(request):
-    form=PreferenceForm(request.POST if request.method=="POST" else None)
-    if request.method=="POST" and form.is_valid():
-        set_preference(actor=request.user,**form.cleaned_data)
-        return redirect("platform_admin:communication_preferences")
-    return render(request,"platform_admin/communication_preferences.html",{"form":form,
-        "page":Paginator(PlatformContactPreference.objects.select_related("user").order_by("-updated_at","pk"),25).get_page(request.GET.get("page"))})
+    channel = request.GET.get("channel", "")
+    channel = channel if channel in ("sms", "email") else ""
+    state = request.GET.get("state", "")
+    state = state if state in ("allowed", "denied") else ""
+    q = request.GET.get("q", "").strip()[:120]
+    base_url = reverse("platform_admin:communication_preferences")
+    query = urlencode({"channel": channel, "state": state, "q": q})
+    return_url = base_url + "?" + query
+    modal = request.GET.get("modal", "")
+    raw = request.GET.get("item", "")
+    record = None
+    if modal in ("edit", "detail"):
+        if not (raw.isascii() and raw.isdigit() and len(raw) < 19):
+            return HttpResponseBadRequest("شناسه نامعتبر است.")
+        record = get_object_or_404(PlatformContactPreference.objects.select_related("user", "recorded_by"), pk=int(raw))
+    elif modal != "new":
+        modal = ""
+    if request.method == "POST" and modal == "detail":
+        return HttpResponseBadRequest("عملیات نامعتبر است.")
+    initial = {"channel": channel or "sms"}
+    if record:
+        initial = {"user": record.user_id, "channel": record.channel,
+                   "destination": record.destination, "opted_in": "1" if record.opted_in else "0"}
+    form = PreferenceForm(request.POST if request.method == "POST" else None,
+                          initial=initial, record=record)
+    if request.method == "POST":
+        modal = "edit" if record else "new"
+        if form.is_valid():
+            set_preference(actor=request.user, **form.cleaned_data)
+            return redirect(return_url)
+    qs = PlatformContactPreference.objects.select_related("user", "recorded_by").order_by("-updated_at", "-pk")
+    summary_qs = qs.filter(channel=channel) if channel else qs
+    summary = summary_qs.aggregate(
+        total=Count("pk"), allowed=Count("pk", filter=Q(opted_in=True)),
+        denied=Count("pk", filter=Q(opted_in=False)),
+        users=Count("user_id", distinct=True),
+    )
+    qs = summary_qs
+    if state:
+        qs = qs.filter(opted_in=state == "allowed")
+    if q:
+        digits = q.translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789"))
+        qs = qs.filter(Q(user__full_name__icontains=q) | Q(user__phone__icontains=digits) | Q(destination__icontains=digits))
+    page = Paginator(qs, 25).get_page(request.GET.get("page"))
+    return render(request, "platform_admin/communication_preferences.html", {
+        "form": form, "page": page, "record": record, "modal": modal,
+        "summary": summary, "channel": channel, "state": state, "q": q,
+        "return_url": return_url,
+        "channels": [(key, label, base_url + "?" + urlencode({"channel": key, "state": state, "q": q}))
+                     for key, label in (("", "همه کانال‌ها"), ("sms", "پیامک"), ("email", "ایمیل"))],
+    })
 
 
 def communication_filters(request):
