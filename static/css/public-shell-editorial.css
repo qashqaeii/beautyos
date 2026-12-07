@@ -1,0 +1,18 @@
+/* Shared public navigation and footer, independent of page-specific themes. */
+.public-site .public-nav{background:var(--pub-card,#fffcfa);border-bottom:1px solid var(--pub-border,#e9ded8);box-shadow:0 3px 16px #51443f08}
+.public-site .public-nav__inner{max-width:1280px;padding:10px 24px;gap:16px}
+.public-site .public-nav__brand{gap:10px;flex:none}
+.public-site .public-nav__logo{width:66px;height:44px;max-width:none;object-fit:contain;border-radius:10px}
+.public-site .public-nav__brand-text{font-size:1.15rem;font-weight:800;color:#51443f}
+.public-site .public-nav__links{gap:10px}
+.public-site .public-nav-link{font-size:.9rem;font-weight:650;padding:10px 12px;border-radius:10px;white-space:nowrap;color:#51443f}
+.public-site .public-nav-link--active{background:#f1e5de;color:#90665f}
+.public-site .public-nav__actions{gap:8px;flex-wrap:nowrap}
+.public-site .public-nav :is(.public-nav__cta,.public-nav__login){min-height:44px;border-radius:10px;padding-inline:15px}
+.public-site .public-nav .btn-public-primary{background:#90665f;color:#fff}
+.public-site .public-footer{background:#f1e7e0;border-top:1px solid var(--pub-border,#e9ded8)}
+.public-site .public-footer__inner{max-width:1180px;margin-inline:auto;padding-block:24px 14px}
+.public-site .public-footer__heading,.public-site .public-footer__title{font-size:.95rem;font-weight:750;color:#51443f}
+.public-site .public-footer__links a{font-size:.83rem;padding-block:3px;color:#685a53}
+@media(max-width:1000px){.public-site .public-nav__inner{gap:8px;padding-inline:14px}.public-site .public-nav-link{padding-inline:6px;font-size:.8rem}}
+@media(max-width:760px){.public-site .public-nav__logo{width:48px;height:36px}.public-site .public-nav__brand-text{font-size:.95rem}.public-site .public-nav :is(.public-nav__cta,.public-nav__login){padding-inline:10px}}
