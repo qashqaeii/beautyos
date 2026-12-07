@@ -1,56 +1,92 @@
 {% extends "layouts/public_site.html" %}
+{% load static %}
 {% block title %}امکانات مدیریت سالن زیبایی · {{ BEAUTYOS_PRODUCT_NAME }}{% endblock %}
+{% block public_shell_modifier %}features-editorial{% endblock %}
+{% block final_page_styles %}
+<link rel="stylesheet" href="{% static 'css/features-editorial.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-editorial2">
+{% endblock %}
 {% block public_content %}
-<div class="pub3-features">
-  <div class="pub3-container">
-    <nav class="pub3-breadcrumb" aria-label="موقعیت صفحه"><a href="{% url 'website:home' %}">خانه</a><i data-lucide="chevron-left"></i><span>امکانات</span></nav>
-    <section class="pub3-features__hero" aria-labelledby="features-hero-title">
-      <div><span class="pub3-eyebrow"><i data-lucide="sparkles"></i> BEAUTYOS PLATFORM</span>
-        <h1 id="features-hero-title">تمام بخش‌های سالن، در یک جریان هماهنگ.</h1>
-        <p>از برنامه‌ریزی زمان متخصصان تا پرونده مشتری، پذیرش و گزارش‌های مالی؛ با نقش‌های مشخص و امکانات متناسب با کار واقعی سالن‌های زیبایی زنانه.</p>
-        <div class="pub3-features__actions"><a href="{% url 'accounts:register' %}" class="pub3-button pub3-button--primary">شروع مدیریت سالن <i data-lucide="arrow-up-left"></i></a><a href="#features-sections" class="pub3-button pub3-button--soft">مشاهده امکانات</a></div>
+<div class="fe-page">
+  <div class="fe-wrap">
+    <nav class="fe-crumb" aria-label="موقعیت صفحه"><a href="{% url 'website:home' %}">خانه</a><i data-lucide="chevron-left" aria-hidden="true"></i><span aria-current="page">امکانات</span></nav>
+    <section class="fe-hero" aria-labelledby="features-hero-title">
+      <div>
+        <span class="fe-kicker">تجربه مدیریت متفاوت با BeautyOS</span>
+        <h1 id="features-hero-title">زیبایی در کار شما، <span>نظم در مدیریت سالن.</span></h1>
+        <p>از برنامه‌ریزی نوبت‌ها و پرونده مشتریان تا مدیریت تیم و امور مالی؛ همه در یک فضای کاری هماهنگ، ویژه سالن‌های زیبایی زنانه.</p>
+        <div class="fe-actions">
+          {% if user.is_authenticated %}
+          <a href="{% if user.is_superuser %}{% url 'platform_admin:overview' %}{% else %}{% url 'dashboard:home' %}{% endif %}" class="fe-btn">ورود به پنل <i data-lucide="arrow-up-left" aria-hidden="true"></i></a>
+          {% else %}
+          <a href="{% url 'accounts:register' %}" class="fe-btn">ثبت‌نام سالن <i data-lucide="arrow-up-left" aria-hidden="true"></i></a>
+          {% endif %}
+          <a href="#features-sections" class="fe-btn fe-btn--quiet">آشنایی با امکانات</a>
+        </div>
       </div>
-      <div class="pub3-features__visual" aria-hidden="true">
-        <div class="pub3-features__visual-icon"><i data-lucide="layout-dashboard"></i></div>
-        <span><i data-lucide="calendar-check"></i> تقویم سالن</span>
-        <span><i data-lucide="users-round"></i> مشتریان</span>
-        <span><i data-lucide="wallet"></i> امور مالی</span>
-      </div>
+      <figure class="fe-plate">
+        {% include "website/partials/home_ui_preview.html" with variant="calendar" chrome_label="تقویم سالن" only %}
+        <figcaption>نمای شماتیک تقویم و برنامه روزانه سالن</figcaption>
+      </figure>
     </section>
   </div>
-  <section id="features-sections" class="pub3-features__section" aria-labelledby="features-modules-title">
-    <div class="pub3-container">
-      <header class="pub3-features__heading"><span class="pub3-eyebrow">WORKSPACE TOOLS</span><h2 id="features-modules-title">بخش‌های اصلی میزکار</h2><p>قابلیت‌هایی که برای سامان‌دهی روزانه سالن کنار هم قرار گرفته‌اند.</p></header>
-      <div class="pub3-features__grid">
+  <section id="features-sections" class="fe-section" aria-labelledby="features-modules-title">
+    <div class="fe-wrap">
+      <header class="fe-heading"><span class="fe-kicker">امکانات محصول</span><h2 id="features-modules-title">جزئیات کوچک، مدیریت حرفه‌ای‌تر</h2><p>ابزارهای کاربردی برای نظم دادن به کارهای روزانه سالن.</p></header>
+      <div>
       {% for feature in feature_groups %}
-      <article class="pub3-features__module">
-        <span class="pub3-features__module-icon"><i data-lucide="{{ feature.icon }}"></i></span>
-        <span class="pub3-features__module-number">۰{{ forloop.counter|fa_num }}</span>
-        <h3>{{ feature.title }}</h3>
-        <p>{{ feature.description }}</p>
-      </article>
+        <article class="fe-module">
+          <div class="fe-module-copy">
+            <span class="fe-number"><i data-lucide="{{ feature.icon }}" aria-hidden="true"></i>۰{{ forloop.counter|fa_num }}</span>
+            <h3>{{ feature.title }}</h3><p>{{ feature.description }}</p>
+          </div>
+          <figure class="fe-plate">
+            {% if feature.slug == "scheduling" %}
+            {% include "website/partials/home_ui_preview.html" with variant="calendar" chrome_label=feature.title only %}
+            {% elif feature.slug == "customers" %}
+            {% include "website/partials/home_ui_preview.html" with variant="customers" chrome_label=feature.title only %}
+            {% elif feature.slug == "team-finance" %}
+            {% include "website/partials/home_ui_preview.html" with variant="finance" chrome_label=feature.title only %}
+            {% endif %}
+            <figcaption>پیش‌نمایش شماتیک {{ feature.title }}</figcaption>
+          </figure>
+        </article>
       {% endfor %}
+        <article class="fe-module">
+          <div class="fe-module-copy"><span class="fe-number"><i data-lucide="store" aria-hidden="true"></i>۰۴</span><h3>رزرو آنلاین اختصاصی</h3><p>پس از فعال‌سازی رزرو آنلاین، مشتریان می‌توانند خدمت، متخصص و زمان را از صفحه اختصاصی سالن انتخاب کنند.</p></div>
+          <figure class="fe-plate">
+            {% include "website/partials/home_ui_preview.html" with variant="booking" chrome_label="رزرو آنلاین" only %}
+            <figcaption>پیش‌نمایش شماتیک رزرو آنلاین</figcaption>
+          </figure>
+        </article>
       </div>
     </div>
   </section>
-  <section class="pub3-features__section pub3-features__section--soft" aria-labelledby="features-roles-title">
-    <div class="pub3-container">
-      <header class="pub3-features__heading"><span class="pub3-eyebrow">ROLE BASED ACCESS</span><h2 id="features-roles-title">تجربه متناسب با نقش هر نفر</h2><p>هر عضو فقط به بخش‌های مجاز و مورد نیاز خود دسترسی دارد.</p></header>
-      <div class="pub3-features__roles">
+  <section class="fe-section fe-section--cream" aria-labelledby="features-roles-title">
+    <div class="fe-wrap">
+      <header class="fe-heading"><span class="fe-kicker">همکاری تیمی</span><h2 id="features-roles-title">تجربه‌ای متناسب با نقش هر نفر</h2><p>هر عضو تیم به بخش‌های مجاز و مورد نیاز خود دسترسی دارد.</p></header>
+      <div class="fe-roles">
       {% for panel in role_panels %}
-      <article class="pub3-features__role">
-        <div class="pub3-features__role-head"><span><i data-lucide="{{ panel.icon }}"></i></span><div><h3>{{ panel.role }}</h3><p>{{ panel.subtitle }}</p></div></div>
-        <ul>{% for item in panel.capabilities %}<li><i data-lucide="check" aria-hidden="true"></i><span>{{ item }}</span></li>{% endfor %}</ul>
-      </article>
+        <article class="fe-role">
+          <span class="fe-role-icon"><i data-lucide="{{ panel.icon }}" aria-hidden="true"></i></span>
+          <h3>{{ panel.role }}</h3><p>{{ panel.subtitle }}</p>
+          <ul class="fe-points">{% for item in panel.capabilities %}<li><i data-lucide="check" aria-hidden="true"></i><span>{{ item }}</span></li>{% endfor %}</ul>
+        </article>
       {% endfor %}
       </div>
     </div>
   </section>
-  <section class="pub3-features__section" aria-labelledby="features-start-title">
-    <div class="pub3-container">
-      <header class="pub3-features__heading"><span class="pub3-eyebrow">GET STARTED</span><h2 id="features-start-title">شروع کار در سه مرحله</h2><p>بدون فرم‌های طولانی و اجباری؛ اطلاعات سالن را هر زمان که خواستید تکمیل کنید.</p></header>
-      <ol class="pub3-features__steps">{% for item in start_steps %}<li><span>{{ item.step }}</span><div><h3>{{ item.title }}</h3><p>{{ item.description }}</p></div></li>{% endfor %}</ol>
-      <div class="pub3-features__closing"><div><h2>برای نظم بیشتر سالن آماده‌اید؟</h2><p>از ثبت نوبت تا پیگیری مشتریان، کارهای روزانه را در یک پنل دنبال کنید.</p></div><a href="{% url 'accounts:register' %}" class="pub3-button pub3-button--primary">ثبت‌نام سالن <i data-lucide="arrow-up-left"></i></a></div>
+  <section class="fe-section" aria-labelledby="features-start-title">
+    <div class="fe-wrap">
+      <header class="fe-heading"><span class="fe-kicker">راه‌اندازی آسان</span><h2 id="features-start-title">شروع کار در سه مرحله</h2><p>اطلاعات سالن را بدون فرم‌های طولانی و در زمان مناسب خود تکمیل کنید.</p></header>
+      <ol class="fe-steps">{% for item in start_steps %}<li><span aria-hidden="true">{{ item.step }}</span><h3>{{ item.title }}</h3><p>{{ item.description }}</p></li>{% endfor %}</ol>
+      <div class="fe-closing">
+        <div><h2>برای نظم بیشتر سالن آماده‌اید؟</h2><p>زمان بیشتری برای هنر و مشتریان خود داشته باشید.</p></div>
+        {% if user.is_authenticated %}
+        <a href="{% if user.is_superuser %}{% url 'platform_admin:overview' %}{% else %}{% url 'dashboard:home' %}{% endif %}" class="fe-btn">ورود به پنل <i data-lucide="arrow-up-left" aria-hidden="true"></i></a>
+        {% else %}
+        <a href="{% url 'accounts:register' %}" class="fe-btn">ثبت‌نام سالن <i data-lucide="arrow-up-left" aria-hidden="true"></i></a>
+        {% endif %}
+      </div>
     </div>
   </section>
 </div>
