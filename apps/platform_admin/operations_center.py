@@ -63,7 +63,43 @@ def health_snapshot():
 @platform_required
 @require_GET
 def health(request):
-    return render(request,"platform_admin/operations_health.html",health_snapshot())
+    from urllib.parse import urlencode
+    data = health_snapshot()
+    guidance = [
+        ("database", "operational", "database", "تنظیمات اتصال و دسترسی پایگاه داده را بررسی کنید. این آزمون فقط پاسخ یک پرس‌وجوی ساده را تأیید می‌کند."),
+        ("migrations", "operational", "database-zap", "ابتدا دستور manage.py showmigrations و سپس migrate --plan را بررسی کنید. اجرای مهاجرت پس از بررسی و تهیه پشتیبان انجام شود."),
+        ("static", "readiness", "folder-code", "مسیر STATIC_ROOT و فایل‌های انتشار را بررسی کنید. در محیط توسعه نبود فایل جمع‌آوری‌شده الزاماً اختلال نیست."),
+        ("debug", "readiness", "bug", "در محیط انتشار DEBUG باید غیرفعال باشد. حالت دیباگ به‌تنهایی نوع محیط را اثبات نمی‌کند."),
+        ("session", "readiness", "cookie", "پس از تأیید HTTPS در محیط انتشار، تنظیم SESSION_COOKIE_SECURE را بررسی کنید."),
+        ("csrf", "readiness", "shield", "پس از تأیید HTTPS در محیط انتشار، تنظیم CSRF_COOKIE_SECURE را بررسی کنید."),
+        ("https", "readiness", "lock-keyhole", "پیکربندی TLS و پراکسی معکوس را بررسی کنید؛ سپس سیاست هدایت HTTPS را تنظیم کنید."),
+    ]
+    rows = []
+    for index, row in enumerate(data["checks"]):
+        key, group, icon, advice = guidance[index] if index < len(guidance) else (str(index), "operational", "activity", "نتیجه آزمون را بررسی کنید.")
+        rows.append({**row, "key": key, "group": group, "icon": icon, "advice": advice})
+    states = ("ok", "warn", "failed", "unknown")
+    summary = {state: sum(row["state"] == state for row in rows) for state in states}
+    total = len(rows)
+    angles = []
+    cumulative = 0
+    for state in states:
+        cumulative += summary[state]
+        angles.append(round(360 * cumulative / total, 3) if total else 0)
+    state = request.GET.get("state", "")
+    if state not in states:
+        state = ""
+    detail = next((row for row in rows if row["key"] == request.GET.get("detail")), None)
+    groups = [{"label": label, "rows": [row for row in rows if row["group"] == key and (not state or row["state"] == state)]}
+              for key, label in (("operational", "سلامت عملیاتی"), ("readiness", "آمادگی انتشار"))]
+    return_url = "?" + urlencode({"state": state})
+    return render(request, "platform_admin/operations_health.html", {
+        **data, "summary": summary, "total": total, "angles": angles,
+        "groups": groups, "state": state, "detail": detail, "return_url": return_url,
+        "priorities": [row for row in rows if row["state"] != "ok"],
+        "debug_enabled": settings.DEBUG,
+        "filters": [("", "همه"), ("ok", "موفق"), ("warn", "نیازمند بررسی"), ("failed", "ناموفق"), ("unknown", "نامشخص")],
+    })
 
 
 @platform_required
