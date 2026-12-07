@@ -1,0 +1,19 @@
+{# Illustrative product snippets; no live customer data or fake controls. #}
+<div class="fe-mini" aria-hidden="true">
+{% if variant == "reception" %}
+  <div class="fe-mini-head"><strong>میز پذیرش</strong><span>برنامه روز</span></div>
+  <div class="fe-mini-row"><span class="fe-mini-avatar"><i data-lucide="clock"></i></span><div><b>رنگ و مش مو</b><small>۱۰:۰۰ · سارا</small></div><em>در انتظار</em></div>
+  <div class="fe-mini-row"><span class="fe-mini-avatar"><i data-lucide="check"></i></span><div><b>پاکسازی پوست</b><small>۱۲:۳۰ · مریم</small></div><em>تأیید شده</em></div>
+{% elif variant == "customers" %}
+  <div class="fe-mini-head"><strong>پرونده مشتری</strong><span>سوابق مراجعه</span></div>
+  <div class="fe-mini-row"><span class="fe-mini-avatar">س</span><div><b>سارا احمدی</b><small>۸ مراجعه · خدمات مو</small></div><em>مشتری وفادار</em></div>
+  <div class="fe-mini-row"><span class="fe-mini-avatar">م</span><div><b>مریم رضایی</b><small>آخرین مراجعه · پاکسازی پوست</small></div><em>پیگیری</em></div>
+{% elif variant == "finance" %}
+  <div class="fe-mini-head"><strong>نمای مالی سالن</strong><span>تومان · نمونه</span></div>
+  <div class="fe-mini-fin"><div><small>دریافت امروز</small><b>۲٬۴۵۰٬۰۰۰</b><small>پورسانت · ۸۶۰٬۰۰۰</small></div><div class="fe-mini-chart"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+{% elif variant == "booking" %}
+  <div class="fe-mini-head"><strong>رزرو آنلاین سالن</strong><span>صفحه اختصاصی</span></div>
+  <div class="fe-mini-row"><span class="fe-mini-avatar"><i data-lucide="scissors"></i></span><div><b>انتخاب خدمت و متخصص</b><small>رنگ مو · متخصص سالن</small></div><em>مرحله ۲</em></div>
+  <div class="fe-mini-row"><span class="fe-mini-avatar"><i data-lucide="calendar-days"></i></span><div><b>انتخاب زمان</b><small>پنجشنبه · ۱۵:۳۰</small></div><em>زمان نمونه</em></div>
+{% endif %}
+</div>
