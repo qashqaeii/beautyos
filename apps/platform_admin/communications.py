@@ -1,5 +1,11 @@
 """Internal communication preparation. No live provider or outbound network calls."""
+from datetime import datetime
+from urllib.parse import urlencode
 from django import forms
+from django.urls import reverse
+from django.http import HttpResponseBadRequest
+from apps.core.widgets import JalaliDateWidget
+from apps.platform_admin.marketing_campaigns import JalaliDateField
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
@@ -53,22 +59,57 @@ class TemplateForm(forms.ModelForm):
         model=PlatformMessageTemplate
         fields=("title","channel","subject","body")
         labels={"title":"عنوان","channel":"کانال","subject":"موضوع ایمیل","body":"متن پیام"}
+    def __init__(self, *args, channel="", **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.widget.attrs["class"] = "input-field"
+        self.fields["body"].widget.attrs.update({"rows": 4, "maxlength": 2000})
+        if channel:
+            self.fields["channel"].initial = channel
+            self.fields["channel"].disabled = True
     def clean(self):
         data=super().clean()
+        if data.get("channel") == "sms":
+            data["subject"] = ""
         if data.get("channel")=="email" and not data.get("subject","").strip():
             self.add_error("subject","موضوع ایمیل الزامی است.")
         return data
 
 
 class QueueForm(forms.Form):
-    preference=forms.ModelChoiceField(queryset=PlatformContactPreference.objects.filter(opted_in=True,user__is_active=True),label="مخاطب دارای رضایت")
-    template=forms.ModelChoiceField(queryset=PlatformMessageTemplate.objects.all(),label="قالب")
-    scheduled_at=forms.DateTimeField(label="زمان برنامه‌ریزی",widget=forms.DateTimeInput(attrs={"type":"datetime-local"}))
-    def clean_scheduled_at(self):
-        value=self.cleaned_data["scheduled_at"]
-        if value<=timezone.now():
-            raise forms.ValidationError("زمان باید در آینده باشد.")
-        return value
+    preference = forms.ModelChoiceField(queryset=PlatformContactPreference.objects.filter(opted_in=True,user__is_active=True), label="مخاطب دارای رضایت")
+    template = forms.ModelChoiceField(queryset=PlatformMessageTemplate.objects.all(), label="قالب پیام")
+    scheduled_at = forms.DateTimeField(required=False, widget=forms.HiddenInput())
+    scheduled_date = JalaliDateField(required=False, label="تاریخ شمسی", widget=JalaliDateWidget(attrs={"portal_target":"#sub-plan-dialog"}))
+    scheduled_time = forms.TimeField(required=False, label="ساعت", widget=forms.TimeInput(attrs={"type":"time"}))
+
+    def __init__(self, *args, channel="", **kwargs):
+        super().__init__(*args, **kwargs)
+        if channel:
+            self.fields["preference"].queryset = self.fields["preference"].queryset.filter(channel=channel)
+            self.fields["template"].queryset = self.fields["template"].queryset.filter(channel=channel)
+        for field in self.fields.values():
+            field.widget.attrs["class"] = "input-field"
+        self.fields["preference"].empty_label = "انتخاب مخاطب"
+        self.fields["template"].empty_label = "انتخاب قالب"
+
+    def clean(self):
+        data = super().clean()
+        day, clock = data.get("scheduled_date"), data.get("scheduled_time")
+        if day and clock:
+            data["scheduled_at"] = timezone.make_aware(datetime.combine(day, clock))
+        elif not data.get("scheduled_at") or day or clock:
+            if not day:
+                self.add_error("scheduled_date", "تاریخ را انتخاب کنید.")
+            if not clock:
+                self.add_error("scheduled_time", "ساعت را انتخاب کنید.")
+        value = data.get("scheduled_at")
+        if value and value <= timezone.now():
+            self.add_error("scheduled_date", "زمان باید در آینده باشد.")
+        pref, template = data.get("preference"), data.get("template")
+        if pref and template and pref.channel != template.channel:
+            self.add_error("template", "کانال قالب و مخاطب باید یکسان باشد.")
+        return data
 
 
 @transaction.atomic
@@ -93,46 +134,88 @@ def preferences(request):
         "page":Paginator(PlatformContactPreference.objects.select_related("user").order_by("-updated_at","pk"),25).get_page(request.GET.get("page"))})
 
 
+def communication_filters(request):
+    channel = request.GET.get("channel", "")
+    channel = channel if channel in ("sms", "email") else ""
+    tab = "templates" if request.GET.get("tab") == "templates" else "queue"
+    status = request.GET.get("status", "")
+    status = status if status in ("queued", "due", "blocked", "canceled") else ""
+    q = request.GET.get("q", "").strip()[:120]
+    return channel, tab, status, q
+
+
+def communication_url(channel, tab, status, q):
+    return reverse("platform_admin:platform_communications") + "?" + urlencode(
+        {"channel": channel, "tab": tab, "status": status, "q": q})
+
+
 @platform_required
 @require_http_methods(["GET","POST"])
 def desk(request):
-    action=request.POST.get("action")
-    template_form=TemplateForm(request.POST if action=="template" else None)
-    queue_form=QueueForm(request.POST if action=="queue" else None)
-    if request.method=="POST":
-        if action=="template" and template_form.is_valid():
+    channel, tab, status, q = communication_filters(request)
+    return_url = communication_url(channel, tab, status, q)
+    action = request.POST.get("action")
+    modal = action if request.method == "POST" else request.GET.get("modal", "")
+    template_form = TemplateForm(request.POST if action == "template" else None, channel=channel)
+    queue_form = QueueForm(request.POST if action == "queue" else None, channel=channel)
+    if request.method == "POST":
+        if action == "template" and template_form.is_valid():
             template_form.save()
-            return redirect("platform_admin:platform_communications")
-        if action=="queue" and queue_form.is_valid():
+            return redirect(communication_url(channel, "templates", status, q))
+        if action == "queue" and queue_form.is_valid():
+            data = queue_form.cleaned_data
             try:
-                queue_message(actor=request.user,**queue_form.cleaned_data)
+                queue_message(actor=request.user, preference=data["preference"], template=data["template"], scheduled_at=data["scheduled_at"])
             except ValidationError as exc:
-                queue_form.add_error(None,exc)
+                queue_form.add_error(None, exc)
             else:
-                return redirect("platform_admin:platform_communications")
-    channel=request.GET.get("channel","")
-    qs=PlatformMessage.objects.select_related("template","preference")
-    if channel in ("sms","email"):
-        qs=qs.filter(template__channel=channel)
-    else:
-        channel=""
-    summary=qs.aggregate(queued=Count("pk",filter=Q(status="queued")),blocked=Count("pk",filter=Q(status="blocked")),
-        canceled=Count("pk",filter=Q(status="canceled")),due=Count("pk",filter=Q(status="queued",scheduled_at__lte=timezone.now())))
-    return render(request,"platform_admin/platform_communications.html",{"template_form":template_form,"queue_form":queue_form,
-        "templates":PlatformMessageTemplate.objects.all()[:25],"page":Paginator(qs,25).get_page(request.GET.get("page")),
-        "summary":summary,"channel":channel})
+                return redirect(communication_url(channel, "queue", status, q))
+    qs = PlatformMessage.objects.select_related("template", "preference")
+    templates = PlatformMessageTemplate.objects.all()
+    if channel:
+        qs = qs.filter(template__channel=channel)
+        templates = templates.filter(channel=channel)
+    now = timezone.now()
+    summary = qs.aggregate(queued=Count("pk", filter=Q(status="queued")),
+        blocked=Count("pk", filter=Q(status="blocked")), canceled=Count("pk", filter=Q(status="canceled")),
+        due=Count("pk", filter=Q(status="queued", scheduled_at__lte=now)))
+    if status == "due":
+        qs = qs.filter(status="queued", scheduled_at__lte=now)
+    elif status:
+        qs = qs.filter(status=status)
+    if q:
+        qs = qs.filter(Q(template__title__icontains=q) | Q(subject__icontains=q) | Q(body__icontains=q))
+    cancel_item = None
+    if modal == "cancel":
+        raw = request.GET.get("item", "")
+        if raw.isascii() and raw.isdigit() and len(raw) < 19:
+            cancel_item = qs.filter(pk=int(raw), status="queued").first()
+        if cancel_item is None:
+            modal = ""
+    listing = templates.filter(title__icontains=q) if tab == "templates" else qs
+    page = Paginator(listing, 25).get_page(request.GET.get("page"))
+    return render(request, "platform_admin/platform_communications.html", {
+        "template_form": template_form, "queue_form": queue_form, "page": page,
+        "summary": summary, "channel": channel, "tab": tab, "status": status, "q": q,
+        "return_url": return_url, "modal": modal, "cancel_item": cancel_item,
+        "channels": [(key, label, communication_url(key, tab, status, q)) for key, label in (("", "همه کانال‌ها"), ("sms", "پیامک"), ("email", "ایمیل"))],
+        "tabs": [(key, label, communication_url(channel, key, "", "")) for key, label in (("queue", "صف پیام‌ها"), ("templates", "قالب‌های پیام"))],
+        "statuses": [("", "همه وضعیت‌ها"), ("queued", "در صف"), ("due", "سررسیدشده"), ("blocked", "مسدود"), ("canceled", "لغوشده")],
+        "template_previews": list(queue_form.fields["template"].queryset.values("id", "channel", "subject", "body")) if modal == "queue" else [],
+        "preference_channels": {str(pk): ch for pk, ch in queue_form.fields["preference"].queryset.values_list("pk", "channel")} if modal == "queue" else {},
+    })
 
 
 @platform_required
 @require_POST
 @transaction.atomic
-def cancel(request,pk):
-    msg=get_object_or_404(PlatformMessage.objects.select_for_update(),pk=pk)
-    if msg.status=="queued":
-        msg.status="canceled"
-        msg.reason="لغو توسط مدیر"
-        msg.save(update_fields=["status","reason","updated_at"])
-    return redirect("platform_admin:platform_communications")
+def cancel(request, pk):
+    msg = get_object_or_404(PlatformMessage.objects.select_for_update(), pk=pk)
+    if msg.status == "queued":
+        msg.status = "canceled"
+        msg.reason = "لغو توسط مدیر"
+        msg.save(update_fields=["status", "reason", "updated_at"])
+    return redirect(communication_url(*communication_filters(request)))
 
 
 @platform_required
