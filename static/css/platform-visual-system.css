@@ -3,16 +3,16 @@
    Important declarations intentionally override historical important white text.
    Semantic status colors, financial values, layouts and business logic are unchanged. */
 .pc-shell.pc-shell--executive {
-  --pv-card:#fffdfc;
-  --pv-border:#e9ddda;
-  --pv-ink:#4c3a37;
-  --pv-muted:#6e5a56;
-  --pv-accent:#9b6c63;
-  --pv-tint:#f4e8e4;
-  --pv-highlight:#f3e5e1;
-  --pv-highlight-border:#c5a39b;
-  --pv-highlight-ink:#6a4540;
-  --pv-icon-highlight:#e2c9c2;
+  --pv-card:#FFFDFC;
+  --pv-border:#E6D8CF;
+  --pv-ink:#30241F;
+  --pv-muted:#715B50;
+  --pv-accent:#79594C;
+  --pv-tint:#EDE2D8;
+  --pv-highlight:#E5D1BD;
+  --pv-highlight-border:#D5C4B6;
+  --pv-highlight-ink:#513B32;
+  --pv-icon-highlight:#F1E5DA;
   --pv-healthy:#7e9f8a;
   --pv-attention:#c79b57;
   --pv-unknown:#9d948e;

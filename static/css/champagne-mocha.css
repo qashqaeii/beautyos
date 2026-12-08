@@ -1,0 +1,83 @@
+/* Champagne & Mocha: final screen-only visual contract. Keep public booking and print layouts intact. */
+@media screen {
+html[data-theme="luna_signature"] body.theme-app:has(.maison-app,.pc-shell) {
+  --color-primary: #A88B79;
+  --color-primary-hover: #987B69;
+  --color-primary-foreground: #241710;
+  --color-text-on-primary: #241710;
+  --color-text-primary: #30241F;
+  --color-text-heading: #30241F;
+  --color-text-secondary: #715B50;
+  --color-text-muted: #79665B;
+  --color-background: #FAF7F2;
+  --color-surface: #FAF7F2;
+  --color-surface-muted: #F5EFE8;
+  --color-surface-lavender: #EDE2D8;
+  --color-surface-sage: #E5EDE7;
+  --color-border: #E6D8CF;
+  --color-border-strong: #D5C4B6;
+  --color-divider: #E6D8CF;
+  --color-focus: #79594C;
+  --color-sidebar: #FAF7F2;
+  --color-sidebar-text: #30241F;
+  --color-sidebar-muted: #715B50;
+  --color-sidebar-hover: #EDE2D8;
+  --color-sidebar-active: #EDE2D8;
+  --color-accent: #C3A16F;
+  --color-accent-soft: #EDE2D8;
+  --color-blush: #EBD8D1;
+  --bo-kpi-featured:#E5D1BD;
+  --bo-kpi-ink:#513B32;
+  --bo-button-ink:#241710;
+  --bo-focus:#79594C;
+}
+body.theme-app .maison-app.beautyos-main-bg__shell {
+  background:linear-gradient(145deg,#FAF7F2,#F5EFE8) !important;
+}
+body.theme-app .maison-app .maison-unified-header {
+  background:#FFFDFC;
+  border-color:var(--color-border);
+}
+body.theme-app :is(.maison-app,.bo-action-dialog) .btn-primary,
+body.theme-app .pc-shell .pc-button:not(.pc-button--ghost):not(.pc-button--danger) {
+  background:#A88B79 !important;
+  border-color:#A88B79 !important;
+  color:#241710 !important;
+  transition:background-color .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+body.theme-app :is(.maison-app,.bo-action-dialog) .btn-primary:hover:not(:disabled):not([aria-disabled="true"]),
+body.theme-app .pc-shell .pc-button:not(.pc-button--ghost):not(.pc-button--danger):hover:not(:disabled):not([aria-disabled="true"]) {
+  background:#987B69 !important;
+  border-color:#987B69 !important;
+}
+body.theme-app :is(.maison-app,.bo-action-dialog) .btn-primary:active:not(:disabled),
+body.theme-app .pc-shell .pc-button:not(.pc-button--ghost):not(.pc-button--danger):active:not(:disabled) {
+  background:#896C5B !important;
+  color:#fff !important;
+}
+body.theme-app :is(.maison-app,.bo-action-dialog) .btn-primary:is(:disabled,[aria-disabled="true"]),
+body.theme-app .pc-shell .pc-button:not(.pc-button--ghost):not(.pc-button--danger):is(:disabled,[aria-disabled="true"]) {
+  background:#E1D5CB !important;color:#746357 !important;border-color:#E1D5CB !important;opacity:1;cursor:not-allowed;
+}
+body.theme-app :is(.maison-app,.bo-action-dialog) .btn-secondary {background:#F5EFE8;border-color:#D5C4B6;color:#513B32}
+body.theme-app .maison-app .executive-sidebar .nav-link-active::before {background:#C3A16F}
+body.theme-app .maison-app .dashboard-overview {--overview-paper:#FFFDFC;--overview-border:#E6D8CF;--overview-ink:#30241F}
+body.theme-app .maison-app .dashboard-stat-mini__surface {background:#FFFDFC;border-color:#E6D8CF;border-radius:16px;box-shadow:0 3px 12px rgb(81 59 50 / 5%);height:100%}
+body.theme-app .maison-app .dashboard-stat-mini--featured .dashboard-stat-mini__surface,
+body.theme-app .maison-app .maison-kpi.kpi-primary,
+body.theme-app .maison-app.luna-finance-shell .finance-page .finance-cash-kpis .luna-finance-featured {
+  background:linear-gradient(135deg,#F1E5DA,#E5D1BD) !important;border-color:#D5C4B6 !important;color:#513B32 !important;
+}
+body.theme-app .maison-app .dashboard-stat-mini--featured :is(.dashboard-stat-mini__label,.dashboard-stat-mini__value,.dashboard-stat-mini__digits,.dashboard-stat-mini__unit,.overview-stat-scope),
+body.theme-app .maison-app.luna-finance-shell .finance-page .finance-cash-kpis .luna-finance-featured :is(.finance-stat-card__label,.finance-stat-card__value,.finance-stat-card__unit,.finance-stat-card__hint) {color:#513B32 !important}
+body.theme-app .maison-app .dashboard-stat-mini--featured .dashboard-stat-mini__icon,
+body.theme-app .maison-app .maison-kpi.kpi-primary .maison-kpi__icon--accent {background:#F1E5DA;color:#79594C;border-color:#D5C4B6}
+body.theme-app .maison-app .overview-panel {background:#FFFDFC;border-color:#E6D8CF;box-shadow:0 3px 12px rgb(81 59 50 / 4%)}
+body.theme-app .maison-app .dash-page-header--overview {background:#FAF7F2}
+body.theme-app .maison-app .overview-hero-art {opacity:.22}
+body.theme-app .maison-app .overview-range a[aria-current] {background:#A88B79;color:#241710}
+body.theme-app .maison-app .overview-progress>span {background:#A88B79}
+body.theme-app .maison-app .overview-customer-grid>div:not(:last-child) {background:#F5EFE8;border-color:#E6D8CF}
+body.theme-app .pc-shell.pc-shell--executive {--pc-bg:#FAF7F2;--pc-accent:#79594C;--pc-lavender:#EDE2D8;--control-accent-strong:#79594C;--control-accent:#A88B79;background:#FAF7F2}
+@media(prefers-reduced-motion:reduce){body.theme-app :is(.maison-app,.pc-shell,.bo-action-dialog) .btn-primary,body.theme-app .pc-shell .pc-button{transition:none!important}}
+}
