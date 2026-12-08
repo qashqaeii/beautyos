@@ -1,0 +1,52 @@
+{% extends "layouts/app_shell.html" %}
+{% load static format_tags %}
+{% block title %}وظایف و یادآوری‌ها{% endblock %}
+{% block page_title %}<span class="inline-flex items-center gap-2"><i data-lucide="list-todo" class="h-6 w-6" aria-hidden="true"></i>وظایف و یادآوری‌ها</span>{% endblock %}
+{% block page_subtitle %}مدیریت فعالیت‌های روزانه و پیگیری‌ها{% endblock %}
+{% block page_actions %}<a class="btn-primary st-add" href="?{{ filters_query }}&amp;modal=create"><i data-lucide="plus" aria-hidden="true"></i>ثبت وظیفه</a>{% endblock %}
+{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/specialist-tasks.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">{% endblock %}
+{% block content %}
+<div class="st-board">
+<section class="st-kpis" aria-label="خلاصه وظایف">
+<div class="maison-panel st-kpi st-kpi--hero"><i data-lucide="clipboard-list" aria-hidden="true"></i><small>کل وظایف</small><strong>{{ stats.total|fa_num }}</strong></div>
+<div class="maison-panel st-kpi"><i data-lucide="calendar-days" aria-hidden="true"></i><small>وظایف امروز</small><strong>{{ stats.today|fa_num }}</strong></div>
+<div class="maison-panel st-kpi"><i data-lucide="circle-check" aria-hidden="true"></i><small>انجام‌شده</small><strong>{{ stats.completed|fa_num }}</strong></div>
+<div class="maison-panel st-kpi"><i data-lucide="clock-alert" aria-hidden="true"></i><small>عقب‌افتاده</small><strong>{{ stats.overdue|fa_num }}</strong></div>
+</section>
+<section class="maison-panel st-list">
+<form method="get" class="st-toolbar" role="search"><input type="hidden" name="status" value="{{ status }}"><div class="st-search"><i data-lucide="search" aria-hidden="true"></i><input class="input-field" name="q" value="{{ q }}" placeholder="جستجوی وظایف..." aria-label="جستجوی وظایف"></div><select class="input-field" name="sort" aria-label="مرتب‌سازی"><option value="due" {% if sort == 'due' %}selected{% endif %}>سررسید</option><option value="priority" {% if sort == 'priority' %}selected{% endif %}>اولویت</option><option value="new" {% if sort == 'new' %}selected{% endif %}>جدیدترین</option></select><button class="btn-secondary" type="submit">اعمال</button></form>
+<nav class="st-tabs" aria-label="فیلتر وضعیت">
+<a class="{% if status == 'all' %}is-active{% endif %}" href="?status=all&amp;q={{ q|urlencode }}&amp;sort={{ sort }}">همه</a>
+<a class="{% if status == 'today' %}is-active{% endif %}" href="?status=today&amp;q={{ q|urlencode }}&amp;sort={{ sort }}">امروز</a>
+<a class="{% if status == 'upcoming' %}is-active{% endif %}" href="?status=upcoming&amp;q={{ q|urlencode }}&amp;sort={{ sort }}">پیش رو</a>
+<a class="{% if status == 'overdue' %}is-active{% endif %}" href="?status=overdue&amp;q={{ q|urlencode }}&amp;sort={{ sort }}">عقب‌افتاده</a>
+<a class="{% if status == 'completed' %}is-active{% endif %}" href="?status=completed&amp;q={{ q|urlencode }}&amp;sort={{ sort }}">انجام‌شده</a>
+</nav>
+{% for task in page %}
+<article class="st-row{% if task.completed %} is-complete{% endif %}">
+<form method="post">{% csrf_token %}<input type="hidden" name="task_id" value="{{ task.pk }}"><button class="st-icon st-toggle" type="submit" name="action" value="{% if task.completed %}reopen{% else %}complete{% endif %}" aria-label="{% if task.completed %}بازگشایی{% else %}انجام شد{% endif %}"><i data-lucide="{% if task.completed %}check-circle{% else %}circle{% endif %}" aria-hidden="true"></i></button></form>
+<a class="st-copy" href="?{{ filters_query }}&amp;modal=detail&amp;task={{ task.pk }}"><strong>{{ task.title }}</strong><small>{{ task.get_kind_display }}{% if task.due_date %} · {{ task.due_date|fa_jalali }}{% endif %}{% if task.reminder_time %} · {{ task.reminder_time|time:"H:i"|fa_num }}{% endif %}</small></a>
+<span class="st-priority st-priority--{{ task.priority }}">{{ task.get_priority_display }}</span>
+<div class="st-actions"><a class="st-icon" href="?{{ filters_query }}&amp;modal=edit&amp;task={{ task.pk }}" aria-label="ویرایش"><i data-lucide="pencil" aria-hidden="true"></i></a><a class="st-icon" href="?{{ filters_query }}&amp;modal=delete&amp;task={{ task.pk }}" aria-label="حذف"><i data-lucide="trash-2" aria-hidden="true"></i></a></div>
+</article>
+{% empty %}<div class="st-empty"><i data-lucide="clipboard-check" aria-hidden="true"></i><strong>{% if q or status != 'all' %}وظیفه‌ای مطابق فیلتر یافت نشد{% else %}هنوز وظیفه‌ای ثبت نشده{% endif %}</strong><small>فعالیت‌های کاری خود را برنامه‌ریزی کنید.</small><a class="btn-primary" href="?{{ filters_query }}&amp;modal=create">ثبت وظیفه جدید</a></div>{% endfor %}
+{% if page.has_other_pages %}<nav class="st-pagination">{% if page.has_previous %}<a href="?{{ filters_query }}&amp;page={{ page.previous_page_number }}">قبلی</a>{% endif %}<span>{{ page.number|fa_num }} از {{ page.paginator.num_pages|fa_num }}</span>{% if page.has_next %}<a href="?{{ filters_query }}&amp;page={{ page.next_page_number }}">بعدی</a>{% endif %}</nav>{% endif %}
+</section>
+</div>
+{% if modal %}
+<dialog id="st-dialog" class="st-dialog" aria-labelledby="st-dialog-title" dir="rtl">
+<div class="st-modal-shell">
+<header class="st-modal-head"><div><h2 id="st-dialog-title">{% if modal == 'delete' %}حذف وظیفه{% elif modal == 'edit' %}ویرایش وظیفه{% elif modal == 'detail' %}جزئیات وظیفه{% else %}ثبت وظیفه جدید{% endif %}</h2><small>فعالیت‌های شخصی متخصص</small></div><a href="?{{ filters_query }}" class="st-icon" aria-label="بستن"><i data-lucide="x" aria-hidden="true"></i></a></header>
+{% if modal == 'create' or modal == 'edit' %}
+<form method="post" class="st-modal-form">{% csrf_token %}<input type="hidden" name="action" value="{{ modal }}">{% if selected %}<input type="hidden" name="task_id" value="{{ selected.pk }}">{% endif %}
+<div class="st-modal-body maison-scroll-themed">{{ form.non_field_errors }}<div class="st-form-grid">{% for field in form %}<div class="st-field{% if field.name == 'title' or field.name == 'description' %} st-field--full{% endif %}">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}</div><p class="st-hint">تاریخ و ساعت ذخیره می‌شوند؛ ارسال اعلان خودکار هنوز فعال نیست.</p></div>
+<footer class="st-modal-foot"><button class="btn-primary" type="submit">ذخیره وظیفه</button><a class="btn-secondary" href="?{{ filters_query }}">انصراف</a></footer></form>
+{% elif modal == 'delete' %}
+<form method="post" class="st-modal-form">{% csrf_token %}<input type="hidden" name="task_id" value="{{ selected.pk }}"><input type="hidden" name="action" value="delete"><div class="st-modal-body">وظیفه «{{ selected.title }}» حذف شود؟</div><footer class="st-modal-foot"><button class="btn-primary st-danger" type="submit">حذف وظیفه</button><a class="btn-secondary" href="?{{ filters_query }}">انصراف</a></footer></form>
+{% else %}
+<div class="st-modal-body"><h3>{{ selected.title }}</h3><p>{{ selected.get_kind_display }} · {{ selected.get_priority_display }}</p><p>{% if selected.completed %}انجام‌شده{% else %}در انتظار انجام{% endif %}</p>{% if selected.due_date %}<p>{{ selected.due_date|fa_jalali }}{% if selected.reminder_time %} · {{ selected.reminder_time|time:"H:i"|fa_num }}{% endif %}</p>{% endif %}<p class="st-description">{{ selected.description }}</p></div><footer class="st-modal-foot"><a class="btn-primary" href="?{{ filters_query }}&amp;modal=edit&amp;task={{ selected.pk }}">ویرایش</a><a class="btn-secondary" href="?{{ filters_query }}">بستن</a></footer>
+{% endif %}
+</div></dialog>
+<script>document.addEventListener("DOMContentLoaded",function(){const d=document.getElementById("st-dialog");if(!d)return;d.addEventListener("cancel",function(e){e.preventDefault();window.location.href=d.querySelector(".st-modal-head a").href});if(typeof d.showModal==="function")d.showModal();else d.setAttribute("open","");document.documentElement.classList.add("st-modal-open");});</script>
+{% endif %}
+{% endblock %}

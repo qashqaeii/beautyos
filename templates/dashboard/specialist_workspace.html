@@ -17,7 +17,7 @@
 </section>
 {% if not team_profiles %}
 <section class="sw-quick" aria-label="اقدامات سریع">
-<a href="{% url 'dashboard:specialist_section' section='tasks' %}"><i data-lucide="list-plus" aria-hidden="true"></i>ثبت وظیفه{% if due_tasks %}<small>{{ due_tasks|fa_num }} سررسید</small>{% endif %}</a>
+<a href="{% url 'dashboard:specialist_section' section='tasks' %}?modal=create"><i data-lucide="list-plus" aria-hidden="true"></i>ثبت وظیفه{% if due_tasks %}<small>{{ due_tasks|fa_num }} سررسید</small>{% endif %}</a>
 <a href="{% url 'dashboard:specialist_requests' %}?kind=leave"><i data-lucide="calendar-off" aria-hidden="true"></i>درخواست مرخصی</a>
 <a href="{% url 'dashboard:specialist_requests' %}?kind=shift"><i data-lucide="clock" aria-hidden="true"></i>تغییر شیفت</a>
 <a href="{% url 'dashboard:specialist_requests' %}?kind=settlement"><i data-lucide="wallet" aria-hidden="true"></i>درخواست تسویه</a>

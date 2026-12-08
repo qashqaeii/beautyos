@@ -92,6 +92,20 @@ class SpecialistTask(TenantModelMixin, TimeStampedModel):
     title = models.CharField(max_length=160)
     due_date = models.DateField(null=True, blank=True)
     completed = models.BooleanField(default=False)
+    class Priority(models.TextChoices):
+        LOW = "low", "پایین"
+        NORMAL = "normal", "معمولی"
+        HIGH = "high", "بالا"
+    class Kind(models.TextChoices):
+        PERSONAL = "personal", "شخصی"
+        CUSTOMER = "customer", "پیگیری مشتری"
+        WORK = "work", "امور کاری"
+        MATERIAL = "material", "مواد مصرفی"
+        OTHER = "other", "سایر"
+    priority = models.CharField(max_length=10, choices=Priority.choices, default=Priority.NORMAL)
+    kind = models.CharField(max_length=10, choices=Kind.choices, default=Kind.PERSONAL)
+    description = models.TextField(blank=True, max_length=2000)
+    reminder_time = models.TimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["completed", "due_date", "-pk"]

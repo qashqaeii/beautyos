@@ -251,39 +251,9 @@ def specialist_section(request, section):
         from django.http import HttpResponseNotAllowed
         return HttpResponseNotAllowed(["GET"])
     if section == "tasks":
-        from django import forms
-        from django.shortcuts import get_object_or_404
-        from django.http import HttpResponseBadRequest
-        from django.contrib import messages
-        from apps.core.widgets import JalaliDateWidget
-        class TaskForm(forms.Form):
-            title = forms.CharField(max_length=160, label="عنوان وظیفه", widget=forms.TextInput(attrs={"class": "input-field"}))
-            due_date = forms.DateField(required=False, label="تاریخ یادآوری", widget=JalaliDateWidget(attrs={"class": "input-field"}))
-        rows = SpecialistTask.scoped(request.salon).filter(staff=profile)
-        form = TaskForm()
-        if request.method == "POST":
-            action = request.POST.get("action")
-            if action == "create":
-                form = TaskForm(request.POST)
-                if form.is_valid():
-                    SpecialistTask.objects.create(salon=request.salon, staff=profile, **form.cleaned_data)
-                    messages.success(request, "وظیفه ثبت شد.")
-                    return redirect("dashboard:specialist_section", section="tasks")
-            elif action in {"complete", "reopen", "delete"}:
-                raw_pk = request.POST.get("task_id", "")
-                if not raw_pk.isascii() or not raw_pk.isdigit() or len(raw_pk) > 18:
-                    return HttpResponseBadRequest()
-                task = get_object_or_404(rows, pk=int(raw_pk))
-                if action == "delete":
-                    task.delete()
-                else:
-                    task.completed = action == "complete"
-                    task.save(update_fields=["completed", "updated_at"])
-                return redirect("dashboard:specialist_section", section="tasks")
-            else:
-                return HttpResponseBadRequest()
-        ctx["task_form"] = form
-    elif section == "appointments":
+        from apps.dashboard.specialist_tasks import render_tasks
+        return render_tasks(request, profile)
+    if section == "appointments":
         rows = own.select_related("customer", "service").order_by("-start_at", "-pk")
         customer_id = request.GET.get("customer", "")
         if customer_id.isascii() and customer_id.isdigit() and len(customer_id) <= 18:
