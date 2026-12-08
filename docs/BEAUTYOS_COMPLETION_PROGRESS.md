@@ -1,0 +1,19 @@
+# BeautyOS completion progress — 2026-12-08
+
+## Phase 0 — in progress
+Baseline 840a35410b91f9a944746e9a8a566065de8b8e06; [CI 48102884643](https://github.com/qashqaeii/beautyos/actions/runs/48102884643): 695 passed, 1 failed, 5 Django 6 URL scheme deprecation warnings. Migration, release preflight, syntax, Docker safety passed. Browser tests skipped due to regression failure.
+Management hub now intentionally includes specialist requests, making 12 links. Regression now checks exact expected destinations, unique group coverage and successful owner access rather than stale count 11. No test disabled. Next: verify CI and browser results; review URL scheme warnings (explicit HTTP/HTTPS policy required before changing behavior).
+## Remaining phases — not certified
+1. RBAC and tenant isolation: role and direct URL checks, cross-tenant tests.
+2. Design system: shared tokens, RTL, responsive, consistent modals.
+3. Overview and management: data accuracy, navigation and browser checks.
+4. Reception and booking: booking lifecycle and permissions.
+5. Specialists: schedules, capacity, shifts.
+6. Finance: invoices, refunds, profitability and isolation.
+7. CRM and loyalty: customer lifecycle and points integrity.
+8. Inventory: stock movement and resource integrity.
+9. Online booking and customer portal: access and booking lifecycle.
+10. Platform administration: permissions and operational workflows.
+11. Public site and SEO: metadata, crawlability and public UI.
+12. Final polish and release QA: complete CI and release checks.
+No production deployment. Proceed sequentially after evidence.

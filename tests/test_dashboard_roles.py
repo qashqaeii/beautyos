@@ -203,7 +203,21 @@ def test_management_editorial_design_preserves_links(client, salon, owner_member
     assert "luna-management-shell" in html
     assert "luna-management.css" in html
     assert "beautyos-management-floral.webp" in html
-    assert html.count('class="management-hub-link"') == len(response.context["links"]) == 11
+    expected_routes = {
+        "dashboard:specialist_requests_review", "staff:list", "customers:list",
+        "services:list", "finance:overview", "expenses:overview",
+        "commissions:overview", "inventory:list", "loyalty:overview",
+        "salons_members:home", "salons_settings:home", "portfolio:list",
+    }
+    expected_urls = {reverse(route) for route in expected_routes}
+    links = response.context["links"]
+    assert html.count('class="management-hub-link"') == len(links) == len(expected_urls)
+    assert {link["url"] for link in links} == expected_urls
+    grouped = [item["url"] for group in response.context["management_groups"] for item in group["items"]]
+    assert len(grouped) == len(expected_urls)
+    assert set(grouped) == expected_urls
+    for url in expected_urls:
+        assert client.get(url).status_code == 200
     assert html.count('class="management-hub-panel"') == 4
     for link in response.context["links"]:
         assert f'href="{link["url"]}"' in html
