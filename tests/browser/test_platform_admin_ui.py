@@ -150,8 +150,18 @@ def test_platform_control_center_responsive_and_private(
         assert "text/csv" in response.headers["content-type"]
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 3")
         page.goto(live_server.url + reverse("platform_admin:subscriptions"), wait_until="load")
-        assert page.locator(".pc-subscriptions__filter select").count() == 1
-        assert page.locator(".pc-subscriptions__filter label").is_visible()
+        # Overview and operational filters now live on separate subscription tabs.
+        assert page.locator(".sub-workspace .lead-tabs a[aria-current=page]").count() == 1
+        page.locator('.sub-workspace .lead-tabs a[href="?tab=subscriptions"]').click()
+        filters = page.locator("form.sub-ops-filter")
+        assert filters.is_visible()
+        assert filters.locator("select").count() == 4
+        for name in ("plan", "status", "payment", "sort"):
+            assert filters.locator(f"select[name={name}]").is_visible()
+        filters.locator("select[name=payment]").select_option("none")
+        filters.locator("button").click()
+        assert "payment=none" in page.url
+        assert page.locator("form.sub-ops-filter select[name=payment]").input_value() == "none"
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 3")
         page.goto(live_server.url + reverse("platform_admin:overview"), wait_until="load")
         assert page.locator(".ec-metrics > .pc-exec__kpi").count() == 6
