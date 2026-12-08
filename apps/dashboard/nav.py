@@ -20,7 +20,6 @@ from apps.salons.permissions_policy import (
     P_STAFF_MANAGE,
     P_WAITLIST_MANAGE,
     has_permission,
-    membership_permission_codes,
 )
 
 
@@ -29,22 +28,13 @@ def can_see_overview(membership: SalonMembership | None) -> bool:
 
 
 def can_see_management(membership: SalonMembership | None) -> bool:
-    if not membership or not membership.is_active:
-        return False
-    if membership.role_rank >= SalonMembership.role_rank_for(SalonMembership.Role.MANAGER):
-        return True
-    codes = membership_permission_codes(membership)
-    manage_codes = {
-        P_FINANCE_REPORTS,
-        P_EXPENSE_MANAGE,
-        P_COMMISSION_MANAGE,
-        P_STAFF_MANAGE,
-        P_INVENTORY_MANAGE,
-        P_LOYALTY_MANAGE,
-        P_MEMBERS_MANAGE,
-        P_SALON_SETTINGS,
-    }
-    return bool(codes & manage_codes)
+    """The management hub is reserved for active owners and managers.
+
+    Delegated operational permissions do not grant access to the hub.
+    """
+    return bool(membership and membership.is_active and membership.role in (
+        SalonMembership.Role.OWNER, SalonMembership.Role.MANAGER,
+    ))
 
 
 def can_see_reception(membership: SalonMembership | None) -> bool:

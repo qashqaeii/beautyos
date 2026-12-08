@@ -119,3 +119,11 @@
  .executive-sidebar.is-collapsed .executive-bottom-bar .maison-sidebar-footer__meta{display:none}
 }
 @media(prefers-reduced-motion:reduce){.executive-sidebar,.executive-bottom-action{transition:none!important}}
+
+/* Role-locked management: informative only, never an anchor. */
+body.theme-app .maison-app .nav-link--locked,
+body.theme-app .maison-app .nav-link--locked:hover {
+  cursor:default;color:#79665B!important;background:transparent!important;opacity:.72;
+}
+body.theme-app .maison-app .nav-link--locked .nav-lock-icon {margin-inline-start:auto;width:14px!important;height:14px!important}
+body.theme-app .maison-app .executive-sidebar.is-collapsed .nav-lock-icon {display:none}

@@ -221,15 +221,11 @@ def test_management_receptionist_cards_match_destination_permissions(client, sal
         is_active=True, can_manage_staff=True,
     )
     client.force_login(receptionist)
-    response = client.get(reverse("dashboard:management"))
-    assert response.status_code == 200
-    urls = {link["url"] for link in response.context["links"]}
-    assert urls == {reverse("staff:list"), reverse("customers:list")}
-    for url in urls:
-        assert client.get(url).status_code == 200
-    for name in ("services:list", "portfolio:list", "finance:overview"):
-        assert reverse(name) not in urls
-        assert client.get(reverse(name)).status_code == 403
+    assert client.get(reverse("dashboard:management")).status_code == 403
+    assert client.get(reverse("staff:list")).status_code == 200
+    html = client.get(reverse("dashboard:home")).content.decode()
+    assert "nav-link--locked" in html
+    assert f'href="{reverse("dashboard:management")}"' not in html
     membership.can_manage_staff = False
     membership.save(update_fields=["can_manage_staff"])
     assert client.get(reverse("dashboard:management")).status_code == 403
@@ -241,3 +237,16 @@ def test_management_inactive_membership_cannot_see_navigation(owner_membership):
 
     owner_membership.is_active = False
     assert not can_see_management(owner_membership)
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("role, expected", [
+    (SalonMembership.Role.MANAGER, 200),
+    (SalonMembership.Role.SPECIALIST, 403),
+])
+def test_management_hub_role_boundary(client, salon, role, expected):
+    from django.urls import reverse
+    user = User.objects.create_user(phone="+989121234594")
+    SalonMembership.objects.create(user=user, salon=salon, role=role, is_active=True)
+    client.force_login(user)
+    assert client.get(reverse("dashboard:management")).status_code == expected
