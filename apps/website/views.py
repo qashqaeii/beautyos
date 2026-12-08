@@ -48,8 +48,7 @@ def home(request):
         {"key": key, "label": label, "path": f"images/hero/{key}.webp"}
         for key, label in (
             ("lipstick", "رژ لب"), ("mascara", "ریمل"),
-            ("brushes", "براش آرایشی"), ("eyeshadow", "پالت سایه"),
-            ("foundation", "کرم پودر"), ("blush", "رژگونه"),
+            ("brushes", "براش آرایشی"), ("blush", "رژگونه"),
         )
     ]
     interactive_hero = bool(finders.find("images/hero/woman.webp")) and all(

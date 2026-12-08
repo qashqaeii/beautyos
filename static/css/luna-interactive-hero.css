@@ -1,26 +1,24 @@
 /* Interactive beauty editorial stage; isolated from the legacy hero. */
-.luna-landing .luna-hero--interactive{background:radial-gradient(ellipse at 22% 38%,#f1d6c5 0%,#f9eee6 43%,#fdf8f4 80%);min-height:clamp(490px,calc(100svh - 74px),760px)}
+.luna-landing .luna-hero--interactive{background:radial-gradient(ellipse at 24% 40%,#f3dfd1 0%,#faf0e9 46%,#fdf8f4 83%);min-height:clamp(490px,calc(100svh - 74px),760px)}
 .luna-hero--interactive .luna-hero__inner{pointer-events:none;grid-template-columns:minmax(0,46%) minmax(0,54%)}
 .luna-hero--interactive .luna-hero__copy{pointer-events:auto}
 .luna-hero--interactive .luna-hero__features .luna-hero-feature{background:transparent;border:0;box-shadow:none;min-height:72px;padding:5px}
 .luna-hero--interactive .luna-hero__features{gap:8px;margin-top:22px}
 .luna-hero--interactive .luna-hero__title{font-size:clamp(1.9rem,3.2vw,3.3rem)}
 .luna-beauty-stage{position:absolute;inset:0 auto 0 0;width:54%;z-index:2;overflow:hidden;isolation:isolate;direction:ltr;user-select:none;pointer-events:none}
-.luna-beauty-stage__halo{position:absolute;left:13%;top:8%;width:74%;height:79%;border:2px solid #c99b64;border-radius:50%;box-shadow:inset 0 0 0 5px #f9e7ca66,0 0 30px #d9ac7540;pointer-events:none}
-.luna-beauty-stage__woman{position:absolute;left:17%;bottom:7%;width:66%;height:86%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 12px 18px #79503b24);pointer-events:none}
+.luna-beauty-stage__halo{position:absolute;left:16%;top:10%;width:68%;height:76%;border:1px solid #c99b64;border-radius:50%;box-shadow:inset 0 0 0 2px #f9e7ca44,0 0 20px #d9ac7526;pointer-events:none}
+.luna-beauty-stage__woman{position:absolute;left:15%;bottom:7%;width:70%;height:89%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 12px 18px #79503b24);pointer-events:none}
 .luna-beauty-stage__floor{position:absolute;left:8%;right:8%;bottom:5%;height:5%;background:radial-gradient(ellipse,#79513b32,transparent 70%);pointer-events:none}
 .luna-beauty-stage__tool{position:absolute;left:var(--left);top:var(--top);width:var(--width);aspect-ratio:1;display:grid;place-items:center;padding:0;border:0;background:none;cursor:grab;touch-action:none;pointer-events:auto;z-index:3;transform:translate(-50%,-50%) rotate(var(--angle));-webkit-tap-highlight-color:transparent}
 .luna-beauty-stage__tool img{width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 7px 7px #68422d38)}
 .luna-beauty-stage__tool:focus-visible{outline:2px solid #95665a;outline-offset:4px;border-radius:16px}
 .luna-beauty-stage__tool.is-grabbed{cursor:grabbing;z-index:8}
-.luna-beauty-stage__tool[data-item="lipstick"]{--left:77%;--top:18%;--width:19%;--angle:13deg}
-.luna-beauty-stage__tool[data-item="eyeshadow"]{--left:18%;--top:19%;--width:25%;--angle:-12deg}
-.luna-beauty-stage__tool[data-item="mascara"]{--left:87%;--top:44%;--width:21%;--angle:15deg}
-.luna-beauty-stage__tool[data-item="brushes"]{--left:13%;--top:57%;--width:25%;--angle:-9deg}
-.luna-beauty-stage__tool[data-item="foundation"]{--left:84%;--top:77%;--width:20%;--angle:11deg}
-.luna-beauty-stage__tool[data-item="blush"]{--left:23%;--top:80%;--width:22%;--angle:-10deg}
+.luna-beauty-stage__tool[data-item="lipstick"]{--left:78%;--top:22%;--width:15%;--angle:12deg}
+.luna-beauty-stage__tool[data-item="mascara"]{--left:85%;--top:56%;--width:16%;--angle:12deg}
+.luna-beauty-stage__tool[data-item="brushes"]{--left:15%;--top:43%;--width:17%;--angle:-8deg}
+.luna-beauty-stage__tool[data-item="blush"]{--left:22%;--top:76%;--width:16%;--angle:-9deg}
 .luna-beauty-stage__controls{position:absolute;bottom:1.5%;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:10px;direction:rtl;color:#77564b;font-size:12px;pointer-events:none;z-index:10}
 .luna-beauty-stage__reset{border:1px solid #d9b9a9;border-radius:999px;background:#fff9f3;color:#68483e;padding:5px 12px;min-height:36px;cursor:pointer;pointer-events:auto;font:inherit}
-@media(max-width:1023px){.luna-landing .luna-hero--interactive{min-height:0}.luna-beauty-stage{position:relative;inset:auto;width:100%;height:clamp(330px,75vw,490px);order:0}.luna-hero--interactive .luna-hero__inner{order:1;pointer-events:auto;padding-top:18px}.luna-beauty-stage__woman{width:62%;left:19%}.luna-beauty-stage__halo{width:65%;left:17.5%}.luna-beauty-stage__tool{max-width:125px}.luna-beauty-stage__controls{font-size:11px}}
+@media(max-width:1023px){.luna-landing .luna-hero--interactive{min-height:0}.luna-beauty-stage{position:relative;inset:auto;width:100%;height:clamp(330px,75vw,490px);order:0}.luna-hero--interactive .luna-hero__inner{order:1;pointer-events:auto;padding-top:18px}.luna-beauty-stage__woman{width:66%;left:17%}.luna-beauty-stage__halo{width:65%;left:17.5%}.luna-beauty-stage__tool{max-width:125px}.luna-beauty-stage__controls{font-size:11px}}
 @media(max-width:639px){.luna-hero--interactive .luna-hero__features .luna-hero-feature{min-height:42px;justify-content:center}.luna-hero--interactive .luna-hero__title{font-size:clamp(1.6rem,6.5vw,2.3rem)}.luna-beauty-stage__tool{min-width:44px}}
 @media(prefers-reduced-motion:reduce){.luna-beauty-stage__tool,.luna-beauty-stage__woman{animation:none;transition:none}}
