@@ -117,3 +117,14 @@ body.theme-app .maison-app.luna-overview-shell .executive-sidebar .nav-link:hove
  body.theme-app .maison-app.luna-overview-shell .dashboard-stat-mini__value{font-size:19px}
 }
 }
+
+/* Preserve the compact first fold on ordinary notebook screens, including zero data. */
+@media screen and (min-width:1024px) and (max-height:760px){
+ body.theme-app .maison-app.luna-overview-shell .dashboard-stat-mini__surface{min-height:76px;padding:8px 9px}
+ body.theme-app .maison-app.luna-overview-shell .dashboard-stat-mini__value{font-size:clamp(16px,1.4vw,20px);margin-top:2px}
+ body.theme-app .maison-app.luna-overview-shell .overview-chart svg{height:76px}
+ body.theme-app .maison-app.luna-overview-shell .overview-chart-note{margin-top:2px}
+ body.theme-app .maison-app.luna-overview-shell .overview-panel{padding:9px 11px}
+ body.theme-app .maison-app.luna-overview-shell .overview-empty{min-height:64px}
+ body.theme-app .maison-app.luna-overview-shell .overview-customer-grid>div{min-height:54px;padding-block:5px}
+}

@@ -47,7 +47,10 @@ def test_subscription_models_are_independent_from_salon_payment_ledger(
     response = platform_client.get(reverse("platform_admin:subscriptions"))
     assert response.status_code == 200
     assert plan.name in response.content.decode()
-    assert salon.name in response.content.decode()
+    listing = platform_client.get(reverse("platform_admin:subscriptions"), {"tab": "subscriptions"})
+    assert listing.status_code == 200
+    assert salon.name in listing.content.decode()
+    assert plan.name in listing.content.decode()
     assert response.context["unassigned_count"] == Salon.objects.count() - 1
     assert subscription.status == SalonSubscription.Status.TRIAL
 

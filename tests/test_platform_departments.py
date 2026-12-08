@@ -13,6 +13,7 @@ def test_department_catalog_has_unique_slugs_and_real_routes():
         assert all(item["url"] is None or item["url"].startswith("/control/") for item in department["items"])
 
 
+@pytest.mark.django_db
 def test_utm_builder_preserves_other_parameters_and_replaces_tags():
     form = UTMForm({"url":"https://example.com/page?x=1&utm_source=old#top","source":"instagram","medium":"social","campaign":"launch"})
     assert form.is_valid(), form.errors

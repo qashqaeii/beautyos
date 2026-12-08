@@ -47,7 +47,7 @@ class ResolutionForm(forms.Form):
                                  widget=forms.Textarea(attrs={"class":"input-field","rows":4}))
 
 
-def registry_response(request, form=None, selected=None, modal=None, resolution_form=None):
+def registry_response(request, form=None, selected=None, modal=None, resolution_form=None, status=200):
     filters = registry_filters(request)
     kinds = list(OperationsRecord._meta.get_field("kind").choices)
     kind = filters["kind"]
@@ -86,7 +86,7 @@ def registry_response(request, form=None, selected=None, modal=None, resolution_
         "kind_label":dict(kinds).get(kind,"همه پرونده‌ها"),
         "tabs":[(key,label,registry_url({**filters,"kind":key})) for key,label in [("","همه")]+kinds],
         "severities":OperationsRecord._meta.get_field("severity").choices,
-    })
+    }, status=status)
 
 
 @platform_required
@@ -114,7 +114,7 @@ def close(request,pk):
         return redirect(registry_url(registry_filters(request)))
     form = ResolutionForm(request.POST)
     if not form.is_valid():
-        return registry_response(request,selected=row,modal="close",resolution_form=form)
+        return registry_response(request,selected=row,modal="close",resolution_form=form,status=400)
     row.status="closed"
     row.resolution=form.cleaned_data["resolution"]
     row.closed_at=timezone.now()

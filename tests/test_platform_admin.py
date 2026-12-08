@@ -72,7 +72,8 @@ def test_dashboard_numbers_are_real_and_salon_turnover_is_not_platform_revenue(
     assert response.status_code == 200
     assert response.context["kpis"]["salons_total"] >= 1
     assert response.context["kpis"]["salon_receipts_toman"] == 500000
-    assert "نه درآمد BeautyOS" in response.content.decode()
+    assert response.context["executive"]["finance"]["net_receipts"] == 0
+    assert "وصول اشتراک پلتفرم در بخش مالی مستقل گزارش می‌شود" in response.content.decode()
 
 
 @pytest.mark.django_db

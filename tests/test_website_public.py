@@ -87,7 +87,24 @@ def test_home_approved_hero_is_versioned_and_rendered(client):
     assert response.status_code == 200
     assert not response.context["hero_image_is_fallback"]
     html = response.content.decode()
-    assert "luna-hero__curves" in html
+    if response.context["interactive_hero"]:
+        assert "data-beauty-stage" in html
+        assert "luna-interactive-hero.js?v=" in html
+        assert "images/hero/woman.webp?v=" in html
+    else:
+        assert "luna-hero__curves" in html
+        assert "images/photos/luna-salon-hero.webp?v=" in html
     assert "راهکار تخصصی مدیریت سالن‌های زیبایی" in html
     assert "lavender_glow_beauty_portrait.webp" not in html
     assert reverse("accounts:register") in html
+
+
+@pytest.mark.django_db
+def test_static_hero_remains_available_when_interactive_asset_missing(client, monkeypatch):
+    from apps.website import views
+    real_find = views.finders.find
+    monkeypatch.setattr(views.finders, "find", lambda name: None if name == "images/hero/woman.webp" else real_find(name))
+    response = client.get("/")
+    assert response.status_code == 200
+    assert not response.context["interactive_hero"]
+    assert "luna-hero__curves" in response.content.decode()

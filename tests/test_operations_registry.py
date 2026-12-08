@@ -11,7 +11,12 @@ def test_record_and_close(client,admin_user):
     assert client.post(url,{"kind":"backup","title":"test","severity":"normal","evidence":"reference"}).status_code==302
     row=OperationsRecord.objects.get()
     endpoint=reverse("platform_admin:operations_record_close",args=[row.pk])
-    assert client.post(endpoint,{"resolution":""}).status_code==400
+    invalid = client.post(endpoint,{"resolution":""})
+    assert invalid.status_code == 400
+    assert invalid.context["resolution_form"].errors
+    row.refresh_from_db()
+    assert row.status == "open"
+    assert AuditLog.objects.filter(entity_type="operations_record").count() == 1
     assert client.post(endpoint,{"resolution":"reviewed"}).status_code==302
     row.refresh_from_db()
     assert row.closed_by==admin_user and row.status=="closed"
