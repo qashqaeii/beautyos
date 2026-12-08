@@ -85,3 +85,14 @@ class StaffTimeOff(TenantModelMixin, TimeStampedModel):
 
     class Meta:
         indexes = [models.Index(fields=["staff", "start_date", "end_date"])]
+
+
+class SpecialistTask(TenantModelMixin, TimeStampedModel):
+    staff = models.ForeignKey(StaffProfile, on_delete=models.CASCADE, related_name="personal_tasks")
+    title = models.CharField(max_length=160)
+    due_date = models.DateField(null=True, blank=True)
+    completed = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["completed", "due_date", "-pk"]
+        indexes = [models.Index(fields=["salon", "staff", "completed"], name="staff_task_owner_idx")]

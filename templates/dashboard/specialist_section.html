@@ -9,13 +9,19 @@
 .sw-personal{display:grid;gap:12px;min-width:0}.sw-personal .maison-panel{padding:16px;border-radius:14px}.sw-personal-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--color-divider)}.sw-personal-row:last-child{border:0}.sw-personal-row p{margin:3px 0;font-size:12px}.sw-personal-row strong{font-size:14px}.sw-personal-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.sw-personal-kpis strong{display:block;margin-top:8px;font-size:17px}.sw-personal-pagination{display:flex;justify-content:center;align-items:center;gap:12px}@media(max-width:600px){.sw-personal-kpis{grid-template-columns:1fr}.sw-personal .maison-panel{padding:12px}}
 </style>
 <div class="sw-personal">
+{% if section == "tasks" %}
+<section class="maison-panel"><h2>ثبت وظیفه شخصی</h2><form method="post" class="space-y-3">{% csrf_token %}<input type="hidden" name="action" value="create">{{ task_form.as_p }}<button class="btn-primary" type="submit">ثبت وظیفه</button></form></section>
+{% endif %}
 {% if section == "finance" %}
 <div class="sw-personal-kpis"><div class="maison-panel">کل پورسانت<strong>{{ earned|fa_money }} تومان</strong></div><div class="maison-panel">تسویه‌شده<strong>{{ settled|fa_money }} تومان</strong></div><div class="maison-panel">مانده تسویه<strong>{{ outstanding|fa_money }} تومان</strong></div></div>
 {% endif %}
 <section class="maison-panel">
 {% for row in page %}
 <div class="sw-personal-row">
-{% if section == "appointments" %}
+{% if section == "tasks" %}
+<div><strong>{{ row.title }}</strong><p>{% if row.completed %}انجام‌شده{% else %}در انتظار انجام{% endif %}{% if row.due_date %} · {{ row.due_date|fa_jalali }}{% endif %}</p></div>
+<form method="post" class="flex flex-wrap gap-2">{% csrf_token %}<input type="hidden" name="task_id" value="{{ row.pk }}">{% if row.completed %}<button class="btn-secondary" name="action" value="reopen">بازگشایی</button>{% else %}<button class="btn-primary" name="action" value="complete">انجام شد</button>{% endif %}<button class="btn-secondary" name="action" value="delete">حذف</button></form>
+{% elif section == "appointments" %}
 <div><strong>{{ row.customer.full_name }}</strong><p>{{ row.service.name }} · {{ row.start_at|fa_jalali_datetime }}</p></div><span>{{ row.get_status_display }}</span><a class="btn-secondary" href="{% url 'appointments:detail' pk=row.pk %}">جزئیات نوبت</a>
 {% elif section == "customers" %}
 <div><strong>{{ row.customer__full_name }}</strong><p>آخرین نوبت ثبت‌شده: {{ row.last_booking|fa_jalali_datetime }}</p></div><span>{{ row.visits|fa_num }} خدمت تکمیل‌شده</span>
