@@ -22,3 +22,11 @@
 @media(max-width:1023px){.luna-landing .luna-hero--interactive{min-height:0}.luna-beauty-stage{position:relative;inset:auto;width:100%;height:clamp(330px,75vw,490px);order:0}.luna-hero--interactive .luna-hero__inner{order:1;pointer-events:auto;padding-top:18px}.luna-beauty-stage__woman{width:66%;left:17%}.luna-beauty-stage__halo{width:65%;left:17.5%}.luna-beauty-stage__tool{max-width:125px}.luna-beauty-stage__controls{font-size:11px}}
 @media(max-width:639px){.luna-hero--interactive .luna-hero__features .luna-hero-feature{min-height:42px;justify-content:center}.luna-hero--interactive .luna-hero__title{font-size:clamp(1.6rem,6.5vw,2.3rem)}.luna-beauty-stage__tool{min-width:44px}}
 @media(prefers-reduced-motion:reduce){.luna-beauty-stage__tool,.luna-beauty-stage__woman{animation:none;transition:none}}
+
+/* The stage keeps the editorial composition; the document-level portal avoids
+   clipping by the hero and lets props travel over all homepage sections. */
+.luna-beauty-stage__anchor{visibility:hidden!important;pointer-events:none!important;transform:translate(-50%,-50%)!important}
+.luna-beauty-portal{position:fixed;inset:0;z-index:90;overflow:hidden;pointer-events:none;direction:ltr;isolation:isolate}
+.luna-beauty-portal .luna-beauty-stage__tool{position:absolute;left:0;top:0;max-width:none;min-width:0;pointer-events:auto;will-change:transform}
+.luna-beauty-portal .luna-beauty-stage__tool.is-grabbed{z-index:20}
+.luna-beauty-portal .luna-beauty-stage__tool[hidden]{display:none}
