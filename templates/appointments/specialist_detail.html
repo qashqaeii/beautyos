@@ -1,0 +1,25 @@
+{% extends "layouts/app_shell.html" %}
+{% load format_tags %}
+{% block title %}جزئیات خدمت{% endblock %}
+{% block page_title %}جزئیات خدمت{% endblock %}
+{% block page_subtitle %}{{ appointment.customer.full_name }} · {{ appointment.service.name }}{% endblock %}
+{% block page_actions %}<a class="btn-secondary" href="{% url 'dashboard:specialist_section' section='appointments' %}">نوبت‌های من</a>{% endblock %}
+{% block content %}
+<style>.sp-visit{display:grid;gap:12px}.sp-visit .maison-panel{padding:16px;border-radius:14px}.sp-visit h2{font-weight:700;margin-bottom:12px}.sp-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.sp-facts dt{font-size:12px;color:var(--color-ink-muted)}.sp-facts dd{margin:4px 0;font-weight:600}.sp-history{padding:12px 0;border-bottom:1px solid var(--color-divider);overflow-wrap:anywhere}.sp-history:last-child{border:0}.sp-notes{white-space:pre-wrap;overflow-wrap:anywhere}@media(max-width:520px){.sp-facts{grid-template-columns:1fr}}</style>
+<div class="sp-visit">
+<section class="maison-panel"><h2>اطلاعات نوبت</h2><dl class="sp-facts">
+<div><dt>مشتری</dt><dd>{{ appointment.customer.full_name }}</dd></div><div><dt>خدمت</dt><dd>{{ appointment.service.name }}</dd></div>
+<div><dt>زمان نوبت</dt><dd>{{ appointment.start_at|fa_jalali_datetime }}</dd></div><div><dt>وضعیت</dt><dd>{{ appointment.get_status_display }}</dd></div>
+{% if appointment.service_started_at %}<div><dt>شروع واقعی خدمت</dt><dd>{{ appointment.service_started_at|fa_jalali_datetime }}</dd></div>{% endif %}
+{% if appointment.completed_at %}<div><dt>پایان خدمت</dt><dd>{{ appointment.completed_at|fa_jalali_datetime }}</dd></div>{% endif %}
+</dl></section>
+<section class="maison-panel"><h2>عملیات خدمت</h2>
+{% if appointment.status == "confirmed" %}<form method="post">{% csrf_token %}<button class="btn-primary" name="action" value="checkin">ثبت حضور مشتری</button></form>
+{% elif appointment.status == "checked_in" %}<form method="post">{% csrf_token %}{% if appointment.service_started_at %}<button class="btn-primary" name="action" value="finish">پایان خدمت و ارسال به پذیرش</button>{% else %}<button class="btn-primary" name="action" value="start">شروع خدمت</button>{% endif %}</form>
+{% elif appointment.status == "completed" %}<p>خدمت تکمیل شده است؛ تسویه توسط پذیرش انجام می‌شود.</p>
+{% else %}<p>در وضعیت فعلی عملیاتی در دسترس نیست.</p>{% endif %}
+</section>
+{% if appointment.status == "checked_in" or appointment.status == "completed" %}<section class="maison-panel"><h2>یادداشت تخصصی</h2><form method="post" class="space-y-3">{% csrf_token %}<label for="specialist-notes">جزئیات خدمت</label><textarea class="input-field" id="specialist-notes" name="notes" rows="4" maxlength="4000">{{ appointment.specialist_notes }}</textarea><button class="btn-primary" name="action" value="notes">ذخیره یادداشت</button></form></section>{% endif %}
+<section class="maison-panel"><h2>سوابق خدمات همین مشتری نزد شما</h2>{% for item in history %}<div class="sp-history"><strong>{{ item.service.name }}</strong><p>{{ item.start_at|fa_jalali_datetime }}</p>{% if item.specialist_notes %}<p class="sp-notes">{{ item.specialist_notes }}</p>{% endif %}</div>{% empty %}<p>سابقه تکمیل‌شده‌ای وجود ندارد.</p>{% endfor %}</section>
+</div>
+{% endblock %}

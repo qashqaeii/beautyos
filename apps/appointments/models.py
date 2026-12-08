@@ -50,6 +50,8 @@ class Appointment(TenantModelMixin, TimeStampedModel):
     tracking_code = models.CharField(max_length=12, unique=True, db_index=True, blank=True)
     cancelled_at = models.DateTimeField(null=True, blank=True)
     completed_at = models.DateTimeField(null=True, blank=True)
+    service_started_at = models.DateTimeField(null=True, blank=True)
+    specialist_notes = models.TextField(blank=True, max_length=4000)
 
     class Meta:
         indexes = [

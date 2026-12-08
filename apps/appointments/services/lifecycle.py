@@ -126,3 +126,39 @@ def cancel_appointment(*, salon, appointment_id: int) -> Appointment:
             },
         )
     return appt
+
+@transaction.atomic
+def specialist_service_action(*, salon, staff, appointment_id, action, notes=""):
+    """Lock the owned appointment before any specialist mutation."""
+    appt = Appointment.scoped(salon).select_for_update().filter(pk=appointment_id, staff=staff).first()
+    if appt is None:
+        raise AppointmentLifecycleError("نوبت در دسترس نیست.")
+    if action == "checkin":
+        if appt.status != Appointment.Status.CONFIRMED:
+            raise AppointmentLifecycleError("فقط نوبت تأییدشده قابل پذیرش است.")
+        if timezone.localtime(appt.start_at).date() != timezone.localdate():
+            raise AppointmentLifecycleError("پذیرش فقط در روز نوبت مجاز است.")
+        appt.status = Appointment.Status.CHECKED_IN
+        appt.save(update_fields=["status", "updated_at"])
+    elif action == "start":
+        if appt.status != Appointment.Status.CHECKED_IN:
+            raise AppointmentLifecycleError("ابتدا ورود مشتری را ثبت کنید.")
+        if appt.service_started_at is None:
+            appt.service_started_at = timezone.now()
+            appt.save(update_fields=["service_started_at", "updated_at"])
+    elif action == "notes":
+        if appt.status not in (Appointment.Status.CHECKED_IN, Appointment.Status.COMPLETED):
+            raise AppointmentLifecycleError("ثبت یادداشت برای مراجعه پذیرفته‌شده یا تکمیل‌شده مجاز است.")
+        if len(notes) > 4000:
+            raise AppointmentLifecycleError("یادداشت بیش از حد طولانی است.")
+        appt.specialist_notes = notes.strip()
+        appt.save(update_fields=["specialist_notes", "updated_at"])
+    elif action == "finish":
+        if appt.status == Appointment.Status.COMPLETED:
+            return appt
+        if appt.status != Appointment.Status.CHECKED_IN or not appt.service_started_at:
+            raise AppointmentLifecycleError("ابتدا خدمت را شروع کنید.")
+        return complete_appointment(salon=salon, appointment_id=appt.pk)
+    else:
+        raise AppointmentLifecycleError("عملیات معتبر نیست.")
+    return appt

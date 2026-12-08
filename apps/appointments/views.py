@@ -399,8 +399,12 @@ def appointment_create(request):
 
 
 @salon_required
-@require_role(SalonMembership.Role.RECEPTIONIST)
+@require_permission(P_APPOINTMENT_VIEW)
 def appointment_detail(request, pk):
+    if request.membership.role == SalonMembership.Role.SPECIALIST:
+        return _specialist_appointment_detail(request, pk)
+    if not request.membership.is_active or request.membership.role not in (SalonMembership.Role.OWNER, SalonMembership.Role.MANAGER, SalonMembership.Role.RECEPTIONIST):
+        raise PermissionDenied
     appt = get_object_or_404(
         _appointment_qs(request).select_related(
             "invoice_line", "package_use__customer_package__package",
@@ -474,3 +478,36 @@ def appointment_detail(request, pk):
         "material_costs": material_costs,
         "material_cost_total": sum(c.cost_toman for c in material_costs),
     })
+
+
+def _specialist_appointment_detail(request, pk):
+    from django.http import HttpResponseNotAllowed
+    from apps.appointments.services.lifecycle import specialist_service_action
+    profile = StaffProfile.scoped(request.salon).filter(
+        membership=request.membership, is_active=True, is_deleted=False
+    ).first()
+    if profile is None:
+        raise PermissionDenied
+    appt = get_object_or_404(Appointment.scoped(request.salon).filter(staff=profile).select_related("customer", "service"), pk=pk)
+    if request.method == "POST":
+        action = request.POST.get("action")
+        if action in ("checkin", "start", "notes"):
+            if not has_permission(request.membership, P_APPOINTMENT_CHECKIN):
+                raise PermissionDenied
+        elif action == "finish":
+            if not has_permission(request.membership, P_APPOINTMENT_COMPLETE):
+                raise PermissionDenied
+        else:
+            raise PermissionDenied
+        try:
+            specialist_service_action(salon=request.salon, staff=profile, appointment_id=appt.pk, action=action, notes=request.POST.get("notes", ""))
+            messages.success(request, "عملیات ثبت شد.")
+        except AppointmentLifecycleError as exc:
+            messages.error(request, str(exc))
+        return redirect("appointments:detail", pk=pk)
+    if request.method != "GET":
+        return HttpResponseNotAllowed(["GET", "POST"])
+    history = Appointment.scoped(request.salon).filter(
+        staff=profile, customer_id=appt.customer_id, status=Appointment.Status.COMPLETED
+    ).exclude(pk=appt.pk).select_related("service").order_by("-start_at")[:20]
+    return render(request, "appointments/specialist_detail.html", {"appointment": appt, "history": history})

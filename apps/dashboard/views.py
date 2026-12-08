@@ -285,6 +285,10 @@ def specialist_section(request, section):
         ctx["task_form"] = form
     elif section == "appointments":
         rows = own.select_related("customer", "service").order_by("-start_at", "-pk")
+        customer_id = request.GET.get("customer", "")
+        if customer_id.isascii() and customer_id.isdigit() and len(customer_id) <= 18:
+            rows = rows.filter(customer_id=int(customer_id))
+            ctx["customer_filter"] = customer_id
     elif section == "customers":
         rows = (own.filter(customer__salon=request.salon, customer__is_deleted=False)
                 .exclude(status__in=[Appointment.Status.CANCELLED, Appointment.Status.NO_SHOW])

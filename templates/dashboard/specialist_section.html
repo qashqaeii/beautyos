@@ -24,7 +24,7 @@
 {% elif section == "appointments" %}
 <div><strong>{{ row.customer.full_name }}</strong><p>{{ row.service.name }} · {{ row.start_at|fa_jalali_datetime }}</p></div><span>{{ row.get_status_display }}</span><a class="btn-secondary" href="{% url 'appointments:detail' pk=row.pk %}">جزئیات نوبت</a>
 {% elif section == "customers" %}
-<div><strong>{{ row.customer__full_name }}</strong><p>آخرین نوبت ثبت‌شده: {{ row.last_booking|fa_jalali_datetime }}</p></div><span>{{ row.visits|fa_num }} خدمت تکمیل‌شده</span>
+<div><strong>{{ row.customer__full_name }}</strong><p>آخرین نوبت ثبت‌شده: {{ row.last_booking|fa_jalali_datetime }}</p></div><span>{{ row.visits|fa_num }} خدمت تکمیل‌شده</span><a class="btn-secondary" href="{% url 'dashboard:specialist_section' section='appointments' %}?customer={{ row.customer_id }}">سوابق خدمات من</a>
 {% elif section == "services" %}
 <div><strong>{{ row.name }}</strong><p>{{ row.duration_minutes|fa_num }} دقیقه</p></div><span>{{ row.price_toman|fa_money }} تومان</span>
 {% elif section == "hours" %}
@@ -35,7 +35,7 @@
 </div>
 {% empty %}<p class="text-ink-muted text-sm">هنوز اطلاعاتی ثبت نشده است.</p>{% endfor %}
 </section>
-{% if page.has_other_pages %}<nav class="sw-personal-pagination" aria-label="صفحه‌بندی">{% if page.has_previous %}<a class="btn-secondary" href="?page={{ page.previous_page_number }}">قبلی</a>{% endif %}<span>{{ page.number|fa_num }} از {{ page.paginator.num_pages|fa_num }}</span>{% if page.has_next %}<a class="btn-secondary" href="?page={{ page.next_page_number }}">بعدی</a>{% endif %}</nav>{% endif %}
+{% if page.has_other_pages %}<nav class="sw-personal-pagination" aria-label="صفحه‌بندی">{% if page.has_previous %}<a class="btn-secondary" href="?page={{ page.previous_page_number }}{% if customer_filter %}&amp;customer={{ customer_filter }}{% endif %}">قبلی</a>{% endif %}<span>{{ page.number|fa_num }} از {{ page.paginator.num_pages|fa_num }}</span>{% if page.has_next %}<a class="btn-secondary" href="?page={{ page.next_page_number }}{% if customer_filter %}&amp;customer={{ customer_filter }}{% endif %}">بعدی</a>{% endif %}</nav>{% endif %}
 {% if section == "hours" %}<section class="maison-panel"><h2>مرخصی‌های ثبت‌شده</h2>{% for item in time_off %}<div class="sw-personal-row"><span>{{ item.start_date|fa_jalali }} تا {{ item.end_date|fa_jalali }}</span><span>{{ item.reason }}</span></div>{% empty %}<p>مرخصی پیش‌رو ثبت نشده است.</p>{% endfor %}</section>{% endif %}
 {% if section == "finance" %}<section class="maison-panel"><h2>آخرین تسویه‌ها</h2>{% for item in settlements %}<div class="sw-personal-row"><span>{{ item.settled_at|fa_jalali_datetime }}</span><strong>{{ item.amount_toman|fa_money }} تومان</strong></div>{% empty %}<p>تسویه‌ای ثبت نشده است.</p>{% endfor %}</section>{% endif %}
 </div>
