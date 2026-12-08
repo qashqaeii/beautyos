@@ -81,3 +81,39 @@ body.theme-app .maison-app .overview-customer-grid>div:not(:last-child) {backgro
 body.theme-app .pc-shell.pc-shell--executive {--pc-bg:#FAF7F2;--pc-accent:#79594C;--pc-lavender:#EDE2D8;--control-accent-strong:#79594C;--control-accent:#A88B79;background:#FAF7F2}
 @media(prefers-reduced-motion:reduce){body.theme-app :is(.maison-app,.pc-shell,.bo-action-dialog) .btn-primary,body.theme-app .pc-shell .pc-button{transition:none!important}}
 }
+
+/* Overview polish: frameless icons and adaptive KPI layout. */
+@media screen {
+body.theme-app .maison-app.luna-overview-shell .dashboard-stat-mini__icon,
+body.theme-app .maison-app.luna-overview-shell .dashboard-stat-mini--featured .dashboard-stat-mini__icon,
+body.theme-app .maison-app.luna-overview-shell .overview-panel-icon {
+ background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;color:#79594C;
+}
+body.theme-app .maison-app.luna-overview-shell .dashboard-stat-mini__surface{padding:12px;min-height:88px}
+body.theme-app .maison-app.luna-overview-shell .dashboard-stat-mini__label{font-size:12px;font-weight:650;color:#513B32}
+body.theme-app .maison-app.luna-overview-shell .dashboard-stat-mini__value{font-size:clamp(17px,1.6vw,24px);font-weight:750;line-height:1.35;margin-top:5px}
+body.theme-app .maison-app.luna-overview-shell .dashboard-stat-mini__unit{font-size:10px}
+body.theme-app .maison-app.luna-overview-shell .dashboard-stat-mini__icon{width:25px;height:25px}
+body.theme-app .maison-app.luna-overview-shell .dashboard-stat-mini__icon svg{width:23px;height:23px}
+body.theme-app .maison-app.luna-overview-shell .overview-hero-art{opacity:.52}
+body.theme-app .maison-app.luna-overview-shell .dash-page-header__dates{background:#FFFDFC;border:1px solid #E6D8CF;border-radius:12px;padding:3px;gap:3px}
+body.theme-app .maison-app.luna-overview-shell .dash-page-header__nav,
+body.theme-app .maison-app.luna-overview-shell .overview-today{border:0;background:transparent}
+body.theme-app .maison-app.luna-overview-shell .overview-customer-grid>div{background:transparent!important;border:0!important;text-align:center;justify-items:center}
+body.theme-app .maison-app.luna-overview-shell .overview-customer-grid svg{width:24px;height:24px;color:#79594C}
+body.theme-app .maison-app.luna-overview-shell .overview-customer-grid>div:last-child svg{color:#4D6B56}
+body.theme-app .maison-app.luna-overview-shell .overview-status-legend{max-width:190px;width:100%;justify-self:center}
+body.theme-app .maison-app.luna-overview-shell .overview-chart-note{font-size:11px;color:#715B50;text-align:center;margin-top:4px}
+body.theme-app .maison-app.luna-overview-shell .overview-staff-title{display:block;font-size:10px;color:#715B50;font-weight:400}
+body.theme-app .maison-app.luna-overview-shell .executive-sidebar .maison-sidebar__extras{border-top:0}
+body.theme-app .maison-app.luna-overview-shell .executive-sidebar .nav-link:hover{background:#F1E5DA}
+@media(min-width:640px){body.theme-app .maison-app.luna-overview-shell .dashboard-stat-grid--adaptive{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container overview (min-width:940px){
+ body.theme-app .maison-app.luna-overview-shell .dashboard-stat-grid--adaptive{grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}
+ body.theme-app .maison-app.luna-overview-shell .dashboard-stat-mini__value{font-size:clamp(16px,1.5vw,23px)}
+}
+@media(max-width:639px){
+ body.theme-app .maison-app.luna-overview-shell .dashboard-stat-mini__surface{padding:10px}
+ body.theme-app .maison-app.luna-overview-shell .dashboard-stat-mini__value{font-size:19px}
+}
+}

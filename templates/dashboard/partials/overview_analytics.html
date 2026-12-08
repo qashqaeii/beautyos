@@ -10,21 +10,19 @@
       </nav>
     </div>
     <div class="overview-revenue-total"><strong>{{ analytics.revenue.total|fa_money }}</strong><span>تومان در این بازه</span></div>
-    {% if analytics.revenue.maximum %}
+    
     <div class="overview-chart" role="img" aria-label="نمودار دریافتی روزانه؛ بیشترین دریافتی {{ analytics.revenue.maximum|fa_money }} تومان">
       <svg viewBox="0 0 600 164" preserveAspectRatio="none" aria-hidden="true">
         <defs><linearGradient id="overview-revenue-fill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#C3A16F" stop-opacity=".42"/><stop offset="1" stop-color="#C3A16F" stop-opacity=".04"/></linearGradient></defs>
         <path d="M12 24H588 M12 66H588 M12 108H588 M12 150H588" fill="none" stroke="#E6D8CF" stroke-dasharray="3 5" vector-effect="non-scaling-stroke"/>
         <polygon points="{{ analytics.revenue.area }}" fill="url(#overview-revenue-fill)"/>
         <polyline points="{{ analytics.revenue.points }}" stroke="#79594C" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" fill="none"/>
-        {% for point in analytics.revenue.rows %}{% if trend_days == 7 %}<circle cx="{{ point.x|unlocalize }}" cy="{{ point.y|unlocalize }}" r="3" fill="#79594C" stroke="#fff" stroke-width="1"/>{% endif %}{% endfor %}
+        {% for point in analytics.revenue.rows %}{% if trend_days == 7 %}<circle cx="{{ point.x|unlocalize }}" cy="{{ point.y|unlocalize }}" r="3" fill="#79594C" stroke="#fff" stroke-width="1"><title>{{ point.day|fa_jalali }}: {{ point.amount|fa_money }} تومان</title></circle>{% endif %}{% endfor %}
       </svg>
       <div class="overview-chart-labels">{% for item in analytics.revenue.labels %}<span style="--chart-label-x:{{ item.label_position|unlocalize }}%">{{ item.label|fa_num }}</span>{% endfor %}</div>
     </div>
     <details class="overview-chart-details"><summary>جزئیات روزانه</summary><dl>{% for item in analytics.revenue.rows %}<div><dt>{{ item.day|fa_jalali }}</dt><dd>{{ item.amount|fa_money }} تومان</dd></div>{% endfor %}</dl></details>
-    {% else %}
-    <div class="overview-empty"><i data-lucide="chart-no-axes-column-increasing" aria-hidden="true"></i><p>در این بازه دریافتی ثبت نشده است.</p></div>
-    {% endif %}
+    {% if not analytics.revenue.maximum %}<p class="overview-chart-note">در این بازه دریافتی ثبت نشده است.</p>{% endif %}
   </section>
   {% endif %}
   <section class="overview-panel overview-status" aria-labelledby="overview-status-title">
@@ -36,9 +34,9 @@
   </section>
   {% if analytics.staff_visible %}
   <section class="overview-panel overview-staff" aria-labelledby="overview-staff-title">
-    <div class="overview-panel-head"><div><h2 id="overview-staff-title"><i data-lucide="users-round" aria-hidden="true"></i>عملکرد متخصصان</h2><p>۵ متخصص برتر بر اساس نوبت انجام‌شده</p></div></div>
+    <div class="overview-panel-head"><div><h2 id="overview-staff-title"><i data-lucide="users-round" aria-hidden="true"></i>عملکرد متخصصان</h2><p>۵ متخصص با بیشترین نوبت انجام‌شده{% if analytics.staff_receipts_visible %} · دریافتی ثبت‌شده روز{% endif %}</p></div></div>
     {% if analytics.staff %}
-    <ul class="overview-staff-list">{% for item in analytics.staff %}<li><div><span>{{ item.name }}</span><strong>{{ item.count|fa_num }} نوبت</strong></div><div class="overview-progress"><span style="width:{{ item.percent|unlocalize }}%"></span></div></li>{% endfor %}</ul>
+    <ul class="overview-staff-list">{% for item in analytics.staff %}<li><div><span>{{ item.name }}{% if item.title %}<small class="overview-staff-title">{{ item.title }}</small>{% endif %}</span><strong>{{ item.count|fa_num }} نوبت{% if analytics.staff_receipts_visible %}<small class="overview-staff-title">{{ item.received|fa_money }} تومان</small>{% endif %}</strong></div><div class="overview-progress"><span style="width:{{ item.percent|unlocalize }}%"></span></div></li>{% endfor %}</ul>
     {% else %}<div class="overview-empty"><i data-lucide="users-round" aria-hidden="true"></i><p>هنوز نوبت انجام‌شده‌ای ثبت نشده است.</p></div>{% endif %}
   </section>
   {% endif %}
@@ -46,9 +44,9 @@
   <section class="overview-panel overview-customers" aria-labelledby="overview-customer-title">
     <div class="overview-panel-head"><div><h2 id="overview-customer-title"><i data-lucide="heart-handshake" aria-hidden="true"></i>آمار مشتریان</h2><p>مشتریان ثبت‌شده و مراجعه‌کننده در این روز</p></div></div>
     <div class="overview-customer-grid">
-      <div><span>مشتریان جدید</span><strong>{{ analytics.customers.new|fa_num }}</strong></div>
-      <div><span>مراجعه‌کنندگان</span><strong>{{ analytics.customers.visited|fa_num }}</strong></div>
-      <div><span>مشتریان بازگشتی</span><strong>{{ analytics.customers.returning|fa_num }}</strong></div>
+      <div><i data-lucide="user-plus" aria-hidden="true"></i><span>مشتریان جدید</span><strong>{{ analytics.customers.new|fa_num }}</strong></div>
+      <div><i data-lucide="users" aria-hidden="true"></i><span>مراجعه‌کنندگان</span><strong>{{ analytics.customers.visited|fa_num }}</strong></div>
+      <div><i data-lucide="heart-handshake" aria-hidden="true"></i><span>مشتریان بازگشتی</span><strong>{{ analytics.customers.returning|fa_num }}</strong></div>
     </div>
   </section>
   {% endif %}

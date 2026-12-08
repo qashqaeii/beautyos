@@ -93,3 +93,10 @@ def test_overview_receptionist_finance_not_rendered_and_invalid_date(client, sal
     assert response.context["analytics"]["revenue"] is None
     assert "overview-revenue-title" not in response.content.decode()
     assert 'data-stat-key="total_received"' not in response.content.decode()
+
+
+@pytest.mark.django_db
+def test_overview_capacity_without_schedule_is_unknown(salon, owner_membership):
+    data = overview_analytics(salon, owner_membership, timezone.localdate())
+    assert data["capacity"]["percent"] is None
+    assert data["capacity"]["scheduled"] == 0
