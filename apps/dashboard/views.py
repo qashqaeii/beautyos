@@ -219,6 +219,57 @@ def specialist_workspace(request):
     return _render_specialist_workspace(request, profile)
 
 
+@salon_required
+def specialist_section(request, section):
+    """Read-only personal sections; the membership determines ownership."""
+    from django.http import Http404
+    from django.core.paginator import Paginator
+    from apps.appointments.models import Appointment
+    from apps.commissions.models import CommissionEntry, CommissionSettlement
+    from apps.staff.models import StaffTimeOff
+    from django.db.models import Count, Max, Sum, Q
+    membership = request.membership
+    if not membership or not membership.is_active or membership.role != SalonMembership.Role.SPECIALIST:
+        raise PermissionDenied
+    profile = StaffProfile.scoped(request.salon).filter(
+        membership=membership, is_active=True, is_deleted=False
+    ).first()
+    if profile is None:
+        raise PermissionDenied
+    titles = {
+        "appointments": "نوبت‌های من", "customers": "مشتریان من",
+        "services": "خدمات من", "hours": "ساعات کاری و مرخصی",
+        "finance": "درآمد و پورسانت من", "performance": "عملکرد من",
+    }
+    if section not in titles:
+        raise Http404
+    own = Appointment.scoped(request.salon).filter(staff=profile)
+    ctx = {"profile": profile, "section": section, "section_title": titles[section]}
+    if section == "appointments":
+        rows = own.select_related("customer", "service").order_by("-start_at", "-pk")
+    elif section == "customers":
+        rows = (own.filter(customer__salon=request.salon, customer__is_deleted=False)
+                .exclude(status__in=[Appointment.Status.CANCELLED, Appointment.Status.NO_SHOW])
+                .values("customer_id", "customer__full_name")
+                .annotate(visits=Count("pk", filter=Q(status=Appointment.Status.COMPLETED)),
+                          last_booking=Max("start_at")).order_by("customer__full_name", "customer_id"))
+    elif section == "services":
+        rows = profile.services.filter(salon=request.salon, is_deleted=False, is_active=True).order_by("name", "pk")
+    elif section == "hours":
+        rows = StaffWorkHours.scoped(request.salon).filter(staff=profile).order_by("weekday")
+        ctx["time_off"] = StaffTimeOff.scoped(request.salon).filter(staff=profile, end_date__gte=timezone.localdate()).order_by("start_date")
+    elif section == "finance":
+        rows = CommissionEntry.scoped(request.salon).filter(staff=profile).exclude(status=CommissionEntry.Status.VOID).select_related("appointment__service").order_by("-created_at", "-pk")
+        totals = rows.aggregate(earned=Sum("commission_amount_toman"), settled=Sum("settled_amount_toman"))
+        ctx.update(earned=totals["earned"] or 0, settled=totals["settled"] or 0,
+                   outstanding=max((totals["earned"] or 0)-(totals["settled"] or 0), 0))
+        ctx["settlements"] = CommissionSettlement.scoped(request.salon).filter(staff=profile).order_by("-settled_at")[:20]
+    else:
+        return _render_specialist_workspace(request, profile)
+    ctx["page"] = Paginator(rows, 25).get_page(request.GET.get("page"))
+    return render(request, "dashboard/specialist_section.html", ctx)
+
+
 def _render_specialist_workspace(request, profile, *, team_profiles=None):
     from django.db.models import Sum
     from apps.appointments.models import Appointment
@@ -275,6 +326,8 @@ def _render_specialist_workspace(request, profile, *, team_profiles=None):
         "today_jalali": to_jalali(today),
         "today_appointments": today_appts,
         "today_count": today_appts.count(),
+        "today_completed": today_appts.filter(status=Appointment.Status.COMPLETED).count(),
+        "today_remaining": today_appts.exclude(status=Appointment.Status.COMPLETED).count(),
         "upcoming_count": upcoming.count(),
         "upcoming_appointments": upcoming[:6],
         "month_count": month_appts.count(),

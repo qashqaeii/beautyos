@@ -1,0 +1,36 @@
+{% extends "layouts/app_shell.html" %}
+{% load format_tags %}
+{% block title %}{{ section_title }}{% endblock %}
+{% block page_title %}{{ section_title }}{% endblock %}
+{% block page_subtitle %}{{ profile.full_display_name }} · فضای کاری شخصی{% endblock %}
+{% block page_actions %}<a class="btn-secondary" href="{% url 'dashboard:specialist_workspace' %}">میز کار من</a>{% endblock %}
+{% block content %}
+<style>
+.sw-personal{display:grid;gap:12px;min-width:0}.sw-personal .maison-panel{padding:16px;border-radius:14px}.sw-personal-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--color-divider)}.sw-personal-row:last-child{border:0}.sw-personal-row p{margin:3px 0;font-size:12px}.sw-personal-row strong{font-size:14px}.sw-personal-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.sw-personal-kpis strong{display:block;margin-top:8px;font-size:17px}.sw-personal-pagination{display:flex;justify-content:center;align-items:center;gap:12px}@media(max-width:600px){.sw-personal-kpis{grid-template-columns:1fr}.sw-personal .maison-panel{padding:12px}}
+</style>
+<div class="sw-personal">
+{% if section == "finance" %}
+<div class="sw-personal-kpis"><div class="maison-panel">کل پورسانت<strong>{{ earned|fa_money }} تومان</strong></div><div class="maison-panel">تسویه‌شده<strong>{{ settled|fa_money }} تومان</strong></div><div class="maison-panel">مانده تسویه<strong>{{ outstanding|fa_money }} تومان</strong></div></div>
+{% endif %}
+<section class="maison-panel">
+{% for row in page %}
+<div class="sw-personal-row">
+{% if section == "appointments" %}
+<div><strong>{{ row.customer.full_name }}</strong><p>{{ row.service.name }} · {{ row.start_at|fa_jalali_datetime }}</p></div><span>{{ row.get_status_display }}</span><a class="btn-secondary" href="{% url 'appointments:detail' pk=row.pk %}">جزئیات نوبت</a>
+{% elif section == "customers" %}
+<div><strong>{{ row.customer__full_name }}</strong><p>آخرین نوبت ثبت‌شده: {{ row.last_booking|fa_jalali_datetime }}</p></div><span>{{ row.visits|fa_num }} خدمت تکمیل‌شده</span>
+{% elif section == "services" %}
+<div><strong>{{ row.name }}</strong><p>{{ row.duration_minutes|fa_num }} دقیقه</p></div><span>{{ row.price_toman|fa_money }} تومان</span>
+{% elif section == "hours" %}
+<strong>{{ row.get_weekday_display }}</strong><span>{% if row.is_closed %}تعطیل{% else %}{{ row.start_time|fa_time }} تا {{ row.end_time|fa_time }}{% endif %}</span>
+{% elif section == "finance" %}
+<div><strong>{{ row.appointment.service.name|default:"سند پورسانت" }}</strong><p>{{ row.created_at|fa_jalali_datetime }} · {{ row.get_status_display }}</p></div><span>{{ row.commission_amount_toman|fa_money }} تومان</span>
+{% endif %}
+</div>
+{% empty %}<p class="text-ink-muted text-sm">هنوز اطلاعاتی ثبت نشده است.</p>{% endfor %}
+</section>
+{% if page.has_other_pages %}<nav class="sw-personal-pagination" aria-label="صفحه‌بندی">{% if page.has_previous %}<a class="btn-secondary" href="?page={{ page.previous_page_number }}">قبلی</a>{% endif %}<span>{{ page.number|fa_num }} از {{ page.paginator.num_pages|fa_num }}</span>{% if page.has_next %}<a class="btn-secondary" href="?page={{ page.next_page_number }}">بعدی</a>{% endif %}</nav>{% endif %}
+{% if section == "hours" %}<section class="maison-panel"><h2>مرخصی‌های ثبت‌شده</h2>{% for item in time_off %}<div class="sw-personal-row"><span>{{ item.start_date|fa_jalali }} تا {{ item.end_date|fa_jalali }}</span><span>{{ item.reason }}</span></div>{% empty %}<p>مرخصی پیش‌رو ثبت نشده است.</p>{% endfor %}</section>{% endif %}
+{% if section == "finance" %}<section class="maison-panel"><h2>آخرین تسویه‌ها</h2>{% for item in settlements %}<div class="sw-personal-row"><span>{{ item.settled_at|fa_jalali_datetime }}</span><strong>{{ item.amount_toman|fa_money }} تومان</strong></div>{% empty %}<p>تسویه‌ای ثبت نشده است.</p>{% endfor %}</section>{% endif %}
+</div>
+{% endblock %}
