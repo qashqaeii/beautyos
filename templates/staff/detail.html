@@ -58,8 +58,9 @@
       <div class="staff-profile-header__copy">
         <h1 class="staff-profile-header__name">{{ profile.full_display_name }}</h1>
         <p class="staff-profile-header__title">
-          {{ profile.title|default:"—" }}
+          {{ profile.title|default:"" }}
         </p>
+        {% if profile.user.phone %}<a href="tel:{{ profile.user.phone }}" class="staff-profile-header__title text-sm tabular-nums" aria-label="شماره تماس {{ profile.full_display_name }}"><bdi dir="ltr">{{ profile.user.display_phone }}</bdi></a>{% endif %}
       </div>
     </div>
     <div class="staff-profile-header__actions">

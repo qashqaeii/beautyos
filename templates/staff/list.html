@@ -100,7 +100,7 @@
                   {% else %}
                   <span class="staff-team-avatar staff-team-avatar--sm staff-team-avatar--placeholder" aria-hidden="true">{{ s.initials }}</span>
                   {% endif %}
-                  <span class="font-medium text-ink break-words">{{ s.full_display_name }}</span>
+                  <div class="min-w-0"><span class="font-medium text-ink break-words">{{ s.full_display_name }}</span><div>{% if s.user.phone %}<a href="tel:{{ s.user.phone }}" class="text-xs text-ink-secondary tabular-nums" aria-label="شماره تماس {{ s.full_display_name }}"><bdi dir="ltr">{{ s.user.display_phone }}</bdi></a>{% endif %}</div></div>
                 </div>
               </td>
               <td class="staff-team-table__hide-sm p-3 text-sm text-ink-secondary">{{ s.title|default:s.membership.get_role_display }}</td>
@@ -132,7 +132,7 @@
       <article class="staff-team-card suite-staff-card staff-board-card" style="--staff-card-index: {{ forloop.counter0 }};">
         <header class="staff-team-card__identity">
           {% if s.avatar %}<img src="{{ s.avatar.url }}" alt="" class="staff-team-avatar" width="54" height="54" loading="lazy">{% else %}<span class="staff-team-avatar staff-team-avatar--placeholder" aria-hidden="true">{{ s.initials }}</span>{% endif %}
-          <div class="staff-team-card__copy"><h2 class="staff-team-card__name">{{ s.full_display_name }}</h2><p class="staff-team-card__role">{{ s.title|default:s.membership.get_role_display }}</p></div>
+          <div class="staff-team-card__copy"><h2 class="staff-team-card__name">{{ s.full_display_name }}</h2><p class="staff-team-card__role">{{ s.title|default:s.membership.get_role_display }}</p>{% if s.user.phone %}<a href="tel:{{ s.user.phone }}" class="staff-team-card__role tabular-nums" aria-label="شماره تماس {{ s.full_display_name }}"><bdi dir="ltr">{{ s.user.display_phone }}</bdi></a>{% endif %}</div>
           {% if s.directory_bookable %}<span class="staff-team-badge staff-team-badge--ok">قابل رزرو</span>{% elif not s.directory_active %}<span class="staff-team-badge staff-team-badge--muted">غیرفعال</span>{% else %}<span class="staff-team-badge staff-team-badge--muted">غیرقابل رزرو</span>{% endif %}
         </header>
         <dl class="staff-team-card__stats">

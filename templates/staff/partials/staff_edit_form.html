@@ -43,6 +43,9 @@
           </div>
           {{ form.services.errors }}{{ form.title.errors }}
         </div>
+        {% if profile.user.phone %}
+        <div class="luna-field luna-field--full"><label for="staff-contact-phone">شماره تماس <small>شماره حساب کاربری</small></label><input id="staff-contact-phone" class="input-field" type="tel" dir="ltr" value="{{ profile.user.display_phone }}" readonly style="text-align:left"></div>
+        {% endif %}
         <div class="luna-field luna-field--full"><label for="{{ form.bio.id_for_label }}">بیوگرافی <small>اختیاری</small></label>{{ form.bio }}{{ form.bio.errors }}</div>
       </div>
     </section>
