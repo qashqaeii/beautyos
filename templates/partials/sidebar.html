@@ -27,19 +27,14 @@
     <p class="executive-sidebar-section" x-show="!sidebarCollapsed" x-cloak>فضای کاری</p>
     {% include "partials/dashboard_nav_core.html" %}
   {% if nav_salon_settings %}
+  {% if not nav_management or request.resolver_match.app_name == "salons_settings" %}
   <div class="maison-sidebar__extras shrink-0 px-2.5 pb-1">
-    <p class="executive-sidebar-section" x-show="!sidebarCollapsed" x-cloak>تنظیمات و راهنما</p>
-    {% if not nav_management or request.resolver_match.app_name == "salons_settings" %}
     <a href="{% url 'salons_settings:home' %}" class="nav-link {% if request.resolver_match.app_name == 'salons_settings' %}nav-link-active{% endif %}" title="اطلاعات سالن">
       <i data-lucide="building-2" class="beautyos-lucide beautyos-lucide--nav"></i>
       <span class="nav-label">اطلاعات سالن</span>
     </a>
-    {% endif %}
-    <a href="{% url 'salon_support:home' %}" class="nav-link {% if request.resolver_match.app_name == 'salon_support' %}nav-link-active{% endif %}" title="پشتیبانی">
-      <i data-lucide="life-buoy" class="beautyos-lucide beautyos-lucide--nav"></i>
-      <span class="nav-label">پشتیبانی</span>
-    </a>
   </div>
+  {% endif %}
   {% endif %}
   {% if user.is_superuser %}
   <div class="maison-sidebar__extras shrink-0 px-2.5 pb-1">
@@ -50,13 +45,17 @@
   </div>
   {% endif %}
   </nav>
-  <div class="maison-sidebar__footer theme-sidebar-footer shrink-0 border-t p-3 text-xs">
+  <div class="maison-sidebar__footer theme-sidebar-footer executive-bottom-bar shrink-0 text-xs">
     {% if user.is_authenticated %}
     <button type="button" class="maison-sidebar-footer__user luna-desktop-account" x-ref="desktopAccountTrigger" aria-label="حساب کاربری" aria-haspopup="dialog" aria-controls="mobile-account-sheet" :aria-expanded="accountSheetOpen" @click="accountSheetOpen = true; $nextTick(() => $refs.mobileAccountClose.focus())">
       <span class="maison-sidebar-footer__avatar" aria-hidden="true"><i data-lucide="user-round" class="beautyos-lucide beautyos-lucide--md"></i></span>
       <span class="maison-sidebar-footer__meta text-ink"><strong>{{ user.full_name|default:user.display_phone }}</strong><small>حساب کاربری</small></span>
-      <i data-lucide="chevron-left" class="executive-account-arrow" aria-hidden="true" x-show="!sidebarCollapsed" x-cloak></i>
+
     </button>
+    {% if nav_salon_settings %}
+    <a href="{% url 'salon_support:home' %}" class="executive-bottom-action{% if request.resolver_match.app_name == 'salon_support' %} is-active{% endif %}" title="پشتیبانی" aria-label="پشتیبانی" {% if request.resolver_match.app_name == 'salon_support' %}aria-current="page"{% endif %}><i data-lucide="life-buoy" aria-hidden="true"></i></a>
+    {% endif %}
+    <form method="post" action="{% url 'accounts:logout' %}" class="executive-bottom-logout">{% csrf_token %}<button type="submit" class="executive-bottom-action" title="خروج از حساب" aria-label="خروج از حساب"><i data-lucide="log-out" aria-hidden="true"></i></button></form>
     {% endif %}
   </div>
 </aside>

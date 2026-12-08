@@ -85,3 +85,37 @@
  .executive-sidebar .maison-sidebar-footer__meta small { font-size:11px; }
  body.theme-app .maison-app > .executive-sidebar.is-collapsed .maison-sidebar-footer__user { padding-inline:0; }
 }
+
+/* Quiet Luxury sidebar — one utility dock, no internal divider lines. */
+@media(min-width:1024px){
+ body.theme-app .maison-app > .executive-sidebar.maison-sidebar--premium{background:#FFFDFC!important;gap:10px;transition:width .2s ease,padding .2s ease}
+ body.theme-app .maison-app > .executive-sidebar .maison-sidebar__brand,
+ body.theme-app .maison-app > .executive-sidebar .maison-sidebar__extras,
+ body.theme-app .maison-app > .executive-sidebar .maison-sidebar__footer{border:0!important;box-shadow:none}
+ body.theme-app .maison-app > .executive-sidebar .maison-sidebar__brand{min-height:52px;padding:0 2px}
+ .executive-sidebar .executive-sidebar-logo{background:transparent;border:0;width:38px;height:38px;flex-basis:38px}
+ .executive-sidebar .executive-sidebar-copy strong{font-size:18px}
+ body.theme-app .maison-app > .executive-sidebar .luna-active-salon{background:transparent;border:0;padding:8px 10px}
+ body.theme-app .maison-app > .executive-sidebar .nav-link:not(.nav-link-active):hover{background:#F8F3ED;color:#79594C}
+ body.theme-app .maison-app > .executive-sidebar .nav-link-active,
+ body.theme-app .maison-app > .executive-sidebar .nav-link-active:hover{background:#EDE2D8;color:#513B32}
+ body.theme-app .maison-app > .executive-sidebar .nav-link-active::before{background:#C3A16F}
+ body.theme-app .maison-app > .executive-sidebar .nav-link svg{width:25px;height:25px}
+ body.theme-app .maison-app > .executive-sidebar .executive-bottom-bar{display:flex;align-items:center;gap:3px;margin-top:auto;padding:5px;background:#F5EFE8;border-radius:12px;flex-shrink:0}
+ body.theme-app .maison-app > .executive-sidebar .executive-bottom-bar .maison-sidebar-footer__user{flex:1 1 0;width:auto;min-width:0;padding:4px;gap:5px;background:transparent;border:0!important;box-shadow:none;min-height:40px}
+ body.theme-app .maison-app > .executive-sidebar .executive-bottom-bar .maison-sidebar-footer__avatar{background:transparent!important;border:0!important;box-shadow:none;width:26px;height:26px;flex:0 0 26px}
+ .executive-bottom-bar .maison-sidebar-footer__meta{flex:1;min-width:0}
+ .executive-bottom-bar .maison-sidebar-footer__meta strong{font-size:11px}
+ .executive-bottom-bar .maison-sidebar-footer__meta small{font-size:10px}
+ .executive-bottom-logout{display:flex;margin:0;flex:none}
+ .executive-bottom-action{display:grid;place-items:center;width:32px;height:40px;flex:none;color:#79594C;border:0;background:transparent;border-radius:8px;cursor:pointer;transition:background .2s ease,color .2s ease}
+ .executive-bottom-action svg{width:21px;height:21px}
+ .executive-bottom-action:hover,.executive-bottom-bar .maison-sidebar-footer__user:hover{background:#EDE2D8!important;color:#513B32}
+ .executive-bottom-action.is-active{background:#E5D1BD;color:#513B32}
+ body.theme-app .maison-app > .executive-sidebar.is-collapsed .executive-bottom-bar{flex-direction:column;gap:3px;padding:4px}
+ body.theme-app .maison-app > .executive-sidebar.is-collapsed .executive-bottom-bar .maison-sidebar-footer__user{flex:none;width:100%;justify-content:center}
+ .executive-sidebar.is-collapsed .executive-bottom-action{width:40px}
+ .executive-sidebar.is-collapsed .executive-bottom-logout{justify-content:center;width:100%}
+ .executive-sidebar.is-collapsed .executive-bottom-bar .maison-sidebar-footer__meta{display:none}
+}
+@media(prefers-reduced-motion:reduce){.executive-sidebar,.executive-bottom-action{transition:none!important}}
