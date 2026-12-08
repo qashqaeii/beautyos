@@ -1,7 +1,7 @@
 {% extends "layouts/public_site.html" %}
 {% load static %}
 {% block title %}امکانات مدیریت سالن زیبایی · {{ BEAUTYOS_PRODUCT_NAME }}{% endblock %}
-{% block public_shell_modifier %}features-editorial{% endblock %}
+{% block public_shell_modifier %}features-editorial inside-editorial{% endblock %}
 {% block public_announcement %}{% endblock %}
 {% block final_page_styles %}
 <link rel="stylesheet" href="{% static 'css/features-editorial.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-editorial5">
@@ -9,27 +9,7 @@
 {% block public_content %}
 <div class="fe-page">
   <div class="fe-wrap">
-    <nav class="fe-crumb" aria-label="موقعیت صفحه"><a href="{% url 'website:home' %}">خانه</a><i data-lucide="chevron-left" aria-hidden="true"></i><span aria-current="page">امکانات</span></nav>
-    <section class="fe-hero" aria-labelledby="features-hero-title">
-      <div>
-        <span class="fe-kicker"><i data-lucide="sparkles" aria-hidden="true"></i> نرم‌افزار تخصصی سالن زیبایی</span>
-        <h1 id="features-hero-title">سالن زیبایی شما، <span>منظم‌تر از همیشه.</span></h1>
-        <p>نوبت‌ها را مرتب کنید، مشتریان را بهتر بشناسید و درآمد و تیم سالن را در یک میزکار مدیریت کنید.</p>
-        <ul class="fe-benefits"><li><i data-lucide="calendar-check" aria-hidden="true"></i> نوبت‌دهی شمسی</li><li><i data-lucide="smartphone" aria-hidden="true"></i> رزرو آنلاین</li><li><i data-lucide="users-round" aria-hidden="true"></i> مدیریت تیم</li></ul>
-        <div class="fe-actions">
-          {% if user.is_authenticated %}
-          <a href="{% if user.is_superuser %}{% url 'platform_admin:overview' %}{% else %}{% url 'dashboard:home' %}{% endif %}" class="fe-btn">ورود به پنل <i data-lucide="arrow-up-left" aria-hidden="true"></i></a>
-          {% else %}
-          <a href="{% url 'accounts:register' %}" class="fe-btn">ثبت‌نام سالن <i data-lucide="arrow-up-left" aria-hidden="true"></i></a>
-          {% endif %}
-          <a href="#features-sections" class="fe-btn fe-btn--quiet">آشنایی با امکانات</a>
-        </div>
-      </div>
-      <figure class="fe-plate fe-hero-plate">
-        {% include "website/partials/features_calendar_preview.html" only %}
-        <figcaption>نمای نمونه از فضای کاری BeautyOS</figcaption>
-      </figure>
-    </section>
+    {% include "website/partials/inside_hero.html" with title="امکانات BeautyOS" lead="تمام ابزارهای مدیریت نوبت، مشتریان، تیم و امور مالی در یک فضای کاری." photo="images/photos/beautyos-management-floral.webp" only %}
   </div>
   <section id="features-sections" class="fe-section" aria-labelledby="features-modules-title">
     <div class="fe-wrap">

@@ -117,6 +117,7 @@ def blog_index(request):
         request, "website/blog_index.html",
         _public_ctx(
             posts=page_obj, page_obj=page_obj, categories=categories,
+            journal_latest=list(BlogPost.published_qs()[:5]),
             active_category=category, q=q, results_count=page_obj.paginator.count,
             **meta(
                 request, "مجله مدیریت سالن‌های زیبایی | BeautyOS",

@@ -1,21 +1,12 @@
 {% extends "layouts/public_site.html" %}
 {% load static %}
-{% block public_shell_modifier %}contact-editorial{% endblock %}
+{% block public_shell_modifier %}contact-editorial inside-editorial{% endblock %}
 {% block final_page_styles %}<link rel="stylesheet" href="{% static 'css/contact-editorial.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-contact1">{% endblock %}
 {% block title %}تماس با ما و پشتیبانی · {{ BEAUTYOS_PRODUCT_NAME }}{% endblock %}
 {% block public_content %}
 <section class="pub3-contact">
   <div class="pub3-container">
-    <nav class="pub3-breadcrumb" aria-label="موقعیت صفحه">
-      <a href="{% url 'website:home' %}">صفحه اصلی</a>
-      <i data-lucide="chevron-left" aria-hidden="true"></i>
-      <span>تماس با ما</span>
-    </nav>
-    <div class="pub3-contact__intro">
-      <span class="pub3-eyebrow"><i data-lucide="messages-square" aria-hidden="true"></i> ارتباط با BeautyOS</span>
-      <h1>چطور می‌توانیم کمکتان کنیم؟</h1>
-      <p>برای راهنمایی، شروع همکاری یا پشتیبانی BeautyOS با ما در ارتباط باشید.</p>
-    </div>
+    {% include "website/partials/inside_hero.html" with title="تماس با ما" lead="برای راهنمایی، شروع همکاری یا پشتیبانی BeautyOS با ما در ارتباط باشید." photo="images/photos/beautyos-register-hero.webp" only %}
     <div class="pub3-contact__grid">
       <div class="pub3-contact__information">
         <h2 class="contact-assist-title">مسیر مناسب ارتباط با ما</h2>

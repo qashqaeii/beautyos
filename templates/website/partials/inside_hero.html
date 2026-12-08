@@ -1,0 +1,9 @@
+{% load static %}
+<header class="inside-hero">
+  <div class="inside-hero__copy">
+    <nav class="inside-hero__crumb" aria-label="موقعیت صفحه"><a href="{% url 'website:home' %}">خانه</a><span aria-hidden="true">/</span><span aria-current="page">{{ title }}</span></nav>
+    <h1>{{ title }}</h1>
+    <p>{{ lead }}</p>
+  </div>
+  <div class="inside-hero__media"><img src="{% static photo %}" alt="" decoding="async" fetchpriority="high"></div>
+</header>
