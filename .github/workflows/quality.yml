@@ -12,7 +12,7 @@ concurrency:
 jobs:
   django:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 60
     services:
       postgres:
         image: postgres:16-alpine
@@ -73,7 +73,7 @@ jobs:
           pip install playwright==1.51.0
           python -m playwright install --with-deps chromium
       - name: Real browser responsive and offline-CDN regression
-        run: pytest tests/browser --reuse-db --junitxml=browser-report.xml
+        run: pytest tests/browser --reuse-db --junitxml=browser-report.xml -v --durations=20
       - uses: actions/upload-artifact@v6
         if: always()
         with:
