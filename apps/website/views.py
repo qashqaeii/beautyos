@@ -44,11 +44,24 @@ def home(request):
     hero_available = bool(finders.find(hero_path))
     if not hero_available:
         hero_path = "images/photos/Sunlit Salon with Twin Hairstyle Portraits.webp"
+    interactive_hero_tools = [
+        {"key": key, "label": label, "path": f"images/hero/{key}.webp"}
+        for key, label in (
+            ("lipstick", "رژ لب"), ("mascara", "ریمل"),
+            ("brushes", "براش آرایشی"), ("eyeshadow", "پالت سایه"),
+            ("foundation", "کرم پودر"), ("blush", "رژگونه"),
+        )
+    ]
+    interactive_hero = bool(finders.find("images/hero/woman.webp")) and all(
+        finders.find(item["path"]) for item in interactive_hero_tools
+    )
     return render(
         request,
         "website/home.html",
         _public_ctx(
             latest_posts=latest_posts,
+            interactive_hero=interactive_hero,
+            interactive_hero_tools=interactive_hero_tools,
             hero_image_path=hero_path,
             hero_image_width=1440 if hero_available else 1728,
             hero_image_height=960 if hero_available else 864,

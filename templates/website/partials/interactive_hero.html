@@ -1,0 +1,12 @@
+{% load static %}
+<div class="luna-beauty-stage" data-beauty-stage role="group" aria-label="تصویر تعاملی ابزارهای زیبایی">
+  <div class="luna-beauty-stage__halo" aria-hidden="true"></div>
+  <div class="luna-beauty-stage__floor" aria-hidden="true"></div>
+  <img class="luna-beauty-stage__woman" src="{% static 'images/hero/woman.webp' %}?v={{ BEAUTYOS_ASSET_VERSION }}" alt="" decoding="async" fetchpriority="high" draggable="false">
+  {% for item in interactive_hero_tools %}
+  <button type="button" class="luna-beauty-stage__tool" data-item="{{ item.key }}" aria-label="{{ item.label }}؛ با کلیدهای جهت جابه‌جا کنید و با ورود رها کنید">
+    <img src="{% static item.path %}?v={{ BEAUTYOS_ASSET_VERSION }}" alt="" draggable="false" decoding="async">
+  </button>
+  {% endfor %}
+  <div class="luna-beauty-stage__controls"><span>ابزارها را بگیرید و رها کنید</span><button type="button" class="luna-beauty-stage__reset" data-beauty-reset>چیدمان اولیه</button></div>
+</div>

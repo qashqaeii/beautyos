@@ -5,10 +5,17 @@
 {% block public_announcement %}{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/luna-home-hero.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">
+{% if interactive_hero %}
+<link rel="stylesheet" href="{% static 'css/luna-interactive-hero.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">
+<script defer src="{% static 'js/luna-interactive-hero.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
+{% endif %}
 {% endblock %}
 {% block public_content %}
 <div class="pub-home">
-  <section class="public-home-hero luna-hero" aria-labelledby="home-hero-title">
+  <section class="public-home-hero luna-hero{% if interactive_hero %} luna-hero--interactive{% endif %}" aria-labelledby="home-hero-title">
+    {% if interactive_hero %}
+    {% include "website/partials/interactive_hero.html" %}
+    {% else %}
     <div class="luna-hero__media" aria-hidden="true">
       <img src="{% static hero_image_path %}?v={{ BEAUTYOS_ASSET_VERSION }}"
            alt="" width="{{ hero_image_width }}" height="{{ hero_image_height }}"
@@ -23,6 +30,7 @@
       <path d="M 755 -20 C 602 104 635 251 528 410 S 410 606 268 720" fill="none" stroke="#fffaf7" stroke-opacity=".39" stroke-width="1" vector-effect="non-scaling-stroke"/>
       <path d="M 925 720 Q 1240 575 1460 665 L 1460 720 Z" fill="#e7c9be" fill-opacity=".27" stroke="#fffaf7" stroke-opacity=".78" stroke-width="1.4" vector-effect="non-scaling-stroke"/>
     </svg>
+    {% endif %}
     <div class="luna-hero__inner">
       <div class="luna-hero__copy">
         <p class="luna-hero__badge">
