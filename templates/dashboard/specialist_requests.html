@@ -1,0 +1,26 @@
+{% extends "layouts/app_shell.html" %}
+{% load format_tags %}
+{% block title %}{% if review_mode %}درخواست‌های متخصصان{% else %}درخواست‌های من{% endif %}{% endblock %}
+{% block page_title %}{% if review_mode %}درخواست‌های متخصصان{% else %}درخواست‌های من{% endif %}{% endblock %}
+{% block page_subtitle %}ثبت و پیگیری درخواست‌های کاری{% endblock %}
+{% block content %}
+<style>.sr-grid{display:grid;gap:12px}.sr-grid .maison-panel{padding:16px;border-radius:14px}.sr-row{padding:14px 0;border-bottom:1px solid var(--color-divider);display:grid;gap:8px}.sr-row:last-child{border:0}.sr-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.sr-form{display:grid;gap:12px}.sr-form label{display:block;margin-bottom:5px}.sr-actions{display:flex;gap:8px;flex-wrap:wrap}.sr-note{font-size:12px;color:var(--color-ink-muted)}.sr-description{white-space:pre-wrap;overflow-wrap:anywhere}</style>
+<div class="sr-grid">
+{% if not review_mode %}
+<section class="maison-panel"><h2 class="font-semibold mb-3">ثبت درخواست جدید</h2><form method="post" class="sr-form">{% csrf_token %}<input type="hidden" name="action" value="create">{{ form.as_p }}<div><button class="btn-primary" type="submit">ارسال برای مدیر</button></div></form></section>
+{% endif %}
+<section class="maison-panel"><h2 class="font-semibold">تاریخچه درخواست‌ها</h2>
+<p class="sr-note">تأیید درخواست به معنی ثبت موافقت مدیر است؛ اعمال شیفت، مرخصی یا پرداخت از بخش عملیاتی مربوطه انجام می‌شود.</p>
+{% for row in page %}
+<article class="sr-row"><div class="sr-head"><strong>{% if review_mode %}{{ row.staff.full_display_name }} · {% endif %}{{ row.get_kind_display }}</strong><span>{{ row.get_status_display }}</span></div>
+<p class="sr-description">{{ row.description }}</p><p class="sr-note">{{ row.created_at|fa_jalali_datetime }}{% if row.start_date %} · از {{ row.start_date|fa_jalali }}{% endif %}{% if row.end_date %} تا {{ row.end_date|fa_jalali }}{% endif %}</p>
+{% if row.review_note %}<p class="sr-description">پاسخ مدیر: {{ row.review_note }}</p>{% endif %}
+{% if row.status == "pending" %}
+<form method="post" class="sr-form">{% csrf_token %}<input type="hidden" name="request_id" value="{{ row.pk }}">
+{% if review_mode %}<label>توضیحات بررسی<input class="input-field" name="review_note" maxlength="500"></label><div class="sr-actions"><button class="btn-primary" name="decision" value="approved">تأیید</button><button class="btn-secondary" name="decision" value="rejected">رد درخواست</button></div>{% else %}<div><button class="btn-secondary" name="action" value="withdraw">پس گرفتن درخواست</button></div>{% endif %}
+</form>{% endif %}
+</article>
+{% empty %}<p class="sr-note">درخواستی ثبت نشده است.</p>{% endfor %}
+{% if page.has_other_pages %}<nav class="sr-actions">{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">قبلی</a>{% endif %}<span>{{ page.number|fa_num }} از {{ page.paginator.num_pages|fa_num }}</span>{% if page.has_next %}<a href="?page={{ page.next_page_number }}">بعدی</a>{% endif %}</nav>{% endif %}
+</section></div>
+{% endblock %}

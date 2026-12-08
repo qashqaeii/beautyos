@@ -97,7 +97,7 @@ def management(request):
         P_STAFF_MANAGE,
     )
 
-    links = []
+    links = [{"title": "درخواست‌های متخصصان", "url": reverse("dashboard:specialist_requests_review"), "icon": "clipboard-check"}]
     if has_permission(membership, P_STAFF_MANAGE):
         links.append({"title": "کارکنان و متخصص‌ها", "url": reverse("staff:list"), "icon": "user-round"})
     if has_permission(membership, P_CUSTOMER_VIEW):
@@ -122,6 +122,7 @@ def management(request):
     if can_manage_catalog:
         links.append({"title": "نمونه‌کارها", "url": reverse("portfolio:list"), "icon": "images"})
     descriptions = {
+        "clipboard-check": "بررسی درخواست‌های مرخصی، شیفت و تسویه",
         "user-round": "پروفایل، ساعات کاری و دسترسی تیم",
         "users": "پرونده، سوابق و ارتباط با مشتریان",
         "scissors": "تعرفه، مدت و دسته‌بندی خدمات",
@@ -137,7 +138,7 @@ def management(request):
     for link in links:
         link["description"] = descriptions.get(link["icon"], "")
     group_specs = (
-        ("مدیریت افراد", "users-round", ("user-round", "users", "user-plus")),
+        ("مدیریت افراد", "users-round", ("user-round", "users", "user-plus", "clipboard-check")),
         ("مدیریت مالی", "wallet", ("wallet", "receipt", "percent")),
         ("خدمات و عملیات", "briefcase-business", ("scissors", "boxes")),
         ("توسعه و برندینگ", "sparkles", ("gem", "images", "building-2")),
@@ -375,4 +376,74 @@ def _render_specialist_workspace(request, profile, *, team_profiles=None):
         "earned": earned if finance_visible else None,
         "settled": settled if finance_visible else None,
         "outstanding": max(earned - settled, 0) if finance_visible else None,
+    })
+
+
+@salon_required
+def specialist_requests(request):
+    from apps.staff.models import SpecialistRequest
+    from apps.staff.request_forms import SpecialistRequestForm
+    from django.core.paginator import Paginator
+    from django.contrib import messages
+    from django.http import HttpResponseBadRequest, HttpResponseNotAllowed
+    membership = request.membership
+    if not membership or not membership.is_active or membership.role != SalonMembership.Role.SPECIALIST:
+        raise PermissionDenied
+    profile = StaffProfile.scoped(request.salon).filter(membership=membership, is_active=True, is_deleted=False).first()
+    if profile is None:
+        raise PermissionDenied
+    rows = SpecialistRequest.scoped(request.salon).filter(staff=profile)
+    form = SpecialistRequestForm()
+    if request.method == "POST":
+        action = request.POST.get("action")
+        if action == "create":
+            form = SpecialistRequestForm(request.POST)
+            if form.is_valid():
+                SpecialistRequest.objects.create(salon=request.salon, staff=profile, **form.cleaned_data)
+                messages.success(request, "درخواست برای بررسی مدیر ثبت شد.")
+                return redirect("dashboard:specialist_requests")
+        elif action == "withdraw":
+            pk = request.POST.get("request_id", "")
+            if not pk.isascii() or not pk.isdigit() or len(pk) > 18:
+                return HttpResponseBadRequest()
+            changed = rows.filter(pk=int(pk), status=SpecialistRequest.Status.PENDING).update(
+                status=SpecialistRequest.Status.WITHDRAWN, updated_at=timezone.now())
+            if not changed:
+                return HttpResponseBadRequest("درخواست قابل تغییر نیست.")
+            return redirect("dashboard:specialist_requests")
+        else:
+            return HttpResponseBadRequest()
+    elif request.method != "GET":
+        return HttpResponseNotAllowed(["GET", "POST"])
+    return render(request, "dashboard/specialist_requests.html", {
+        "form": form, "page": Paginator(rows, 20).get_page(request.GET.get("page")), "review_mode": False,
+    })
+
+
+@salon_required
+def specialist_requests_review(request):
+    from apps.staff.models import SpecialistRequest
+    from apps.staff.request_forms import SpecialistReviewForm
+    from django.core.paginator import Paginator
+    from django.contrib import messages
+    from django.http import HttpResponseBadRequest, HttpResponseNotAllowed
+    if not can_see_management(request.membership):
+        raise PermissionDenied
+    rows = SpecialistRequest.scoped(request.salon).filter(staff__salon=request.salon).select_related("staff__membership__user")
+    if request.method == "POST":
+        form = SpecialistReviewForm(request.POST)
+        if not form.is_valid():
+            return HttpResponseBadRequest("اطلاعات بررسی معتبر نیست.")
+        data = form.cleaned_data
+        changed = rows.filter(pk=data["request_id"], status=SpecialistRequest.Status.PENDING).update(
+            status=data["decision"], review_note=data["review_note"], reviewer=request.membership,
+            reviewed_at=timezone.now(), updated_at=timezone.now())
+        if not changed:
+            return HttpResponseBadRequest("درخواست قبلاً بررسی شده یا در دسترس نیست.")
+        messages.success(request, "نتیجه بررسی ثبت شد. اعمال تغییرات عملیاتی از بخش مربوطه انجام می‌شود.")
+        return redirect("dashboard:specialist_requests_review")
+    if request.method != "GET":
+        return HttpResponseNotAllowed(["GET", "POST"])
+    return render(request, "dashboard/specialist_requests.html", {
+        "page": Paginator(rows.order_by("-created_at", "-pk"), 20).get_page(request.GET.get("page")), "review_mode": True,
     })

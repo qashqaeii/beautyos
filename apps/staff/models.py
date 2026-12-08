@@ -96,3 +96,30 @@ class SpecialistTask(TenantModelMixin, TimeStampedModel):
     class Meta:
         ordering = ["completed", "due_date", "-pk"]
         indexes = [models.Index(fields=["salon", "staff", "completed"], name="staff_task_owner_idx")]
+
+
+class SpecialistRequest(TenantModelMixin, TimeStampedModel):
+    class Kind(models.TextChoices):
+        LEAVE = "leave", "مرخصی"
+        SHIFT = "shift", "تغییر شیفت"
+        SETTLEMENT = "settlement", "تسویه پورسانت"
+        SERVICE = "service", "افزودن تخصص"
+        MATERIAL = "material", "تأمین مواد"
+    class Status(models.TextChoices):
+        PENDING = "pending", "در انتظار بررسی"
+        APPROVED = "approved", "تأیید شده"
+        REJECTED = "rejected", "رد شده"
+        WITHDRAWN = "withdrawn", "پس گرفته شده"
+    staff = models.ForeignKey(StaffProfile, on_delete=models.PROTECT, related_name="specialist_requests")
+    kind = models.CharField(max_length=20, choices=Kind.choices)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
+    description = models.TextField(max_length=1000)
+    start_date = models.DateField(null=True, blank=True)
+    end_date = models.DateField(null=True, blank=True)
+    review_note = models.CharField(max_length=500, blank=True)
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    reviewer = models.ForeignKey("salons.SalonMembership", null=True, blank=True, on_delete=models.SET_NULL, related_name="reviewed_specialist_requests")
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+        indexes = [models.Index(fields=["salon", "status", "staff"], name="staff_request_queue_idx")]
