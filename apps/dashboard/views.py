@@ -313,7 +313,9 @@ def specialist_section(request, section):
 
 
 def _render_specialist_workspace(request, profile, *, team_profiles=None):
-    from django.db.models import Sum
+    from django.db.models import Sum, Count, Q
+    from django.db.models.functions import TruncDate
+    from apps.staff.models import StaffTimeOff, SpecialistTask
     from apps.appointments.models import Appointment
     from apps.commissions.models import CommissionEntry
     from apps.salons.permissions_policy import P_APPOINTMENT_CREATE, P_FINANCE_REPORTS
@@ -326,8 +328,13 @@ def _render_specialist_workspace(request, profile, *, team_profiles=None):
     today_appts = active.filter(start_at__gte=start, start_at__lt=end).select_related(
         "customer", "service"
     ).order_by("start_at")
-    upcoming = active.filter(start_at__gte=now).order_by("start_at")
+    upcoming = active.filter(start_at__gte=now).exclude(status=Appointment.Status.COMPLETED).select_related("customer", "service").order_by("start_at", "pk")
+    period = request.GET.get("period", "month")
+    if period not in {"week", "month"}:
+        period = "month"
     month_start, month_end = jalali_month_bounds(today)
+    if period == "week":
+        month_start, month_end = today - timedelta(days=6), today
     month_start_dt, _ = day_bounds(month_start)
     _, month_end_dt = day_bounds(month_end)
     month_appts = active.filter(start_at__gte=month_start_dt, start_at__lt=month_end_dt)
@@ -335,46 +342,53 @@ def _render_specialist_workspace(request, profile, *, team_profiles=None):
     weekday = (today.weekday() + 2) % 7
     hours = StaffWorkHours.scoped(request.salon).filter(staff=profile, weekday=weekday).first()
 
+    leave_today = StaffTimeOff.scoped(request.salon).filter(staff=profile, start_date__lte=today, end_date__gte=today).exists()
+    finance_visible = team_profiles is None or has_permission(membership, P_FINANCE_REPORTS)
     entries = CommissionEntry.scoped(request.salon).filter(
         staff=profile, created_at__gte=month_start_dt, created_at__lt=month_end_dt
     ).exclude(status=CommissionEntry.Status.VOID)
-    amounts = entries.aggregate(
-        earned=Sum("commission_amount_toman"), settled=Sum("settled_amount_toman")
-    )
-    earned = int(amounts["earned"] or 0)
-    settled = int(amounts["settled"] or 0)
-    from datetime import timedelta
+    amounts = entries.aggregate(earned=Sum("commission_amount_toman"), settled=Sum("settled_amount_toman")) if finance_visible else {}
+    earned = int(amounts.get("earned") or 0)
+    settled = int(amounts.get("settled") or 0)
+    daily = dict(month_appts.annotate(day=TruncDate("start_at", tzinfo=timezone.get_current_timezone())).values("day").annotate(total=Count("pk")).values_list("day", "total"))
     chart_buckets = []
     cursor = month_start
+    step = 1 if period == "week" else 7
     while cursor <= month_end:
-        bucket_end = min(cursor + timedelta(days=6), month_end)
-        bucket_start_dt, _ = day_bounds(cursor)
-        _, bucket_end_dt = day_bounds(bucket_end)
-        chart_buckets.append({
-            "label": str(to_jalali(cursor)),
-            "count": month_appts.filter(start_at__gte=bucket_start_dt, start_at__lt=bucket_end_dt).count(),
-        })
+        bucket_end = min(cursor + timedelta(days=step - 1), month_end)
+        count = sum(daily.get(cursor + timedelta(days=i), 0) for i in range((bucket_end - cursor).days + 1))
+        chart_buckets.append({"label": str(to_jalali(cursor)), "count": count})
         cursor = bucket_end + timedelta(days=1)
-    max_count = max((item["count"] for item in chart_buckets), default=0)
-    for item in chart_buckets:
-        item["height_pct"] = round(item["count"] * 100 / max_count) if max_count else 0
-
-    finance_visible = team_profiles is None or has_permission(membership, P_FINANCE_REPORTS)
+    max_count = max((item["count"] for item in chart_buckets), default=0) or 1
+    for index, item in enumerate(chart_buckets):
+        item["x"] = 24 + round(index * 272 / max(len(chart_buckets) - 1, 1))
+        item["y"] = 65 - round(item["count"] * 45 / max_count)
+    chart_line = " ".join(f'{item["x"]},{item["y"]}' for item in chart_buckets)
+    chart_area = f"24,65 {chart_line} {chart_buckets[-1]['x']},65" if chart_buckets else ""
+    today_stats = today_appts.aggregate(total=Count("pk"), completed=Count("pk", filter=Q(status=Appointment.Status.COMPLETED)))
+    period_stats = month_appts.aggregate(total=Count("pk"), completed=Count("pk", filter=Q(status=Appointment.Status.COMPLETED)), customers=Count("customer_id", distinct=True))
+    next_appt = upcoming.first()
+    due_tasks = SpecialistTask.scoped(request.salon).filter(staff=profile, completed=False, due_date__lte=today).count() if team_profiles is None else 0
     return render(request, "dashboard/specialist_workspace.html", {
         "profile": profile,
         "team_profiles": team_profiles,
         "chart_buckets": chart_buckets,
         "can_book_appointment": has_permission(membership, P_APPOINTMENT_CREATE),
         "today_jalali": to_jalali(today),
-        "today_appointments": today_appts,
-        "today_count": today_appts.count(),
-        "today_completed": today_appts.filter(status=Appointment.Status.COMPLETED).count(),
-        "today_remaining": today_appts.exclude(status=Appointment.Status.COMPLETED).count(),
-        "upcoming_count": upcoming.count(),
-        "upcoming_appointments": upcoming[:6],
-        "month_count": month_appts.count(),
-        "month_completed": completed_month.count(),
-        "month_customers": month_appts.values("customer_id").distinct().count(),
+        "today_appointments": today_appts[:3],
+        "today_count": today_stats["total"],
+        "today_completed": today_stats["completed"],
+        "today_remaining": today_stats["total"] - today_stats["completed"],
+        "next_appointment": next_appt,
+        "month_count": period_stats["total"],
+        "month_completed": period_stats["completed"],
+        "month_customers": period_stats["customers"],
+        "chart_line": chart_line,
+        "chart_area": chart_area,
+        "period": period,
+        "period_label": "۷ روز اخیر" if period == "week" else "ماه جاری",
+        "leave_today": leave_today,
+        "due_tasks": due_tasks,
         "hours": hours,
         "finance_visible": finance_visible,
         "earned": earned if finance_visible else None,
@@ -397,7 +411,8 @@ def specialist_requests(request):
     if profile is None:
         raise PermissionDenied
     rows = SpecialistRequest.scoped(request.salon).filter(staff=profile)
-    form = SpecialistRequestForm()
+    initial_kind = request.GET.get("kind", "")
+    form = SpecialistRequestForm(initial={"kind": initial_kind} if initial_kind in SpecialistRequest.Kind.values else {})
     if request.method == "POST":
         action = request.POST.get("action")
         if action == "create":

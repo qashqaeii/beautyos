@@ -9,7 +9,7 @@
   <i data-lucide="briefcase" class="beautyos-lucide beautyos-lucide--nav"></i>
   <span class="nav-label">مدیریت</span>
 </a>
-{% elif active_membership.role == 'receptionist' or active_membership.role == 'specialist' %}
+{% elif active_membership.role == 'receptionist' %}
 <span class="nav-link nav-link--locked" aria-disabled="true" title="مدیریت فقط برای مالک و مدیر سالن در دسترس است">
   <i data-lucide="briefcase" class="beautyos-lucide beautyos-lucide--nav" aria-hidden="true"></i>
   <span class="nav-label">مدیریت</span>
@@ -32,12 +32,21 @@
 </a>
 {% endif %}
 {% endif %}
-{% if active_membership.role == 'specialist' and nav_specialists %}
-{% include "dashboard/partials/specialist_nav.html" %}
-{% endif %}
 {% if nav_calendar %}
 <a href="{% url 'appointments:calendar' %}{% if active_membership.role == 'specialist' and active_membership.staff_profile %}?staff={{ active_membership.staff_profile.pk }}{% endif %}" class="nav-link {% if request.resolver_match.app_name == 'appointments' and request.resolver_match.url_name == 'calendar' %}nav-link-active{% endif %}" {% if request.resolver_match.app_name == 'appointments' and request.resolver_match.url_name == 'calendar' %}aria-current="page"{% endif %} title="تقویم">
   <i data-lucide="calendar-days" class="beautyos-lucide beautyos-lucide--nav"></i>
   <span class="nav-label">{% if active_membership.role == "specialist" %}تقویم من{% else %}تقویم{% endif %}</span>
 </a>
+{% endif %}
+
+{% if active_membership.role == 'specialist' and nav_specialists %}
+{% include "dashboard/partials/specialist_nav.html" %}
+{% endif %}
+
+{% if active_membership.role == "specialist" and not nav_management %}
+<span class="nav-link nav-link--locked" aria-disabled="true" title="مدیریت فقط برای مالک و مدیر سالن در دسترس است">
+  <i data-lucide="briefcase" class="beautyos-lucide beautyos-lucide--nav" aria-hidden="true"></i>
+  <span class="nav-label">مدیریت</span>
+  <i data-lucide="lock-keyhole" class="nav-lock-icon" aria-hidden="true"></i>
+</span>
 {% endif %}

@@ -127,3 +127,6 @@ body.theme-app .maison-app .nav-link--locked:hover {
 }
 body.theme-app .maison-app .nav-link--locked .nav-lock-icon {margin-inline-start:auto;width:14px!important;height:14px!important}
 body.theme-app .maison-app .executive-sidebar.is-collapsed .nav-lock-icon {display:none}
+
+/* Compact specialist navigation; preserve anchored account footer. */
+@media(min-width:1024px){body.theme-app .maison-app > .specialist-sidebar .maison-sidebar__nav{min-height:0;flex:1 1 auto;overflow-y:auto;overflow-x:hidden;gap:2px;scrollbar-width:thin}body.theme-app .maison-app > .specialist-sidebar .nav-link{height:32px;min-height:32px;min-block-size:32px;font-size:12px}body.theme-app .maison-app > .specialist-sidebar .nav-link svg{width:20px;height:20px;color:var(--color-primary);border:0;box-shadow:none}body.theme-app .maison-app > .specialist-sidebar .specialist-nav-group{margin:5px 8px 1px;font-size:10px}body.theme-app .maison-app > .specialist-sidebar .maison-sidebar__footer{flex:0 0 auto}}
