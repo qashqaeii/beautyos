@@ -30,7 +30,7 @@ from apps.customers.search import search_customers_for_picker
 from apps.salons.decorators import salon_required
 from apps.salons.models import SalonMembership
 from apps.salons.permissions import require_role
-from apps.salons.permissions_policy import P_CUSTOMER_VIEW, require_permission
+from apps.salons.permissions_policy import P_CUSTOMER_VIEW, P_CUSTOMER_CREATE, require_permission
 
 _CUSTOMER_ADVANCED_FIELDS = ("birth_date", "avatar", "is_vip", "marketing_consent")
 
@@ -129,6 +129,7 @@ def customer_list(request):
 
 @salon_required
 @require_role(SalonMembership.Role.RECEPTIONIST)
+@require_permission(P_CUSTOMER_CREATE)
 def customer_create(request):
     if request.method == "GET":
         params = request.GET.copy()
@@ -136,6 +137,7 @@ def customer_create(request):
         params["create"] = "1"
         return redirect(f"{reverse('customers:list')}?{params.urlencode()}")
 
+    workspace = request.POST.get("origin") == "reception_workspace" and request.membership.role == SalonMembership.Role.RECEPTIONIST
     form = CustomerCreateForm(request.POST, request.FILES, salon=request.salon)
     if form.is_valid():
         with transaction.atomic():
@@ -148,8 +150,15 @@ def customer_create(request):
                 actor=request.user,
             )
         messages.success(request, "مشتری با موفقیت ثبت شد.")
+        if workspace:
+            from urllib.parse import urlencode
+            return redirect(reverse("dashboard:home") + "?" + urlencode({"customer_q": customer.phone}) + "#customer-lookup")
         return redirect("customers:detail", pk=customer.pk)
 
+    if workspace:
+        from apps.dashboard.receptionist_workspace import render_receptionist_workspace
+        request.customer_create_form_override = form
+        return render_receptionist_workspace(request)
     advanced_open = _customer_advanced_open(form)
     ctx = _customer_list_context(
         request,
