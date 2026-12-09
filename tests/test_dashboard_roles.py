@@ -208,6 +208,7 @@ def test_management_editorial_design_preserves_links(client, salon, owner_member
         "services:list", "finance:overview", "expenses:overview",
         "commissions:overview", "inventory:list", "loyalty:overview",
         "salons_members:home", "salons_settings:home", "portfolio:list",
+        "dashboard:reception_operations", "dashboard:reception_leads",
     }
     expected_urls = {reverse(route) for route in expected_routes}
     links = response.context["links"]
