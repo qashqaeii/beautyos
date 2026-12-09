@@ -34,6 +34,10 @@ def test_customer_directory_and_history_are_personal(client, salon):
     assert client.get(url, {"status":"unserved"}).context["page"].paginator.count == 0
     history = client.get(url, {"history":customers[0].pk})
     assert history.status_code == 200
+    assert history.context["history_customer"]["customer_id"] == customers[0].pk
+    assert history.context["history_customer"]["visits"] == 1
+    assert history.context["history_page"].paginator.count == 1
+    assert client.get(url, {"history": "invalid"}).status_code == 404
     assert b"private-note-0" in history.content
     assert b"private-note-1" not in history.content
     assert client.get(url, {"history":customers[1].pk}).status_code == 404

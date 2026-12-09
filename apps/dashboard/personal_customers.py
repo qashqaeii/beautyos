@@ -57,7 +57,7 @@ def render_customers(request, profile, own):
             raise Http404
         history_customer = eligible.filter(customer_id=customer_id).order_by().values(
             "customer_id", "customer__full_name").annotate(
-                visits=Count("pk", filter=completed), last_booking=Max("start_at")).first()
+                visits=Count("pk", filter=completed), last_booking=Max("start_at")).order_by("customer_id").first()
         if history_customer is None:
             raise Http404
         history_page = Paginator(own.filter(customer_id=customer_id).select_related("service")
