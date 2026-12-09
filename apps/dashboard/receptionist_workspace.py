@@ -22,7 +22,7 @@ from apps.appointments.models import Appointment
 from apps.core.utils.dates import today_jalali_label
 from apps.dashboard.role_services import day_bounds
 from apps.retention.models import FollowUp
-from apps.dashboard.reception_opportunities import actionable_followups, cancellation_opportunities
+from apps.dashboard.reception_opportunities import actionable_followups, cancellation_opportunities, complementary_services
 from apps.staff.models import StaffProfile, StaffWorkHours, StaffTimeOff
 from apps.salons.models import SalonWorkHours
 from apps.salons.models import SalonMembership
@@ -174,6 +174,7 @@ def render_receptionist_workspace(request):
             if customer:
                 customer_rows.append({
                     "customer": customer,
+                    "complementary": complementary_services(request.salon, customer) if can_book else [],
                     "loyalty_points": loyalty[pk].points_balance if pk in loyalty else None,
                     "loyalty_tier": tier_for_points(loyalty[pk].points_balance).label_fa if pk in loyalty else "",
                     "last_day": to_jalali(timezone.localtime(customer.last_visit_at).date()) if customer.last_visit_at else "",
