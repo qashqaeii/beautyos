@@ -136,7 +136,7 @@ def cleanup(salon, dry_run=False):
             except Exception:
                 continue
             # Explicitly reject implicit updates and cascading business rows.
-            if collector.field_updates:
+            if any(q.exists() if hasattr(q, "exists") else bool(q) for groups in collector.field_updates.values() for q in groups):
                 continue
             safe = all(str(obj.pk) in allowed.get(m, set())
                        for m, objs in collector.data.items() for obj in objs)
@@ -157,7 +157,7 @@ def cleanup(salon, dry_run=False):
     # Users must have no remaining links; collector checks the same invariant.
     collector = Collector(using=users.db)
     collector.collect(users)
-    if collector.field_updates or any(m is not User for m in collector.data):
+    if any(q.exists() if hasattr(q, "exists") else bool(q) for groups in collector.field_updates.values() for q in groups) or any(m is not User for m in collector.data):
         raise CommandError("QA users have dependencies; cleanup rolled back.")
     if any(not q.model._meta.auto_created and q.exists() for q in collector.fast_deletes):
         raise CommandError("QA users have dependent records; cleanup rolled back.")
