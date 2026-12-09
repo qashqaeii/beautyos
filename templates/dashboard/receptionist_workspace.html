@@ -4,8 +4,9 @@
 {% block page_title %}میز کار منشی{% endblock %}
 {% block page_subtitle %}{{ today_jalali|fa_num }} · برنامه و پیگیری‌های روزانه{% endblock %}
 {% block page_actions %}{% if can_book %}<a class="btn-primary" href="{% url 'reception:desk' %}?book=1"><i data-lucide="calendar-plus" aria-hidden="true"></i> ثبت نوبت</a>{% endif %}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/receptionist-workspace.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">{% endblock %}
 {% block content %}
-<div class="space-y-5" dir="rtl">
+<div class="space-y-5 receptionist-workspace" dir="rtl">
   <section class="maison-panel">
     <h2 class="maison-panel__title">سلام {{ user.full_name|default:"همکار عزیز" }}، وقت بخیر</h2>
     <p class="text-sm text-ink-secondary mt-2">امروز {{ stats.total|fa_num }} نوبت فعال و {{ followup_count|fa_num }} پیگیری سررسیدشده دارید.</p>
@@ -17,6 +18,14 @@
         <span class="text-sm text-ink-secondary">{{ item.label }}</span>
       </a>
       {% endfor %}
+    </div>
+  </section>
+  <section class="maison-panel rw-assistant" aria-labelledby="rw-assistant-title">
+    <div class="rw-heading"><span class="rw-icon"><i data-lucide="sparkles" aria-hidden="true"></i></span><div><h2 id="rw-assistant-title" class="maison-panel__title">دستیار هوشمند منشی</h2><p class="text-xs text-ink-secondary">پیشنهادهای عملیاتی براساس اطلاعات واقعی سالن، بدون ارسال خودکار پیام یا رزرو.</p></div></div>
+    <div class="rw-assistant-list">
+    {% for row in assistant_rows %}
+      <a href="{{ row.url }}" class="rw-recommendation"><span class="rw-priority rw-priority--{{ row.priority }}">{% if row.priority == 1 %}فوری{% elif row.priority == 2 %}مهم{% else %}پیشنهاد{% endif %}</span><span class="rw-recommendation-copy"><strong>{{ row.title }}</strong><small>{{ row.description }}</small></span><strong class="rw-count">{{ row.count|fa_num }}</strong><i data-lucide="chevron-left" aria-hidden="true"></i></a>
+    {% empty %}<p class="text-sm text-ink-secondary mt-3">در حال حاضر اقدام اولویت‌داری شناسایی نشده است.</p>{% endfor %}
     </div>
   </section>
   <section class="maison-panel">
@@ -94,7 +103,7 @@
       </div>
     </section>
     <section class="maison-panel min-w-0">
-      <h2 class="maison-panel__title">نیازمند اقدام شما</h2>
+      <h2 class="maison-panel__title">یادآوری‌های روزانه</h2>
       <div class="divide-y divide-line mt-3">
       {% for item in alerts %}
         <a href="{{ item.url }}" class="flex gap-3 items-center py-3"><i data-lucide="{{ item.icon }}" aria-hidden="true"></i><span class="flex-1 text-sm">{{ item.label }}</span><strong>{{ item.value|fa_num }}</strong><i data-lucide="chevron-left" aria-hidden="true"></i></a>
@@ -167,5 +176,17 @@
     </div>
   </section>
   {% endif %}
+  <section class="maison-panel" id="reception-checklist" aria-labelledby="rw-checklist-title">
+    <h2 id="rw-checklist-title" class="maison-panel__title">چک‌لیست شخصی روز کاری</h2>
+    <p class="text-xs text-ink-secondary mt-2">موارد انجام‌شده را علامت بزنید و ذخیره کنید. این فهرست برای نشست فعلی شما و همین سالن است و روز بعد بازنشانی می‌شود.</p>
+    <form method="post" action="{% url 'dashboard:reception_checklist' %}" class="mt-3">
+      {% csrf_token %}
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      {% for group in checklist_groups %}
+        <fieldset class="rw-checklist"><legend>{{ group.title }}</legend>{% for item in group.items %}<label><input type="checkbox" name="checked" value="{{ item.key }}" {% if item.checked %}checked{% endif %}><span>{{ item.label }}</span></label>{% endfor %}</fieldset>
+      {% endfor %}
+      </div><button class="btn-primary mt-3" type="submit">ذخیره چک‌لیست</button>
+    </form>
+  </section>
 </div>
 {% endblock %}
