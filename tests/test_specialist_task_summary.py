@@ -40,3 +40,11 @@ def test_specialist_task_summary_and_create_modal(client, salon):
             assert b'id="st-dialog"' in response.content
         if params.get("status"):
             assert response.context["page"].paginator.count == 1
+
+    response = client.get(url, {"day":today.isoformat()})
+    assert response.context["page"].paginator.count == 2
+    assert len(response.context["week"]) == 7
+    assert next(d for d in response.context["week"] if d["today"])["count"] == 1
+    assert client.get(url, {"priority":"high"}).context["page"].paginator.count == 0
+    assert client.get(url, {"kind":"personal"}).context["page"].paginator.count == 4
+    assert client.get(url, {"kind":"customer"}).context["page"].paginator.count == 0

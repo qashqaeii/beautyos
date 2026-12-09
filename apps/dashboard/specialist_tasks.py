@@ -1,3 +1,5 @@
+from datetime import date, timedelta
+from urllib.parse import urlencode
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db.models import Count, Q, Case, When, Value, IntegerField, F
@@ -62,9 +64,35 @@ def render_tasks(request, profile):
     if status not in filters:
         status = "all"
     query = request.GET.get("q", "").strip()[:160]
-    rows = own.filter(filters[status])
+    rows = own
+    priority = request.GET.get("priority", "")
+    kind = request.GET.get("kind", "")
+    if priority not in SpecialistTask.Priority.values:
+        priority = ""
+    if kind not in SpecialistTask.Kind.values:
+        kind = ""
+    if priority:
+        rows = rows.filter(priority=priority)
+    if kind:
+        rows = rows.filter(kind=kind)
     if query:
         rows = rows.filter(Q(title__icontains=query) | Q(description__icontains=query))
+    week_start = today - timedelta(days=(today.weekday()+2)%7)
+    week_end = week_start + timedelta(days=6)
+    counts = dict(rows.filter(completed=False, due_date__range=(week_start, week_end))
+                  .order_by().values("due_date").annotate(n=Count("pk")).values_list("due_date","n"))
+    selected_day = None
+    try:
+        candidate = date.fromisoformat(request.GET.get("day", ""))
+        if week_start <= candidate <= week_end:
+            selected_day = candidate
+    except ValueError:
+        pass
+    if selected_day:
+        rows = rows.filter(due_date=selected_day)
+    labels = [("all","همه"),("today","امروز"),("upcoming","پیش‌رو"),("overdue","عقب‌افتاده"),("completed","انجام‌شده")]
+    tab_counts = {key: rows.filter(filters[key]).count() for key, _ in labels}
+    rows = rows.filter(filters[status])
     sort = request.GET.get("sort", "due")
     if sort == "priority":
         rows = rows.annotate(priority_rank=Case(When(priority="high", then=Value(0)), When(priority="normal", then=Value(1)), default=Value(2), output_field=IntegerField())).order_by("completed", "priority_rank", F("due_date").asc(nulls_last=True), "-pk")
@@ -73,9 +101,20 @@ def render_tasks(request, profile):
     else:
         sort = "due"
         rows = rows.order_by("completed", F("due_date").asc(nulls_last=True), "-pk")
-    params = request.GET.copy()
-    for key in ("modal", "task", "page"):
-        params.pop(key, None)
+    base = {k: v for k,v in dict(q=query, priority=priority, kind=kind, sort=sort).items() if v}
+    params = dict(base, status=status)
+    if selected_day:
+        params["day"] = selected_day.isoformat()
+    tabs = [{"key": key, "label": label, "count": tab_counts[key],
+             "query": urlencode(dict(params, status=key))} for key,label in labels]
+    week = []
+    for offset in range(7):
+        day = week_start + timedelta(days=offset)
+        week.append({"day": day, "count": counts.get(day,0), "today": day==today,
+                     "selected": day==selected_day,
+                     "query": urlencode(dict(base, status="all", day=day.isoformat()))})
     return render(request, "dashboard/specialist_tasks.html", {"profile": profile, "form": form, "modal": modal,
         "selected": selected, "stats": stats, "today": today, "status": status, "q": query, "sort": sort,
-        "filters_query": params.urlencode(), "page": Paginator(rows, 15).get_page(request.GET.get("page"))})
+        "filters_query": urlencode(params), "tabs": tabs, "week": week,
+        "selected_day": selected_day, "clear_day_query": urlencode(dict(base,status=status)),
+        "priority": priority, "kind": kind, "priorities": SpecialistTask.Priority.choices, "kinds": SpecialistTask.Kind.choices, "page": Paginator(rows, 15).get_page(request.GET.get("page"))})
