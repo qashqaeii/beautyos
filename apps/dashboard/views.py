@@ -91,7 +91,7 @@ def management(request):
         raise PermissionDenied
     from apps.salons.permissions_policy import (
         P_COMMISSION_MANAGE,
-        P_CUSTOMER_VIEW,
+        P_CUSTOMER_VIEW, P_CUSTOMER_CREATE, P_CUSTOMER_UPDATE, P_APPOINTMENT_VIEW,
         P_EXPENSE_MANAGE,
         P_FINANCE_REPORTS,
         P_INVENTORY_MANAGE,
@@ -106,6 +106,10 @@ def management(request):
         links.append({"title": "کارکنان و متخصص‌ها", "url": reverse("staff:list"), "icon": "user-round"})
     if has_permission(membership, P_CUSTOMER_VIEW):
         links.append({"title": "مشتریان", "url": reverse("customers:list"), "icon": "users"})
+    if has_permission(membership, P_APPOINTMENT_VIEW):
+        links.append({"title": "وظایف و تحویل شیفت", "url": reverse("dashboard:reception_operations"), "icon": "clipboard-list"})
+    if all(has_permission(membership, p) for p in (P_CUSTOMER_VIEW, P_CUSTOMER_CREATE, P_CUSTOMER_UPDATE)):
+        links.append({"title": "درخواست‌های مشتریان", "url": reverse("dashboard:reception_leads"), "icon": "inbox"})
     can_manage_catalog = role_at_least(membership, SalonMembership.Role.MANAGER)
     if can_manage_catalog:
         links.append({"title": "خدمات", "url": reverse("services:list"), "icon": "scissors"})
