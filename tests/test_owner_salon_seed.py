@@ -5,6 +5,7 @@ from django.core.management.base import CommandError
 from apps.accounts.models import User
 from apps.salons.models import Salon, SalonMembership
 from apps.customers.models import Customer
+from apps.audit.models import AuditLog
 from apps.core.management.commands.seed_owner_salon import synthetic_phone
 from apps.core.utils.phone import normalize_iran_mobile
 
@@ -46,11 +47,14 @@ def test_full_seed_and_cleanup(owned_salon):
     call_command("seed_owner_salon", phone=owner.phone, validate_only=True)
     assert not Customer.objects.filter(salon=salon).exists()
     call_command("seed_owner_salon", phone=owner.phone)
-    assert Customer.objects.filter(salon=salon).count() == 200
+    assert Customer.objects.filter(salon=salon).count() == 12
+    batch = AuditLog.objects.get(salon=salon, entity_type="owner_qa_batch")
+    total = sum(len(spec["ids"]) for spec in batch.metadata["created"].values()) + len(batch.metadata["users"]) + 1
+    assert total <= 500
     with pytest.raises(CommandError):
         call_command("seed_owner_salon", phone=owner.phone)
     call_command("cleanup_owner_salon", phone=owner.phone, dry_run=True)
-    assert Customer.objects.filter(salon=salon).count() == 200
+    assert Customer.objects.filter(salon=salon).count() == 12
     call_command("cleanup_owner_salon", phone=owner.phone, confirm=True)
     assert not Customer.objects.filter(salon=salon).exists()
     assert Customer.objects.filter(pk=existing.pk, salon=other).exists()
