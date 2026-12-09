@@ -1,0 +1,16 @@
+{% load format_tags %}
+{% if revisit_rows %}
+<section class="maison-panel" aria-labelledby="rw-revisit-title">
+  <h2 id="rw-revisit-title" class="maison-panel__title">مراجعه مجدد سررسیدشده</h2>
+  <p class="text-xs text-ink-secondary mt-2">براساس دوره تنظیم‌شده برای هر خدمت و آخرین مراجعه تکمیل‌شده؛ فقط مشتریان دارای رضایت ارتباط تبلیغاتی و بدون رزرو آینده همان خدمت. حداکثر ۸ پیشنهاد.</p>
+  <div class="divide-y divide-line mt-3">
+  {% for row in revisit_rows %}
+    <article class="flex flex-wrap items-center gap-3 py-3">
+      <div class="flex-1 min-w-0"><a href="{% url 'customers:detail' pk=row.customer_id %}"><strong>{{ row.customer.full_name }}</strong></a><p class="text-sm text-ink-secondary">{{ row.service.name }} · سررسید {{ row.due_label|fa_num }}</p><span class="text-xs">{% if row.overdue %}{{ row.overdue|fa_num }} روز گذشته از سررسید{% else %}سررسید امروز{% endif %}</span></div>
+      <a class="btn-secondary" href="tel:{{ row.customer.phone }}">تماس</a>
+      <a class="btn-primary" href="{% url 'dashboard:home' %}?book=1&amp;customer={{ row.customer_id }}&amp;service={{ row.service.pk }}">رزرو پس از هماهنگی</a>
+    </article>
+  {% endfor %}
+  </div>
+</section>
+{% endif %}
