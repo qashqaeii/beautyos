@@ -266,11 +266,8 @@ def specialist_section(request, section):
         from apps.dashboard.personal_hours import render_hours
         return render_hours(request, profile)
     elif section == "finance":
-        rows = CommissionEntry.scoped(request.salon).filter(staff=profile).exclude(status=CommissionEntry.Status.VOID).select_related("appointment__service").order_by("-created_at", "-pk")
-        totals = rows.aggregate(earned=Sum("commission_amount_toman"), settled=Sum("settled_amount_toman"))
-        ctx.update(earned=totals["earned"] or 0, settled=totals["settled"] or 0,
-                   outstanding=max((totals["earned"] or 0)-(totals["settled"] or 0), 0))
-        ctx["settlements"] = CommissionSettlement.scoped(request.salon).filter(staff=profile).order_by("-settled_at")[:20]
+        from apps.dashboard.personal_finance import render_finance
+        return render_finance(request, profile)
     else:
         return _render_specialist_workspace(request, profile)
     ctx["page"] = Paginator(rows, 25).get_page(request.GET.get("page"))
