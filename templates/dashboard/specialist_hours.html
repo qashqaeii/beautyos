@@ -1,0 +1,31 @@
+{% extends "layouts/app_shell.html" %}
+{% load static format_tags l10n %}
+{% block title %}ساعات کاری و مرخصی{% endblock %}
+{% block shell_modifier %}sa-shell{% endblock %}
+{% block header_modifier %}sa-header{% endblock %}
+{% block page_title %}<span class="sa-title"><i data-lucide="calendar-clock" aria-hidden="true"></i>ساعات کاری و مرخصی</span>{% endblock %}
+{% block page_subtitle %}برنامه حضور هفتگی و پیگیری درخواست‌های کاری{% endblock %}
+{% block page_actions %}<a class="btn-primary" href="{% url 'dashboard:specialist_requests' %}?kind=leave"><i data-lucide="plus" aria-hidden="true"></i>درخواست مرخصی</a><a class="btn-secondary" href="{% url 'dashboard:specialist_requests' %}?kind=shift">تغییر شیفت</a>{% endblock %}
+{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/specialist-appointments.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-2"><link rel="stylesheet" href="{% static 'css/specialist-hours.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-1">{% endblock %}
+{% block content %}
+<div class="sa-board sh-board">
+<section class="sa-kpis" aria-label="خلاصه برنامه کاری">
+<article class="sa-kpi sa-featured"><div><small>ساعات ثبت‌شده هفته</small><strong dir="ltr">{{ week_duration|fa_num }}</strong><small>ساعت : دقیقه</small></div><i data-lucide="clock" aria-hidden="true"></i></article>
+<article class="sa-kpi sh-success"><div><small>روزهای کاری ثبت‌شده</small><strong>{{ working_days|fa_num }}</strong></div><i data-lucide="calendar-days" aria-hidden="true"></i></article>
+<article class="sa-kpi"><div><small>مرخصی جاری و پیش‌رو</small><strong>{{ leave_count|fa_num }}</strong></div><i data-lucide="calendar-minus" aria-hidden="true"></i></article>
+<article class="sa-kpi"><div><small>درخواست مرخصی و شیفت در انتظار</small><strong>{{ pending_count|fa_num }}</strong></div><i data-lucide="clipboard-check" aria-hidden="true"></i></article>
+</section>
+<section class="sa-panel sh-schedule"><header class="sh-head"><h2><i data-lucide="calendar-clock" aria-hidden="true"></i>برنامه ثابت هفتگی</h2><small>{{ today|fa_jalali }}</small></header>
+<div class="sh-days">{% for day in days %}<article class="sh-day sh-{{ day.state }}{% if day.today %} sh-today{% endif %}"><header><strong>{{ day.label }}</strong>{% if day.today %}<small>امروز</small>{% endif %}</header>
+{% if day.state == 'working' %}<i data-lucide="clock" aria-hidden="true"></i><span dir="ltr">{{ day.start|fa_time }} – {{ day.end|fa_time }}</span><small>{{ day.duration|fa_num }} ساعت:دقیقه</small><span class="sa-status sa-completed">کاری</span>
+{% elif day.state == 'closed' %}<i data-lucide="calendar-x" aria-hidden="true"></i><span class="sa-status">تعطیل</span>
+{% elif day.state == 'invalid' %}<i data-lucide="alert-circle" aria-hidden="true"></i><span class="sa-status sa-pending">نیازمند اصلاح مدیر</span>
+{% else %}<i data-lucide="calendar" aria-hidden="true"></i><span class="sa-status">ثبت نشده</span>{% endif %}</article>{% endfor %}</div>
+{% if working_days %}<div class="sh-timeline"><div class="sh-axis" dir="ltr"><span>۰۰:۰۰</span><span>۰۶:۰۰</span><span>۱۲:۰۰</span><span>۱۸:۰۰</span><span>۲۴:۰۰</span></div>{% for day in days %}{% if day.state == 'working' %}<div class="sh-track-row"><span>{{ day.label }}</span><div class="sh-track" dir="ltr" aria-label="{{ day.start|fa_time }} تا {{ day.end|fa_time }}"><span class="sh-bar" style="left:{{ day.offset|unlocalize }}%;width:{{ day.width|unlocalize }}%"></span></div></div>{% endif %}{% endfor %}</div>{% endif %}
+<p class="sa-note">ساعات بالا برنامه ثابت ثبت‌شده متخصص است؛ مرخصی، تعطیلی سالن و نوبت‌ها در ظرفیت قابل رزرو اثر جداگانه دارند.</p>
+</section>
+<section class="sa-panel sh-leave"><header class="sh-head"><h2><i data-lucide="calendar-minus" aria-hidden="true"></i>مرخصی‌های ثبت‌شده</h2><a class="btn-secondary" href="{% url 'dashboard:specialist_requests' %}">پیگیری درخواست‌ها</a></header>
+{% for item in leave_page %}<article class="sh-leave-row"><span>{{ item.start_date|fa_jalali }} تا {{ item.end_date|fa_jalali }}</span><span>{{ item.reason|default:"بدون توضیح" }}</span><span class="sa-status {% if item.start_date <= today %}sa-pending{% else %}sa-completed{% endif %}">{% if item.start_date <= today %}جاری{% else %}پیش‌رو{% endif %}</span></article>{% empty %}<div class="sh-empty"><i data-lucide="calendar-check" aria-hidden="true"></i><strong>مرخصی جاری یا پیش‌رو ثبت نشده است</strong><small>مرخصی‌های ثبت‌شده توسط مدیر در این بخش نمایش داده می‌شوند.</small></div>{% endfor %}
+{% if leave_page.has_other_pages %}<nav class="sa-footer" aria-label="صفحه‌بندی مرخصی">{% if leave_page.has_previous %}<a href="?page={{ leave_page.previous_page_number|unlocalize }}">قبلی</a>{% endif %}<span>{{ leave_page.number|fa_num }} از {{ leave_page.paginator.num_pages|fa_num }}</span>{% if leave_page.has_next %}<a href="?page={{ leave_page.next_page_number|unlocalize }}">بعدی</a>{% endif %}</nav>{% endif %}
+</section></div>
+{% endblock %}

@@ -263,8 +263,8 @@ def specialist_section(request, section):
         from apps.dashboard.personal_services import render_services
         return render_services(request, profile, own)
     elif section == "hours":
-        rows = StaffWorkHours.scoped(request.salon).filter(staff=profile).order_by("weekday")
-        ctx["time_off"] = StaffTimeOff.scoped(request.salon).filter(staff=profile, end_date__gte=timezone.localdate()).order_by("start_date")
+        from apps.dashboard.personal_hours import render_hours
+        return render_hours(request, profile)
     elif section == "finance":
         rows = CommissionEntry.scoped(request.salon).filter(staff=profile).exclude(status=CommissionEntry.Status.VOID).select_related("appointment__service").order_by("-created_at", "-pk")
         totals = rows.aggregate(earned=Sum("commission_amount_toman"), settled=Sum("settled_amount_toman"))
