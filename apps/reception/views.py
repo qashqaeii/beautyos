@@ -9,6 +9,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
 from apps.appointments.models import Appointment
+from apps.staff.models import StaffProfile
 from apps.appointments.services.confirmation import AppointmentConfirmError, confirm_pending_appointment
 from apps.appointments.services.lifecycle import AppointmentLifecycleError, complete_appointment
 from apps.audit.models import AuditLog
@@ -38,7 +39,7 @@ from apps.salons.permissions_policy import (
 
 @salon_required
 def desk(request):
-    if not can_see_reception(request.membership):
+    if not can_see_reception(request.membership) or not request.membership.is_active:
         raise PermissionDenied
     membership = request.membership
     day = parse_dashboard_day(request)
@@ -70,13 +71,16 @@ def desk(request):
     lanes = [
         {"key": "pending", "title": "در انتظار تأیید", "icon": "hourglass", "rows": []},
         {"key": "confirmed", "title": "در انتظار ورود", "icon": "calendar-check", "rows": []},
-        {"key": "checked_in", "title": "پذیرش و انجام خدمت", "icon": "scissors", "rows": []},
+        {"key": "checked_in", "title": "منتظر شروع خدمت", "icon": "hourglass", "rows": []},
+        {"key": "serving", "title": "در حال دریافت خدمت", "icon": "scissors", "rows": []},
         {"key": "completed", "title": "تکمیل و تسویه", "icon": "wallet", "rows": []},
     ]
     by_status = {lane["key"]: lane for lane in lanes}
     closed = {"key": "closed", "title": "لغو و عدم حضور", "icon": "calendar-x", "rows": []}
     for row in ctx["day_operations"]:
-        by_status.get(row["appointment"].status, closed)["rows"].append(row)
+        appointment = row["appointment"]
+        key = "serving" if appointment.status == Appointment.Status.CHECKED_IN and appointment.service_started_at else appointment.status
+        by_status.get(key, closed)["rows"].append(row)
     if closed["rows"]:
         lanes.append(closed)
     ctx["reception_lanes"] = lanes
@@ -217,4 +221,32 @@ def quick_complete(request, pk):
             else:
                 _audit_transition(request, completed, "تکمیل مراجعه در پذیرش", previous)
                 messages.success(request, "خدمت تکمیل شد؛ برای تسویه به صندوق مراجعه کنید.")
+    return _return_to_desk(request)
+
+
+@salon_required
+@require_role(SalonMembership.Role.RECEPTIONIST)
+@require_http_methods(["POST"])
+def quick_start(request, pk):
+    if not has_permission(request.membership, P_APPOINTMENT_CHECKIN):
+        raise PermissionDenied
+    with transaction.atomic():
+        # Serialize service starts for the same specialist.
+        appointment = get_object_or_404(Appointment.scoped(request.salon), pk=pk)
+        get_object_or_404(StaffProfile.scoped(request.salon).select_for_update(), pk=appointment.staff_id)
+        appointment = get_object_or_404(Appointment.scoped(request.salon).select_for_update(), pk=pk)
+        if appointment.status != Appointment.Status.CHECKED_IN:
+            messages.error(request, "ابتدا ورود مشتری را ثبت کنید.")
+        elif appointment.service_started_at:
+            messages.info(request, "شروع خدمت قبلاً ثبت شده است.")
+        elif Appointment.scoped(request.salon).filter(
+            staff_id=appointment.staff_id, status=Appointment.Status.CHECKED_IN,
+            service_started_at__isnull=False,
+        ).exclude(pk=pk).exists():
+            messages.error(request, "متخصص هنوز در حال ارائه خدمت به مشتری دیگری است.")
+        else:
+            appointment.service_started_at = timezone.now()
+            appointment.save(update_fields=["service_started_at", "updated_at"])
+            _audit_transition(request, appointment, "شروع خدمت در پذیرش", appointment.status)
+            messages.success(request, "شروع خدمت ثبت شد.")
     return _return_to_desk(request)
