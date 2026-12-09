@@ -71,6 +71,12 @@
         {% if edit_form.description.errors %}<p class="service-form-field__error">{{ edit_form.description.errors.0 }}</p>{% endif %}
       </div>
 
+      <div class="service-form-field luna-service-field-card luna-field--full">
+        <label class="field-label" for="{{ edit_form.revisit_days.id_for_label }}">{{ edit_form.revisit_days.label }}</label>
+        {{ edit_form.revisit_days }}
+        <p class="text-xs text-ink-secondary mt-1">خالی بگذارید اگر دوره اختصاصی نیاز نیست. این تنظیم صرفاً برای پیشنهاد پیگیری است.</p>
+        {% if edit_form.revisit_days.errors %}<p class="service-form-field__error">{{ edit_form.revisit_days.errors.0 }}</p>{% endif %}
+      </div>
       <div class="service-form-advanced luna-field--full">
         <button
           type="button"
