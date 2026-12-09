@@ -27,6 +27,58 @@
       {% endfor %}
     </div>
   </section>
+  {% if can_customers %}
+  <section class="maison-panel" id="customer-lookup">
+    <h2 class="maison-panel__title">پرونده سریع مشتری</h2>
+    <form method="get" action="{% url 'dashboard:home' %}#customer-lookup" class="flex flex-wrap items-end gap-2 mt-3" role="search">
+      <div class="flex-1 min-w-0"><label for="reception-customer-q" class="block text-sm mb-1">نام یا شماره موبایل مشتری</label><input class="input-field w-full" id="reception-customer-q" name="customer_q" value="{{ customer_q }}" maxlength="100" minlength="2" placeholder="نام یا شماره موبایل" required></div>
+      <button type="submit" class="btn-primary"><i data-lucide="search" aria-hidden="true"></i> جستجو</button>
+      {% if customer_q %}<a class="btn-secondary" href="{% url 'dashboard:home' %}#customer-lookup">پاک کردن</a>{% endif %}
+    </form>
+    {% if customer_q %}
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 mt-4">
+      {% for row in customer_rows %}
+      <article class="premium-card p-4 min-w-0">
+        <div class="flex items-center gap-2"><span class="text-lg font-semibold" aria-hidden="true">{{ row.customer.initials }}</span><div class="flex-1 min-w-0"><strong>{{ row.customer.full_name }}</strong><p class="text-sm text-ink-secondary" dir="ltr">{{ row.customer.phone|fa_num }}</p></div><span class="text-xs">{{ row.customer.get_status_display }}</span></div>
+        <dl class="grid grid-cols-2 gap-2 mt-3 text-sm">
+          <div><dt class="text-ink-secondary">تعداد مراجعه</dt><dd>{{ row.customer.total_visits|fa_num }}</dd></div>
+          <div><dt class="text-ink-secondary">آخرین مراجعه</dt><dd>{{ row.last_day|fa_num|default:"ثبت نشده" }}</dd></div>
+          <div><dt class="text-ink-secondary">آخرین خدمت</dt><dd>{{ row.customer.last_service|default:"ثبت نشده" }}</dd></div>
+          <div><dt class="text-ink-secondary">آخرین متخصص</dt><dd>{{ row.customer.last_staff|default:"ثبت نشده" }}</dd></div>
+        </dl>
+        <p class="text-sm mt-3">نوبت بعدی: {% if row.customer.next_at %}{{ row.next_day|fa_num }} · {{ row.customer.next_at|fa_time }} · {{ row.customer.next_service }}{% else %}ثبت نشده{% endif %}</p>
+        <div class="flex flex-wrap gap-2 mt-3">
+          <a class="btn-secondary" href="{% url 'customers:detail' pk=row.customer.pk %}">پرونده و سوابق</a>
+          {% if can_book %}<a class="btn-primary" href="{% url 'customers:detail' pk=row.customer.pk %}?book=1">ثبت نوبت</a>{% endif %}
+          <a class="btn-secondary" href="tel:{{ row.customer.phone }}">تماس</a>
+          {% if cash %}<a class="btn-secondary" href="{% url 'finance:checkout' customer_id=row.customer.pk %}">تسویه</a>{% endif %}
+        </div>
+      </article>
+      {% empty %}<p class="text-sm text-ink-secondary">مشتری مطابق جستجو پیدا نشد. حداقل دو کاراکتر وارد کنید.</p>{% endfor %}
+    </div>
+    {% endif %}
+  </section>
+  {% endif %}
+  {% if cash %}
+  <section class="maison-panel" aria-labelledby="reception-cash-title">
+    <div class="flex flex-wrap items-center justify-between gap-2"><h2 id="reception-cash-title" class="maison-panel__title">صندوق روزانه سالن</h2><span class="text-sm">{% if cash.close %}صندوق بسته شده{% else %}در انتظار بستن صندوق{% endif %}</span></div>
+    <p class="text-xs text-ink-secondary mt-2">خالص دریافتی ثبت‌شده امروز، پس از کسر استردادهای ثبت‌شده؛ نه سود سالن یا موجودی واقعی صندوق.</p>
+    <strong class="block text-2xl mt-2">{{ cash.total|fa_money }} <small>تومان</small></strong>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3">
+      <div class="premium-card p-3"><span class="text-sm">نقدی</span><strong class="block">{{ cash.cash|fa_money }} تومان</strong></div>
+      <div class="premium-card p-3"><span class="text-sm">کارت‌خوان</span><strong class="block">{{ cash.card|fa_money }} تومان</strong></div>
+      <div class="premium-card p-3"><span class="text-sm">انتقال بانکی</span><strong class="block">{{ cash.transfer|fa_money }} تومان</strong></div>
+    </div>
+    <p class="mt-3 text-sm">خدمات تکمیل‌شده امروز با مانده پرداخت: {{ cash.outstanding|fa_num }} مورد</p>
+    {% if cash.close %}<p class="text-sm mt-2">مغایرت ثبت‌شده: {{ cash.close.difference_toman|fa_money }} تومان</p>{% endif %}
+    {% if cash.changed_after_close %}<p role="status" class="text-sm mt-2">پس از بستن صندوق، دریافتی یا استرداد جدید ثبت شده است؛ گزارش را بررسی کنید.</p>{% endif %}
+    <div class="flex flex-wrap gap-2 mt-3">
+      <a class="btn-primary" href="{% url 'finance:checkout_customers' %}">دریافت وجه و فاکتور</a>
+      <a class="btn-secondary" href="{% url 'finance:invoices' %}?range=today&amp;status=outstanding">فاکتورهای دارای مانده</a>
+      <a class="btn-secondary" href="{% url 'finance:cash_close' %}">{% if cash.close %}مشاهده گزارش صندوق{% else %}بستن صندوق روزانه{% endif %}</a>
+    </div>
+  </section>
+  {% endif %}
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
     <section class="maison-panel min-w-0">
       <div class="flex items-center justify-between gap-2"><h2 class="maison-panel__title">نوبت‌های پیش رو</h2><a class="text-sm" href="{% url 'reception:desk' %}">میز پذیرش</a></div>
