@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta
 from django import forms
+from apps.core.widgets import JalaliDateWidget
 from django.contrib import messages
 from django.core.exceptions import ObjectDoesNotExist
 from django.core.paginator import Paginator
@@ -86,7 +87,7 @@ class WaitlistForm(forms.ModelForm):
         model = WaitlistEntry
         fields = ["customer", "service", "preferred_staff", "preferred_date", "time_note", "priority"]
         labels = {"customer":"مشتری","service":"خدمت","preferred_staff":"متخصص دلخواه","preferred_date":"تاریخ ترجیحی","time_note":"توضیح زمان ترجیحی","priority":"اولویت"}
-        widgets = {"preferred_date": forms.DateInput(attrs={"type":"date"}), "priority": forms.NumberInput(attrs={"min":1,"max":10})}
+        widgets = {"preferred_date": JalaliDateWidget(), "priority": forms.NumberInput(attrs={"min":1,"max":10})}
 
     def __init__(self, *args, salon, **kwargs):
         super().__init__(*args, **kwargs)
