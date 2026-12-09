@@ -36,7 +36,9 @@ from apps.expenses.models import Expense
 from apps.inventory.models import InventoryCategory, InventoryItem, StockMovement
 from apps.loyalty.models import LoyaltyPolicy, LoyaltyReward
 from apps.loyalty.automation import award_visit
-from apps.packages.models import ServicePackage
+from apps.packages.models import ServicePackage, CustomerPackage, PackageSessionUse
+from apps.packages.services import consume_package_session
+from apps.loyalty.memberships import buy_membership
 from apps.retention.models import Campaign, FollowUp, AutomationPolicy
 from apps.waitlist.models import WaitlistEntry
 
@@ -244,10 +246,39 @@ class Command(BaseCommand):
                 status='completed' if end<=now else ('checked_in' if start<=now else ('pending' if i%3==0 else 'confirmed'))
                 a=add(Appointment,min(start,now),customer=customers[i],staff=staff[i],service=service,start_at=start,end_at=end,status=status,price_toman=service.price_toman,notes=MARK,completed_at=end if status=='completed' else None,service_started_at=start if status in ('completed','checked_in') else None)
                 if status=='completed': completed.append(a)
+        packages = [add(ServicePackage,name=f'بسته مراقبتی {i+1}',price_toman=1500000+i*250000,session_count=3+i%4,validity_days=120,description=MARK) for i in range(10)]
+        # Reserve completed visits before checkout: package sessions must never
+        # receive a second invoice or appointment deposit.
+        from collections import defaultdict
+        visits = defaultdict(list)
+        for a in sorted(completed,key=lambda a:a.start_at):
+            visits[a.customer_id].append(a)
+        covered = {}
+        for i, customer in enumerate([c for c in customers if visits[c.pk]][:60]):
+            plan = packages[i%10]
+            appointments = visits[customer.pk][:1+i%plan.session_count]
+            cycle = buy_membership(salon=salon,customer_id=customer.pk,package_id=plan.pk,request_key=key(f'package-{i}'),actor=owner)
+            purchase = cycle.purchase
+            purchased = appointments[0].start_at - timedelta(minutes=15)
+            purchase.purchased_at = purchased
+            purchase.expires_at = purchased + timedelta(days=plan.validity_days)
+            # All uses must fall inside the purchase validity period; the
+            # service also checks that the package is valid at execution time.
+            purchase.save(update_fields=['purchased_at','expires_at','updated_at'])
+            stamp(purchase,purchased)
+            stamp(cycle,purchased)
+            for a in appointments:
+                if a.end_at > purchase.expires_at: continue
+                use = consume_package_session(purchase,a,actor=owner)
+                stamp(use,a.end_at)
+                covered[a.pk] = purchase.pk
         for i,a in enumerate(sorted(completed,key=lambda a:a.start_at)):
             entry=recognize_commission_for_appointment(a)
             if entry: stamp(entry,a.end_at)
             award_visit(a)
+            if a.pk in covered:
+                add(CustomerActivity,a.end_at,customer=a.customer,actor=owner,activity_type='appointment',title='مصرف جلسه پکیج',entity_type='appointment',entity_id=str(a.pk),metadata={'batch':MARK,'package_id':covered[a.pk]})
+                continue
             discount=a.price_toman//10 if i%11==0 else 0
             deposit=0
             if i%5==0:
@@ -321,12 +352,12 @@ class Command(BaseCommand):
                     settlement.settled_at=at(end_day,20)
                     settlement.save(update_fields=["settled_at"])
                     stamp(settlement,settlement.settled_at)
-        for kind,model in (("payment",Payment),("refund",Refund),("expense",Expense),("commission",CommissionSettlement),("staff_period",StaffPeriodPayment),("debt",SalonDebtPayment)):
+        for kind,model in (("payment",Payment),("refund",Refund),("expense",Expense),("commission",CommissionSettlement),("staff_period",StaffPeriodPayment),("debt",SalonDebtPayment),("package",CustomerPackage)):
             for row in model.objects.filter(salon=salon).iterator():
                 if kind=="payment" and row.paid_amount_toman<=0: continue
                 method=row.method if kind=="payment" else row.payment.method if kind=="refund" else "card"
                 account=cash_account if method=="cash" else bank_account
-                move=post_movement(salon=salon,kind=kind,source_id=row.pk,to_id=account.pk if kind=="payment" else None,from_id=None if kind=="payment" else account.pk,request_key=key(f"movement-{kind}-{row.pk}"),note=MARK,actor=owner)
+                move=post_movement(salon=salon,kind=kind,source_id=row.pk,to_id=account.pk if kind in ("payment","package") else None,from_id=None if kind in ("payment","package") else account.pk,request_key=key(f"movement-{kind}-{row.pk}"),note=MARK,actor=owner)
                 stamp(move,at(move.day,20))
         opening=cash_account.opening_toman
         for day in past:
@@ -349,8 +380,6 @@ class Command(BaseCommand):
             add(SpecialistTask,staff=staff[i%13],title=["پیگیری مشتری","کنترل مواد","آماده سازی میز","بررسی نوبت"][i%4],due_date=today+timedelta(days=i%30-15),completed=i%3==0,kind="work",priority="high" if i%5==0 else "normal")
         for i,c in enumerate(customers[:100]):
             add(FollowUp,customer=c,reason="پیگیری مراجعه آزمایشی",status="done" if i%3==0 else "open",next_follow_up_at=today+timedelta(days=i%14),assigned_to=staff[10+i%2])
-        for i in range(10):
-            add(ServicePackage,name=f"بسته مراقبتی {i+1}",price_toman=1500000+i*250000,session_count=3+i%4,validity_days=120,description=MARK)
         for i,segment in enumerate(Campaign.Segment.values):
             add(Campaign,title=f"کمپین آزمایشی {i+1}",segment=segment,message="متن نمایشی؛ ارسال ممنوع",status="draft",request_key=key(f"campaign-{i}"))
         for i in range(3):
@@ -366,6 +395,8 @@ class Command(BaseCommand):
             counts[model.__name__]=model.objects.filter(salon=salon).count()
         counts["Invoice"]=Invoice.objects.filter(salon=salon).count()
         counts["Payment"]=Payment.objects.filter(salon=salon).count()
+        counts['CustomerPackage']=CustomerPackage.objects.filter(salon=salon).count()
+        counts['PackageSessionUse']=PackageSessionUse.objects.filter(salon=salon).count()
         from apps.core.demo_seed.owner_validation import validate_owner_seed
         validate_owner_seed(salon, opts['customers'], opts['appointments'])
         return counts
