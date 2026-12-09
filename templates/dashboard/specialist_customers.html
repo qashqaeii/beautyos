@@ -1,0 +1,48 @@
+{% extends "layouts/app_shell.html" %}
+{% load static format_tags l10n %}
+{% block title %}مشتریان من{% endblock %}
+{% block shell_modifier %}sa-shell{% endblock %}
+{% block header_modifier %}sa-header{% endblock %}
+{% block page_title %}<span class="sa-title"><i data-lucide="users-round" aria-hidden="true"></i>مشتریان من</span>{% endblock %}
+{% block page_subtitle %}مدیریت ارتباط و سوابق خدمات مشتریان اختصاصی شما{% endblock %}
+{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/specialist-appointments.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-2">{% endblock %}
+{% block content %}
+<div class="sa-board sc-board">
+<section class="sa-kpis" aria-label="خلاصه مشتریان شخصی">
+<article class="sa-kpi sa-featured"><div><small>کل مشتریان من</small><strong>{{ stats.total|fa_num }}</strong></div><i data-lucide="users-round" aria-hidden="true"></i></article>
+<article class="sa-kpi"><div><small>مشتریان جدید ماه</small><strong>{{ stats.new|fa_num }}</strong></div><i data-lucide="user-plus" aria-hidden="true"></i></article>
+<article class="sa-kpi" title="حداقل دو خدمت تکمیل‌شده"><div><small>مراجعه تکراری</small><strong>{{ stats.returning|fa_num }}</strong></div><i data-lucide="heart-handshake" aria-hidden="true"></i></article>
+<article class="sa-kpi"><div><small>بدون خدمت تکمیل‌شده</small><strong>{{ stats.unserved|fa_num }}</strong></div><i data-lucide="calendar-clock" aria-hidden="true"></i></article>
+</section>
+<section class="sa-panel" aria-label="فهرست مشتریان">
+<form class="sa-filters sc-filters" method="get">
+<label class="sa-search"><span>جستجوی مشتری</span><span class="sa-searchbox"><i data-lucide="search" aria-hidden="true"></i><input name="q" value="{{ q }}" maxlength="100" placeholder="نام مشتری"></span></label>
+<label>وضعیت<select name="status">{% for key,label in statuses %}<option value="{{ key }}" {% if status_filter == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+<label>ترتیب<select name="sort"><option value="recent" {% if sort == 'recent' %}selected{% endif %}>آخرین نوبت</option><option value="name" {% if sort == 'name' %}selected{% endif %}>نام مشتری</option><option value="visits" {% if sort == 'visits' %}selected{% endif %}>تعداد خدمات</option></select></label>
+<button class="sa-apply" type="submit">اعمال</button><a class="sa-clear" href="{% url 'dashboard:specialist_section' section='customers' %}" aria-label="پاک کردن فیلترها" title="پاک کردن فیلترها"><i data-lucide="rotate-ccw" aria-hidden="true"></i></a>
+</form>
+<div class="sa-table-wrap"><table class="sa-table"><thead><tr><th>نام مشتری</th><th>آخرین نوبت</th><th>خدمات تکمیل‌شده</th><th>وضعیت</th><th>سوابق</th></tr></thead><tbody>
+{% for row in page %}<tr>
+<td data-label="مشتری"><strong><i data-lucide="user-round" aria-hidden="true"></i>{{ row.customer__full_name }}</strong></td>
+<td data-label="آخرین نوبت">{{ row.last_booking|fa_jalali }} <small class="sc-time">{{ row.last_booking|fa_time }}</small></td>
+<td data-label="خدمات تکمیل‌شده">{{ row.visits|fa_num }}</td>
+<td data-label="وضعیت">{% if row.visits >= 2 %}<span class="sa-status sa-completed">مراجعه تکراری</span>{% elif row.visits %}<span class="sa-status sa-confirmed">دارای سابقه</span>{% else %}<span class="sa-status sa-pending">بدون خدمت تکمیل‌شده</span>{% endif %}</td>
+<td data-label="سوابق"><a class="sa-eye" href="?{{ query }}&amp;page={{ page.number|unlocalize }}&amp;history={{ row.customer_id|unlocalize }}" aria-label="سوابق {{ row.customer__full_name }}" title="سوابق خدمات"><i data-lucide="history" aria-hidden="true"></i></a></td>
+</tr>{% empty %}<tr class="sa-empty"><td colspan="5"><i data-lucide="users-round" aria-hidden="true"></i><strong>مشتری یافت نشد</strong><small>فیلترها را تغییر دهید یا پس از ثبت نوبت دوباره بررسی کنید.</small></td></tr>{% endfor %}
+</tbody></table></div>
+<footer class="sa-footer"><span>{% if page.paginator.count %}نمایش {{ page.start_index|fa_num }} تا {{ page.end_index|fa_num }} از {{ page.paginator.count|fa_num }} مشتری{% else %}۰ مشتری{% endif %}</span><nav aria-label="صفحه‌بندی">{% if page.has_previous %}<a href="?{{ query }}&amp;page={{ page.previous_page_number|unlocalize }}">قبلی</a>{% endif %}<span>{{ page.number|fa_num }} از {{ page.paginator.num_pages|fa_num }}</span>{% if page.has_next %}<a href="?{{ query }}&amp;page={{ page.next_page_number|unlocalize }}">بعدی</a>{% endif %}</nav></footer>
+</section></div>
+{% endblock %}
+{% block app_overlays %}
+{% if history_customer %}
+<dialog id="sc-history" class="sc-dialog" aria-labelledby="sc-history-title" data-return="{{ close_url }}">
+<header><div><h2 id="sc-history-title">{{ history_customer.customer__full_name }}</h2><p>سوابق خدمات نزد شما</p></div><a href="{{ close_url }}" aria-label="بستن" class="sa-eye"><i data-lucide="x" aria-hidden="true"></i></a></header>
+<div class="sc-dialog-body"><div class="sc-history-metrics"><div><small>خدمات تکمیل‌شده</small><strong>{{ history_customer.visits|fa_num }}</strong></div><div><small>آخرین نوبت</small><strong>{{ history_customer.last_booking|fa_jalali }}</strong></div></div>
+<h3>تاریخچه خدمات</h3>
+{% for item in history_page %}<article class="sc-history-item"><div><strong>{{ item.service.name }}</strong><span>{{ item.start_at|fa_jalali_datetime }}</span></div><span class="sa-status sa-{{ item.status }}">{{ item.get_status_display }}</span>{% if item.specialist_notes and item.status == 'completed' or item.specialist_notes and item.status == 'checked_in' %}<p>{{ item.specialist_notes }}</p>{% endif %}</article>{% endfor %}
+<nav class="sa-footer" aria-label="صفحه‌بندی سوابق">{% if history_page.has_previous %}<a href="{{ close_url }}&amp;history={{ history_customer.customer_id|unlocalize }}&amp;history_page={{ history_page.previous_page_number|unlocalize }}">قبلی</a>{% endif %}<span>{{ history_page.number|fa_num }} از {{ history_page.paginator.num_pages|fa_num }}</span>{% if history_page.has_next %}<a href="{{ close_url }}&amp;history={{ history_customer.customer_id|unlocalize }}&amp;history_page={{ history_page.next_page_number|unlocalize }}">بعدی</a>{% endif %}</nav>
+</div><footer><a class="sa-apply" href="{{ close_url }}">بستن</a></footer></dialog>
+<script defer src="{% static 'js/specialist-customer-history.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
+<noscript><style>#sc-history{display:block;position:relative;margin:16px auto}</style></noscript>
+{% endif %}
+{% endblock %}

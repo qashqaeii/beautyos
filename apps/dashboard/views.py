@@ -257,11 +257,8 @@ def specialist_section(request, section):
         from apps.dashboard.personal_appointments import render_appointments
         return render_appointments(request, profile, own)
     elif section == "customers":
-        rows = (own.filter(customer__salon=request.salon, customer__is_deleted=False)
-                .exclude(status__in=[Appointment.Status.CANCELLED, Appointment.Status.NO_SHOW])
-                .values("customer_id", "customer__full_name")
-                .annotate(visits=Count("pk", filter=Q(status=Appointment.Status.COMPLETED)),
-                          last_booking=Max("start_at")).order_by("customer__full_name", "customer_id"))
+        from apps.dashboard.personal_customers import render_customers
+        return render_customers(request, profile, own)
     elif section == "services":
         rows = profile.services.filter(salon=request.salon, is_deleted=False, is_active=True).order_by("name", "pk")
     elif section == "hours":
