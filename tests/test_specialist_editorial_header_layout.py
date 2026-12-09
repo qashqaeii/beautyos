@@ -10,3 +10,7 @@ def test_specialist_editorial_has_independent_art_region():
     assert "grid-column:2;grid-row:1" in css
     assert "grid-column:3;grid-row:1" in css
     assert "radial-gradient" in css
+
+    assert ".sp-editorial-art::before" in css
+    assert ":has(.maison-page-actions:empty)" in css
+    assert "background-size:cover" in css
