@@ -15,7 +15,7 @@
         <p class="text-sm mt-3">نوبت بعدی: {% if row.customer.next_at %}{{ row.next_day|fa_num }} · {{ row.customer.next_at|fa_time }} · {{ row.customer.next_service }}{% else %}ثبت نشده{% endif %}</p>
         <div class="flex flex-wrap gap-2 mt-3">
           <a class="btn-secondary" href="{% url 'customers:detail' pk=row.customer.pk %}">پرونده و سوابق</a>
-          {% if can_book %}<a class="btn-primary" href="{% url 'customers:detail' pk=row.customer.pk %}?book=1">ثبت نوبت</a>{% endif %}
+          {% if can_book %}<a class="btn-primary" href="{% url 'dashboard:home' %}?book=1&amp;customer={{ row.customer.pk }}&amp;customer_q={{ customer_q|urlencode }}">ثبت نوبت</a>{% endif %}
           <a class="btn-secondary" href="tel:{{ row.customer.phone }}">تماس</a>
           {% if cash %}<a class="btn-secondary" href="{% url 'finance:checkout' customer_id=row.customer.pk %}">تسویه</a>{% endif %}
         </div>
