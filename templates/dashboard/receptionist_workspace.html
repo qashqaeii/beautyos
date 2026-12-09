@@ -11,10 +11,11 @@
 {% endif %}{% endblock %}
 {% block content %}
 <div class="space-y-5 receptionist-workspace" dir="rtl" data-salon="{{ active_salon.pk }}" data-day="{{ today_iso }}" data-refresh-url="{% url 'dashboard:home' %}"
-  x-data="{ bookOpen: {{ book_modal_open|yesno:'true,false' }}, closeModals() { if (!this.bookOpen) return; this.bookOpen = false; window.location.replace('{{ booking_return_path|default_if_none:""|escapejs }}' || '{% url 'dashboard:home' %}'); } }"
-  x-effect="document.documentElement.classList.toggle('app-modal-open', bookOpen)"
+  x-data="{ createOpen: {{ create_modal_open|yesno:'true,false' }}, closeCreate() { if (!this.createOpen) return; this.createOpen = false; window.location.replace('{% url "dashboard:home" %}'); }, bookOpen: {{ book_modal_open|yesno:'true,false' }}, closeModals() { if (!this.bookOpen) return; this.bookOpen = false; window.location.replace('{{ booking_return_path|default_if_none:""|escapejs }}' || '{% url 'dashboard:home' %}'); } }"
+  x-effect="document.documentElement.classList.toggle('app-modal-open', bookOpen || createOpen)"
   @beautyos-close-modal.window="closeModals()"
-  @keydown.escape.window="bookOpen && !window.__beautyosJalaliCalendarOpen && closeModals()">
+  @beautyos-close-create-modal.window="closeCreate()"
+  @keydown.escape.window="!window.__beautyosJalaliCalendarOpen && (createOpen ? closeCreate() : (bookOpen && closeModals()))">
   <p id="rw-refresh-status" class="text-xs text-ink-secondary" role="status">به‌روزرسانی خودکار فعال است.</p>
   {% include "dashboard/partials/rw_metrics.html" %}
   {% include "dashboard/partials/rw_assistant.html" %}
@@ -119,6 +120,7 @@
       </div><button class="btn-primary mt-3" type="submit">ذخیره چک‌لیست</button> <a class="btn-secondary mt-3" href="{% url 'dashboard:reception_operations' %}">سوابق و تحویل شیفت</a>
     </form>
   </section>
+  {% if reception_customer_create %}{% include "customers/partials/customer_create_modal.html" %}{% endif %}
   {% if can_book_appointment and appointment_form %}
   {% include "appointments/partials/appointment_booking_modal.html" %}
   {% endif %}
