@@ -8,6 +8,7 @@ from apps.accounts.models import User
 def test_login_phone_step_redirects_verify(client, settings, monkeypatch):
     settings.DEBUG = True
     phone = "+989121111111"
+    User.objects.create_user(phone=phone)
     response = client.post(reverse("accounts:login"), {"step": "phone", "phone": "09121111111"})
     assert response.status_code == 302
     assert response.url == reverse("accounts:verify")
