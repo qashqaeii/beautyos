@@ -1,16 +1,12 @@
 {% extends "layouts/app_shell.html" %}
-{% load format_tags %}
-{% block header_modifier %}dashboard-lite-app-header{% endblock %}
-{% block workspace_header %}{% endblock %}
-{% block page_title %}{% endblock %}
-{% block page_subtitle %}{% endblock %}
-{% block mobile_header %}{% endblock %}
+{% load static format_tags %}
+{% block title %}لیست انتظار{% endblock %}
+{% block page_title %}لیست انتظار{% endblock %}
+{% block page_subtitle %}مدیریت ظرفیت و تأیید نوبت‌ها{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/reception-pages.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">{% endblock %}
 {% block content %}
-<div class="waitlist-page mx-auto w-full max-w-3xl pb-24 md:pb-8">
-  <header class="waitlist-page__hero dashboard-enter">
-    <h1 class="waitlist-page__title">لیست انتظار</h1>
-    <p class="waitlist-page__count tabular-nums">{{ queue_count|fa_num }} نوبت در انتظار تأیید</p>
-  </header>
+<div class="waitlist-page rp-page pb-24 md:pb-8">
+
 
   <section class="maison-panel mb-4">
     <h2 class="maison-panel__title">ثبت درخواست انتظار</h2>
@@ -26,19 +22,19 @@
     <div class="divide-y divide-line mt-3">
     {% for row in rows %}
       <article class="py-4 min-w-0">
-        <div class="flex flex-wrap items-center gap-2"><a class="font-semibold" href="{% url 'customers:detail' pk=row.entry.customer_id %}">{{ row.entry.customer.full_name }}</a><span class="text-xs">اولویت {{ row.entry.priority|fa_num }}</span></div>
+        <div class="flex flex-wrap items-center gap-2"><a class="font-semibold" href="{% url 'customers:detail' pk=row.entry.customer_id %}">{{ row.entry.customer.full_name }}</a><span class="rp-status">اولویت {{ row.entry.priority|fa_num }}</span></div>
         <p class="text-sm mt-2">{{ row.entry.service.name }}{% if row.entry.preferred_staff %} · {{ row.entry.preferred_staff.full_display_name }}{% endif %}{% if row.entry.preferred_date %} · {{ row.entry.preferred_date|fa_jalali }}{% else %} · پیشنهادهای امروز{% endif %}</p>
         {% if row.entry.time_note %}<p class="text-sm text-ink-secondary">{{ row.entry.time_note }}</p>{% endif %}
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
         {% for slot in row.slots %}
-          <form class="premium-card p-3" method="post" action="{% url 'waitlist:book' pk=row.entry.pk staff_id=slot.staff.pk %}">{% csrf_token %}<input type="hidden" name="start" value="{{ slot.iso }}"><p class="text-sm">{{ slot.staff.full_display_name }}</p><strong class="block">{{ slot.start|fa_time }} تا {{ slot.end|fa_time }}</strong><button class="btn-primary mt-2" type="submit">رزرو پس از هماهنگی مشتری</button></form>
+          <form class="premium-card rp-slot" method="post" action="{% url 'waitlist:book' pk=row.entry.pk staff_id=slot.staff.pk %}">{% csrf_token %}<input type="hidden" name="start" value="{{ slot.iso }}"><p class="text-sm">{{ slot.staff.full_display_name }}</p><strong class="block">{{ slot.start|fa_time }} تا {{ slot.end|fa_time }}</strong><button class="btn-primary mt-2" type="submit">رزرو پس از هماهنگی مشتری</button></form>
         {% empty %}<p class="text-sm text-ink-secondary">بازه پیشنهادی در تاریخ موردنظر یافت نشد.</p>{% endfor %}
         </div>
         <form method="post" action="{% url 'waitlist:close' pk=row.entry.pk %}" class="mt-2">{% csrf_token %}<button class="btn-secondary" type="submit">بستن درخواست</button></form>
       </article>
     {% empty %}<p class="text-sm py-4">درخواست انتظار فعالی ثبت نشده است.</p>{% endfor %}
     </div>
-    <nav class="flex gap-3 mt-3" aria-label="صفحات درخواست‌ها">{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">قبلی</a>{% endif %}<span>{{ page.number|fa_num }} از {{ page.paginator.num_pages|fa_num }}</span>{% if page.has_next %}<a href="?page={{ page.next_page_number }}">بعدی</a>{% endif %}</nav>
+    <nav class="rp-pagination" aria-label="صفحات درخواست‌ها">{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">قبلی</a>{% endif %}<span>{{ page.number|fa_num }} از {{ page.paginator.num_pages|fa_num }}</span>{% if page.has_next %}<a href="?page={{ page.next_page_number }}">بعدی</a>{% endif %}</nav>
   </section>
   <section class="waitlist-queue-panel dashboard-enter">
     <h2 class="maison-panel__title mb-3">نوبت‌های در انتظار تأیید</h2>
