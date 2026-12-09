@@ -20,7 +20,9 @@ def test_specialist_editorial_art_is_decorative_and_actions_remain_live():
     assert "--sp-art-scale:1.99" in css
     assert "--sp-art-scale:1.25" in css
     assert "background-size:auto calc(var(--sp-art-height)" in css
-    assert "../images/specialist-editorial/workspace.webp" in css
+    assert "../images/specialist-editorial/workspace.webp" not in css
+    assert '[data-specialist-editorial="workspace"] .sp-editorial-art{display:none!important;}' in css
+    assert "request.resolver_match.url_name != 'specialist_workspace'" in (root / "templates/layouts/app_shell.html").read_text(encoding="utf-8")
     assert "maison-unified-header:not(:has" not in css
     assert "background:var(--sp-editorial-art) center/contain" in css
     assert "100% 100%" not in css

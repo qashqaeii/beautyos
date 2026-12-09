@@ -10,7 +10,6 @@
 .specialist-shell[data-specialist-editorial="requests"]{--sp-editorial-art:url('../images/HEADER/requests.webp');--sp-art-scale:1.35;--sp-art-offset:1%}
 .specialist-shell[data-specialist-editorial="services"]{--sp-editorial-art:url('../images/HEADER/services.webp');--sp-art-scale:1.25;--sp-art-offset:1%}
 .specialist-shell[data-specialist-editorial="tasks"]{--sp-editorial-art:url('../images/HEADER/tasks.webp');--sp-art-scale:1.12;--sp-art-offset:2%}
-.specialist-shell[data-specialist-editorial="workspace"]{--sp-editorial-art:url('../images/specialist-editorial/workspace.webp');--sp-art-scale:1;--sp-art-offset:0%}
 .specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-unified-header,.appt-month-page-head){
  --sp-header-background:url('../images/HEADER/header-background.webp');
  --sp-header-wave:url('../images/HEADER/header-wave.webp');
@@ -38,19 +37,6 @@
  background-position:center calc(50% + var(--sp-art-offset,0%));
 }
 .specialist-shell .sp-editorial-art::after{content:none}
-.specialist-shell[data-specialist-editorial="workspace"] .sp-editorial-art::before{
- background-size:contain;
- /* The legacy workspace still life is opaque, unlike the new alpha assets.
-    Feather all four edges so its painted surface blends with the shared silk. */
- -webkit-mask-image:linear-gradient(to right,transparent 0%,#000 18%,#000 82%,transparent 100%),linear-gradient(to bottom,transparent 0%,#000 14%,#000 78%,transparent 100%);
- -webkit-mask-composite:source-in;
- mask-image:linear-gradient(to right,transparent 0%,#000 18%,#000 82%,transparent 100%),linear-gradient(to bottom,transparent 0%,#000 14%,#000 78%,transparent 100%);
- mask-composite:intersect;
- inset:0;
-}
-.specialist-shell[data-specialist-editorial="workspace"] .sp-editorial-art{
- width:min(100%, 340px);justify-self:center;
-}
 .specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-unified-header__primary,.editorial-calendar-heading){grid-column:1;grid-row:1;min-width:0;max-width:none!important;position:relative;z-index:1;display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
 .specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-unified-header__actions,.editorial-calendar-heading__actions){grid-column:1/-1;grid-row:2;min-width:0;max-width:none!important;justify-content:flex-end;position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:8px;width:100%!important}
 .specialist-shell .maison-page-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;width:100%}
@@ -96,4 +82,11 @@
  .specialist-shell .sp-header-icon,.specialist-shell .editorial-calendar-heading__icon{flex-basis:20px!important;width:20px!important;height:20px!important}
  .specialist-shell .sp-header-icon svg,.specialist-shell .editorial-calendar-heading__icon svg{width:20px!important;height:20px!important}
 }
+}
+
+/* Workspace deliberately has no foreground artwork; retain shared silk layers. */
+@media screen {
+.specialist-shell[data-specialist-editorial="workspace"] .maison-unified-header{grid-template-columns:minmax(0,1fr)!important;}
+.specialist-shell[data-specialist-editorial="workspace"] .sp-editorial-art{display:none!important;}
+.specialist-shell[data-specialist-editorial="workspace"] .maison-unified-header__actions{grid-column:1/-1;grid-row:2;}
 }
