@@ -2,6 +2,7 @@
 from datetime import timedelta
 
 from django import forms
+from apps.core.widgets import JalaliDateWidget
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
@@ -44,7 +45,7 @@ class HandoverForm(forms.Form):
 class TaskForm(forms.Form):
     assignee = MemberChoice(queryset=SalonMembership.objects.none(), label="مسئول انجام")
     title = forms.CharField(max_length=160, label="عنوان وظیفه")
-    due_on = forms.DateField(label="مهلت انجام", widget=forms.DateInput(attrs={"type": "date"}))
+    due_on = forms.DateField(label="مهلت انجام", widget=JalaliDateWidget())
     def __init__(self, *args, request, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["assignee"].queryset = eligible_members(request.salon).select_related("user")
