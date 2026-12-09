@@ -156,7 +156,7 @@
         <div class="divide-y divide-line mt-3">
           {% for candidate in row.candidates %}
           <div class="py-2"><a class="font-medium text-sm" href="{% url 'customers:detail' pk=candidate.customer_id %}">{{ candidate.customer.full_name }}</a><p class="text-xs text-ink-secondary">اولویت {{ candidate.priority|fa_num }}{% if candidate.time_note %} · {{ candidate.time_note }}{% endif %}</p>
-          <div class="flex flex-wrap gap-2 mt-2">{% if candidate.customer.marketing_consent %}<a class="btn-secondary" href="tel:{{ candidate.customer.phone }}">تماس</a>{% endif %}{% if can_book %}<a class="btn-secondary" href="{% url 'customers:detail' pk=candidate.customer_id %}?book=1">بررسی و رزرو</a>{% endif %}</div></div>
+          <div class="flex flex-wrap gap-2 mt-2">{% if candidate.customer.marketing_consent %}<a class="btn-secondary" href="tel:{{ candidate.customer.phone }}">تماس</a>{% endif %}{% if can_book %}<form method="post" action="{% url 'waitlist:book' pk=candidate.pk staff_id=row.appointment.staff_id %}">{% csrf_token %}<input type="hidden" name="start" value="{{ row.appointment.start_at|date:'c' }}"><button class="btn-secondary" type="submit">رزرو پس از هماهنگی مشتری</button></form>{% endif %}</div></div>
           {% empty %}<p class="text-xs text-ink-secondary py-2">مشتری متناسب در لیست انتظار ثبت نشده است.</p>{% endfor %}
         </div>
         {% if can_book %}<a class="block text-sm mt-3" href="{% url 'reception:desk' %}?book=1&amp;service={{ row.appointment.service_id }}&amp;staff={{ row.appointment.staff_id }}">بررسی ظرفیت و ثبت نوبت</a>{% endif %}
