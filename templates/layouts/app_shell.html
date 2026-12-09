@@ -47,6 +47,7 @@
           <p class="maison-page-subtitle">{% block page_subtitle %}{% endblock %}</p>
         </div>
       </div>
+      {% if active_membership.role == 'specialist' %}<span class="sp-editorial-art" aria-hidden="true"></span>{% endif %}
       <div class="maison-unified-header__actions">
         <div class="maison-page-actions">
           {% block page_actions %}{% endblock %}
