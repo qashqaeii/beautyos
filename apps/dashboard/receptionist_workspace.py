@@ -6,6 +6,8 @@ from django.db.models import Count, Q
 from django.shortcuts import render
 from apps.customers.models import Customer
 from apps.dashboard.models import ReceptionLead
+from apps.dashboard.reception_assistant import recommendations, checklist_context
+from apps.core.utils.phone import normalize_iran_mobile
 from apps.loyalty.models import LoyaltyAccount
 from apps.loyalty.tiers import tier_for_points
 from apps.customers.queries import filter_customers
@@ -98,6 +100,7 @@ def render_receptionist_workspace(request):
                            reverse("waitlist:queue"),
                            scoped.filter(status=status.CANCELLED, start_at__gte=now, start_at__lt=end).count()))
     can_leads = can_customers and has_permission(membership, P_CUSTOMER_CREATE) and has_permission(membership, P_CUSTOMER_UPDATE)
+    due_leads = 0
     if can_leads:
         lead_url = reverse("dashboard:reception_leads")
         actions.append(item("درخواست‌های مشتریان", "inbox", lead_url))
@@ -140,7 +143,12 @@ def render_receptionist_workspace(request):
     customer_q = request.GET.get("customer_q", "").strip()[:100] if can_customers else ""
     customer_rows = []
     if len(customer_q) >= 2:
-        customers = list(filter_customers(request.salon, q=customer_q, ordering="name")[:8])
+        query = customer_q.translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789"))
+        try:
+            query = normalize_iran_mobile(query)
+        except ValueError:
+            pass
+        customers = list(filter_customers(request.salon, q=query, ordering="name")[:8])
         ids = [customer.pk for customer in customers]
         appointments = scoped.filter(customer_id__in=ids).select_related("service", "staff")
         # Correlated lookups keep each preview bounded, even for long-lived customers.
@@ -167,6 +175,8 @@ def render_receptionist_workspace(request):
                     "next_day": to_jalali(timezone.localtime(customer.next_at).date()) if customer.next_at else "",
                 })
     return render(request, "dashboard/receptionist_workspace.html", {
+        "assistant_rows": recommendations(stats=stats, staff_rows=staff_rows, opportunities=opportunities, cash=cash, followup_count=followup_count, due_leads=due_leads, rebook_rows=rebook_rows),
+        "checklist_groups": checklist_context(request, today),
         "staff_rows": staff_rows, "updated_at": now, "opportunities": opportunities,
         "cash": cash, "customer_q": customer_q, "customer_rows": customer_rows, "rebook_rows": rebook_rows,
         "today_jalali": today_jalali_label(), "stats": stats, "metrics": metrics,
