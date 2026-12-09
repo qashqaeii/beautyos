@@ -296,14 +296,14 @@ class VerifyOTPView(View):
 
         if user.is_active and user.is_superuser:
             return reverse("platform_admin:overview")
-        membership = SalonMembership.objects.filter(user=user, is_active=True, salon__is_active=True).order_by("-created_at").first()
+        membership = SalonMembership.objects.filter(user=user, is_active=True, salon__is_active=True, salon_id=request.session.get("active_salon_id")).first()
         if membership:
             if membership.role == SalonMembership.Role.SPECIALIST:
                 return reverse("dashboard:specialist_workspace")
             if membership.role == SalonMembership.Role.RECEPTIONIST:
                 from apps.dashboard.nav import can_see_reception
                 if can_see_reception(membership):
-                    return reverse("dashboard:reception")
+                    return reverse("reception:desk")
             return reverse("dashboard:home")
         return reverse("salons_onboarding:create")
 
