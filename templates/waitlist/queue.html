@@ -37,7 +37,7 @@
     <nav class="rp-pagination" aria-label="صفحات درخواست‌ها">{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">قبلی</a>{% endif %}<span>{{ page.number|fa_num }} از {{ page.paginator.num_pages|fa_num }}</span>{% if page.has_next %}<a href="?page={{ page.next_page_number }}">بعدی</a>{% endif %}</nav>
   </section>
   <section class="waitlist-queue-panel dashboard-enter">
-    <h2 class="maison-panel__title mb-3">نوبت‌های در انتظار تأیید</h2>
+    <h2 class="maison-panel__title mb-3">{{ queue_count|fa_num }} نوبت در انتظار تأیید</h2>
     {% if messages %}
     <div class="waitlist-queue-panel__messages mb-3 space-y-2">
       {% for message in messages %}
