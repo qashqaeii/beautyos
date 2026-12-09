@@ -131,6 +131,8 @@ def management(request):
         links.append({"title": "نمونه‌کارها", "url": reverse("portfolio:list"), "icon": "images"})
     descriptions = {
         "clipboard-check": "بررسی درخواست‌های مرخصی، شیفت و تسویه",
+        "clipboard-list": "وظایف تیم و گزارش تحویل شیفت",
+        "inbox": "درخواست‌های مشتریان و نرخ تبدیل",
         "user-round": "پروفایل، ساعات کاری و دسترسی تیم",
         "users": "پرونده، سوابق و ارتباط با مشتریان",
         "scissors": "تعرفه، مدت و دسته‌بندی خدمات",
@@ -146,10 +148,10 @@ def management(request):
     for link in links:
         link["description"] = descriptions.get(link["icon"], "")
     group_specs = (
-        ("مدیریت افراد", "users-round", ("user-round", "users", "user-plus", "clipboard-check")),
+        ("مدیریت افراد", "users-round", ("user-round", "users", "user-plus", "clipboard-check", "clipboard-list")),
         ("مدیریت مالی", "wallet", ("wallet", "receipt", "percent")),
         ("خدمات و عملیات", "briefcase-business", ("scissors", "boxes")),
-        ("توسعه و برندینگ", "sparkles", ("gem", "images", "building-2")),
+        ("توسعه و برندینگ", "sparkles", ("gem", "images", "building-2", "inbox")),
     )
     by_icon = {link["icon"]: link for link in links}
     groups = []
