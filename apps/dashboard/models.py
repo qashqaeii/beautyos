@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 from apps.core.models import TimeStampedModel
 from apps.core.tenant import TenantModelMixin
@@ -31,3 +32,35 @@ class ReceptionLead(TenantModelMixin, TimeStampedModel):
 
     class Meta:
         indexes = [models.Index(fields=["salon", "status", "follow_up_on"], name="dash_lead_due_idx")]
+
+
+class ReceptionDayChecklist(TenantModelMixin, TimeStampedModel):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    day = models.DateField()
+    checked = models.JSONField(default=list, blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["salon", "user", "day"], name="dash_checklist_user_day")]
+
+
+class ReceptionHandover(TenantModelMixin, TimeStampedModel):
+    sender = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="sent_reception_handovers")
+    recipient = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="received_reception_handovers")
+    day = models.DateField()
+    note = models.TextField(max_length=2000)
+    checklist_snapshot = models.JSONField(default=list, blank=True)
+    received_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["salon", "recipient", "received_at"], name="dash_handover_inbox_idx")]
+
+
+class ReceptionTask(TenantModelMixin, TimeStampedModel):
+    creator = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="created_reception_tasks")
+    assignee = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="assigned_reception_tasks")
+    title = models.CharField(max_length=160)
+    due_on = models.DateField()
+    completed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["salon", "assignee", "due_on"], name="dash_task_due_idx")]
