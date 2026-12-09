@@ -1,0 +1,128 @@
+"""Persistent operational handovers and assigned tasks; no financial mutations."""
+from datetime import timedelta
+
+from django import forms
+from django.contrib import messages
+from django.core.exceptions import PermissionDenied
+from django.core.paginator import Paginator
+from django.db import transaction
+from django.db.models import Q
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+from django.views.decorators.http import require_http_methods
+
+from apps.dashboard.models import ReceptionDayChecklist, ReceptionHandover, ReceptionTask
+from apps.salons.decorators import salon_required
+from apps.salons.models import SalonMembership
+from apps.salons.permissions_policy import P_APPOINTMENT_VIEW, has_permission
+
+
+def eligible_members(salon):
+    return SalonMembership.objects.filter(salon=salon, is_active=True, user__is_active=True,
+        role__in=[SalonMembership.Role.RECEPTIONIST, SalonMembership.Role.MANAGER, SalonMembership.Role.OWNER])
+
+
+def member_label(member):
+    return member.user.full_name or member.user.display_phone
+
+
+class MemberChoice(forms.ModelChoiceField):
+    def label_from_instance(self, obj):
+        return member_label(obj)
+
+
+class HandoverForm(forms.Form):
+    recipient = MemberChoice(queryset=SalonMembership.objects.none(), label="تحویل به")
+    note = forms.CharField(max_length=2000, label="شرح کارهای باقی‌مانده", widget=forms.Textarea(attrs={"rows": 4}))
+    def __init__(self, *args, request, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["recipient"].queryset = eligible_members(request.salon).exclude(user=request.user).select_related("user")
+        for field in self.fields.values():
+            field.widget.attrs["class"] = "input-field"
+
+
+class TaskForm(forms.Form):
+    assignee = MemberChoice(queryset=SalonMembership.objects.none(), label="مسئول انجام")
+    title = forms.CharField(max_length=160, label="عنوان وظیفه")
+    due_on = forms.DateField(label="مهلت انجام", widget=forms.DateInput(attrs={"type": "date"}))
+    def __init__(self, *args, request, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["assignee"].queryset = eligible_members(request.salon).select_related("user")
+        self.fields["assignee"].initial = request.membership.pk
+        for field in self.fields.values():
+            field.widget.attrs["class"] = "input-field"
+
+    def clean_due_on(self):
+        day = self.cleaned_data["due_on"]
+        today = timezone.localdate()
+        if not today <= day <= today + timedelta(days=365):
+            raise forms.ValidationError("مهلت باید از امروز تا یک سال آینده باشد.")
+        return day
+
+
+def _pk(request):
+    raw = request.POST.get("item_id", "")
+    return int(raw) if raw.isascii() and raw.isdigit() and 0 < len(raw) <= 18 else 0
+
+
+@salon_required
+@require_http_methods(["GET", "POST"])
+def operations(request):
+    membership = request.membership
+    if (not membership or not has_permission(membership, P_APPOINTMENT_VIEW)
+            or membership.role not in [SalonMembership.Role.RECEPTIONIST, SalonMembership.Role.MANAGER, SalonMembership.Role.OWNER]):
+        raise PermissionDenied
+    salon, user = request.salon, request.user
+    today = timezone.localdate()
+    handovers = ReceptionHandover.scoped(salon)
+    tasks = ReceptionTask.scoped(salon)
+    handover_form = HandoverForm(request=request)
+    task_form = TaskForm(request=request, initial={"due_on": today})
+    if request.method == "POST":
+        action = request.POST.get("action")
+        if action == "handover":
+            handover_form = HandoverForm(request.POST, request=request)
+            if handover_form.is_valid():
+                with transaction.atomic():
+                    recipient = eligible_members(salon).select_for_update().filter(pk=handover_form.cleaned_data["recipient"].pk).exclude(user=user).first()
+                    if not recipient:
+                        raise PermissionDenied
+                    checklist = ReceptionDayChecklist.scoped(salon).filter(user=user, day=today).first()
+                    ReceptionHandover.objects.create(salon=salon, sender=user, recipient=recipient.user, day=today,
+                        note=handover_form.cleaned_data["note"], checklist_snapshot=checklist.checked if checklist else [])
+                messages.success(request, "گزارش تحویل ثبت شد.")
+                return redirect("dashboard:reception_operations")
+        elif action == "task":
+            task_form = TaskForm(request.POST, request=request)
+            if task_form.is_valid():
+                with transaction.atomic():
+                    assignee = eligible_members(salon).select_for_update().filter(pk=task_form.cleaned_data["assignee"].pk).first()
+                    if not assignee:
+                        raise PermissionDenied
+                    ReceptionTask.objects.create(salon=salon, creator=user, assignee=assignee.user,
+                        title=task_form.cleaned_data["title"], due_on=task_form.cleaned_data["due_on"])
+                messages.success(request, "وظیفه ثبت شد.")
+                return redirect("dashboard:reception_operations")
+        elif action == "receive":
+            row = get_object_or_404(handovers.filter(recipient=user), pk=_pk(request))
+            handovers.filter(pk=row.pk, recipient=user, received_at__isnull=True).update(received_at=timezone.now(), updated_at=timezone.now())
+            return redirect("dashboard:reception_operations")
+        elif action == "complete":
+            row = get_object_or_404(tasks.filter(assignee=user), pk=_pk(request))
+            tasks.filter(pk=row.pk, assignee=user, completed_at__isnull=True).update(completed_at=timezone.now(), updated_at=timezone.now())
+            return redirect("dashboard:reception_operations")
+        else:
+            messages.error(request, "عملیات معتبر نیست.")
+    is_manager = membership.role in [SalonMembership.Role.OWNER, SalonMembership.Role.MANAGER]
+    visible_handovers = handovers if is_manager else handovers.filter(Q(sender=user) | Q(recipient=user))
+    visible_tasks = tasks if is_manager else tasks.filter(Q(creator=user) | Q(assignee=user))
+    checklists = ReceptionDayChecklist.scoped(salon)
+    if not is_manager:
+        checklists = checklists.filter(user=user)
+    return render(request, "dashboard/reception_operations.html", {
+        "handover_form": handover_form, "task_form": task_form,
+        "handovers": Paginator(visible_handovers.select_related("sender","recipient").order_by("-created_at","-pk"), 15).get_page(request.GET.get("handover_page")),
+        "tasks": Paginator(visible_tasks.select_related("creator","assignee").order_by("completed_at","due_on","pk"), 15).get_page(request.GET.get("task_page")),
+        "checklists": checklists.select_related("user").order_by("-day","-pk")[:15],
+        "today": today,
+    })
