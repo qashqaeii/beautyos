@@ -14,13 +14,13 @@ from apps.loyalty.models import LoyaltyAccount, transaction_signed_points
 from apps.packages.models import CustomerPackage, PackageSessionUse
 
 
-def validate_owner_seed(salon, customers, historical):
+def validate_owner_seed(salon, customers, historical, *, future=80, packages=60):
     def require(ok, message):
         if not ok:
             raise CommandError("QA integrity: " + message)
 
     require(Customer.scoped(salon).count() == customers, "customer count")
-    require(Appointment.scoped(salon).count() >= historical + 80, "appointment count")
+    require(Appointment.scoped(salon).count() >= historical + future, "appointment count")
     require(StaffProfile.scoped(salon).filter(bio="qa-owner-salon-v1", is_bookable=True).count() == 10, "specialist count")
     cfg = SalonSettings.objects.get(salon=salon)
     require(not cfg.sms_transactional_enabled and not cfg.sms_marketing_enabled, "SMS enabled")
@@ -52,7 +52,7 @@ def validate_owner_seed(salon, customers, historical):
     for account in LoyaltyAccount.scoped(salon).prefetch_related("transactions"):
         require(sum(transaction_signed_points(t) for t in account.transactions.all()) == account.points_balance, "loyalty mismatch")
 
-    require(CustomerPackage.scoped(salon).count() == 60, "package purchase count")
+    require(CustomerPackage.scoped(salon).count() == packages, "package purchase count")
     for purchase in CustomerPackage.scoped(salon).prefetch_related("uses__appointment"):
         active = [use for use in purchase.uses.all() if use.reversed_at is None]
         require(len(active) == purchase.sessions_used <= purchase.sessions_total, "package session balance")
