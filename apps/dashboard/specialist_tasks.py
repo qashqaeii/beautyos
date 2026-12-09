@@ -54,7 +54,8 @@ def render_tasks(request, profile):
     else:
         return HttpResponseNotAllowed(["GET", "POST"])
     stats = own.aggregate(total=Count("pk"), today=Count("pk", filter=Q(completed=False, due_date=today)),
-        completed=Count("pk", filter=Q(completed=True)), overdue=Count("pk", filter=Q(completed=False, due_date__lt=today)))
+        completed_count=Count("pk", filter=Q(completed=True)), overdue=Count("pk", filter=Q(completed=False, due_date__lt=today)))
+    stats["completed"] = stats.pop("completed_count")
     status = request.GET.get("status", "all")
     filters = {"all": Q(), "today": Q(completed=False, due_date=today), "upcoming": Q(completed=False, due_date__gt=today),
         "overdue": Q(completed=False, due_date__lt=today), "completed": Q(completed=True)}
