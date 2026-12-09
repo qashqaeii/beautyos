@@ -50,6 +50,8 @@ def test_register_page_uses_public_auth_shell(client):
 def test_verify_page_login_steps(client, settings):
     settings.DEBUG = True
     phone = "09121112233"
+    from apps.accounts.models import User
+    User.objects.create_user(phone="+989121112233")
     client.post(reverse("accounts:login"), {"step": "phone", "phone": phone})
     html = client.get(reverse("accounts:verify")).content.decode()
     assert "public-auth-shell" in html
