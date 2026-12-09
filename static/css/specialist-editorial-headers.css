@@ -1,0 +1,48 @@
+/* Approved Luxury Editorial assets — specialist scope only. Text remains real RTL HTML. */
+@media screen {
+.specialist-shell[data-specialist-editorial="appointments"]{--sp-editorial-art:url('../images/specialist-editorial/appointments.webp')}
+.specialist-shell[data-specialist-editorial="calendar"]{--sp-editorial-art:url('../images/specialist-editorial/calendar.webp')}
+.specialist-shell[data-specialist-editorial="customers"]{--sp-editorial-art:url('../images/specialist-editorial/customers.webp')}
+.specialist-shell[data-specialist-editorial="finance"]{--sp-editorial-art:url('../images/specialist-editorial/finance.webp')}
+.specialist-shell[data-specialist-editorial="hours"]{--sp-editorial-art:url('../images/specialist-editorial/hours.webp')}
+.specialist-shell[data-specialist-editorial="requests"]{--sp-editorial-art:url('../images/specialist-editorial/requests.webp')}
+.specialist-shell[data-specialist-editorial="services"]{--sp-editorial-art:url('../images/specialist-editorial/services.webp')}
+.specialist-shell[data-specialist-editorial="tasks"]{--sp-editorial-art:url('../images/specialist-editorial/tasks.webp')}
+.specialist-shell[data-specialist-editorial="workspace"]{--sp-editorial-art:url('../images/specialist-editorial/workspace.webp')}
+.specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-unified-header,.appt-month-page-head){
+  position:relative;isolation:isolate;box-sizing:border-box;overflow:hidden;
+  min-height:88px; border:1px solid #E7D5CC!important;border-radius:13px!important;
+  background:linear-gradient(105deg,#efd9ce 0%,#f9eae3 52%,#fff8f3 82%)!important;
+}
+.specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-unified-header,.appt-month-page-head)::before{
+  content:"";display:block;position:absolute;inset:0 auto 0 0;width:40%;
+  background:var(--sp-editorial-art) left center/auto 100% no-repeat;
+  -webkit-mask-image:linear-gradient(90deg,#000 0%,#000 55%,transparent 100%);
+  mask-image:linear-gradient(90deg,#000 0%,#000 55%,transparent 100%);
+  opacity:.88;z-index:-1;pointer-events:none;
+}
+.specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-unified-header,.appt-month-page-head)::after{content:none!important}
+.specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-unified-header__primary,.editorial-calendar-heading,.maison-unified-header__actions,.editorial-calendar-heading__actions){position:relative;z-index:1;min-width:0}
+.specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-page-title,.appt-month-page-head__title){color:#65413F!important;font-size:clamp(18px,1.6vw,22px)!important;font-weight:750;line-height:1.45}
+.specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-page-subtitle,.editorial-calendar-heading__copy p){color:#79564A!important;font-size:12px;line-height:1.6}
+.specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-page-title svg,.editorial-calendar-heading__icon,.editorial-calendar-heading__icon svg){background:transparent;border:0;box-shadow:none;color:#986F68}
+@media(min-width:1024px){
+  .specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-unified-header,.appt-month-page-head){height:88px;padding-block:10px!important}
+  .specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) .maison-unified-header:has(.maison-page-actions a)::before,
+  .specialist-shell[data-specialist-editorial="calendar"] .appt-month-page-head::before{left:20%;width:34%;opacity:.82}
+  .specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) .maison-unified-header__primary{max-width:65%}
+}
+@media(max-width:1023px){
+  .specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-unified-header,.appt-month-page-head){height:auto!important;min-height:88px!important;padding:14px!important;flex-wrap:wrap;gap:10px}
+  .specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-unified-header,.appt-month-page-head)::before{width:48%;height:88px;inset:0 auto auto 0;background-size:auto 88px;opacity:.55;mask-image:linear-gradient(90deg,#000,transparent 95%);-webkit-mask-image:linear-gradient(90deg,#000,transparent 95%)}
+  .specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-unified-header__primary,.editorial-calendar-heading){flex:1 1 100%;max-width:100%}
+  .specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-unified-header__copy,.editorial-calendar-heading__copy){padding-inline-end:12%;overflow-wrap:anywhere}
+  .specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-unified-header__actions,.editorial-calendar-heading__actions){flex:1 1 100%;flex-wrap:wrap}
+  .specialist-shell[data-specialist-editorial="calendar"] .editorial-calendar-heading__actions a{min-height:44px;flex:1 1 auto;justify-content:center}
+}
+@media(max-width:420px){
+  .specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-unified-header,.appt-month-page-head)::before{opacity:.28;width:36%}
+  .specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-page-title,.appt-month-page-head__title){font-size:18px!important}
+  .specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-unified-header__copy,.editorial-calendar-heading__copy){padding-inline-end:0}
+}
+}
