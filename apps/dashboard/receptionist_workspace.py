@@ -127,7 +127,7 @@ def render_receptionist_workspace(request):
             if len(rebook_rows) == 6:
                 break
     upcoming = day.filter(start_at__gte=now, status__in=[status.PENDING, status.CONFIRMED]).select_related(
-        "customer", "service", "staff").order_by("start_at", "pk")[:6]
+        "customer", "service", "staff__membership__user").order_by("start_at", "pk")[:6]
     staff_rows = specialist_status_rows(request.salon, today, now)
     opportunities = cancellation_opportunities(request.salon, today, now) if has_permission(membership, P_WAITLIST_MANAGE) and can_customers else []
     can_cash = has_permission(membership, P_PAYMENT_CREATE) and has_permission(membership, P_PAYMENT_VIEW)
@@ -149,7 +149,7 @@ def render_receptionist_workspace(request):
     customer_q, customer_rows = customer_preview(request, now, can_book) if can_customers and not refresh else ("", [])
     context = {
         "assistant_rows": recommendations(stats=stats, staff_rows=staff_rows, opportunities=opportunities, cash=cash, followup_count=followup_count, due_leads=due_leads, rebook_rows=rebook_rows),
-        "checklist_groups": checklist_context(request, today),
+        "checklist_groups": [] if refresh else checklist_context(request, today),
         "staff_rows": staff_rows, "updated_at": now, "opportunities": opportunities,
         "cash": cash, "customer_q": customer_q, "customer_rows": customer_rows, "rebook_rows": rebook_rows,
         "today_iso": today.isoformat(), "today_jalali": today_jalali_label(), "stats": stats, "metrics": metrics,
@@ -158,7 +158,8 @@ def render_receptionist_workspace(request):
         "followup_count": followup_count,
         "followups": followups.select_related("customer")[:5],
     }
-    response = render(request, "dashboard/receptionist_workspace.html", context)
+    template = "dashboard/partials/rw_refresh.html" if refresh else "dashboard/receptionist_workspace.html"
+    response = render(request, template, context)
     response["Cache-Control"] = "private, no-store"
     response["X-Reception-Workspace"] = "1"
     return response
