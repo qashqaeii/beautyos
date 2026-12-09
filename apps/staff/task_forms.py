@@ -12,7 +12,7 @@ class SpecialistTaskForm(forms.ModelForm):
             "title": forms.TextInput(attrs={"class": "input-field", "placeholder": "عنوان وظیفه را وارد کنید"}),
             "kind": forms.Select(attrs={"class": "input-field"}),
             "priority": forms.Select(attrs={"class": "input-field"}),
-            "due_date": JalaliDateWidget(attrs={"class": "input-field", "placeholder": "انتخاب تاریخ"}),
+            "due_date": JalaliDateWidget(attrs={"class": "input-field", "placeholder": "انتخاب تاریخ", "portal_target": "#st-dialog"}),
             "reminder_time": forms.TimeInput(format="%H:%M", attrs={"class": "input-field", "type": "time", "dir": "ltr"}),
             "description": forms.Textarea(attrs={"class": "input-field", "rows": 3, "placeholder": "جزئیات اختیاری"}),
         }

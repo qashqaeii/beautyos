@@ -7,8 +7,8 @@ from apps.staff.models import SpecialistRequest
 class SpecialistRequestForm(forms.Form):
     kind = forms.ChoiceField(label="نوع درخواست", choices=SpecialistRequest.Kind.choices, widget=forms.Select(attrs={"class": "input-field"}))
     description = forms.CharField(label="توضیحات درخواست", max_length=1000, widget=forms.Textarea(attrs={"class": "input-field", "rows": 3}))
-    start_date = forms.DateField(label="تاریخ شروع", required=False, widget=JalaliDateWidget(attrs={"class": "input-field"}))
-    end_date = forms.DateField(label="تاریخ پایان", required=False, widget=JalaliDateWidget(attrs={"class": "input-field"}))
+    start_date = forms.DateField(label="تاریخ شروع", required=False, widget=JalaliDateWidget(attrs={"class": "input-field", "portal_target": "#sr-dialog"}))
+    end_date = forms.DateField(label="تاریخ پایان", required=False, widget=JalaliDateWidget(attrs={"class": "input-field", "portal_target": "#sr-dialog"}))
 
     def clean(self):
         data = super().clean()

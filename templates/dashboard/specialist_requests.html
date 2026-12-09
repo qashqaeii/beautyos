@@ -5,7 +5,7 @@
 {% block header_modifier %}sa-header{% endblock %}
 {% block page_title %}<span class="sr-title"><i data-lucide="clipboard-check" aria-hidden="true"></i>{% if review_mode %}درخواست‌های متخصصان{% else %}درخواست‌های من{% endif %}</span>{% endblock %}
 {% block page_actions %}{% if not review_mode %}<a class="btn-primary" href="?modal=create"><i data-lucide="plus" aria-hidden="true"></i>ثبت درخواست جدید</a>{% endif %}{% endblock %}
-{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/specialist-services.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-2"><link rel="stylesheet" href="{% static 'css/specialist-requests.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-2">{% endblock %}
+{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/specialist-services.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-2"><link rel="stylesheet" href="{% static 'css/specialist-requests.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-calendar3">{% endblock %}
 {% block page_subtitle %}{% if not review_mode %}خدمات من · {% endif %}ثبت و پیگیری درخواست‌های کاری{% endblock %}
 {% block content %}
 
