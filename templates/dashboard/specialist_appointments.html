@@ -1,0 +1,35 @@
+{% extends "layouts/app_shell.html" %}
+{% load static format_tags l10n %}
+{% block title %}نوبت‌های من{% endblock %}
+{% block shell_modifier %}sa-shell{% endblock %}
+{% block header_modifier %}sa-header{% endblock %}
+{% block page_title %}<span class="sa-title"><i data-lucide="calendar-check" aria-hidden="true"></i>نوبت‌های من</span>{% endblock %}
+{% block page_subtitle %}مدیریت و پیگیری نوبت‌های اختصاصی شما{% endblock %}
+{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/specialist-appointments.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-1">{% endblock %}
+{% block content %}
+<div class="sa-board">
+<section class="sa-kpis" aria-label="خلاصه نوبت‌ها در بازه و فیلتر انتخابی، پیش از فیلتر وضعیت">
+<article class="sa-kpi sa-featured"><div><small>کل نوبت‌ها</small><strong>{{ stats.total|fa_num }}</strong></div><i data-lucide="calendar-days"></i></article>
+<article class="sa-kpi"><div><small>تأییدشده</small><strong>{{ stats.confirmed|fa_num }}</strong></div><i data-lucide="calendar-check"></i></article>
+<article class="sa-kpi"><div><small>در انتظار</small><strong>{{ stats.pending|fa_num }}</strong></div><i data-lucide="clock"></i></article>
+<article class="sa-kpi"><div><small>انجام‌شده</small><strong>{{ stats.completed|fa_num }}</strong></div><i data-lucide="circle-check"></i></article>
+</section>
+<section class="sa-panel" aria-label="فهرست نوبت‌ها">
+<form class="sa-filters" method="get">
+{% if customer_filter %}<input type="hidden" name="customer" value="{{ customer_filter|unlocalize }}">{% endif %}
+<label class="sa-search"><span>جستجوی مشتری</span><span class="sa-searchbox"><i data-lucide="search" aria-hidden="true"></i><input name="q" value="{{ q }}" maxlength="100" placeholder="نام مشتری"></span></label>
+<label>بازه زمانی<select name="period">{% for key,label in periods %}<option value="{{ key }}" {% if period == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+<label>وضعیت<select name="status"><option value="">همه وضعیت‌ها</option>{% for key,label in statuses %}<option value="{{ key }}" {% if status_filter == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+<label>خدمت<select name="service"><option value="">همه خدمات</option>{% for id,name in services %}<option value="{{ id|unlocalize }}" {% if service_filter == id %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+<label>ترتیب<select name="sort"><option value="newest" {% if sort == 'newest' %}selected{% endif %}>جدیدترین</option><option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>قدیمی‌ترین</option></select></label>
+<button type="submit" class="sa-apply">اعمال</button><a class="sa-clear" href="{% url 'dashboard:specialist_section' section='appointments' %}" title="پاک کردن فیلترها" aria-label="پاک کردن فیلترها"><i data-lucide="rotate-ccw"></i></a>
+</form>
+{% if customer_filter %}<p class="sa-note">نمایش سوابق مشتری انتخاب‌شده</p>{% endif %}
+<div class="sa-table-wrap"><table class="sa-table"><thead><tr><th>مشتری</th><th>خدمت</th><th>تاریخ</th><th>ساعت</th><th>وضعیت</th><th>جزئیات</th></tr></thead><tbody>
+{% for row in page %}
+<tr><td data-label="مشتری"><strong><i data-lucide="user-round" aria-hidden="true"></i>{{ row.customer.full_name }}</strong></td><td data-label="خدمت">{{ row.service.name }}</td><td data-label="تاریخ">{{ row.start_at|fa_jalali }}</td><td data-label="ساعت"><bdi>{{ row.start_at|fa_time }}</bdi></td><td data-label="وضعیت"><span class="sa-status sa-{{ row.status }}">{{ row.get_status_display }}</span></td><td data-label="جزئیات"><a class="sa-eye" href="{% url 'appointments:detail' pk=row.pk %}" aria-label="جزئیات نوبت {{ row.customer.full_name }}" title="جزئیات نوبت"><i data-lucide="eye"></i></a></td></tr>
+{% empty %}<tr class="sa-empty"><td colspan="6"><i data-lucide="calendar-search"></i><strong>نوبتی یافت نشد</strong><small>بازه زمانی یا فیلترها را تغییر دهید.</small></td></tr>{% endfor %}
+</tbody></table></div>
+<footer class="sa-footer"><span>{% if page.paginator.count %}نمایش {{ page.start_index|fa_num }} تا {{ page.end_index|fa_num }} از {{ page.paginator.count|fa_num }} نوبت{% else %}۰ نوبت{% endif %}</span><nav aria-label="صفحه‌بندی">{% if page.has_previous %}<a href="?{{ query }}&amp;page={{ page.previous_page_number|unlocalize }}">قبلی</a>{% endif %}<span>{{ page.number|fa_num }} از {{ page.paginator.num_pages|fa_num }}</span>{% if page.has_next %}<a href="?{{ query }}&amp;page={{ page.next_page_number|unlocalize }}">بعدی</a>{% endif %}</nav></footer>
+</section></div>
+{% endblock %}

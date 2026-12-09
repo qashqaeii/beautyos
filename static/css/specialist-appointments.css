@@ -1,0 +1,24 @@
+/* Specialist appointments — isolated from other personal sections. */
+.sa-shell .sa-header .app-user-chip{display:none!important}
+.sa-title{display:flex;align-items:center;gap:9px}.sa-title svg{width:25px;height:25px;color:#A88B79}
+.sa-board{display:grid;gap:12px;min-width:0;color:#30241F}
+.sa-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.sa-kpi,.sa-panel{background:#FFFDFC;border:1px solid #E6D8CF;border-radius:14px;min-width:0}
+.sa-kpi{padding:12px 15px;display:flex;align-items:center;justify-content:space-between;min-height:80px}
+.sa-kpi.sa-featured{background:linear-gradient(125deg,#F1E5DA,#E5D1BD)}
+.sa-kpi small{font-size:12px;color:#715B50}.sa-kpi strong{display:block;font-size:27px;line-height:1.35;font-weight:750}
+.sa-board svg{width:19px;height:19px;color:#79594C;flex:none}.sa-kpi svg{width:25px;height:25px}
+.sa-panel{padding:12px 14px}.sa-filters{display:grid;grid-template-columns:minmax(130px,1.5fr) repeat(4,minmax(0,1fr)) auto auto;gap:8px;align-items:end;margin-bottom:10px}
+.sa-filters label{display:grid;gap:4px;font-size:11px;color:#715B50;min-width:0}
+.sa-filters select,.sa-searchbox,.sa-apply,.sa-clear{height:38px;border:1px solid #E6D8CF;border-radius:9px;background:#FAF7F2;min-width:0;font:inherit;color:#30241F}
+.sa-filters select{width:100%;padding:0 7px;font-size:12px}.sa-searchbox{display:flex;align-items:center;gap:5px;padding:0 8px}.sa-searchbox input{width:100%;min-width:0;background:transparent;border:0;outline:none;font-size:12px}
+.sa-apply,.sa-clear{padding:0 12px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer;font-size:12px}.sa-apply{background:#A88B79;border-color:#A88B79;color:#241710;font-weight:650}
+.sa-table{width:100%;border-collapse:collapse;text-align:start;font-size:13px}.sa-table th{text-align:start;font-size:11px;color:#715B50;background:#F5EFE8;padding:9px 10px;font-weight:600}
+.sa-table td{padding:6px 10px;height:49px;border-bottom:1px solid #EFE6DE;overflow-wrap:anywhere}.sa-table tr:last-child td{border-bottom:0}.sa-table tbody tr:hover{background:#FAF7F2}
+.sa-table td strong{display:flex;align-items:center;gap:7px;font-weight:650}.sa-table td strong svg{color:#A88B79}
+.sa-status{display:inline-block;padding:4px 9px;border-radius:7px;background:#EAE6E2;color:#68574D;font-size:11px;white-space:nowrap}.sa-confirmed{background:#EDE2D8;color:#684A3C}.sa-pending{background:#F6ECD5;color:#79591F}.sa-completed{background:#E5EDE7;color:#375B43}.sa-checked_in{background:#E3EBF1;color:#3F6074}.sa-cancelled{background:#F3E1DE;color:#91443E}
+.sa-eye{display:inline-flex;align-items:center;justify-content:center;min-height:36px;min-width:36px;border-radius:8px}.sa-eye:hover,.sa-clear:hover{background:#EDE2D8}.sa-board :is(a,button,input,select):focus-visible{outline:2px solid #79594C;outline-offset:2px}
+.sa-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:9px;font-size:11px;color:#715B50}.sa-footer nav{display:flex;align-items:center;gap:10px}.sa-footer a{padding:5px 10px;border-radius:7px;background:#F5EFE8;color:#513B32}.sa-note{font-size:11px;color:#715B50;margin:4px 0}.sa-empty td{text-align:center;padding:28px}.sa-empty strong,.sa-empty small{display:block!important;margin:6px auto}
+@media(min-width:1024px) and (max-height:800px){.sa-board{gap:8px}.sa-kpi{min-height:68px;padding:8px 12px}.sa-panel{padding:9px 12px}.sa-table td{height:43px;padding:3px 8px}}
+@media(max-width:1023px){.sa-filters{grid-template-columns:repeat(3,minmax(0,1fr))}.sa-search{grid-column:span 2}}
+@media(max-width:650px){.sa-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.sa-kpi{min-height:72px;padding:10px}.sa-kpi strong{font-size:23px}.sa-panel{padding:10px}.sa-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.sa-search{grid-column:1/-1}.sa-table,.sa-table tbody{display:block}.sa-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.sa-table tr{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:10px 0;border-bottom:1px solid #E6D8CF}.sa-table td{display:flex;align-items:center;justify-content:space-between;gap:5px;height:auto;border:0;padding:4px;font-size:12px}.sa-table td:first-child{grid-column:1/-1}.sa-table td:not(:first-child)::before{content:attr(data-label);font-size:10px;color:#715B50}.sa-empty td{grid-column:1/-1;display:block}.sa-footer{flex-wrap:wrap}}
