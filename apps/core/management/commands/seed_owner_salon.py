@@ -73,8 +73,9 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument("--phone", required=True)
-        parser.add_argument("--customers", type=int, default=200)
-        parser.add_argument("--appointments", type=int, default=1200)
+        parser.add_argument("--customers", type=int, default=None)
+        parser.add_argument("--profile", choices=["compact", "full"], default="compact")
+        parser.add_argument("--appointments", type=int, default=None)
         parser.add_argument("--months", type=int, choices=[3], default=3)
         parser.add_argument("--seed", type=int, default=42)
         parser.add_argument("--dry-run", action="store_true")
@@ -88,7 +89,12 @@ class Command(BaseCommand):
                 or getattr(settings, "BEAUTYOS_AUTOMATION_SEND_ENABLED", False)
                 or settings.BEAUTYOS_SMS_PROVIDER != "apps.accounts.sms.DevSMSProvider"):
             raise CommandError("Only local SQLite QA settings with outbound SMS disabled are supported.")
-        if not 200 <= opts["customers"] <= 400 or not 1000 <= opts["appointments"] <= 1500:
+        compact = opts["profile"] == "compact"
+        if opts["customers"] is None: opts["customers"] = 12 if compact else 200
+        if opts["appointments"] is None: opts["appointments"] = 9 if compact else 1200
+        if compact and (opts["customers"], opts["appointments"]) != (12,9):
+            raise CommandError("Compact profile uses fixed counts to enforce the 500-row limit.")
+        if not compact and (not 200 <= opts["customers"] <= 400 or not 1000 <= opts["appointments"] <= 1500):
             raise CommandError("Supported: 200–400 customers and 1000–1500 historical appointments.")
         try:
             phone = normalize_iran_mobile(opts["phone"])
@@ -114,18 +120,28 @@ class Command(BaseCommand):
             from apps.core.demo_seed.owner_batch import assert_empty_operational
             assert_empty_operational(salon)
             if opts["dry_run"]:
-                self.stdout.write(f"QA salon {salon.pk}: {opts['customers']} customers, {opts['appointments']} historical + 80 future appointments; no writes.")
+                self.stdout.write(f"QA salon {salon.pk}: {opts['customers']} customers, {opts['appointments']} historical + {4 if compact else 80} future appointments; no writes.")
                 return
             from apps.core.demo_seed.owner_batch import capture_before, record_batch
             before = capture_before(salon)
             counts = self.seed(salon, owner, opts)
-            record_batch(salon, owner, before)
+            batch = record_batch(salon, owner, before)
+            total = sum(len(spec["ids"]) for spec in batch.metadata["created"].values()) + len(batch.metadata["users"]) + 1
+            if compact and total > 500:
+                raise CommandError(f"Compact batch would create {total} records; limit is 500. All changes rolled back.")
+            self.stdout.write(f"Total new tracked records (including audit manifest and users): {total}")
             if opts['validate_only']:
                 transaction.set_rollback(True)
                 self.stdout.write(self.style.WARNING('Validation transaction rolled back; no records retained.'))
             self.stdout.write(self.style.SUCCESS(str(dict(counts))))
 
     def seed(self, salon, owner, opts):
+        compact = opts["profile"] == "compact"
+        def size(small, large): return small if compact else large
+        def progress(message):
+            self.stdout.write(message)
+            self.stdout.flush() if hasattr(self.stdout, "flush") else None
+        progress("QA: preparing team and catalog")
         rng = random.Random(opts["seed"])
         today = timezone.localdate()
         now = timezone.now()
@@ -157,6 +173,7 @@ class Command(BaseCommand):
         personas = [(s["full_name"], s["title"], "specialist") for s in SPECIALISTS]
         personas[9] = ("گلناز توکلی", "متخصص دوم ناخن", "specialist")
         personas += [("شادی زمانی", "منشی صبح", "receptionist"), ("رها ناصری", "منشی عصر", "receptionist"), ("مریم عزیزی", "خدمات و پذیرایی", "specialist")]
+        # Compact preserves all 13 staff but limits shift and finance history.
         for i, (name, title, role) in enumerate(personas):
             phone = synthetic_phone(salon, 8000+i)
             if User.objects.filter(phone=phone).exists():
@@ -167,7 +184,7 @@ class Command(BaseCommand):
             member = add(SalonMembership, user=user, role=role, title=title)
             profile = add(StaffProfile, membership=member, display_name=name, title=title, bio=MARK, is_bookable=i<10, calendar_color=SPECIALISTS[i]['color'] if i<10 else '#8899AA')
             staff.append(profile)
-            for weekday in range(7):
+            for weekday in range(size(0,7)):
                 add(StaffWorkHours, staff=profile, weekday=weekday, start_time=time(9), end_time=time(20), is_closed=weekday==6)
             add(StaffAgreement, staff=profile, effective_month=first, mode="hybrid" if i<10 else "salary", monthly_toman=8000000+i*500000)
             if i<10:
@@ -177,6 +194,8 @@ class Command(BaseCommand):
         categories = [add(ServiceCategory, name=f"{name} (آزمایشی)", sort_order=i) for i,name in enumerate(specialties)]
         categories += [add(ServiceCategory, name=name) for name in ("مانیکور و پدیکور آزمایشی","خدمات عروس آزمایشی")]
         rows = [(specialties.index(s), n, d, p) for s,n,d,p in SERVICE_ROWS]+EXTRA
+        if compact:
+            rows = [next(row for row in rows if row[0]==i) for i in range(10)]
         for j,(i,name,duration,price) in enumerate(rows):
             category = categories[10] if i==2 and j%2==0 else categories[11] if i==3 and j%2==0 else categories[i]
             service = add(Service, category=category, name=name, duration_minutes=duration, price_toman=price, description=MARK, is_public=False)
@@ -194,14 +213,14 @@ class Command(BaseCommand):
             if customer.is_vip: customer.tags.add(vip)
             customers.append(customer)
             add(CustomerActivity, at(first), customer=customer, actor=owner, activity_type='created', title='ثبت پرونده مشتری', metadata={'batch':MARK})
-        for i in range(300):
+        for i in range(size(4,300)):
             c=customers[i%len(customers)]
             add(CustomerNote, at(first+timedelta(days=i%60)), customer=c, author=owner, body=["ترجیح نوبت عصر","پیگیری رضایت پس از خدمت","علاقه به خدمات مراقبتی","هماهنگی مراجعه بعدی"][i%4])
         for c in customers:
             Customer.objects.filter(pk=c.pk).update(notes_count=c.notes.count())
         items=[]
         ic=add(InventoryCategory,name="مواد مصرفی آزمایشی")
-        for i in range(80):
+        for i in range(size(4,80)):
             name,unit,_,minimum,purchase,sale=PRODUCTS[i%len(PRODUCTS)]
             qty=3 if i%10==0 else 30
             item=add(InventoryItem,at(first),category=ic,name=f"{name} مدل {i//len(PRODUCTS)+1}",unit=unit,quantity=qty,minimum_quantity=minimum,purchase_price_toman=purchase,sale_price_toman=sale)
@@ -215,10 +234,11 @@ class Command(BaseCommand):
         # per day and customers cannot occupy two appointments at the same time.
         past=[first+timedelta(days=i) for i in range((last-first).days+1) if (first+timedelta(days=i)).weekday()!=4]
         future=[today+timedelta(days=i) for i in range(1,31) if (today+timedelta(days=i)).weekday()!=4]
+        progress("QA: generating appointments")
         slots={}
         busy={}
         completed=[]
-        for historical, days, target in ((True,past,opts["appointments"]),(False,future,80)):
+        for historical, days, target in ((True,past,opts["appointments"]),(False,future,size(4,80))):
             made=0
             attempts=0
             while made<target and attempts<target*100:
@@ -229,7 +249,7 @@ class Command(BaseCommand):
                 start=slots.get((day,idx),at(day))
                 end=start+timedelta(minutes=service.duration_minutes)
                 if end>at(day,20): continue
-                customer=rng.choice(customers[:-15] if historical else customers)
+                customer=rng.choice(customers[:-size(2,15)] if historical else customers)
                 if any(start<b and end>a for a,b in busy.get(customer.pk,[])): continue
                 slots[day,idx]=end+timedelta(minutes=10)
                 busy.setdefault(customer.pk,[]).append((start,end))
@@ -240,14 +260,14 @@ class Command(BaseCommand):
             if made!=target: raise CommandError("Could not fit requested appointments without overlaps.")
         # Today is intentionally separate from the three closed Jalali months.
         if today.weekday()!=4:
-            for i in range(10):
+            for i in range(size(2,10)):
                 service=min(catalog[i],key=lambda svc:svc.duration_minutes)
                 start=at(today,9+i%8)
                 end=start+timedelta(minutes=service.duration_minutes)
                 status='completed' if end<=now else ('checked_in' if start<=now else ('pending' if i%3==0 else 'confirmed'))
                 a=add(Appointment,min(start,now),customer=customers[i],staff=staff[i],service=service,start_at=start,end_at=end,status=status,price_toman=service.price_toman,notes=MARK,completed_at=end if status=='completed' else None,service_started_at=start if status in ('completed','checked_in') else None)
                 if status=='completed': completed.append(a)
-        packages = [add(ServicePackage,name=f'بسته مراقبتی {i+1}',price_toman=1500000+i*250000,session_count=3+i%4,validity_days=120,description=MARK) for i in range(10)]
+        packages = [add(ServicePackage,name=f'بسته مراقبتی {i+1}',price_toman=1500000+i*250000,session_count=3+i%4,validity_days=120,description=MARK) for i in range(size(2,10))]
         # Reserve completed visits before checkout: package sessions must never
         # receive a second invoice or appointment deposit.
         from collections import defaultdict
@@ -256,19 +276,20 @@ class Command(BaseCommand):
             visits[a.customer_id].append(a)
         # Historical referrals are imported before awarding their qualifying visit.
         ordered_visits = sorted((group[0] for group in visits.values()), key=lambda a:a.start_at)
-        for i, first_visit in enumerate(ordered_visits[20:60]):
-            referrer = ordered_visits[i%20]
+        for i, first_visit in enumerate(ordered_visits[size(2,20):size(3,60)]):
+            referrer = ordered_visits[i%size(2,20)]
             if referrer.end_at >= first_visit.start_at: continue
             add(Referral, first_visit.start_at-timedelta(minutes=1), referrer=referrer.customer, referred=first_visit.customer, points_snapshot=30)
             referral = award_referral(first_visit)
             if referral: stamp(referral,first_visit.end_at)
-        for i, customer in enumerate(customers[-15:]):
-            add(Referral, now, referrer=ordered_visits[i].customer, referred=customer, points_snapshot=30)
-        for i, customer in enumerate(customers[:40]):
+        for i, customer in enumerate(customers[-size(1,15):]):
+            add(Referral, now, referrer=next(a.customer for a in ordered_visits if a.customer_id != customer.pk), referred=customer, points_snapshot=30)
+        for i, customer in enumerate(customers[:size(2,40)]):
             add(LoyaltyVoucher, now, customer=customer,title='اعتبار هدیه آزمایشی',amount_toman=100000+i%4*50000,expires_on=today+timedelta(days=15+i%15))
+        progress("QA: generating memberships and financial history")
         covered = {}
-        for i, customer in enumerate([c for c in customers if visits[c.pk]][:60]):
-            plan = packages[i%10]
+        for i, customer in enumerate([c for c in customers if visits[c.pk]][:size(2,60)]):
+            plan = packages[i%len(packages)]
             appointments = visits[customer.pk][:1+i%plan.session_count]
             cycle = buy_membership(salon=salon,customer_id=customer.pk,package_id=plan.pk,request_key=key(f'package-{i}'),actor=owner)
             purchase = cycle.purchase
@@ -313,7 +334,7 @@ class Command(BaseCommand):
             InvoiceLine.objects.filter(invoice=invoice).update(created_at=a.end_at,updated_at=a.end_at)
             Payment.objects.filter(invoice=invoice).update(created_at=a.end_at,updated_at=a.end_at)
             if i%2==0:
-                item=items[(i//2)%80]
+                item=items[(i//2)%len(items)]
                 item.refresh_from_db()
                 if item.quantity>=1:
                     material=consume_material(salon=salon,appointment_id=a.pk,item_id=item.pk,quantity=1,request_key=key(f"material-{i}"),actor=owner)
@@ -324,11 +345,11 @@ class Command(BaseCommand):
                 if receipt and receipt.paid_amount_toman>=10:
                     refund=refund_payment(salon=salon,payment_id=receipt.pk,amount=receipt.paid_amount_toman//10,reason="اصلاح مبلغ آزمایشی",request_key=key(f"refund-{i}"),actor=owner)
                     stamp(refund,a.end_at)
-        for i,a in enumerate(Appointment.objects.filter(salon=salon,status='confirmed',start_at__gt=now).order_by('start_at')[:25]):
+        for i,a in enumerate(Appointment.objects.filter(salon=salon,status='confirmed',start_at__gt=now).order_by('start_at')[:size(1,25)]):
             receipt=create_appointment_deposit(salon=salon,customer=a.customer,appointment=a,amount_toman=a.price_toman//5,method='card')
             stamp(receipt,now)
         sellable=[item for item in items if item.sale_price_toman>0]
-        for i in range(60):
+        for i in range(size(1,60)):
             item=sellable[i%len(sellable)]
             item.refresh_from_db()
             if item.quantity<1: continue
@@ -339,7 +360,7 @@ class Command(BaseCommand):
                 ret=return_product(salon=salon,sale_id=sale.pk,reason="برگشت کالای آزمایشی",request_key=key(f"return-{i}"),actor=owner)
                 for row in (ret,ret.refund,ret.movement): stamp(row,when)
 
-        for i in range(150):
+        for i in range(size(3,150)):
             day=rng.choice(past)
             category,amount,title=rng.choice([("utilities",650000,"قبوض"),("supplies",1200000,"مصرفی"),("marketing",1800000,"تبلیغات"),("other",350000,"نظافت"),("equipment",2400000,"تعمیر تجهیزات")])
             add(Expense,at(day),category=category,amount_toman=amount+rng.randrange(10)*50000,expense_date=day,description=title+" آزمایشی")
@@ -347,14 +368,14 @@ class Command(BaseCommand):
         for month in months:
             _,month_end=jalali_month_bounds(month)
             add(Expense,at(month),category="rent",amount_toman=25000000,expense_date=month,description="اجاره آزمایشی")
-            for profile in staff:
+            for profile in (staff[-1:] if compact else staff):
                 agreement=StaffAgreement.objects.get(salon=salon,staff=profile)
                 period=add(StaffPeriod,at(month),staff=profile,agreement=agreement,month=month,kind="salary",amount_toman=agreement.monthly_toman)
                 paid = period.amount_toman if month != months[-1] else period.amount_toman * 3 // 4
                 advance = paid // 4
                 add(StaffPeriodPayment,at(month),period=period,kind="advance",amount_toman=advance,request_key=key(f"advance-{profile.pk}-{month}"),note=MARK)
                 add(StaffPeriodPayment,at(month_end),period=period,kind="settlement",amount_toman=paid-advance,request_key=key(f"salary-{profile.pk}-{month}"),note=MARK)
-        for i in range(12):
+        for i in range(size(2,12)):
             debt=add(SalonDebt,at(first),creditor_name=f"تامین کننده آزمایشی {i+1}",principal_toman=2000000+i*500000,paid_toman=0,due_date=today+timedelta(days=i))
             if i%2==0:
                 row=record_salon_debt_payment(salon=salon,debt_id=debt.pk,amount_toman=debt.principal_toman//2,note=MARK)
@@ -387,19 +408,19 @@ class Command(BaseCommand):
                 row=close_cash_day(salon=salon,day=day,opening=opening,other_in=0,cash_out=out,counted=expected,note=MARK,actor=owner)
                 stamp(row,at(day,20))
                 opening=expected
-        for i in range(13):
+        for i in range(size(1,13)):
             day=today+timedelta(days=35+i)
             add(StaffTimeOff,staff=staff[i],start_date=day,end_date=day,reason='مرخصی برنامه ریزی شده آزمایشی')
             add(SpecialistRequest,staff=staff[i],kind='material' if i%2 else 'shift',status='pending',description='درخواست آزمایشی بررسی مدیر')
-        for i in range(25):
+        for i in range(size(2,25)):
             add(WaitlistEntry,customer=customers[-1-i],service=catalog[i%10][0],preferred_staff=staff[i%10],preferred_date=today+timedelta(days=2+i%10),time_note='عصر' if i%2 else 'صبح',priority=3+i%7,status='open')
-        for i in range(100):
+        for i in range(size(3,100)):
             add(SpecialistTask,staff=staff[i%13],title=["پیگیری مشتری","کنترل مواد","آماده سازی میز","بررسی نوبت"][i%4],due_date=today+timedelta(days=i%30-15),completed=i%3==0,kind="work",priority="high" if i%5==0 else "normal")
-        for i,c in enumerate(customers[:100]):
+        for i,c in enumerate(customers[:size(3,100)]):
             add(FollowUp,customer=c,reason="پیگیری مراجعه آزمایشی",status="done" if i%3==0 else "open",next_follow_up_at=today+timedelta(days=i%14),assigned_to=staff[10+i%2])
-        for i,segment in enumerate(Campaign.Segment.values):
+        for i,segment in enumerate(Campaign.Segment.values[:size(2,6)]):
             add(Campaign,title=f"کمپین آزمایشی {i+1}",segment=segment,message="متن نمایشی؛ ارسال ممنوع",status="draft",request_key=key(f"campaign-{i}"))
-        for i in range(3):
+        for i in range(size(1,3)):
             add(LoyaltyReward,title=f"هدیه آزمایشی {i+1}",points_cost=100+i*100)
         for c in customers:
             refresh_customer_stats(c)
@@ -417,5 +438,6 @@ class Command(BaseCommand):
         counts['Referral']=Referral.objects.filter(salon=salon).count()
         counts['LoyaltyVoucher']=LoyaltyVoucher.objects.filter(salon=salon).count()
         from apps.core.demo_seed.owner_validation import validate_owner_seed
-        validate_owner_seed(salon, opts['customers'], opts['appointments'])
+        progress('QA: validating records and preparing manifest')
+        validate_owner_seed(salon, opts['customers'], opts['appointments'], future=size(4,80), packages=size(2,60))
         return counts
