@@ -1,0 +1,28 @@
+name: Owner salon SQLite QA
+on:
+  push:
+    paths:
+      - 'apps/core/demo_seed/**'
+      - 'apps/core/management/commands/*owner_salon.py'
+      - 'tests/test_owner_salon_seed.py'
+      - '.github/workflows/owner-salon-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  owner-seed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DJANGO_SETTINGS_MODULE: config.settings.local
+      DATABASE_URL: sqlite:///owner-qa-ci.sqlite3
+      BEAUTYOS_AUTOMATION_SEND_ENABLED: 'False'
+      BEAUTYOS_SMS_PROVIDER: apps.accounts.sms.DevSMSProvider
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements/dev.txt
+      - run: python manage.py check
+      - run: python -m pytest tests/test_owner_salon_seed.py --create-db -vv
