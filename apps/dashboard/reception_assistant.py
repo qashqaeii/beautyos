@@ -37,6 +37,7 @@ def recommendations(*, stats, staff_rows, opportunities, cash, followup_count, d
 
 
 from django.contrib import messages
+from apps.dashboard.models import ReceptionDayChecklist
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import redirect
 from django.utils import timezone
@@ -49,7 +50,8 @@ from apps.salons.permissions_policy import P_APPOINTMENT_VIEW, has_permission
 def checklist_context(request, today):
     key = f"reception_checklist:{request.salon.pk}:{request.user.pk}"
     saved = request.session.get(key, {})
-    checked = set(saved.get("checked", [])) if saved.get("day") == today.isoformat() else set()
+    record = ReceptionDayChecklist.scoped(request.salon).filter(user=request.user, day=today).first()
+    checked = set(record.checked) if record else (set(saved.get("checked", [])) if saved.get("day") == today.isoformat() else set())
     return [{"title": title, "items": [
         {"key": f"{group}:{code}", "label": label, "checked": f"{group}:{code}" in checked}
         for code, label in items
@@ -65,6 +67,8 @@ def save_checklist(request):
     today = timezone.localdate()
     allowed = {f"{group}:{code}" for group, _, items in CHECKLIST for code, _ in items}
     key = f"reception_checklist:{request.salon.pk}:{request.user.pk}"
-    request.session[key] = {"day": today.isoformat(), "checked": sorted(set(request.POST.getlist("checked")) & allowed)}
+    ReceptionDayChecklist.objects.update_or_create(salon=request.salon, user=request.user, day=today,
+        defaults={"checked": sorted(set(request.POST.getlist("checked")) & allowed)})
+    request.session.pop(key, None)
     messages.success(request, "چک‌لیست این روز ذخیره شد.")
     return redirect(reverse("dashboard:home") + "#reception-checklist")
