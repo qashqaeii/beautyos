@@ -17,6 +17,7 @@ from apps.appointments.models import Appointment
 from apps.core.utils.dates import today_jalali_label
 from apps.dashboard.role_services import day_bounds
 from apps.retention.models import FollowUp
+from apps.dashboard.reception_opportunities import actionable_followups, cancellation_opportunities
 from apps.staff.models import StaffProfile, StaffWorkHours, StaffTimeOff
 from apps.salons.models import SalonWorkHours
 from apps.salons.models import SalonMembership
@@ -50,9 +51,7 @@ def render_receptionist_workspace(request):
     can_customers = has_permission(membership, P_CUSTOMER_VIEW)
     followups = FollowUp.scoped(request.salon).none()
     if can_customers:
-        followups = FollowUp.scoped(request.salon).filter(
-            status=FollowUp.Status.OPEN, customer__salon=request.salon, customer__is_deleted=False,
-        ).filter(Q(next_follow_up_at__lte=today) | Q(next_follow_up_at__isnull=True))
+        followups = actionable_followups(request.salon, today, now)
     followup_count = followups.count()
     desk = reverse("reception:desk")
     retention = reverse("retention:queue")
@@ -98,6 +97,7 @@ def render_receptionist_workspace(request):
     upcoming = day.filter(start_at__gte=now, status__in=[status.PENDING, status.CONFIRMED]).select_related(
         "customer", "service", "staff").order_by("start_at", "pk")[:6]
     staff_rows = specialist_status_rows(request.salon, today, now)
+    opportunities = cancellation_opportunities(request.salon, today, now) if has_permission(membership, P_WAITLIST_MANAGE) and can_customers else []
     can_cash = has_permission(membership, P_PAYMENT_CREATE) and has_permission(membership, P_PAYMENT_VIEW)
     cash = None
     if can_cash:
@@ -140,13 +140,13 @@ def render_receptionist_workspace(request):
                     "next_day": to_jalali(timezone.localtime(customer.next_at).date()) if customer.next_at else "",
                 })
     return render(request, "dashboard/receptionist_workspace.html", {
-        "staff_rows": staff_rows, "updated_at": now,
+        "staff_rows": staff_rows, "updated_at": now, "opportunities": opportunities,
         "cash": cash, "customer_q": customer_q, "customer_rows": customer_rows,
         "today_jalali": today_jalali_label(), "stats": stats, "metrics": metrics,
         "actions": actions, "alerts": [a for a in alerts if a["value"]],
         "upcoming": upcoming, "can_book": can_book, "can_customers": can_customers,
         "followup_count": followup_count,
-        "followups": followups.select_related("customer").order_by("next_follow_up_at", "pk")[:5],
+        "followups": followups.select_related("customer")[:5],
     })
 
 
