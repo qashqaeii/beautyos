@@ -88,9 +88,10 @@ def test_overview_receptionist_finance_not_rendered_and_invalid_date(client, sal
     client.force_login(receptionist.user)
     response = client.get("/app/", {"day": "0001-01-01", "trend": "invalid"})
     assert response.status_code == 200
-    assert response.context["selected_day"] == timezone.localdate()
-    assert response.context["trend_days"] == 7
-    assert response.context["analytics"]["revenue"] is None
+    assert response.context["today_iso"] == timezone.localdate().isoformat()
+    assert "dashboard/receptionist_workspace.html" in [t.name for t in response.templates]
+    assert "analytics" not in response.context
+    assert response.context["stats"]["total"] == 0
     assert "overview-revenue-title" not in response.content.decode()
     assert 'data-stat-key="total_received"' not in response.content.decode()
 
