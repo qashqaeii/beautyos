@@ -43,7 +43,7 @@
       <div class="maison-unified-header__primary">
         <div class="maison-unified-header__copy min-w-0 flex-1">
           <p class="maison-page-date hidden lg:block">{% block page_eyebrow %}{% endblock %}</p>
-          <h1 class="maison-page-title">{% block page_title %}نمای کلی{% endblock %}</h1>
+          <h1 class="maison-page-title">{% if active_membership.role == 'specialist' %}{% with section=request.resolver_match.kwargs.section route=request.resolver_match.url_name %}<span class="sp-header-icon" aria-hidden="true"><i data-lucide="{% if route == 'specialist_requests' or route == 'specialist_requests_legacy' %}clipboard-list{% elif section == 'appointments' %}calendar-check{% elif section == 'customers' %}users-round{% elif section == 'services' %}scissors{% elif section == 'hours' %}clock{% elif section == 'tasks' %}list-todo{% elif section == 'finance' %}wallet{% elif route == 'specialist_workspace' %}layout-dashboard{% else %}calendar-days{% endif %}"></i></span>{% endwith %}{% endif %}{% block page_title %}نمای کلی{% endblock %}</h1>
           <p class="maison-page-subtitle">{% block page_subtitle %}{% endblock %}</p>
         </div>
       </div>

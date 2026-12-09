@@ -10,5 +10,9 @@ def test_specialist_editorial_art_is_decorative_and_actions_remain_live():
     assert "pointer-events:none" in css
     assert "grid-column:1;grid-row:1" in css
     assert "grid-column:2;grid-row:1" in css
+    assert "grid-column:3;grid-row:1" in css
+    assert "min-height:96px" in css
+    assert "min-height:44px" in css
+    assert "sp-header-icon" in (root / "templates/layouts/app_shell.html").read_text(encoding="utf-8")
     assert "grid-column:1/-1;grid-row:2" in css
     assert "mask-image:linear-gradient" in css
