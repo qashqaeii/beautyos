@@ -9,6 +9,17 @@
   portal.setAttribute("role", "group");
   portal.setAttribute("aria-label", "ابزارهای متحرک زیبایی");
   document.body.append(portal);
+  const nav = document.querySelector(".public-nav");
+  // Keep the portal in viewport coordinates, but clip its paint and hit area
+  // below the live navigation boundary. Never move the physics coordinates.
+  function syncNavBoundary(){
+    const rect = nav?.getBoundingClientRect();
+    const bottom = rect && rect.top < window.innerHeight && rect.bottom > 0
+      ? Math.min(window.innerHeight, Math.max(0, rect.bottom)) : 0;
+    portal.style.setProperty("--beauty-nav-bottom", Math.ceil(bottom)+"px");
+  }
+  syncNavBoundary();
+  if(nav && "ResizeObserver" in window) new ResizeObserver(syncNavBoundary).observe(nav);
   const items = [...stage.querySelectorAll("button[data-item]")].map(el => {
     const anchor = document.createElement("span");
     anchor.className = "luna-beauty-stage__tool luna-beauty-stage__anchor";
@@ -226,9 +237,9 @@
   }
   stage.querySelector("[data-beauty-reset]").addEventListener("click",reset);
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&portal.contains(document.activeElement)){reset();stage.querySelector("[data-beauty-reset]").focus({preventScroll:true});}});
-  window.addEventListener("scroll",()=>{for(const o of items){if(o.id!==null)position(o);else paint(o);}},{passive:true});
+  window.addEventListener("scroll",()=>{syncNavBoundary();for(const o of items){if(o.id!==null)position(o);else paint(o);}},{passive:true});
   if("ResizeObserver" in window)new ResizeObserver(()=>{for(const o of items){measure(o);paint(o);}}).observe(stage);
-  window.addEventListener("resize",reset,{passive:true});
+  window.addEventListener("resize",()=>{syncNavBoundary();reset();},{passive:true});
   reduced.addEventListener?.("change",reset);
   reset();
 })();

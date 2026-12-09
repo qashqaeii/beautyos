@@ -30,3 +30,9 @@
 .luna-beauty-portal .luna-beauty-stage__tool{position:absolute;left:0;top:0;max-width:none;min-width:0;pointer-events:auto;will-change:transform}
 .luna-beauty-portal .luna-beauty-stage__tool.is-grabbed{z-index:20}
 .luna-beauty-portal .luna-beauty-stage__tool[hidden]{display:none}
+
+/* Document-wide physics must never paint or receive clicks over navigation.
+   clip-path preserves the portal origin used by document-to-viewport math. */
+.luna-beauty-portal{clip-path:inset(var(--beauty-nav-bottom, 0px) 0 0 0)}
+html.public-nav-open .luna-beauty-portal{visibility:hidden;pointer-events:none}
+html.public-nav-open .luna-beauty-portal .luna-beauty-stage__tool{pointer-events:none}

@@ -70,3 +70,37 @@ def test_public_v3_pages_are_responsive_and_offline_first(
         assert not js_errors, js_errors
         context.close()
         browser.close()
+
+
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.parametrize("width,height", [(390, 844), (1366, 768)])
+def test_interactive_beauty_props_never_cover_public_navigation(live_server, width, height):
+    with pw.sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion="reduce")
+        page.goto(live_server.url + reverse("website:home"), wait_until="load")
+        portal = page.locator(".luna-beauty-portal")
+        pw.expect(portal.locator("button[data-item]")).to_have_count(4)
+        for offset in (0, 100, 240, 700, 0):
+            page.evaluate("(offset) => window.scrollTo(0, offset)", offset)
+            page.wait_for_function("""() => {
+                const nav = document.querySelector('.public-nav').getBoundingClientRect();
+                const portal = document.querySelector('.luna-beauty-portal');
+                const bottom = nav.top < innerHeight && nav.bottom > 0 ? Math.ceil(Math.min(innerHeight, nav.bottom)) : 0;
+                return parseFloat(getComputedStyle(portal).getPropertyValue('--beauty-nav-bottom')) === bottom
+                    && getComputedStyle(portal).clipPath.startsWith('inset(');
+            }""")
+            assert page.evaluate("""() => {
+                const nav = document.querySelector('.public-nav');
+                const r = nav.getBoundingClientRect();
+                if (r.bottom <= 0 || r.top >= innerHeight) return true;
+                const y = (Math.max(0,r.top) + Math.min(innerHeight,r.bottom))/2;
+                for(let x=5; x<document.documentElement.clientWidth; x+=10){
+                    if(document.elementFromPoint(x,y)?.closest('.luna-beauty-portal')) return false;
+                }
+                return true;
+            }""")
+        # The portal is still interactive outside the protected navigation area.
+        page.locator("[data-beauty-reset]").click()
+        assert portal.locator("button[data-item='blush']").is_visible()
+        browser.close()
