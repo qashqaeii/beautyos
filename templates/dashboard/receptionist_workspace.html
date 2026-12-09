@@ -55,6 +55,7 @@
           <div><dt class="text-ink-secondary">آخرین خدمت</dt><dd>{{ row.customer.last_service|default:"ثبت نشده" }}</dd></div>
           <div><dt class="text-ink-secondary">آخرین متخصص</dt><dd>{{ row.customer.last_staff|default:"ثبت نشده" }}</dd></div>
         </dl>
+        {% if row.complementary %}<div class="mt-3"><strong class="text-sm">خدمات پیشنهادی برای بررسی</strong><p class="text-xs text-ink-secondary">براساس سوابق مشترک مشتریان سالن؛ مناسب بودن خدمت را با متخصص بررسی کنید.</p>{% for service in row.complementary %}<span class="block text-sm mt-1">{{ service.name }}</span>{% endfor %}</div>{% endif %}
         {% if row.loyalty_tier %}<p class="text-sm mt-3">باشگاه مشتریان: {{ row.loyalty_tier }} · {{ row.loyalty_points|fa_num }} امتیاز</p>{% endif %}
         <p class="text-sm mt-3">نوبت بعدی: {% if row.customer.next_at %}{{ row.next_day|fa_num }} · {{ row.customer.next_at|fa_time }} · {{ row.customer.next_service }}{% else %}ثبت نشده{% endif %}</p>
         <div class="flex flex-wrap gap-2 mt-3">
