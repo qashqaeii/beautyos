@@ -5,6 +5,9 @@ from django.core.exceptions import PermissionDenied
 from django.db.models import Count, Q
 from django.shortcuts import render
 from apps.customers.models import Customer
+from apps.dashboard.models import ReceptionLead
+from apps.loyalty.models import LoyaltyAccount
+from apps.loyalty.tiers import tier_for_points
 from apps.customers.queries import filter_customers
 from apps.core.utils.dates import to_jalali
 from apps.finance.cash_close import cash_totals
@@ -23,7 +26,7 @@ from apps.salons.models import SalonWorkHours
 from apps.salons.models import SalonMembership
 from apps.salons.permissions_policy import (
     P_APPOINTMENT_VIEW, P_APPOINTMENT_CREATE, P_CUSTOMER_VIEW,
-    P_CUSTOMER_CREATE, P_PAYMENT_CREATE, P_PAYMENT_VIEW,
+    P_CUSTOMER_CREATE, P_CUSTOMER_UPDATE, P_PAYMENT_CREATE, P_PAYMENT_VIEW,
     P_WAITLIST_MANAGE, has_permission,
 )
 
@@ -94,6 +97,27 @@ def render_receptionist_workspace(request):
         alerts.append(item("نوبت‌های لغوشده آینده امروز؛ بررسی لیست انتظار", "calendar-x",
                            reverse("waitlist:queue"),
                            scoped.filter(status=status.CANCELLED, start_at__gte=now, start_at__lt=end).count()))
+    can_leads = can_customers and has_permission(membership, P_CUSTOMER_CREATE) and has_permission(membership, P_CUSTOMER_UPDATE)
+    if can_leads:
+        lead_url = reverse("dashboard:reception_leads")
+        actions.append(item("درخواست‌های مشتریان", "inbox", lead_url))
+        due_leads = ReceptionLead.scoped(request.salon).exclude(status__in=[ReceptionLead.Status.BOOKED, ReceptionLead.Status.CLOSED]).filter(follow_up_on__lte=today).count()
+        alerts.append(item("پیگیری درخواست‌های سررسیدشده", "phone-call", lead_url, due_leads))
+    rebook_rows = []
+    if can_customers and can_book:
+        from django.db.models import Exists, OuterRef
+        future = scoped.filter(customer_id=OuterRef("customer_id"), start_at__gte=now,
+            status__in=[status.PENDING, status.CONFIRMED, status.CHECKED_IN])
+        recent = scoped.filter(status=status.COMPLETED, completed_at__gte=start, completed_at__lt=end,
+            customer__salon=request.salon, customer__is_deleted=False).annotate(
+            has_future=Exists(future)).filter(has_future=False).select_related("customer", "service").order_by("-completed_at","-pk")
+        seen_customers = set()
+        for appointment in recent[:40]:
+            if appointment.customer_id not in seen_customers:
+                seen_customers.add(appointment.customer_id)
+                rebook_rows.append(appointment)
+            if len(rebook_rows) == 6:
+                break
     upcoming = day.filter(start_at__gte=now, status__in=[status.PENDING, status.CONFIRMED]).select_related(
         "customer", "service", "staff").order_by("start_at", "pk")[:6]
     staff_rows = specialist_status_rows(request.salon, today, now)
@@ -130,18 +154,21 @@ def render_receptionist_workspace(request):
             next_at=Subquery(future.values("start_at")[:1]),
             next_service=Subquery(future.values("service__name")[:1]),
         )
+        loyalty = {a.customer_id: a for a in LoyaltyAccount.scoped(request.salon).filter(customer_id__in=ids)}
         by_id = {customer.pk: customer for customer in previews}
         for pk in ids:
             customer = by_id.get(pk)
             if customer:
                 customer_rows.append({
                     "customer": customer,
+                    "loyalty_points": loyalty[pk].points_balance if pk in loyalty else None,
+                    "loyalty_tier": tier_for_points(loyalty[pk].points_balance).label_fa if pk in loyalty else "",
                     "last_day": to_jalali(timezone.localtime(customer.last_visit_at).date()) if customer.last_visit_at else "",
                     "next_day": to_jalali(timezone.localtime(customer.next_at).date()) if customer.next_at else "",
                 })
     return render(request, "dashboard/receptionist_workspace.html", {
         "staff_rows": staff_rows, "updated_at": now, "opportunities": opportunities,
-        "cash": cash, "customer_q": customer_q, "customer_rows": customer_rows,
+        "cash": cash, "customer_q": customer_q, "customer_rows": customer_rows, "rebook_rows": rebook_rows,
         "today_jalali": today_jalali_label(), "stats": stats, "metrics": metrics,
         "actions": actions, "alerts": [a for a in alerts if a["value"]],
         "upcoming": upcoming, "can_book": can_book, "can_customers": can_customers,
