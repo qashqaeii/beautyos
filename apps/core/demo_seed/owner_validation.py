@@ -1,5 +1,4 @@
 """Read-only consistency checks for the owner-targeted synthetic dataset."""
-from collections import defaultdict
 
 from django.core.management.base import CommandError
 
@@ -12,6 +11,7 @@ from apps.staff.models import StaffProfile
 from apps.salons.models import SalonSettings
 from apps.retention.models import AutomationPolicy, AutomationMessage
 from apps.loyalty.models import LoyaltyAccount, transaction_signed_points
+from apps.packages.models import CustomerPackage, PackageSessionUse
 
 
 def validate_owner_seed(salon, customers, historical):
@@ -51,3 +51,15 @@ def validate_owner_seed(salon, customers, historical):
         require(sum(p.amount_toman for p in period.payments.all()) <= period.amount_toman, "excess payroll")
     for account in LoyaltyAccount.scoped(salon).prefetch_related("transactions"):
         require(sum(transaction_signed_points(t) for t in account.transactions.all()) == account.points_balance, "loyalty mismatch")
+
+    require(CustomerPackage.scoped(salon).count() == 60, "package purchase count")
+    for purchase in CustomerPackage.scoped(salon).prefetch_related("uses__appointment"):
+        active = [use for use in purchase.uses.all() if use.reversed_at is None]
+        require(len(active) == purchase.sessions_used <= purchase.sessions_total, "package session balance")
+        require(AccountMovement.scoped(salon).filter(source_kind="package", source_id=purchase.pk, amount_toman=purchase.price_paid_toman).exists(), "unposted package purchase")
+        for use in active:
+            a = use.appointment
+            require(a.customer_id == purchase.customer_id and a.salon_id == salon.pk, "package tenant mismatch")
+            require(purchase.purchased_at <= a.start_at and a.end_at <= purchase.expires_at, "package validity")
+            require(not InvoiceLine.scoped(salon).filter(appointment=a).exists(), "package double invoice")
+            require(not Payment.scoped(salon).filter(appointment=a, paid_amount_toman__gt=0).exists(), "package double receipt")
