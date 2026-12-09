@@ -42,6 +42,10 @@ def test_specialist_calendar_stays_inside_dialog(live_server, client, salon, wid
                 const d=document.querySelector(selector), p=d.querySelector('.jalali-date__popover:not([style*="display: none"])');
                 if (!p || p.style.position !== 'absolute') return false;
                 const a=d.getBoundingClientRect(), b=p.getBoundingClientRect();
+                const icon=d.querySelector("[data-jalali-calendar-trigger]").getBoundingClientRect();
+                const expectedLeft=Math.max(Math.max(8,a.left+8),Math.min(icon.left+(icon.width-b.width)/2,Math.min(innerWidth-8,a.right-8)-b.width));
+                if (Math.abs(b.left-expectedLeft)>2) return false;
+                if (icon.top-Math.max(8,a.top+8)-6 >= 220 && Math.abs(b.bottom-(icon.top-6))>3) return false;
                 return b.width>0 && b.left>=Math.max(0,a.left)-1 && b.right<=Math.min(innerWidth,a.right)+1
                     && b.top>=Math.max(0,a.top)-1 && b.bottom<=Math.min(innerHeight,a.bottom)+1;
             }""", arg=selector)

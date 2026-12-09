@@ -183,7 +183,7 @@
 
   function popoverAnchorEl(root, refs) {
     if (refs) {
-      if (refs.calendarBtn) return root.querySelector(".jalali-date__control") || refs.calendarBtn;
+      if (refs.calendarBtn) return refs.calendarBtn;
       if (refs.anchorTrigger) return refs.anchorTrigger;
       if (refs.displayInput) {
         const control = root.querySelector(".jalali-date__control");
@@ -296,10 +296,13 @@
           });
           const origin = pop.getBoundingClientRect();
           const naturalHeight = Math.ceil(origin.height);
-          const height = Math.min(naturalHeight, available);
           const below = bottomEdge - r.bottom - gap;
           const above = r.top - gap - topEdge;
-          const useAbove = below < height && above > below;
+          // Prefer directly above the icon; only flip if the upper space is
+          // too short for a usable calendar and the lower side offers more.
+          const useAbove = above >= naturalHeight || above >= Math.min(220, naturalHeight) || above >= below;
+          const sideSpace = Math.max(1, useAbove ? above : below);
+          const height = Math.min(naturalHeight, available, sideSpace);
           const targetTop = useAbove ? r.top - gap - height : r.bottom + gap;
           const top = Math.max(topEdge, Math.min(targetTop, bottomEdge - height));
           const left = Math.max(leftEdge, Math.min(r.left + (r.width - width)/2, rightEdge - width));
@@ -308,8 +311,8 @@
             position: "absolute", right: "auto", bottom: "auto", margin: "0px",
             top: `${top - origin.top}px`, left: `${left - origin.left}px`,
             width: `${width}px`, maxWidth: "none", boxSizing: "border-box",
-            maxHeight: naturalHeight > available ? `${available}px` : "none",
-            overflowY: naturalHeight > available ? "auto" : "visible",
+            maxHeight: naturalHeight > height ? `${height}px` : "none",
+            overflowY: naturalHeight > height ? "auto" : "visible",
             zIndex: String(POPOVER_Z_INDEX),
           };
           this._applyPopoverStyle();
