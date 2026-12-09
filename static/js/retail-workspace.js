@@ -4,7 +4,8 @@ const dialog=document.getElementById("retail-sale-dialog"),form=document.getElem
 if(!dialog||!form)return;
 const stock=JSON.parse(document.getElementById("retail-stock-data").textContent);
 const fmt=new Intl.NumberFormat("fa-IR",{maximumFractionDigits:2});
-const item=form.elements.item,qty=form.elements.quantity,price=form.elements.unit_price;
+const item=form.elements.namedItem('item'),qty=form.elements.namedItem('quantity'),price=form.elements.namedItem('unit_price');
+if(!item||!qty||!price)return;
 function normalize(value){return String(value||"").replace(/[۰-۹٠-٩]/g,c=>String(c.charCodeAt(0)-(c.charCodeAt(0)>=1776?1776:1632))).replace(/[٬,\s]/g,"").replace(/٫/g,".");}
 function update(){
  const s=stock[item.value],q=Number(normalize(qty.value)),p=Number(normalize(price.value));
