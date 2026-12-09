@@ -85,7 +85,7 @@ def render_receptionist_workspace(request):
         actions.append(item("جستجوی مشتری", "search", reverse("customers:list")))
         actions.append(item("پیگیری مشتریان", "phone-call", retention))
     if has_permission(membership, P_CUSTOMER_CREATE):
-        actions.append(item("مشتری جدید", "user-plus", reverse("customers:create")))
+        actions.append(item("مشتری جدید", "user-plus", reverse("dashboard:home") + "?create=1"))
     if has_permission(membership, P_PAYMENT_CREATE) and has_permission(membership, P_PAYMENT_VIEW):
         actions.append(item("صندوق و تسویه", "wallet", reverse("finance:checkout_customers")))
     if has_permission(membership, P_WAITLIST_MANAGE):
@@ -158,6 +158,11 @@ def render_receptionist_workspace(request):
         "followup_count": followup_count,
         "followups": followups.select_related("customer")[:5],
     }
+    customer_form = getattr(request, "customer_create_form_override", None)
+    if not refresh and has_permission(membership, P_CUSTOMER_CREATE) and (request.GET.get("create") == "1" or customer_form is not None) and request.GET.get("book") != "1" and getattr(request, "booking_form_override", None) is None:
+        from apps.customers.forms import CustomerCreateForm
+        from apps.customers.views import _customer_advanced_open
+        context.update(form=customer_form if customer_form is not None else CustomerCreateForm(salon=request.salon), create_modal_open=True, reception_customer_create=True, advanced_open=_customer_advanced_open(customer_form) if customer_form is not None else False)
     booking_form = getattr(request, "booking_form_override", None)
     if not refresh and can_book and (request.GET.get("book") == "1" or booking_form is not None):
         from apps.appointments.booking import appointment_booking_context
