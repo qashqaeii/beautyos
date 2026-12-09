@@ -1,0 +1,19 @@
+{% load format_tags %}
+  <section class="maison-panel" data-rw-live="staff">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="maison-panel__title">وضعیت متخصصان</h2>
+      <div class="flex items-center gap-2 text-xs text-ink-secondary"><span>آخرین به‌روزرسانی {{ updated_at|fa_time }}</span><a href="{% url 'dashboard:home' %}" class="btn-secondary" aria-label="به‌روزرسانی وضعیت متخصصان"><i data-lucide="refresh-cw" aria-hidden="true"></i> به‌روزرسانی</a></div>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 mt-3">
+      {% for row in staff_rows %}
+      <article class="premium-card p-4 min-w-0">
+        <div class="flex items-center gap-2"><i data-lucide="user-round" aria-hidden="true"></i><strong class="flex-1">{{ row.staff.full_display_name }}</strong></div>
+        <p class="mt-2 text-sm font-medium">{% if row.key == "busy" %}<span aria-hidden="true">●</span> {% elif row.key == "free" %}<span aria-hidden="true">○</span> {% endif %}{{ row.label }}</p>
+        {% if row.current %}<p class="text-xs text-ink-secondary mt-2">{{ row.current.service.name }} · شروع {{ row.current.service_started_at|fa_time }}</p>{% endif %}
+        {% if row.overdue %}<p class="text-xs mt-1" role="status">زمان برنامه‌ریزی‌شده خدمت گذشته است.</p>{% endif %}
+        {% if row.next %}<p class="text-xs text-ink-secondary mt-2">نوبت بعدی: {{ row.next.start_at|fa_time }} · {{ row.next.service.name }}</p>{% else %}<p class="text-xs text-ink-secondary mt-2">نوبت آینده‌ای برای امروز ثبت نشده است.</p>{% endif %}
+        <a class="block text-sm mt-3" href="{% url 'appointments:calendar' %}?staff={{ row.staff.pk }}">مشاهده برنامه</a>
+      </article>
+      {% empty %}<p class="text-sm text-ink-muted py-3">متخصص قابل رزروی ثبت نشده است.</p>{% endfor %}
+    </div>
+  </section>
