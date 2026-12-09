@@ -12,6 +12,7 @@
   }"
 >
   {% csrf_token %}
+  {% if reception_customer_create %}<input type="hidden" name="origin" value="reception_workspace">{% endif %}
   {% if form.non_field_errors %}
     <p class="customer-form-field__error inventory-create-modal__form-error">{{ form.non_field_errors.0 }}</p>
   {% endif %}
