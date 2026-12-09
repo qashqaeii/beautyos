@@ -23,7 +23,7 @@
     searchStatus.textContent = "در حال جستجو…";
     try {
       const response = await fetch(url, { credentials: "same-origin", cache: "no-store", signal: searchController.signal });
-      if (!response.ok || response.redirected || response.headers.get("X-Reception-Fragment") !== "customer") throw new Error("invalid response");
+      if (!response.ok || response.redirected || response.headers.get("X-Reception-Fragment") !== "customer" || response.headers.get("X-Reception-Salon") !== root.dataset.salon) throw new Error("invalid response");
       const html = await response.text();
       if (id !== generation) return;
       results.innerHTML = html;
@@ -80,7 +80,8 @@
       refreshing = false;
     }
   }
-  const interval = setInterval(refresh, 60000);
+  let interval = setInterval(refresh, 60000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
-  window.addEventListener("pagehide", () => { clearInterval(interval); clearTimeout(timer); if (searchController) searchController.abort(); }, {once:true});
+  window.addEventListener("pagehide", () => { clearInterval(interval); clearTimeout(timer); ++generation; if (searchController) searchController.abort(); });
+  window.addEventListener("pageshow", event => { if (event.persisted) { clearInterval(interval); interval = setInterval(refresh, 60000); refresh(); } });
 })();
