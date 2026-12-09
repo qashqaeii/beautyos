@@ -13,14 +13,22 @@
  position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;direction:rtl;
  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(76px,32%);align-items:center;gap:10px;
  min-height:96px;border:1px solid #E7D5CC!important;border-radius:14px!important;
- background:linear-gradient(105deg,#F5E1D7 0%,#F5D9CE 45%,#FFF8F3 85%)!important;
+ background:linear-gradient(105deg,#F3DCD1 0%,#F7E3DA 45%,#FFF8F3 85%)!important;
  box-shadow:inset 0 1px 0 #ffffffaa,0 3px 12px #9d645309;
 }
 .specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-unified-header,.appt-month-page-head)::before,
 .specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-unified-header,.appt-month-page-head)::after{content:none!important;display:none!important}
-.specialist-shell .sp-editorial-art{display:block;position:relative;grid-column:2;grid-row:1;align-self:stretch;min-width:0;min-height:64px;pointer-events:none;background:none}
-.specialist-shell .sp-editorial-art::before{content:"";position:absolute;inset:0;background:var(--sp-editorial-art) center center/contain no-repeat;mix-blend-mode:multiply;opacity:.92;
- -webkit-mask-image:linear-gradient(90deg,transparent,#000 13%,#000 75%,transparent);mask-image:linear-gradient(90deg,transparent,#000 13%,#000 75%,transparent)}
+/* A full-width silk layer with an image-sized, four-edge feather. The mask
+   must follow the painted pixels, not a larger empty background container. */
+.specialist-shell .sp-editorial-art{display:block;position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:
+ radial-gradient(ellipse at 32% 0%,#fff7f0bb,transparent 56%),
+ radial-gradient(ellipse at 18% 115%,#dfb5a53d,transparent 62%),
+ linear-gradient(155deg,transparent 23%,#fff9f34d 38%,transparent 54%)}
+.specialist-shell .sp-editorial-art::before{content:"";position:absolute;top:50%;left:var(--sp-art-center,43%);transform:translate(-50%,-50%);width:min(var(--sp-art-width,300px),42%);aspect-ratio:22/7;background:var(--sp-editorial-art) center/100% 100% no-repeat;opacity:.94;
+ -webkit-mask-image:linear-gradient(90deg,transparent,#000 15%,#000 76%,transparent),linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent);
+ -webkit-mask-composite:source-in;
+ mask-image:linear-gradient(90deg,transparent,#000 15%,#000 76%,transparent),linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent);
+ mask-composite:intersect}
 .specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-unified-header__primary,.editorial-calendar-heading){grid-column:1;grid-row:1;min-width:0;max-width:none!important;position:relative;z-index:1;display:flex;align-items:center;gap:8px}
 .specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-unified-header__actions,.editorial-calendar-heading__actions){grid-column:1/-1;grid-row:2;min-width:0;max-width:none!important;justify-content:flex-end;position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:8px}
 .specialist-shell .maison-page-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;width:100%}
@@ -33,29 +41,32 @@
 .specialist-shell .maison-page-title :is(svg,i),.specialist-shell .editorial-calendar-heading__icon,.specialist-shell .editorial-calendar-heading__icon :is(svg,i),.specialist-shell .sp-header-icon :is(svg,i){display:inline-flex!important;visibility:visible!important;opacity:1!important;width:26px!important;height:26px!important;background:transparent!important;border:0!important;box-shadow:none!important;color:#986F68;flex-shrink:0}
 .specialist-shell .sa-title{display:inline-flex!important;align-items:center;gap:8px}
 .specialist-shell .maison-page-title:has(.sp-header-icon) .sa-title > :is(svg,i){display:none!important}
+.specialist-shell .maison-page-title .sp-header-icon{display:inline-flex!important;visibility:visible!important;opacity:1!important;width:26px!important;height:26px!important;flex:0 0 26px!important}
+.specialist-shell .maison-page-title .sp-header-icon svg,.specialist-shell .editorial-calendar-heading__icon svg{display:block!important;visibility:visible!important;opacity:1!important;stroke:currentColor!important;fill:none!important}
 .specialist-shell .maison-page-title:has(.sp-header-icon) > :is(svg,i){display:none!important}
 .specialist-shell :is(.maison-page-actions,.editorial-calendar-heading__actions) :is(a,button){min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 @media(min-width:1024px){
- .specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-unified-header,.appt-month-page-head){height:auto!important;min-height:96px;padding:10px 16px!important;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,max-content)}
+ .specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-unified-header,.appt-month-page-head){height:auto!important;min-height:96px;padding:10px 16px!important;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) max-content}
  .specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) .maison-unified-header{margin:10px 40px 0!important}
  .specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]):not(.editorial-calendar-shell) .maison-content{padding-top:10px!important}
- .specialist-shell .appt-month-page-head{margin:0 24px 0!important}
- .specialist-shell .sp-editorial-art{min-height:74px;margin-block:-8px}
- .specialist-shell .sp-editorial-art::before{inset:0;background-size:auto 100%;background-position:center}
+ .specialist-shell.editorial-calendar-shell .appt-month-page-head{margin:0!important;width:100%!important}
+ .specialist-shell :is(.maison-unified-header,.appt-month-page-head){--sp-art-center:43%;--sp-art-width:330px}
+ .specialist-shell :is(.maison-unified-header,.appt-month-page-head):has(:is(.maison-page-actions,.editorial-calendar-heading__actions)>:nth-child(2)){--sp-art-center:48%;--sp-art-width:280px}
  .specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-unified-header__actions,.editorial-calendar-heading__actions){grid-column:3;grid-row:1;justify-content:flex-end;width:auto!important}
  .specialist-shell :is(.maison-page-actions,.editorial-calendar-heading__actions) :is(a,button){min-height:40px;height:auto;padding-block:8px;white-space:nowrap}
  .specialist-shell .maison-unified-header:not(:has(.maison-page-actions > *)){grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
- .specialist-shell .maison-unified-header:not(:has(.maison-page-actions > *)) .sp-editorial-art::before{background-position:center}
+ .specialist-shell .maison-unified-header:not(:has(.maison-page-actions > *)){--sp-art-center:31%;--sp-art-width:380px}
 }
 @media(max-width:1023px){
  .specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-unified-header,.appt-month-page-head){height:auto!important;padding:12px 14px!important}
- .specialist-shell .sp-editorial-art::before{background-size:contain;opacity:.85}
+ .specialist-shell :is(.maison-unified-header,.appt-month-page-head){--sp-art-center:17%;--sp-art-width:150px}
+ .specialist-shell .sp-editorial-art::before{top:39px;width:min(35%,var(--sp-art-width));opacity:.85}
  .specialist-shell :is(.maison-page-actions,.editorial-calendar-heading__actions){width:100%!important}
  .specialist-shell :is(.maison-page-actions,.editorial-calendar-heading__actions) :is(a,button){flex:1 1 auto}
 }
 @media(max-width:420px){
  .specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-page-title,.appt-month-page-head__title){font-size:18px!important}
- .specialist-shell .sp-editorial-art{min-height:58px}
+ .specialist-shell .sp-editorial-art::before{opacity:.78}
  .specialist-shell .maison-page-title .sp-header-icon svg{width:22px!important;height:22px!important}
 }
 }
