@@ -10,13 +10,13 @@ def test_specialist_editorial_art_is_decorative_and_actions_remain_live():
     assert "pointer-events:none" in css
     assert "grid-column:1;grid-row:1" in css
     assert "grid-column:3;grid-row:1" in css
-    assert "min-height:96px" in css
+    assert "min-height:120px" in css
     assert "min-height:44px" in css
     assert "sp-header-icon" in (root / "templates/layouts/app_shell.html").read_text(encoding="utf-8")
     assert "grid-column:1/-1;grid-row:2" in css
     assert "mask-image:linear-gradient" in css
-    assert "mask-composite:intersect" in css
-    assert "aspect-ratio:22/7" in css
+    assert "inset:0 auto 0 0" in css
+    assert "--sp-art-width:68%" in css
     assert "position:absolute;inset:0;z-index:-1" in css
-    assert "background:var(--sp-editorial-art) center/100% 100%" in css
+    assert "background:var(--sp-editorial-art) left center/100% 100%" in css
     assert "<svg" in (root / "templates/appointments/partials/calendar_day_header.html").read_text(encoding="utf-8")

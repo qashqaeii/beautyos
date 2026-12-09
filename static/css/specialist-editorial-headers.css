@@ -12,28 +12,26 @@
 .specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-unified-header,.appt-month-page-head){
  position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;direction:rtl;
  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(76px,32%);align-items:center;gap:10px;
- min-height:96px;border:1px solid #E7D5CC!important;border-radius:14px!important;
+ min-height:120px;border:1px solid #f0d8ce!important;border-radius:16px!important;
  background:linear-gradient(105deg,#F3DCD1 0%,#F7E3DA 45%,#FFF8F3 85%)!important;
- box-shadow:inset 0 1px 0 #ffffffaa,0 3px 12px #9d645309;
+ box-shadow:inset 0 1px 0 #ffffffd9,0 5px 16px #9d645316;
 }
 .specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-unified-header,.appt-month-page-head)::before,
 .specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-unified-header,.appt-month-page-head)::after{content:none!important;display:none!important}
-/* A full-width silk layer with an image-sized, four-edge feather. The mask
-   must follow the painted pixels, not a larger empty background container. */
+/* Full-bleed editorial composition. Artwork fills its entire painted
+   region; the silk continues across the title area without a floating tile. */
 .specialist-shell .sp-editorial-art{display:block;position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:
- radial-gradient(ellipse at 32% 0%,#fff7f0bb,transparent 56%),
- radial-gradient(ellipse at 18% 115%,#dfb5a53d,transparent 62%),
- linear-gradient(155deg,transparent 23%,#fff9f34d 38%,transparent 54%)}
-.specialist-shell .sp-editorial-art::before{content:"";position:absolute;top:50%;left:var(--sp-art-center,43%);transform:translate(-50%,-50%);width:min(var(--sp-art-width,300px),42%);aspect-ratio:22/7;background:var(--sp-editorial-art) center/100% 100% no-repeat;opacity:.94;
- -webkit-mask-image:linear-gradient(90deg,transparent,#000 15%,#000 76%,transparent),linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent);
- -webkit-mask-composite:source-in;
- mask-image:linear-gradient(90deg,transparent,#000 15%,#000 76%,transparent),linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent);
- mask-composite:intersect}
+ radial-gradient(ellipse at 48% -25%,#fff9f1cc,transparent 66%),
+ linear-gradient(165deg,#f7d7c8 0%,#fff0e6 35%,#f1c8b6 49%,#fff5ed 70%,#fff8f3 100%)}
+.specialist-shell .sp-editorial-art::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--sp-art-width,63%);background:var(--sp-editorial-art) left center/100% 100% no-repeat;
+ -webkit-mask-image:linear-gradient(90deg,#000 0%,#000 65%,transparent 100%);
+ mask-image:linear-gradient(90deg,#000 0%,#000 65%,transparent 100%)}
+.specialist-shell .sp-editorial-art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 42%,#fff8f300 52%,#fff8f3c9 74%,#fff8f3 100%)}
 .specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-unified-header__primary,.editorial-calendar-heading){grid-column:1;grid-row:1;min-width:0;max-width:none!important;position:relative;z-index:1;display:flex;align-items:center;gap:8px}
 .specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-unified-header__actions,.editorial-calendar-heading__actions){grid-column:1/-1;grid-row:2;min-width:0;max-width:none!important;justify-content:flex-end;position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:8px}
 .specialist-shell .maison-page-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;width:100%}
 .specialist-shell .maison-unified-header__actions:not(:has(.maison-page-actions > *)){display:none!important}
-.specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-page-title,.appt-month-page-head__title){color:#65413F!important;font-size:clamp(18px,1.65vw,22px)!important;font-weight:750;line-height:1.35;margin:0!important;display:flex;align-items:center;gap:8px}
+.specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-page-title,.appt-month-page-head__title){color:#65413F!important;font-size:clamp(19px,1.8vw,24px)!important;font-weight:750;line-height:1.35;margin:0!important;display:flex;align-items:center;gap:8px}
 .specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-page-subtitle,.editorial-calendar-heading__copy p){color:#79564A!important;font-size:12px;line-height:1.5;white-space:normal;margin:6px 0 0!important}
 .specialist-shell .maison-unified-header__copy{padding:0!important}
 .specialist-shell .maison-page-date:empty{display:none!important}
@@ -46,27 +44,32 @@
 .specialist-shell .maison-page-title:has(.sp-header-icon) > :is(svg,i){display:none!important}
 .specialist-shell :is(.maison-page-actions,.editorial-calendar-heading__actions) :is(a,button){min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 @media(min-width:1024px){
- .specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-unified-header,.appt-month-page-head){height:auto!important;min-height:96px;padding:10px 16px!important;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) max-content}
+ .specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-unified-header,.appt-month-page-head){height:auto!important;min-height:120px;padding:12px 20px!important;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) max-content}
  .specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) .maison-unified-header{margin:10px 40px 0!important}
  .specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]):not(.editorial-calendar-shell) .maison-content{padding-top:10px!important}
  .specialist-shell.editorial-calendar-shell .appt-month-page-head{margin:0!important;width:100%!important}
- .specialist-shell :is(.maison-unified-header,.appt-month-page-head){--sp-art-center:43%;--sp-art-width:330px}
- .specialist-shell :is(.maison-unified-header,.appt-month-page-head):has(:is(.maison-page-actions,.editorial-calendar-heading__actions)>:nth-child(2)){--sp-art-center:48%;--sp-art-width:280px}
+ .specialist-shell.editorial-calendar-shell .maison-content{padding-inline:40px!important}
+ .specialist-shell :is(.maison-page-actions,.editorial-calendar-heading__actions) :is(a,button){box-shadow:0 2px 8px #65413f15}
+ .specialist-shell .maison-unified-header__copy,.specialist-shell .editorial-calendar-heading__copy{max-width:100%}
+ .specialist-shell :is(.maison-unified-header,.appt-month-page-head){--sp-art-width:65%}
+ .specialist-shell :is(.maison-unified-header,.appt-month-page-head):has(:is(.maison-page-actions,.editorial-calendar-heading__actions)>:nth-child(2)){--sp-art-width:68%}
  .specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-unified-header__actions,.editorial-calendar-heading__actions){grid-column:3;grid-row:1;justify-content:flex-end;width:auto!important}
  .specialist-shell :is(.maison-page-actions,.editorial-calendar-heading__actions) :is(a,button){min-height:40px;height:auto;padding-block:8px;white-space:nowrap}
  .specialist-shell .maison-unified-header:not(:has(.maison-page-actions > *)){grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
- .specialist-shell .maison-unified-header:not(:has(.maison-page-actions > *)){--sp-art-center:31%;--sp-art-width:380px}
+ .specialist-shell .maison-unified-header:not(:has(.maison-page-actions > *)){--sp-art-width:68%}
 }
 @media(max-width:1023px){
  .specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-unified-header,.appt-month-page-head){height:auto!important;padding:12px 14px!important}
- .specialist-shell :is(.maison-unified-header,.appt-month-page-head){--sp-art-center:17%;--sp-art-width:150px}
- .specialist-shell .sp-editorial-art::before{top:39px;width:min(35%,var(--sp-art-width));opacity:.85}
+ .specialist-shell :is(.maison-unified-header,.appt-month-page-head){--sp-art-width:48%;min-height:108px}
+ .specialist-shell .sp-editorial-art::before{height:100%;background-size:cover;background-position:25% center;opacity:.92}
+ .specialist-shell .sp-editorial-art::after{background:linear-gradient(90deg,transparent 15%,#fff8f3a8 43%,#fff8f3 73%)}
  .specialist-shell :is(.maison-page-actions,.editorial-calendar-heading__actions){width:100%!important}
  .specialist-shell :is(.maison-page-actions,.editorial-calendar-heading__actions) :is(a,button){flex:1 1 auto}
 }
 @media(max-width:420px){
  .specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-page-title,.appt-month-page-head__title){font-size:18px!important}
- .specialist-shell .sp-editorial-art::before{opacity:.78}
+ .specialist-shell .sp-editorial-art::before{opacity:.85}
  .specialist-shell .maison-page-title .sp-header-icon svg{width:22px!important;height:22px!important}
+ .specialist-shell :is(.maison-unified-header,.appt-month-page-head){grid-template-columns:minmax(0,1fr) minmax(64px,29%)}
 }
 }
