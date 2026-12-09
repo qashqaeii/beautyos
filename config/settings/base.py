@@ -66,6 +66,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "apps.accounts.qa_login.QALoginGuardMiddleware",
     "apps.platform_admin.attribution.FirstTouchMiddleware",
     "apps.salons.middleware.SalonTenantMiddleware",
     "apps.salons.middleware_onboarding.OnboardingGateMiddleware",
