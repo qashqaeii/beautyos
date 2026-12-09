@@ -67,3 +67,27 @@ def cancellation_opportunities(salon, today, now):
         if len(rows) == 5:
             break
     return rows
+
+
+def complementary_services(salon, customer, limit=3):
+    """Suggest services actually purchased together by other salon customers.
+    This is a booking suggestion, not a clinical or cosmetic suitability assessment.
+    """
+    from django.db.models import Count
+    from apps.services.models import Service
+    history = Appointment.scoped(salon).filter(status=Appointment.Status.COMPLETED)
+    own = history.filter(customer=customer)
+    latest = own.order_by("-start_at", "-pk").first()
+    if not latest:
+        return []
+    peers = history.filter(service_id=latest.service_id).exclude(customer=customer).values("customer_id")
+    known = own.values("service_id")
+    future = Appointment.scoped(salon).filter(customer=customer, start_at__gte=timezone.now(),
+        status__in=[Appointment.Status.PENDING, Appointment.Status.CONFIRMED, Appointment.Status.CHECKED_IN]).values("service_id")
+    ranked = history.filter(customer_id__in=peers, customer__salon=salon, customer__is_deleted=False,
+        service__salon=salon, service__is_active=True, service__is_deleted=False
+    ).exclude(service_id__in=known).exclude(service_id__in=future).values("service_id").annotate(
+        support=Count("customer_id", distinct=True)).filter(support__gte=3).order_by("-support","service_id")[:limit]
+    ids = [row["service_id"] for row in ranked]
+    services = Service.scoped(salon).filter(pk__in=ids, is_active=True, is_deleted=False).in_bulk()
+    return [services[pk] for pk in ids if pk in services]
