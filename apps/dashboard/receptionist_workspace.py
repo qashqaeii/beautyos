@@ -145,13 +145,14 @@ def render_receptionist_workspace(request):
                 totals["cash"] != close.cash_received_toman or totals["card"] != close.card_received_toman
                 or totals["transfer"] != close.transfer_received_toman)),
         }
-    customer_q, customer_rows = customer_preview(request, now, can_book) if can_customers else ("", [])
+    refresh = request.GET.get("rw_refresh") == "1"
+    customer_q, customer_rows = customer_preview(request, now, can_book) if can_customers and not refresh else ("", [])
     context = {
         "assistant_rows": recommendations(stats=stats, staff_rows=staff_rows, opportunities=opportunities, cash=cash, followup_count=followup_count, due_leads=due_leads, rebook_rows=rebook_rows),
         "checklist_groups": checklist_context(request, today),
         "staff_rows": staff_rows, "updated_at": now, "opportunities": opportunities,
         "cash": cash, "customer_q": customer_q, "customer_rows": customer_rows, "rebook_rows": rebook_rows,
-        "today_jalali": today_jalali_label(), "stats": stats, "metrics": metrics,
+        "today_iso": today.isoformat(), "today_jalali": today_jalali_label(), "stats": stats, "metrics": metrics,
         "actions": actions, "alerts": [a for a in alerts if a["value"]],
         "upcoming": upcoming, "can_book": can_book, "can_customers": can_customers,
         "followup_count": followup_count,
@@ -159,6 +160,7 @@ def render_receptionist_workspace(request):
     }
     response = render(request, "dashboard/receptionist_workspace.html", context)
     response["Cache-Control"] = "private, no-store"
+    response["X-Reception-Workspace"] = "1"
     return response
 
 
