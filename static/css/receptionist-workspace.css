@@ -1,0 +1,32 @@
+/* Scoped receptionist workspace, uses the existing salon theme tokens. */
+.receptionist-workspace { min-width: 0; max-width: 100%; }
+.receptionist-workspace .maison-panel { min-width: 0; }
+.receptionist-workspace .premium-card { min-width: 0; overflow-wrap: anywhere; }
+.receptionist-workspace a:focus-visible,
+.receptionist-workspace button:focus-visible,
+.receptionist-workspace input:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.rw-heading { display: flex; align-items: center; gap: 12px; }
+.rw-icon { display: grid; place-items: center; flex: 0 0 44px; height: 44px; border: 1px solid var(--color-divider, #ddd4ca); border-radius: 14px; }
+.rw-heading p { margin-top: 4px; line-height: 1.7; }
+.rw-assistant-list { display: grid; gap: 0; margin-top: 12px; }
+.rw-recommendation { display: flex; align-items: center; gap: 12px; padding: 12px 2px; border-top: 1px solid var(--color-divider, #ddd4ca); min-width: 0; }
+.rw-recommendation-copy { display: grid; gap: 4px; flex: 1; min-width: 0; }
+.rw-recommendation-copy strong { font-size: .9rem; }
+.rw-recommendation-copy small { font-size: .78rem; line-height: 1.7; opacity: .8; }
+.rw-priority { font-size: .72rem; font-weight: 600; white-space: nowrap; border: 1px solid currentColor; padding: 4px 8px; border-radius: 7px; }
+.rw-priority--1 { color: #9c3540; }
+.rw-priority--2 { color: #855b21; }
+.rw-priority--3 { color: #3c765b; }
+.rw-count { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rw-recommendation > svg { flex: 0 0 16px; width: 16px; }
+.rw-checklist { min-width: 0; border: 1px solid var(--color-divider, #ddd4ca); border-radius: 12px; padding: 12px; }
+.rw-checklist legend { padding-inline: 6px; font-weight: 600; font-size: .9rem; }
+.rw-checklist label { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: .85rem; cursor: pointer; }
+.rw-checklist input { width: 18px; height: 18px; flex-shrink: 0; accent-color: #527962; }
+.rw-checklist input:checked + span { text-decoration: line-through; opacity: .7; }
+@media (max-width: 480px) {
+  .rw-recommendation { gap: 7px; }
+  .rw-priority { padding: 3px 5px; }
+  .rw-recommendation-copy small { font-size: .72rem; }
+  .receptionist-workspace .btn-primary, .receptionist-workspace .btn-secondary { min-height: 40px; white-space: normal; }
+}
