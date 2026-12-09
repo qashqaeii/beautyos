@@ -1,0 +1,14 @@
+{% load format_tags %}
+  <section class="maison-panel" data-rw-live="metrics">
+    <h2 class="maison-panel__title">سلام {{ user.full_name|default:"همکار عزیز" }}، وقت بخیر</h2>
+    <p class="text-sm text-ink-secondary mt-2">امروز {{ stats.total|fa_num }} نوبت فعال و {{ followup_count|fa_num }} پیگیری سررسیدشده دارید.</p>
+    <div class="grid grid-cols-2 gap-3 mt-4 lg:grid-cols-3">
+      {% for item in metrics %}
+      <a href="{{ item.url }}" class="premium-card p-4 block min-w-0">
+        <i data-lucide="{{ item.icon }}" class="text-ink-secondary" aria-hidden="true"></i>
+        <strong class="block text-2xl mt-2 tabular-nums">{{ item.value|fa_num }}</strong>
+        <span class="text-sm text-ink-secondary">{{ item.label }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
