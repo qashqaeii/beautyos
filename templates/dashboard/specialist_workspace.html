@@ -6,7 +6,7 @@
 {% block page_subtitle %}{{ profile.full_display_name }} · برنامه و عملکرد متخصص{% endblock %}
 {% block header_modifier %}sw-header{% endblock %}
 {% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/specialist-workspace.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">{% endblock %}
-{% block page_actions %}{% if can_book_appointment %}<a class="btn-primary" href="{% url 'appointments:create' %}?staff={{ profile.pk }}">ثبت نوبت</a>{% endif %}{% endblock %}
+{% block page_actions %}{% endblock %}
 {% block content %}
 <div class="sw-board">
 <section class="sw-kpis" aria-label="خلاصه امروز">
