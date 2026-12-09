@@ -46,6 +46,7 @@
           <div><dt class="text-ink-secondary">آخرین خدمت</dt><dd>{{ row.customer.last_service|default:"ثبت نشده" }}</dd></div>
           <div><dt class="text-ink-secondary">آخرین متخصص</dt><dd>{{ row.customer.last_staff|default:"ثبت نشده" }}</dd></div>
         </dl>
+        {% if row.loyalty_tier %}<p class="text-sm mt-3">باشگاه مشتریان: {{ row.loyalty_tier }} · {{ row.loyalty_points|fa_num }} امتیاز</p>{% endif %}
         <p class="text-sm mt-3">نوبت بعدی: {% if row.customer.next_at %}{{ row.next_day|fa_num }} · {{ row.customer.next_at|fa_time }} · {{ row.customer.next_service }}{% else %}ثبت نشده{% endif %}</p>
         <div class="flex flex-wrap gap-2 mt-3">
           <a class="btn-secondary" href="{% url 'customers:detail' pk=row.customer.pk %}">پرونده و سوابق</a>
@@ -119,6 +120,21 @@
       {% empty %}<p class="text-sm text-ink-muted py-3">متخصص قابل رزروی ثبت نشده است.</p>{% endfor %}
     </div>
   </section>
+  {% if rebook_rows %}
+  <section class="maison-panel" aria-labelledby="rebook-title">
+    <h2 id="rebook-title" class="maison-panel__title">پیشنهاد رزرو مراجعه بعدی</h2>
+    <p class="text-xs text-ink-secondary mt-2">مشتریانی که امروز خدمتشان تکمیل شده و هنوز نوبت آینده ندارند. زمان مراجعه بعدی را با مشتری و متخصص هماهنگ کنید.</p>
+    <div class="divide-y divide-line mt-3">
+      {% for appointment in rebook_rows %}
+      <article class="flex flex-wrap items-center gap-3 py-3">
+        <i data-lucide="calendar-plus" aria-hidden="true"></i>
+        <div class="flex-1 min-w-0"><a href="{% url 'customers:detail' pk=appointment.customer_id %}"><strong>{{ appointment.customer.full_name }}</strong></a><p class="text-sm text-ink-secondary">{{ appointment.service.name }}</p></div>
+        <a class="btn-secondary" href="{% url 'customers:detail' pk=appointment.customer_id %}?book=1">رزرو مراجعه بعدی</a>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
   {% if opportunities %}
   <section class="maison-panel" aria-labelledby="reception-opportunities-title">
     <div class="flex flex-wrap items-center justify-between gap-2"><h2 id="reception-opportunities-title" class="maison-panel__title">فرصت جایگزینی نوبت‌های لغوشده</h2><span class="text-xs text-ink-secondary">حداکثر ۵ فرصت امروز</span></div>
