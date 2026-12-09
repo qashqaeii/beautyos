@@ -11,7 +11,7 @@ from apps.salons.permissions import require_role
 from apps.services.forms import ServiceCategoryQuickForm, ServiceCreateForm, ServiceForm
 from apps.services.models import Service
 
-_ADVANCED_SERVICE_FIELDS = ("is_active", "is_public", "image", "duration_minutes", "sort_order")
+_ADVANCED_SERVICE_FIELDS = ("is_active", "is_public", "image", "duration_minutes", "sort_order", "revisit_days")
 
 
 def _service_advanced_open(form) -> bool:
