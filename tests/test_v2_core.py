@@ -21,9 +21,9 @@ def test_dashboard_theme_global_despite_stored_per_salon(owner_membership, salon
     assert resolve_salon_dashboard_theme(salon_b) == GLOBAL_DASHBOARD_THEME
     a = css_variables_for_dashboard(owner_membership.salon.settings.dashboard_theme)
     b = css_variables_for_dashboard(salon_b.settings.dashboard_theme)
-    assert a["--color-accent"] == b["--color-accent"] == "#C3A16F"
-    assert a["--color-primary"] == b["--color-primary"] == "#A88B79"
-    assert a["--color-primary-foreground"] == b["--color-primary-foreground"] == "#241710"
+    assert a["--color-accent"] == b["--color-accent"] == "#B58A7C"
+    assert a["--color-primary"] == b["--color-primary"] == "#986F68"
+    assert a["--color-primary-foreground"] == b["--color-primary-foreground"] == "#FFFFFF"
 
 
 @pytest.mark.django_db

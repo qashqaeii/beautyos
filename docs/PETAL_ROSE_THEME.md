@@ -1,0 +1,2 @@
+# Editorial Petal Rose
+Calendar Studio is the visual reference, replacing Champagne/Mocha. Primary #986F68, hover #80544E, dark ink #65413F, header #E9D1C5 to #FFF8F3, card #FFFAF7, soft #EFDCD9, border #E7D5CC, success #E5ECDE / #416B4D. Shared token source and generated token snapshot updated, plus existing compatibility stylesheet and selected hard-coded workspace/public styles. Preserve calendar geometry, status meanings, tenant rules, artwork and print. Full visual QA and remaining legacy literal colors require verification; do not claim all individual pages validated.

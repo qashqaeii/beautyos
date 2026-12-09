@@ -1,84 +1,84 @@
-/* Champagne & Mocha: final screen-only visual contract. Keep public booking and print layouts intact. */
+/* Editorial Petal Rose — shared screen palette derived from Calendar Studio. Preserve print layouts. */
 @media screen {
 html[data-theme="luna_signature"] body.theme-app:has(.maison-app,.pc-shell) {
-  --color-primary: #A88B79;
-  --color-primary-hover: #987B69;
-  --color-primary-foreground: #241710;
-  --color-text-on-primary: #241710;
-  --color-text-primary: #30241F;
-  --color-text-heading: #30241F;
-  --color-text-secondary: #715B50;
-  --color-text-muted: #79665B;
-  --color-background: #FAF7F2;
-  --color-surface: #FAF7F2;
-  --color-surface-muted: #F5EFE8;
-  --color-surface-lavender: #EDE2D8;
-  --color-surface-sage: #E5EDE7;
-  --color-border: #E6D8CF;
-  --color-border-strong: #D5C4B6;
-  --color-divider: #E6D8CF;
-  --color-focus: #79594C;
-  --color-sidebar: #FAF7F2;
-  --color-sidebar-text: #30241F;
-  --color-sidebar-muted: #715B50;
-  --color-sidebar-hover: #EDE2D8;
-  --color-sidebar-active: #EDE2D8;
-  --color-accent: #C3A16F;
-  --color-accent-soft: #EDE2D8;
-  --color-blush: #EBD8D1;
-  --bo-kpi-featured:#E5D1BD;
-  --bo-kpi-ink:#513B32;
-  --bo-button-ink:#241710;
-  --bo-focus:#79594C;
+  --color-primary: #986F68;
+  --color-primary-hover: #80544E;
+  --color-primary-foreground: #FFFFFF;
+  --color-text-on-primary: #FFFFFF;
+  --color-text-primary: #65413F;
+  --color-text-heading: #65413F;
+  --color-text-secondary: #79564A;
+  --color-text-muted: #79564A;
+  --color-background: #FFF8F3;
+  --color-surface: #FFF8F3;
+  --color-surface-muted: #F6E8E3;
+  --color-surface-lavender: #EFDCD9;
+  --color-surface-sage: #E5ECDE;
+  --color-border: #E7D5CC;
+  --color-border-strong: #D6AFA3;
+  --color-divider: #E7D5CC;
+  --color-focus: #79504E;
+  --color-sidebar: #FFF8F3;
+  --color-sidebar-text: #65413F;
+  --color-sidebar-muted: #79564A;
+  --color-sidebar-hover: #EFDCD9;
+  --color-sidebar-active: #EFDCD9;
+  --color-accent: #B58A7C;
+  --color-accent-soft: #EFDCD9;
+  --color-blush: #F6E8E3;
+  --bo-kpi-featured:#EFDCD9;
+  --bo-kpi-ink:#65413F;
+  --bo-button-ink:#FFFFFF;
+  --bo-focus:#79504E;
 }
 body.theme-app .maison-app.beautyos-main-bg__shell {
-  background:linear-gradient(145deg,#FAF7F2,#F5EFE8) !important;
+  background:linear-gradient(145deg,#FFF8F3,#F6E8E3) !important;
 }
 body.theme-app .maison-app .maison-unified-header {
-  background:#FFFDFC;
+  background:#FFFAF7;
   border-color:var(--color-border);
 }
 body.theme-app :is(.maison-app,.bo-action-dialog) .btn-primary,
 body.theme-app .pc-shell .pc-button:not(.pc-button--ghost):not(.pc-button--danger) {
-  background:#A88B79 !important;
-  border-color:#A88B79 !important;
-  color:#241710 !important;
+  background:#986F68 !important;
+  border-color:#986F68 !important;
+  color:#FFFFFF !important;
   transition:background-color .2s ease,border-color .2s ease,box-shadow .2s ease;
 }
 body.theme-app :is(.maison-app,.bo-action-dialog) .btn-primary:hover:not(:disabled):not([aria-disabled="true"]),
 body.theme-app .pc-shell .pc-button:not(.pc-button--ghost):not(.pc-button--danger):hover:not(:disabled):not([aria-disabled="true"]) {
-  background:#987B69 !important;
-  border-color:#987B69 !important;
+  background:#80544E !important;
+  border-color:#80544E !important;
 }
 body.theme-app :is(.maison-app,.bo-action-dialog) .btn-primary:active:not(:disabled),
 body.theme-app .pc-shell .pc-button:not(.pc-button--ghost):not(.pc-button--danger):active:not(:disabled) {
-  background:#896C5B !important;
+  background:#754A46 !important;
   color:#fff !important;
 }
 body.theme-app :is(.maison-app,.bo-action-dialog) .btn-primary:is(:disabled,[aria-disabled="true"]),
 body.theme-app .pc-shell .pc-button:not(.pc-button--ghost):not(.pc-button--danger):is(:disabled,[aria-disabled="true"]) {
-  background:#E1D5CB !important;color:#746357 !important;border-color:#E1D5CB !important;opacity:1;cursor:not-allowed;
+  background:#EAD6D0 !important;color:#79564A !important;border-color:#EAD6D0 !important;opacity:1;cursor:not-allowed;
 }
-body.theme-app :is(.maison-app,.bo-action-dialog) .btn-secondary {background:#F5EFE8;border-color:#D5C4B6;color:#513B32}
-body.theme-app .maison-app .executive-sidebar .nav-link-active::before {background:#C3A16F}
-body.theme-app .maison-app .dashboard-overview {--overview-paper:#FFFDFC;--overview-border:#E6D8CF;--overview-ink:#30241F}
-body.theme-app .maison-app .dashboard-stat-mini__surface {background:#FFFDFC;border-color:#E6D8CF;border-radius:16px;box-shadow:0 3px 12px rgb(81 59 50 / 5%);height:100%}
+body.theme-app :is(.maison-app,.bo-action-dialog) .btn-secondary {background:#F6E8E3;border-color:#D6AFA3;color:#65413F}
+body.theme-app .maison-app .executive-sidebar .nav-link-active::before {background:#B58A7C}
+body.theme-app .maison-app .dashboard-overview {--overview-paper:#FFFAF7;--overview-border:#E7D5CC;--overview-ink:#65413F}
+body.theme-app .maison-app .dashboard-stat-mini__surface {background:#FFFAF7;border-color:#E7D5CC;border-radius:16px;box-shadow:0 3px 12px rgb(81 59 50 / 5%);height:100%}
 body.theme-app .maison-app .dashboard-stat-mini--featured .dashboard-stat-mini__surface,
 body.theme-app .maison-app .maison-kpi.kpi-primary,
 body.theme-app .maison-app.luna-finance-shell .finance-page .finance-cash-kpis .luna-finance-featured {
-  background:linear-gradient(135deg,#F1E5DA,#E5D1BD) !important;border-color:#D5C4B6 !important;color:#513B32 !important;
+  background:linear-gradient(135deg,#F6E8E3,#EFDCD9) !important;border-color:#D6AFA3 !important;color:#65413F !important;
 }
 body.theme-app .maison-app .dashboard-stat-mini--featured :is(.dashboard-stat-mini__label,.dashboard-stat-mini__value,.dashboard-stat-mini__digits,.dashboard-stat-mini__unit,.overview-stat-scope),
-body.theme-app .maison-app.luna-finance-shell .finance-page .finance-cash-kpis .luna-finance-featured :is(.finance-stat-card__label,.finance-stat-card__value,.finance-stat-card__unit,.finance-stat-card__hint) {color:#513B32 !important}
+body.theme-app .maison-app.luna-finance-shell .finance-page .finance-cash-kpis .luna-finance-featured :is(.finance-stat-card__label,.finance-stat-card__value,.finance-stat-card__unit,.finance-stat-card__hint) {color:#65413F !important}
 body.theme-app .maison-app .dashboard-stat-mini--featured .dashboard-stat-mini__icon,
-body.theme-app .maison-app .maison-kpi.kpi-primary .maison-kpi__icon--accent {background:#F1E5DA;color:#79594C;border-color:#D5C4B6}
-body.theme-app .maison-app .overview-panel {background:#FFFDFC;border-color:#E6D8CF;box-shadow:0 3px 12px rgb(81 59 50 / 4%)}
-body.theme-app .maison-app .dash-page-header--overview {background:#FAF7F2}
+body.theme-app .maison-app .maison-kpi.kpi-primary .maison-kpi__icon--accent {background:#F6E8E3;color:#79504E;border-color:#D6AFA3}
+body.theme-app .maison-app .overview-panel {background:#FFFAF7;border-color:#E7D5CC;box-shadow:0 3px 12px rgb(81 59 50 / 4%)}
+body.theme-app .maison-app .dash-page-header--overview {background:#FFF8F3}
 body.theme-app .maison-app .overview-hero-art {opacity:.22}
-body.theme-app .maison-app .overview-range a[aria-current] {background:#A88B79;color:#241710}
-body.theme-app .maison-app .overview-progress>span {background:#A88B79}
-body.theme-app .maison-app .overview-customer-grid>div:not(:last-child) {background:#F5EFE8;border-color:#E6D8CF}
-body.theme-app .pc-shell.pc-shell--executive {--pc-bg:#FAF7F2;--pc-accent:#79594C;--pc-lavender:#EDE2D8;--control-accent-strong:#79594C;--control-accent:#A88B79;background:#FAF7F2}
+body.theme-app .maison-app .overview-range a[aria-current] {background:#986F68;color:#FFFFFF}
+body.theme-app .maison-app .overview-progress>span {background:#986F68}
+body.theme-app .maison-app .overview-customer-grid>div:not(:last-child) {background:#F6E8E3;border-color:#E7D5CC}
+body.theme-app .pc-shell.pc-shell--executive {--pc-bg:#FFF8F3;--pc-accent:#79504E;--pc-lavender:#EFDCD9;--control-accent-strong:#79504E;--control-accent:#986F68;background:#FFF8F3}
 @media(prefers-reduced-motion:reduce){body.theme-app :is(.maison-app,.pc-shell,.bo-action-dialog) .btn-primary,body.theme-app .pc-shell .pc-button{transition:none!important}}
 }
 
@@ -87,26 +87,26 @@ body.theme-app .pc-shell.pc-shell--executive {--pc-bg:#FAF7F2;--pc-accent:#79594
 body.theme-app .maison-app.luna-overview-shell .dashboard-stat-mini__icon,
 body.theme-app .maison-app.luna-overview-shell .dashboard-stat-mini--featured .dashboard-stat-mini__icon,
 body.theme-app .maison-app.luna-overview-shell .overview-panel-icon {
- background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;color:#79594C;
+ background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;color:#79504E;
 }
 body.theme-app .maison-app.luna-overview-shell .dashboard-stat-mini__surface{padding:12px;min-height:88px}
-body.theme-app .maison-app.luna-overview-shell .dashboard-stat-mini__label{font-size:12px;font-weight:650;color:#513B32}
+body.theme-app .maison-app.luna-overview-shell .dashboard-stat-mini__label{font-size:12px;font-weight:650;color:#65413F}
 body.theme-app .maison-app.luna-overview-shell .dashboard-stat-mini__value{font-size:clamp(17px,1.6vw,24px);font-weight:750;line-height:1.35;margin-top:5px}
 body.theme-app .maison-app.luna-overview-shell .dashboard-stat-mini__unit{font-size:10px}
 body.theme-app .maison-app.luna-overview-shell .dashboard-stat-mini__icon{width:25px;height:25px}
 body.theme-app .maison-app.luna-overview-shell .dashboard-stat-mini__icon svg{width:23px;height:23px}
 body.theme-app .maison-app.luna-overview-shell .overview-hero-art{opacity:.52}
-body.theme-app .maison-app.luna-overview-shell .dash-page-header__dates{background:#FFFDFC;border:1px solid #E6D8CF;border-radius:12px;padding:3px;gap:3px}
+body.theme-app .maison-app.luna-overview-shell .dash-page-header__dates{background:#FFFAF7;border:1px solid #E7D5CC;border-radius:12px;padding:3px;gap:3px}
 body.theme-app .maison-app.luna-overview-shell .dash-page-header__nav,
 body.theme-app .maison-app.luna-overview-shell .overview-today{border:0;background:transparent}
 body.theme-app .maison-app.luna-overview-shell .overview-customer-grid>div{background:transparent!important;border:0!important;text-align:center;justify-items:center}
-body.theme-app .maison-app.luna-overview-shell .overview-customer-grid svg{width:24px;height:24px;color:#79594C}
-body.theme-app .maison-app.luna-overview-shell .overview-customer-grid>div:last-child svg{color:#4D6B56}
+body.theme-app .maison-app.luna-overview-shell .overview-customer-grid svg{width:24px;height:24px;color:#79504E}
+body.theme-app .maison-app.luna-overview-shell .overview-customer-grid>div:last-child svg{color:#416B4D}
 body.theme-app .maison-app.luna-overview-shell .overview-status-legend{max-width:190px;width:100%;justify-self:center}
-body.theme-app .maison-app.luna-overview-shell .overview-chart-note{font-size:11px;color:#715B50;text-align:center;margin-top:4px}
-body.theme-app .maison-app.luna-overview-shell .overview-staff-title{display:block;font-size:10px;color:#715B50;font-weight:400}
+body.theme-app .maison-app.luna-overview-shell .overview-chart-note{font-size:11px;color:#79564A;text-align:center;margin-top:4px}
+body.theme-app .maison-app.luna-overview-shell .overview-staff-title{display:block;font-size:10px;color:#79564A;font-weight:400}
 body.theme-app .maison-app.luna-overview-shell .executive-sidebar .maison-sidebar__extras{border-top:0}
-body.theme-app .maison-app.luna-overview-shell .executive-sidebar .nav-link:hover{background:#F1E5DA}
+body.theme-app .maison-app.luna-overview-shell .executive-sidebar .nav-link:hover{background:#F6E8E3}
 @media(min-width:640px){body.theme-app .maison-app.luna-overview-shell .dashboard-stat-grid--adaptive{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @container overview (min-width:940px){
  body.theme-app .maison-app.luna-overview-shell .dashboard-stat-grid--adaptive{grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}
@@ -127,4 +127,51 @@ body.theme-app .maison-app.luna-overview-shell .executive-sidebar .nav-link:hove
  body.theme-app .maison-app.luna-overview-shell .overview-panel{padding:9px 11px}
  body.theme-app .maison-app.luna-overview-shell .overview-empty{min-height:64px}
  body.theme-app .maison-app.luna-overview-shell .overview-customer-grid>div{min-height:54px;padding-block:5px}
+}
+
+/* Calendar-inspired shared surfaces, without changing page geometry. */
+@media screen {
+html[data-theme="luna_signature"],body.theme-app[data-theme="luna_signature"] {
+ --color-primary:#986F68;--color-primary-hover:#80544E;--color-primary-foreground:#FFFFFF;
+ --color-text-on-primary:#FFFFFF;--color-text-primary:#65413F;--color-text-heading:#65413F;
+ --color-text-secondary:#79564A;--color-text-muted:#79564A;--color-background:#FFF8F3;
+ --color-surface:#FFF8F3;--color-surface-elevated:#FFFAF7;--color-surface-muted:#F6E8E3;
+ --color-surface-lavender:#EFDCD9;--color-surface-sage:#E5ECDE;--color-success-background:#E5ECDE;
+ --color-success-text:#416B4D;--color-border:#E7D5CC;--color-border-strong:#D6AFA3;
+ --color-divider:#E7D5CC;--color-focus:#79504E;--color-sidebar:#FFFAF7;--color-sidebar-text:#65413F;
+ --color-sidebar-muted:#79564A;--color-sidebar-hover:#F6E8E3;--color-sidebar-active:#EFDCD9;
+ --color-accent:#B58A7C;--color-accent-soft:#EFDCD9;--color-blush:#F6E8E3;
+ --petal-header:linear-gradient(105deg,#E9D1C5,#FFF8F3 74%);
+ --petal-feature:#986F68;
+}
+body.theme-app :is(.public-site,.cp-app,.booking-shell,.salon-public,.public-lavender){
+ --pub-card:#FFFAF7;--pub-border:#E7D5CC;--pub-ink:#65413F;--pub-muted:#79564A;
+ --pub-accent:#986F68;--pub-bg:#FFF8F3;
+}
+body.theme-app :is(.public-site,.cp-app,.booking-shell) :is(.btn-primary,.btn-public-primary,.btn-luna-book){
+ background:#986F68!important;border-color:#986F68!important;color:#fff!important;
+}
+body.theme-app :is(.public-site,.cp-app,.booking-shell) :is(.btn-primary,.btn-public-primary,.btn-luna-book):hover:not(:disabled){
+ background:#80544E!important;border-color:#80544E!important;
+}
+body.theme-app :is(.public-site,.cp-app,.booking-shell) :is(.btn-primary,.btn-public-primary,.btn-luna-book):disabled{
+ background:#EAD6D0!important;color:#79564A!important;border-color:#EAD6D0!important;
+}
+body.theme-app .public-site .public-nav {background:#FFFAF7;border-color:#E7D5CC}
+body.theme-app .public-site .public-nav-link--active{background:#EFDCD9;color:#65413F}
+body.theme-app .maison-app .maison-unified-header,
+body.theme-app .maison-app .dash-page-header--overview{background:var(--petal-header)!important;border-color:#E7D5CC}
+body.theme-app .maison-app .executive-sidebar .nav-link-active{background:#EFDCD9!important;color:#65413F}
+body.theme-app .maison-app .executive-sidebar .nav-link:not(.nav-link-active):hover{background:#F6E8E3!important}
+body.theme-app .maison-app .executive-sidebar .executive-bottom-bar{background:#F6E8E3!important}
+body.theme-app .maison-app :is(.maison-panel,.sa-panel,.sa-kpi):not(.sa-featured):not(.sw-kpi--hero):not(.st-kpi--hero){border-color:#E7D5CC}
+body.theme-app .maison-app :is(.sa-kpi.sa-featured,.sw-kpi--hero,.st-kpi--hero,.dashboard-stat-mini--featured .dashboard-stat-mini__surface,.maison-kpi.kpi-primary),
+body.theme-app .maison-app.luna-finance-shell .finance-page .finance-cash-kpis .luna-finance-featured{
+ background:var(--petal-feature)!important;border-color:#986F68!important;color:#fff!important;
+}
+body.theme-app .maison-app :is(.sa-featured,.sw-kpi--hero,.st-kpi--hero,.dashboard-stat-mini--featured,.maison-kpi.kpi-primary) :is(strong,small,svg,i,.dashboard-stat-mini__label,.dashboard-stat-mini__value,.dashboard-stat-mini__digits,.dashboard-stat-mini__unit,.overview-stat-scope,.dashboard-stat-mini__icon),
+body.theme-app .maison-app.luna-finance-shell .finance-page .finance-cash-kpis .luna-finance-featured :is(.finance-stat-card__label,.finance-stat-card__value,.finance-stat-card__unit,.finance-stat-card__hint){color:#fff!important}
+body.theme-app .maison-app .sa-apply{background:#986F68;border-color:#986F68;color:#fff}
+body.theme-app .maison-app :is(.sa-status.sa-completed){background:#E5ECDE;color:#416B4D}
+body.theme-app .pc-shell.pc-shell--executive{--pv-card:#FFFAF7;--pv-border:#E7D5CC;--pv-ink:#65413F;--pv-muted:#79564A;--pv-accent:#79504E;--pv-tint:#EFDCD9;--pv-highlight:#EFDCD9;--pv-highlight-border:#D6AFA3;--pv-highlight-ink:#65413F;--pv-icon-highlight:#F6E8E3}
 }
