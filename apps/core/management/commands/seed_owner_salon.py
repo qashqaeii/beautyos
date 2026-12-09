@@ -1,0 +1,254 @@
+"""Populate an existing owner's salon with isolated, synthetic QA records.
+
+No external calls, no real telephone numbers, no production execution.
+"""
+import os
+import random
+import uuid
+from collections import Counter
+from datetime import datetime, time, timedelta, date
+
+from django.conf import settings
+from django.core.management.base import BaseCommand, CommandError
+from django.db import transaction
+from django.utils import timezone
+
+from apps.core.utils.phone import normalize_iran_mobile
+from apps.core.utils.dates import jalali_three_previous_months_bounds, jalali_month_bounds
+from apps.core.demo_seed.salon_dataset import SPECIALISTS, SERVICE_ROWS, CUSTOMERS, PRODUCTS
+from apps.accounts.models import User
+from apps.salons.models import Salon, SalonMembership, SalonSettings
+from apps.staff.models import StaffProfile, StaffWorkHours, SpecialistTask
+from apps.services.models import Service, ServiceCategory
+from apps.customers.models import Customer, CustomerNote, CustomerTag
+from apps.customers.services import refresh_customer_stats
+from apps.appointments.models import Appointment
+from apps.commissions.models import CommissionRule
+from apps.commissions.services import recognize_commission_for_appointment
+from apps.finance.checkout import issue_invoice
+from apps.finance.models import Payment, Invoice, InvoiceLine, StaffAgreement, StaffPeriod, StaffPeriodPayment, SalonDebt
+from apps.expenses.models import Expense
+from apps.inventory.models import InventoryCategory, InventoryItem, StockMovement
+from apps.loyalty.models import LoyaltyPolicy, LoyaltyReward
+from apps.loyalty.automation import award_visit
+from apps.packages.models import ServicePackage
+from apps.retention.models import Campaign, FollowUp, AutomationPolicy
+
+MARK = "qa-owner-salon-v1"
+FIRST = "آوا سارا نیلوفر نازنین مریم مهسا هستی یاسمن نرگس نگار پریسا لیلا الهام شادی آتنا درسا سحر شیما ندا رها".split()
+LAST = "احمدی کریمی رضایی موسوی حیدری جعفری توکلی مرادی عباسی شریفی نادری صادقی فلاح اکبری قاسمی امینی رستمی کاظمی نوری حسینی".split()
+EXTRA = [
+    (0, "رنگساژ", 60, 900000), (0, "آمبره مو", 150, 3500000),
+    (1, "کوتاهی لیر", 45, 700000), (1, "استایل فر", 60, 750000),
+    (2, "ترمیم ژل", 75, 800000), (2, "ریموو ناخن", 45, 350000),
+    (3, "میکاپ نامزدی", 90, 2500000), (3, "میکاپ سبک", 60, 900000),
+    (4, "شینیون باز", 60, 900000), (4, "بافت مجلسی", 60, 700000),
+    (5, "لیفت مژه", 60, 650000), (5, "ترمیم والیوم", 75, 900000),
+    (6, "ماسک آبرسان", 45, 650000), (6, "فیشیال روشن کننده", 75, 1200000),
+    (7, "پروتئین تراپی", 120, 2200000), (7, "آبرسانی مو", 60, 800000),
+    (8, "طراحی ابرو", 30, 350000), (8, "لیفت ابرو", 60, 650000),
+    (9, "ترمیم ابرو", 90, 1200000), (9, "هاشور ابرو", 120, 2400000),
+]
+
+def synthetic_phone(salon, index):
+    # Intentionally NOT a valid national/E.164 telephone number.
+    # Unique per salon, cannot be dialled as an Iranian mobile.
+    return "000" + salon.pk.hex[:7] + f"{index:04d}"
+
+def stamp(row, when):
+    type(row).objects.filter(pk=row.pk).update(created_at=when, updated_at=when)
+    return row
+
+class Command(BaseCommand):
+    help = "Seed an existing owner's local QA salon; refuses production and repeat runs."
+
+    def add_arguments(self, parser):
+        parser.add_argument("--phone", required=True)
+        parser.add_argument("--customers", type=int, default=200)
+        parser.add_argument("--appointments", type=int, default=1200)
+        parser.add_argument("--months", type=int, choices=[3], default=3)
+        parser.add_argument("--seed", type=int, default=42)
+        parser.add_argument("--dry-run", action="store_true")
+
+    def handle(self, *args, **opts):
+        module = os.environ.get("DJANGO_SETTINGS_MODULE", "")
+        if (getattr(settings, "ALLOW_DEMO_SEED", False) is not True
+                or not module.endswith(".local")
+                or getattr(settings, "BEAUTYOS_AUTOMATION_SEND_ENABLED", False)
+                or settings.BEAUTYOS_SMS_PROVIDER != "apps.accounts.sms.DevSMSProvider"):
+            raise CommandError("Only local QA settings with outbound SMS disabled are supported.")
+        if not 200 <= opts["customers"] <= 400 or not 1000 <= opts["appointments"] <= 1500:
+            raise CommandError("Supported: 200–400 customers and 1000–1500 historical appointments.")
+        try:
+            phone = normalize_iran_mobile(opts["phone"])
+        except ValueError as exc:
+            raise CommandError(str(exc)) from exc
+        with transaction.atomic():
+            memberships = list(SalonMembership.objects.filter(user__phone=phone, role="owner", is_active=True, salon__is_active=True).select_related("user"))
+            if len(memberships) != 1:
+                raise CommandError("Exactly one active owned salon is required.")
+            owner = memberships[0].user
+            salon = Salon.objects.select_for_update().get(pk=memberships[0].salon_id)
+            if salon.business_type != Salon.BusinessType.BEAUTY_WOMEN:
+                raise CommandError("Target must be a women's beauty salon.")
+            if CustomerTag.objects.filter(salon=salon, name=MARK).exists():
+                raise CommandError("QA batch already exists; no changes made.")
+            if any(model.objects.filter(salon=salon).exists() for model in (Customer, Appointment, Payment, Invoice, Expense, InventoryItem, StaffAgreement)):
+                raise CommandError("Target contains operational records; use an empty QA salon.")
+            if SalonMembership.objects.filter(salon=salon).exclude(pk=memberships[0].pk).exists():
+                raise CommandError("Target already contains team members.")
+            if opts["dry_run"]:
+                self.stdout.write(f"QA salon {salon.pk}: {opts['customers']} customers, {opts['appointments']} historical + 80 future appointments; no writes.")
+                return
+            counts = self.seed(salon, owner, opts)
+            self.stdout.write(self.style.SUCCESS(str(dict(counts))))
+
+    def seed(self, salon, owner, opts):
+        rng = random.Random(opts["seed"])
+        today = timezone.localdate()
+        now = timezone.now()
+        first, last = jalali_three_previous_months_bounds(today)
+        def at(day, hour=9):
+            return timezone.make_aware(datetime.combine(day, time(hour)))
+        def key(label):
+            return uuid.uuid5(salon.pk, MARK + ":" + str(label))
+        counts = Counter()
+        def add(model, when=None, **fields):
+            row = model.objects.create(salon=salon, **fields)
+            counts[model.__name__] += 1
+            return stamp(row, when) if when else row
+
+        # Keep synthetic contacts private and prevent scheduled sends.
+        cfg, _ = SalonSettings.objects.get_or_create(salon=salon)
+        cfg.sms_transactional_enabled = cfg.sms_marketing_enabled = False
+        cfg.save(update_fields=["sms_transactional_enabled", "sms_marketing_enabled", "updated_at"])
+        salon.is_accepting_bookings = False
+        salon.save(update_fields=["is_accepting_bookings", "updated_at"])
+        AutomationPolicy.objects.update_or_create(salon=salon, defaults={
+            k: False for k in ("reminder_enabled", "birthday_enabled", "winback_enabled", "confirmation_enabled", "cancellation_enabled")})
+        tag = add(CustomerTag, name=MARK)
+        vip = add(CustomerTag, name="ویژه آزمایشی", color="#C9A227")
+        LoyaltyPolicy.objects.update_or_create(salon=salon, defaults={"enabled": True, "spend_per_point_toman": 100000, "visit_points": 5})
+        staff = []
+        personas = [(s["full_name"], s["title"], "specialist") for s in SPECIALISTS]
+        personas += [("شادی زمانی", "منشی صبح", "receptionist"), ("رها ناصری", "منشی عصر", "receptionist"), ("مریم عزیزی", "خدمات و پذیرایی", "specialist")]
+        for i, (name, title, role) in enumerate(personas):
+            phone = synthetic_phone(salon, 8000+i)
+            if User.objects.filter(phone=phone).exists():
+                raise CommandError("Synthetic identity collision.")
+            user = User(phone=phone, full_name=name, is_active=False)
+            user.set_unusable_password()
+            user.save()
+            member = add(SalonMembership, user=user, role=role, title=title)
+            profile = add(StaffProfile, membership=member, display_name=name, title=title, bio=MARK, is_bookable=i<10)
+            staff.append(profile)
+            for weekday in range(7):
+                add(StaffWorkHours, staff=profile, weekday=weekday, start_time=time(9), end_time=time(20), is_closed=weekday==6)
+            add(StaffAgreement, staff=profile, effective_month=first, mode="hybrid" if i<10 else "salary", monthly_toman=8000000+i*500000)
+            if i<10:
+                add(CommissionRule, staff=profile, percent=30+i%4*5, name=MARK)
+        catalog = [[] for _ in range(10)]
+        specialties = [s["specialty"] for s in SPECIALISTS]
+        categories = [add(ServiceCategory, name=f"{name} (آزمایشی)", sort_order=i) for i,name in enumerate(specialties)]
+        categories += [add(ServiceCategory, name=name) for name in ("مانیکور و پدیکور آزمایشی","خدمات عروس آزمایشی")]
+        rows = [(specialties.index(s), n, d, p) for s,n,d,p in SERVICE_ROWS]+EXTRA
+        for j,(i,name,duration,price) in enumerate(rows):
+            category = categories[10] if i==2 and j%2==0 else categories[11] if i==3 and j%2==0 else categories[i]
+            service = add(Service, category=category, name=name, duration_minutes=duration, price_toman=price, description=MARK, is_public=False)
+            staff[i].services.add(service)
+            catalog[i].append(service)
+        customers = []
+        for i in range(opts["customers"]):
+            name = FIRST[i%20]+" "+LAST[i//20]
+            customer = add(Customer, at(first), full_name=name, phone=synthetic_phone(salon,i), birth_date=date(1978+i%25,1+i%12,1+i%27), is_vip=i%9==0, marketing_consent=False)
+            customer.tags.add(tag)
+            if customer.is_vip: customer.tags.add(vip)
+            customers.append(customer)
+        for i in range(300):
+            c=customers[i%len(customers)]
+            add(CustomerNote, at(first+timedelta(days=i%60)), customer=c, author=owner, body=["ترجیح نوبت عصر","پیگیری رضایت پس از خدمت","علاقه به خدمات مراقبتی","هماهنگی مراجعه بعدی"][i%4])
+        for c in customers:
+            Customer.objects.filter(pk=c.pk).update(notes_count=c.notes.count())
+        items=[]
+        ic=add(InventoryCategory,name="مواد مصرفی آزمایشی")
+        for i in range(80):
+            name,unit,_,minimum,purchase,sale=PRODUCTS[i%len(PRODUCTS)]
+            qty=3 if i%10==0 else 30
+            item=add(InventoryItem,at(first),category=ic,name=f"{name} مدل {i//len(PRODUCTS)+1}",unit=unit,quantity=qty,minimum_quantity=minimum,purchase_price_toman=purchase,sale_price_toman=sale)
+            add(StockMovement,at(first),item=item,kind="in",quantity=qty,note=MARK)
+            items.append(item)
+        # A chronological, non-overlapping schedule. Each specialist has a cursor
+        # per day and customers cannot occupy two appointments at the same time.
+        past=[first+timedelta(days=i) for i in range((last-first).days+1) if (first+timedelta(days=i)).weekday()!=4]
+        future=[today+timedelta(days=i) for i in range(1,31) if (today+timedelta(days=i)).weekday()!=4]
+        slots={}
+        busy={}
+        completed=[]
+        for historical, days, target in ((True,past,opts["appointments"]),(False,future,80)):
+            made=0
+            attempts=0
+            while made<target and attempts<target*100:
+                attempts+=1
+                day=rng.choices(days,weights=list(range(len(days),len(days)*2)))[0]
+                idx=rng.randrange(10)
+                service=rng.choice(catalog[idx])
+                start=slots.get((day,idx),at(day))
+                end=start+timedelta(minutes=service.duration_minutes)
+                if end>at(day,20): continue
+                customer=rng.choice(customers[:-15] if historical else customers)
+                if any(start<b and end>a for a,b in busy.get(customer.pk,[])): continue
+                slots[day,idx]=end+timedelta(minutes=10)
+                busy.setdefault(customer.pk,[]).append((start,end))
+                status=("cancelled" if made%17==0 else "no_show" if made%19==0 else "completed") if historical else ("pending" if made%4==0 else "confirmed")
+                a=add(Appointment,min(start,now),customer=customer,staff=staff[idx],service=service,start_at=start,end_at=end,status=status,source="public" if made%5==0 else "internal",price_toman=service.price_toman,notes=MARK,completed_at=end if status=="completed" else None,cancelled_at=start if status=="cancelled" else None)
+                if status=="completed": completed.append(a)
+                made+=1
+            if made!=target: raise CommandError("Could not fit requested appointments without overlaps.")
+        for i,a in enumerate(sorted(completed,key=lambda a:a.start_at)):
+            entry=recognize_commission_for_appointment(a)
+            if entry: stamp(entry,a.end_at)
+            award_visit(a)
+            discount=a.price_toman//10 if i%11==0 else 0
+            received=(a.price_toman-discount)//2 if i%13==0 else a.price_toman-discount
+            cash=received//3 if i%3==0 else 0
+            transfer=received//4 if i%5==0 else 0
+            invoice=issue_invoice(salon=salon,customer_id=a.customer_id,appointment_ids=[a.pk],request_key=key(f"invoice-{i}"),discount=discount,amounts={"cash":cash,"card":received-cash-transfer,"transfer":transfer},actor=owner)
+            stamp(invoice,a.end_at)
+            InvoiceLine.objects.filter(invoice=invoice).update(created_at=a.end_at,updated_at=a.end_at)
+            Payment.objects.filter(invoice=invoice).update(created_at=a.end_at,updated_at=a.end_at)
+            if i%3==0:
+                item=items[i%80]
+                if item.quantity>=1:
+                    item.quantity-=1
+                    item.save(update_fields=["quantity","updated_at"])
+                    add(StockMovement,a.end_at,item=item,kind="out",quantity=1,appointment=a,note=MARK)
+        for i in range(150):
+            day=rng.choice(past)
+            category,amount,title=rng.choice([("utilities",650000,"قبوض"),("supplies",1200000,"مصرفی"),("marketing",1800000,"تبلیغات"),("other",350000,"نظافت"),("equipment",2400000,"تعمیر تجهیزات")])
+            add(Expense,at(day),category=category,amount_toman=amount+rng.randrange(10)*50000,expense_date=day,description=title+" آزمایشی")
+        months=sorted({jalali_month_bounds(d)[0] for d in past})
+        for month in months:
+            _,month_end=jalali_month_bounds(month)
+            add(Expense,at(month),category="rent",amount_toman=25000000,expense_date=month,description="اجاره آزمایشی")
+            for profile in staff:
+                agreement=StaffAgreement.objects.get(salon=salon,staff=profile)
+                period=add(StaffPeriod,at(month),staff=profile,agreement=agreement,month=month,kind="salary",amount_toman=agreement.monthly_toman)
+                add(StaffPeriodPayment,at(month_end),period=period,kind="settlement",amount_toman=period.amount_toman,request_key=key(f"salary-{profile.pk}-{month}"),note=MARK)
+        for i in range(12):
+            add(SalonDebt,at(first),creditor_name=f"تامین کننده آزمایشی {i+1}",principal_toman=2000000+i*500000,paid_toman=0,due_date=today+timedelta(days=i))
+        for i in range(100):
+            add(SpecialistTask,staff=staff[i%13],title=["پیگیری مشتری","کنترل مواد","آماده سازی میز","بررسی نوبت"][i%4],due_date=today+timedelta(days=i%30-15),completed=i%3==0,kind="work",priority="high" if i%5==0 else "normal")
+        for i,c in enumerate(customers[:100]):
+            add(FollowUp,customer=c,reason="پیگیری مراجعه آزمایشی",status="done" if i%3==0 else "open",next_follow_up_at=today+timedelta(days=i%14),assigned_to=staff[10+i%2])
+        for i in range(10):
+            add(ServicePackage,name=f"بسته مراقبتی {i+1}",price_toman=1500000+i*250000,session_count=3+i%4,validity_days=120,description=MARK)
+        for i,segment in enumerate(Campaign.Segment.values):
+            add(Campaign,title=f"کمپین آزمایشی {i+1}",segment=segment,message="متن نمایشی؛ ارسال ممنوع",status="draft",request_key=key(f"campaign-{i}"))
+        for i in range(3):
+            add(LoyaltyReward,title=f"هدیه آزمایشی {i+1}",points_cost=100+i*100)
+        for c in customers:
+            refresh_customer_stats(c)
+            Customer.objects.filter(pk=c.pk).update(status="vip" if c.is_vip else "active" if c.total_visits else "new")
+        counts["Invoice"]=Invoice.objects.filter(salon=salon).count()
+        counts["Payment"]=Payment.objects.filter(salon=salon).count()
+        return counts
