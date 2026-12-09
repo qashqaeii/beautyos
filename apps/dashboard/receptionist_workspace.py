@@ -5,7 +5,7 @@ from django.core.exceptions import PermissionDenied
 from django.db.models import Count, Q
 from django.shortcuts import render
 from apps.customers.models import Customer
-from apps.dashboard.models import ReceptionLead
+from apps.dashboard.models import ReceptionLead, ReceptionHandover, ReceptionTask
 from apps.dashboard.reception_assistant import recommendations, checklist_context
 from apps.core.utils.phone import normalize_iran_mobile
 from apps.loyalty.models import LoyaltyAccount
@@ -76,6 +76,10 @@ def render_receptionist_workspace(request):
     actions = [item("میز پذیرش", "clipboard-check", desk),
                item("تقویم نوبت‌ها", "calendar-days", reverse("appointments:calendar")),
                item("متخصصان", "users-round", reverse("dashboard:specialists"))]
+    operations_url = reverse("dashboard:reception_operations")
+    actions.append(item("وظایف و تحویل شیفت", "clipboard-list", operations_url))
+    pending_tasks = ReceptionTask.scoped(request.salon).filter(assignee=request.user, completed_at__isnull=True, due_on__lte=today).count()
+    pending_handovers = ReceptionHandover.scoped(request.salon).filter(recipient=request.user, received_at__isnull=True).count()
     can_book = has_permission(membership, P_APPOINTMENT_CREATE)
     if can_customers:
         actions.append(item("جستجوی مشتری", "search", reverse("customers:list")))
@@ -93,6 +97,7 @@ def render_receptionist_workspace(request):
              day.filter(status=status.CONFIRMED, start_at__lt=now-timedelta(minutes=10)).count()),
         item("مشتریان منتظر شروع خدمت", "users", desk, stats["waiting"]),
     ]
+    alerts.extend([item("وظایف سررسیدشده من", "clipboard-list", operations_url, pending_tasks), item("گزارش تحویل خوانده‌نشده", "inbox", operations_url, pending_handovers)])
     if can_customers:
         alerts.append(item("پیگیری مشتریان", "phone-call", retention, followup_count))
     if has_permission(membership, P_WAITLIST_MANAGE):
