@@ -12,7 +12,36 @@
     <p class="waitlist-page__count tabular-nums">{{ queue_count|fa_num }} نوبت در انتظار تأیید</p>
   </header>
 
+  <section class="maison-panel mb-4">
+    <h2 class="maison-panel__title">ثبت درخواست انتظار</h2>
+    <p class="text-sm text-ink-secondary mt-2">برای مشتریانی که منتظر ظرفیت مناسب هستند؛ مستقل از نوبت‌های در انتظار تأیید.</p>
+    <form method="post" class="mt-3 space-y-3">{% csrf_token %}{{ form.non_field_errors }}
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">{% for field in form %}<div><label class="block text-sm mb-1" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}</div>
+      <button type="submit" class="btn-primary">ثبت درخواست</button>
+    </form>
+  </section>
+  <section class="maison-panel mb-4">
+    <h2 class="maison-panel__title">متقاضیان منتظر ظرفیت · {{ page.paginator.count|fa_num }}</h2>
+    <p class="text-xs text-ink-secondary mt-2">پیشنهادها براساس مدت خدمت و تقویم متخصص هستند؛ توضیح زمان ترجیحی را قبل از رزرو با مشتری هماهنگ کنید.</p>
+    <div class="divide-y divide-line mt-3">
+    {% for row in rows %}
+      <article class="py-4 min-w-0">
+        <div class="flex flex-wrap items-center gap-2"><a class="font-semibold" href="{% url 'customers:detail' pk=row.entry.customer_id %}">{{ row.entry.customer.full_name }}</a><span class="text-xs">اولویت {{ row.entry.priority|fa_num }}</span></div>
+        <p class="text-sm mt-2">{{ row.entry.service.name }}{% if row.entry.preferred_staff %} · {{ row.entry.preferred_staff.full_display_name }}{% endif %}{% if row.entry.preferred_date %} · {{ row.entry.preferred_date|fa_jalali }}{% else %} · پیشنهادهای امروز{% endif %}</p>
+        {% if row.entry.time_note %}<p class="text-sm text-ink-secondary">{{ row.entry.time_note }}</p>{% endif %}
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
+        {% for slot in row.slots %}
+          <form class="premium-card p-3" method="post" action="{% url 'waitlist:book' pk=row.entry.pk staff_id=slot.staff.pk %}">{% csrf_token %}<input type="hidden" name="start" value="{{ slot.iso }}"><p class="text-sm">{{ slot.staff.full_display_name }}</p><strong class="block">{{ slot.start|fa_time }} تا {{ slot.end|fa_time }}</strong><button class="btn-primary mt-2" type="submit">رزرو پس از هماهنگی مشتری</button></form>
+        {% empty %}<p class="text-sm text-ink-secondary">بازه پیشنهادی در تاریخ موردنظر یافت نشد.</p>{% endfor %}
+        </div>
+        <form method="post" action="{% url 'waitlist:close' pk=row.entry.pk %}" class="mt-2">{% csrf_token %}<button class="btn-secondary" type="submit">بستن درخواست</button></form>
+      </article>
+    {% empty %}<p class="text-sm py-4">درخواست انتظار فعالی ثبت نشده است.</p>{% endfor %}
+    </div>
+    <nav class="flex gap-3 mt-3" aria-label="صفحات درخواست‌ها">{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">قبلی</a>{% endif %}<span>{{ page.number|fa_num }} از {{ page.paginator.num_pages|fa_num }}</span>{% if page.has_next %}<a href="?page={{ page.next_page_number }}">بعدی</a>{% endif %}</nav>
+  </section>
   <section class="waitlist-queue-panel dashboard-enter">
+    <h2 class="maison-panel__title mb-3">نوبت‌های در انتظار تأیید</h2>
     {% if messages %}
     <div class="waitlist-queue-panel__messages mb-3 space-y-2">
       {% for message in messages %}
