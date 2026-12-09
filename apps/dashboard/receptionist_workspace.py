@@ -22,7 +22,7 @@ from apps.appointments.models import Appointment
 from apps.core.utils.dates import today_jalali_label
 from apps.dashboard.role_services import day_bounds
 from apps.retention.models import FollowUp
-from apps.dashboard.reception_opportunities import actionable_followups, cancellation_opportunities, complementary_services
+from apps.dashboard.reception_opportunities import actionable_followups, cancellation_opportunities, complementary_services, service_revisit_due
 from apps.staff.models import StaffProfile, StaffWorkHours, StaffTimeOff
 from apps.salons.models import SalonWorkHours
 from apps.salons.models import SalonMembership
@@ -146,12 +146,13 @@ def render_receptionist_workspace(request):
                 or totals["transfer"] != close.transfer_received_toman)),
         }
     refresh = request.GET.get("rw_refresh") == "1"
+    revisit_rows = service_revisit_due(request.salon, today, now) if can_customers and can_book else []
     customer_q, customer_rows = customer_preview(request, now, can_book) if can_customers and not refresh else ("", [])
     context = {
         "assistant_rows": recommendations(stats=stats, staff_rows=staff_rows, opportunities=opportunities, cash=cash, followup_count=followup_count, due_leads=due_leads, rebook_rows=rebook_rows),
         "checklist_groups": [] if refresh else checklist_context(request, today),
         "staff_rows": staff_rows, "updated_at": now, "opportunities": opportunities,
-        "cash": cash, "customer_q": customer_q, "customer_rows": customer_rows, "rebook_rows": rebook_rows,
+        "revisit_rows": revisit_rows, "cash": cash, "customer_q": customer_q, "customer_rows": customer_rows, "rebook_rows": rebook_rows,
         "today_iso": today.isoformat(), "today_jalali": today_jalali_label(), "stats": stats, "metrics": metrics,
         "actions": actions, "alerts": [a for a in alerts if a["value"]],
         "upcoming": upcoming, "can_book": can_book, "can_customers": can_customers,
