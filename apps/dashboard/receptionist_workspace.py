@@ -145,42 +145,8 @@ def render_receptionist_workspace(request):
                 totals["cash"] != close.cash_received_toman or totals["card"] != close.card_received_toman
                 or totals["transfer"] != close.transfer_received_toman)),
         }
-    customer_q = request.GET.get("customer_q", "").strip()[:100] if can_customers else ""
-    customer_rows = []
-    if len(customer_q) >= 2:
-        query = customer_q.translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789"))
-        try:
-            query = normalize_iran_mobile(query)
-        except ValueError:
-            pass
-        customers = list(filter_customers(request.salon, q=query, ordering="name")[:8])
-        ids = [customer.pk for customer in customers]
-        appointments = scoped.filter(customer_id__in=ids).select_related("service", "staff")
-        # Correlated lookups keep each preview bounded, even for long-lived customers.
-        from django.db.models import OuterRef, Subquery
-        latest = appointments.filter(customer_id=OuterRef("pk"), status=status.COMPLETED).order_by("-start_at", "-pk")
-        future = appointments.filter(customer_id=OuterRef("pk"), start_at__gte=now,
-            status__in=[status.PENDING, status.CONFIRMED, status.CHECKED_IN]).order_by("start_at", "pk")
-        previews = Customer.scoped(request.salon).filter(pk__in=ids, is_deleted=False).annotate(
-            last_service=Subquery(latest.values("service__name")[:1]),
-            last_staff=Subquery(latest.values("staff__display_name")[:1]),
-            next_at=Subquery(future.values("start_at")[:1]),
-            next_service=Subquery(future.values("service__name")[:1]),
-        )
-        loyalty = {a.customer_id: a for a in LoyaltyAccount.scoped(request.salon).filter(customer_id__in=ids)}
-        by_id = {customer.pk: customer for customer in previews}
-        for pk in ids:
-            customer = by_id.get(pk)
-            if customer:
-                customer_rows.append({
-                    "customer": customer,
-                    "complementary": complementary_services(request.salon, customer) if can_book else [],
-                    "loyalty_points": loyalty[pk].points_balance if pk in loyalty else None,
-                    "loyalty_tier": tier_for_points(loyalty[pk].points_balance).label_fa if pk in loyalty else "",
-                    "last_day": to_jalali(timezone.localtime(customer.last_visit_at).date()) if customer.last_visit_at else "",
-                    "next_day": to_jalali(timezone.localtime(customer.next_at).date()) if customer.next_at else "",
-                })
-    return render(request, "dashboard/receptionist_workspace.html", {
+    customer_q, customer_rows = customer_preview(request, now, can_book) if can_customers else ("", [])
+    context = {
         "assistant_rows": recommendations(stats=stats, staff_rows=staff_rows, opportunities=opportunities, cash=cash, followup_count=followup_count, due_leads=due_leads, rebook_rows=rebook_rows),
         "checklist_groups": checklist_context(request, today),
         "staff_rows": staff_rows, "updated_at": now, "opportunities": opportunities,
@@ -190,7 +156,10 @@ def render_receptionist_workspace(request):
         "upcoming": upcoming, "can_book": can_book, "can_customers": can_customers,
         "followup_count": followup_count,
         "followups": followups.select_related("customer")[:5],
-    })
+    }
+    response = render(request, "dashboard/receptionist_workspace.html", context)
+    response["Cache-Control"] = "private, no-store"
+    return response
 
 
 def specialist_status_rows(salon, today, now):
@@ -242,3 +211,65 @@ def specialist_status_rows(salon, today, now):
             "next": nxt, "overdue": bool(current and current.end_at < now),
         })
     return rows
+
+
+def customer_preview(request, now, can_book):
+    scoped = Appointment.scoped(request.salon)
+    status = Appointment.Status
+    customer_q = request.GET.get("customer_q", "").strip()[:100]
+    customer_rows = []
+    if len(customer_q) >= 2:
+        query = customer_q.translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789"))
+        try:
+            query = normalize_iran_mobile(query)
+        except ValueError:
+            pass
+        customers = list(filter_customers(request.salon, q=query, ordering="name")[:8])
+        ids = [customer.pk for customer in customers]
+        appointments = scoped.filter(customer_id__in=ids).select_related("service", "staff")
+        # Correlated lookups keep each preview bounded, even for long-lived customers.
+        from django.db.models import OuterRef, Subquery
+        latest = appointments.filter(customer_id=OuterRef("pk"), status=status.COMPLETED).order_by("-start_at", "-pk")
+        future = appointments.filter(customer_id=OuterRef("pk"), start_at__gte=now,
+            status__in=[status.PENDING, status.CONFIRMED, status.CHECKED_IN]).order_by("start_at", "pk")
+        previews = Customer.scoped(request.salon).filter(pk__in=ids, is_deleted=False).annotate(
+            last_service=Subquery(latest.values("service__name")[:1]),
+            last_staff=Subquery(latest.values("staff__display_name")[:1]),
+            next_at=Subquery(future.values("start_at")[:1]),
+            next_service=Subquery(future.values("service__name")[:1]),
+        )
+        loyalty = {a.customer_id: a for a in LoyaltyAccount.scoped(request.salon).filter(customer_id__in=ids)}
+        by_id = {customer.pk: customer for customer in previews}
+        for pk in ids:
+            customer = by_id.get(pk)
+            if customer:
+                customer_rows.append({
+                    "customer": customer,
+                    "complementary": complementary_services(request.salon, customer) if can_book else [],
+                    "loyalty_points": loyalty[pk].points_balance if pk in loyalty else None,
+                    "loyalty_tier": tier_for_points(loyalty[pk].points_balance).label_fa if pk in loyalty else "",
+                    "last_day": to_jalali(timezone.localtime(customer.last_visit_at).date()) if customer.last_visit_at else "",
+                    "next_day": to_jalali(timezone.localtime(customer.next_at).date()) if customer.next_at else "",
+                })
+    return customer_q, customer_rows
+
+
+from apps.salons.decorators import salon_required
+from django.views.decorators.http import require_GET
+
+
+@salon_required
+@require_GET
+def customer_preview_fragment(request):
+    membership = request.membership
+    if not membership or membership.role != SalonMembership.Role.RECEPTIONIST or not has_permission(membership, P_APPOINTMENT_VIEW) or not has_permission(membership, P_CUSTOMER_VIEW):
+        raise PermissionDenied
+    can_book = has_permission(membership, P_APPOINTMENT_CREATE)
+    q, rows = customer_preview(request, timezone.now(), can_book)
+    response = render(request, "dashboard/partials/reception_customer_results.html", {
+        "customer_q": q, "customer_rows": rows, "can_book": can_book,
+        "cash": has_permission(membership, P_PAYMENT_CREATE) and has_permission(membership, P_PAYMENT_VIEW),
+    })
+    response["Cache-Control"] = "private, no-store"
+    response["X-Reception-Fragment"] = "customer"
+    return response
