@@ -178,14 +178,14 @@
   {% endif %}
   <section class="maison-panel" id="reception-checklist" aria-labelledby="rw-checklist-title">
     <h2 id="rw-checklist-title" class="maison-panel__title">چک‌لیست شخصی روز کاری</h2>
-    <p class="text-xs text-ink-secondary mt-2">موارد انجام‌شده را علامت بزنید و ذخیره کنید. این فهرست برای نشست فعلی شما و همین سالن است و روز بعد بازنشانی می‌شود.</p>
+    <p class="text-xs text-ink-secondary mt-2">موارد انجام‌شده را علامت بزنید و ذخیره کنید. چک‌لیست هر روز برای شما و همین سالن به‌صورت دائمی ذخیره می‌شود.</p>
     <form method="post" action="{% url 'dashboard:reception_checklist' %}" class="mt-3">
       {% csrf_token %}
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
       {% for group in checklist_groups %}
         <fieldset class="rw-checklist"><legend>{{ group.title }}</legend>{% for item in group.items %}<label><input type="checkbox" name="checked" value="{{ item.key }}" {% if item.checked %}checked{% endif %}><span>{{ item.label }}</span></label>{% endfor %}</fieldset>
       {% endfor %}
-      </div><button class="btn-primary mt-3" type="submit">ذخیره چک‌لیست</button>
+      </div><button class="btn-primary mt-3" type="submit">ذخیره چک‌لیست</button> <a class="btn-secondary mt-3" href="{% url 'dashboard:reception_operations' %}">سوابق و تحویل شیفت</a>
     </form>
   </section>
 </div>
