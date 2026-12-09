@@ -11,15 +11,27 @@ def test_specialist_editorial_art_is_decorative_and_actions_remain_live():
     assert "grid-column:1;grid-row:1" in css
     assert "grid-column:3;grid-row:1" in css
     assert "min-height:104px" in css
+    assert "min-height:124px" in css
     assert "min-height:44px" in css
     assert "sp-header-icon" in (root / "templates/layouts/app_shell.html").read_text(encoding="utf-8")
     assert "grid-column:1/-1;grid-row:2" in css
-    assert "mask-image:linear-gradient" in css
     assert "grid-column:2;grid-row:1" in css
-    assert "aspect-ratio:22/7" in css
     assert "background:var(--sp-editorial-art) center/contain" in css
-    assert "mask-composite:intersect" in css
     assert "100% 100%" not in css
     assert "background-size:cover" not in css
     assert "rose-gold flourish" in css
     assert "<svg" in (root / "templates/appointments/partials/calendar_day_header.html").read_text(encoding="utf-8")
+
+def test_specialist_layered_header_assets_exist():
+    root = Path(settings.BASE_DIR)
+    assets = root / "static/images/HEADER"
+    css = (root / "static/css/specialist-editorial-headers.css").read_text(encoding="utf-8")
+    for name in ("header-background", "header-wave", "calendar", "appointments", "customers", "services", "working-hours", "tasks", "requests", "finance"):
+        asset = assets / (name + ".webp")
+        assert asset.is_file(), str(asset)
+        with asset.open("rb") as stream:
+            signature = stream.read(12)
+        assert signature[:4] == b"RIFF" and signature[8:12] == b"WEBP", str(asset)
+        assert f"../images/HEADER/{name}.webp" in css
+    assert "center/contain no-repeat" in css
+    assert "pointer-events:none" in css
