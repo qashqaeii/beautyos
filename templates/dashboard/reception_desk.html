@@ -137,7 +137,7 @@
           <span>{{ item.appointment.service.name }} <span aria-hidden="true">·</span> {{ item.appointment.staff.full_display_name }}</span>
         </div>
         <div class="reception-flow__indicators">
-          <span class="reception-flow__status reception-flow__status--{{ item.appointment.status }}">{{ item.appointment.get_status_display }}</span>
+          <span class="reception-flow__status reception-flow__status--{{ item.appointment.status }}">{% if item.appointment.status == "checked_in" %}{% if item.appointment.service_started_at %}در حال دریافت خدمت{% else %}منتظر شروع خدمت{% endif %}{% else %}{{ item.appointment.get_status_display }}{% endif %}</span>
           {% if can_payment_create and item.appointment.status != 'cancelled' and item.appointment.status != 'no_show' %}
           <span class="reception-flow__money">{% if item.payment.paid_toman > 0 %}<small>پرداخت قبلی: {{ item.payment.paid_toman|fa_money }} تومان</small>{% endif %}
             {% if item.payment.owed_toman > 0 %}
@@ -158,6 +158,11 @@
           <form method="post" action="{% url 'reception:checkin' pk=item.appointment.pk %}">
             {% csrf_token %}<input type="hidden" name="day" value="{{ selected_day|date:'Y-m-d' }}">
             <button type="submit" class="reception-flow__button reception-flow__button--primary">ثبت ورود</button>
+          </form>
+          {% elif can_checkin and item.appointment.status == 'checked_in' and not item.appointment.service_started_at %}
+          <form method="post" action="{% url 'reception:start' pk=item.appointment.pk %}">
+            {% csrf_token %}<input type="hidden" name="day" value="{{ selected_day|date:'Y-m-d' }}">
+            <button type="submit" class="reception-flow__button reception-flow__button--primary">شروع خدمت</button>
           </form>
           {% elif can_complete and item.can_complete %}
           <form method="post" action="{% url 'reception:complete' pk=item.appointment.pk %}">
