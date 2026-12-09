@@ -1,0 +1,63 @@
+{% extends "layouts/app_shell.html" %}
+{% load static format_tags %}
+{% block title %}میز کار منشی · {{ active_salon.name }}{% endblock %}
+{% block page_title %}میز کار منشی{% endblock %}
+{% block page_subtitle %}{{ today_jalali|fa_num }} · برنامه و پیگیری‌های روزانه{% endblock %}
+{% block page_actions %}{% if can_book %}<a class="btn-primary" href="{% url 'reception:desk' %}?book=1"><i data-lucide="calendar-plus" aria-hidden="true"></i> ثبت نوبت</a>{% endif %}{% endblock %}
+{% block content %}
+<div class="space-y-5" dir="rtl">
+  <section class="maison-panel">
+    <h2 class="maison-panel__title">سلام {{ user.full_name|default:"همکار عزیز" }}، وقت بخیر</h2>
+    <p class="text-sm text-ink-secondary mt-2">امروز {{ stats.total|fa_num }} نوبت فعال و {{ followup_count|fa_num }} پیگیری سررسیدشده دارید.</p>
+    <div class="grid grid-cols-2 gap-3 mt-4 lg:grid-cols-3">
+      {% for item in metrics %}
+      <a href="{{ item.url }}" class="premium-card p-4 block min-w-0">
+        <i data-lucide="{{ item.icon }}" class="text-ink-secondary" aria-hidden="true"></i>
+        <strong class="block text-2xl mt-2 tabular-nums">{{ item.value|fa_num }}</strong>
+        <span class="text-sm text-ink-secondary">{{ item.label }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  <section class="maison-panel">
+    <h2 class="maison-panel__title">عملیات سریع</h2>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-3">
+      {% for link in actions %}
+      <a href="{{ link.url }}" class="premium-card p-3 flex items-center gap-2"><i data-lucide="{{ link.icon }}" aria-hidden="true"></i><span class="text-sm">{{ link.label }}</span></a>
+      {% endfor %}
+    </div>
+  </section>
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+    <section class="maison-panel min-w-0">
+      <div class="flex items-center justify-between gap-2"><h2 class="maison-panel__title">نوبت‌های پیش رو</h2><a class="text-sm" href="{% url 'reception:desk' %}">میز پذیرش</a></div>
+      <div class="divide-y divide-line mt-3">
+      {% for a in upcoming %}
+        <a class="flex items-center gap-3 py-3" href="{% url 'appointments:detail' pk=a.pk %}">
+          <time class="font-semibold tabular-nums">{{ a.start_at|fa_time }}</time>
+          <div class="flex-1 min-w-0"><strong class="block">{{ a.customer.full_name }}</strong><span class="text-sm text-ink-secondary">{{ a.service.name }} · {{ a.staff.full_display_name }}</span></div>
+          <span class="text-xs">{{ a.get_status_display }}</span>
+        </a>
+      {% empty %}<p class="text-sm text-ink-muted py-4">نوبت دیگری برای امروز ثبت نشده است.</p>{% endfor %}
+      </div>
+    </section>
+    <section class="maison-panel min-w-0">
+      <h2 class="maison-panel__title">نیازمند اقدام شما</h2>
+      <div class="divide-y divide-line mt-3">
+      {% for item in alerts %}
+        <a href="{{ item.url }}" class="flex gap-3 items-center py-3"><i data-lucide="{{ item.icon }}" aria-hidden="true"></i><span class="flex-1 text-sm">{{ item.label }}</span><strong>{{ item.value|fa_num }}</strong><i data-lucide="chevron-left" aria-hidden="true"></i></a>
+      {% empty %}<p class="text-sm text-ink-muted py-4">در حال حاضر هشدار عملیاتی ندارید.</p>{% endfor %}
+      </div>
+    </section>
+  </div>
+  {% if can_customers %}
+  <section class="maison-panel">
+    <div class="flex items-center justify-between gap-2"><h2 class="maison-panel__title">پیگیری مشتریان</h2><a class="text-sm" href="{% url 'retention:queue' %}">همه پیگیری‌ها</a></div>
+    <div class="divide-y divide-line mt-3">
+    {% for f in followups %}
+      <a class="flex items-center gap-3 py-3" href="{% url 'customers:detail' pk=f.customer_id %}"><i data-lucide="phone-call" aria-hidden="true"></i><div class="flex-1 min-w-0"><strong>{{ f.customer.full_name }}</strong><p class="text-sm text-ink-secondary">{{ f.reason }}</p></div><span class="text-xs">{{ f.get_priority_display }}</span></a>
+    {% empty %}<p class="text-sm text-ink-muted py-4">پیگیری سررسیدشده‌ای وجود ندارد.</p>{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}
