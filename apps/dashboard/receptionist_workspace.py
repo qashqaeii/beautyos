@@ -158,6 +158,13 @@ def render_receptionist_workspace(request):
         "followup_count": followup_count,
         "followups": followups.select_related("customer")[:5],
     }
+    booking_form = getattr(request, "booking_form_override", None)
+    if not refresh and can_book and (request.GET.get("book") == "1" or booking_form is not None):
+        from apps.appointments.booking import appointment_booking_context
+        context.update(appointment_booking_context(request, form=booking_form, book_modal_open=True))
+        # Preserve the search and return to the workspace after successful booking.
+        from urllib.parse import urlencode
+        context["booking_return_path"] = reverse("dashboard:home") + ("?" + urlencode({"customer_q": customer_q}) if customer_q else "")
     template = "dashboard/partials/rw_refresh.html" if refresh else "dashboard/receptionist_workspace.html"
     response = render(request, template, context)
     response["Cache-Control"] = "private, no-store"
