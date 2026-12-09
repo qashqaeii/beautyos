@@ -276,6 +276,45 @@
         if (!pop || !pop.getClientRects().length) return;
         const edge = POPOVER_EDGE;
         const gap = 6;
+        // A teleported calendar inside a native dialog uses that dialog's
+        // coordinate space, not necessarily the viewport's fixed origin.
+        const dialog = pop.closest("dialog");
+        if (dialog?.open) {
+          const box = dialog.getBoundingClientRect();
+          const leftEdge = Math.max(edge, box.left + edge);
+          const rightEdge = Math.min(window.innerWidth - edge, box.right - edge);
+          const topEdge = Math.max(edge, box.top + edge);
+          const bottomEdge = Math.min(window.innerHeight - edge, box.bottom - edge);
+          const width = Math.max(1, Math.min(300, rightEdge - leftEdge));
+          const available = Math.max(1, bottomEdge - topEdge);
+          // Measure the real origin: dialog border, scroll and CSS containing
+          // blocks can all affect the mapping from CSS to client coordinates.
+          Object.assign(pop.style, {
+            position: "absolute", inset: "auto", left: "0px", top: "0px",
+            margin: "0px", width: `${width}px`, maxWidth: "none",
+            maxHeight: "none", overflowY: "visible", boxSizing: "border-box",
+          });
+          const origin = pop.getBoundingClientRect();
+          const naturalHeight = Math.ceil(origin.height);
+          const height = Math.min(naturalHeight, available);
+          const below = bottomEdge - r.bottom - gap;
+          const above = r.top - gap - topEdge;
+          const useAbove = below < height && above > below;
+          const targetTop = useAbove ? r.top - gap - height : r.bottom + gap;
+          const top = Math.max(topEdge, Math.min(targetTop, bottomEdge - height));
+          const left = Math.max(leftEdge, Math.min(r.left + (r.width - width)/2, rightEdge - width));
+          this.popoverPlacement = useAbove ? "above" : "below";
+          this.popoverStyle = {
+            position: "absolute", right: "auto", bottom: "auto", margin: "0px",
+            top: `${top - origin.top}px`, left: `${left - origin.left}px`,
+            width: `${width}px`, maxWidth: "none", boxSizing: "border-box",
+            maxHeight: naturalHeight > available ? `${available}px` : "none",
+            overflowY: naturalHeight > available ? "auto" : "visible",
+            zIndex: String(POPOVER_Z_INDEX),
+          };
+          this._applyPopoverStyle();
+          return;
+        }
         const width = Math.min(window.innerWidth < 640 ? 320 : 300, window.innerWidth - edge * 2);
         const available = Math.max(1, window.innerHeight - edge * 2);
         // Give the actual month's grid room first, instead of clipping it to a fixed estimate.
@@ -303,7 +342,7 @@
         this.positionPopover();
         const pop = this.$refs.popover;
         const anchor = popoverAnchorEl(this._fieldRoot || this.$el, this.$refs);
-        if (pop && anchor) {
+        if (pop && anchor && !pop.closest("dialog")?.open) {
           const pr = pop.getBoundingClientRect();
           const r = anchor.getBoundingClientRect();
           const gap = 8;
@@ -318,7 +357,7 @@
           this._applyPopoverStyle();
         }
         const style = this.popoverStyle || {};
-        return Boolean(style.position === "fixed" && style.top);
+        return Boolean((style.position === "fixed" || style.position === "absolute") && style.top);
       },
       openCalendar() {
         if (this.iso) {
