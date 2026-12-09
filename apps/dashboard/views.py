@@ -260,7 +260,8 @@ def specialist_section(request, section):
         from apps.dashboard.personal_customers import render_customers
         return render_customers(request, profile, own)
     elif section == "services":
-        rows = profile.services.filter(salon=request.salon, is_deleted=False, is_active=True).order_by("name", "pk")
+        from apps.dashboard.personal_services import render_services
+        return render_services(request, profile, own)
     elif section == "hours":
         rows = StaffWorkHours.scoped(request.salon).filter(staff=profile).order_by("weekday")
         ctx["time_off"] = StaffTimeOff.scoped(request.salon).filter(staff=profile, end_date__gte=timezone.localdate()).order_by("start_date")

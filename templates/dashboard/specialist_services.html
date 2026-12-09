@@ -1,0 +1,39 @@
+{% extends "layouts/app_shell.html" %}
+{% load static format_tags l10n %}
+{% block title %}خدمات من{% endblock %}
+{% block shell_modifier %}sa-shell{% endblock %}
+{% block header_modifier %}sa-header{% endblock %}
+{% block page_title %}<span class="sa-title"><i data-lucide="scissors" aria-hidden="true"></i>خدمات من</span>{% endblock %}
+{% block page_subtitle %}خدمات و تخصص‌های اختصاص‌یافته به شما{% endblock %}
+{% block page_actions %}<a class="btn-primary" href="{% url 'dashboard:specialist_requests' %}?kind=service"><i data-lucide="plus" aria-hidden="true"></i>درخواست افزودن خدمت</a>{% endblock %}
+{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/specialist-appointments.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-2"><link rel="stylesheet" href="{% static 'css/specialist-services.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-1">{% endblock %}
+{% block content %}
+<div class="sa-board ss-board">
+<section class="sa-kpis" aria-label="خلاصه خدمات">
+<article class="sa-kpi sa-featured"><div><small>خدمات فعال من</small><strong>{{ stats.active|fa_num }}</strong></div><i data-lucide="scissors" aria-hidden="true"></i></article>
+<article class="sa-kpi"><div><small>دسته‌بندی خدمات</small><strong>{{ stats.categories|fa_num }}</strong></div><i data-lucide="layers" aria-hidden="true"></i></article>
+<article class="sa-kpi ss-success"><div><small>خدمات انجام‌شده ماه</small><strong>{{ stats.completed_month|fa_num }}</strong></div><i data-lucide="circle-check" aria-hidden="true"></i></article>
+<article class="sa-kpi"><div><small>درخواست افزودن خدمت در انتظار</small><strong>{{ stats.pending|fa_num }}</strong></div><i data-lucide="clock" aria-hidden="true"></i></article>
+</section>
+<section class="sa-panel" aria-label="کاتالوگ خدمات اختصاص‌یافته">
+{% if stats.active %}
+<form class="sa-filters ss-filters" method="get"><label class="sa-search"><span>جستجوی خدمت</span><span class="sa-searchbox"><i data-lucide="search" aria-hidden="true"></i><input name="q" value="{{ q }}" placeholder="نام خدمت" maxlength="100"></span></label>
+<label>دسته‌بندی<select name="category"><option value="">همه دسته‌بندی‌ها</option>{% for cat in categories %}<option value="{{ cat.pk|unlocalize }}" {% if category_filter == cat.pk %}selected{% endif %}>{{ cat.name }}</option>{% endfor %}</select></label>
+<button class="sa-apply" type="submit">اعمال</button><a class="sa-clear" href="{% url 'dashboard:specialist_section' section='services' %}" aria-label="پاک کردن فیلترها"><i data-lucide="rotate-ccw" aria-hidden="true"></i></a></form>
+{% endif %}
+<div class="ss-grid">
+{% for card in cards %}
+<article class="ss-card"><header><i data-lucide="scissors" aria-hidden="true"></i><div><h2>{{ card.service.name }}</h2><small>{{ card.category_name }}</small></div><span class="sa-status sa-completed">فعال</span></header>
+<dl><div><dt>تعرفه فعلی سالن</dt><dd>{{ card.service.price_toman|fa_money }} <small>تومان</small></dd></div><div><dt>مدت خدمت</dt><dd>{{ card.service.duration_minutes|fa_num }} <small>دقیقه</small></dd></div></dl>
+<footer><span>{{ card.monthly_count|fa_num }} خدمت تکمیل‌شده در ماه جاری</span><a class="sa-eye" href="{% url 'dashboard:specialist_section' section='appointments' %}?service={{ card.service.pk|unlocalize }}" title="سوابق نوبت‌های این خدمت" aria-label="سوابق {{ card.service.name }}"><i data-lucide="history" aria-hidden="true"></i></a></footer></article>
+{% empty %}
+<div class="ss-empty"><i data-lucide="scissors" aria-hidden="true"></i>{% if stats.active %}<h2>خدمتی مطابق فیلتر یافت نشد</h2><p>نام خدمت یا دسته‌بندی را تغییر دهید.</p>{% else %}<h2>هنوز خدمت فعالی به شما اختصاص داده نشده است</h2><p>برای اضافه شدن تخصص‌های خود، درخواستتان را برای مدیر سالن ارسال کنید.</p><a class="btn-secondary" href="{% url 'dashboard:specialist_requests' %}">مشاهده درخواست‌های قبلی</a>{% endif %}</div>
+{% endfor %}
+</div>
+{% if stats.active %}<footer class="sa-footer"><span>{% if page.paginator.count %}نمایش {{ page.start_index|fa_num }} تا {{ page.end_index|fa_num }} از {{ page.paginator.count|fa_num }} خدمت{% else %}۰ خدمت{% endif %}</span><nav aria-label="صفحه‌بندی خدمات">{% if page.has_previous %}<a href="?{{ query }}&amp;page={{ page.previous_page_number|unlocalize }}">قبلی</a>{% endif %}<span>{{ page.number|fa_num }} از {{ page.paginator.num_pages|fa_num }}</span>{% if page.has_next %}<a href="?{{ query }}&amp;page={{ page.next_page_number|unlocalize }}">بعدی</a>{% endif %}</nav></footer>{% endif %}
+</section>
+{% if history_page.paginator.count %}<section class="sa-panel ss-history"><h2><i data-lucide="history" aria-hidden="true"></i>خدمات انجام‌شده بدون تخصیص فعال</h2><p>این خدمات در سوابق شما وجود دارند، اما اکنون به‌عنوان خدمت فعال تخصیص نیافته‌اند. نمایش سابقه به معنای مجوز رزرو جدید نیست.</p>
+{% for item in history_page %}<div class="ss-history-row"><strong>{{ item.service__name }}</strong><span>{{ item.total|fa_num }} خدمت تکمیل‌شده</span><a class="sa-eye" href="{% url 'dashboard:specialist_section' section='appointments' %}?service={{ item.service_id|unlocalize }}&amp;status=completed" aria-label="سوابق {{ item.service__name }}"><i data-lucide="history" aria-hidden="true"></i></a></div>{% endfor %}
+{% if history_page.has_other_pages %}<nav class="sa-footer" aria-label="صفحه‌بندی سوابق">{% if history_page.has_previous %}<a href="?{{ query }}&amp;page={{ page.number|unlocalize }}&amp;history_page={{ history_page.previous_page_number|unlocalize }}">قبلی</a>{% endif %}<span>{{ history_page.number|fa_num }} از {{ history_page.paginator.num_pages|fa_num }}</span>{% if history_page.has_next %}<a href="?{{ query }}&amp;page={{ page.number|unlocalize }}&amp;history_page={{ history_page.next_page_number|unlocalize }}">بعدی</a>{% endif %}</nav>{% endif %}</section>{% endif %}
+</div>
+{% endblock %}
