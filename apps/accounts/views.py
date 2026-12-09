@@ -119,6 +119,10 @@ class LoginView(View):
             if not form.is_valid():
                 return render(request, self.template_name, {"phone_form": form})
             phone = form.cleaned_data["phone"]
+            account = User.objects.filter(phone=phone).first()
+            if account is None or not account.is_active:
+                form.add_error("phone", "حساب فعال با این شماره یافت نشد. اگر عضو آزمایشی سالن هستید، ابتدا شماره حساب را با دستور repair_owner_qa_phones اصلاح کنید.")
+                return render(request, self.template_name, {"phone_form": form})
             from apps.accounts.qa_login import login_allowed
             if not login_allowed(phone, _client_ip(request)):
                 form.add_error("phone", "این حساب آزمایشی فقط در محیط توسعه قابل استفاده است.")
@@ -277,12 +281,12 @@ class VerifyOTPView(View):
         invalidate_register_verifications(request=request)
         user = User.objects.filter(phone=phone).first()
         from apps.accounts.qa_login import login_allowed
-        if user is None or not login_allowed(phone, _client_ip(request)):
+        if user is None or not user.is_active or not login_allowed(phone, _client_ip(request)):
             _clear_pending_auth_session(request)
-            return redirect("accounts:login")
-        if not user.is_active:
-            _clear_pending_auth_session(request)
-            return redirect("accounts:login")
+            form = PhoneForm({"phone": phone})
+            form.is_valid()
+            form.add_error("phone", "حساب فعال یا مجاز برای این شماره یافت نشد؛ شماره ثبت‌شده و وضعیت حساب را بررسی کنید.")
+            return render(request, "accounts/login.html", {"phone_form": form}, status=400)
 
         login(request, user, backend="django.contrib.auth.backends.ModelBackend")
         _clear_pending_auth_session(request)
