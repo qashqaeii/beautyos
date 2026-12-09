@@ -16,7 +16,7 @@ The dry run checks eligibility, not full execution. Validate-only runs the full 
 
     python manage.py seed_owner_salon --phone OWNER_PHONE
 
-Defaults: 200 customers, 1200 historical appointments across three previous Jalali months, 80 future appointments, and a separate current-day schedule on open days. Financial and inventory records are linked to their sources. Generated staff users cannot log in; contacts use non-dialable QA identifiers. Campaigns are drafts. Public bookings and SMS settings are disabled on the target salon. Actual counts are printed on successful completion.
+Defaults: 200 customers, 1200 historical appointments across three previous Jalali months, 80 future appointments, and a separate current-day schedule on open days. Financial and inventory records are linked to their sources. Package purchases are posted to the bank account; covered visits do not receive a second invoice. Generated staff users cannot log in; contacts use non-dialable QA identifiers. Campaigns are drafts. Public bookings and SMS settings are disabled on the target salon. Actual counts are printed on successful completion.
 
 ## Cleanup
 
@@ -33,4 +33,4 @@ The dedicated Owner salon SQLite QA workflow runs these tests independently of t
 
 ## Known limitations
 
-Production and non-SQLite databases are deliberately blocked. The service worker is represented as a non-bookable staff profile rather than a new permission role. Independent attendance and review records are not included. Package definitions do not yet simulate complete purchase/redemption histories. This is synthetic demonstration data, not a source of actual salon analytics.
+Production and non-SQLite databases are deliberately blocked. The service worker is represented as a non-bookable staff profile rather than a new permission role. Independent attendance and review records are not included. Package definitions include 60 synthetic purchases and linked session consumption without duplicate checkout receipts. Referral rewards and vouchers are generated as QA scenarios. Actual counts vary with the calendar; the latest integration run must pass before execution. This is synthetic demonstration data, not a source of actual salon analytics.
