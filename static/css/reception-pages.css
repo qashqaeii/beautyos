@@ -1,0 +1,56 @@
+/* Shared reception secondary pages; inherits the active salon theme. */
+.rp-page {
+  --rp-paper: var(--color-surface,#fffaf7);
+  --rp-soft: var(--color-surface-muted,#f6e8e3);
+  --rp-ink: var(--color-text-heading,#65413f);
+  --rp-muted: var(--color-text-secondary,#79564a);
+  --rp-border: var(--color-border,#e7d5cc);
+  --rp-accent: var(--color-primary,#986f68);
+  display:grid; gap:16px; width:100%; max-width:100%; min-width:0;
+  margin-inline:auto; container-type:inline-size;
+}
+.rp-page :is(.maison-panel,.waitlist-queue-panel,.retention-queue-panel) {
+  min-width:0; margin:0; padding:clamp(14px,2vw,22px); border:1px solid var(--rp-border);
+  border-radius:18px; background:var(--rp-paper); box-shadow:0 3px 14px rgb(81 59 50 / 4%);
+}
+.rp-page :is(.maison-panel__title,.retention-queue-panel__heading) {
+  color:var(--rp-ink); font-size:1.1rem; line-height:1.7; overflow-wrap:anywhere;
+}
+.rp-page .premium-card { min-width:0; border:1px solid var(--rp-border); border-radius:14px; box-shadow:none; }
+.rp-page :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea) { max-width:100%; min-width:0; }
+.rp-page .input-field { width:100%; min-height:44px; }
+.rp-page :is(.btn-primary,.btn-secondary,.waitlist-confirm-btn,.retention-queue-row__toggle) { min-height:44px; max-width:100%; white-space:normal; text-align:center; }
+.rp-page :is(a,button,input,select,textarea):focus-visible { outline:2px solid var(--color-focus,#79504e); outline-offset:3px; }
+.rp-page :is(article,.flex-1,.grid > div) { min-width:0; overflow-wrap:anywhere; }
+.rp-kpis { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.rp-kpi { padding:14px; display:flex; flex-direction:column; gap:6px; min-height:92px; background:var(--rp-paper); }
+.rp-kpi:first-child { background:var(--rp-soft); }
+.rp-kpi strong { font-size:1.65rem; color:var(--rp-ink); font-variant-numeric:tabular-nums; }
+.rp-kpi span { font-size:.8rem; color:var(--rp-muted); }
+.rp-filter { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:12px; }
+.rp-filter :is(input,select) { flex:1 1 160px; width:auto; }
+.rp-page .rp-status { display:inline-flex; align-items:center; border:1px solid var(--rp-border); border-radius:7px; padding:3px 8px; font-size:.75rem; line-height:1.7; color:var(--rp-muted); background:var(--rp-soft); }
+.rp-page .rp-status--done { background:#e5ecde; color:#386247; border-color:#d5e1d0; }
+.rp-page .rp-status--late { background:#fae7e7; color:#963d44; border-color:#edcaca; }
+.rp-page .rp-status--pending { background:#f5e6d4; color:#7c5323; border-color:#e7d2b8; }
+.rp-page .rp-pagination { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:12px; margin-top:16px; color:var(--rp-muted); }
+.rp-pagination a { display:inline-flex; align-items:center; min-height:44px; padding-inline:12px; border:1px solid var(--rp-border); border-radius:9px; }
+.rp-page .retention-queue-row { min-width:0; gap:12px; }
+.rp-page .retention-queue-row__actions { flex-wrap:wrap; }
+.rp-page .retention-queue-form-wrap { border-radius:12px; }
+.rp-page .waitlist-queue-table { min-width:0; max-width:100%; }
+.rp-page .waitlist-queue-table__cell { min-width:0; overflow-wrap:anywhere; }
+.rp-page .rp-slot { display:flex; flex-direction:column; gap:6px; padding:14px; background:var(--rp-paper); }
+.rp-slot button { margin-top:auto; }
+@container (min-width:680px) { .rp-kpis { grid-template-columns:repeat(5,minmax(0,1fr)); } }
+@container (max-width:600px) {
+  .rp-page .retention-queue-row { flex-wrap:wrap; }
+  .rp-page .retention-queue-row__actions { width:100%; justify-content:space-between; }
+  .rp-page .waitlist-queue-table__head { display:none; }
+  .rp-page .waitlist-queue-table__row--body { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:9px; padding:12px; }
+  .rp-page .waitlist-queue-table__cell--num { display:none; }
+  .rp-page .waitlist-queue-table__cell--customer, .rp-page .waitlist-queue-table__cell--action { grid-column:1/-1; }
+  .rp-page .waitlist-confirm-btn { width:100%; }
+  .rp-page .rp-filter button { flex:1 1 100%; }
+}
+@media(prefers-reduced-motion:reduce) { .rp-page *, .rp-page *::before,.rp-page *::after { animation:none!important; transition:none!important; } }
