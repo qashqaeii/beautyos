@@ -231,6 +231,15 @@ def render_booking_host(request, return_path: str, form: AppointmentForm):
     url_name = match.url_name
     namespace = match.namespace
 
+    if namespace == "dashboard" and url_name == "home":
+        from apps.salons.models import SalonMembership
+        from apps.dashboard.receptionist_workspace import render_receptionist_workspace
+        if request.membership.role != SalonMembership.Role.RECEPTIONIST or not has_permission(request.membership, P_APPOINTMENT_CREATE):
+            raise PermissionDenied
+        request.booking_form_override = form
+        _fake_get_for_return(request, return_path)
+        return render_receptionist_workspace(request)
+
     if namespace == "dashboard" and url_name == "specialist_section" and match.kwargs.get("section") == "appointments":
         from apps.dashboard.personal_appointments import render_appointments
         from apps.salons.models import SalonMembership
