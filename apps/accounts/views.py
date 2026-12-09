@@ -116,19 +116,19 @@ class LoginView(View):
         step = request.POST.get("step", "phone")
         if step == "phone":
             form = PhoneForm(request.POST)
-            from apps.accounts.qa_login import alias_user
-            raw = request.POST.get("phone", "").strip().translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹", "0123456789"))
-            qa = bool(alias_user(raw, _client_ip(request)))
-            if not qa and not form.is_valid():
+            if not form.is_valid():
                 return render(request, self.template_name, {"phone_form": form})
-            phone = raw if qa else form.cleaned_data["phone"]
+            phone = form.cleaned_data["phone"]
+            from apps.accounts.qa_login import login_allowed
+            if not login_allowed(phone, _client_ip(request)):
+                form.add_error("phone", "این حساب آزمایشی فقط در محیط توسعه قابل استفاده است.")
+                return render(request, self.template_name, {"phone_form": form})
             try:
                 issued = issue_otp(
                     phone=phone,
                     purpose=OTPChallenge.Purpose.LOGIN,
                     request_ip=_client_ip(request),
                     user_agent=request.META.get("HTTP_USER_AGENT", ""),
-                    qa_login=qa,
                 )
             except (OTPRateLimited, OTPInvalid, OTPDeliveryError) as exc:
                 form.add_error(None, str(exc))
@@ -139,7 +139,6 @@ class LoginView(View):
                 purpose=OTPChallenge.Purpose.LOGIN,
                 issued=issued,
             )
-            request.session["qa_login"] = qa
             return redirect("accounts:verify")
         return redirect("accounts:login")
 
@@ -228,7 +227,6 @@ class VerifyOTPView(View):
                     purpose=purpose,
                     request_ip=_client_ip(request),
                     user_agent=request.META.get("HTTP_USER_AGENT", ""),
-                    qa_login=bool(request.session.get("qa_login")),
                 )
             except (OTPRateLimited, OTPInvalid, OTPDeliveryError) as exc:
                 ctx = _verify_context(
@@ -261,7 +259,7 @@ class VerifyOTPView(View):
             return render(request, "accounts/verify_otp.html", ctx)
 
         try:
-            challenge = verify_otp(phone=phone, purpose=purpose, code=form.cleaned_data["code"], qa_login=bool(request.session.get("qa_login")), request_ip=_client_ip(request))
+            challenge = verify_otp(phone=phone, purpose=purpose, code=form.cleaned_data["code"])
         except OTPInvalid as exc:
             form.add_error("code", str(exc))
             ctx = _verify_context(request, phone=phone, otp_form=form, purpose=purpose, next_step=next_step)
@@ -277,19 +275,16 @@ class VerifyOTPView(View):
             )
 
         invalidate_register_verifications(request=request)
-        qa = bool(request.session.get("qa_login"))
-        if qa:
-            from apps.accounts.qa_login import alias_user
-            user = alias_user(phone, _client_ip(request))
-        else:
-            user = User.objects.filter(phone=phone).first()
-        if user is None:
-            return redirect("accounts:register")
-        if not user.is_active and not qa:
+        user = User.objects.filter(phone=phone).first()
+        from apps.accounts.qa_login import login_allowed
+        if user is None or not login_allowed(phone, _client_ip(request)):
+            _clear_pending_auth_session(request)
+            return redirect("accounts:login")
+        if not user.is_active:
             _clear_pending_auth_session(request)
             return redirect("accounts:login")
 
-        login(request, user, backend="apps.accounts.qa_login.QALocalBackend" if qa else "django.contrib.auth.backends.ModelBackend")
+        login(request, user, backend="django.contrib.auth.backends.ModelBackend")
         _clear_pending_auth_session(request)
         from apps.salons.middleware import sync_login_active_salon
 
@@ -301,7 +296,14 @@ class VerifyOTPView(View):
 
         if user.is_active and user.is_superuser:
             return reverse("platform_admin:overview")
-        if SalonMembership.objects.filter(user=user, is_active=True, salon__is_active=True).exists():
+        membership = SalonMembership.objects.filter(user=user, is_active=True, salon__is_active=True).order_by("-created_at").first()
+        if membership:
+            if membership.role == SalonMembership.Role.SPECIALIST:
+                return reverse("dashboard:specialist_workspace")
+            if membership.role == SalonMembership.Role.RECEPTIONIST:
+                from apps.dashboard.nav import can_see_reception
+                if can_see_reception(membership):
+                    return reverse("dashboard:reception")
             return reverse("dashboard:home")
         return reverse("salons_onboarding:create")
 
