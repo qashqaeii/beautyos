@@ -119,12 +119,34 @@
       {% empty %}<p class="text-sm text-ink-muted py-3">متخصص قابل رزروی ثبت نشده است.</p>{% endfor %}
     </div>
   </section>
+  {% if opportunities %}
+  <section class="maison-panel" aria-labelledby="reception-opportunities-title">
+    <div class="flex flex-wrap items-center justify-between gap-2"><h2 id="reception-opportunities-title" class="maison-panel__title">فرصت جایگزینی نوبت‌های لغوشده</h2><span class="text-xs text-ink-secondary">حداکثر ۵ فرصت امروز</span></div>
+    <p class="text-xs text-ink-secondary mt-2">بازه‌ها با ساعات کاری، مدت خدمت و نوبت‌های موجود بررسی شده‌اند؛ هنگام ثبت نوبت دوباره اعتبارسنجی می‌شوند.</p>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 mt-3">
+      {% for row in opportunities %}
+      <article class="premium-card p-4 min-w-0">
+        <div class="flex items-center gap-2"><i data-lucide="calendar-clock" aria-hidden="true"></i><strong>{{ row.appointment.start_at|fa_time }} تا {{ row.end|fa_time }}</strong></div>
+        <p class="text-sm mt-2">{{ row.appointment.service.name }} · {{ row.appointment.staff.full_display_name }}</p>
+        <div class="divide-y divide-line mt-3">
+          {% for candidate in row.candidates %}
+          <div class="py-2"><a class="font-medium text-sm" href="{% url 'customers:detail' pk=candidate.customer_id %}">{{ candidate.customer.full_name }}</a><p class="text-xs text-ink-secondary">اولویت {{ candidate.priority|fa_num }}{% if candidate.time_note %} · {{ candidate.time_note }}{% endif %}</p>
+          <div class="flex flex-wrap gap-2 mt-2">{% if candidate.customer.marketing_consent %}<a class="btn-secondary" href="tel:{{ candidate.customer.phone }}">تماس</a>{% endif %}{% if can_book %}<a class="btn-secondary" href="{% url 'customers:detail' pk=candidate.customer_id %}?book=1">بررسی و رزرو</a>{% endif %}</div></div>
+          {% empty %}<p class="text-xs text-ink-secondary py-2">مشتری متناسب در لیست انتظار ثبت نشده است.</p>{% endfor %}
+        </div>
+        {% if can_book %}<a class="block text-sm mt-3" href="{% url 'reception:desk' %}?book=1&amp;service={{ row.appointment.service_id }}&amp;staff={{ row.appointment.staff_id }}">بررسی ظرفیت و ثبت نوبت</a>{% endif %}
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
   {% if can_customers %}
   <section class="maison-panel">
-    <div class="flex items-center justify-between gap-2"><h2 class="maison-panel__title">پیگیری مشتریان</h2><a class="text-sm" href="{% url 'retention:queue' %}">همه پیگیری‌ها</a></div>
+    <div class="flex items-center justify-between gap-2"><h2 class="maison-panel__title">پیگیری‌های اولویت‌دار مشتریان</h2><a class="text-sm" href="{% url 'retention:queue' %}">همه پیگیری‌ها</a></div>
+    <p class="text-xs text-ink-secondary mt-2">مشتریان دارای پیگیری سررسیدشده، بدون نوبت آینده؛ به ترتیب اولویت و مدت عدم مراجعه.</p>
     <div class="divide-y divide-line mt-3">
     {% for f in followups %}
-      <a class="flex items-center gap-3 py-3" href="{% url 'customers:detail' pk=f.customer_id %}"><i data-lucide="phone-call" aria-hidden="true"></i><div class="flex-1 min-w-0"><strong>{{ f.customer.full_name }}</strong><p class="text-sm text-ink-secondary">{{ f.reason }}</p></div><span class="text-xs">{{ f.get_priority_display }}</span></a>
+      <article class="flex flex-wrap items-center gap-3 py-3"><i data-lucide="phone-call" aria-hidden="true"></i><div class="flex-1 min-w-0"><a href="{% url 'customers:detail' pk=f.customer_id %}"><strong>{{ f.customer.full_name }}</strong></a><p class="text-sm text-ink-secondary">{{ f.reason }} · {{ f.days_since_visit|fa_num }} روز</p><span class="text-xs">اولویت: {{ f.get_priority_display }}</span></div><a class="btn-secondary" href="{% url 'retention:queue' %}?open={{ f.pk }}">ثبت نتیجه پیگیری</a>{% if f.customer.marketing_consent %}<a class="btn-secondary" href="tel:{{ f.customer.phone }}">تماس</a>{% endif %}</article>
     {% empty %}<p class="text-sm text-ink-muted py-4">پیگیری سررسیدشده‌ای وجود ندارد.</p>{% endfor %}
     </div>
   </section>
