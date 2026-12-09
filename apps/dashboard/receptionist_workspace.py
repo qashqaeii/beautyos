@@ -4,6 +4,12 @@ from datetime import timedelta
 from django.core.exceptions import PermissionDenied
 from django.db.models import Count, Q
 from django.shortcuts import render
+from apps.customers.models import Customer
+from apps.customers.queries import filter_customers
+from apps.core.utils.dates import to_jalali
+from apps.finance.cash_close import cash_totals
+from apps.finance.models import CashClose
+from apps.dashboard.role_services import appointment_payment_summary
 from django.urls import reverse
 from django.utils import timezone
 
@@ -92,8 +98,50 @@ def render_receptionist_workspace(request):
     upcoming = day.filter(start_at__gte=now, status__in=[status.PENDING, status.CONFIRMED]).select_related(
         "customer", "service", "staff").order_by("start_at", "pk")[:6]
     staff_rows = specialist_status_rows(request.salon, today, now)
+    can_cash = has_permission(membership, P_PAYMENT_CREATE) and has_permission(membership, P_PAYMENT_VIEW)
+    cash = None
+    if can_cash:
+        totals = cash_totals(request.salon, today)
+        close = CashClose.scoped(request.salon).filter(day=today).first()
+        outstanding = 0
+        for appointment in day.filter(status=status.COMPLETED).select_related("package_use").prefetch_related("payments__refunds"):
+            outstanding += int(appointment_payment_summary(appointment)["owed_toman"] > 0)
+        cash = {
+            "cash": totals["cash"], "card": totals["card"], "transfer": totals["transfer"],
+            "total": sum(totals.values()), "close": close, "outstanding": outstanding,
+            "changed_after_close": bool(close and (
+                totals["cash"] != close.cash_received_toman or totals["card"] != close.card_received_toman
+                or totals["transfer"] != close.transfer_received_toman)),
+        }
+    customer_q = request.GET.get("customer_q", "").strip()[:100] if can_customers else ""
+    customer_rows = []
+    if len(customer_q) >= 2:
+        customers = list(filter_customers(request.salon, q=customer_q, ordering="name")[:8])
+        ids = [customer.pk for customer in customers]
+        appointments = scoped.filter(customer_id__in=ids).select_related("service", "staff")
+        # Correlated lookups keep each preview bounded, even for long-lived customers.
+        from django.db.models import OuterRef, Subquery
+        latest = appointments.filter(customer_id=OuterRef("pk"), status=status.COMPLETED).order_by("-start_at", "-pk")
+        future = appointments.filter(customer_id=OuterRef("pk"), start_at__gte=now,
+            status__in=[status.PENDING, status.CONFIRMED, status.CHECKED_IN]).order_by("start_at", "pk")
+        previews = Customer.scoped(request.salon).filter(pk__in=ids, is_deleted=False).annotate(
+            last_service=Subquery(latest.values("service__name")[:1]),
+            last_staff=Subquery(latest.values("staff__display_name")[:1]),
+            next_at=Subquery(future.values("start_at")[:1]),
+            next_service=Subquery(future.values("service__name")[:1]),
+        )
+        by_id = {customer.pk: customer for customer in previews}
+        for pk in ids:
+            customer = by_id.get(pk)
+            if customer:
+                customer_rows.append({
+                    "customer": customer,
+                    "last_day": to_jalali(timezone.localtime(customer.last_visit_at).date()) if customer.last_visit_at else "",
+                    "next_day": to_jalali(timezone.localtime(customer.next_at).date()) if customer.next_at else "",
+                })
     return render(request, "dashboard/receptionist_workspace.html", {
         "staff_rows": staff_rows, "updated_at": now,
+        "cash": cash, "customer_q": customer_q, "customer_rows": customer_rows,
         "today_jalali": today_jalali_label(), "stats": stats, "metrics": metrics,
         "actions": actions, "alerts": [a for a in alerts if a["value"]],
         "upcoming": upcoming, "can_book": can_book, "can_customers": can_customers,
