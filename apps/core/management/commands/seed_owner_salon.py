@@ -34,7 +34,8 @@ from apps.finance.services import record_salon_debt_payment, create_appointment_
 from apps.finance.models import Payment, Invoice, InvoiceLine, StaffAgreement, StaffPeriod, StaffPeriodPayment, SalonDebt, SalonDebtPayment, FinancialAccount, AccountMovement, AccountDefault, Refund, MaterialCost, ProductSale, CashClose
 from apps.expenses.models import Expense
 from apps.inventory.models import InventoryCategory, InventoryItem, StockMovement
-from apps.loyalty.models import LoyaltyPolicy, LoyaltyReward
+from apps.loyalty.models import LoyaltyPolicy, LoyaltyReward, Referral, LoyaltyVoucher
+from apps.loyalty.benefits import award_referral
 from apps.loyalty.automation import award_visit
 from apps.packages.models import ServicePackage, CustomerPackage, PackageSessionUse
 from apps.packages.services import consume_package_session
@@ -151,7 +152,7 @@ class Command(BaseCommand):
         vip = add(CustomerTag, name="ویژه آزمایشی", color="#C9A227")
         inactive = add(CustomerTag, name='نیازمند بازگشت آزمایشی', color='#C47878')
         debtor = add(CustomerTag, name='دارای مانده آزمایشی', color='#D49D50')
-        LoyaltyPolicy.objects.update_or_create(salon=salon, defaults={"enabled": True, "spend_per_point_toman": 100000, "visit_points": 5})
+        LoyaltyPolicy.objects.update_or_create(salon=salon, defaults={"enabled": True, "spend_per_point_toman": 100000, "visit_points": 5, "referral_points": 30})
         staff = []
         personas = [(s["full_name"], s["title"], "specialist") for s in SPECIALISTS]
         personas[9] = ("گلناز توکلی", "متخصص دوم ناخن", "specialist")
@@ -253,15 +254,31 @@ class Command(BaseCommand):
         visits = defaultdict(list)
         for a in sorted(completed,key=lambda a:a.start_at):
             visits[a.customer_id].append(a)
+        # Historical referrals are imported before awarding their qualifying visit.
+        ordered_visits = sorted((group[0] for group in visits.values()), key=lambda a:a.start_at)
+        for i, first_visit in enumerate(ordered_visits[20:60]):
+            referrer = ordered_visits[i%20]
+            if referrer.end_at >= first_visit.start_at: continue
+            add(Referral, first_visit.start_at-timedelta(minutes=1), referrer=referrer.customer, referred=first_visit.customer, points_snapshot=30)
+            referral = award_referral(first_visit)
+            if referral: stamp(referral,first_visit.end_at)
+        for i, customer in enumerate(customers[-15:]):
+            add(Referral, now, referrer=ordered_visits[i].customer, referred=customer, points_snapshot=30)
+        for i, customer in enumerate(customers[:40]):
+            add(LoyaltyVoucher, now, customer=customer,title='اعتبار هدیه آزمایشی',amount_toman=100000+i%4*50000,expires_on=today+timedelta(days=15+i%15))
         covered = {}
         for i, customer in enumerate([c for c in customers if visits[c.pk]][:60]):
             plan = packages[i%10]
             appointments = visits[customer.pk][:1+i%plan.session_count]
             cycle = buy_membership(salon=salon,customer_id=customer.pk,package_id=plan.pk,request_key=key(f'package-{i}'),actor=owner)
             purchase = cycle.purchase
-            purchased = appointments[0].start_at - timedelta(minutes=15)
+            purchased = max(at(first,0), appointments[0].start_at - timedelta(minutes=15))
             purchase.purchased_at = purchased
             purchase.expires_at = purchased + timedelta(days=plan.validity_days)
+            # The domain service evaluates validity at the current clock.
+            # Extend only when necessary for historical QA imports.
+            if purchase.expires_at <= now:
+                purchase.expires_at = now + timedelta(days=1)
             # All uses must fall inside the purchase validity period; the
             # service also checks that the package is valid at execution time.
             purchase.save(update_fields=['purchased_at','expires_at','updated_at'])
@@ -397,6 +414,8 @@ class Command(BaseCommand):
         counts["Payment"]=Payment.objects.filter(salon=salon).count()
         counts['CustomerPackage']=CustomerPackage.objects.filter(salon=salon).count()
         counts['PackageSessionUse']=PackageSessionUse.objects.filter(salon=salon).count()
+        counts['Referral']=Referral.objects.filter(salon=salon).count()
+        counts['LoyaltyVoucher']=LoyaltyVoucher.objects.filter(salon=salon).count()
         from apps.core.demo_seed.owner_validation import validate_owner_seed
         validate_owner_seed(salon, opts['customers'], opts['appointments'])
         return counts
