@@ -34,3 +34,37 @@ def recommendations(*, stats, staff_rows, opportunities, cash, followup_count, d
     add(3, "بازگشت مشتری", "پیگیری‌های سررسیدشده بدون نوبت آینده.", reverse("retention:queue"), followup_count)
     add(3, "هماهنگی مراجعه بعدی", "نمونه مشتریان امروز بدون نوبت آینده.", "#rebook-title", len(rebook_rows))
     return sorted(rows, key=lambda row: row["priority"])[:6]
+
+
+from django.contrib import messages
+from django.core.exceptions import PermissionDenied
+from django.shortcuts import redirect
+from django.utils import timezone
+from django.views.decorators.http import require_POST
+from apps.salons.decorators import salon_required
+from apps.salons.models import SalonMembership
+from apps.salons.permissions_policy import P_APPOINTMENT_VIEW, has_permission
+
+
+def checklist_context(request, today):
+    key = f"reception_checklist:{request.salon.pk}:{request.user.pk}"
+    saved = request.session.get(key, {})
+    checked = set(saved.get("checked", [])) if saved.get("day") == today.isoformat() else set()
+    return [{"title": title, "items": [
+        {"key": f"{group}:{code}", "label": label, "checked": f"{group}:{code}" in checked}
+        for code, label in items
+    ]} for group, title, items in CHECKLIST]
+
+
+@salon_required
+@require_POST
+def save_checklist(request):
+    membership = request.membership
+    if not membership or membership.role != SalonMembership.Role.RECEPTIONIST or not has_permission(membership, P_APPOINTMENT_VIEW):
+        raise PermissionDenied
+    today = timezone.localdate()
+    allowed = {f"{group}:{code}" for group, _, items in CHECKLIST for code, _ in items}
+    key = f"reception_checklist:{request.salon.pk}:{request.user.pk}"
+    request.session[key] = {"day": today.isoformat(), "checked": sorted(set(request.POST.getlist("checked")) & allowed)}
+    messages.success(request, "چک‌لیست این روز ذخیره شد.")
+    return redirect(reverse("dashboard:home") + "#reception-checklist")
