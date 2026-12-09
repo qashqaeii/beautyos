@@ -2,7 +2,7 @@
   class="maison-sheet-backdrop"
   x-show="moreSheetOpen"
   x-transition.opacity
-  @click="moreSheetOpen = false"
+  @click="closeMoreSheet()"
   x-cloak
   aria-hidden="true"
 ></div>
@@ -12,19 +12,24 @@
   x-transition:enter="transition ease-out duration-200"
   x-transition:enter-start="translate-y-full"
   x-transition:enter-end="translate-y-0"
-  @click.outside="moreSheetOpen = false"
+  @click.outside="closeMoreSheet()"
   x-cloak
   role="dialog"
-  aria-label="منوی بیشتر"
+  {% if active_membership.role == 'specialist' %}id="specialist-more-sheet" aria-modal="true" aria-labelledby="specialist-more-title" @keydown.escape.stop="closeMoreSheet()" @keydown.tab="const items = Array.from($el.querySelectorAll('a[href],button:not([disabled])')); if ($event.shiftKey && document.activeElement === items[0]) { $event.preventDefault(); items[items.length-1].focus() } else if (!$event.shiftKey && document.activeElement === items[items.length-1]) { $event.preventDefault(); items[0].focus() }"{% else %}aria-label="منوی بیشتر"{% endif %}
 >
   <div class="maison-sheet__handle" aria-hidden="true"></div>
-  <h2 class="mb-4 text-base font-semibold text-ink">بیشتر</h2>
+  {% if active_membership.role == 'specialist' %}<header class="sp-more-head"><h2 id="specialist-more-title">فضای کاری من</h2><button type="button" x-ref="specialistMoreClose" aria-label="بستن" @click="closeMoreSheet()"><i data-lucide="x" aria-hidden="true"></i></button></header>{% else %}<h2 class="mb-4 text-base font-semibold text-ink">بیشتر</h2>{% endif %}
   <nav class="grid gap-1 text-sm">
     {% if active_membership.role == 'receptionist' %}
     <a href="{% url 'reception:desk' %}" class="maison-sheet__link" @click="moreSheetOpen = false">میز پذیرش</a>
     <a href="{% url 'waitlist:queue' %}" class="maison-sheet__link" @click="moreSheetOpen = false">لیست انتظار</a>
     {% elif active_membership.role == 'specialist' %}
-    <a href="{% url 'workday:home' %}" class="maison-sheet__link" @click="moreSheetOpen = false">روز کاری من</a>
+    <a href="{% url 'dashboard:specialist_section' section='customers' %}" class="maison-sheet__link sp-more-link" {% if request.resolver_match.kwargs.section == 'customers' %}aria-current="page"{% endif %}><i data-lucide="users-round" aria-hidden="true"></i><span>مشتریان من</span><i data-lucide="chevron-left" aria-hidden="true"></i></a>
+<a href="{% url 'dashboard:specialist_section' section='services' %}" class="maison-sheet__link sp-more-link" {% if request.resolver_match.kwargs.section == 'services' %}aria-current="page"{% endif %}><i data-lucide="scissors" aria-hidden="true"></i><span>خدمات من</span><i data-lucide="chevron-left" aria-hidden="true"></i></a>
+<a href="{% url 'dashboard:specialist_section' section='hours' %}" class="maison-sheet__link sp-more-link" {% if request.resolver_match.kwargs.section == 'hours' %}aria-current="page"{% endif %}><i data-lucide="clock" aria-hidden="true"></i><span>ساعات کاری و مرخصی</span><i data-lucide="chevron-left" aria-hidden="true"></i></a>
+<a href="{% url 'dashboard:specialist_section' section='tasks' %}" class="maison-sheet__link sp-more-link" {% if request.resolver_match.kwargs.section == 'tasks' %}aria-current="page"{% endif %}><i data-lucide="list-todo" aria-hidden="true"></i><span>وظایف و یادآوری‌ها</span><i data-lucide="chevron-left" aria-hidden="true"></i></a>
+<a href="{% url 'dashboard:specialist_section' section='finance' %}" class="maison-sheet__link sp-more-link" {% if request.resolver_match.kwargs.section == 'finance' %}aria-current="page"{% endif %}><i data-lucide="wallet" aria-hidden="true"></i><span>درآمد و پورسانت من</span><i data-lucide="chevron-left" aria-hidden="true"></i></a>
+<div class="sp-more-link sp-more-locked" aria-disabled="true"><i data-lucide="lock-keyhole" aria-hidden="true"></i><span>مدیریت سالن</span><small>فقط مدیر</small></div>
     {% else %}
     <a href="{% url 'reception:desk' %}" class="maison-sheet__link" @click="moreSheetOpen = false">میز پذیرش</a>
     <a href="{% url 'services:list' %}" class="maison-sheet__link" @click="moreSheetOpen = false">خدمات</a>
