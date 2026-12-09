@@ -11,3 +11,11 @@ SESSION_COOKIE_SECURE = False
 CSRF_COOKIE_SECURE = False
 
 INTERNAL_IPS = ["127.0.0.1"]
+
+
+# Explicit opt-in, local-only QA sessions. Production never loads this backend.
+if os.environ.get("BEAUTYOS_QA_LOGIN") == "1":
+    AUTHENTICATION_BACKENDS = [
+        "django.contrib.auth.backends.ModelBackend",
+        "apps.accounts.qa_login.QALocalBackend",
+    ]
