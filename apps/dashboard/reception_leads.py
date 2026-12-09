@@ -5,13 +5,15 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.core.paginator import Paginator
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
-from django.db.models import Q, Count
+from django.db.models import Q, Count, Exists, OuterRef
+from apps.core.widgets import JalaliDateWidget
+from apps.salons.models import Salon, SalonMembership
 from apps.dashboard.models import ReceptionLead
 from apps.core.utils.phone import normalize_iran_mobile
 from apps.customers.models import Customer
 from apps.appointments.models import Appointment
 from apps.salons.decorators import salon_required
-from apps.salons.permissions_policy import P_CUSTOMER_VIEW, P_CUSTOMER_CREATE, P_CUSTOMER_UPDATE, require_permission
+from apps.salons.permissions_policy import P_CUSTOMER_VIEW, P_CUSTOMER_CREATE, P_CUSTOMER_UPDATE, P_APPOINTMENT_VIEW, has_permission, require_permission
 
 
 class LeadForm(forms.ModelForm):
@@ -19,7 +21,7 @@ class LeadForm(forms.ModelForm):
         model = ReceptionLead
         fields = ["name", "phone", "contact_handle", "source", "requested_service", "notes", "follow_up_on"]
         labels = {"name":"نام متقاضی","phone":"موبایل","contact_handle":"شناسه ارتباطی","source":"کانال جذب","requested_service":"خدمت درخواستی","notes":"یادداشت و استعلام","follow_up_on":"تاریخ پیگیری"}
-        widgets = {"follow_up_on": forms.DateInput(attrs={"type":"date"}), "notes": forms.Textarea(attrs={"rows":3})}
+        widgets = {"follow_up_on": JalaliDateWidget(), "notes": forms.Textarea(attrs={"rows":3})}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -60,24 +62,62 @@ def leads(request):
                 lead.save()
                 messages.success(request, "درخواست ثبت شد.")
                 return redirect("dashboard:reception_leads")
-        elif action == "stage":
+        elif action in ("stage", "edit", "link"):
+            raw = request.POST.get("lead_id", "")
+            pk = int(raw) if raw.isascii() and raw.isdigit() and len(raw) <= 18 else 0
             with transaction.atomic():
-                lead = get_object_or_404(scoped.select_for_update(), pk=request.POST.get("lead_id") if (request.POST.get("lead_id") or "").isascii() and (request.POST.get("lead_id") or "").isdigit() and len(request.POST.get("lead_id")) <= 18 else 0)
-                stage = request.POST.get("stage")
-                if stage in [ReceptionLead.Status.NEW, ReceptionLead.Status.CONSULTED, ReceptionLead.Status.QUOTED, ReceptionLead.Status.CLOSED] and lead.status != ReceptionLead.Status.BOOKED:
-                    lead.status = stage
-                    lead.save(update_fields=["status", "updated_at"])
-                elif stage == ReceptionLead.Status.BOOKED and lead.phone and lead.status != ReceptionLead.Status.BOOKED:
-                    appt = Appointment.scoped(request.salon).filter(customer__phone=lead.phone, customer__salon=request.salon, customer__is_deleted=False, created_at__gte=lead.created_at, status__in=[Appointment.Status.CONFIRMED, Appointment.Status.CHECKED_IN, Appointment.Status.COMPLETED]).order_by("-created_at","-pk").first()
-                    if appt:
-                        lead.status = stage
+                # Serialize attribution changes so one appointment cannot count twice.
+                Salon.objects.select_for_update().get(pk=request.salon.pk)
+                lead = get_object_or_404(scoped.select_for_update(), pk=pk)
+                if action == "edit":
+                    form = LeadForm(request.POST, instance=lead)
+                    if lead.status == ReceptionLead.Status.BOOKED:
+                        messages.error(request, "درخواست رزروشده قابل ویرایش نیست.")
+                    elif form.is_valid():
+                        form.save()
+                        messages.success(request, "اطلاعات درخواست به‌روز شد.")
+                    else:
+                        return _render(request, scoped, form, editing=lead)
+                elif action == "link":
+                    raw_appt = request.POST.get("appointment_id", "")
+                    appt_pk = int(raw_appt) if raw_appt.isascii() and raw_appt.isdigit() and len(raw_appt) <= 18 else 0
+                    appt = eligible_appointments(request.salon, lead).filter(pk=appt_pk).first() if has_permission(request.membership, P_APPOINTMENT_VIEW) else None
+                    if lead.status == ReceptionLead.Status.BOOKED or not appt:
+                        messages.error(request, "نوبت انتخاب‌شده معتبر نیست یا قبلاً به درخواستی متصل شده است.")
+                    else:
+                        lead.status = ReceptionLead.Status.BOOKED
                         lead.appointment_id_ref = appt.pk
                         lead.save(update_fields=["status","appointment_id_ref","updated_at"])
-                    else:
-                        messages.error(request,"ابتدا برای شماره موبایل این متقاضی نوبت تأییدشده ثبت کنید.")
+                        messages.success(request, "درخواست به نوبت انتخاب‌شده متصل شد.")
                 else:
-                    messages.error(request,"تغییر وضعیت معتبر نیست.")
+                    stage = request.POST.get("stage")
+                    if stage in [ReceptionLead.Status.NEW, ReceptionLead.Status.CONSULTED, ReceptionLead.Status.QUOTED, ReceptionLead.Status.CLOSED] and lead.status != ReceptionLead.Status.BOOKED:
+                        lead.status = stage
+                        lead.save(update_fields=["status", "updated_at"])
+                    else:
+                        messages.error(request, "برای ثبت وضعیت رزروشده، نوبت مشخص را انتخاب کنید.")
             return redirect("dashboard:reception_leads")
+    editing = None
+    raw = request.GET.get("edit", "")
+    if raw.isascii() and raw.isdigit() and len(raw) <= 18:
+        editing = scoped.exclude(status=ReceptionLead.Status.BOOKED).filter(pk=int(raw)).first()
+        if editing:
+            form = LeadForm(instance=editing)
+    return _render(request, scoped, form, editing=editing)
+
+
+def eligible_appointments(salon, lead):
+    qs = Appointment.scoped(salon).none()
+    if not lead.phone:
+        return qs
+    attributed = ReceptionLead.scoped(salon).filter(appointment_id_ref__isnull=False).values("appointment_id_ref")
+    return Appointment.scoped(salon).filter(customer__phone=lead.phone, customer__salon=salon,
+        customer__is_deleted=False, created_at__gte=lead.created_at,
+        status__in=[Appointment.Status.CONFIRMED, Appointment.Status.CHECKED_IN, Appointment.Status.COMPLETED]
+    ).exclude(pk__in=attributed).select_related("service", "staff").order_by("-created_at", "-pk")
+
+
+def _render(request, scoped, form, editing=None):
     q = request.GET.get("q", "").strip()[:100]
     stage = request.GET.get("stage", "")
     rows = scoped
@@ -87,4 +127,15 @@ def leads(request):
         rows = rows.filter(status=stage)
     page = Paginator(rows.order_by("-created_at","-pk"), 20).get_page(request.GET.get("page"))
     counts = dict(scoped.values("status").annotate(n=Count("pk")).values_list("status","n"))
-    return render(request,"dashboard/reception_leads.html",{"form":form,"page":page,"q":q,"stage":stage,"stages":ReceptionLead.Status.choices,"summary":[{"label":label,"count":counts.get(key,0)} for key,label in ReceptionLead.Status.choices]})
+    can_view = has_permission(request.membership, P_APPOINTMENT_VIEW)
+    rows = [{"lead": lead, "appointments": list(eligible_appointments(request.salon, lead)[:5]) if can_view and lead.status != ReceptionLead.Status.BOOKED else []} for lead in page]
+    analytics = []
+    if request.membership.role in (SalonMembership.Role.OWNER, SalonMembership.Role.MANAGER) and can_view:
+        valid = Appointment.scoped(request.salon).filter(pk=OuterRef("appointment_id_ref"),
+            status__in=[Appointment.Status.CONFIRMED, Appointment.Status.CHECKED_IN, Appointment.Status.COMPLETED])
+        grouped = scoped.annotate(valid_booking=Exists(valid)).values("source").annotate(
+            total=Count("pk"), converted=Count("appointment_id_ref", distinct=True, filter=Q(valid_booking=True, status=ReceptionLead.Status.BOOKED)))
+        labels = dict(ReceptionLead.Source.choices)
+        analytics = [{"source": labels.get(row["source"], row["source"]), "total": row["total"],
+            "converted": row["converted"], "rate": round(100 * row["converted"] / row["total"], 1)} for row in grouped]
+    return render(request,"dashboard/reception_leads.html",{"form":form,"editing":editing,"page":page,"rows":rows,"analytics":analytics,"q":q,"stage":stage,"stages":ReceptionLead.Status.choices,"summary":[{"label":label,"count":counts.get(key,0)} for key,label in ReceptionLead.Status.choices]})
