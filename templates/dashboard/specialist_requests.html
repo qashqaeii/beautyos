@@ -1,14 +1,16 @@
 {% extends "layouts/app_shell.html" %}
-{% load format_tags %}
+{% load static format_tags %}
 {% block title %}{% if review_mode %}درخواست‌های متخصصان{% else %}درخواست‌های من{% endif %}{% endblock %}
-{% block page_title %}{% if review_mode %}درخواست‌های متخصصان{% else %}درخواست‌های من{% endif %}{% endblock %}
+{% block shell_modifier %}{% if not review_mode %}sa-shell sr-shell{% endif %}{% endblock %}
+{% block header_modifier %}sa-header{% endblock %}
+{% block page_title %}<span class="sr-title"><i data-lucide="clipboard-check" aria-hidden="true"></i>{% if review_mode %}درخواست‌های متخصصان{% else %}درخواست‌های من{% endif %}</span>{% endblock %}
+{% block page_actions %}{% if not review_mode %}<a class="btn-primary" href="?modal=create"><i data-lucide="plus" aria-hidden="true"></i>ثبت درخواست جدید</a>{% endif %}{% endblock %}
+{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/specialist-requests.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-1">{% endblock %}
 {% block page_subtitle %}ثبت و پیگیری درخواست‌های کاری{% endblock %}
 {% block content %}
-<style>.sr-grid{display:grid;gap:12px}.sr-grid .maison-panel{padding:16px;border-radius:14px}.sr-row{padding:14px 0;border-bottom:1px solid var(--color-divider);display:grid;gap:8px}.sr-row:last-child{border:0}.sr-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.sr-form{display:grid;gap:12px}.sr-form label{display:block;margin-bottom:5px}.sr-actions{display:flex;gap:8px;flex-wrap:wrap}.sr-note{font-size:12px;color:var(--color-ink-muted)}.sr-description{white-space:pre-wrap;overflow-wrap:anywhere}</style>
+
 <div class="sr-grid">
-{% if not review_mode %}
-<section class="maison-panel"><h2 class="font-semibold mb-3">ثبت درخواست جدید</h2><form method="post" class="sr-form">{% csrf_token %}<input type="hidden" name="action" value="create">{{ form.as_p }}<div><button class="btn-primary" type="submit">ارسال برای مدیر</button></div></form></section>
-{% endif %}
+
 <section class="maison-panel"><h2 class="font-semibold">تاریخچه درخواست‌ها</h2>
 <p class="sr-note">تأیید درخواست به معنی ثبت موافقت مدیر است؛ اعمال شیفت، مرخصی یا پرداخت از بخش عملیاتی مربوطه انجام می‌شود.</p>
 {% for row in page %}
@@ -20,7 +22,26 @@
 {% if review_mode %}<label>توضیحات بررسی<input class="input-field" name="review_note" maxlength="500"></label><div class="sr-actions"><button class="btn-primary" name="decision" value="approved">تأیید</button><button class="btn-secondary" name="decision" value="rejected">رد درخواست</button></div>{% else %}<div><button class="btn-secondary" name="action" value="withdraw">پس گرفتن درخواست</button></div>{% endif %}
 </form>{% endif %}
 </article>
-{% empty %}<p class="sr-note">درخواستی ثبت نشده است.</p>{% endfor %}
+{% empty %}<div class="sr-empty"><i data-lucide="clipboard-list" aria-hidden="true"></i><strong>هنوز درخواستی ثبت نشده است</strong><p class="sr-note">درخواست‌های ثبت‌شده و پاسخ مدیر در این بخش نمایش داده می‌شوند.</p></div>{% endfor %}
 {% if page.has_other_pages %}<nav class="sr-actions">{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">قبلی</a>{% endif %}<span>{{ page.number|fa_num }} از {{ page.paginator.num_pages|fa_num }}</span>{% if page.has_next %}<a href="?page={{ page.next_page_number }}">بعدی</a>{% endif %}</nav>{% endif %}
 </section></div>
+{% endblock %}
+
+{% block app_overlays %}
+{% if not review_mode and modal_open %}
+<dialog class="sr-dialog" id="sr-dialog" aria-labelledby="sr-dialog-title" data-return="{% url 'dashboard:specialist_requests' %}">
+<form method="post" action="{% url 'dashboard:specialist_requests' %}?modal=create" class="sr-dialog-form">
+{% csrf_token %}<input type="hidden" name="action" value="create">
+<header class="sr-dialog-head"><div><h2 id="sr-dialog-title"><i data-lucide="clipboard-plus" aria-hidden="true"></i>ثبت درخواست جدید</h2><p>ارسال درخواست کاری برای بررسی مدیر سالن</p></div><a class="sr-close" href="{% url 'dashboard:specialist_requests' %}" aria-label="بستن"><i data-lucide="x" aria-hidden="true"></i></a></header>
+<div class="sr-dialog-body">{{ form.non_field_errors }}
+<div class="sr-field">{{ form.kind.label_tag }}{{ form.kind }}{{ form.kind.errors }}</div>
+<div class="sr-field">{{ form.description.label_tag }}{{ form.description }}{{ form.description.errors }}</div>
+<div class="sr-date-grid" data-request-dates><div class="sr-field">{{ form.start_date.label_tag }}{{ form.start_date }}{{ form.start_date.errors }}</div><div class="sr-field">{{ form.end_date.label_tag }}{{ form.end_date }}{{ form.end_date.errors }}</div></div>
+<p class="sr-note" data-date-hint>تاریخ شروع و پایان برای مرخصی الزامی است.</p>
+</div>
+<footer class="sr-dialog-foot"><button class="btn-primary" type="submit">ارسال برای مدیر</button><a class="btn-secondary" href="{% url 'dashboard:specialist_requests' %}">انصراف</a></footer>
+</form></dialog>
+<script defer src="{% static 'js/specialist-request-modal.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}-1"></script>
+<noscript><style>#sr-dialog{display:block;position:relative;margin:12px auto}</style></noscript>
+{% endif %}
 {% endblock %}

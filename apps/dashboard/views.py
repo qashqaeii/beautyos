@@ -377,10 +377,12 @@ def specialist_requests(request):
         raise PermissionDenied
     rows = SpecialistRequest.scoped(request.salon).filter(staff=profile)
     initial_kind = request.GET.get("kind", "")
+    modal_open = request.GET.get("modal") == "create" or initial_kind in SpecialistRequest.Kind.values
     form = SpecialistRequestForm(initial={"kind": initial_kind} if initial_kind in SpecialistRequest.Kind.values else {})
     if request.method == "POST":
         action = request.POST.get("action")
         if action == "create":
+            modal_open = True
             form = SpecialistRequestForm(request.POST)
             if form.is_valid():
                 SpecialistRequest.objects.create(salon=request.salon, staff=profile, **form.cleaned_data)
@@ -400,7 +402,7 @@ def specialist_requests(request):
     elif request.method != "GET":
         return HttpResponseNotAllowed(["GET", "POST"])
     return render(request, "dashboard/specialist_requests.html", {
-        "form": form, "page": Paginator(rows, 20).get_page(request.GET.get("page")), "review_mode": False,
+        "form": form, "page": Paginator(rows, 20).get_page(request.GET.get("page")), "review_mode": False, "modal_open": modal_open,
     })
 
 
