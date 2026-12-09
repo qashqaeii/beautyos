@@ -52,7 +52,7 @@
     :class="{ hidden: mode !== 'search' }"
     data-panel="search"
   >
-    <label class="mb-1 block text-sm" for="id_customer_search">جست‌وجو با نام یا شماره</label>
+    <label class="mb-1 block text-sm" for="id_customer_search">{% if request.membership.role == "specialist" %}نام مشتری قبلی یا شماره موبایل کامل{% else %}جست‌وجو با نام یا شماره{% endif %}</label>
     <input
       type="search"
       id="id_customer_search"

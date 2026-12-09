@@ -45,10 +45,25 @@ def _get_customer(request, pk):
 
 
 @salon_required
-@require_permission(P_CUSTOMER_VIEW)
 def customer_search(request):
-    q = request.GET.get("q", "")
-    items = search_customers_for_picker(request.salon, q, limit=12)
+    q = request.GET.get("q", "")[:100]
+    if has_permission(request.membership, P_CUSTOMER_VIEW):
+        items = search_customers_for_picker(request.salon, q, limit=12)
+    elif request.membership.role == SalonMembership.Role.SPECIALIST and has_permission(request.membership, P_APPOINTMENT_CREATE):
+        from apps.staff.models import StaffProfile
+        from apps.core.utils.phone import display_iran_mobile
+        from apps.appointments.forms import specialist_booking_customers
+        staff = StaffProfile.scoped(request.salon).filter(membership=request.membership,
+            is_active=True, is_deleted=False, is_bookable=True).first()
+        if not staff:
+            raise PermissionDenied
+        q = q.strip()
+        if not q:
+            return JsonResponse({"results":[]})
+        qs = specialist_booking_customers(request.salon, staff, q).order_by("full_name","pk")[:12]
+        items = [{"id":c.pk,"full_name":c.full_name,"phone_display":display_iran_mobile(c.phone)} for c in qs]
+    else:
+        raise PermissionDenied
     return JsonResponse({"results": items})
 
 

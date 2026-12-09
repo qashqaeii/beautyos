@@ -29,6 +29,10 @@ from apps.staff.models import StaffProfile
 
 def resolve_booking_locked_staff(request, salon) -> StaffProfile | None:
     """Staff preset from «رزرو برای این متخصص» (?staff=) or hidden field on POST."""
+    from apps.salons.models import SalonMembership
+    if request.membership.role == SalonMembership.Role.SPECIALIST:
+        return StaffProfile.scoped(salon).filter(membership=request.membership,
+            is_active=True, is_deleted=False, is_bookable=True).first()
     raw = None
     if request.method == "POST":
         raw = (request.POST.get("booking_staff_locked") or "").strip()
@@ -67,7 +71,8 @@ def parse_appointment_initial_from_request(request) -> dict:
     try:
         staff_id = request.GET.get("staff")
         service_id = request.GET.get("service")
-        customer_id = request.GET.get("customer")
+        from apps.salons.models import SalonMembership
+        customer_id = None if request.membership.role == SalonMembership.Role.SPECIALIST else request.GET.get("customer")
         if staff_id:
             initial["staff"] = int(staff_id)
         if service_id:
@@ -225,6 +230,16 @@ def render_booking_host(request, return_path: str, form: AppointmentForm):
 
     url_name = match.url_name
     namespace = match.namespace
+
+    if namespace == "dashboard" and url_name == "specialist_section" and match.kwargs.get("section") == "appointments":
+        from apps.dashboard.personal_appointments import render_appointments
+        from apps.salons.models import SalonMembership
+        profile = resolve_booking_locked_staff(request, request.salon)
+        if request.membership.role != SalonMembership.Role.SPECIALIST or profile is None:
+            raise PermissionDenied
+        request.booking_form_override = form
+        _fake_get_for_return(request, return_path)
+        return render_appointments(request, profile, Appointment.scoped(request.salon).filter(staff=profile))
 
     if namespace == "reception" and url_name == "desk":
         from apps.appointments.views import _appointment_qs

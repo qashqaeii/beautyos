@@ -97,6 +97,7 @@ ROLE_PERMISSIONS: dict[str, set[str]] = {
     },
     SalonMembership.Role.SPECIALIST: {
         P_APPOINTMENT_VIEW,
+        P_APPOINTMENT_CREATE,
         P_APPOINTMENT_CHECKIN,
         P_APPOINTMENT_COMPLETE,
         P_COMMISSION_VIEW_SELF,

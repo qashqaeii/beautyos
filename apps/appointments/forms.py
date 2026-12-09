@@ -24,6 +24,19 @@ def _combine_full_name(first: str, last: str) -> str:
     return f"{first.strip()} {last.strip()}".strip()
 
 
+def specialist_booking_customers(salon, staff, query):
+    from django.db.models import Q
+    q = (query or "").strip()[:160]
+    phone = q.rsplit("·", 1)[-1].strip().translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩","01234567890123456789"))
+    phone = phone.replace(" ", "").replace("-", "")
+    if len(phone)==11 and phone.startswith("09"):
+        phone = "+98"+phone[1:]
+    exact = Q(phone=phone) if len(phone)==13 and phone.startswith("+989") and phone[1:].isdigit() else Q(pk__in=[])
+    known = Appointment.scoped(salon).filter(staff=staff).values("customer_id")
+    return Customer.scoped(salon).filter(is_deleted=False).filter(
+        (Q(pk__in=known) & (Q(full_name__icontains=q) | exact)) | exact)
+
+
 class ServiceStaffSelect(forms.Select):
     """Expose only active, salon-scoped service assignments for each option."""
     def create_option(self, name, value, label, selected, index, subindex=None, attrs=None):
@@ -111,11 +124,16 @@ class AppointmentForm(PersianModelForm):
             service_qs = Service.scoped(salon).filter(is_active=True, is_deleted=False)
             from apps.salons.models import SalonMembership
             if membership and membership.role == SalonMembership.Role.SPECIALIST:
+                self.fields["status"].choices = [(Appointment.Status.PENDING, "در انتظار تأیید پذیرش")]
+                self.initial["status"] = Appointment.Status.PENDING
+                self.fields["status"].widget = forms.HiddenInput()
                 own_profile = getattr(membership, "staff_profile", None)
                 staff_qs = staff_qs.filter(pk=own_profile.pk) if (
                     own_profile and own_profile.salon_id == salon.pk
                     and own_profile.is_active and not own_profile.is_deleted
                 ) else staff_qs.none()
+                if own_profile and staff_qs.filter(pk=own_profile.pk).exists():
+                    self.locked_staff = own_profile
                 # A forged staff preset must never bypass the authenticated identity.
                 if self.locked_staff and not staff_qs.filter(pk=self.locked_staff.pk).exists():
                     self.locked_staff = None
@@ -256,6 +274,11 @@ class AppointmentForm(PersianModelForm):
             self.add_error("appointment_time", "ساعت شروع را وارد کنید.")
 
         if customer:
+            from apps.salons.models import SalonMembership
+            if self.membership and self.membership.role == SalonMembership.Role.SPECIALIST:
+                known = Appointment.scoped(self.salon).filter(staff=staff, customer=customer).exists()
+                if not known and not specialist_booking_customers(self.salon, staff, cleaned.get("customer_search")).filter(pk=customer.pk).exists():
+                    self.add_error("customer_search", "برای مشتری جدید شماره موبایل کامل او را جستجو کنید.")
             if customer.salon_id != self.salon.pk or customer.is_deleted:
                 self.add_error("customer_search", "مشتری معتبر نیست.")
             self._clean_deposit(cleaned)

@@ -5,9 +5,11 @@
 {% block header_modifier %}sa-header{% endblock %}
 {% block page_title %}<span class="sa-title"><i data-lucide="calendar-check" aria-hidden="true"></i>نوبت‌های من</span>{% endblock %}
 {% block page_subtitle %}مدیریت و پیگیری نوبت‌های اختصاصی شما{% endblock %}
+{% block page_actions %}{% if can_book_appointment %}<a class="btn-primary" href="?{{ query }}&amp;book=1"><i data-lucide="calendar-plus" aria-hidden="true"></i>ثبت نوبت جدید</a>{% endif %}{% endblock %}
+{% block extra_head %}<script defer src="{% static 'js/appointment-customer-picker.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script><script defer src="{% static 'js/time24-input.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>{% endblock %}
 {% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/specialist-appointments.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-1">{% endblock %}
 {% block content %}
-<div class="sa-board">
+<div class="sa-board" x-data="{bookOpen: {{ book_modal_open|yesno:'true,false' }}, closeBooking(){this.bookOpen=false;window.location.href='{% url 'dashboard:specialist_section' section='appointments' %}';}}" x-effect="document.documentElement.classList.toggle('app-modal-open',bookOpen)" @beautyos-close-modal.window="closeBooking()" @keydown.escape.window="bookOpen && !window.__beautyosJalaliCalendarOpen && closeBooking()">
 <section class="sa-kpis" aria-label="خلاصه نوبت‌ها در بازه و فیلتر انتخابی، پیش از فیلتر وضعیت">
 <article class="sa-kpi sa-featured"><div><small>کل نوبت‌ها</small><strong>{{ stats.total|fa_num }}</strong></div><i data-lucide="calendar-days"></i></article>
 <article class="sa-kpi"><div><small>تأییدشده</small><strong>{{ stats.confirmed|fa_num }}</strong></div><i data-lucide="calendar-check"></i></article>
@@ -31,5 +33,5 @@
 {% empty %}<tr class="sa-empty"><td colspan="6"><i data-lucide="calendar-search"></i><strong>نوبتی یافت نشد</strong><small>بازه زمانی یا فیلترها را تغییر دهید.</small></td></tr>{% endfor %}
 </tbody></table></div>
 <footer class="sa-footer"><span>{% if page.paginator.count %}نمایش {{ page.start_index|fa_num }} تا {{ page.end_index|fa_num }} از {{ page.paginator.count|fa_num }} نوبت{% else %}۰ نوبت{% endif %}</span><nav aria-label="صفحه‌بندی">{% if page.has_previous %}<a href="?{{ query }}&amp;page={{ page.previous_page_number|unlocalize }}">قبلی</a>{% endif %}<span>{{ page.number|fa_num }} از {{ page.paginator.num_pages|fa_num }}</span>{% if page.has_next %}<a href="?{{ query }}&amp;page={{ page.next_page_number|unlocalize }}">بعدی</a>{% endif %}</nav></footer>
-</section></div>
+</section>{% if book_modal_open %}{% include "appointments/partials/appointment_booking_modal.html" %}{% endif %}</div>
 {% endblock %}

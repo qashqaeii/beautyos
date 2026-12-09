@@ -53,9 +53,20 @@ def render_appointments(request, profile, own):
     query = urlencode({k: val for k, val in dict(q=q, period=period, customer=customer,
         service=service, status=status, sort=sort).items() if val})
     services = own.order_by("service__name", "service_id").values_list("service_id", "service__name").distinct()
-    return render(request, "dashboard/specialist_appointments.html", {
+    context = {
         "profile": profile, "page": page, "stats": stats, "q": q, "period": period,
         "customer_filter": customer, "service_filter": service, "status_filter": status,
         "sort": sort, "services": services, "statuses": Appointment.Status.choices, "query": query,
         "periods": [("all","همه نوبت‌ها"),("today","امروز"),("tomorrow","فردا"),("week","هفته جاری")],
-    })
+    }
+    from apps.salons.permissions_policy import P_APPOINTMENT_CREATE, has_permission
+    can_book = profile.is_bookable and has_permission(request.membership, P_APPOINTMENT_CREATE)
+    context["can_book_appointment"] = can_book
+    override = getattr(request, "booking_form_override", None)
+    if can_book and (filters.get("book") == "1" or override is not None):
+        from apps.appointments.booking import appointment_booking_context, appointment_booking_form
+        from django.urls import reverse
+        form = override if override is not None else appointment_booking_form(request, locked_staff=profile)
+        context.update(appointment_booking_context(request, form=form, book_modal_open=True))
+        context["booking_return_path"] = reverse("dashboard:specialist_section", kwargs={"section":"appointments"})
+    return render(request, "dashboard/specialist_appointments.html", context)

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from apps.core.utils.phone import display_iran_mobile
 from apps.customers.models import Customer
-from apps.salons.permissions_policy import P_CUSTOMER_CREATE, P_CUSTOMER_VIEW, has_permission
+from apps.salons.permissions_policy import P_CUSTOMER_CREATE, P_CUSTOMER_VIEW, P_APPOINTMENT_CREATE, has_permission
 
 
 def _post_has_new_customer_fields(data) -> bool:
@@ -30,7 +30,7 @@ def _post_new_customer_mode(data) -> bool:
 
 def resolve_customer_picker_context(*, form, membership, salon) -> dict:
     can_create = has_permission(membership, P_CUSTOMER_CREATE)
-    can_search = has_permission(membership, P_CUSTOMER_VIEW)
+    can_search = has_permission(membership, P_CUSTOMER_VIEW) or has_permission(membership, P_APPOINTMENT_CREATE)
 
     customer_pk = None
     if form.is_bound:
@@ -49,6 +49,12 @@ def resolve_customer_picker_context(*, form, membership, salon) -> dict:
         except (TypeError, ValueError):
             pk = 0
         inst = Customer.scoped(salon).filter(pk=pk, is_deleted=False).first() if 0 < pk <= 2**63 - 1 else None
+        if inst and not has_permission(membership, P_CUSTOMER_VIEW):
+            from apps.appointments.forms import specialist_booking_customers
+            staff = getattr(form, "locked_staff", None)
+            query = form.data.get("customer_search", "") if form.is_bound else ""
+            if not staff or not specialist_booking_customers(salon, staff, query).filter(pk=inst.pk).exists():
+                inst = None
         if inst:
             selected_display = {
                 "full_name": inst.full_name,

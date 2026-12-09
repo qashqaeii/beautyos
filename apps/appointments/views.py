@@ -334,7 +334,11 @@ def _render_customer_detail_booking_error(request, customer_id: int, form):
 @require_permission(P_APPOINTMENT_CREATE)
 def appointment_create(request):
     membership = request.membership
-    if request.method == "GET":
+    specialist = membership.role == SalonMembership.Role.SPECIALIST
+    if specialist and not StaffProfile.scoped(request.salon).filter(membership=membership,
+            is_active=True, is_deleted=False, is_bookable=True).exists():
+        raise PermissionDenied
+    if request.method == "GET" and not specialist:
         customer_id = request.GET.get("customer")
         if customer_id and request.GET.get("book") != "1":
             try:
@@ -348,7 +352,10 @@ def appointment_create(request):
                 pass
 
     if request.method == "POST":
-        form = appointment_booking_form(request, data=request.POST)
+        booking_data = request.POST.copy()
+        if specialist:
+            booking_data.setdefault("status", Appointment.Status.PENDING)
+        form = appointment_booking_form(request, data=booking_data)
         if form.is_valid():
             data = form.cleaned_data
             try:
@@ -362,7 +369,7 @@ def appointment_create(request):
                         start=data["start_at"],
                         actor=request.user,
                         notes=data.get("notes", ""),
-                        status=data.get("status") or Appointment.Status.CONFIRMED,
+                        status=Appointment.Status.PENDING if specialist else (data.get("status") or Appointment.Status.CONFIRMED),
                     )
                     deposit = data.get("deposit_amount_toman") or 0
                     if deposit > 0:
@@ -375,6 +382,8 @@ def appointment_create(request):
                         )
                 messages.success(request, f"نوبت ثبت شد. کد: {appt.tracking_code}")
                 return_path = safe_booking_return_path(request.POST.get("booking_return_path"))
+                if specialist:
+                    return redirect("dashboard:specialist_section", section="appointments")
                 if return_path:
                     return redirect(return_path)
                 return redirect("appointments:detail", pk=appt.pk)
@@ -382,6 +391,8 @@ def appointment_create(request):
                 msg = exc.messages[0] if getattr(exc, "messages", None) else str(exc)
                 form.add_error(None, msg)
         return_path = safe_booking_return_path(request.POST.get("booking_return_path"))
+        if specialist:
+            return render_booking_host(request, reverse("dashboard:specialist_section", kwargs={"section":"appointments"}), form)
         if return_path and return_path != reverse("appointments:create"):
             return render_booking_host(request, return_path, form)
         from_customer = request.POST.get("from_customer_detail")
