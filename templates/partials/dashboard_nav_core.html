@@ -1,7 +1,7 @@
 {% if nav_overview %}
-<a href="{% url 'dashboard:home' %}" class="nav-link {% if request.resolver_match.app_name == 'dashboard' and request.resolver_match.url_name == 'home' %}nav-link-active{% endif %}" {% if request.resolver_match.app_name == 'dashboard' and request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %} title="نمای کلی">
+<a href="{% url 'dashboard:home' %}" class="nav-link {% if request.resolver_match.app_name == 'dashboard' and request.resolver_match.url_name == 'home' %}nav-link-active{% endif %}" {% if request.resolver_match.app_name == 'dashboard' and request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %} title="{% if active_membership.role == 'receptionist' %}میز کار{% else %}نمای کلی{% endif %}">
   <i data-lucide="layout-dashboard" class="beautyos-lucide beautyos-lucide--nav"></i>
-  <span class="nav-label">نمای کلی</span>
+  <span class="nav-label">{% if active_membership.role == 'receptionist' %}میز کار{% else %}نمای کلی{% endif %}</span>
 </a>
 {% endif %}
 {% if nav_management %}
@@ -9,12 +9,10 @@
   <i data-lucide="briefcase" class="beautyos-lucide beautyos-lucide--nav"></i>
   <span class="nav-label">مدیریت</span>
 </a>
-{% elif active_membership.role == 'receptionist' %}
-<span class="nav-link nav-link--locked" aria-disabled="true" title="مدیریت فقط برای مالک و مدیر سالن در دسترس است">
-  <i data-lucide="briefcase" class="beautyos-lucide beautyos-lucide--nav" aria-hidden="true"></i>
-  <span class="nav-label">مدیریت</span>
-  <i data-lucide="lock-keyhole" class="nav-lock-icon" aria-hidden="true"></i>
-</span>
+
+{% endif %}
+{% if active_membership.role == 'receptionist' and 'customer.view' in membership_permissions and 'customer.create' in membership_permissions and 'customer.update' in membership_permissions %}
+<a href="{% url 'dashboard:reception_leads' %}" class="nav-link {% if request.resolver_match.url_name == 'reception_leads' %}nav-link-active{% endif %}" title="درخواست‌های مشتریان"><i data-lucide="inbox" class="beautyos-lucide beautyos-lucide--nav"></i><span class="nav-label">درخواست‌های مشتریان</span></a>
 {% endif %}
 {% if nav_reception %}
 <a href="{% url 'reception:desk' %}" class="nav-link {% if request.resolver_match.app_name == 'reception' %}nav-link-active{% endif %}" {% if request.resolver_match.app_name == 'reception' %}aria-current="page"{% endif %} title="میز پذیرش">
