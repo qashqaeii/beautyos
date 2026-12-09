@@ -52,13 +52,11 @@ class IssuedOTP:
 
 
 @transaction.atomic
-def issue_otp(*, phone: str, purpose: str, request_ip=None, user_agent: str = "", qa_login=False) -> IssuedOTP:
-    if qa_login:
-        from apps.accounts.qa_login import alias_user
-        if purpose != OTPChallenge.Purpose.LOGIN or not alias_user(phone, request_ip):
-            raise OTPInvalid("شماره آزمایشی در دسترس نیست.")
-    else:
-        phone = normalize_iran_mobile(phone)
+def issue_otp(*, phone: str, purpose: str, request_ip=None, user_agent: str = "") -> IssuedOTP:
+    phone = normalize_iran_mobile(phone)
+    from apps.accounts.qa_login import is_qa_phone, login_allowed
+    if is_qa_phone(phone) and (purpose != OTPChallenge.Purpose.LOGIN or not login_allowed(phone, request_ip)):
+        raise OTPInvalid("شماره آزمایشی در دسترس نیست.")
     try:
         request_ip = str(ip_address(request_ip)) if request_ip else None
     except ValueError:
@@ -119,14 +117,9 @@ def issue_otp(*, phone: str, purpose: str, request_ip=None, user_agent: str = ""
     return IssuedOTP(challenge=challenge, dev_code=dev_code)
 
 
-def verify_otp(*, phone: str, purpose: str, code: str, qa_login=False, request_ip=None) -> OTPChallenge:
-    """Verify OTP. Failed attempts are persisted even when OTPInvalid is raised."""
-    if qa_login:
-        from apps.accounts.qa_login import alias_user
-        if purpose != OTPChallenge.Purpose.LOGIN or not alias_user(phone, request_ip):
-            raise OTPInvalid("شماره آزمایشی در دسترس نیست.")
-    else:
-        phone = normalize_iran_mobile(phone)
+def verify_otp(*, phone: str, purpose: str, code: str) -> OTPChallenge:
+    """Verify OTP. Failed attempts persist."""
+    phone = normalize_iran_mobile(phone)
     invalid_message = None
     success_challenge_id = None
 
