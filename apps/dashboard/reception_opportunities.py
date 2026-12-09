@@ -91,3 +91,30 @@ def complementary_services(salon, customer, limit=3):
     ids = [row["service_id"] for row in ranked]
     services = Service.scoped(salon).filter(pk__in=ids, is_active=True, is_deleted=False).in_bulk()
     return [services[pk] for pk in ids if pk in services]
+
+
+def service_revisit_due(salon, today, now, limit=8):
+    """Latest completed visit per customer/service; no future booking for that service."""
+    from apps.services.models import Service
+    from django.db.models import Max
+    from apps.core.utils.dates import to_jalali
+    rows = []
+    history = Appointment.scoped(salon).filter(status=Appointment.Status.COMPLETED,
+        customer__salon=salon, customer__is_deleted=False, customer__marketing_consent=True,
+        service__salon=salon, completed_at__isnull=False)
+    future = Appointment.scoped(salon).filter(customer_id=OuterRef("customer_id"),
+        service_id=OuterRef("service_id"), start_at__gte=now,
+        status__in=[Appointment.Status.PENDING, Appointment.Status.CONFIRMED, Appointment.Status.CHECKED_IN])
+    for service in Service.scoped(salon).filter(is_active=True,is_deleted=False,revisit_days__gte=1,revisit_days__lte=365):
+        cutoff = day_bounds(today - timedelta(days=service.revisit_days))[1]
+        candidates = history.filter(service=service).annotate(has_future=Exists(future)).filter(has_future=False).order_by().values("customer_id").annotate(last=Max("completed_at")).filter(last__lt=cutoff).order_by("last","customer_id")[:limit]
+        for row in candidates:
+            due = timezone.localdate(row["last"]) + timedelta(days=service.revisit_days)
+            rows.append({"customer_id":row["customer_id"],"service":service,"due":due,"due_label":to_jalali(due),"overdue":(today-due).days})
+    rows.sort(key=lambda row:(row["due"],row["customer_id"],row["service"].pk))
+    rows = rows[:limit]
+    from apps.customers.models import Customer
+    customers = Customer.scoped(salon).filter(is_deleted=False,marketing_consent=True,pk__in=[row["customer_id"] for row in rows]).in_bulk()
+    for row in rows:
+        row["customer"] = customers.get(row["customer_id"])
+    return [row for row in rows if row["customer"]]
