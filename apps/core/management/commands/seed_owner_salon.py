@@ -23,10 +23,14 @@ from apps.services.models import Service, ServiceCategory
 from apps.customers.models import Customer, CustomerNote, CustomerTag
 from apps.customers.services import refresh_customer_stats
 from apps.appointments.models import Appointment
-from apps.commissions.models import CommissionRule
-from apps.commissions.services import recognize_commission_for_appointment
+from apps.commissions.models import CommissionRule, CommissionEntry, CommissionSettlement
+from apps.commissions.services import recognize_commission_for_appointment, create_settlement
 from apps.finance.checkout import issue_invoice
-from apps.finance.models import Payment, Invoice, InvoiceLine, StaffAgreement, StaffPeriod, StaffPeriodPayment, SalonDebt
+from apps.finance.ledger import post_movement, refund_payment
+from apps.finance.stock_finance import consume_material, sell_product, return_product
+from apps.finance.cash_close import cash_totals, close_cash_day
+from apps.finance.services import record_salon_debt_payment
+from apps.finance.models import Payment, Invoice, InvoiceLine, StaffAgreement, StaffPeriod, StaffPeriodPayment, SalonDebt, SalonDebtPayment, FinancialAccount, AccountMovement, AccountDefault, Refund, MaterialCost, ProductSale, CashClose
 from apps.expenses.models import Expense
 from apps.inventory.models import InventoryCategory, InventoryItem, StockMovement
 from apps.loyalty.models import LoyaltyPolicy, LoyaltyReward
@@ -93,7 +97,7 @@ class Command(BaseCommand):
                 raise CommandError("Target must be a women's beauty salon.")
             if CustomerTag.objects.filter(salon=salon, name=MARK).exists():
                 raise CommandError("QA batch already exists; no changes made.")
-            if any(model.objects.filter(salon=salon).exists() for model in (Customer, Appointment, Payment, Invoice, Expense, InventoryItem, StaffAgreement)):
+            if any(model.objects.filter(salon=salon).exists() for model in (Customer, Appointment, Payment, Invoice, Expense, InventoryItem, StaffAgreement, FinancialAccount, AccountMovement, SalonDebt, CommissionEntry, CommissionSettlement, CashClose, Campaign, FollowUp, ServicePackage)):
                 raise CommandError("Target contains operational records; use an empty QA salon.")
             if SalonMembership.objects.filter(salon=salon).exclude(pk=memberships[0].pk).exists():
                 raise CommandError("Target already contains team members.")
@@ -177,6 +181,10 @@ class Command(BaseCommand):
             item=add(InventoryItem,at(first),category=ic,name=f"{name} مدل {i//len(PRODUCTS)+1}",unit=unit,quantity=qty,minimum_quantity=minimum,purchase_price_toman=purchase,sale_price_toman=sale)
             add(StockMovement,at(first),item=item,kind="in",quantity=qty,note=MARK)
             items.append(item)
+        cash_account = add(FinancialAccount, at(first), name='صندوق آزمایشی', kind='cash', opening_toman=5000000, opening_day=first)
+        bank_account = add(FinancialAccount, at(first), name='بانک آزمایشی', kind='bank', opening_toman=150000000, opening_day=first)
+        for method in Payment.Method.values:
+            add(AccountDefault, method=method, account=cash_account if method=='cash' else bank_account)
         # A chronological, non-overlapping schedule. Each specialist has a cursor
         # per day and customers cannot occupy two appointments at the same time.
         past=[first+timedelta(days=i) for i in range((last-first).days+1) if (first+timedelta(days=i)).weekday()!=4]
@@ -216,12 +224,30 @@ class Command(BaseCommand):
             stamp(invoice,a.end_at)
             InvoiceLine.objects.filter(invoice=invoice).update(created_at=a.end_at,updated_at=a.end_at)
             Payment.objects.filter(invoice=invoice).update(created_at=a.end_at,updated_at=a.end_at)
-            if i%3==0:
-                item=items[i%80]
+            if i%2==0:
+                item=items[(i//2)%80]
+                item.refresh_from_db()
                 if item.quantity>=1:
-                    item.quantity-=1
-                    item.save(update_fields=["quantity","updated_at"])
-                    add(StockMovement,a.end_at,item=item,kind="out",quantity=1,appointment=a,note=MARK)
+                    material=consume_material(salon=salon,appointment_id=a.pk,item_id=item.pk,quantity=1,request_key=key(f"material-{i}"),actor=owner)
+                    stamp(material,a.end_at)
+                    stamp(material.movement,a.end_at)
+            if i%47==0:
+                receipt=Payment.objects.filter(invoice=invoice,paid_amount_toman__gt=0).first()
+                if receipt and receipt.paid_amount_toman>=10:
+                    refund=refund_payment(salon=salon,payment_id=receipt.pk,amount=receipt.paid_amount_toman//10,reason="اصلاح مبلغ آزمایشی",request_key=key(f"refund-{i}"),actor=owner)
+                    stamp(refund,a.end_at)
+        sellable=[item for item in items if item.sale_price_toman>0]
+        for i in range(60):
+            item=sellable[i%len(sellable)]
+            item.refresh_from_db()
+            if item.quantity<1: continue
+            when=at(past[i%len(past)],15)
+            sale=sell_product(salon=salon,customer_id=customers[i%len(customers)].pk,item_id=item.pk,quantity=1,unit_price=item.sale_price_toman,method="card",request_key=key(f"sale-{i}"),actor=owner)
+            for row in (sale,sale.payment,sale.movement): stamp(row,when)
+            if i%15==0:
+                ret=return_product(salon=salon,sale_id=sale.pk,reason="برگشت کالای آزمایشی",request_key=key(f"return-{i}"),actor=owner)
+                for row in (ret,ret.refund,ret.movement): stamp(row,when)
+
         for i in range(150):
             day=rng.choice(past)
             category,amount,title=rng.choice([("utilities",650000,"قبوض"),("supplies",1200000,"مصرفی"),("marketing",1800000,"تبلیغات"),("other",350000,"نظافت"),("equipment",2400000,"تعمیر تجهیزات")])
@@ -235,7 +261,37 @@ class Command(BaseCommand):
                 period=add(StaffPeriod,at(month),staff=profile,agreement=agreement,month=month,kind="salary",amount_toman=agreement.monthly_toman)
                 add(StaffPeriodPayment,at(month_end),period=period,kind="settlement",amount_toman=period.amount_toman,request_key=key(f"salary-{profile.pk}-{month}"),note=MARK)
         for i in range(12):
-            add(SalonDebt,at(first),creditor_name=f"تامین کننده آزمایشی {i+1}",principal_toman=2000000+i*500000,paid_toman=0,due_date=today+timedelta(days=i))
+            debt=add(SalonDebt,at(first),creditor_name=f"تامین کننده آزمایشی {i+1}",principal_toman=2000000+i*500000,paid_toman=0,due_date=today+timedelta(days=i))
+            if i%2==0:
+                row=record_salon_debt_payment(salon=salon,debt_id=debt.pk,amount_toman=debt.principal_toman//2,note=MARK)
+                stamp(row,at(past[i]))
+        for profile in staff[:10]:
+            for month in months:
+                _,end_day=jalali_month_bounds(month)
+                entries=list(CommissionEntry.objects.filter(salon=salon,staff=profile,status="recognized",appointment__completed_at__date__lte=end_day).order_by("created_at","pk"))
+                due=sum(e.commission_amount_toman-e.settled_amount_toman for e in entries)
+                if due>0:
+                    settlement=create_settlement(salon,profile,due if month!=months[-1] else due//2,note=MARK)
+                    settlement.settled_at=at(end_day,20)
+                    settlement.save(update_fields=["settled_at"])
+                    stamp(settlement,settlement.settled_at)
+        for kind,model in (("payment",Payment),("refund",Refund),("expense",Expense),("commission",CommissionSettlement),("staff_period",StaffPeriodPayment),("debt",SalonDebtPayment)):
+            for row in model.objects.filter(salon=salon).iterator():
+                if kind=="payment" and row.paid_amount_toman<=0: continue
+                method=row.method if kind=="payment" else row.payment.method if kind=="refund" else "card"
+                account=cash_account if method=="cash" else bank_account
+                move=post_movement(salon=salon,kind=kind,source_id=row.pk,to_id=account.pk if kind=="payment" else None,from_id=None if kind=="payment" else account.pk,request_key=key(f"movement-{kind}-{row.pk}"),note=MARK,actor=owner)
+                stamp(move,at(move.day,20))
+        opening=cash_account.opening_toman
+        for day in past:
+            totals=cash_totals(salon,day)
+            if not any(totals.values()): continue
+            out=sum(AccountMovement.objects.filter(salon=salon,day=day,from_account=cash_account).values_list("amount_toman",flat=True))
+            expected=opening+totals["cash"]-out
+            if expected>=0:
+                row=close_cash_day(salon=salon,day=day,opening=opening,other_in=0,cash_out=out,counted=expected,note=MARK,actor=owner)
+                stamp(row,at(day,20))
+                opening=expected
         for i in range(100):
             add(SpecialistTask,staff=staff[i%13],title=["پیگیری مشتری","کنترل مواد","آماده سازی میز","بررسی نوبت"][i%4],due_date=today+timedelta(days=i%30-15),completed=i%3==0,kind="work",priority="high" if i%5==0 else "normal")
         for i,c in enumerate(customers[:100]):
@@ -249,6 +305,8 @@ class Command(BaseCommand):
         for c in customers:
             refresh_customer_stats(c)
             Customer.objects.filter(pk=c.pk).update(status="vip" if c.is_vip else "active" if c.total_visits else "new")
+        for model in (AccountMovement, CashClose, CommissionSettlement, Refund, MaterialCost, ProductSale, StockMovement):
+            counts[model.__name__]=model.objects.filter(salon=salon).count()
         counts["Invoice"]=Invoice.objects.filter(salon=salon).count()
         counts["Payment"]=Payment.objects.filter(salon=salon).count()
         return counts
