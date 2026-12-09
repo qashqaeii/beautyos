@@ -1,4 +1,5 @@
 import pytest
+from django.db import connection
 from django.core.management import call_command
 from django.core.management.base import CommandError
 from apps.accounts.models import User
@@ -7,7 +8,7 @@ from apps.customers.models import Customer
 from apps.core.management.commands.seed_owner_salon import synthetic_phone
 from apps.core.utils.phone import normalize_iran_mobile
 
-pytestmark = pytest.mark.django_db
+pytestmark = [pytest.mark.django_db, pytest.mark.skipif(connection.vendor != 'sqlite', reason='Owner QA commands intentionally require SQLite')]
 
 @pytest.fixture
 def owned_salon(settings):
