@@ -3,10 +3,18 @@
 {% block title %}میز کار منشی · {{ active_salon.name }}{% endblock %}
 {% block page_title %}میز کار منشی{% endblock %}
 {% block page_subtitle %}{{ today_jalali|fa_num }} · برنامه و پیگیری‌های روزانه{% endblock %}
-{% block page_actions %}{% if can_book %}<a class="btn-primary" href="{% url 'reception:desk' %}?book=1"><i data-lucide="calendar-plus" aria-hidden="true"></i> ثبت نوبت</a>{% endif %}{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'css/receptionist-workspace.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}"><script defer src="{% static 'js/receptionist-workspace.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>{% endblock %}
+{% block page_actions %}{% if can_book %}<a class="btn-primary" href="{% url 'dashboard:home' %}?book=1{% if customer_q %}&amp;customer_q={{ customer_q|urlencode }}{% endif %}"><i data-lucide="calendar-plus" aria-hidden="true"></i> ثبت نوبت</a>{% endif %}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/receptionist-workspace.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}"><script defer src="{% static 'js/receptionist-workspace.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>{% if can_book_appointment and appointment_form %}
+<script defer src="{% static 'js/appointment-customer-picker.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
+<script defer src="{% static 'js/time24-input.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
+{% if can_payment_create %}<script defer src="{% static 'js/appointment-deposit-preview.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>{% endif %}
+{% endif %}{% endblock %}
 {% block content %}
-<div class="space-y-5 receptionist-workspace" dir="rtl" data-salon="{{ active_salon.pk }}" data-day="{{ today_iso }}" data-refresh-url="{% url 'dashboard:home' %}">
+<div class="space-y-5 receptionist-workspace" dir="rtl" data-salon="{{ active_salon.pk }}" data-day="{{ today_iso }}" data-refresh-url="{% url 'dashboard:home' %}"
+  x-data="{ bookOpen: {{ book_modal_open|yesno:'true,false' }}, closeModals() { if (!this.bookOpen) return; this.bookOpen = false; window.location.replace('{{ booking_return_path|default_if_none:""|escapejs }}' || '{% url 'dashboard:home' %}'); } }"
+  x-effect="document.documentElement.classList.toggle('app-modal-open', bookOpen)"
+  @beautyos-close-modal.window="closeModals()"
+  @keydown.escape.window="bookOpen && !window.__beautyosJalaliCalendarOpen && closeModals()">
   <p id="rw-refresh-status" class="text-xs text-ink-secondary" role="status">به‌روزرسانی خودکار فعال است.</p>
   {% include "dashboard/partials/rw_metrics.html" %}
   {% include "dashboard/partials/rw_assistant.html" %}
@@ -61,7 +69,7 @@
       <article class="flex flex-wrap items-center gap-3 py-3">
         <i data-lucide="calendar-plus" aria-hidden="true"></i>
         <div class="flex-1 min-w-0"><a href="{% url 'customers:detail' pk=appointment.customer_id %}"><strong>{{ appointment.customer.full_name }}</strong></a><p class="text-sm text-ink-secondary">{{ appointment.service.name }}</p></div>
-        <a class="btn-secondary" href="{% url 'customers:detail' pk=appointment.customer_id %}?book=1">رزرو مراجعه بعدی</a>
+        <a class="btn-secondary" href="{% url 'dashboard:home' %}?book=1&amp;customer={{ appointment.customer_id }}&amp;service={{ appointment.service_id }}">رزرو مراجعه بعدی</a>
       </article>
       {% endfor %}
     </div>
@@ -82,7 +90,7 @@
           <div class="flex flex-wrap gap-2 mt-2">{% if candidate.customer.marketing_consent %}<a class="btn-secondary" href="tel:{{ candidate.customer.phone }}">تماس</a>{% endif %}{% if can_book %}<form method="post" action="{% url 'waitlist:book' pk=candidate.pk staff_id=row.appointment.staff_id %}">{% csrf_token %}<input type="hidden" name="start" value="{{ row.appointment.start_at|date:'c' }}"><button class="btn-secondary" type="submit">رزرو پس از هماهنگی مشتری</button></form>{% endif %}</div></div>
           {% empty %}<p class="text-xs text-ink-secondary py-2">مشتری متناسب در لیست انتظار ثبت نشده است.</p>{% endfor %}
         </div>
-        {% if can_book %}<a class="block text-sm mt-3" href="{% url 'reception:desk' %}?book=1&amp;service={{ row.appointment.service_id }}&amp;staff={{ row.appointment.staff_id }}">بررسی ظرفیت و ثبت نوبت</a>{% endif %}
+        {% if can_book %}<a class="block text-sm mt-3" href="{% url 'dashboard:home' %}?book=1&amp;service={{ row.appointment.service_id }}&amp;staff={{ row.appointment.staff_id }}&amp;start={{ row.appointment.start_at|date:'c'|urlencode }}">بررسی ظرفیت و ثبت نوبت</a>{% endif %}
       </article>
       {% endfor %}
     </div>
@@ -111,5 +119,8 @@
       </div><button class="btn-primary mt-3" type="submit">ذخیره چک‌لیست</button> <a class="btn-secondary mt-3" href="{% url 'dashboard:reception_operations' %}">سوابق و تحویل شیفت</a>
     </form>
   </section>
+  {% if can_book_appointment and appointment_form %}
+  {% include "appointments/partials/appointment_booking_modal.html" %}
+  {% endif %}
 </div>
 {% endblock %}
