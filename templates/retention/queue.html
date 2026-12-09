@@ -1,20 +1,18 @@
 {% extends "layouts/app_shell.html" %}
 {% load static format_tags %}
-{% block header_modifier %}dashboard-lite-app-header{% endblock %}
-{% block workspace_header %}{% endblock %}
-{% block page_title %}{% endblock %}
-{% block page_subtitle %}{% endblock %}
-{% block mobile_header %}{% endblock %}
+{% block title %}پیگیری مشتریان{% endblock %}
+{% block page_title %}پیگیری مشتریان{% endblock %}
+{% block page_subtitle %}مدیریت ارتباط و بازگشت مشتریان{% endblock %}
 {% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/reception-pages.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">
 <script defer src="{% static 'js/retention-queue.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
 {% endblock %}
 {% block content %}
 <div
-  class="retention-page mx-auto w-full max-w-4xl pb-24 md:pb-8"
+  class="retention-page rp-page pb-24 md:pb-8"
   x-data="retentionQueue({ openId: {{ open_item_id|default:'null' }} })"
 >
-  <header class="retention-page__hero dashboard-enter">
-    <h1 class="retention-page__title">پیگیری مشتریان</h1>
+  <div class="maison-panel">
     <div class="flex gap-2 flex-wrap">{% if can_marketing %}<a href="{% url 'retention:campaigns' %}" class="btn-primary text-sm"><i data-lucide="megaphone" aria-hidden="true"></i>کمپین‌ها</a>{% endif %}
     <form method="post" class="retention-page__sync">
       {% csrf_token %}
@@ -24,7 +22,7 @@
         به‌روزرسانی صف
       </button>
     </form></div>
-  </header>
+  </div>
   <p class="text-sm text-ink-secondary">صف پیگیری بر اساس آخرین مراجعه واقعی · {{ snoozed_count|fa_num }} مورد به تعویق افتاده</p>
 
   <section class="retention-queue-panel dashboard-enter">
