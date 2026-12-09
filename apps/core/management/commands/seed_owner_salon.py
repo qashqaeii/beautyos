@@ -15,12 +15,12 @@ from django.utils import timezone
 
 from apps.core.utils.phone import normalize_iran_mobile
 from apps.core.utils.dates import jalali_three_previous_months_bounds, jalali_month_bounds
-from apps.core.demo_seed.salon_dataset import SPECIALISTS, SERVICE_ROWS, CUSTOMERS, PRODUCTS
+from apps.core.demo_seed.salon_dataset import SPECIALISTS, SERVICE_ROWS, PRODUCTS
 from apps.accounts.models import User
 from apps.salons.models import Salon, SalonMembership, SalonSettings
-from apps.staff.models import StaffProfile, StaffWorkHours, SpecialistTask
+from apps.staff.models import StaffProfile, StaffWorkHours, SpecialistTask, StaffTimeOff, SpecialistRequest
 from apps.services.models import Service, ServiceCategory
-from apps.customers.models import Customer, CustomerNote, CustomerTag
+from apps.customers.models import Customer, CustomerNote, CustomerTag, CustomerActivity
 from apps.customers.services import refresh_customer_stats
 from apps.appointments.models import Appointment
 from apps.commissions.models import CommissionRule, CommissionEntry, CommissionSettlement
@@ -29,7 +29,7 @@ from apps.finance.checkout import issue_invoice
 from apps.finance.ledger import post_movement, refund_payment
 from apps.finance.stock_finance import consume_material, sell_product, return_product
 from apps.finance.cash_close import cash_totals, close_cash_day
-from apps.finance.services import record_salon_debt_payment
+from apps.finance.services import record_salon_debt_payment, create_appointment_deposit
 from apps.finance.models import Payment, Invoice, InvoiceLine, StaffAgreement, StaffPeriod, StaffPeriodPayment, SalonDebt, SalonDebtPayment, FinancialAccount, AccountMovement, AccountDefault, Refund, MaterialCost, ProductSale, CashClose
 from apps.expenses.models import Expense
 from apps.inventory.models import InventoryCategory, InventoryItem, StockMovement
@@ -37,6 +37,7 @@ from apps.loyalty.models import LoyaltyPolicy, LoyaltyReward
 from apps.loyalty.automation import award_visit
 from apps.packages.models import ServicePackage
 from apps.retention.models import Campaign, FollowUp, AutomationPolicy
+from apps.waitlist.models import WaitlistEntry
 
 MARK = "qa-owner-salon-v1"
 FIRST = "آوا سارا نیلوفر نازنین مریم مهسا هستی یاسمن نرگس نگار پریسا لیلا الهام شادی آتنا درسا سحر شیما ندا رها".split()
@@ -73,6 +74,7 @@ class Command(BaseCommand):
         parser.add_argument("--months", type=int, choices=[3], default=3)
         parser.add_argument("--seed", type=int, default=42)
         parser.add_argument("--dry-run", action="store_true")
+        parser.add_argument("--validate-only", action="store_true", help="Run the complete seed inside a rolled-back transaction on a disposable local database")
 
     def handle(self, *args, **opts):
         module = os.environ.get("DJANGO_SETTINGS_MODULE", "")
@@ -95,6 +97,8 @@ class Command(BaseCommand):
             salon = Salon.objects.select_for_update().get(pk=memberships[0].salon_id)
             if salon.business_type != Salon.BusinessType.BEAUTY_WOMEN:
                 raise CommandError("Target must be a women's beauty salon.")
+            if opts['dry_run'] and opts['validate_only']:
+                raise CommandError('Choose either --dry-run or --validate-only.')
             if CustomerTag.objects.filter(salon=salon, name=MARK).exists():
                 raise CommandError("QA batch already exists; no changes made.")
             if any(model.objects.filter(salon=salon).exists() for model in (Customer, Appointment, Payment, Invoice, Expense, InventoryItem, StaffAgreement, FinancialAccount, AccountMovement, SalonDebt, CommissionEntry, CommissionSettlement, CashClose, Campaign, FollowUp, ServicePackage)):
@@ -105,6 +109,9 @@ class Command(BaseCommand):
                 self.stdout.write(f"QA salon {salon.pk}: {opts['customers']} customers, {opts['appointments']} historical + 80 future appointments; no writes.")
                 return
             counts = self.seed(salon, owner, opts)
+            if opts['validate_only']:
+                transaction.set_rollback(True)
+                self.stdout.write(self.style.WARNING('Validation transaction rolled back; no records retained.'))
             self.stdout.write(self.style.SUCCESS(str(dict(counts))))
 
     def seed(self, salon, owner, opts):
@@ -132,6 +139,8 @@ class Command(BaseCommand):
             k: False for k in ("reminder_enabled", "birthday_enabled", "winback_enabled", "confirmation_enabled", "cancellation_enabled")})
         tag = add(CustomerTag, name=MARK)
         vip = add(CustomerTag, name="ویژه آزمایشی", color="#C9A227")
+        inactive = add(CustomerTag, name='نیازمند بازگشت آزمایشی', color='#C47878')
+        debtor = add(CustomerTag, name='دارای مانده آزمایشی', color='#D49D50')
         LoyaltyPolicy.objects.update_or_create(salon=salon, defaults={"enabled": True, "spend_per_point_toman": 100000, "visit_points": 5})
         staff = []
         personas = [(s["full_name"], s["title"], "specialist") for s in SPECIALISTS]
@@ -144,7 +153,7 @@ class Command(BaseCommand):
             user.set_unusable_password()
             user.save()
             member = add(SalonMembership, user=user, role=role, title=title)
-            profile = add(StaffProfile, membership=member, display_name=name, title=title, bio=MARK, is_bookable=i<10)
+            profile = add(StaffProfile, membership=member, display_name=name, title=title, bio=MARK, is_bookable=i<10, calendar_color=SPECIALISTS[i]['color'] if i<10 else '#8899AA')
             staff.append(profile)
             for weekday in range(7):
                 add(StaffWorkHours, staff=profile, weekday=weekday, start_time=time(9), end_time=time(20), is_closed=weekday==6)
@@ -168,6 +177,7 @@ class Command(BaseCommand):
             customer.tags.add(tag)
             if customer.is_vip: customer.tags.add(vip)
             customers.append(customer)
+            add(CustomerActivity, at(first), customer=customer, actor=owner, activity_type='created', title='ثبت پرونده مشتری', metadata={'batch':MARK})
         for i in range(300):
             c=customers[i%len(customers)]
             add(CustomerNote, at(first+timedelta(days=i%60)), customer=c, author=owner, body=["ترجیح نوبت عصر","پیگیری رضایت پس از خدمت","علاقه به خدمات مراقبتی","هماهنگی مراجعه بعدی"][i%4])
@@ -212,16 +222,33 @@ class Command(BaseCommand):
                 if status=="completed": completed.append(a)
                 made+=1
             if made!=target: raise CommandError("Could not fit requested appointments without overlaps.")
+        # Today is intentionally separate from the three closed Jalali months.
+        if today.weekday()!=4:
+            for i in range(10):
+                service=min(catalog[i],key=lambda svc:svc.duration_minutes)
+                start=at(today,9+i%8)
+                end=start+timedelta(minutes=service.duration_minutes)
+                status='completed' if end<=now else ('checked_in' if start<=now else ('pending' if i%3==0 else 'confirmed'))
+                a=add(Appointment,min(start,now),customer=customers[i],staff=staff[i],service=service,start_at=start,end_at=end,status=status,price_toman=service.price_toman,notes=MARK,completed_at=end if status=='completed' else None,service_started_at=start if status in ('completed','checked_in') else None)
+                if status=='completed': completed.append(a)
         for i,a in enumerate(sorted(completed,key=lambda a:a.start_at)):
             entry=recognize_commission_for_appointment(a)
             if entry: stamp(entry,a.end_at)
             award_visit(a)
             discount=a.price_toman//10 if i%11==0 else 0
-            received=(a.price_toman-discount)//2 if i%13==0 else a.price_toman-discount
+            deposit=0
+            if i%5==0:
+                deposit=a.price_toman//5
+                receipt=create_appointment_deposit(salon=salon,customer=a.customer,appointment=a,amount_toman=deposit,method='card')
+                stamp(receipt,a.start_at)
+            balance=a.price_toman-discount-deposit
+            received=balance//2 if i%13==0 else balance
             cash=received//3 if i%3==0 else 0
             transfer=received//4 if i%5==0 else 0
             invoice=issue_invoice(salon=salon,customer_id=a.customer_id,appointment_ids=[a.pk],request_key=key(f"invoice-{i}"),discount=discount,amounts={"cash":cash,"card":received-cash-transfer,"transfer":transfer},actor=owner)
             stamp(invoice,a.end_at)
+            add(CustomerActivity,a.end_at,customer=a.customer,actor=owner,activity_type='appointment',title='مراجعه تکمیل شد',entity_type='appointment',entity_id=str(a.pk),metadata={'batch':MARK})
+            add(CustomerActivity,a.end_at,customer=a.customer,actor=owner,activity_type='payment',title='ثبت فاکتور خدمت',entity_type='invoice',entity_id=str(invoice.pk),metadata={'batch':MARK,'received_toman':received+deposit})
             InvoiceLine.objects.filter(invoice=invoice).update(created_at=a.end_at,updated_at=a.end_at)
             Payment.objects.filter(invoice=invoice).update(created_at=a.end_at,updated_at=a.end_at)
             if i%2==0:
@@ -236,6 +263,9 @@ class Command(BaseCommand):
                 if receipt and receipt.paid_amount_toman>=10:
                     refund=refund_payment(salon=salon,payment_id=receipt.pk,amount=receipt.paid_amount_toman//10,reason="اصلاح مبلغ آزمایشی",request_key=key(f"refund-{i}"),actor=owner)
                     stamp(refund,a.end_at)
+        for i,a in enumerate(Appointment.objects.filter(salon=salon,status='confirmed',start_at__gt=now).order_by('start_at')[:25]):
+            receipt=create_appointment_deposit(salon=salon,customer=a.customer,appointment=a,amount_toman=a.price_toman//5,method='card')
+            stamp(receipt,now)
         sellable=[item for item in items if item.sale_price_toman>0]
         for i in range(60):
             item=sellable[i%len(sellable)]
@@ -286,12 +316,19 @@ class Command(BaseCommand):
         for day in past:
             totals=cash_totals(salon,day)
             if not any(totals.values()): continue
-            out=sum(AccountMovement.objects.filter(salon=salon,day=day,from_account=cash_account).values_list("amount_toman",flat=True))
+            # cash_totals already subtracts refunds; never subtract them twice.
+            out=sum(AccountMovement.objects.filter(salon=salon,day=day,from_account=cash_account).exclude(source_kind='refund').values_list("amount_toman",flat=True))
             expected=opening+totals["cash"]-out
             if expected>=0:
                 row=close_cash_day(salon=salon,day=day,opening=opening,other_in=0,cash_out=out,counted=expected,note=MARK,actor=owner)
                 stamp(row,at(day,20))
                 opening=expected
+        for i in range(13):
+            day=today+timedelta(days=35+i)
+            add(StaffTimeOff,staff=staff[i],start_date=day,end_date=day,reason='مرخصی برنامه ریزی شده آزمایشی')
+            add(SpecialistRequest,staff=staff[i],kind='material' if i%2 else 'shift',status='pending',description='درخواست آزمایشی بررسی مدیر')
+        for i in range(25):
+            add(WaitlistEntry,customer=customers[-1-i],service=catalog[i%10][0],preferred_staff=staff[i%10],preferred_date=today+timedelta(days=2+i%10),time_note='عصر' if i%2 else 'صبح',priority=3+i%7,status='open')
         for i in range(100):
             add(SpecialistTask,staff=staff[i%13],title=["پیگیری مشتری","کنترل مواد","آماده سازی میز","بررسی نوبت"][i%4],due_date=today+timedelta(days=i%30-15),completed=i%3==0,kind="work",priority="high" if i%5==0 else "normal")
         for i,c in enumerate(customers[:100]):
@@ -304,9 +341,15 @@ class Command(BaseCommand):
             add(LoyaltyReward,title=f"هدیه آزمایشی {i+1}",points_cost=100+i*100)
         for c in customers:
             refresh_customer_stats(c)
-            Customer.objects.filter(pk=c.pk).update(status="vip" if c.is_vip else "active" if c.total_visits else "new")
+            c.refresh_from_db()
+            stale=bool(c.last_visit_at and c.last_visit_at<now-timedelta(days=45))
+            Customer.objects.filter(pk=c.pk).update(status='inactive' if stale else 'vip' if c.is_vip else 'active' if c.total_visits else 'new')
+            if stale: c.tags.add(inactive)
+            if Invoice.objects.filter(salon=salon,customer=c,balance_at_issue_toman__gt=0).exists(): c.tags.add(debtor)
         for model in (AccountMovement, CashClose, CommissionSettlement, Refund, MaterialCost, ProductSale, StockMovement):
             counts[model.__name__]=model.objects.filter(salon=salon).count()
         counts["Invoice"]=Invoice.objects.filter(salon=salon).count()
         counts["Payment"]=Payment.objects.filter(salon=salon).count()
+        from apps.core.demo_seed.owner_validation import validate_owner_seed
+        validate_owner_seed(salon, opts['customers'], opts['appointments'])
         return counts
