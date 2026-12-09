@@ -10,27 +10,27 @@
 {% if can_payment_create %}<script defer src="{% static 'js/appointment-deposit-preview.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>{% endif %}
 {% endif %}{% endblock %}
 {% block content %}
-<div class="space-y-5 receptionist-workspace" dir="rtl" data-salon="{{ active_salon.pk }}" data-day="{{ today_iso }}" data-refresh-url="{% url 'dashboard:home' %}"
+<div class="receptionist-workspace" dir="rtl" data-salon="{{ active_salon.pk }}" data-day="{{ today_iso }}" data-refresh-url="{% url 'dashboard:home' %}"
   x-data="{ createOpen: {{ create_modal_open|yesno:'true,false' }}, closeCreate() { if (!this.createOpen) return; this.createOpen = false; window.location.replace('{% url "dashboard:home" %}'); }, bookOpen: {{ book_modal_open|yesno:'true,false' }}, closeModals() { if (!this.bookOpen) return; this.bookOpen = false; window.location.replace('{{ booking_return_path|default_if_none:""|escapejs }}' || '{% url 'dashboard:home' %}'); } }"
   x-effect="document.documentElement.classList.toggle('app-modal-open', bookOpen || createOpen)"
   @beautyos-close-modal.window="closeModals()"
   @beautyos-close-create-modal.window="closeCreate()"
   @keydown.escape.window="!window.__beautyosJalaliCalendarOpen && (createOpen ? closeCreate() : (bookOpen && closeModals()))">
-  <p id="rw-refresh-status" class="text-xs text-ink-secondary" role="status">به‌روزرسانی خودکار فعال است.</p>
+  <p id="rw-refresh-status" class="rw-sync-status" role="status">به‌روزرسانی خودکار فعال است.</p>
   {% include "dashboard/partials/rw_metrics.html" %}
   {% include "dashboard/partials/rw_assistant.html" %}
   <section class="maison-panel">
     <h2 class="maison-panel__title">عملیات سریع</h2>
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-3">
+    <div class="rw-action-grid">
       {% for link in actions %}
-      <a href="{{ link.url }}" class="premium-card p-3 flex items-center gap-2"><i data-lucide="{{ link.icon }}" aria-hidden="true"></i><span class="text-sm">{{ link.label }}</span></a>
+      <a href="{{ link.url }}" class="premium-card rw-action"><span class="rw-action-icon"><i data-lucide="{{ link.icon }}" aria-hidden="true"></i></span><span class="text-sm">{{ link.label }}</span></a>
       {% endfor %}
     </div>
   </section>
   {% if can_customers %}
   <section class="maison-panel" id="customer-lookup">
     <h2 class="maison-panel__title">پرونده سریع مشتری</h2>
-    <form method="get" action="{% url 'dashboard:home' %}#customer-lookup" class="flex flex-wrap items-end gap-2 mt-3" role="search">
+    <form method="get" action="{% url 'dashboard:home' %}#customer-lookup" class="rw-search-form" role="search">
       <div class="flex-1 min-w-0"><label for="reception-customer-q" class="block text-sm mb-1">نام یا شماره موبایل مشتری</label><input class="input-field w-full" id="reception-customer-q" name="customer_q" value="{{ customer_q }}" maxlength="100" minlength="2" placeholder="نام یا شماره موبایل" required></div>
       <button type="submit" class="btn-primary"><i data-lucide="search" aria-hidden="true"></i> جستجو</button>
       {% if customer_q %}<a class="btn-secondary" href="{% url 'dashboard:home' %}#customer-lookup">پاک کردن</a>{% endif %}
@@ -40,7 +40,7 @@
   </section>
   {% endif %}
   {% if cash %}
-  <section class="maison-panel" aria-labelledby="reception-cash-title">
+  <section class="maison-panel rw-cash" aria-labelledby="reception-cash-title">
     <div class="flex flex-wrap items-center justify-between gap-2"><h2 id="reception-cash-title" class="maison-panel__title">صندوق روزانه سالن</h2><span class="text-sm">{% if cash.close %}صندوق بسته شده{% else %}در انتظار بستن صندوق{% endif %}</span></div>
     <p class="text-xs text-ink-secondary mt-2">خالص دریافتی ثبت‌شده امروز، پس از کسر استردادهای ثبت‌شده؛ نه سود سالن یا موجودی واقعی صندوق.</p>
     <strong class="block text-2xl mt-2">{{ cash.total|fa_money }} <small>تومان</small></strong>
