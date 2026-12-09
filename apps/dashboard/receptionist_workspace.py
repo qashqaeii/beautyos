@@ -167,7 +167,7 @@ def render_receptionist_workspace(request):
 def specialist_status_rows(salon, today, now):
     """Snapshot of actual service activity and configured working hours."""
     staff = list(StaffProfile.scoped(salon).filter(
-        is_active=True, is_deleted=False, is_bookable=True,
+        is_active=True, is_deleted=False, is_bookable=True, membership__is_active=True, membership__salon=salon,
     ).select_related("membership__user").order_by("display_name", "pk"))
     weekday = (today.weekday() + 2) % 7
     hours = {h.staff_id: h for h in StaffWorkHours.scoped(salon).filter(weekday=weekday)}
@@ -271,7 +271,9 @@ def customer_preview_fragment(request):
     response = render(request, "dashboard/partials/reception_customer_results.html", {
         "customer_q": q, "customer_rows": rows, "can_book": can_book,
         "cash": has_permission(membership, P_PAYMENT_CREATE) and has_permission(membership, P_PAYMENT_VIEW),
+        "fragment_salon": str(request.salon.pk),
     })
     response["Cache-Control"] = "private, no-store"
     response["X-Reception-Fragment"] = "customer"
+    response["X-Reception-Salon"] = str(request.salon.pk)
     return response
