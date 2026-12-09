@@ -9,6 +9,7 @@ from collections import Counter
 from datetime import datetime, time, timedelta, date
 
 from django.conf import settings
+from django.db import connection
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
@@ -58,7 +59,7 @@ EXTRA = [
 def synthetic_phone(salon, index):
     # Intentionally NOT a valid national/E.164 telephone number.
     # Unique per salon, cannot be dialled as an Iranian mobile.
-    return "000" + salon.pk.hex[:7] + f"{index:04d}"
+    return "QA" + salon.pk.hex[:10] + f"{index:04d}"
 
 def stamp(row, when):
     type(row).objects.filter(pk=row.pk).update(created_at=when, updated_at=when)
@@ -80,9 +81,10 @@ class Command(BaseCommand):
         module = os.environ.get("DJANGO_SETTINGS_MODULE", "")
         if (getattr(settings, "ALLOW_DEMO_SEED", False) is not True
                 or not module.endswith(".local")
+                or connection.vendor != "sqlite"
                 or getattr(settings, "BEAUTYOS_AUTOMATION_SEND_ENABLED", False)
                 or settings.BEAUTYOS_SMS_PROVIDER != "apps.accounts.sms.DevSMSProvider"):
-            raise CommandError("Only local QA settings with outbound SMS disabled are supported.")
+            raise CommandError("Only local SQLite QA settings with outbound SMS disabled are supported.")
         if not 200 <= opts["customers"] <= 400 or not 1000 <= opts["appointments"] <= 1500:
             raise CommandError("Supported: 200–400 customers and 1000–1500 historical appointments.")
         try:
@@ -105,10 +107,16 @@ class Command(BaseCommand):
                 raise CommandError("Target contains operational records; use an empty QA salon.")
             if SalonMembership.objects.filter(salon=salon).exclude(pk=memberships[0].pk).exists():
                 raise CommandError("Target already contains team members.")
+            # Never seed on top of existing transactional data in unlisted modules.
+            from apps.core.demo_seed.owner_batch import assert_empty_operational
+            assert_empty_operational(salon)
             if opts["dry_run"]:
                 self.stdout.write(f"QA salon {salon.pk}: {opts['customers']} customers, {opts['appointments']} historical + 80 future appointments; no writes.")
                 return
+            from apps.core.demo_seed.owner_batch import capture_before, record_batch
+            before = capture_before(salon)
             counts = self.seed(salon, owner, opts)
+            record_batch(salon, owner, before)
             if opts['validate_only']:
                 transaction.set_rollback(True)
                 self.stdout.write(self.style.WARNING('Validation transaction rolled back; no records retained.'))
@@ -144,6 +152,7 @@ class Command(BaseCommand):
         LoyaltyPolicy.objects.update_or_create(salon=salon, defaults={"enabled": True, "spend_per_point_toman": 100000, "visit_points": 5})
         staff = []
         personas = [(s["full_name"], s["title"], "specialist") for s in SPECIALISTS]
+        personas[9] = ("گلناز توکلی", "متخصص دوم ناخن", "specialist")
         personas += [("شادی زمانی", "منشی صبح", "receptionist"), ("رها ناصری", "منشی عصر", "receptionist"), ("مریم عزیزی", "خدمات و پذیرایی", "specialist")]
         for i, (name, title, role) in enumerate(personas):
             phone = synthetic_phone(salon, 8000+i)
@@ -168,8 +177,12 @@ class Command(BaseCommand):
         for j,(i,name,duration,price) in enumerate(rows):
             category = categories[10] if i==2 and j%2==0 else categories[11] if i==3 and j%2==0 else categories[i]
             service = add(Service, category=category, name=name, duration_minutes=duration, price_toman=price, description=MARK, is_public=False)
-            staff[i].services.add(service)
-            catalog[i].append(service)
+            assigned = 8 if i == 9 else i
+            staff[assigned].services.add(service)
+            catalog[assigned].append(service)
+            if i == 2:
+                staff[9].services.add(service)
+                catalog[9].append(service)
         customers = []
         for i in range(opts["customers"]):
             name = FIRST[i%20]+" "+LAST[i//20]
@@ -289,7 +302,10 @@ class Command(BaseCommand):
             for profile in staff:
                 agreement=StaffAgreement.objects.get(salon=salon,staff=profile)
                 period=add(StaffPeriod,at(month),staff=profile,agreement=agreement,month=month,kind="salary",amount_toman=agreement.monthly_toman)
-                add(StaffPeriodPayment,at(month_end),period=period,kind="settlement",amount_toman=period.amount_toman,request_key=key(f"salary-{profile.pk}-{month}"),note=MARK)
+                paid = period.amount_toman if month != months[-1] else period.amount_toman * 3 // 4
+                advance = paid // 4
+                add(StaffPeriodPayment,at(month),period=period,kind="advance",amount_toman=advance,request_key=key(f"advance-{profile.pk}-{month}"),note=MARK)
+                add(StaffPeriodPayment,at(month_end),period=period,kind="settlement",amount_toman=paid-advance,request_key=key(f"salary-{profile.pk}-{month}"),note=MARK)
         for i in range(12):
             debt=add(SalonDebt,at(first),creditor_name=f"تامین کننده آزمایشی {i+1}",principal_toman=2000000+i*500000,paid_toman=0,due_date=today+timedelta(days=i))
             if i%2==0:
