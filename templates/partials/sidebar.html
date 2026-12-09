@@ -24,7 +24,9 @@
   </div>
   {% endif %}
   <nav id="workspace-sidebar-nav" class="maison-sidebar__nav theme-sidebar-nav min-h-0 flex-1 space-y-1 p-2.5" aria-label="منوی اصلی">
+    {% if active_membership.role != 'specialist' %}
     <p class="executive-sidebar-section" x-show="!sidebarCollapsed" x-cloak>فضای کاری</p>
+    {% endif %}
     {% include "partials/dashboard_nav_core.html" %}
   {% if nav_salon_settings %}
   {% if not nav_management or request.resolver_match.app_name == "salons_settings" %}
