@@ -6,9 +6,10 @@
 {% block page_title %}<span class="sa-title"><i data-lucide="scissors" aria-hidden="true"></i>خدمات من</span>{% endblock %}
 {% block page_subtitle %}خدمات و تخصص‌های اختصاص‌یافته به شما{% endblock %}
 {% block page_actions %}<a class="btn-primary" href="{% url 'dashboard:specialist_requests' %}?kind=service"><i data-lucide="plus" aria-hidden="true"></i>درخواست افزودن خدمت</a>{% endblock %}
-{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/specialist-appointments.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-2"><link rel="stylesheet" href="{% static 'css/specialist-services.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-1">{% endblock %}
+{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/specialist-appointments.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-2"><link rel="stylesheet" href="{% static 'css/specialist-services.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-2">{% endblock %}
 {% block content %}
 <div class="sa-board ss-board">
+<nav class="ss-section-tabs" aria-label="بخش‌های خدمات من"><a href="{% url 'dashboard:specialist_section' section='services' %}" aria-current="page"><i data-lucide="scissors" aria-hidden="true"></i>خدمات من</a><a href="{% url 'dashboard:specialist_requests' %}"><i data-lucide="clipboard-check" aria-hidden="true"></i>درخواست‌های من</a></nav>
 <section class="sa-kpis" aria-label="خلاصه خدمات">
 <article class="sa-kpi sa-featured"><div><small>خدمات فعال من</small><strong>{{ stats.active|fa_num }}</strong></div><i data-lucide="scissors" aria-hidden="true"></i></article>
 <article class="sa-kpi"><div><small>دسته‌بندی خدمات</small><strong>{{ stats.categories|fa_num }}</strong></div><i data-lucide="layers" aria-hidden="true"></i></article>
