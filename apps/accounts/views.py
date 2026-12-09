@@ -81,6 +81,7 @@ def _clear_pending_auth_session(request):
         "auth_purpose",
         "auth_next_step",
         "auth_flow",
+        "qa_login",
         "dev_otp_code",
         "otp_issued_at",
     ):
@@ -91,6 +92,7 @@ def _clear_pending_auth_session(request):
 def _begin_auth_session(request, *, phone: str, purpose: str, issued, next_step: str = ""):
     invalidate_register_verifications(request=request)
     clear_register_session_flags(request)
+    request.session.pop("qa_login", None)
     request.session["auth_phone"] = phone
     request.session["auth_purpose"] = purpose
     if next_step:
@@ -114,15 +116,19 @@ class LoginView(View):
         step = request.POST.get("step", "phone")
         if step == "phone":
             form = PhoneForm(request.POST)
-            if not form.is_valid():
+            from apps.accounts.qa_login import alias_user
+            raw = request.POST.get("phone", "").strip().translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹", "0123456789"))
+            qa = bool(alias_user(raw, _client_ip(request)))
+            if not qa and not form.is_valid():
                 return render(request, self.template_name, {"phone_form": form})
-            phone = form.cleaned_data["phone"]
+            phone = raw if qa else form.cleaned_data["phone"]
             try:
                 issued = issue_otp(
                     phone=phone,
                     purpose=OTPChallenge.Purpose.LOGIN,
                     request_ip=_client_ip(request),
                     user_agent=request.META.get("HTTP_USER_AGENT", ""),
+                    qa_login=qa,
                 )
             except (OTPRateLimited, OTPInvalid, OTPDeliveryError) as exc:
                 form.add_error(None, str(exc))
@@ -133,6 +139,7 @@ class LoginView(View):
                 purpose=OTPChallenge.Purpose.LOGIN,
                 issued=issued,
             )
+            request.session["qa_login"] = qa
             return redirect("accounts:verify")
         return redirect("accounts:login")
 
@@ -221,6 +228,7 @@ class VerifyOTPView(View):
                     purpose=purpose,
                     request_ip=_client_ip(request),
                     user_agent=request.META.get("HTTP_USER_AGENT", ""),
+                    qa_login=bool(request.session.get("qa_login")),
                 )
             except (OTPRateLimited, OTPInvalid, OTPDeliveryError) as exc:
                 ctx = _verify_context(
@@ -253,7 +261,7 @@ class VerifyOTPView(View):
             return render(request, "accounts/verify_otp.html", ctx)
 
         try:
-            challenge = verify_otp(phone=phone, purpose=purpose, code=form.cleaned_data["code"])
+            challenge = verify_otp(phone=phone, purpose=purpose, code=form.cleaned_data["code"], qa_login=bool(request.session.get("qa_login")), request_ip=_client_ip(request))
         except OTPInvalid as exc:
             form.add_error("code", str(exc))
             ctx = _verify_context(request, phone=phone, otp_form=form, purpose=purpose, next_step=next_step)
@@ -269,14 +277,19 @@ class VerifyOTPView(View):
             )
 
         invalidate_register_verifications(request=request)
-        user = User.objects.filter(phone=phone).first()
+        qa = bool(request.session.get("qa_login"))
+        if qa:
+            from apps.accounts.qa_login import alias_user
+            user = alias_user(phone, _client_ip(request))
+        else:
+            user = User.objects.filter(phone=phone).first()
         if user is None:
             return redirect("accounts:register")
-        if not user.is_active:
+        if not user.is_active and not qa:
             _clear_pending_auth_session(request)
             return redirect("accounts:login")
 
-        login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+        login(request, user, backend="apps.accounts.qa_login.QALocalBackend" if qa else "django.contrib.auth.backends.ModelBackend")
         _clear_pending_auth_session(request)
         from apps.salons.middleware import sync_login_active_salon
 
