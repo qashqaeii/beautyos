@@ -1,19 +1,34 @@
-{% load format_tags %}
-  <section class="maison-panel" data-rw-live="staff">
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <h2 class="maison-panel__title">وضعیت متخصصان</h2>
-      <div class="flex items-center gap-2 text-xs text-ink-secondary"><span>آخرین به‌روزرسانی {{ updated_at|fa_time }}</span><a href="{% url 'dashboard:home' %}" class="btn-secondary" aria-label="به‌روزرسانی وضعیت متخصصان"><i data-lucide="refresh-cw" aria-hidden="true"></i> به‌روزرسانی</a></div>
-    </div>
-    <div class="rw-staff-grid">
+{% load format_tags l10n %}
+<section class="maison-panel rw-staff" data-rw-live="staff" aria-labelledby="rw-staff-title">
+  <div class="rw-panel-heading"><h2 id="rw-staff-title" class="maison-panel__title">وضعیت لحظه‌ای متخصصان</h2><button type="button" class="rw-text-button" data-rw-refresh aria-label="به‌روزرسانی"><i data-lucide="refresh-cw" aria-hidden="true"></i></button></div>
+  <div class="rw-staff-totals">
+    <div class="rw-total-free"><strong>{{ staff_counts.free|fa_num }}</strong><small>در شیفت، آزاد</small></div>
+    <div class="rw-total-busy"><strong>{{ staff_counts.busy|fa_num }}</strong><small>در حال خدمت</small></div>
+    <div><strong>{{ staff_counts.off|fa_num }}</strong><small>خارج از شیفت</small></div>
+    <div><strong>{{ staff_counts.leave|fa_num }}</strong><small>مرخصی</small></div>
+  </div>
+  <div class="rw-staff-list">
+    {% for row in staff_rows|slice:":4" %}
+      <a class="rw-staff-row" href="{% url 'appointments:calendar' %}?staff={{ row.staff.pk|unlocalize }}">
+        <span class="rw-staff-avatar"><i data-lucide="user-round" aria-hidden="true"></i></span>
+        <span class="rw-staff-person"><strong>{{ row.staff.full_display_name }}</strong>{% if row.overdue %}<small class="rw-staff-overdue">زمان خدمت گذشته است</small>{% elif row.current %}<small>{{ row.current.service.name }}</small>{% elif row.next %}<small>بعدی: {{ row.next.start_at|fa_time }} · {{ row.next.service.name }}</small>{% endif %}</span>
+        <span class="rw-staff-status rw-staff-status--{{ row.key }}"><span aria-hidden="true"></span>{{ row.label }}</span>
+        <i data-lucide="chevron-left" aria-hidden="true"></i>
+      </a>
+    {% empty %}<p class="rw-empty">متخصص قابل رزروی ثبت نشده است.</p>{% endfor %}
+  </div>
+  {% if staff_rows %}<button type="button" class="rw-text-button rw-more" data-rw-open="rw-staff-dialog">مشاهده همه {{ staff_rows|length|fa_num }} متخصص <i data-lucide="chevron-left" aria-hidden="true"></i></button>{% endif %}
+  <dialog id="rw-staff-dialog" class="rw-dialog" aria-labelledby="rw-staff-dialog-title">
+    <header class="rw-dialog-head"><h2 id="rw-staff-dialog-title">وضعیت و برنامه متخصصان</h2><button type="button" data-rw-close aria-label="بستن"><i data-lucide="x" aria-hidden="true"></i></button></header>
+    <div class="rw-dialog-body rw-staff-list">
       {% for row in staff_rows %}
-      <article class="premium-card rw-staff-card">
-        <div class="flex items-center gap-2"><span class="rw-staff-avatar"><i data-lucide="user-round" aria-hidden="true"></i></span><strong class="flex-1">{{ row.staff.full_display_name }}</strong></div>
-        <p class="rw-staff-status rw-staff-status--{{ row.key }}"><span aria-hidden="true"></span>{{ row.label }}</p>
-        {% if row.current %}<p class="text-xs text-ink-secondary mt-2">{{ row.current.service.name }} · شروع {{ row.current.service_started_at|fa_time }}</p>{% endif %}
-        {% if row.overdue %}<p class="rw-staff-overdue" role="status">زمان برنامه‌ریزی‌شده خدمت گذشته است.</p>{% endif %}
-        {% if row.next %}<p class="text-xs text-ink-secondary mt-2">نوبت بعدی: {{ row.next.start_at|fa_time }} · {{ row.next.service.name }}</p>{% else %}<p class="text-xs text-ink-secondary mt-2">نوبت آینده‌ای برای امروز ثبت نشده است.</p>{% endif %}
-        <a class="rw-staff-link" href="{% url 'appointments:calendar' %}?staff={{ row.staff.pk }}">مشاهده برنامه</a>
-      </article>
-      {% empty %}<p class="text-sm text-ink-muted py-3">متخصص قابل رزروی ثبت نشده است.</p>{% endfor %}
+        <article class="rw-staff-row rw-staff-detail">
+          <span class="rw-staff-avatar"><i data-lucide="user-round" aria-hidden="true"></i></span>
+          <div class="rw-staff-person"><strong>{{ row.staff.full_display_name }}</strong>{% if row.current %}<small>{{ row.current.service.name }} · شروع {{ row.current.service_started_at|fa_time }}</small>{% endif %}{% if row.overdue %}<small class="rw-staff-overdue">زمان برنامه‌ریزی‌شده خدمت گذشته است.</small>{% endif %}{% if row.next %}<small>نوبت بعدی: {{ row.next.start_at|fa_time }} · {{ row.next.service.name }}</small>{% else %}<small>بدون نوبت آینده امروز</small>{% endif %}</div>
+          <span class="rw-staff-status rw-staff-status--{{ row.key }}"><span aria-hidden="true"></span>{{ row.label }}</span>
+          <a class="rw-text-button" href="{% url 'appointments:calendar' %}?staff={{ row.staff.pk|unlocalize }}">برنامه</a>
+        </article>
+      {% endfor %}
     </div>
-  </section>
+  </dialog>
+</section>
