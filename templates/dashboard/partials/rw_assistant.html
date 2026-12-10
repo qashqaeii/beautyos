@@ -1,9 +1,12 @@
 {% load format_tags %}
   <section class="maison-panel rw-assistant" data-rw-live="assistant" aria-labelledby="rw-assistant-title">
-    <div class="rw-heading"><span class="rw-icon"><i data-lucide="sparkles" aria-hidden="true"></i></span><div><h2 id="rw-assistant-title" class="maison-panel__title">دستیار هوشمند منشی</h2><p class="text-xs text-ink-secondary">پیشنهادهای عملیاتی براساس اطلاعات واقعی سالن، بدون ارسال خودکار پیام یا رزرو.</p></div></div>
+    <div class="rw-heading"><span class="rw-icon"><i data-lucide="sparkles" aria-hidden="true"></i></span><div><h2 id="rw-assistant-title" class="maison-panel__title">مرکز اقدامات روزانه</h2><p class="text-xs text-ink-secondary">اقدام‌های اولویت‌دار و پیگیری‌های امروز</p></div></div>
     <div class="rw-assistant-list">
-    {% for row in assistant_rows %}
+    {% for row in assistant_rows %}{% if row.title != "بازگشت مشتری" %}
       <a href="{{ row.url }}" class="rw-recommendation"><span class="rw-priority rw-priority--{{ row.priority }}">{% if row.priority == 1 %}فوری{% elif row.priority == 2 %}مهم{% else %}پیشنهاد{% endif %}</span><span class="rw-recommendation-copy"><strong>{{ row.title }}</strong><small>{{ row.description }}</small></span><strong class="rw-count">{{ row.count|fa_num }}</strong><i data-lucide="chevron-left" aria-hidden="true"></i></a>
-    {% empty %}<p class="text-sm text-ink-secondary mt-3">در حال حاضر اقدام اولویت‌داری شناسایی نشده است.</p>{% endfor %}
+    {% endif %}{% endfor %}
+    {% for item in alerts %}{% if item.label == "مشتریان با بیش از ۱۰ دقیقه تأخیر" or item.label == "وظایف سررسیدشده من" or item.label == "گزارش تحویل خوانده‌نشده" or item.label == "تأیید نوبت‌های پیش رو تا پایان فردا" or item.label == "نوبت‌های لغوشده آینده امروز؛ بررسی لیست انتظار" %}<a class="rw-recommendation" href="{{ item.url }}"><i data-lucide="{{ item.icon }}" aria-hidden="true"></i><span class="rw-recommendation-copy"><strong>{{ item.label }}</strong></span><strong>{{ item.value|fa_num }}</strong><i data-lucide="chevron-left" aria-hidden="true"></i></a>{% endif %}{% endfor %}
+    {% if not assistant_rows and not alerts and not followups %}<p class="rw-empty">در حال حاضر اقدام اولویت‌داری شناسایی نشده است.</p>{% endif %}
     </div>
+    {% include "dashboard/partials/rw_followups.html" %}
   </section>
