@@ -90,6 +90,7 @@ def desk(request):
             "day": week_start + timedelta(days=offset),
             "jalali_day": int(to_jalali(week_start + timedelta(days=offset)).split("/")[-1]),
             "selected": week_start + timedelta(days=offset) == day,
+            "today": week_start + timedelta(days=offset) == timezone.localdate(),
             "count": daily_counts.get(week_start + timedelta(days=offset), 0),
         }
         for offset in range(7)
