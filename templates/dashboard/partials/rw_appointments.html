@@ -12,12 +12,4 @@
       {% empty %}<p class="text-sm text-ink-muted py-4">نوبت دیگری برای امروز ثبت نشده است.</p>{% endfor %}
       </div>
     </section>
-    <section class="maison-panel min-w-0">
-      <h2 class="maison-panel__title">یادآوری‌های روزانه</h2>
-      <div class="divide-y divide-line mt-3">
-      {% for item in alerts %}
-        <a href="{{ item.url }}" class="flex gap-3 items-center py-3"><i data-lucide="{{ item.icon }}" aria-hidden="true"></i><span class="flex-1 text-sm">{{ item.label }}</span><strong>{{ item.value|fa_num }}</strong><i data-lucide="chevron-left" aria-hidden="true"></i></a>
-      {% empty %}<p class="text-sm text-ink-muted py-4">در حال حاضر هشدار عملیاتی ندارید.</p>{% endfor %}
-      </div>
-    </section>
   </div>
