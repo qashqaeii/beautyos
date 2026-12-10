@@ -117,10 +117,14 @@ def operations(request):
         elif action == "receive":
             row = get_object_or_404(handovers.filter(recipient=user), pk=_pk(request))
             handovers.filter(pk=row.pk, recipient=user, received_at__isnull=True).update(received_at=timezone.now(), updated_at=timezone.now())
+            if request.POST.get("origin") == "reception_workspace" and membership.role == SalonMembership.Role.RECEPTIONIST:
+                return redirect("dashboard:home")
             return redirect(reverse("dashboard:reception_operations") + "?tab=handover")
         elif action == "complete":
             row = get_object_or_404(tasks.filter(assignee=user), pk=_pk(request))
             tasks.filter(pk=row.pk, assignee=user, completed_at__isnull=True).update(completed_at=timezone.now(), updated_at=timezone.now())
+            if request.POST.get("origin") == "reception_workspace" and membership.role == SalonMembership.Role.RECEPTIONIST:
+                return redirect("dashboard:home")
             return redirect("dashboard:reception_operations")
         else:
             messages.error(request, "عملیات معتبر نیست.")
