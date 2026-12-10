@@ -1,7 +1,7 @@
 {% load format_tags l10n %}
-<section class="maison-panel rw-staff" data-rw-live="staff" aria-labelledby="rw-staff-title">
-  <div class="rw-panel-heading"><h2 id="rw-staff-title" class="maison-panel__title">وضعیت لحظه‌ای متخصصان</h2><button type="button" class="rw-text-button" data-rw-refresh aria-label="به‌روزرسانی"><i data-lucide="refresh-cw" aria-hidden="true"></i></button></div>
-  <div class="rw-staff-totals">
+<section class="maison-panel rw-staff rw-module" data-rw-live="staff" aria-labelledby="rw-staff-title">
+  <header class="rw-module-head"><h2 id="rw-staff-title" class="maison-panel__title"><i data-lucide="users" aria-hidden="true"></i> وضعیت لحظه‌ای متخصصان</h2><button type="button" class="rw-text-button" data-rw-refresh aria-label="به‌روزرسانی"><i data-lucide="refresh-cw" aria-hidden="true"></i></button></header>
+  <div class="rw-module-body"><div class="rw-staff-totals">
     <div class="rw-total-free"><strong>{{ staff_counts.free|fa_num }}</strong><small>در شیفت، آزاد</small></div>
     <div class="rw-total-busy"><strong>{{ staff_counts.busy|fa_num }}</strong><small>در حال خدمت</small></div>
     <div><strong>{{ staff_counts.off|fa_num }}</strong><small>خارج از شیفت</small></div>
@@ -17,7 +17,7 @@
       </a>
     {% empty %}<div class="rw-empty rw-staff-empty"><i data-lucide="clock" aria-hidden="true"></i><span>{% if staff_rows %}در حال حاضر متخصصی در شیفت کاری نیست.{% else %}متخصص قابل رزروی ثبت نشده است.{% endif %}</span></div>{% endfor %}
   </div>
-  {% if staff_rows %}<button type="button" class="rw-text-button rw-more" data-rw-open="rw-staff-dialog">مشاهده همه {{ staff_rows|length|fa_num }} متخصص <i data-lucide="chevron-left" aria-hidden="true"></i></button>{% endif %}
+  </div><footer class="rw-module-footer">{% if staff_rows %}<button type="button" class="btn-secondary rw-more" data-rw-open="rw-staff-dialog">مشاهده همه {{ staff_rows|length|fa_num }} متخصص <i data-lucide="chevron-left" aria-hidden="true"></i></button>{% else %}<a class="btn-secondary" href="{% url 'dashboard:specialists' %}">مشاهده متخصصان</a>{% endif %}</footer>
   <dialog id="rw-staff-dialog" class="rw-dialog" aria-labelledby="rw-staff-dialog-title">
     <header class="rw-dialog-head"><h2 id="rw-staff-dialog-title">وضعیت و برنامه متخصصان</h2><button type="button" data-rw-close aria-label="بستن"><i data-lucide="x" aria-hidden="true"></i></button></header>
     <div class="rw-dialog-body rw-staff-list">
