@@ -78,7 +78,7 @@ def render_receptionist_workspace(request):
                item("متخصصان", "users-round", reverse("dashboard:specialists"))]
     operations_url = reverse("dashboard:reception_operations")
     actions.append(item("وظایف و تحویل شیفت", "clipboard-list", operations_url))
-    pending_tasks = ReceptionTask.scoped(request.salon).filter(assignee=request.user, completed_at__isnull=True, due_on__lte=today).count()
+    pending_tasks = ReceptionTask.scoped(request.salon).filter(ReceptionTask.due_filter(now), assignee=request.user).count()
     pending_handovers = ReceptionHandover.scoped(request.salon).filter(recipient=request.user, received_at__isnull=True).count()
     can_book = has_permission(membership, P_APPOINTMENT_CREATE)
     if can_customers:
