@@ -1,106 +1,30 @@
 {% extends "layouts/app_shell.html" %}
-{% load static format_tags %}
+{% load static format_tags l10n %}
 {% block title %}پیگیری مشتریان{% endblock %}
+{% block shell_modifier %}rt-shell{% endblock %}
+{% block header_modifier %}rt-header{% endblock %}
 {% block page_title %}پیگیری مشتریان{% endblock %}
 {% block page_subtitle %}مدیریت ارتباط و بازگشت مشتریان{% endblock %}
-{% block extra_head %}
-<link rel="stylesheet" href="{% static 'css/reception-pages.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">
-<script defer src="{% static 'js/retention-queue.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
+{% block page_actions %}
+<form method="post" action="{% url 'retention:queue' %}">{% csrf_token %}<input type="hidden" name="action" value="sync"><button class="btn-primary" type="submit"><i data-lucide="refresh-cw" aria-hidden="true"></i> به‌روزرسانی صف</button></form>
+{% if can_marketing %}<a class="btn-secondary" href="{% url 'retention:campaigns' %}">کمپین‌ها</a>{% endif %}
 {% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/retention-editorial.css' %}?v=1"><script defer src="{% static 'js/retention-editorial.js' %}?v=1"></script>{% endblock %}
 {% block content %}
-<div
-  class="retention-page rp-page pb-24 md:pb-8"
-  x-data="retentionQueue({ openId: {{ open_item_id|default:'null' }} })"
->
-  <div class="maison-panel">
-    <div class="flex gap-2 flex-wrap">{% if can_marketing %}<a href="{% url 'retention:campaigns' %}" class="btn-primary text-sm"><i data-lucide="megaphone" aria-hidden="true"></i>کمپین‌ها</a>{% endif %}
-    <form method="post" class="retention-page__sync">
-      {% csrf_token %}
-      <input type="hidden" name="action" value="sync">
-      <button type="submit" class="btn-secondary retention-page__sync-btn text-sm">
-        <i data-lucide="refresh-cw" class="h-4 w-4" aria-hidden="true"></i>
-        به‌روزرسانی صف
-      </button>
-    </form></div>
-  </div>
-  <p class="text-sm text-ink-secondary">صف پیگیری بر اساس آخرین مراجعه واقعی · {{ snoozed_count|fa_num }} مورد به تعویق افتاده</p>
-
-  <section class="retention-queue-panel dashboard-enter">
-  {% if messages %}
-    <div class="retention-queue-panel__messages space-y-2">
-      {% for message in messages %}
-      <p class="retention-queue-panel__flash{% if message.tags %} retention-queue-panel__flash--{{ message.tags }}{% endif %} text-sm">{{ message }}</p>
-      {% endfor %}
-    </div>
-  {% endif %}
-
-    <h2 class="retention-queue-panel__heading">
-      صف پیگیری · {{ queue_count|fa_num }} مشتری
-    </h2>
-
-    {% if items %}
-    <ul class="retention-queue-list">
-      {% for item in items %}
-      <li class="retention-queue-list__item">
-        <div class="retention-queue-row">
-          <div class="retention-queue-row__copy min-w-0">
-            <a
-              href="{% url 'customers:detail' pk=item.customer.pk %}"
-              class="retention-queue-row__name"
-            >{{ item.customer.full_name }}</a>
-            <p class="retention-queue-row__reason">{{ item.reason }}</p>
-          </div>
-          <div class="retention-queue-row__actions">
-            <span class="retention-queue-row__badge tabular-nums">{{ item.days_since_visit|fa_num }} روز بدون مراجعه</span>
-            <button
-              type="button"
-              class="retention-queue-row__toggle"
-              @click="openRow({{ item.pk }})"
-              x-show="openId !== {{ item.pk }}"
-            >ثبت پیگیری</button>
-          </div>
-        </div>
-
-        <div
-          class="retention-queue-form-wrap"
-          x-show="openId === {{ item.pk }}"
-          x-cloak
-          x-transition.opacity.duration.150ms
-        >
-          <form
-            method="post"
-            action="{% url 'retention:done' pk=item.pk %}"
-            class="retention-queue-form"
-            @submit="prepareSubmit()"
-          >
-            {% csrf_token %}
-            <label class="retention-queue-form__label" for="retention-note-{{ item.pk }}">نتیجه تماس یا اقدام بعدی</label>
-            <textarea
-              id="retention-note-{{ item.pk }}"
-              name="result_note"
-              class="input-field retention-queue-form__input"
-              rows="3"
-              required
-              data-retention-note="{{ item.pk }}"
-            >{% if open_item_id == item.pk %}{{ open_draft_note }}{% endif %}</textarea>
-            <div class="retention-queue-form__actions">
-              <button type="submit" class="btn-primary text-sm">ذخیره پیگیری</button>
-              <button type="submit" class="btn-secondary text-sm" name="action" value="snooze" formnovalidate>تعویق ۷ روزه</button>
-              <button type="button" class="btn-secondary text-sm" @click="cancel()">انصراف</button>
-            </div>
-          </form>
-        </div>
-      </li>
-      {% endfor %}
-    </ul>
-    {% else %}
-    <p class="retention-queue-panel__empty">مشتری‌ای در صف پیگیری نیست</p>
-    {% endif %}
-  </section>
+<div class="rt-page" dir="rtl">
+{% for message in messages %}<p class="rt-message" role="status">{{ message }}</p>{% endfor %}
+<section class="rt-kpis" aria-label="خلاصه پیگیری‌ها">
+{% for key,count in stats.items %}<a class="rt-kpi rt-{{ key }}" href="?tab={% if key == 'high' %}open&amp;priority=high{% else %}{{ key }}{% endif %}"><i data-lucide="{% if key == 'open' %}phone-call{% elif key == 'high' %}flag{% elif key == 'done' %}circle-check{% else %}calendar-clock{% endif %}" aria-hidden="true"></i><div><strong>{{ count|fa_num }}</strong><span>{% if key == 'open' %}در انتظار پیگیری{% elif key == 'high' %}اولویت بالا{% elif key == 'done' %}پرونده‌های بسته‌شده{% else %}به تعویق افتاده{% endif %}</span></div></a>{% endfor %}
+</section>
+<section class="maison-panel rt-panel">
+<nav class="rt-tabs" aria-label="وضعیت پیگیری"><a href="?tab=open" {% if tab == 'open' %}aria-current="page"{% endif %}>صف پیگیری <span>{{ stats.open|fa_num }}</span></a><a href="?tab=snoozed" {% if tab == 'snoozed' %}aria-current="page"{% endif %}>به تعویق افتاده <span>{{ stats.snoozed|fa_num }}</span></a><a href="?tab=done" {% if tab == 'done' %}aria-current="page"{% endif %}>سوابق بسته‌شده <span>{{ stats.done|fa_num }}</span></a></nav>
+<div class="rt-toolbar"><div><h2>{% if tab == 'open' %}صف پیگیری{% elif tab == 'snoozed' %}پیگیری‌های به تعویق افتاده{% else %}سوابق پیگیری{% endif %}</h2><p>{{ page.paginator.count|fa_num }} مورد · براساس آخرین مراجعه ثبت‌شده</p></div><form method="get"><input type="hidden" name="tab" value="{{ tab }}"><input name="q" class="input-field" value="{{ query }}" placeholder="نام، شماره تماس یا دلیل" aria-label="جست‌وجو"><select name="priority" class="input-field" aria-label="اولویت"><option value="">همه اولویت‌ها</option>{% for value,label in priority_choices %}<option value="{{ value }}" {% if priority == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><button class="btn-secondary" type="submit">جست‌وجو</button>{% if query or priority %}<a href="?tab={{ tab }}">پاک کردن</a>{% endif %}</form></div>
+<div class="rt-table-wrap"><table class="rt-table"><thead><tr><th>مشتری</th><th>آخرین مراجعه و خدمت</th><th>دلیل پیگیری</th><th>اولویت</th><th>{% if tab == 'snoozed' %}موعد بعدی{% else %}روز بدون مراجعه{% endif %}</th><th>عملیات</th></tr></thead><tbody>
+{% for item in items %}<tr><td data-label="مشتری"><a class="rt-name" href="{% url 'customers:detail' pk=item.customer_id %}">{{ item.customer.full_name }}</a><small dir="ltr">{{ item.customer.phone|fa_num }}</small></td><td data-label="آخرین مراجعه">{% if item.last_visit %}{{ item.last_visit|fa_jalali }}<small>{{ item.last_service }}</small>{% else %}بدون مراجعه ثبت‌شده{% endif %}</td><td data-label="دلیل">{{ item.reason }}</td><td data-label="اولویت"><span class="rt-priority rt-priority-{{ item.priority }}">{{ item.get_priority_display }}</span></td><td data-label="زمان">{% if tab == 'snoozed' %}{{ item.next_follow_up_at|fa_jalali|default:"—" }}{% else %}{{ item.days_since_visit|fa_num }} روز{% endif %}</td><td data-label="عملیات">{% if tab == 'open' %}<a class="btn-primary" href="?open={{ item.pk|unlocalize }}">ثبت پیگیری</a>{% else %}<button class="btn-secondary" type="button" data-rt-open="rt-detail-{{ item.pk|unlocalize }}">جزئیات</button>{% endif %}</td></tr>{% empty %}<tr><td colspan="6"><div class="rt-empty"><i data-lucide="clipboard-check" aria-hidden="true"></i><strong>موردی یافت نشد</strong><span>فیلترها یا صف پیگیری را بررسی کنید.</span></div></td></tr>{% endfor %}
+</tbody></table></div>
+{% if page.has_other_pages %}<nav class="rt-pagination">{% if page.has_previous %}<a href="?tab={{ tab }}&amp;q={{ query|urlencode }}&amp;priority={{ priority }}&amp;page={{ page.previous_page_number|unlocalize }}">قبلی</a>{% endif %}<span>{{ page.number|fa_num }} از {{ page.paginator.num_pages|fa_num }}</span>{% if page.has_next %}<a href="?tab={{ tab }}&amp;q={{ query|urlencode }}&amp;priority={{ priority }}&amp;page={{ page.next_page_number|unlocalize }}">بعدی</a>{% endif %}</nav>{% endif %}
+</section>
+{% if opened %}<dialog class="rt-dialog" id="rt-followup" data-rt-auto aria-labelledby="rt-followup-title"><header><div class="rt-heading"><span class="rt-icon"><i data-lucide="phone-call" aria-hidden="true"></i></span><div><h2 id="rt-followup-title">ثبت پیگیری مشتری</h2><p>ثبت نتیجه ارتباط و اقدام بعدی</p></div></div><button type="button" data-rt-close aria-label="بستن"><i data-lucide="x"></i></button></header><form method="post" action="{% url 'retention:done' pk=opened.pk %}">{% csrf_token %}<div class="rt-body"><section class="rt-section"><div class="rt-person"><div><strong>{{ opened.customer.full_name }}</strong><small>{{ opened.reason }} · {{ opened.get_priority_display }}</small></div><a class="btn-secondary" href="{% url 'customers:detail' pk=opened.customer_id %}">پرونده مشتری</a>{% if opened.customer.marketing_consent %}<a class="btn-secondary" href="tel:{{ opened.customer.phone }}">تماس</a>{% endif %}</div></section><section class="rt-section"><label for="rt-note">نتیجه تماس یا اقدام بعدی</label><textarea class="input-field" id="rt-note" name="result_note" rows="3" maxlength="2000" required placeholder="نتیجه مکالمه را وارد کنید">{{ open_draft_note }}</textarea></section></div><footer><button type="submit" class="btn-primary">ثبت پیگیری</button><button type="submit" name="action" value="snooze" formnovalidate class="btn-secondary">تعویق ۷ روزه</button><button type="button" data-rt-close class="btn-secondary">انصراف</button></footer></form></dialog>{% endif %}
+{% if tab != 'open' %}{% for item in items %}<dialog class="rt-dialog" id="rt-detail-{{ item.pk|unlocalize }}" aria-labelledby="rt-title-{{ item.pk|unlocalize }}"><header><div><h2 id="rt-title-{{ item.pk|unlocalize }}">{{ item.customer.full_name }}</h2><p>{{ item.get_status_display }}</p></div><button type="button" data-rt-close aria-label="بستن"><i data-lucide="x"></i></button></header><div class="rt-body"><section class="rt-section"><p>{{ item.reason }}</p><p>آخرین تغییر: {{ item.updated_at|fa_jalali_datetime }}</p><p class="rt-note">{{ item.result_note|default:"نتیجه‌ای ثبت نشده است." }}</p></section><a class="btn-secondary" href="{% url 'customers:detail' pk=item.customer_id %}">پرونده مشتری</a></div><footer><button class="btn-secondary" type="button" data-rt-close>بستن</button></footer></dialog>{% endfor %}{% endif %}
 </div>
-<script>
-  document.addEventListener("alpine:initialized", function () {
-    if (window.lucide) window.lucide.createIcons();
-  });
-</script>
 {% endblock %}
