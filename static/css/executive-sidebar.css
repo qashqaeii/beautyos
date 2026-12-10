@@ -130,3 +130,31 @@ body.theme-app .maison-app .executive-sidebar.is-collapsed .nav-lock-icon {displ
 
 /* Compact specialist navigation; preserve anchored account footer. */
 @media(min-width:1024px){body.theme-app .maison-app > .specialist-sidebar .maison-sidebar__nav{min-height:0;flex:1 1 auto;overflow-y:auto;overflow-x:hidden;gap:2px;scrollbar-width:thin}body.theme-app .maison-app > .specialist-sidebar .nav-link{height:32px;min-height:32px;min-block-size:32px;font-size:12px}body.theme-app .maison-app > .specialist-sidebar .nav-link svg{width:20px;height:20px;color:var(--color-primary);border:0;box-shadow:none}body.theme-app .maison-app > .specialist-sidebar .specialist-nav-group{margin:5px 8px 1px;font-size:10px}body.theme-app .maison-app > .specialist-sidebar .maison-sidebar__footer{flex:0 0 auto}}
+
+/* Receptionist editorial navigation: compact, consistent and role scoped. */
+@media(min-width:1024px){
+ body.theme-app .maison-app > .receptionist-sidebar.maison-sidebar--premium{
+ --executive-row:42px;--executive-gap:4px;gap:10px;padding:10px;
+ background:linear-gradient(155deg,#fffaf7f5,#fff8f3e8)!important;
+ border-radius:18px;box-shadow:0 5px 22px #65413f0a;
+ }
+ body.theme-app .maison-app > .receptionist-sidebar .maison-sidebar__brand{min-height:54px;padding:0 3px;border:0!important}
+ body.theme-app .maison-app > .receptionist-sidebar .executive-sidebar-logo{width:44px;height:44px;flex-basis:44px;border-radius:10px}
+ body.theme-app .maison-app > .receptionist-sidebar .executive-sidebar-copy strong{font-size:19px}
+ body.theme-app .maison-app > .receptionist-sidebar .luna-active-salon{background:#f5e9e3!important;border:0!important;min-height:48px;padding:8px 10px;border-radius:12px}
+ body.theme-app .maison-app > .receptionist-sidebar .luna-active-salon svg{width:26px;height:26px;flex:0 0 26px}
+ body.theme-app .maison-app > .receptionist-sidebar .maison-sidebar__nav{gap:var(--executive-gap);padding:0;scrollbar-width:thin;scrollbar-color:#d6afa3 transparent;justify-content:flex-start}
+ body.theme-app .maison-app > .receptionist-sidebar .nav-link{display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:0 10px;font-size:13px;height:var(--executive-row);min-height:var(--executive-row);min-block-size:var(--executive-row);border:0!important;box-shadow:none!important;border-radius:10px}
+ body.theme-app .maison-app > .receptionist-sidebar .nav-link :is(svg,i){width:24px;height:24px;flex:0 0 24px;box-shadow:none;border:0}
+ body.theme-app .maison-app > .receptionist-sidebar .nav-label{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.theme-app .maison-app > .receptionist-sidebar .nav-link-active{background:#eedbd4!important;color:#65413f!important;font-weight:650}
+ body.theme-app .maison-app > .receptionist-sidebar .nav-link-active::before,body.theme-app .maison-app > .receptionist-sidebar .nav-link-active::after{content:none!important;display:none!important}
+ body.theme-app .maison-app > .receptionist-sidebar .executive-bottom-bar{background:#f3e6e0;border-radius:12px;padding:6px;gap:5px}
+ body.theme-app .maison-app > .receptionist-sidebar .executive-bottom-bar .maison-sidebar-footer__avatar{width:34px;height:34px;flex-basis:34px;border-radius:50%;background:#e9d6cc!important}
+ body.theme-app .maison-app > .receptionist-sidebar .maison-sidebar-footer__meta strong{font-size:12px}
+ body.theme-app .maison-app > .receptionist-sidebar.is-collapsed .nav-link{justify-content:center;padding-inline:0}
+ body.theme-app .maison-app > .receptionist-sidebar.is-collapsed .nav-label{display:none}
+}
+@media(min-width:1024px) and (max-height:760px){
+ body.theme-app .maison-app > .receptionist-sidebar.maison-sidebar--premium{--executive-row:38px;--executive-gap:3px;gap:7px}
+}
