@@ -62,6 +62,7 @@ def cancellation_opportunities(salon, today, now):
         ).filter(
             Q(preferred_staff__isnull=True) | Q(preferred_staff_id=appt.staff_id),
             Q(preferred_date__isnull=True) | Q(preferred_date=today),
+            Q(preferred_time__isnull=True) | Q(preferred_time=timezone.localtime(appt.start_at).time()),
         ).annotate(conflicting=Exists(conflicting)).filter(conflicting=False).select_related("customer").order_by("-priority", "created_at", "pk")[:3]
         rows.append({"appointment": appt, "end": slot_end, "candidates": list(candidates)})
         if len(rows) == 5:
