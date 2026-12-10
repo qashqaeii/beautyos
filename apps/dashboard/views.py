@@ -181,10 +181,10 @@ def specialists(request):
     from apps.dashboard.specialist_list import build_specialist_rows
     from apps.salons.permissions_policy import P_APPOINTMENT_CREATE, has_permission
 
-    week_start = week_start_saturday(date.today())
+    week_start = week_start_saturday(timezone.localdate())
     profiles = list(
         StaffProfile.scoped(request.salon)
-        .filter(is_deleted=False, is_active=True)
+        .filter(is_deleted=False, is_active=True, membership__is_active=True, membership__salon=request.salon, membership__role=SalonMembership.Role.SPECIALIST)
         .select_related("membership__user")
         .prefetch_related("services", "work_hours", "time_off")
         .order_by("display_name")
@@ -195,7 +195,29 @@ def specialists(request):
         return _render_specialist_workspace(request, selected, team_profiles=profiles)
     can_book_appointment = has_permission(membership, P_APPOINTMENT_CREATE)
 
+    query = request.GET.get("q", "").strip()[:100]
+    service_filter = request.GET.get("service", "")
+    state = request.GET.get("state", "")
+    options = {str(s.pk): s for row in staff_rows for s in row["services"]}
+    if service_filter not in options:
+        service_filter = ""
+    counts = {key: sum(row["status_key"] == key for row in staff_rows) for key in ("free", "busy", "off", "leave")}
+    total = len(staff_rows)
+    if query:
+        staff_rows = [row for row in staff_rows if query.casefold() in row["profile"].full_display_name.casefold()]
+    if service_filter:
+        staff_rows = [row for row in staff_rows if any(str(s.pk) == service_filter for s in row["services"])]
+    if state in ("free", "busy", "off", "leave"):
+        staff_rows = [row for row in staff_rows if row["status_key"] == state]
+    elif state == "available":
+        staff_rows = [row for row in staff_rows if row["next_slot"]]
+    else:
+        state = ""
     ctx = {
+        "directory_total": total, "directory_counts": counts, "directory_query": query,
+        "directory_services": sorted(options.values(), key=lambda s: s.name),
+        "directory_service": int(service_filter) if service_filter else None,
+        "directory_state": state, "directory_view": "list" if request.GET.get("view") == "list" else "cards",
         "staff_rows": staff_rows,
         "staff_count": len(staff_rows),
         "can_manage_staff": has_permission(membership, P_STAFF_MANAGE),
