@@ -5,6 +5,11 @@
     <a href="{% url 'dashboard:specialist_section' section='appointments' %}" class="maison-mobile-bar__link {% if request.resolver_match.kwargs.section == 'appointments' or request.resolver_match.url_name == 'detail' and request.resolver_match.namespace == 'appointments' %}is-active{% endif %}"><i data-lucide="calendar-check" aria-hidden="true"></i><span>نوبت‌ها</span></a>
     {% if nav_calendar %}<a href="{% url 'appointments:calendar' %}" class="maison-mobile-bar__link {% if request.resolver_match.namespace == 'appointments' and request.resolver_match.url_name == 'calendar' %}is-active{% endif %}"><i data-lucide="calendar-days" aria-hidden="true"></i><span>تقویم</span></a>{% endif %}
     <button type="button" x-ref="specialistMoreTrigger" class="maison-mobile-bar__link {% if request.resolver_match.kwargs.section == 'customers' or request.resolver_match.kwargs.section == 'services' or request.resolver_match.kwargs.section == 'hours' or request.resolver_match.kwargs.section == 'tasks' or request.resolver_match.kwargs.section == 'finance' or request.resolver_match.url_name == 'specialist_requests' or request.resolver_match.url_name == 'specialist_requests_legacy' %}is-active{% endif %}" :aria-expanded="moreSheetOpen" aria-controls="specialist-more-sheet" @click="moreSheetOpen=true; $nextTick(() => $refs.specialistMoreClose.focus())"><i data-lucide="grid-2x2" aria-hidden="true"></i><span>بیشتر</span></button>
+  {% elif active_membership.role == 'receptionist' %}
+    {% if nav_overview %}<a href="{% url 'dashboard:home' %}" class="maison-mobile-bar__link {% if request.resolver_match.url_name == 'home' and request.resolver_match.namespace == 'dashboard' %}is-active{% endif %}" {% if request.resolver_match.url_name == 'home' and request.resolver_match.namespace == 'dashboard' %}aria-current="page"{% endif %}><i data-lucide="layout-dashboard" aria-hidden="true"></i><span>میز کار</span></a>{% endif %}
+    {% if nav_reception %}<a href="{% url 'reception:desk' %}" class="maison-mobile-bar__link {% if request.resolver_match.namespace == 'reception' %}is-active{% endif %}" {% if request.resolver_match.namespace == 'reception' %}aria-current="page"{% endif %}><i data-lucide="concierge-bell" aria-hidden="true"></i><span>پذیرش</span></a>{% endif %}
+    {% if nav_calendar %}<a href="{% url 'appointments:calendar' %}" class="maison-mobile-bar__link {% if request.resolver_match.namespace == 'appointments' and request.resolver_match.url_name == 'calendar' %}is-active{% endif %}" {% if request.resolver_match.namespace == 'appointments' and request.resolver_match.url_name == 'calendar' %}aria-current="page"{% endif %}><i data-lucide="calendar-days" aria-hidden="true"></i><span>تقویم</span></a>{% endif %}
+    <button type="button" x-ref="specialistMoreTrigger" class="maison-mobile-bar__link {% if request.resolver_match.url_name == 'specialists' or request.resolver_match.url_name == 'reception_leads' or request.resolver_match.url_name == 'reception_operations' or request.resolver_match.namespace == 'waitlist' or request.resolver_match.namespace == 'retention' %}is-active{% endif %}" :aria-expanded="moreSheetOpen" aria-controls="specialist-more-sheet" @click="accountSheetOpen=false; moreSheetOpen=true; $nextTick(() => $refs.specialistMoreClose.focus())"><i data-lucide="grid-2x2" aria-hidden="true"></i><span>بیشتر</span></button>
   {% else %}
     {% if nav_overview %}
     <a href="{% url 'dashboard:home' %}" class="maison-mobile-bar__link {% if request.resolver_match.app_name == 'dashboard' and request.resolver_match.url_name == 'home' %}is-active{% endif %}" {% if request.resolver_match.app_name == 'dashboard' and request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}>
@@ -37,11 +42,8 @@
     </a>
     {% endif %}
   {% endif %}
-  {% if active_membership.role == 'receptionist' %}
-    <span class="maison-mobile-bar__link nav-link--locked" aria-disabled="true" title="فقط مدیر و مالک سالن"><i data-lucide="lock-keyhole" aria-hidden="true"></i><span>مدیریت</span></span>
-  {% endif %}
   {% if user.is_authenticated %}
-    <button type="button" class="maison-mobile-bar__link luna-mobile-account" x-ref="mobileAccountTrigger" :aria-expanded="accountSheetOpen" aria-controls="mobile-account-sheet" @click="accountSheetOpen = true; $nextTick(() => $refs.mobileAccountClose.focus())">
+    <button type="button" class="maison-mobile-bar__link luna-mobile-account" x-ref="mobileAccountTrigger" :aria-expanded="accountSheetOpen" aria-controls="mobile-account-sheet" @click="moreSheetOpen = false; accountSheetOpen = true; $nextTick(() => $refs.mobileAccountClose.focus())">
       <i data-lucide="user-round" class="h-5 w-5" aria-hidden="true"></i><span>حساب</span>
     </button>
   {% endif %}
