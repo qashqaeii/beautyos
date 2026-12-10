@@ -5,6 +5,7 @@ from django.contrib import messages
 from django.core.exceptions import ObjectDoesNotExist
 from django.core.paginator import Paginator
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 from django.shortcuts import get_object_or_404
 from django.views.decorators.http import require_http_methods
@@ -51,6 +52,10 @@ def queue(request):
                     return redirect("waitlist:queue")
     appointments = list(pending_confirmation_queue(salon))
     entries = WaitlistEntry.scoped(salon).filter(status=WaitlistEntry.Status.OPEN, customer__salon=salon, service__salon=salon, customer__is_deleted=False).select_related("customer","service","preferred_staff").order_by("-priority","created_at","pk")
+    total_count = entries.count()
+    query = (request.GET.get("q") or "").strip()[:100]
+    if query:
+        entries = entries.filter(Q(customer__full_name__icontains=query) | Q(service__name__icontains=query) | Q(customer__phone__icontains=query))
     page = Paginator(entries, 8).get_page(request.GET.get("page"))
     can_book = has_permission(request.membership, P_APPOINTMENT_CREATE)
     rows = [{"entry": entry, "slots": suggested_slots(salon, entry, today, timezone.now()) if can_book else []} for entry in page]
@@ -61,6 +66,11 @@ def queue(request):
             "appointments": appointments,
             "queue_count": len(appointments),
             "form": form, "rows": rows, "page": page, "can_book": can_book,
+            "total_count": total_count, "query": query,
+            "page_available": sum(bool(row["slots"]) for row in rows) if can_book else None,
+            "page_unavailable": sum(not row["slots"] for row in rows) if can_book else None,
+            "can_confirm": has_permission(request.membership, P_APPOINTMENT_UPDATE),
+            "active_tab": "pending" if request.GET.get("tab") == "pending" and not form.is_bound else "waiting",
         },
     )
 
@@ -79,7 +89,7 @@ def confirm_appointment(request, pk):
         messages.success(request, "نوبت تأیید شد.")
     else:
         messages.info(request, "این نوبت قبلاً تأیید شده است.")
-    return redirect("waitlist:queue")
+    return redirect(reverse("waitlist:queue") + "?tab=pending")
 
 
 class WaitlistForm(forms.ModelForm):
