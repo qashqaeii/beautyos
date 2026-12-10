@@ -78,8 +78,15 @@ def render_receptionist_workspace(request):
                item("متخصصان", "users-round", reverse("dashboard:specialists"))]
     operations_url = reverse("dashboard:reception_operations")
     actions.append(item("وظایف و تحویل شیفت", "clipboard-list", operations_url))
-    pending_tasks = ReceptionTask.scoped(request.salon).filter(ReceptionTask.due_filter(now), assignee=request.user).count()
-    pending_handovers = ReceptionHandover.scoped(request.salon).filter(recipient=request.user, received_at__isnull=True).count()
+    my_tasks = ReceptionTask.scoped(request.salon).filter(assignee=request.user, completed_at__isnull=True)
+    due_tasks = my_tasks.filter(ReceptionTask.due_filter(now))
+    pending_tasks = due_tasks.count()
+    inbox = ReceptionHandover.scoped(request.salon).filter(recipient=request.user, received_at__isnull=True)
+    pending_handovers = inbox.count()
+    waitlist_count = None
+    if has_permission(membership, P_WAITLIST_MANAGE):
+        from apps.waitlist.models import WaitlistEntry
+        waitlist_count = WaitlistEntry.scoped(request.salon).filter(status=WaitlistEntry.Status.OPEN).count()
     can_book = has_permission(membership, P_APPOINTMENT_CREATE)
     if can_customers:
         actions.append(item("جستجوی مشتری", "search", reverse("customers:list")))
@@ -158,7 +165,11 @@ def render_receptionist_workspace(request):
         "today_iso": today.isoformat(), "today_jalali": today_jalali_label(), "stats": stats, "metrics": metrics,
         "actions": actions, "alerts": [a for a in alerts if a["value"] and a["label"] not in ("پیگیری مشتریان", "مشتریان منتظر شروع خدمت", "پیگیری درخواست‌های سررسیدشده")],
         "upcoming": upcoming, "can_book": can_book, "can_customers": can_customers,
-        "followup_count": followup_count,
+        "followup_count": followup_count, "pending_tasks": pending_tasks,
+        "pending_handovers": pending_handovers, "my_task_count": my_tasks.count(),
+        "task_rows": my_tasks.order_by("-priority", "due_on", "due_time", "pk")[:5],
+        "handover_rows": inbox.select_related("sender").order_by("-created_at", "-pk")[:5],
+        "waitlist_count": waitlist_count,
         "followups": followups.select_related("customer")[:5],
     }
     customer_form = getattr(request, "customer_create_form_override", None)
