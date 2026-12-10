@@ -18,3 +18,84 @@ body.theme-app .luna-reception-shell .reception-desk-page>.reception-desk-header
 @media(min-width:1180px) and (min-height:560px){body.theme-app .maison-app.luna-reception-shell,body.theme-app .maison-app.luna-reception-shell>.maison-main{height:100dvh;min-height:0;max-height:100dvh;overflow:hidden}.luna-reception-shell #workspace-content{height:100%;min-height:0;box-sizing:border-box;padding-block:10px!important;overflow:hidden!important}.luna-reception-shell .reception-desk-page{height:100%!important;min-height:0!important;overflow:hidden!important}.luna-reception-shell .reception-calendar-layout{flex:1 1 0}.luna-reception-shell .rc-board{grid-auto-columns:minmax(145px,1fr)}}
 @media(max-width:1179px),(max-height:559px){.luna-reception-shell .reception-desk-page{height:auto!important;overflow:visible!important}.luna-reception-shell .maison-content{overflow-y:auto!important}.luna-reception-shell .rc-board{grid-auto-columns:minmax(190px,1fr);min-height:190px}.rc-lane-body{max-height:460px}}
 @media(max-width:700px){.luna-reception-shell .reception-overview-kpis,.luna-reception-shell .reception-overview-kpis:not(:has(.rc-completed)){grid-template-columns:repeat(2,minmax(0,1fr))}.luna-reception-shell .reception-week__day{display:flex;min-height:48px}.luna-reception-shell .reception-week__day span,.rc-day-count{font-size:9px}.luna-reception-shell .reception-desk-quick__row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Editorial reception: consistent typography, spacing and semantic stages. */
+.luna-reception-shell .reception-desk-page{gap:9px;--rc-ink:#65413f;--rc-line:#e7d5cc;--rc-paper:#fffaf7}
+.luna-reception-shell .reception-desk-header__brand .rc-header-icon{width:24px;height:24px;color:var(--rc-rose);background:none;box-shadow:none;flex:none}
+.luna-reception-shell .reception-desk-header__date{display:flex;align-items:center;gap:4px;padding:4px;border:1px solid var(--rc-line);background:var(--rc-paper);border-radius:11px}
+.luna-reception-shell .reception-desk-header__date .reception-desk-header__nav{width:32px;height:32px;min-width:32px;border:0;background:transparent;box-shadow:none}
+.luna-reception-shell .reception-week{padding:9px 12px}
+.luna-reception-shell .reception-week__heading{font-size:13px;margin-bottom:7px}
+.luna-reception-shell .reception-week__days{gap:7px}
+.luna-reception-shell .reception-week__day{display:flex;flex-direction:column;justify-content:center;gap:3px;min-height:76px;padding:5px 3px;border:1px solid transparent;background:#f6ede7}
+.luna-reception-shell .reception-week__day strong{font-size:20px;line-height:1.25}
+.luna-reception-shell .reception-week__day .rc-day-name{display:flex;align-items:center;justify-content:center;gap:3px;font-size:11px;flex-wrap:wrap;white-space:normal}
+.rc-today-label{font-size:9px;font-weight:600;color:inherit}
+.luna-reception-shell .reception-week__day.is-today:not(.is-selected){border-color:#b58a7c;background:#fffaf7}
+.luna-reception-shell .reception-week__day.is-selected{background:#986f68;color:#fff;border-color:#986f68}
+.rc-day-count{display:flex;align-items:center;justify-content:center;gap:4px;font-size:11px;line-height:1.5}
+.rc-day-count i{width:5px;height:5px;border-radius:50%;background:#c6b4a9}
+.rc-day-count.has-bookings i{background:#60825f}
+.is-selected .rc-day-count i{background:#fff}
+.luna-reception-shell .reception-overview-kpis{gap:7px}
+.luna-reception-shell .reception-overview-kpi{height:auto;min-height:78px;padding:9px 10px;gap:8px;align-items:center;border-radius:11px}
+.luna-reception-shell .reception-overview-kpi>div{flex:1;min-width:0;display:grid;gap:4px}
+.luna-reception-shell .reception-overview-kpi--featured{background:#f0e0d7!important;color:var(--rc-ink)!important;border-color:#dfc4b9}
+.luna-reception-shell .reception-overview-kpi--featured :is(strong,span,svg){color:var(--rc-ink)!important}
+.luna-reception-shell .reception-overview-kpi:nth-child(2){background:#f8efe1}
+.luna-reception-shell .reception-overview-kpi.rc-completed{background:#e8eee3;color:#416347}
+.luna-reception-shell .reception-overview-kpi__icon{width:24px;height:24px}
+.luna-reception-shell .reception-overview-kpi__icon svg{width:21px;height:21px}
+.luna-reception-shell .reception-overview-kpi__label{font-size:11px;line-height:1.5;white-space:normal}
+.luna-reception-shell .reception-overview-kpi strong{font-size:23px;line-height:1.2}
+.luna-reception-shell .reception-overview-kpi:last-child strong{font-size:18px;overflow-wrap:anywhere}
+.luna-reception-shell .reception-desk-quick{padding:6px 8px}
+.luna-reception-shell .reception-desk-quick__row{gap:7px}
+.luna-reception-shell .reception-desk-quick__link{min-height:42px;font-size:12px;border-radius:9px;gap:6px}
+.luna-reception-shell .reception-desk-quick__link :is(svg,.luna-reception-quick-icon){width:17px;height:17px;flex:none}
+.luna-reception-shell .reception-calendar-layout>.reception-flow{padding:11px;gap:9px}
+.luna-reception-shell .reception-flow__heading h2{font-size:15px}
+.luna-reception-shell .reception-flow__heading p{font-size:11px}
+.luna-reception-shell .rc-board{gap:8px}
+.rc-lane{border-radius:10px;background:var(--lane-bg,#f6eee8)}
+.rc-lane--pending{--lane:#98733b;--lane-bg:#f8efe0}
+.rc-lane--confirmed{--lane:#a2816f;--lane-bg:#faf2eb}
+.rc-lane--checked_in{--lane:#986f68;--lane-bg:#f4e7df}
+.rc-lane--serving{--lane:#a77567;--lane-bg:#f3e4dc}
+.rc-lane--completed{--lane:#648467;--lane-bg:#edf1e8}
+.rc-lane--closed{--lane:#95675f;--lane-bg:#f2e9e5}
+.rc-lane-head{padding:9px 7px;gap:5px;min-height:45px}
+.rc-lane-head h3{font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.rc-lane-head svg{width:17px;height:17px;flex:none}
+.rc-lane-head span{display:grid;place-items:center;min-width:24px;height:24px;padding:0 4px;border-radius:8px;background:#fffaf7;color:var(--rc-ink);font-size:13px}
+.rc-lane-body{padding:7px;gap:7px}
+.rc-empty{min-height:80px;font-size:12px}
+.rc-empty svg{width:25px;height:25px}
+.luna-reception-shell .rc-lane .reception-flow__item{padding:9px;gap:7px;border-radius:9px}
+.luna-reception-shell .rc-lane .reception-flow__person strong{font-size:13px;overflow-wrap:anywhere}
+.luna-reception-shell .rc-lane .reception-flow__person>span{font-size:12px;line-height:1.65;overflow-wrap:anywhere}
+.luna-reception-shell .rc-lane .reception-flow__button,.luna-reception-shell .rc-lane .reception-flow__details{min-height:35px;font-size:11px}
+.luna-reception-shell .reception-desk-page :is(a,button):focus-visible{outline:2px solid #986f68;outline-offset:2px}
+@media(min-width:1180px) and (min-height:560px){
+ .luna-reception-shell .rc-board{grid-auto-columns:minmax(145px,1fr)}
+}
+@media(max-width:1179px){
+ .luna-reception-shell .reception-overview-kpis,.luna-reception-shell .reception-overview-kpis:not(:has(.rc-completed)){grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:700px){
+ .luna-reception-shell .reception-overview-kpis,.luna-reception-shell .reception-overview-kpis:not(:has(.rc-completed)){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .luna-reception-shell .reception-week{padding:8px}
+ .luna-reception-shell .reception-week__days{gap:3px}
+ .luna-reception-shell .reception-week__day{min-height:70px;padding:4px 1px}
+ .luna-reception-shell .reception-week__day .rc-day-name,.rc-day-count{font-size:10px}
+ .luna-reception-shell .reception-week__day strong{font-size:18px}
+ .luna-reception-shell .reception-desk-quick__link{min-height:44px}
+ .luna-reception-shell .rc-lane .reception-flow__button,.luna-reception-shell .rc-lane .reception-flow__details{min-height:44px}
+}
+/* Short laptop viewports must still reach every control; never clip the board. */
+@media(min-width:1180px) and (max-height:760px){
+ body.theme-app .maison-app.luna-reception-shell,body.theme-app .maison-app.luna-reception-shell>.maison-main{height:auto;max-height:none;min-height:100dvh;overflow:visible}
+ .luna-reception-shell #workspace-content{height:auto;overflow:visible!important}
+ .luna-reception-shell .reception-desk-page{height:auto!important;overflow:visible!important}
+ .luna-reception-shell .reception-calendar-layout{flex:1 1 auto}
+}
