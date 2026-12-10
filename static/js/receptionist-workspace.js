@@ -50,9 +50,46 @@
       search();
     });
   }
+  const modalVisible = () => document.querySelector("dialog[open]") ||
+    document.documentElement.classList.contains("app-modal-open") ||
+    Array.from(document.querySelectorAll('[aria-modal="true"]')).some(el => el.getClientRects().length && getComputedStyle(el).visibility !== "hidden");
+  const openDialog = id => {
+    const dialog = document.getElementById(id);
+    if (dialog instanceof HTMLDialogElement && !dialog.open && !modalVisible()) dialog.showModal();
+  };
+  root.addEventListener("click", event => {
+    const target = event.target.closest("[data-rw-open],[data-rw-close],[data-rw-refresh]");
+    if (target?.hasAttribute("data-rw-open")) openDialog(target.dataset.rwOpen);
+    else if (target?.hasAttribute("data-rw-close")) target.closest("dialog")?.close();
+    else if (target?.hasAttribute("data-rw-refresh")) refresh();
+    else if (event.target instanceof HTMLDialogElement && event.target.classList.contains("rw-dialog")) {
+      const rect = event.target.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) event.target.close();
+    }
+  });
+  const checklist = root.querySelector("#rw-checklist-dialog");
+  function updateProgress() {
+    if (!checklist) return;
+    const all = checklist.querySelectorAll('input[name="checked"]');
+    const done = checklist.querySelectorAll('input[name="checked"]:checked').length;
+    const bar = checklist.querySelector("[data-rw-progress]");
+    const label = checklist.querySelector("[data-rw-progress-label]");
+    if (bar && label) {
+      bar.max = all.length || 1; bar.value = done;
+      const fmt = new Intl.NumberFormat("fa-IR");
+      label.textContent = fmt.format(done) + " از " + fmt.format(all.length) + " وظیفه انجام شده";
+    }
+  }
+  checklist?.addEventListener("change", updateProgress);
+  updateProgress();
+  const auto = root.querySelector("dialog[data-rw-auto]");
+  if (auto) openDialog(auto.id);
+  else if (location.hash === "#reception-checklist") openDialog("rw-checklist-dialog");
+  else if (location.hash === "#customer-lookup") openDialog("rw-customer-dialog");
+
   async function refresh() {
     if (refreshing || document.hidden || !navigator.onLine) return;
-    if (document.querySelector('[aria-modal="true"]:not([hidden])') || document.documentElement.classList.contains("app-modal-open")) return;
+    if (modalVisible()) return;
     refreshing = true;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15000);
@@ -67,6 +104,7 @@
         refreshStatus.textContent = "روز کاری یا سالن تغییر کرده است؛ صفحه را دوباره باز کنید.";
         return;
       }
+      if (modalVisible()) return;
       for (const old of root.querySelectorAll("[data-rw-live]")) {
         const fresh = Array.from(incoming.querySelectorAll("[data-rw-live]")).find(el => el.dataset.rwLive === old.dataset.rwLive);
         if (fresh && !old.contains(document.activeElement) && !old.querySelector("form")) old.replaceWith(document.importNode(fresh, true));
