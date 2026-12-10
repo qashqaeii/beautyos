@@ -1,6 +1,7 @@
 {% extends "layouts/app_shell.html" %}
 {% load format_tags static l10n %}
 {% block shell_modifier %}sp-directory-shell{% endblock %}
+{% block receptionist_header_art %}{% include "partials/reception_editorial_art.html" with art="images/HEADER/specialists-art.webp" fallback="images/HEADER/services.webp" %}{% endblock %}
 {% block header_modifier %}sp-directory-header{% endblock %}
 {% block title %}متخصص‌ها · {{ active_salon.name }}{% endblock %}
 {% block page_title %}<span class="inline-flex items-center gap-3"><i data-lucide="users-round" class="h-7 w-7 shrink-0" style="color:var(--color-primary);" aria-hidden="true"></i><span>متخصص‌ها</span></span>{% endblock %}

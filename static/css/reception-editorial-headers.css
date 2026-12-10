@@ -1,0 +1,43 @@
+/* Receptionist-only layered headers. New local artwork takes precedence;
+   existing tracked artwork provides graceful fallbacks until assets are published. */
+@media screen {
+.rh-receptionist :is(.rw-editorial-header,.ld-header,.rt-header,.sp-directory-header,.ro-header,.appt-month-page-head,.reception-desk-header){
+ position:relative!important;inset:auto!important;isolation:isolate;box-sizing:border-box;overflow:visible!important;
+ min-height:124px!important;height:auto!important;max-height:none!important;padding:10px 18px!important;
+ border:1px solid #efd8cf!important;border-radius:16px!important;
+ background:linear-gradient(270deg,#fff8f3e8 0%,#fff5ef60 52%,#fff5ef80 100%),url('../images/HEADER/reception-header-bg.webp') center/cover no-repeat,#f7e2d9!important;
+ box-shadow:inset 0 1px 0 #ffffffb0,0 4px 14px #9d64530d!important;
+ display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,32%) minmax(0,32%);align-items:center;gap:10px;direction:rtl;
+}
+.rh-receptionist :is(.rw-editorial-header,.ld-header,.rt-header,.sp-directory-header,.ro-header,.appt-month-page-head,.reception-desk-header)::before,
+.rh-receptionist :is(.rw-editorial-header,.ld-header,.rt-header,.sp-directory-header,.ro-header,.appt-month-page-head,.reception-desk-header)::after{content:none!important;display:none!important}
+.rh-receptionist .rh-art{grid-column:2;grid-row:1;display:block!important;align-self:center;height:104px;min-width:0;pointer-events:none;}
+
+.rh-receptionist :is(.maison-unified-header__primary,.editorial-calendar-heading,.reception-desk-header__brand){grid-column:1;grid-row:1;min-width:0;max-width:none!important;position:relative;display:flex;align-items:center;gap:8px;z-index:1}
+.rh-receptionist :is(.maison-unified-header__actions,.editorial-calendar-heading__actions,.rc-header-actions){grid-column:3;grid-row:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;min-width:0;max-width:none!important;width:auto!important;position:relative;z-index:2}
+.rh-receptionist .maison-page-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:flex-end}
+.rh-receptionist :is(.maison-page-title,.appt-month-page-head__title,.reception-desk-header__title){font-size:clamp(18px,1.8vw,24px)!important;line-height:1.4!important;font-weight:750;color:#65413f!important;margin:0!important}
+.rh-receptionist :is(.maison-page-subtitle,.editorial-calendar-heading__copy p,.reception-desk-header__copy p){font-size:12px!important;line-height:1.6!important;color:#79564a!important;white-space:normal!important;margin:4px 0 0!important}
+.rh-receptionist .maison-unified-header__copy{padding:0!important}
+.rh-receptionist .maison-page-date:empty{display:none!important}
+.rh-receptionist .reception-desk-header__bar{display:contents!important}
+.rh-receptionist .rc-header-actions{flex-direction:column;align-items:flex-end}
+.rh-receptionist .reception-desk-header__date{max-width:100%}
+.rh-receptionist .rw-header-sync{font-size:10px}
+.rh-receptionist .rh-art img{display:block;width:100%;height:100%;object-fit:contain}
+@media(min-width:1024px){
+.rh-receptionist :is(.rw-editorial-header,.ld-header,.rt-header,.sp-directory-header,.ro-header){margin:10px 40px 0!important}
+}
+@media(max-width:1199px){
+.rh-receptionist :is(.rw-editorial-header,.ld-header,.rt-header,.sp-directory-header,.ro-header,.appt-month-page-head,.reception-desk-header){grid-template-columns:minmax(0,1fr) minmax(0,40%);padding:10px 12px!important;min-height:104px!important}
+.rh-receptionist .rh-art{height:88px}
+.rh-receptionist :is(.maison-unified-header__actions,.editorial-calendar-heading__actions,.rc-header-actions){grid-column:1/-1;grid-row:2;flex-direction:row;justify-content:flex-start}
+.rh-receptionist .maison-unified-header__actions:not(:has(.maison-page-actions>*)){display:none!important}
+}
+@media(max-width:599px){
+.rh-receptionist .rh-art{height:64px}
+.rh-receptionist :is(.maison-page-title,.appt-month-page-head__title,.reception-desk-header__title){font-size:18px!important}
+.rh-receptionist :is(.maison-page-subtitle,.editorial-calendar-heading__copy p,.reception-desk-header__copy p){font-size:11px!important}
+.rh-receptionist :is(.maison-page-actions,.editorial-calendar-heading__actions,.rc-header-actions) :is(a,button){min-height:40px;white-space:normal}
+}
+}
