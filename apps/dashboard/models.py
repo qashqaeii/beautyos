@@ -47,6 +47,7 @@ class ReceptionHandover(TenantModelMixin, TimeStampedModel):
     sender = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="sent_reception_handovers")
     recipient = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="received_reception_handovers")
     day = models.DateField()
+    handover_time = models.TimeField(null=True, blank=True)
     note = models.TextField(max_length=2000)
     checklist_snapshot = models.JSONField(default=list, blank=True)
     received_at = models.DateTimeField(null=True, blank=True)
