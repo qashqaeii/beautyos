@@ -65,3 +65,29 @@ body.theme-app .maison-app.rh-receptionist :is(.maison-page-actions,.editorial-c
 body.theme-app .maison-app.rh-receptionist .rc-header-icon{display:inline-block!important;width:24px;height:24px;color:#986f68;flex:none}
 @media(min-width:1024px){body.theme-app .maison-app.rh-receptionist :is(.appt-month-page-head,.reception-desk-header){margin-inline:24px!important;width:auto!important}}
 @media(max-width:900px){body.theme-app .maison-app.rh-receptionist :is(.rw-editorial-header,.ld-header,.rt-header,.sp-directory-header,.ro-header,.appt-month-page-head,.reception-desk-header){grid-template-columns:minmax(0,1fr) minmax(0,40%);padding:8px 12px!important}.rh-receptionist .rh-art{max-height:88px}body.theme-app .maison-app.rh-receptionist :is(.maison-unified-header__actions,.editorial-calendar-heading__actions,.rc-header-actions){grid-column:1/-1;grid-row:2}}
+
+/* Reception navigation: mobile-first finishing layer, isolated by role. */
+@media(max-width:1023px){
+ body.theme-app .rh-receptionist>.maison-main{min-width:0;padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))!important;scroll-padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+ body.theme-app .rh-receptionist .maison-mobile-bar{position:fixed;inset:auto 0 0;z-index:40;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:#fffaf7f2;border-top:1px solid #e7d5cc;box-shadow:0 -5px 22px #65413f0a;backdrop-filter:blur(12px)}
+ body.theme-app .rh-receptionist .maison-mobile-bar .luna-mobile-nav{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;width:100%;max-width:560px;margin:auto;padding:0;background:transparent;border:0;box-shadow:none}
+ body.theme-app .rh-receptionist .maison-mobile-bar .maison-mobile-bar__link{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:56px;padding:5px 2px;border-radius:11px;color:#79564a;background:transparent;border:0}
+ body.theme-app .rh-receptionist .maison-mobile-bar .maison-mobile-bar__link svg{width:24px;height:24px;flex:none}
+ body.theme-app .rh-receptionist .maison-mobile-bar .maison-mobile-bar__link span{font-size:clamp(10px,2.8vw,12px);line-height:1.4;white-space:nowrap}
+ body.theme-app .rh-receptionist .maison-mobile-bar .maison-mobile-bar__link.is-active{background:#eedbd4;color:#65413f;font-weight:700}
+ body.theme-app .rh-receptionist .maison-mobile-bar .maison-mobile-bar__link:focus-visible,
+ body.theme-app .rh-receptionist .reception-more-sheet :is(a,button):focus-visible{outline:2px solid #986f68;outline-offset:-2px}
+ body.theme-app .rh-receptionist.maison-app--sheet-open .maison-mobile-bar{pointer-events:none}
+ body.theme-app .rh-receptionist .reception-more-sheet{position:fixed;inset:auto 0 0;width:100%;max-width:560px;margin-inline:auto;max-height:85dvh;overflow-y:auto;overscroll-behavior:contain;padding:10px 16px calc(18px + env(safe-area-inset-bottom,0px));background:#fffaf7;border:1px solid #e7d5cc;border-bottom:0;border-radius:22px 22px 0 0;box-shadow:0 -12px 45px #65413f22}
+ body.theme-app .rh-receptionist .reception-more-sheet .sp-more-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;color:#65413f}
+ body.theme-app .rh-receptionist .reception-more-sheet .sp-more-head h2{font-size:16px;font-weight:700}
+ body.theme-app .rh-receptionist .reception-more-sheet .sp-more-head button{display:grid;place-items:center;min-width:44px;min-height:44px;border-radius:10px;background:#f5e9e3;color:#986f68}
+ body.theme-app .rh-receptionist .reception-more-link{display:flex;align-items:center;gap:12px;min-height:50px;padding:10px 12px;background:#f8eee8;border:1px solid #eadbd2;border-radius:11px;color:#65413f}
+ body.theme-app .rh-receptionist .reception-more-link span{flex:1;min-width:0;font-size:13px}
+ body.theme-app .rh-receptionist .reception-more-link svg{width:24px;height:24px;flex:none;color:#986f68}
+ body.theme-app .rh-receptionist .reception-more-link svg:last-child{width:16px;height:16px}
+ body.theme-app .rh-receptionist .reception-more-link[aria-current="page"]{background:#eedbd4;font-weight:700}
+ body.theme-app .rh-receptionist .luna-mobile-account-sheet{background:#fffaf7;border-radius:22px 22px 0 0;max-height:85dvh;overflow-y:auto}
+ body.theme-app .rh-receptionist .luna-mobile-account-sheet :is(a,button){min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){.rh-receptionist :is(.maison-mobile-bar,.maison-sheet,.maison-sheet-backdrop){transition:none!important;animation:none!important}}
