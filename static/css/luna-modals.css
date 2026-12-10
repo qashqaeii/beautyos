@@ -1456,3 +1456,52 @@ body.theme-app .luna-modal-root .luna-modal--expense #expense-create-form :is(.s
   body.theme-app .luna-modal-root .luna-modal--expense #expense-create-form .expense-create-form__fields {grid-template-columns:minmax(0,1fr)}
   body.theme-app .luna-modal-root .luna-modal--expense .inventory-create-modal__scroll {padding:12px 13px}
 }
+
+/* Booking choices need the entire section width, not half of a half-column.
+   Preserve native select behavior and expose long selected names without clipping. */
+body.theme-app .luna-modal.appointment-booking-modal .appt-booking-fields {
+  display:grid;
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:10px;
+  align-items:start;
+}
+body.theme-app .luna-modal.appointment-booking-modal .appt-booking-fields > .customer-form-field {
+  width:100%;
+  min-width:0;
+  gap:5px;
+}
+body.theme-app .luna-modal.appointment-booking-modal .appt-booking-fields select.input-field {
+  width:100%;
+  min-height:42px;
+  padding-inline-start:10px;
+  padding-inline-end:30px;
+  font-size: .875rem;
+  text-align:start;
+}
+body.theme-app .luna-modal.appointment-booking-modal .appt-booking-fields input.appt-option-search {
+  width:100%;
+  min-height:34px;
+  height:34px;
+  padding:5px 10px;
+  font-size: .78rem;
+  background:var(--dialog-surface,#fffdfa);
+}
+body.theme-app .luna-modal.appointment-booking-modal .appt-booking-fields .appt-selected-full {
+  display:block;
+  width:100%;
+  font-size:.75rem;
+  line-height:1.65;
+  color:var(--dialog-ink,#65413f);
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+body.theme-app .luna-modal.appointment-booking-modal .appt-booking-fields .appt-selected-full[hidden] {display:none}
+body.theme-app .luna-modal-root .luna-modal.appointment-booking-modal .appt-booking-fields :is(input,select):focus-visible {
+  outline:1px solid #ab8277;
+  outline-offset:1px;
+  box-shadow:none;
+}
+@media(max-width:639px) {
+  body.theme-app .luna-modal.appointment-booking-modal .appt-booking-fields select.input-field,
+  body.theme-app .luna-modal.appointment-booking-modal .appt-booking-fields input.appt-option-search {font-size:16px;min-height:42px}
+}
