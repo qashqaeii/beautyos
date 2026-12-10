@@ -6,16 +6,17 @@
 {% block header_modifier %}rw-editorial-header{% endblock %}
 {% block page_title %}میز کار منشی{% endblock %}
 {% block page_subtitle %}{{ today_jalali|fa_num }} · برنامه و اقدامات روزانه{% endblock %}
-{% block page_actions %}<div class="rw-header-sync"><p id="rw-refresh-status" class="rw-sync-status" role="status">به‌روزرسانی خودکار فعال است.</p><button type="button" class="rw-text-button" data-rw-refresh aria-label="به‌روزرسانی میز کار"><i data-lucide="refresh-cw" aria-hidden="true"></i></button></div>{% if can_book %}<a class="btn-primary" href="{% url 'dashboard:home' %}?book=1{% if customer_q %}&amp;customer_q={{ customer_q|urlencode }}{% endif %}"><i data-lucide="calendar-plus" aria-hidden="true"></i> ثبت نوبت</a>{% endif %}{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'css/receptionist-workspace.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-grid6"><script defer src="{% static 'js/receptionist-workspace.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}-grid6"></script>{% if can_book_appointment and appointment_form %}
+{% block page_actions %}<div class="rw-header-sync"><p id="rw-refresh-status" class="rw-sync-status" role="status">به‌روزرسانی خودکار فعال است.</p><button type="button" class="rw-text-button" data-rw-refresh aria-label="به‌روزرسانی میز کار"><i data-lucide="refresh-cw" aria-hidden="true"></i></button></div>{% if can_book %}<a class="btn-primary" data-rw-book href="{% url 'dashboard:home' %}?book=1{% if customer_q %}&amp;customer_q={{ customer_q|urlencode }}{% endif %}"><i data-lucide="calendar-plus" aria-hidden="true"></i> ثبت نوبت</a>{% endif %}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/receptionist-workspace.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-booking7"><script defer src="{% static 'js/receptionist-workspace.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}-booking7"></script>{% if can_book_appointment and appointment_form %}
 <script defer src="{% static 'js/appointment-customer-picker.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
 <script defer src="{% static 'js/time24-input.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
 {% if can_payment_create %}<script defer src="{% static 'js/appointment-deposit-preview.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>{% endif %}
 {% endif %}{% endblock %}
 {% block content %}
 <div class="receptionist-workspace" dir="rtl" data-salon="{{ active_salon.pk }}" data-day="{{ today_iso }}" data-refresh-url="{% url 'dashboard:home' %}"
-  x-data="{ createOpen: {{ create_modal_open|yesno:'true,false' }}, closeCreate() { if (!this.createOpen) return; this.createOpen = false; window.location.replace('{% url 'dashboard:home' %}'); }, bookOpen: {{ book_modal_open|yesno:'true,false' }}, closeModals() { if (!this.bookOpen) return; this.bookOpen = false; window.location.replace('{{ booking_return_path|default_if_none:""|escapejs }}' || '{% url 'dashboard:home' %}'); } }"
+  x-data="{ createOpen: {{ create_modal_open|yesno:'true,false' }}, closeCreate() { if (!this.createOpen) return; this.createOpen = false; window.location.replace('{% url 'dashboard:home' %}'); }, bookOpen: {{ book_modal_open|yesno:'true,false' }}, closeModals() { if (!this.bookOpen) return; this.bookOpen = false; const url = new URL(window.location.href); url.searchParams.delete('book'); window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash); } }"
   x-effect="document.documentElement.classList.toggle('app-modal-open', bookOpen || createOpen)"
+  @beautyos-open-reception-booking.window="if (!createOpen) { bookOpen = true; $nextTick(() => { window.dispatchEvent(new CustomEvent('beautyos-modal-opened')); }); }"
   @beautyos-close-modal.window="closeModals()"
   @beautyos-close-create-modal.window="closeCreate()"
   @keydown.escape.window="!window.__beautyosJalaliCalendarOpen && (createOpen ? closeCreate() : (bookOpen && closeModals()))">
