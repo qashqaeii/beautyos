@@ -35,7 +35,8 @@ class MemberChoice(forms.ModelChoiceField):
 
 class HandoverForm(forms.Form):
     recipient = MemberChoice(queryset=SalonMembership.objects.none(), label="تحویل به")
-    note = forms.CharField(max_length=2000, label="شرح کارهای باقی‌مانده", widget=forms.Textarea(attrs={"rows": 4}))
+    handover_time = forms.TimeField(label="ساعت تحویل شیفت", required=False, widget=forms.TimeInput(format="%H:%M", attrs={"type": "time", "step": 60}))
+    note = forms.CharField(max_length=2000, label="شرح کارهای باقی‌مانده", widget=forms.Textarea(attrs={"rows": 3, "placeholder": "موارد مهم برای همکار شیفت بعدی"}))
     def __init__(self, *args, request, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["recipient"].empty_label = "انتخاب همکار"
@@ -84,7 +85,7 @@ def operations(request):
     today = timezone.localdate()
     handovers = ReceptionHandover.scoped(salon)
     tasks = ReceptionTask.scoped(salon)
-    handover_form = HandoverForm(request=request)
+    handover_form = HandoverForm(request=request, initial={"handover_time": timezone.localtime().time().replace(second=0, microsecond=0)})
     task_form = TaskForm(request=request, initial={"due_on": today})
     if request.method == "POST":
         action = request.POST.get("action")
@@ -97,6 +98,7 @@ def operations(request):
                         raise PermissionDenied
                     checklist = ReceptionDayChecklist.scoped(salon).filter(user=user, day=today).first()
                     ReceptionHandover.objects.create(salon=salon, sender=user, recipient=recipient.user, day=today,
+                        handover_time=handover_form.cleaned_data["handover_time"] or timezone.localtime().time().replace(second=0, microsecond=0),
                         note=handover_form.cleaned_data["note"], checklist_snapshot=checklist.checked if checklist else [])
                 messages.success(request, "گزارش تحویل ثبت شد.")
                 return redirect(reverse("dashboard:reception_operations") + "?tab=handover")
