@@ -48,3 +48,7 @@
   <i data-lucide="lock-keyhole" class="nav-lock-icon" aria-hidden="true"></i>
 </span>
 {% endif %}
+
+{% if active_membership.role == 'receptionist' and 'appointment.view' in membership_permissions %}
+<a href="{% url 'dashboard:reception_operations' %}" class="nav-link {% if request.resolver_match.url_name == 'reception_operations' %}nav-link-active{% endif %}" {% if request.resolver_match.url_name == 'reception_operations' %}aria-current="page"{% endif %} title="وظایف و تحویل شیفت"><i data-lucide="clipboard-list" class="beautyos-lucide beautyos-lucide--nav" aria-hidden="true"></i><span class="nav-label">وظایف و تحویل شیفت</span></a>
+{% endif %}
