@@ -5,6 +5,10 @@ from __future__ import annotations
 from datetime import date, timedelta
 
 from django.utils import timezone
+from apps.appointments.services.scheduling import iter_day_slots
+from apps.appointments.models import Appointment
+from apps.dashboard.role_services import day_bounds
+from django.db.models import Count
 
 from apps.appointments.services.calendar_day_grid import staff_color_class
 from apps.staff.models import StaffProfile, StaffTimeOff, StaffWorkHours
@@ -49,12 +53,31 @@ def build_specialist_rows(
     today: date | None = None,
 ) -> list[dict]:
     today = today or timezone.localdate()
+    from apps.dashboard.receptionist_workspace import specialist_status_rows
+    salon = profiles[0].salon if profiles else None
+    statuses = {r["staff"].pk: r for r in specialist_status_rows(salon, today, timezone.now())} if salon else {}
+    start, end = day_bounds(today)
+    counts = dict(Appointment.scoped(salon).filter(staff_id__in=[p.pk for p in profiles], start_at__gte=start, start_at__lt=end).exclude(status__in=[Appointment.Status.CANCELLED, Appointment.Status.NO_SHOW]).values("staff_id").annotate(total=Count("pk")).values_list("staff_id", "total")) if salon else {}
     rows = []
     for profile in profiles:
         services = list(
-            profile.services.filter(is_active=True, is_deleted=False).order_by("name")
+            sorted((s for s in profile.services.all() if s.is_active and not s.is_deleted and s.salon_id == profile.salon_id), key=lambda s: s.name)
         )
         kind, today_label = today_hours_label(profile, today)
+        status = statuses.get(profile.pk, {"key": "off", "label": "غیرقابل رزرو"})
+        valid_services = [s for s in services if s.duration_minutes > 0]
+        configured = any(not h.is_closed and h.start_time < h.end_time for h in profile.work_hours.all())
+        next_slot = None
+        if profile.is_bookable and valid_services and configured:
+            duration = min(s.duration_minutes for s in valid_services)
+            for offset in range(7):
+                next_slot = next(iter(iter_day_slots(profile, today + timedelta(days=offset), duration)), None)
+                if next_slot:
+                    break
+        reason = ("رزرو غیرفعال است" if not profile.is_bookable else
+                  "خدمت قابل رزرو تعریف نشده" if not valid_services else
+                  "برنامه کاری ثبت نشده" if not configured else
+                  "در هفت روز آینده ظرفیت یافت نشد" if not next_slot else "")
         week_lines = []
         for offset in range(7):
             day = week_start + timedelta(days=offset)
@@ -91,7 +114,12 @@ def build_specialist_rows(
                 "today_kind": kind,
                 "today_label": today_label,
                 "week_lines": week_lines,
-                "can_reserve": profile.is_bookable and len(services) > 0,
+                "can_reserve": profile.is_bookable and bool(valid_services) and configured,
+                "reserve_reason": reason,
+                "next_slot": next_slot,
+                "status_key": status["key"],
+                "status_label": status["label"],
+                "appointment_count": counts.get(profile.pk, 0),
             }
         )
     return rows
