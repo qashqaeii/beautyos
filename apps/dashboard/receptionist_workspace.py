@@ -153,10 +153,10 @@ def render_receptionist_workspace(request):
     context = {
         "assistant_rows": recommendations(stats=stats, staff_rows=staff_rows, opportunities=opportunities, cash=cash, followup_count=followup_count, due_leads=due_leads, rebook_rows=rebook_rows),
         "checklist_groups": [] if refresh else checklist_context(request, today),
-        "staff_rows": staff_rows, "staff_counts": staff_counts, "updated_at": now, "opportunities": opportunities,
+        "staff_rows": staff_rows, "active_staff_rows": [row for row in staff_rows if row["key"] in ("busy", "free")][:4], "staff_counts": staff_counts, "updated_at": now, "opportunities": opportunities,
         "revisit_rows": revisit_rows, "cash": cash, "customer_q": customer_q, "customer_rows": customer_rows, "rebook_rows": rebook_rows,
         "today_iso": today.isoformat(), "today_jalali": today_jalali_label(), "stats": stats, "metrics": metrics,
-        "actions": actions, "alerts": [a for a in alerts if a["value"]],
+        "actions": actions, "alerts": [a for a in alerts if a["value"] and a["label"] not in ("پیگیری مشتریان", "مشتریان منتظر شروع خدمت", "پیگیری درخواست‌های سررسیدشده")],
         "upcoming": upcoming, "can_book": can_book, "can_customers": can_customers,
         "followup_count": followup_count,
         "followups": followups.select_related("customer")[:5],
