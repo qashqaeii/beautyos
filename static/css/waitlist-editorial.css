@@ -71,3 +71,24 @@
  #wl-new .jalali-date__calendar-btn{height:44px;min-height:44px}
  #wl-new footer :is(.btn-primary,.btn-secondary){flex:1 1 0;min-width:0;height:44px}
 }
+
+/* Match the appointment booking dialog: two equal cards, one date/time row. */
+#wl-new[open]{width:min(740px,calc(100% - 24px));max-height:92dvh}
+#wl-new .wl-dialog-body{gap:10px;padding:12px 16px}
+.wl-booking-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
+.wl-booking-pair .wl-form-section{display:grid;gap:8px;align-content:start}
+.wl-booking-pair .wl-form-section h3{margin:0}
+#wl-new .wl-form-section{padding:12px;background:#fdf8f3}
+#wl-new .wl-form-section h3 small{font-size:10px;font-weight:400;color:var(--wl-muted)}
+#wl-new .wl-field label{line-height:1.5;margin-bottom:4px}
+#wl-new .wl-field :is(input.input-field,select.input-field){height:40px;min-height:40px}
+#wl-new .jalali-date__calendar-btn{height:40px;min-height:40px;flex-basis:40px}
+#wl-new input[type=time]{direction:ltr;text-align:center;font-variant-numeric:tabular-nums}
+.wl-advanced{border:1px solid var(--wl-line);border-radius:9px;background:#f8efe9;padding:7px 10px}
+.wl-advanced summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-size:12px;font-weight:650;list-style:none}
+.wl-advanced summary::-webkit-details-marker{display:none}
+.wl-advanced summary svg{width:15px;height:15px}
+.wl-advanced[open] summary{margin-bottom:8px}
+.wl-advanced[open] summary svg{transform:rotate(180deg)}
+#wl-new footer :is(.btn-primary,.btn-secondary){flex:0 0 132px;min-width:132px;width:132px;white-space:nowrap;padding:7px 12px;line-height:1.5}
+@media(max-width:640px){.wl-booking-pair{grid-template-columns:1fr}#wl-new .wl-field :is(input.input-field,select.input-field){height:44px;min-height:44px;font-size:16px}#wl-new .jalali-date__calendar-btn{height:44px;min-height:44px}#wl-new footer :is(.btn-primary,.btn-secondary){flex:1 1 0;width:auto;min-width:0;height:44px}}
