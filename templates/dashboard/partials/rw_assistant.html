@@ -1,12 +1,20 @@
-{% load format_tags %}
-  <section class="maison-panel rw-assistant" data-rw-live="assistant" aria-labelledby="rw-assistant-title">
+{% load format_tags l10n %}
+  <section class="maison-panel rw-assistant" data-rw-live="assistant" data-rw-refresh-safe aria-labelledby="rw-assistant-title">
     <div class="rw-heading"><span class="rw-icon"><i data-lucide="sparkles" aria-hidden="true"></i></span><div><h2 id="rw-assistant-title" class="maison-panel__title">مرکز اقدامات روزانه</h2><p class="text-xs text-ink-secondary">اقدام‌های اولویت‌دار و پیگیری‌های امروز</p></div></div>
-    <div class="rw-assistant-list">
+    <div class="rw-action-summary">
+{% if can_customers %}<button type="button" data-rw-open="rw-followup-list"><strong>{{ followup_count|fa_num }}</strong><span>پیگیری مشتریان</span></button>{% endif %}
+<button type="button" data-rw-open="rw-task-inbox"><strong>{{ my_task_count|fa_num }}</strong><span>وظایف من{% if pending_tasks %} · {{ pending_tasks|fa_num }} سررسید{% endif %}</span></button>
+<button type="button" data-rw-open="rw-handover-inbox"{% if pending_handovers %} class="has-unread"{% endif %}><strong>{{ pending_handovers|fa_num }}</strong><span>تحویل تأییدنشده</span></button>
+</div>
+{% if pending_handovers %}<button type="button" class="rw-inbox-notice" data-rw-open="rw-handover-inbox"><i data-lucide="inbox" aria-hidden="true"></i><span>{{ pending_handovers|fa_num }} گزارش تحویل منتظر تأیید شماست</span><i data-lucide="chevron-left" aria-hidden="true"></i></button>{% endif %}
+<div class="rw-assistant-list">
     {% for row in assistant_rows %}{% if row.title != "بازگشت مشتری" %}
       <a href="{{ row.url }}" class="rw-recommendation"><span class="rw-priority rw-priority--{{ row.priority }}">{% if row.priority == 1 %}فوری{% elif row.priority == 2 %}مهم{% else %}پیشنهاد{% endif %}</span><span class="rw-recommendation-copy"><strong>{{ row.title }}</strong><small>{{ row.description }}</small></span><strong class="rw-count">{{ row.count|fa_num }}</strong><i data-lucide="chevron-left" aria-hidden="true"></i></a>
     {% endif %}{% endfor %}
-    {% for item in alerts %}{% if item.label == "مشتریان با بیش از ۱۰ دقیقه تأخیر" or item.label == "وظایف سررسیدشده من" or item.label == "گزارش تحویل خوانده‌نشده" or item.label == "تأیید نوبت‌های پیش رو تا پایان فردا" or item.label == "نوبت‌های لغوشده آینده امروز؛ بررسی لیست انتظار" %}<a class="rw-recommendation" href="{{ item.url }}"><i data-lucide="{{ item.icon }}" aria-hidden="true"></i><span class="rw-recommendation-copy"><strong>{{ item.label }}</strong></span><strong>{{ item.value|fa_num }}</strong><i data-lucide="chevron-left" aria-hidden="true"></i></a>{% endif %}{% endfor %}
-    {% if not assistant_rows and not alerts and not followups %}<p class="rw-empty">در حال حاضر اقدام اولویت‌داری شناسایی نشده است.</p>{% endif %}
+    {% for item in alerts %}{% if item.label == "مشتریان با بیش از ۱۰ دقیقه تأخیر" or item.label == "تأیید نوبت‌های پیش رو تا پایان فردا" %}<a class="rw-recommendation" href="{{ item.url }}"><i data-lucide="{{ item.icon }}" aria-hidden="true"></i><span class="rw-recommendation-copy"><strong>{{ item.label }}</strong></span><strong>{{ item.value|fa_num }}</strong><i data-lucide="chevron-left" aria-hidden="true"></i></a>{% endif %}{% endfor %}
+    {% if not assistant_rows and not alerts and not followups and not pending_handovers and not pending_tasks %}<p class="rw-empty">در حال حاضر اقدام اولویت‌داری شناسایی نشده است.</p>{% endif %}
     </div>
-    {% include "dashboard/partials/rw_followups.html" %}
+    {% if waitlist_count %}<a class="rw-recommendation" href="{% url 'waitlist:queue' %}"><i data-lucide="list-ordered" aria-hidden="true"></i><span class="rw-recommendation-copy"><strong>متقاضیان لیست انتظار</strong></span><strong>{{ waitlist_count|fa_num }}</strong><i data-lucide="chevron-left" aria-hidden="true"></i></a>{% endif %}
+    {% if revisit_rows %}<a class="rw-recommendation" href="#rw-revisit-anchor"><i data-lucide="calendar-clock" aria-hidden="true"></i><span class="rw-recommendation-copy"><strong>موعد مراجعه مجدد</strong><small>نمونه مشتریان واجد شرایط</small></span><strong>{{ revisit_rows|length|fa_num }}</strong><i data-lucide="chevron-left" aria-hidden="true"></i></a>{% endif %}
+    {% include "dashboard/partials/rw_action_dialogs.html" %}
   </section>
