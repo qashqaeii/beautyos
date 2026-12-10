@@ -1457,51 +1457,51 @@ body.theme-app .luna-modal-root .luna-modal--expense #expense-create-form :is(.s
   body.theme-app .luna-modal-root .luna-modal--expense .inventory-create-modal__scroll {padding:12px 13px}
 }
 
-/* Booking choices need the entire section width, not half of a half-column.
-   Preserve native select behavior and expose long selected names without clipping. */
+/* Shared booking modal: compact two-column editorial form, one control per field. */
+body.theme-app .luna-modal-root .luna-modal.appointment-booking-modal {
+  --modal-max-width:740px;
+  width:min(740px,calc(100vw - 32px));
+  max-width:calc(100vw - 32px);
+  max-height:min(90dvh,780px);
+}
+body.theme-app .luna-modal.appointment-booking-modal .appt-booking-modal__primary-pair {
+  grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:10px;
+}
 body.theme-app .luna-modal.appointment-booking-modal .appt-booking-fields {
-  display:grid;
-  grid-template-columns:minmax(0,1fr)!important;
-  gap:10px;
-  align-items:start;
+  display:grid;grid-template-columns:minmax(0,1fr)!important;gap:9px;align-items:start;
 }
 body.theme-app .luna-modal.appointment-booking-modal .appt-booking-fields > .customer-form-field {
-  width:100%;
-  min-width:0;
-  gap:5px;
+  position:relative;width:100%;min-width:0;gap:5px;
 }
-body.theme-app .luna-modal.appointment-booking-modal .appt-booking-fields select.input-field {
-  width:100%;
-  min-height:42px;
-  padding-inline-start:10px;
-  padding-inline-end:30px;
-  font-size: .875rem;
-  text-align:start;
+body.theme-app .luna-modal.appointment-booking-modal .appt-booking-fields select.appt-choice-native {
+  position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;margin:0!important;
+  opacity:0;pointer-events:none;clip-path:inset(50%);overflow:hidden;
 }
-body.theme-app .luna-modal.appointment-booking-modal .appt-booking-fields input.appt-option-search {
-  width:100%;
-  min-height:34px;
-  height:34px;
-  padding:5px 10px;
-  font-size: .78rem;
-  background:var(--dialog-surface,#fffdfa);
+.appt-choice {min-width:0;position:relative}
+body.theme-app .luna-modal.appointment-booking-modal .appt-choice-trigger {
+  display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:42px;
+  padding:9px 12px;border:1px solid var(--dialog-line,#e3d2c9);border-radius:9px;background:var(--dialog-surface,#fffdfa);
+  color:var(--dialog-ink,#65413f);font:inherit;font-size:.875rem;text-align:start;cursor:pointer;
 }
-body.theme-app .luna-modal.appointment-booking-modal .appt-booking-fields .appt-selected-full {
-  display:block;
-  width:100%;
-  font-size:.75rem;
-  line-height:1.65;
-  color:var(--dialog-ink,#65413f);
-  white-space:normal;
-  overflow-wrap:anywhere;
-}
-body.theme-app .luna-modal.appointment-booking-modal .appt-booking-fields .appt-selected-full[hidden] {display:none}
-body.theme-app .luna-modal-root .luna-modal.appointment-booking-modal .appt-booking-fields :is(input,select):focus-visible {
-  outline:1px solid #ab8277;
-  outline-offset:1px;
-  box-shadow:none;
+.appt-choice-trigger.is-placeholder {color:#826e65!important}
+.appt-choice-value {flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.65}
+.appt-choice-arrow {width:7px;height:7px;border-inline-end:1.5px solid currentColor;border-block-end:1.5px solid currentColor;transform:rotate(45deg);flex:none;margin-inline-end:3px}
+.appt-choice-trigger[aria-expanded="true"] .appt-choice-arrow {transform:rotate(225deg)}
+.appt-choice-trigger[aria-invalid="true"] {border-color:#aa5353!important}
+.appt-choice-panel {margin-top:5px;padding:7px;border:1px solid var(--dialog-line,#e3d2c9);border-radius:10px;background:var(--dialog-surface,#fffdfa);box-shadow:0 8px 20px #432b2710}
+.appt-choice-panel[hidden],.appt-choice-empty[hidden] {display:none!important}
+body.theme-app .luna-modal.appointment-booking-modal .appt-choice-search {width:100%;height:38px;min-height:38px;padding:6px 10px;font-size:.82rem;margin:0 0 5px}
+.appt-choice-list {display:grid;max-height:156px;overflow:auto;overscroll-behavior:contain}
+.appt-choice-option {display:block;min-height:36px;padding:7px 9px;border:0;border-radius:6px;background:transparent;color:var(--dialog-ink,#65413f);font:inherit;font-size:.82rem;text-align:start;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
+.appt-choice-option:hover,.appt-choice-option:focus-visible,.appt-choice-option[aria-pressed="true"] {background:#f2e5df;color:#65413f}
+.appt-choice-empty {font-size:.76rem;line-height:1.8;padding:7px;color:var(--dialog-ink,#65413f)}
+.appt-staff-unavailable {font-size:.72rem;color:#805728!important;line-height:1.7}
+body.theme-app .luna-modal-root .luna-modal.appointment-booking-modal .appt-booking-fields :is(input,select,button):focus-visible {
+  outline:1px solid #ab8277;outline-offset:2px;box-shadow:none;
 }
 @media(max-width:639px) {
-  body.theme-app .luna-modal.appointment-booking-modal .appt-booking-fields select.input-field,
-  body.theme-app .luna-modal.appointment-booking-modal .appt-booking-fields input.appt-option-search {font-size:16px;min-height:42px}
+  body.theme-app .luna-modal-root .luna-modal.appointment-booking-modal {width:calc(100vw - 20px);max-width:calc(100vw - 20px)}
+  body.theme-app .luna-modal.appointment-booking-modal .appt-booking-modal__primary-pair {grid-template-columns:minmax(0,1fr)}
+  body.theme-app .luna-modal.appointment-booking-modal .appt-choice-trigger,
+  body.theme-app .luna-modal.appointment-booking-modal .appt-choice-search {font-size:16px;min-height:44px}
 }
