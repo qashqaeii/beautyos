@@ -63,10 +63,10 @@ def render_appointments(request, profile, own):
     can_book = profile.is_bookable and has_permission(request.membership, P_APPOINTMENT_CREATE)
     context["can_book_appointment"] = can_book
     override = getattr(request, "booking_form_override", None)
-    if can_book and (filters.get("book") == "1" or override is not None):
+    if can_book:
         from apps.appointments.booking import appointment_booking_context, appointment_booking_form
         from django.urls import reverse
         form = override if override is not None else appointment_booking_form(request, locked_staff=profile)
-        context.update(appointment_booking_context(request, form=form, book_modal_open=True))
+        context.update(appointment_booking_context(request, form=form, book_modal_open=filters.get("book") == "1" or override is not None))
         context["booking_return_path"] = reverse("dashboard:specialist_section", kwargs={"section":"appointments"})
     return render(request, "dashboard/specialist_appointments.html", context)
