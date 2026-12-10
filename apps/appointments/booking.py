@@ -144,6 +144,8 @@ def appointment_booking_form(
         return form
     if initial is None:
         initial = parse_appointment_initial_from_request(request)
+    initial = dict(initial)
+    initial.setdefault("appointment_date", timezone.localdate())
     if locked_staff:
         initial["staff"] = locked_staff.pk
     return AppointmentForm(
