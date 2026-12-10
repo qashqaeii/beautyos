@@ -57,6 +57,20 @@
     const dialog = document.getElementById(id);
     if (dialog instanceof HTMLDialogElement && !dialog.open && !modalVisible()) dialog.showModal();
   };
+  // Intercept only unprefilled bookings on this workspace. Preset links retain
+  // server validation and their normal navigation fallback.
+  document.addEventListener("click", event => {
+    const link = event.target.closest("a[href]");
+    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target && link.target !== "_self") return;
+    const url = new URL(link.href, location.href);
+    const host = new URL(root.dataset.refreshUrl, location.href);
+    if (url.origin !== host.origin || url.pathname !== host.pathname || url.searchParams.get("book") !== "1") return;
+    if ([...url.searchParams.keys()].some(key => !["book", "customer_q"].includes(key))) return;
+    if (!root.querySelector("template[x-teleport]") || !document.querySelector(".appointment-booking-modal") || !window.Alpine) return;
+    if (modalVisible()) return;
+    event.preventDefault();
+    window.dispatchEvent(new CustomEvent("beautyos-open-reception-booking"));
+  });
   document.addEventListener("click", event => {
     const target = event.target.closest("[data-rw-open],[data-rw-close],[data-rw-refresh],[data-rw-switch]");
     if (target?.hasAttribute("data-rw-switch")) {
