@@ -121,7 +121,7 @@ def _finance_overview_context(
     can_settle_commission = has_permission(membership, P_COMMISSION_MANAGE)
     can_payment_create = has_permission(membership, P_PAYMENT_CREATE)
 
-    if payment_modal_open and can_payment_create and payment_form is None:
+    if can_payment_create and payment_form is None:
         payment_form = DepositEntryForm(salon=request.salon)
 
     if debt_form is None:
