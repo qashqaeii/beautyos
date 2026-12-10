@@ -75,11 +75,25 @@ def desk(request):
         queue = queue.filter(staff_id=board_staff_id)
     if board_service_id:
         queue = queue.filter(service_id=board_service_id)
+    status_options = [
+        ("pending", "در انتظار تأیید"), ("confirmed", "در انتظار ورود"),
+        ("waiting", "منتظر شروع خدمت"), ("serving", "در حال دریافت خدمت"),
+        ("completed", "تکمیل خدمت"), ("cancelled", "لغوشده"), ("no_show", "عدم حضور"),
+    ]
+    board_status = request.GET.get("status", "")
+    if board_status not in dict(status_options):
+        board_status = ""
+    if board_status in ("waiting", "serving"):
+        queue = queue.filter(status=Appointment.Status.CHECKED_IN,
+                             service_started_at__isnull=board_status == "waiting")
+    elif board_status:
+        queue = queue.filter(status=board_status)
+    ctx.update(board_status=board_status, board_status_options=status_options)
     ctx.update(day_operations(salon=request.salon, queue=queue))
     ctx["day_operations_summary"]["serving"] = queue.filter(status=Appointment.Status.CHECKED_IN, service_started_at__isnull=False).count()
     ctx.update(board_staff_options=staff_options, board_service_options=service_options,
                board_staff_id=board_staff_id, board_service_id=board_service_id,
-               board_view="list" if request.GET.get("view") == "list" else "board")
+               board_view="board" if request.GET.get("view") == "board" else "list")
     week_qs = _appointment_qs(request)
     if board_staff_id:
         week_qs = week_qs.filter(staff_id=board_staff_id)
@@ -158,7 +172,16 @@ def _return_to_desk(request):
             raise ValueError
     except (TypeError, ValueError):
         return redirect("reception:desk")
-    return redirect(reverse("reception:desk") + "?" + urlencode({"day": day.isoformat()}))
+    params = {"day": day.isoformat()}
+    for key in ("staff", "service"):
+        value = request.POST.get(key, "")
+        if value.isascii() and value.isdigit() and len(value) <= 18:
+            params[key] = value
+    if request.POST.get("view") in ("list", "board"):
+        params["view"] = request.POST["view"]
+    if request.POST.get("status") in ("pending", "confirmed", "waiting", "serving", "completed", "cancelled", "no_show"):
+        params["status"] = request.POST["status"]
+    return redirect(reverse("reception:desk") + "?" + urlencode(params))
 
 
 def _audit_transition(request, appointment, title, previous):
