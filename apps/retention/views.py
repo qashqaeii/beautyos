@@ -1,4 +1,7 @@
 from django.contrib import messages
+from django.core.paginator import Paginator
+from django.db.models import Q, OuterRef, Subquery
+from apps.appointments.models import Appointment
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
@@ -30,23 +33,42 @@ def follow_up_queue(request):
         sync_follow_up_queue(request.salon)
         messages.success(request, "صف پیگیری به‌روز شد.")
         return redirect("retention:queue")
-    items = open_queue(request.salon)
+    base = FollowUp.scoped(request.salon).filter(customer__is_deleted=False, customer__salon=request.salon)
+    queue = open_queue(request.salon)
+    today = timezone.localdate()
+    tab = request.GET.get("tab", "open")
+    if tab not in ("open", "snoozed", "done"):
+        tab = "open"
     open_item_id = _parse_open_item_id(request)
-    open_draft_note = ""
     if open_item_id:
-        open_draft_note = request.session.get(f"followup_draft_{open_item_id}", "")
-    return render(
-        request,
-        "retention/queue.html",
-        {
-            "items": items,
-            "can_marketing":has_permission(request.membership,P_MARKETING_MANAGE),
-            "snoozed_count":FollowUp.scoped(request.salon).filter(status=FollowUp.Status.SNOOZED,customer__is_deleted=False).count(),
-            "queue_count": items.count(),
-            "open_item_id": open_item_id,
-            "open_draft_note": open_draft_note,
-        },
-    )
+        tab = "open"
+    stats = {
+        "open": queue.count(),
+        "high": queue.filter(priority=FollowUp.Priority.HIGH).count(),
+        "done": base.filter(status=FollowUp.Status.DONE).count(),
+        "snoozed": base.filter(status=FollowUp.Status.SNOOZED).count(),
+    }
+    items = queue if tab == "open" else base.filter(status=tab).order_by("-updated_at", "-pk")
+    query = (request.GET.get("q") or "").strip()[:100]
+    priority = request.GET.get("priority", "")
+    if query:
+        items = items.filter(Q(customer__full_name__icontains=query) | Q(customer__phone__icontains=query) | Q(reason__icontains=query))
+    if priority in FollowUp.Priority.values:
+        items = items.filter(priority=priority)
+    else:
+        priority = ""
+    latest = Appointment.scoped(request.salon).filter(customer_id=OuterRef("customer_id"), status=Appointment.Status.COMPLETED).order_by("-start_at", "-pk")
+    items = items.select_related("customer").annotate(last_visit=Subquery(latest.values("start_at")[:1]), last_service=Subquery(latest.values("service__name")[:1]))
+    page = Paginator(items, 12).get_page(request.GET.get("page"))
+    opened = queue.filter(pk=open_item_id).select_related("customer").first() if open_item_id and 0 < open_item_id < 2**63 else None
+    return render(request, "retention/queue.html", {
+        "items": page, "page": page, "stats": stats, "tab": tab, "query": query,
+        "priority": priority, "priority_choices": FollowUp.Priority.choices,
+        "can_marketing": has_permission(request.membership, P_MARKETING_MANAGE),
+        "queue_count": stats["open"], "snoozed_count": stats["snoozed"],
+        "opened": opened, "open_item_id": opened.pk if opened else None,
+        "open_draft_note": request.session.get(f"followup_draft_{open_item_id}", "") if opened else "",
+    })
 
 
 @salon_required
