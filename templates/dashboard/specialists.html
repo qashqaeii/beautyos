@@ -1,11 +1,14 @@
 {% extends "layouts/app_shell.html" %}
-{% load format_tags static %}
+{% load format_tags static l10n %}
+{% block shell_modifier %}sp-directory-shell{% endblock %}
+{% block header_modifier %}sp-directory-header{% endblock %}
 {% block title %}متخصص‌ها · {{ active_salon.name }}{% endblock %}
 {% block page_title %}<span class="inline-flex items-center gap-3"><i data-lucide="users-round" class="h-7 w-7 shrink-0" style="color:var(--color-primary);" aria-hidden="true"></i><span>متخصص‌ها</span></span>{% endblock %}
 {% block page_subtitle %}برنامه کاری، خدمات و رزرو متخصصان سالن{% endblock %}
 {% block page_actions %}{% endblock %}
 
 {% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/specialist-directory.css' %}?v=1">
 {% if can_book_appointment and appointment_form %}
 <script defer src="{% static 'js/appointment-customer-picker.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
 <script defer src="{% static 'js/time24-input.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
@@ -33,109 +36,19 @@
   @beautyos-close-modal.window="closeModals()"
   @keydown.escape.window="bookOpen && !window.__beautyosJalaliCalendarOpen && closeModals()"
 >
-  <section class="mb-5 flex items-center justify-between gap-4 rounded-2xl border p-4 sm:p-5" style="border-color:var(--color-divider);background:var(--color-surface,white);">
-    <div class="flex min-w-0 items-center gap-3">
-      <i data-lucide="scissors" class="h-8 w-8 shrink-0" style="color:var(--color-primary);" aria-hidden="true"></i>
-      <div class="min-w-0">
-        <h2 class="text-base font-semibold text-ink">تیم متخصصان سالن</h2>
-        <p class="mt-1 text-xs text-ink-muted">برنامه امروز و دسترسی سریع به رزرو هر متخصص</p>
-      </div>
-    </div>
-    <span class="shrink-0 text-sm font-semibold tabular-nums text-ink">{{ staff_count|persian_digits }} متخصص</span>
-  </section>
-  {% if staff_rows %}
-  <div class="specialists-list dashboard-enter" role="list">
-    {% for row in staff_rows %}
-    <div
-      class="specialists-list__item {{ row.color_class }}"
-      role="listitem"
-      x-data="{ weekOpen: false }"
-    >
-      <div class="specialists-list__row">
-        <div class="specialists-list__identity">
-          {% if row.profile.avatar %}
-          <img
-            src="{{ row.profile.avatar.url }}"
-            alt=""
-            class="specialists-list__avatar"
-            width="36"
-            height="36"
-            loading="lazy"
-          />
-          {% else %}
-          <span class="specialists-list__avatar specialists-list__avatar--initials" aria-hidden="true">
-            {{ row.profile.initials }}
-          </span>
-          {% endif %}
-          <div class="specialists-list__copy min-w-0">
-            <p class="specialists-list__name">{{ row.profile.full_display_name }}</p>
-            {% if row.service_count %}
-            <p class="specialists-list__services" title="{% for s in row.services %}{{ s.name }}{% if not forloop.last %}، {% endif %}{% endfor %}">
-              {% for s in row.services %}{{ s.name }}{% if not forloop.last %}، {% endif %}{% endfor %}
-            </p>
-            {% else %}
-            <p class="specialists-list__services specialists-list__services--empty">خدمتی ثبت نشده</p>
-            {% endif %}
-          </div>
-        </div>
-
-        <p class="specialists-list__today tabular-nums specialists-list__today--{{ row.today_kind }}">
-          {{ row.today_label|persian_digits }}
-        </p>
-
-        <button
-          type="button"
-          class="specialists-list__week-btn"
-          @click="weekOpen = !weekOpen"
-          :aria-expanded="weekOpen"
-        >
-          <span>برنامهٔ هفته</span>
-          <i data-lucide="chevron-down" class="specialists-list__week-icon" :class="{ 'is-open': weekOpen }" aria-hidden="true"></i>
-        </button>
-
-        <div class="specialists-list__reserve">
-          {% if can_book_appointment %}
-          {% if row.can_reserve %}
-          <a
-            href="{% url 'dashboard:specialists' %}?book=1&amp;staff={{ row.profile.pk }}"
-            class="btn-primary specialists-list__book"
-          >رزرو نوبت</a>
-          {% else %}
-          <div class="specialists-list__reserve-disabled">
-            <button
-              type="button"
-              class="btn-primary specialists-list__book specialists-list__book--disabled"
-              disabled
-            >رزرو نوبت</button>
-            {% if not row.service_count %}
-            <p class="specialists-list__reserve-hint">برای رزرو، ابتدا خدمت تعریف کنید</p>
-            {% endif %}
-          </div>
-          {% endif %}
-          {% endif %}
-        </div>
-      </div>
-
-      <div class="specialists-list__week-panel" x-show="weekOpen" x-cloak>
-        <ul class="specialists-list__week-lines">
-          {% for line in row.week_lines %}
-          <li class="specialists-list__week-line{% if line.is_today %} is-today{% endif %}">
-            <span class="specialists-list__week-day">
-              {{ line.day_name }}
-              <span class="tabular-nums text-ink-muted">{{ line.jalali|persian_digits }}</span>
-            </span>
-            <span class="specialists-list__week-hours tabular-nums">{{ line.hours_text|persian_digits }}</span>
-          </li>
-          {% endfor %}
-        </ul>
-      </div>
-    </div>
-    {% endfor %}
-  </div>
-  {% else %}
-  <p class="specialists-empty text-sm text-ink-muted">متخصصی ثبت نشده است.</p>
-  {% endif %}
-
+<section class="sp-kpis">
+<a href="?" class="sp-kpi"><i data-lucide="users" aria-hidden="true"></i><div><strong>{{ directory_total|fa_num }}</strong><span>کل متخصصان</span></div></a>
+<a href="?state=free" class="sp-kpi sp-green"><i data-lucide="calendar-check" aria-hidden="true"></i><div><strong>{{ directory_counts.free|fa_num }}</strong><span>در شیفت، بدون خدمت فعال</span></div></a>
+<a href="?state=busy" class="sp-kpi sp-amber"><i data-lucide="scissors" aria-hidden="true"></i><div><strong>{{ directory_counts.busy|fa_num }}</strong><span>در حال خدمت</span></div></a>
+<a href="?state=off" class="sp-kpi"><i data-lucide="clock" aria-hidden="true"></i><div><strong>{{ directory_counts.off|fa_num }}</strong><span>خارج از شیفت</span></div></a>
+<a href="?state=leave" class="sp-kpi"><i data-lucide="calendar-off" aria-hidden="true"></i><div><strong>{{ directory_counts.leave|fa_num }}</strong><span>مرخصی</span></div></a>
+</section>
+<section class="sp-toolbar"><div><h2>تیم متخصصان سالن</h2><small>{{ staff_count|fa_num }} نتیجه</small></div><form method="get"><input name="q" value="{{ directory_query }}" placeholder="نام متخصص" aria-label="نام متخصص"><select name="service" aria-label="خدمت"><option value="">همه خدمات</option>{% for s in directory_services %}<option value="{{ s.pk|unlocalize }}" {% if s.pk == directory_service %}selected{% endif %}>{{ s.name }}</option>{% endfor %}</select><select name="state" aria-label="وضعیت"><option value="">همه وضعیت‌ها</option><option value="available" {% if directory_state == 'available' %}selected{% endif %}>دارای ظرفیت در هفت روز آینده</option><option value="free" {% if directory_state == 'free' %}selected{% endif %}>در شیفت، بدون خدمت فعال</option><option value="busy" {% if directory_state == 'busy' %}selected{% endif %}>در حال خدمت</option><option value="off" {% if directory_state == 'off' %}selected{% endif %}>خارج از شیفت</option><option value="leave" {% if directory_state == 'leave' %}selected{% endif %}>مرخصی</option></select><select name="view" aria-label="نوع نمایش"><option value="cards">کارتی</option><option value="list" {% if directory_view == 'list' %}selected{% endif %}>فهرستی</option></select><button class="btn-secondary">اعمال فیلتر</button></form></section>
+<div class="sp-grid{% if directory_view == 'list' %} sp-list{% endif %}">
+{% for row in staff_rows %}<article class="sp-card"><header><div class="sp-avatar">{% if row.profile.avatar %}<img src="{{ row.profile.avatar.url }}" alt="" loading="lazy">{% else %}{{ row.profile.initials }}{% endif %}</div><div class="sp-person"><h3>{{ row.profile.full_display_name }}</h3><small>{{ row.profile.title }}</small></div><span class="sp-state sp-{{ row.status_key }}">{{ row.status_label }}</span></header><div class="sp-body"><div class="sp-services">{% for s in row.services|slice:":3" %}<span>{{ s.name }}</span>{% empty %}<span>خدمتی ثبت نشده</span>{% endfor %}{% if row.service_extra %}<span>+{{ row.service_extra|fa_num }}</span>{% endif %}</div><div class="sp-info"><span>ساعات امروز</span><strong>{{ row.today_label|fa_num }}</strong></div><div class="sp-info"><span>نوبت‌های امروز</span><strong>{{ row.appointment_count|fa_num }}</strong></div><div class="sp-info"><span>نزدیک‌ترین ظرفیت (کوتاه‌ترین خدمت)</span><strong>{% if row.next_slot %}{{ row.next_slot|fa_jalali_datetime }}{% else %}—{% endif %}</strong></div>{% if row.reserve_reason %}<small class="sp-reason">{{ row.reserve_reason }}</small>{% endif %}</div><footer><button class="btn-secondary" type="button" onclick="document.getElementById('sp-week-{{ row.profile.pk|unlocalize }}').showModal()">برنامه کاری</button>{% if can_book_appointment %}{% if row.can_reserve %}<a class="btn-primary" href="{% url 'dashboard:specialists' %}?book=1&amp;staff={{ row.profile.pk|unlocalize }}">رزرو نوبت</a>{% else %}<button class="btn-primary" disabled>رزرو نوبت</button>{% endif %}{% endif %}</footer></article>
+<dialog class="sp-dialog" id="sp-week-{{ row.profile.pk|unlocalize }}" aria-labelledby="sp-title-{{ row.profile.pk|unlocalize }}"><header><div><h2 id="sp-title-{{ row.profile.pk|unlocalize }}">برنامه کاری {{ row.profile.full_display_name }}</h2><small>برنامه هفتگی و خدمات متخصص</small></div><button type="button" onclick="this.closest('dialog').close()" aria-label="بستن">×</button></header><div class="sp-dialog-body">{% for line in row.week_lines %}<div class="sp-week-row{% if line.is_today %} sp-today{% endif %}"><strong>{{ line.day_name }}</strong><span>{{ line.jalali|fa_num }}</span><span>{{ line.hours_text|fa_num }}</span></div>{% endfor %}<h3>خدمات قابل ارائه</h3><div class="sp-services">{% for s in row.services %}<span>{{ s.name }}</span>{% empty %}<span>خدمتی ثبت نشده</span>{% endfor %}</div></div><footer><button class="btn-secondary" type="button" onclick="this.closest('dialog').close()">بستن</button>{% if can_book_appointment and row.can_reserve %}<a class="btn-primary" href="{% url 'dashboard:specialists' %}?book=1&amp;staff={{ row.profile.pk|unlocalize }}">رزرو نوبت</a>{% endif %}</footer></dialog>
+{% empty %}<div class="sp-empty"><i data-lucide="users" aria-hidden="true"></i><strong>متخصصی یافت نشد</strong><a href="?">پاک کردن فیلترها</a></div>{% endfor %}
+</div>
   {% if can_book_appointment and appointment_form %}
   {% include "appointments/partials/appointment_booking_modal.html" %}
   {% endif %}
