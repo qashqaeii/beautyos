@@ -95,15 +95,18 @@ def confirm_appointment(request, pk):
 class WaitlistForm(forms.ModelForm):
     class Meta:
         model = WaitlistEntry
-        fields = ["customer", "service", "preferred_staff", "preferred_date", "time_note", "priority"]
-        labels = {"customer":"مشتری","service":"خدمت","preferred_staff":"متخصص دلخواه","preferred_date":"تاریخ ترجیحی","time_note":"توضیح زمان ترجیحی","priority":"اولویت"}
-        widgets = {"preferred_date": JalaliDateWidget(attrs={"portal_target": "#wl-new"}), "priority": forms.NumberInput(attrs={"min":1,"max":10})}
+        fields = ["customer", "service", "preferred_staff", "preferred_date", "preferred_time", "time_note", "priority"]
+        labels = {"customer":"مشتری","service":"خدمت","preferred_staff":"متخصص دلخواه","preferred_date":"تاریخ ترجیحی","preferred_time":"ساعت شروع ترجیحی","time_note":"توضیحات","priority":"اولویت"}
+        widgets = {"preferred_date": JalaliDateWidget(attrs={"portal_target": "#wl-new"}), "preferred_time": forms.TimeInput(format="%H:%M", attrs={"type":"time", "step":60}), "priority": forms.NumberInput(attrs={"min":1,"max":10})}
 
     def __init__(self, *args, salon, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["customer"].queryset = Customer.scoped(salon).filter(is_deleted=False).order_by("full_name","pk")
         self.fields["service"].queryset = Service.scoped(salon).filter(is_active=True,is_deleted=False)
         self.fields["preferred_staff"].queryset = StaffProfile.scoped(salon).filter(is_active=True,is_deleted=False,is_bookable=True)
+        self.fields["customer"].empty_label = "انتخاب مشتری"
+        self.fields["service"].empty_label = "انتخاب خدمت"
+        self.fields["preferred_staff"].empty_label = "بدون محدودیت متخصص"
         for field in self.fields.values():
             field.widget.attrs["class"] = "input-field"
 
