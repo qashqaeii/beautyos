@@ -62,6 +62,7 @@ body.theme-app .maison-app.luna-finance-shell .finance-page--debts .debt-filter>
     }
   }"
   x-effect="document.documentElement.classList.toggle('app-modal-open', paymentOpen || expenseOpen)"
+  @beautyos-open-payment.window="expenseOpen = false; paymentOpen = true; $nextTick(() => window.dispatchEvent(new CustomEvent('beautyos-modal-opened')))"
   @beautyos-close-create-modal.window="paymentOpen ? closePayment() : null"
   @keydown.escape.window="if (!window.__beautyosJalaliCalendarOpen) { if (expenseOpen) expenseOpen=false; else if (paymentOpen) closePayment() }"
 >
@@ -185,7 +186,7 @@ body.theme-app .maison-app.luna-finance-shell .finance-page--debts .debt-filter>
     <div class="finance-section-head">
       <div class="luna-finance-panel-title"><i data-lucide="receipt-text" aria-hidden="true"></i><div><h2 class="finance-section-head__title">پرداخت‌های مشتریان</h2><p>لیست پرداخت‌های ثبت‌شده توسط مشتریان سالن</p></div></div>
       {% if can_payment_create %}
-      <a href="{{ payment_return_url }}&amp;payment=1" class="btn-primary finance-section-head__cta"><i data-lucide="plus" aria-hidden="true"></i>ثبت پرداخت مشتری</a>
+      <a href="{{ payment_return_url }}&amp;payment=1" onclick="if(window.Alpine){event.preventDefault();window.dispatchEvent(new CustomEvent('beautyos-open-payment'));}" class="btn-primary finance-section-head__cta"><i data-lucide="plus" aria-hidden="true"></i>ثبت پرداخت مشتری</a>
       {% endif %}
     </div>
 
