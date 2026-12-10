@@ -1,0 +1,20 @@
+{% load format_tags %}
+  {% if cash %}
+  <section class="maison-panel rw-cash" aria-labelledby="reception-cash-title" data-rw-live="cash" data-rw-refresh-safe>
+    <div class="flex flex-wrap items-center justify-between gap-2"><h2 id="reception-cash-title" class="maison-panel__title rw-cash-heading"><i data-lucide="wallet" aria-hidden="true"></i> صندوق روزانه سالن</h2><span class="rw-cash-state {% if cash.close %}is-closed{% endif %}">{% if cash.close %}صندوق بسته شده{% else %}صندوق باز{% endif %}</span></div>
+    <div class="rw-cash-hero"><p class="text-xs text-ink-secondary">خالص دریافتی امروز (پس از استرداد)</p><strong class="rw-cash-value">{{ cash.total|fa_money }} <small>تومان</small></strong></div>
+    <div class="rw-cash-methods">
+      <div class="premium-card p-3"><span class="text-sm"><i data-lucide="banknote" aria-hidden="true"></i> نقدی</span><strong class="block">{{ cash.cash|fa_money }} تومان</strong></div>
+      <div class="premium-card p-3"><span class="text-sm"><i data-lucide="credit-card" aria-hidden="true"></i> کارت‌خوان</span><strong class="block">{{ cash.card|fa_money }} تومان</strong></div>
+      <div class="premium-card p-3"><span class="text-sm"><i data-lucide="landmark" aria-hidden="true"></i> انتقال بانکی</span><strong class="block">{{ cash.transfer|fa_money }} تومان</strong></div>
+    </div>
+    <p class="mt-3 text-sm">خدمات تکمیل‌شده امروز با مانده پرداخت: {{ cash.outstanding|fa_num }} مورد</p>
+    {% if cash.close %}<p class="text-sm mt-2">مغایرت ثبت‌شده: {{ cash.close.difference_toman|fa_money }} تومان</p>{% endif %}
+    {% if cash.changed_after_close %}<p role="status" class="text-sm mt-2">پس از بستن صندوق، دریافتی یا استرداد جدید ثبت شده است؛ گزارش را بررسی کنید.</p>{% endif %}
+    <div class="flex flex-wrap gap-2 mt-3">
+      <a class="btn-primary" href="{% url 'finance:checkout_customers' %}">دریافت وجه و فاکتور</a>
+      <button class="btn-secondary" type="button" data-rw-open="rw-cash-dialog">جزئیات صندوق</button>
+    </div>
+  <dialog id="rw-cash-dialog" class="rw-dialog" aria-labelledby="rw-cash-dialog-title"><header class="rw-dialog-head"><h2 id="rw-cash-dialog-title">جزئیات صندوق روزانه</h2><button type="button" data-rw-close aria-label="بستن"><i data-lucide="x" aria-hidden="true"></i></button></header><div class="rw-dialog-body"><p>خالص دریافتی ثبت‌شده امروز، پس از کسر استردادهای ثبت‌شده؛ نه سود سالن یا موجودی واقعی صندوق.</p><p class="mt-3">خدمات تکمیل‌شده با مانده: {{ cash.outstanding|fa_num }}</p><div class="rw-dialog-actions"><a class="btn-secondary" href="{% url 'finance:invoices' %}?range=today&amp;status=outstanding">فاکتورهای دارای مانده</a><a class="btn-primary" href="{% url 'finance:cash_close' %}">{% if cash.close %}مشاهده گزارش صندوق{% else %}بستن صندوق روزانه{% endif %}</a></div></div></dialog>
+  </section>
+  {% endif %}
