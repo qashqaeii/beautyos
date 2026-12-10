@@ -20,6 +20,7 @@ class WaitlistEntry(TenantModelMixin, TimeStampedModel):
         related_name="waitlist_entries",
     )
     preferred_date = models.DateField(null=True, blank=True)
+    preferred_time = models.TimeField(null=True, blank=True)
     time_note = models.CharField(max_length=120, blank=True)
     priority = models.PositiveSmallIntegerField(default=5)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.OPEN)
