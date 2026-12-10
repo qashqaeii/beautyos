@@ -15,3 +15,36 @@
 .ro-dialog>form{display:flex;flex-direction:column;min-height:0}.ro-body{padding:14px 16px;overflow:auto;min-height:0;overscroll-behavior:contain}.ro-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ro-field{min-width:0}.ro-wide{grid-column:1/-1}.ro-field label{display:block;font-size:12px;font-weight:650;margin-bottom:5px}.ro-field :is(input.input-field,select.input-field),.ro-readonly{box-sizing:border-box;width:100%;min-width:0;height:40px;min-height:40px;border-radius:9px;margin:0;padding:7px 11px;font-size:13px}.ro-readonly{background:#f4e8e0;display:flex;align-items:center;border:1px solid var(--ro-line)}.ro-field textarea{width:100%;resize:vertical;min-height:85px}.ro-field .jalali-date__control{display:flex;align-items:stretch;width:100%;min-width:0}.ro-field .jalali-date__display{flex:1 1 0;min-width:0;width:0}.ro-field .jalali-date__calendar-btn{flex:0 0 40px;height:40px;min-height:40px}.ro-help{font-size:11px;line-height:1.8;color:var(--ro-muted);margin-top:10px}.ro-dialog .errorlist{font-size:12px;color:#a04a43}.ro-dialog footer{border-top:1px solid var(--ro-line);justify-content:flex-end}.ro-dialog footer button{flex:0 0 132px;min-width:132px;height:40px;min-height:40px;white-space:nowrap;padding:7px 10px;border-radius:9px}
 @media(max-width:850px){.ro-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.ro-kpi{padding:9px;gap:7px}.ro-kpi strong{font-size:20px}.ro-kpi span{font-size:11px}.ro-fields{grid-template-columns:1fr}.ro-body{padding:12px}.ro-dialog footer button{flex:1;min-width:0;min-height:44px}.ro-history{grid-template-columns:1fr 1fr}.ro-table thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.ro-table,.ro-table tbody,.ro-table tr,.ro-table td{display:block;width:100%}.ro-table tr{border:1px solid var(--ro-line);border-radius:9px;margin-bottom:8px;padding:6px}.ro-table td{display:flex;justify-content:space-between;gap:8px;border:0;padding:7px;flex-wrap:wrap}.ro-table td[data-label]::before{content:attr(data-label);color:var(--ro-muted);font-size:11px}}
+
+/* Shared booking-inspired editorial rhythm, scoped to the task dialog. */
+#ro-task[open]{width:min(680px,calc(100% - 24px));max-height:92dvh}
+#ro-task .ro-body{display:grid;gap:10px;padding:12px 16px}
+.ro-form-section{padding:12px;border:1px solid var(--ro-line);border-radius:12px;background:#fdf8f3;min-width:0}
+.ro-form-section h3{font-size:13px;font-weight:700;margin:0 0 9px}
+#ro-task .ro-fields{gap:8px 12px;align-items:start}
+#ro-task .ro-field label{display:flex;justify-content:space-between;align-items:center;gap:5px;line-height:1.5;margin-bottom:4px}
+#ro-task .ro-field label small{font-size:10px;color:var(--ro-muted);font-weight:400}
+#ro-task .ro-field :is(input.input-field,select.input-field){height:40px;min-height:40px;width:100%;background:#fffdfa;border:1px solid #decac0;border-radius:9px}
+#ro-task .ro-field select{padding-inline-end:30px}
+#ro-task .ro-field input[type=time]{direction:ltr;text-align:center;font-variant-numeric:tabular-nums}
+#ro-task .jalali-date__control{display:flex;direction:rtl;align-items:stretch;width:100%;min-width:0}
+#ro-task .jalali-date__control .jalali-date__display{flex:1 1 0;width:0;min-width:0;text-align:right;border-radius:0 9px 9px 0}
+#ro-task .jalali-date__calendar-btn{flex:0 0 40px;width:40px;height:40px;min-height:40px;border-radius:9px 0 0 9px}
+#ro-task .ro-help{margin-top:5px}
+#ro-task .ro-advanced{padding:8px 10px;border:1px solid var(--ro-line);border-radius:9px;background:#f8efe9}
+.ro-advanced summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none;font-size:12px;font-weight:650}
+.ro-advanced summary::-webkit-details-marker{display:none}
+.ro-advanced summary svg{width:15px;height:15px}
+.ro-advanced[open] summary{margin-bottom:8px}
+.ro-advanced[open] summary svg{transform:rotate(180deg)}
+#ro-task textarea{min-height:62px;max-width:100%;border-radius:9px}
+#ro-task footer{direction:ltr;flex-direction:row;justify-content:flex-start;background:#fffaf7}
+#ro-task footer button{direction:rtl}
+.ro-priority{display:inline-block;padding:4px 9px;border-radius:7px;font-size:11px;background:#e8eee2;color:#416347}
+.ro-priority-2{background:#f5e9d8;color:#805728}
+.ro-priority-3{background:#f3dfda;color:#963f38}
+.ro-task-time{display:block;font-size:11px;color:var(--ro-muted);margin-top:3px}
+.ro-task-note{font-size:11px;color:var(--ro-muted);margin-top:5px}
+.ro-task-note p{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px}
+#ro-task :is(input,select,textarea,button,summary):focus-visible{outline:1px solid #ab8277;outline-offset:2px;box-shadow:none}
+@media(max-width:640px){#ro-task .ro-body{padding:10px 12px}#ro-task .ro-field :is(input.input-field,select.input-field){height:44px;min-height:44px;font-size:16px}#ro-task .jalali-date__calendar-btn{height:44px;min-height:44px}#ro-task footer button{flex:1 1 0;min-width:0;height:44px}}
