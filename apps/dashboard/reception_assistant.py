@@ -30,7 +30,7 @@ def recommendations(*, stats, staff_rows, opportunities, cash, followup_count, d
         add(2, "پیگیری تسویه", "خدمات تکمیل‌شده امروز دارای مانده پرداخت هستند.", desk, cash["outstanding"])
     add(2, "تأیید نوبت‌ها", "با مشتریان دارای نوبت تأیید نشده هماهنگ کنید.", desk, stats["pending"])
     add(2, "جایگزینی ظرفیت", "نوبت لغوشده با متقاضی متناسب در لیست انتظار.", "#reception-opportunities-title", sum(bool(r["candidates"]) for r in opportunities))
-    add(3, "پیگیری درخواست‌های جدید", "تاریخ پیگیری درخواست‌ها فرا رسیده است.", reverse("dashboard:reception_leads"), due_leads)
+    add(3, "پیگیری متقاضیان", "تاریخ پیگیری متقاضیان فرا رسیده است.", reverse("dashboard:reception_leads"), due_leads)
     add(3, "بازگشت مشتری", "پیگیری‌های سررسیدشده بدون نوبت آینده.", reverse("retention:queue"), followup_count)
     add(3, "هماهنگی مراجعه بعدی", "نمونه مشتریان امروز بدون نوبت آینده.", "#rebook-title", len(rebook_rows))
     return sorted(rows, key=lambda row: row["priority"])[:6]
