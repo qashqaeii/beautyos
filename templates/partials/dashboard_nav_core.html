@@ -12,7 +12,7 @@
 
 {% endif %}
 {% if active_membership.role == 'receptionist' and 'customer.view' in membership_permissions and 'customer.create' in membership_permissions and 'customer.update' in membership_permissions %}
-<a href="{% url 'dashboard:reception_leads' %}" class="nav-link {% if request.resolver_match.url_name == 'reception_leads' %}nav-link-active{% endif %}" title="درخواست‌های مشتریان"><i data-lucide="inbox" class="beautyos-lucide beautyos-lucide--nav"></i><span class="nav-label">درخواست‌های مشتریان</span></a>
+<a href="{% url 'dashboard:reception_leads' %}" class="nav-link {% if request.resolver_match.url_name == 'reception_leads' %}nav-link-active{% endif %}" title="مدیریت متقاضیان"><i data-lucide="inbox" class="beautyos-lucide beautyos-lucide--nav"></i><span class="nav-label">مدیریت متقاضیان</span></a>
 {% endif %}
 {% if nav_reception %}
 <a href="{% url 'reception:desk' %}" class="nav-link {% if request.resolver_match.app_name == 'reception' %}nav-link-active{% endif %}" {% if request.resolver_match.app_name == 'reception' %}aria-current="page"{% endif %} title="میز پذیرش">
