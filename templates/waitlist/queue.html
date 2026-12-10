@@ -6,7 +6,7 @@
 {% block page_title %}لیست انتظار{% endblock %}
 {% block page_subtitle %}مدیریت ظرفیت سالن و تأیید نوبت‌ها{% endblock %}
 {% block page_actions %}<a class="btn-primary" href="?new=1"><i data-lucide="plus" aria-hidden="true"></i> درخواست جدید</a>{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'css/waitlist-editorial.css' %}?v=1"><script defer src="{% static 'js/waitlist-editorial.js' %}?v=1"></script>{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/waitlist-editorial.css' %}?v=editorial3"><script defer src="{% static 'js/waitlist-editorial.js' %}?v=editorial3"></script>{% endblock %}
 {% block content %}
 <div class="wl-page">
   {% if messages %}<div class="wl-messages" role="status">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}
@@ -44,8 +44,9 @@
     {% endif %}
   </section>
   <dialog class="wl-dialog" id="wl-new" aria-labelledby="wl-new-title" {% if form.is_bound or request.GET.new == '1' %}data-wl-auto{% endif %}>
-    <header><div><h2 id="wl-new-title">ثبت درخواست انتظار</h2><p>اطلاعات مشتری و زمان ترجیحی</p></div><button type="button" data-wl-close aria-label="بستن"><i data-lucide="x" aria-hidden="true"></i></button></header>
-    <form method="post" action="{% url 'waitlist:queue' %}">{% csrf_token %}<div class="wl-dialog-body">{{ form.non_field_errors }}<div class="wl-form-grid">{% for field in form %}<div class="wl-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}</div><p class="wl-note">اولویت از ۱ تا ۱۰ است؛ عدد بالاتر زودتر بررسی می‌شود.</p></div><footer><button class="btn-primary" type="submit">ثبت درخواست</button><button class="btn-secondary" type="button" data-wl-close>انصراف</button></footer></form>
+    <header><div class="wl-modal-heading"><span class="wl-modal-icon"><i data-lucide="calendar-plus" aria-hidden="true"></i></span><div><h2 id="wl-new-title">ثبت درخواست انتظار</h2><p>اطلاعات مشتری و زمان ترجیحی</p></div></div><button type="button" data-wl-close aria-label="بستن"><i data-lucide="x" aria-hidden="true"></i></button></header>
+    <form method="post" action="{% url 'waitlist:queue' %}">{% csrf_token %}<div class="wl-dialog-body">{{ form.non_field_errors }}<section class="wl-form-section"><h3><i data-lucide="user-round" aria-hidden="true"></i> مشتری و خدمت</h3><div class="wl-form-grid">{% for field in form %}{% if field.name == 'customer' or field.name == 'service' or field.name == 'preferred_staff' %}<div class="wl-field{% if field.name == 'customer' %} wl-field-wide{% endif %}"><label for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %}<small>اختیاری</small>{% endif %}</label>{{ field }}{{ field.errors }}</div>{% endif %}{% endfor %}</div></section>
+    <section class="wl-form-section"><h3><i data-lucide="calendar-clock" aria-hidden="true"></i> زمان و اولویت درخواست</h3><div class="wl-form-grid">{% for field in form %}{% if field.name == 'preferred_date' or field.name == 'priority' or field.name == 'time_note' %}<div class="wl-field{% if field.name == 'time_note' %} wl-field-wide{% endif %}"><label for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %}<small>اختیاری</small>{% endif %}</label>{{ field }}{{ field.errors }}{% if field.name == 'priority' %}<small class="wl-field-help">۱ تا ۱۰؛ عدد بالاتر، اولویت بیشتر</small>{% endif %}</div>{% endif %}{% endfor %}</div></section></div><footer><button class="btn-primary" type="submit">ثبت درخواست</button><button class="btn-secondary" type="button" data-wl-close>انصراف</button></footer></form>
   </dialog>
   {% for row in rows %}
   <dialog class="wl-dialog" id="wl-entry-{{ row.entry.pk|unlocalize }}" aria-labelledby="wl-entry-title-{{ row.entry.pk|unlocalize }}">
