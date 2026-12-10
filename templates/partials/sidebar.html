@@ -1,5 +1,5 @@
 <aside
-  class="theme-sidebar maison-sidebar maison-sidebar--layout maison-sidebar--premium executive-sidebar hidden shrink-0 flex-col lg:flex{% if active_membership.role == 'specialist' %} specialist-sidebar{% endif %}"
+  class="theme-sidebar maison-sidebar maison-sidebar--layout maison-sidebar--premium executive-sidebar{% if active_membership.role == 'receptionist' %} receptionist-sidebar{% endif %} hidden shrink-0 flex-col lg:flex{% if active_membership.role == 'specialist' %} specialist-sidebar{% endif %}"
   style="background: var(--color-sidebar);"
   :class="{ 'is-collapsed': sidebarCollapsed }"
 >
@@ -48,7 +48,7 @@
     {% if user.is_authenticated %}
     <button type="button" class="maison-sidebar-footer__user luna-desktop-account" x-ref="desktopAccountTrigger" aria-label="حساب کاربری" aria-haspopup="dialog" aria-controls="mobile-account-sheet" :aria-expanded="accountSheetOpen" @click="accountSheetOpen = true; $nextTick(() => $refs.mobileAccountClose.focus())">
       <span class="maison-sidebar-footer__avatar" aria-hidden="true"><i data-lucide="user-round" class="beautyos-lucide beautyos-lucide--md"></i></span>
-      <span class="maison-sidebar-footer__meta text-ink"><strong>{{ user.full_name|default:user.display_phone }}</strong><small>حساب کاربری</small></span>
+      <span class="maison-sidebar-footer__meta text-ink"><strong>{{ user.full_name|default:user.display_phone }}</strong><small>{% if active_membership.role == 'receptionist' %}منشی سالن{% else %}حساب کاربری{% endif %}</small></span>
 
     </button>
     {% if nav_salon_settings %}
