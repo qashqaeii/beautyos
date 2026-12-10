@@ -9,7 +9,6 @@
   </div>
   {% if active_membership.role == 'specialist' %}<span class="sp-editorial-art" aria-hidden="true"></span>{% endif %}
   {% if active_membership.role == 'receptionist' %}{% include "partials/reception_editorial_art.html" with art="images/HEADER/calendar-art.webp" fallback="images/HEADER/calendar.webp" %}{% endif %}
-  {% if active_membership.role == "receptionist" %}<span class="rh-art" aria-hidden="true"></span>{% endif %}
   <div class="editorial-calendar-heading__actions">
     <a class="editorial-calendar-today" href="{{ calendar_today_href }}" title="رفتن به امروز"><i data-lucide="calendar" aria-hidden="true"></i><span>امروز</span></a>
 {% if can_book_appointment %}<a class="btn-primary cs-book appt-month-day-list__book" href="?{{ month_query }}&amp;book=1"><i data-lucide="calendar-plus"></i>ثبت نوبت جدید</a>{% endif %}
