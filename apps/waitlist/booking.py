@@ -39,6 +39,8 @@ def suggested_slots(salon, entry, today, now):
         if day == today and overdue_service(salon, person.pk, now):
             continue
         for start in iter_day_slots(person, day, service.duration_minutes):
+            if entry.preferred_time and timezone.localtime(start).time() != entry.preferred_time:
+                continue
             end = start + timedelta(minutes=service.duration_minutes)
             if not customer_conflict(salon, entry.customer_id, start, end):
                 rows.append({"staff": person, "start": start, "end": end, "iso": start.isoformat()})
@@ -59,6 +61,8 @@ def book_entry(*, salon, entry_id, staff_id, start, actor):
         raise SchedulingError("تاریخ رزرو خارج از محدوده مجاز است.")
     if entry.preferred_date and entry.preferred_date != day:
         raise SchedulingError("تاریخ با درخواست مشتری مطابقت ندارد.")
+    if entry.preferred_time and timezone.localtime(start).time() != entry.preferred_time:
+        raise SchedulingError("ساعت شروع با درخواست مشتری مطابقت ندارد.")
     if entry.preferred_staff_id and entry.preferred_staff_id != staff_id:
         raise SchedulingError("متخصص با درخواست مشتری مطابقت ندارد.")
     # Keep the same staff lock order as ordinary scheduling.
