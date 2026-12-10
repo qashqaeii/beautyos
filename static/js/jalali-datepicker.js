@@ -305,7 +305,7 @@
           const height = Math.min(naturalHeight, available, sideSpace);
           const targetTop = useAbove ? r.top - gap - height : r.bottom + gap;
           const top = Math.max(topEdge, Math.min(targetTop, bottomEdge - height));
-          const left = Math.max(leftEdge, Math.min(r.left + (r.width - width)/2, rightEdge - width));
+          const left = Math.max(leftEdge, Math.min(r.left, rightEdge - width));
           this.popoverPlacement = useAbove ? "above" : "below";
           this.popoverStyle = {
             position: "absolute", right: "auto", bottom: "auto", margin: "0px",
@@ -329,7 +329,7 @@
         const height = Math.min(naturalHeight, available, Math.max(1, useAbove ? above : below));
         const targetTop = useAbove ? r.top - gap - height : r.bottom + gap;
         const top = Math.max(edge, Math.min(targetTop, window.innerHeight - edge - height));
-        const left = Math.max(edge, Math.min(r.left + (r.width - width) / 2, window.innerWidth - edge - width));
+        const left = Math.max(edge, Math.min(r.left, window.innerWidth - edge - width));
         this.popoverPlacement = useAbove ? "above" : "below";
         this.popoverStyle = {
           position: "fixed", top: `${top}px`, left: `${left}px`,
