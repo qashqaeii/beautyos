@@ -21,10 +21,11 @@ class LeadForm(forms.ModelForm):
         model = ReceptionLead
         fields = ["name", "phone", "contact_handle", "source", "requested_service", "notes", "follow_up_on"]
         labels = {"name":"نام متقاضی","phone":"موبایل","contact_handle":"شناسه ارتباطی","source":"کانال جذب","requested_service":"خدمت درخواستی","notes":"یادداشت و استعلام","follow_up_on":"تاریخ پیگیری"}
-        widgets = {"follow_up_on": JalaliDateWidget(), "notes": forms.Textarea(attrs={"rows":3})}
+        widgets = {"follow_up_on": JalaliDateWidget(attrs={"portal_target": "#lead-form"}), "notes": forms.Textarea(attrs={"rows":3})}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["source"].choices = [("", "انتخاب کانال جذب")] + list(ReceptionLead.Source.choices)
         for field in self.fields.values():
             field.widget.attrs["class"] = "input-field"
 
@@ -125,17 +126,26 @@ def _render(request, scoped, form, editing=None):
         rows = rows.filter(Q(name__icontains=q) | Q(phone__icontains=q) | Q(contact_handle__icontains=q))
     if stage in ReceptionLead.Status.values:
         rows = rows.filter(status=stage)
+    source = request.GET.get("source", "")
+    if source in ReceptionLead.Source.values:
+        rows = rows.filter(source=source)
+    else:
+        source = ""
     page = Paginator(rows.order_by("-created_at","-pk"), 20).get_page(request.GET.get("page"))
     counts = dict(scoped.values("status").annotate(n=Count("pk")).values_list("status","n"))
     can_view = has_permission(request.membership, P_APPOINTMENT_VIEW)
     rows = [{"lead": lead, "appointments": list(eligible_appointments(request.salon, lead)[:5]) if can_view and lead.status != ReceptionLead.Status.BOOKED else []} for lead in page]
     analytics = []
+    conversion = None
     if request.membership.role in (SalonMembership.Role.OWNER, SalonMembership.Role.MANAGER) and can_view:
         valid = Appointment.scoped(request.salon).filter(pk=OuterRef("appointment_id_ref"),
             status__in=[Appointment.Status.CONFIRMED, Appointment.Status.CHECKED_IN, Appointment.Status.COMPLETED])
         grouped = scoped.annotate(valid_booking=Exists(valid)).values("source").annotate(
             total=Count("pk"), converted=Count("appointment_id_ref", distinct=True, filter=Q(valid_booking=True, status=ReceptionLead.Status.BOOKED)))
+        total = scoped.count()
+        converted = scoped.annotate(valid_booking=Exists(valid)).filter(valid_booking=True, status=ReceptionLead.Status.BOOKED).values("appointment_id_ref").distinct().count()
+        conversion = round(100 * converted / total, 1) if total else None
         labels = dict(ReceptionLead.Source.choices)
         analytics = [{"source": labels.get(row["source"], row["source"]), "total": row["total"],
             "converted": row["converted"], "rate": round(100 * row["converted"] / row["total"], 1)} for row in grouped]
-    return render(request,"dashboard/reception_leads.html",{"form":form,"editing":editing,"page":page,"rows":rows,"analytics":analytics,"q":q,"stage":stage,"stages":ReceptionLead.Status.choices,"summary":[{"label":label,"count":counts.get(key,0)} for key,label in ReceptionLead.Status.choices]})
+    return render(request,"dashboard/reception_leads.html",{"form":form,"editing":editing,"page":page,"rows":rows,"analytics":analytics,"q":q,"stage":stage,"stages":ReceptionLead.Status.choices,"source":source,"sources":ReceptionLead.Source.choices,"conversion":conversion,"summary":[{"key":key,"label":label,"count":counts.get(key,0)} for key,label in ReceptionLead.Status.choices]})
