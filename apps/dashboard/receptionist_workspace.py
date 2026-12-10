@@ -129,6 +129,8 @@ def render_receptionist_workspace(request):
     upcoming = day.filter(start_at__gte=now, status__in=[status.PENDING, status.CONFIRMED]).select_related(
         "customer", "service", "staff__membership__user").order_by("start_at", "pk")[:6]
     staff_rows = specialist_status_rows(request.salon, today, now)
+    staff_rows.sort(key=lambda row: (not row["overdue"], {"busy": 0, "free": 1, "leave": 2, "off": 3}.get(row["key"], 4)))
+    staff_counts = {key: sum(row["key"] == key for row in staff_rows) for key in ("free", "busy", "off", "leave")}
     opportunities = cancellation_opportunities(request.salon, today, now) if has_permission(membership, P_WAITLIST_MANAGE) and can_customers else []
     can_cash = has_permission(membership, P_PAYMENT_CREATE) and has_permission(membership, P_PAYMENT_VIEW)
     cash = None
@@ -151,7 +153,7 @@ def render_receptionist_workspace(request):
     context = {
         "assistant_rows": recommendations(stats=stats, staff_rows=staff_rows, opportunities=opportunities, cash=cash, followup_count=followup_count, due_leads=due_leads, rebook_rows=rebook_rows),
         "checklist_groups": [] if refresh else checklist_context(request, today),
-        "staff_rows": staff_rows, "updated_at": now, "opportunities": opportunities,
+        "staff_rows": staff_rows, "staff_counts": staff_counts, "updated_at": now, "opportunities": opportunities,
         "revisit_rows": revisit_rows, "cash": cash, "customer_q": customer_q, "customer_rows": customer_rows, "rebook_rows": rebook_rows,
         "today_iso": today.isoformat(), "today_jalali": today_jalali_label(), "stats": stats, "metrics": metrics,
         "actions": actions, "alerts": [a for a in alerts if a["value"]],
