@@ -7,8 +7,9 @@ from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Q, Count
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
@@ -37,6 +38,7 @@ class HandoverForm(forms.Form):
     note = forms.CharField(max_length=2000, label="شرح کارهای باقی‌مانده", widget=forms.Textarea(attrs={"rows": 4}))
     def __init__(self, *args, request, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["recipient"].empty_label = "انتخاب همکار"
         self.fields["recipient"].queryset = eligible_members(request.salon).exclude(user=request.user).select_related("user")
         for field in self.fields.values():
             field.widget.attrs["class"] = "input-field"
@@ -45,10 +47,11 @@ class HandoverForm(forms.Form):
 class TaskForm(forms.Form):
     assignee = MemberChoice(queryset=SalonMembership.objects.none(), label="مسئول انجام")
     title = forms.CharField(max_length=160, label="عنوان وظیفه")
-    due_on = forms.DateField(label="مهلت انجام", widget=JalaliDateWidget())
+    due_on = forms.DateField(label="مهلت انجام", widget=JalaliDateWidget(attrs={"portal_target": "#ro-task"}))
     def __init__(self, *args, request, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["assignee"].queryset = eligible_members(request.salon).select_related("user")
+        self.fields["assignee"].empty_label = "انتخاب مسئول"
         self.fields["assignee"].initial = request.membership.pk
         for field in self.fields.values():
             field.widget.attrs["class"] = "input-field"
@@ -92,7 +95,7 @@ def operations(request):
                     ReceptionHandover.objects.create(salon=salon, sender=user, recipient=recipient.user, day=today,
                         note=handover_form.cleaned_data["note"], checklist_snapshot=checklist.checked if checklist else [])
                 messages.success(request, "گزارش تحویل ثبت شد.")
-                return redirect("dashboard:reception_operations")
+                return redirect(reverse("dashboard:reception_operations") + "?tab=handover")
         elif action == "task":
             task_form = TaskForm(request.POST, request=request)
             if task_form.is_valid():
@@ -107,7 +110,7 @@ def operations(request):
         elif action == "receive":
             row = get_object_or_404(handovers.filter(recipient=user), pk=_pk(request))
             handovers.filter(pk=row.pk, recipient=user, received_at__isnull=True).update(received_at=timezone.now(), updated_at=timezone.now())
-            return redirect("dashboard:reception_operations")
+            return redirect(reverse("dashboard:reception_operations") + "?tab=handover")
         elif action == "complete":
             row = get_object_or_404(tasks.filter(assignee=user), pk=_pk(request))
             tasks.filter(pk=row.pk, assignee=user, completed_at__isnull=True).update(completed_at=timezone.now(), updated_at=timezone.now())
@@ -120,7 +123,37 @@ def operations(request):
     checklists = ReceptionDayChecklist.scoped(salon)
     if not is_manager:
         checklists = checklists.filter(user=user)
+    stats = visible_tasks.aggregate(
+        opened=Count("pk", filter=Q(completed_at__isnull=True)),
+        due=Count("pk", filter=Q(completed_at__isnull=True, due_on__lte=today)),
+        completed=Count("pk", filter=Q(completed_at__date=today)),
+    )
+    stats["unread"] = handovers.filter(recipient=user, received_at__isnull=True).count()
+    tab = request.GET.get("tab", "tasks")
+    if tab not in ("tasks", "handover", "history"):
+        tab = "tasks"
+    if handover_form.is_bound:
+        tab = "handover"
+    elif task_form.is_bound:
+        tab = "tasks"
+    task_status = request.GET.get("status", "all")
+    if task_status == "open":
+        visible_tasks = visible_tasks.filter(completed_at__isnull=True)
+    elif task_status == "done":
+        visible_tasks = visible_tasks.filter(completed_at__isnull=False)
+    elif task_status == "due":
+        visible_tasks = visible_tasks.filter(completed_at__isnull=True, due_on__lte=today)
+    else:
+        task_status = "all"
+    assignees = eligible_members(salon).select_related("user").order_by("user__full_name", "pk")
+    assignee = request.GET.get("assignee", "")
+    if assignee.isascii() and assignee.isdigit() and len(assignee) <= 18:
+        visible_tasks = visible_tasks.filter(assignee_id=int(assignee))
+    else:
+        assignee = ""
     return render(request, "dashboard/reception_operations.html", {
+        "stats": stats, "active_tab": tab, "task_status": task_status,
+        "assignees": assignees, "assignee_filter": assignee,
         "handover_form": handover_form, "task_form": task_form,
         "handovers": Paginator(visible_handovers.select_related("sender","recipient").order_by("-created_at","-pk"), 15).get_page(request.GET.get("handover_page")),
         "tasks": Paginator(visible_tasks.select_related("creator","assignee").order_by("completed_at","due_on","pk"), 15).get_page(request.GET.get("task_page")),
