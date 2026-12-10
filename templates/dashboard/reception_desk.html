@@ -7,8 +7,8 @@
 <link rel="stylesheet" href="{% static 'css/reception-flow.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">
 <link rel="stylesheet" href="{% static 'css/reception-dashboard-v3.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">
 <link rel="stylesheet" href="{% static 'css/reception-calendar-polish.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">
-<script defer src="{% static 'js/reception-dashboard-v4.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
-<link rel="stylesheet" href="{% static 'css/reception-command.css' %}?v=1">
+<script defer src="{% static 'js/reception-dashboard-v4.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}-editorial2"></script>
+<link rel="stylesheet" href="{% static 'css/reception-command.css' %}?v=editorial-2">
 {% if can_book_appointment and appointment_form %}
 <script defer src="{% static 'js/appointment-customer-picker.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
 <script defer src="{% static 'js/time24-input.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
@@ -52,8 +52,8 @@
   <div class="reception-week__heading"><span>تقویم پذیرش</span><small>برای مشاهده نوبت‌ها، روز را انتخاب کنید</small></div>
   <div class="reception-week__days">
     {% for d in reception_week_days %}
-    <a class="reception-week__day{% if d.selected %} is-selected{% endif %}" href="{% url 'reception:desk' %}?day={{ d.iso }}{% if selected_service %}&amp;service={{ selected_service.pk }}{% endif %}{% if selected_slot_staff_id %}&amp;staff={{ selected_slot_staff_id }}{% endif %}" {% if d.selected %}aria-current="date"{% endif %}>
-      <span>{{ d.day|fa_weekday }}</span><strong>{{ d.jalali_day|fa_num }}</strong><small class="rc-day-count">{{ d.count|fa_num }} نوبت</small>
+    <a class="reception-week__day{% if d.selected %} is-selected{% endif %}{% if d.today %} is-today{% endif %}" href="{% url 'reception:desk' %}?day={{ d.iso }}{% if selected_service %}&amp;service={{ selected_service.pk|unlocalize }}{% endif %}{% if selected_slot_staff_id %}&amp;staff={{ selected_slot_staff_id|unlocalize }}{% endif %}" {% if d.selected %}aria-current="date"{% endif %}>
+      <span class="rc-day-name">{{ d.day|fa_weekday }}{% if d.today %}<small class="rc-today-label">امروز</small>{% endif %}</span><strong>{{ d.jalali_day|fa_num }}</strong><small class="rc-day-count{% if d.count %} has-bookings{% endif %}"><i aria-hidden="true"></i>{{ d.count|fa_num }} نوبت</small>
     </a>
     {% endfor %}
   </div>
@@ -62,15 +62,15 @@
 <section class="reception-overview-kpis" aria-label="آمار پذیرش">
   <article class="reception-overview-kpi reception-overview-kpi--featured">
     <span class="reception-overview-kpi__icon"><i data-lucide="calendar-days" aria-hidden="true"></i></span>
-    <div><span class="reception-overview-kpi__label">نوبت‌های روز</span><strong class="tabular-nums" data-count-up="{{ day_operations_summary.total }}">{{ day_operations_summary.total|fa_num }}</strong></div>
+    <div><span class="reception-overview-kpi__label">نوبت‌های روز</span><strong class="tabular-nums" data-count-up="{{ day_operations_summary.total|unlocalize }}">{{ day_operations_summary.total|fa_num }}</strong></div>
   </article>
   <article class="reception-overview-kpi">
     <span class="reception-overview-kpi__icon"><i data-lucide="hourglass" aria-hidden="true"></i></span>
-    <div><span class="reception-overview-kpi__label">در انتظار تأیید</span><strong class="tabular-nums" data-count-up="{{ day_operations_summary.pending }}">{{ day_operations_summary.pending|fa_num }}</strong></div>
+    <div><span class="reception-overview-kpi__label">در انتظار تأیید</span><strong class="tabular-nums" data-count-up="{{ day_operations_summary.pending|unlocalize }}">{{ day_operations_summary.pending|fa_num }}</strong></div>
   </article>
   <article class="reception-overview-kpi">
     <span class="reception-overview-kpi__icon"><i data-lucide="check-circle-2" aria-hidden="true"></i></span>
-    <div><span class="reception-overview-kpi__label">پذیرش‌شده</span><strong class="tabular-nums" data-count-up="{{ day_operations_summary.checked_in }}">{{ day_operations_summary.checked_in|fa_num }}</strong></div>
+    <div><span class="reception-overview-kpi__label">پذیرش‌شده</span><strong class="tabular-nums" data-count-up="{{ day_operations_summary.checked_in|unlocalize }}">{{ day_operations_summary.checked_in|fa_num }}</strong></div>
   </article>
   <article class="reception-overview-kpi"><span class="reception-overview-kpi__icon"><i data-lucide="calendar-check"></i></span><div><span class="reception-overview-kpi__label">در انتظار ورود</span><strong data-count-up="{{ day_operations_summary.confirmed|unlocalize }}">{{ day_operations_summary.confirmed|fa_num }}</strong></div></article>
   {% if can_payment_create %}<article class="reception-overview-kpi rc-completed"><span class="reception-overview-kpi__icon"><i data-lucide="badge-check"></i></span><div><span class="reception-overview-kpi__label">تکمیل‌شده</span><strong data-count-up="{{ day_operations_summary.completed|unlocalize }}">{{ day_operations_summary.completed|fa_num }}</strong></div></article>{% endif %}
@@ -93,7 +93,7 @@
     <h2 class="reception-desk-quick__title"><i data-lucide="zap" aria-hidden="true"></i>دسترسی سریع</h2>
     <div class="reception-desk-quick__row">
   {% if can_book_appointment %}
-  <a class="reception-desk-quick__link reception-desk-quick__link--primary" href="{% url 'reception:desk' %}?book=1&amp;day={{ selected_day|date:'Y-m-d' }}{% if selected_service %}&amp;service={{ selected_service.pk }}{% endif %}{% if selected_slot_staff_id %}&amp;staff={{ selected_slot_staff_id }}{% endif %}"><i data-lucide="calendar-plus" aria-hidden="true"></i><span>ثبت نوبت جدید</span></a>
+  <a class="reception-desk-quick__link reception-desk-quick__link--primary" href="{% url 'reception:desk' %}?book=1&amp;day={{ selected_day|date:'Y-m-d' }}{% if selected_service %}&amp;service={{ selected_service.pk|unlocalize }}{% endif %}{% if selected_slot_staff_id %}&amp;staff={{ selected_slot_staff_id|unlocalize }}{% endif %}"><i data-lucide="calendar-plus" aria-hidden="true"></i><span>ثبت نوبت جدید</span></a>
   {% endif %}
   {% if can_issue_invoice %}
   <a class="reception-desk-quick__link" href="{% url 'finance:checkout_customers' %}"><i data-lucide="receipt-text" aria-hidden="true"></i><span>صدور فاکتور</span></a>
@@ -120,13 +120,13 @@
     <div class="reception-flow__heading">
       <div>
         
-        <h2 id="reception-flow-title"><i data-lucide="layers-3" aria-hidden="true"></i>نوبت‌های روز انتخاب‌شده</h2>
-        <p>از تأیید نوبت تا تسویه، در یک نگاه</p>
+        <h2 id="reception-flow-title"><i data-lucide="layers-3" aria-hidden="true"></i>جریان پذیرش</h2>
+        <p>{{ selected_day|fa_jalali }} · از تأیید نوبت تا تسویه</p>
       </div>
       <span class="reception-flow__total">{{ day_operations_summary.total|fa_num }} نوبت</span>
     </div>
     <div class="reception-flow__list rc-board">
-{% for lane in reception_lanes %}<section class="rc-lane rc-lane--{{ lane.key }}"><header class="rc-lane-head"><i data-lucide="{{ lane.icon }}"></i><h3>{{ lane.title }}</h3><span>{{ lane.rows|length|fa_num }}</span></header><div class="rc-lane-body">{% for item in lane.rows %}
+{% for lane in reception_lanes %}<section class="rc-lane rc-lane--{{ lane.key }}"><header class="rc-lane-head"><i data-lucide="{{ lane.icon }}" aria-hidden="true"></i><h3>{{ lane.title }}</h3><span>{{ lane.rows|length|fa_num }}</span></header><div class="rc-lane-body">{% for item in lane.rows %}
       <article class="reception-flow__item" aria-label="نوبت {{ item.appointment.customer.full_name }}">
         <div class="reception-flow__time">
           <i data-lucide="clock-3" aria-hidden="true"></i>
