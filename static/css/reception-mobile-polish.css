@@ -1,0 +1,94 @@
+/* Reception workspace: role-scoped responsive finishing layer.
+   Native tables remain semantic; only the small-screen presentation changes. */
+body.theme-app .rh-receptionist :is(.rw-shell,.receptionist-workspace,.ld-page,.ro-page,.wl-page,.rt-page,.specialists-page,.reception-desk-page,.appt-month-page){min-width:0;overflow-wrap:anywhere}
+body.theme-app .rh-receptionist :is(.ld-table,.ro-table,.wl-table,.rt-table,.sp-table,.rc-table) td{vertical-align:middle}
+body.theme-app .rh-receptionist :is(.ld-panel,.ro-panel,.wl-panel,.rt-panel,.rw-module,.sp-card){min-width:0}
+@media (min-width:1024px){
+ body.theme-app .rh-receptionist.editorial-calendar-shell .appt-month-card__grid{grid-auto-rows:minmax(38px,1fr)}
+ body.theme-app .rh-receptionist.editorial-calendar-shell .appt-month-card__matrix{min-height:0;flex:1 1 auto}
+ body.theme-app .rh-receptionist.editorial-calendar-shell .appt-month-card{min-height:0;height:auto}
+}
+@media(max-width:1023px){
+ body.theme-app .rh-receptionist>.maison-main{width:100%;max-width:100%;height:auto!important;max-height:none!important;overflow:visible!important}
+ body.theme-app .rh-receptionist #workspace-content{min-width:0;height:auto!important;max-height:none!important;overflow:visible!important;padding-inline:12px!important}
+ body.theme-app .maison-app.rh-receptionist :is(.rw-editorial-header,.ld-header,.rt-header,.sp-directory-header,.ro-header,.appt-month-page-head,.reception-desk-header){grid-template-columns:minmax(0,1fr) minmax(0,34%)!important;grid-template-rows:auto auto;gap:8px;min-height:0!important;height:auto!important;margin:10px 12px 12px!important;padding:12px!important;width:auto!important}
+ body.theme-app .maison-app.rh-receptionist :is(.appt-month-page-head,.reception-desk-header){margin-inline:0!important}
+ body.theme-app .maison-app.rh-receptionist .rh-art{height:clamp(65px,18vw,110px)!important;max-height:none}
+ body.theme-app .maison-app.rh-receptionist :is(.maison-unified-header__actions,.editorial-calendar-heading__actions,.rc-header-actions){grid-column:1/-1;grid-row:2;display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:8px;flex-wrap:wrap}
+ body.theme-app .rh-receptionist :is(.maison-page-actions,.editorial-calendar-heading__actions,.rc-header-actions){justify-content:flex-start;max-width:100%}
+ body.theme-app .rh-receptionist :is(.btn-primary,.btn-secondary,.rc-view-switch a,.ro-tabs a,.rt-tabs a,.wl-tabs a){min-height:44px;white-space:normal;line-height:1.5}
+ body.theme-app .rh-receptionist :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea){font-size:16px;max-width:100%;min-width:0}
+ body.theme-app .rh-receptionist :is(.input-field,select.input-field){min-height:44px}
+ body.theme-app .rh-receptionist :is(.rw-kpi-grid,.ld-kpis,.ro-kpis,.wl-kpis,.rt-kpis,.sp-kpis,.cs-kpis,.rc-focused-kpis){grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ body.theme-app .rh-receptionist :is(.rw-kpi,.ld-kpi,.ro-kpi,.rt-kpi,.sp-kpi,.cs-kpis article,.reception-overview-kpi){min-width:0;min-height:72px;padding:10px}
+ body.theme-app .rh-receptionist :is(.ld-toolbar,.ro-toolbar,.rt-toolbar,.wl-toolbar,.sp-toolbar){align-items:stretch;gap:8px}
+ body.theme-app .rh-receptionist :is(.ld-filter,.ro-toolbar form,.rt-toolbar form,.wl-search,.sp-toolbar form,.rc-filter){display:flex;flex-wrap:wrap;gap:8px;width:100%;min-width:0}
+ body.theme-app .rh-receptionist :is(.ld-filter,.ro-toolbar form,.rt-toolbar form,.wl-search,.sp-toolbar form,.rc-filter)>:is(input:not([type=hidden]),select,label){flex:1 1 140px;min-width:0;max-width:100%;width:auto}
+ body.theme-app .rh-receptionist :is(.ro-tabs,.rt-tabs,.wl-tabs,.sp-switch){display:flex;flex-wrap:nowrap;overflow-x:auto;gap:5px;scrollbar-width:thin}
+ body.theme-app .rh-receptionist :is(.ro-tabs,.rt-tabs,.wl-tabs,.sp-switch)>a{flex:1 0 auto;display:flex;align-items:center;justify-content:center;white-space:nowrap;min-height:44px}
+ /* Workspace modules and quick actions */
+ body.theme-app .rh-receptionist .rw-main-grid{grid-template-columns:minmax(0,1fr)}
+ body.theme-app .rh-receptionist .rw-main-grid>.rw-module{grid-area:auto;padding:12px}
+ body.theme-app .rh-receptionist .rw-commandbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px}
+ body.theme-app .rh-receptionist .rw-commandbar>.btn-secondary{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;text-align:center;padding:8px 6px}
+ body.theme-app .rh-receptionist .rw-commandbar>.btn-secondary:last-child:nth-child(odd){grid-column:1/-1}
+ body.theme-app .rh-receptionist .rw-header-sync .rw-text-button{width:44px;height:44px}
+ body.theme-app .rh-receptionist .rw-search-form{display:flex;flex-wrap:wrap;align-items:end;gap:8px}
+ body.theme-app .rh-receptionist .rw-search-form>div{flex-basis:100%}
+ /* Reception agenda: compact horizontal week, single-column kanban on phones */
+ body.theme-app .rh-receptionist .reception-week__days{display:grid;grid-template-columns:repeat(7,minmax(64px,1fr));overflow-x:auto;gap:5px;padding-bottom:4px;scroll-snap-type:x proximity}
+ body.theme-app .rh-receptionist .reception-week__day{scroll-snap-align:start;min-height:65px}
+ body.theme-app .rh-receptionist .rc-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ body.theme-app .rh-receptionist .rc-lane{min-width:0}
+ body.theme-app .rh-receptionist .reception-flow__actions{flex-wrap:wrap;gap:6px}
+ body.theme-app .rh-receptionist .reception-flow__button{min-height:44px}
+ /* Calendar: natural height, full seven-day grid, agenda below */
+ body.theme-app .rh-receptionist.editorial-calendar-shell .appt-month-page{height:auto;min-height:0;max-height:none;overflow:visible}
+ body.theme-app .rh-receptionist.editorial-calendar-shell .appt-month-body{display:grid;grid-template-columns:minmax(0,1fr);height:auto;min-height:0;flex:none;gap:12px}
+ body.theme-app .rh-receptionist.editorial-calendar-shell :is(.appt-month-card,.appt-month-card__matrix,.appt-month-day-list){height:auto;min-height:0;max-height:none;overflow:visible}
+ body.theme-app .rh-receptionist.editorial-calendar-shell .appt-month-card__grid{grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(46px,auto);height:auto;min-height:0;gap:4px}
+ body.theme-app .rh-receptionist.editorial-calendar-shell .appt-month-card__day{min-width:0;min-height:46px;height:auto}
+ body.theme-app .rh-receptionist.editorial-calendar-shell .appt-month-card__nav{width:44px;height:44px}
+ body.theme-app .rh-receptionist.editorial-calendar-shell .appt-month-staff-filter__trigger{min-height:44px;height:auto;max-width:100%}
+ body.theme-app .rh-receptionist.editorial-calendar-shell .appt-month-day-list__items{max-height:none;overflow:visible}
+ body.theme-app .rh-receptionist.editorial-calendar-shell .appt-month-legend{display:flex;flex-wrap:wrap;gap:5px 9px}
+ body.theme-app .rh-receptionist.editorial-calendar-shell .editorial-calendar-empty{min-height:150px}
+}
+@media(max-width:700px){
+ body.theme-app .rh-receptionist :is(.ld-table-wrap,.ro-table-wrap,.wl-table-wrap,.rt-table-wrap,.sp-table-wrap,.rc-table-wrap){overflow:visible;border:0;min-width:0}
+ body.theme-app .rh-receptionist :is(.ld-table,.ro-table,.wl-table,.rt-table,.sp-table,.rc-table){display:block;width:100%;min-width:0!important}
+ body.theme-app .rh-receptionist :is(.ld-table,.ro-table,.wl-table,.rt-table,.sp-table,.rc-table) thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ body.theme-app .rh-receptionist :is(.ld-table,.ro-table,.wl-table,.rt-table,.sp-table,.rc-table) tbody{display:grid;gap:10px;width:100%}
+ body.theme-app .rh-receptionist :is(.ld-table,.ro-table,.wl-table,.rt-table,.sp-table,.rc-table) tbody tr{display:block;width:100%;min-width:0;margin:0;padding:8px 10px;border:1px solid #e7d5cc;border-radius:12px;background:#fffaf7}
+ body.theme-app .rh-receptionist :is(.ld-table,.ro-table,.wl-table,.rt-table,.sp-table,.rc-table) td[data-label]{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 10px;width:100%;padding:8px 0;border:0;border-bottom:1px solid #efe3dc;text-align:start;min-width:0;overflow-wrap:anywhere}
+ body.theme-app .rh-receptionist :is(.ld-table,.ro-table,.wl-table,.rt-table,.sp-table,.rc-table) td[data-label]::before{content:attr(data-label);font-size:11px;color:#79564a;flex:0 0 auto}
+ body.theme-app .rh-receptionist :is(.ld-table,.ro-table,.wl-table,.rt-table,.sp-table,.rc-table) td:last-child{border-bottom:0}
+ body.theme-app .rh-receptionist :is(.ld-table,.ro-table,.wl-table,.rt-table,.sp-table,.rc-table) td[colspan]{display:block;width:100%;padding:8px;border:0;text-align:center}
+ body.theme-app .rh-receptionist .sp-table-actions{display:flex;flex-wrap:wrap;gap:6px}
+ body.theme-app .rh-receptionist .ro-history{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+ body.theme-app .rh-receptionist .ro-history progress{grid-column:1/-1}
+ body.theme-app .rh-receptionist .rc-board{grid-template-columns:minmax(0,1fr)}
+ body.theme-app .rh-receptionist .sp-grid{grid-template-columns:minmax(0,1fr)}
+ body.theme-app .rh-receptionist :is(.ld-dialog,.ro-dialog,.wl-dialog,.rt-dialog,.sp-dialog,.rw-dialog)[open]{width:calc(100% - 16px);max-width:calc(100% - 16px);max-height:calc(100dvh - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));border-radius:16px}
+ body.theme-app .rh-receptionist :is(.ld-body,.ro-body,.wl-dialog-body,.rt-body,.sp-dialog-body,.rw-dialog-body){min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px}
+ body.theme-app .rh-receptionist :is(.ld-fields,.ro-fields,.wl-form-grid,.wl-booking-pair){grid-template-columns:minmax(0,1fr)}
+ body.theme-app .rh-receptionist :is(.ld-dialog,.ro-dialog,.wl-dialog,.rt-dialog,.sp-dialog,.rw-dialog) footer{flex-wrap:wrap;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+ body.theme-app .rh-receptionist :is(.ld-dialog,.ro-dialog,.wl-dialog,.rt-dialog,.sp-dialog,.rw-dialog) footer :is(a,button){flex:1 1 120px;min-width:0;min-height:44px;white-space:normal}
+ body.theme-app .rh-receptionist :is(.ld-dialog,.ro-dialog,.wl-dialog,.rt-dialog,.sp-dialog,.rw-dialog) header button{min-width:44px;min-height:44px}
+}
+/* Teleported dialogs are outside .rh-receptionist; select by body membership via :has. */
+@media(max-width:700px){
+ body.theme-app:has(.rh-receptionist) .inventory-create-modal-root :is(.appointment-booking-modal,.customer-create-modal){width:calc(100% - 16px)!important;max-width:calc(100% - 16px)!important;max-height:calc(100dvh - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important}
+ body.theme-app:has(.rh-receptionist) .inventory-create-modal-root :is(.appt-booking-modal__primary-pair,.appt-booking-fields,.appt-booking-datetime,.appt-booking-advanced__pair,.customer-form__primary-grid--modal){grid-template-columns:minmax(0,1fr)!important}
+ body.theme-app:has(.rh-receptionist) .inventory-create-modal-root :is(.appt-booking-form,.customer-form){min-height:0;min-width:0}
+ body.theme-app:has(.rh-receptionist) .inventory-create-modal-root .inventory-create-modal__scroll{min-height:0;overflow:auto;overscroll-behavior:contain}
+ body.theme-app:has(.rh-receptionist) .inventory-create-modal-root .inventory-create-modal__foot{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));gap:8px}
+ body.theme-app:has(.rh-receptionist) .inventory-create-modal-root .inventory-create-modal__foot :is(button,a){min-height:44px;flex:1 1 0;min-width:0;white-space:normal}
+ body.theme-app:has(.rh-receptionist) .inventory-create-modal-root :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea){font-size:16px;max-width:100%;min-width:0}
+}
+@media(max-width:380px){
+ body.theme-app .rh-receptionist #workspace-content{padding-inline:8px!important}
+ body.theme-app .rh-receptionist .appt-month-card__weekday{font-size:9px}
+ body.theme-app .rh-receptionist .rw-cash-methods{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){.rh-receptionist :is(.sp-card,.rw-module,.ld-kpi,.ro-kpi,.rt-kpi){animation:none!important;transition:none!important}}
