@@ -1,12 +1,10 @@
 {% load format_tags %}
   <section class="maison-panel rw-overview" data-rw-live="metrics">
-    <h2 class="maison-panel__title">سلام {{ user.full_name|default:"همکار عزیز" }}، وقت بخیر</h2>
-    <p class="text-sm text-ink-secondary mt-2">امروز {{ stats.total|fa_num }} نوبت فعال و {{ followup_count|fa_num }} پیگیری سررسیدشده دارید.</p>
+    <div class="rw-overview-heading"><h2>خلاصه امروز</h2><small>{{ stats.total|fa_num }} نوبت · {{ followup_count|fa_num }} پیگیری</small></div>
     <div class="rw-kpi-grid">
       {% for item in metrics %}
       <a href="{{ item.url }}" class="premium-card rw-kpi{% if forloop.first %} rw-kpi--featured{% endif %}">
-        <span class="rw-kpi-icon"><i data-lucide="{{ item.icon }}" aria-hidden="true"></i></span>
-        <strong class="rw-kpi-value">{{ item.value|fa_num }}</strong>
+        <span class="rw-kpi-top"><span class="rw-kpi-icon"><i data-lucide="{{ item.icon }}" aria-hidden="true"></i></span><strong class="rw-kpi-value">{{ item.value|fa_num }}</strong></span>
         <span class="rw-kpi-label">{{ item.label }}</span>
       </a>
       {% endfor %}
