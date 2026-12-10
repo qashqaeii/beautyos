@@ -194,7 +194,8 @@ def render_receptionist_workspace(request):
 def specialist_status_rows(salon, today, now):
     """Snapshot of actual service activity and configured working hours."""
     staff = list(StaffProfile.scoped(salon).filter(
-        is_active=True, is_deleted=False, is_bookable=True, membership__is_active=True, membership__salon=salon,
+        is_active=True, is_deleted=False, membership__is_active=True, membership__salon=salon,
+        membership__role=SalonMembership.Role.SPECIALIST,
     ).select_related("membership__user").order_by("display_name", "pk"))
     weekday = (today.weekday() + 2) % 7
     hours = {h.staff_id: h for h in StaffWorkHours.scoped(salon).filter(weekday=weekday)}
