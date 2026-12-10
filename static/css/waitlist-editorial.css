@@ -40,3 +40,34 @@
 .wl-contact{display:flex;gap:7px;flex-wrap:wrap}.wl-close-request{margin-top:14px;border-top:1px solid var(--wl-line);padding-top:10px;font-size:12px}.wl-close-request summary{cursor:pointer;color:#98604f}.wl-close-request p{margin:8px 0}
 @media(max-width:850px){.wl-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.wl-table th,.wl-table td{padding:9px 6px}}
 @media(max-width:640px){.wl-page .wl-panel{padding:10px}.wl-kpis article{padding:8px;gap:6px}.wl-kpis strong{font-size:20px}.wl-kpis span{font-size:11px}.wl-table thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.wl-table,.wl-table tbody,.wl-table tr,.wl-table td{display:block;width:100%}.wl-table tr{border:1px solid var(--wl-line);border-radius:10px;margin-bottom:8px;padding:6px}.wl-table td{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px;border-bottom:0}.wl-table td[data-label]::before{content:attr(data-label);font-size:11px;color:var(--wl-muted)}.wl-table td small{flex-basis:100%;text-align:end}.wl-form-grid{grid-template-columns:1fr}.wl-dialog-body{padding:12px}.wl-search input{width:100%}.wl-search{width:100%}.wl-dialog footer button{flex:1;min-width:0;min-height:44px}.wl-slots form{flex-wrap:wrap}}
+
+/* Request dialog follows the shared booking modal's editorial rhythm. */
+#wl-new[open]{width:min(680px,calc(100% - 24px));max-height:92dvh;border-radius:16px}
+#wl-new>header{background:linear-gradient(110deg,#fffaf7,#f7ebe4);padding:14px 18px}
+.wl-modal-heading{display:flex;align-items:center;gap:10px;min-width:0}
+.wl-modal-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:#f0e1d9;color:var(--wl-accent);flex:none}
+.wl-modal-icon svg{width:21px;height:21px}
+#wl-new .wl-dialog-body{display:grid;gap:10px;padding:14px 18px}
+.wl-form-section{padding:12px;border:1px solid var(--wl-line);border-radius:12px;background:#fdf8f3;min-width:0}
+.wl-form-section h3{display:flex;align-items:center;gap:7px;font-size:13px;margin:0 0 10px}
+.wl-form-section h3 svg{width:17px;height:17px;color:var(--wl-accent)}
+.wl-form-grid{gap:10px 12px;align-items:start}
+.wl-field-wide{grid-column:1/-1}
+.wl-field label{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:12px;line-height:1.6;margin-bottom:5px}
+.wl-field label small,.wl-field-help{font-size:10px;color:var(--wl-muted);font-weight:400}
+.wl-field-help{display:block;margin-top:4px}
+#wl-new .wl-field :is(input.input-field,select.input-field){box-sizing:border-box;height:42px;min-height:42px;background:#fffdfa;border:1px solid #decac0;border-radius:9px;padding:7px 11px;font-size:13px}
+#wl-new .wl-field select.input-field{padding-inline-end:30px}
+#wl-new .jalali-date__control{display:flex;align-items:stretch;min-width:0;width:100%;direction:rtl}
+#wl-new .jalali-date__control .jalali-date__display{flex:1 1 0;width:0;min-width:0;border-radius:0 9px 9px 0;text-align:right}
+#wl-new .jalali-date__calendar-btn{flex:0 0 42px;width:42px;height:42px;min-height:42px;border-radius:9px 0 0 9px}
+#wl-new .wl-field :is(input,select,button):focus-visible{outline:1px solid #ab8277;outline-offset:2px;box-shadow:none}
+#wl-new footer{justify-content:flex-end;padding:11px 18px;background:#fffaf7}
+#wl-new footer :is(.btn-primary,.btn-secondary){flex:0 1 112px;height:40px;min-height:40px;min-width:112px;border-radius:9px}
+#wl-new .jalali-date__popover--portal{box-sizing:border-box}
+@media(max-width:640px){
+ #wl-new>header,#wl-new .wl-dialog-body,#wl-new footer{padding:10px 12px}
+ #wl-new .wl-field :is(input.input-field,select.input-field){font-size:16px;height:44px;min-height:44px}
+ #wl-new .jalali-date__calendar-btn{height:44px;min-height:44px}
+ #wl-new footer :is(.btn-primary,.btn-secondary){flex:1 1 0;min-width:0;height:44px}
+}
