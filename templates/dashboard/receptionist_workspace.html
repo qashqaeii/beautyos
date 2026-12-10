@@ -1,10 +1,12 @@
 {% extends "layouts/app_shell.html" %}
 {% load static format_tags l10n %}
 {% block title %}میز کار منشی · {{ active_salon.name }}{% endblock %}
+{% block shell_modifier %}rw-shell{% endblock %}
+{% block header_modifier %}rw-editorial-header{% endblock %}
 {% block page_title %}میز کار منشی{% endblock %}
 {% block page_subtitle %}سلام {{ user.full_name|default:"همکار عزیز" }}، وقت بخیر · {{ today_jalali|fa_num }}{% endblock %}
 {% block page_actions %}{% if can_book %}<a class="btn-primary" href="{% url 'dashboard:home' %}?book=1{% if customer_q %}&amp;customer_q={{ customer_q|urlencode }}{% endif %}"><i data-lucide="calendar-plus" aria-hidden="true"></i> ثبت نوبت</a>{% endif %}{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'css/receptionist-workspace.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-compact3"><script defer src="{% static 'js/receptionist-workspace.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}-compact3"></script>{% if can_book_appointment and appointment_form %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/receptionist-workspace.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-compact4"><script defer src="{% static 'js/receptionist-workspace.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}-compact3"></script>{% if can_book_appointment and appointment_form %}
 <script defer src="{% static 'js/appointment-customer-picker.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
 <script defer src="{% static 'js/time24-input.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
 {% if can_payment_create %}<script defer src="{% static 'js/appointment-deposit-preview.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>{% endif %}
@@ -29,26 +31,17 @@
     <a class="btn-secondary" href="{% url 'dashboard:reception_operations' %}"><i data-lucide="clipboard-list" aria-hidden="true"></i> وظایف و تحویل شیفت</a>
   </section>
   <div class="rw-main-grid">
-    {% include "dashboard/partials/rw_assistant.html" %}
-    {% include "dashboard/partials/rw_appointments.html" %}
-    {% include "dashboard/partials/rw_staff.html" %}
-  {% if can_customers %}
-  <dialog class="rw-dialog" id="rw-customer-dialog" aria-labelledby="rw-customer-title" {% if customer_q and not book_modal_open and not create_modal_open %}data-rw-auto{% endif %}>
-    <header class="rw-dialog-head"><h2 id="rw-customer-title">پرونده سریع مشتری</h2><button type="button" data-rw-close aria-label="بستن"><i data-lucide="x" aria-hidden="true"></i></button></header><div class="rw-dialog-body" id="customer-lookup">
-    <form method="get" action="{% url 'dashboard:home' %}#customer-lookup" class="rw-search-form" role="search">
-      <div class="flex-1 min-w-0"><label for="reception-customer-q" class="block text-sm mb-1">نام یا شماره موبایل مشتری</label><input class="input-field w-full" id="reception-customer-q" name="customer_q" value="{{ customer_q }}" maxlength="100" minlength="2" placeholder="نام یا شماره موبایل" required></div>
-      <button type="submit" class="btn-primary"><i data-lucide="search" aria-hidden="true"></i> جستجو</button>
-      {% if customer_q %}<a class="btn-secondary" href="{% url 'dashboard:home' %}#customer-lookup">پاک کردن</a>{% endif %}
-    </form>
-    <p id="rw-search-status" class="text-xs text-ink-secondary mt-2" role="status"></p>
-    <div id="rw-customer-results" data-url="{% url 'dashboard:reception_customer_preview' %}">{% include "dashboard/partials/reception_customer_results.html" %}</div>
-  </div></dialog>
-  {% endif %}
+    <div class="rw-column">
+      {% include "dashboard/partials/rw_appointments.html" %}
+      {% include "dashboard/partials/rw_staff.html" %}
+    </div>
+    <div class="rw-column">
+      {% include "dashboard/partials/rw_assistant.html" %}
   {% if cash %}
   <section class="maison-panel rw-cash" aria-labelledby="reception-cash-title">
-    <div class="flex flex-wrap items-center justify-between gap-2"><h2 id="reception-cash-title" class="maison-panel__title">صندوق روزانه سالن</h2><span class="text-sm">{% if cash.close %}صندوق بسته شده{% else %}در انتظار بستن صندوق{% endif %}</span></div>
+    <div class="flex flex-wrap items-center justify-between gap-2"><h2 id="reception-cash-title" class="maison-panel__title">صندوق روزانه سالن</h2><span class="rw-cash-state {% if cash.close %}is-closed{% endif %}">{% if cash.close %}صندوق بسته شده{% else %}صندوق باز{% endif %}</span></div>
     <p class="text-xs text-ink-secondary">خالص دریافتی ثبت‌شده امروز (پس از استرداد)</p>
-    <strong class="block text-2xl mt-2">{{ cash.total|fa_money }} <small>تومان</small></strong>
+    <strong class="rw-cash-value block mt-2">{{ cash.total|fa_money }} <small>تومان</small></strong>
     <div class="rw-cash-methods">
       <div class="premium-card p-3"><span class="text-sm">نقدی</span><strong class="block">{{ cash.cash|fa_money }} تومان</strong></div>
       <div class="premium-card p-3"><span class="text-sm">کارت‌خوان</span><strong class="block">{{ cash.card|fa_money }} تومان</strong></div>
@@ -64,7 +57,20 @@
   <dialog id="rw-cash-dialog" class="rw-dialog" aria-labelledby="rw-cash-dialog-title"><header class="rw-dialog-head"><h2 id="rw-cash-dialog-title">جزئیات صندوق روزانه</h2><button type="button" data-rw-close aria-label="بستن"><i data-lucide="x" aria-hidden="true"></i></button></header><div class="rw-dialog-body"><p>خالص دریافتی ثبت‌شده امروز، پس از کسر استردادهای ثبت‌شده؛ نه سود سالن یا موجودی واقعی صندوق.</p><p class="mt-3">خدمات تکمیل‌شده با مانده: {{ cash.outstanding|fa_num }}</p><div class="rw-dialog-actions"><a class="btn-secondary" href="{% url 'finance:invoices' %}?range=today&amp;status=outstanding">فاکتورهای دارای مانده</a><a class="btn-primary" href="{% url 'finance:cash_close' %}">{% if cash.close %}مشاهده گزارش صندوق{% else %}بستن صندوق روزانه{% endif %}</a></div></div></dialog>
   </section>
   {% endif %}
+    </div>
   </div>
+  {% if can_customers %}
+  <dialog class="rw-dialog" id="rw-customer-dialog" aria-labelledby="rw-customer-title" {% if customer_q and not book_modal_open and not create_modal_open %}data-rw-auto{% endif %}>
+    <header class="rw-dialog-head"><h2 id="rw-customer-title">پرونده سریع مشتری</h2><button type="button" data-rw-close aria-label="بستن"><i data-lucide="x" aria-hidden="true"></i></button></header><div class="rw-dialog-body" id="customer-lookup">
+    <form method="get" action="{% url 'dashboard:home' %}#customer-lookup" class="rw-search-form" role="search">
+      <div class="flex-1 min-w-0"><label for="reception-customer-q" class="block text-sm mb-1">نام یا شماره موبایل مشتری</label><input class="input-field w-full" id="reception-customer-q" name="customer_q" value="{{ customer_q }}" maxlength="100" minlength="2" placeholder="نام یا شماره موبایل" required></div>
+      <button type="submit" class="btn-primary"><i data-lucide="search" aria-hidden="true"></i> جستجو</button>
+      {% if customer_q %}<a class="btn-secondary" href="{% url 'dashboard:home' %}#customer-lookup">پاک کردن</a>{% endif %}
+    </form>
+    <p id="rw-search-status" class="text-xs text-ink-secondary mt-2" role="status"></p>
+    <div id="rw-customer-results" data-url="{% url 'dashboard:reception_customer_preview' %}">{% include "dashboard/partials/reception_customer_results.html" %}</div>
+  </div></dialog>
+  {% endif %}
   <div data-rw-live="revisit">{% include "dashboard/partials/rw_revisit.html" %}</div>
   {% if rebook_rows %}
   <section class="maison-panel" aria-labelledby="rebook-title">
@@ -99,17 +105,6 @@
         {% if can_book %}<a class="block text-sm mt-3" href="{% url 'dashboard:home' %}?book=1&amp;service={{ row.appointment.service_id|unlocalize }}&amp;staff={{ row.appointment.staff_id|unlocalize }}&amp;start={{ row.appointment.start_at|date:'c'|urlencode }}">بررسی ظرفیت و ثبت نوبت</a>{% endif %}
       </article>
       {% endfor %}
-    </div>
-  </section>
-  {% endif %}
-  {% if can_customers %}
-  <section class="maison-panel">
-    <div class="flex items-center justify-between gap-2"><h2 class="maison-panel__title">پیگیری‌های اولویت‌دار مشتریان</h2><a class="text-sm" href="{% url 'retention:queue' %}">همه پیگیری‌ها</a></div>
-    <p class="text-xs text-ink-secondary mt-2">مشتریان دارای پیگیری سررسیدشده، بدون نوبت آینده؛ به ترتیب اولویت و مدت عدم مراجعه.</p>
-    <div class="divide-y divide-line mt-3">
-    {% for f in followups %}
-      <article class="flex flex-wrap items-center gap-3 py-3"><i data-lucide="phone-call" aria-hidden="true"></i><div class="flex-1 min-w-0"><a href="{% url 'customers:detail' pk=f.customer_id %}"><strong>{{ f.customer.full_name }}</strong></a><p class="text-sm text-ink-secondary">{{ f.reason }} · {{ f.days_since_visit|fa_num }} روز</p><span class="text-xs">اولویت: {{ f.get_priority_display }}</span></div><a class="btn-secondary" href="{% url 'retention:queue' %}?open={{ f.pk|unlocalize }}">ثبت نتیجه پیگیری</a>{% if f.customer.marketing_consent %}<a class="btn-secondary" href="tel:{{ f.customer.phone }}">تماس</a>{% endif %}</article>
-    {% empty %}<p class="text-sm text-ink-muted py-4">پیگیری سررسیدشده‌ای وجود ندارد.</p>{% endfor %}
     </div>
   </section>
   {% endif %}
