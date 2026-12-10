@@ -7,7 +7,7 @@
   aria-hidden="true"
 ></div>
 <div
-  class="maison-sheet"
+  class="maison-sheet{% if active_membership.role == 'receptionist' %} reception-more-sheet{% endif %}"
   x-show="moreSheetOpen"
   x-transition:enter="transition ease-out duration-200"
   x-transition:enter-start="translate-y-full"
@@ -15,14 +15,17 @@
   @click.outside="closeMoreSheet()"
   x-cloak
   role="dialog"
-  {% if active_membership.role == 'specialist' %}id="specialist-more-sheet" aria-modal="true" aria-labelledby="specialist-more-title" @keydown.escape.stop="closeMoreSheet()" @keydown.tab="const items = Array.from($el.querySelectorAll('a[href],button:not([disabled])')); if ($event.shiftKey && document.activeElement === items[0]) { $event.preventDefault(); items[items.length-1].focus() } else if (!$event.shiftKey && document.activeElement === items[items.length-1]) { $event.preventDefault(); items[0].focus() }"{% else %}aria-label="منوی بیشتر"{% endif %}
+  {% if active_membership.role == 'specialist' or active_membership.role == 'receptionist' %}id="specialist-more-sheet" aria-modal="true" aria-labelledby="specialist-more-title" @keydown.escape.stop="closeMoreSheet()" @keydown.tab="const items = Array.from($el.querySelectorAll('a[href],button:not([disabled])')); if ($event.shiftKey && document.activeElement === items[0]) { $event.preventDefault(); items[items.length-1].focus() } else if (!$event.shiftKey && document.activeElement === items[items.length-1]) { $event.preventDefault(); items[0].focus() }"{% else %}aria-label="منوی بیشتر"{% endif %}
 >
   <div class="maison-sheet__handle" aria-hidden="true"></div>
-  {% if active_membership.role == 'specialist' %}<header class="sp-more-head"><h2 id="specialist-more-title">فضای کاری من</h2><button type="button" x-ref="specialistMoreClose" aria-label="بستن" @click="closeMoreSheet()"><i data-lucide="x" aria-hidden="true"></i></button></header>{% else %}<h2 class="mb-4 text-base font-semibold text-ink">بیشتر</h2>{% endif %}
+  {% if active_membership.role == 'specialist' or active_membership.role == 'receptionist' %}<header class="sp-more-head"><h2 id="specialist-more-title">{% if active_membership.role == 'receptionist' %}دسترسی‌های سالن{% else %}فضای کاری من{% endif %}</h2><button type="button" x-ref="specialistMoreClose" aria-label="بستن" @click="closeMoreSheet()"><i data-lucide="x" aria-hidden="true"></i></button></header>{% else %}<h2 class="mb-4 text-base font-semibold text-ink">بیشتر</h2>{% endif %}
   <nav class="grid gap-1 text-sm">
     {% if active_membership.role == 'receptionist' %}
-    <a href="{% url 'reception:desk' %}" class="maison-sheet__link" @click="moreSheetOpen = false">میز پذیرش</a>
-    <a href="{% url 'waitlist:queue' %}" class="maison-sheet__link" @click="moreSheetOpen = false">لیست انتظار</a>
+    {% if nav_specialists %}<a href="{% url 'dashboard:specialists' %}" class="maison-sheet__link reception-more-link" {% if request.resolver_match.url_name == 'specialists' %}aria-current="page"{% endif %}><i data-lucide="sparkles" aria-hidden="true"></i><span>متخصص‌ها</span><i data-lucide="chevron-left" aria-hidden="true"></i></a>{% endif %}
+    {% if 'customer.view' in membership_permissions and 'customer.create' in membership_permissions and 'customer.update' in membership_permissions %}<a href="{% url 'dashboard:reception_leads' %}" class="maison-sheet__link reception-more-link" {% if request.resolver_match.url_name == 'reception_leads' %}aria-current="page"{% endif %}><i data-lucide="users-round" aria-hidden="true"></i><span>مدیریت متقاضیان</span><i data-lucide="chevron-left" aria-hidden="true"></i></a>{% endif %}
+    {% if 'waitlist.manage' in membership_permissions %}<a href="{% url 'waitlist:queue' %}" class="maison-sheet__link reception-more-link" {% if request.resolver_match.namespace == 'waitlist' %}aria-current="page"{% endif %}><i data-lucide="calendar-clock" aria-hidden="true"></i><span>لیست انتظار</span><i data-lucide="chevron-left" aria-hidden="true"></i></a>{% endif %}
+    {% if 'customer.view' in membership_permissions and 'customer.update' in membership_permissions %}<a href="{% url 'retention:queue' %}" class="maison-sheet__link reception-more-link" {% if request.resolver_match.namespace == 'retention' %}aria-current="page"{% endif %}><i data-lucide="headset" aria-hidden="true"></i><span>پیگیری مشتریان</span><i data-lucide="chevron-left" aria-hidden="true"></i></a>{% endif %}
+    {% if 'appointment.view' in membership_permissions %}<a href="{% url 'dashboard:reception_operations' %}" class="maison-sheet__link reception-more-link" {% if request.resolver_match.url_name == 'reception_operations' %}aria-current="page"{% endif %}><i data-lucide="file-check" aria-hidden="true"></i><span>وظایف و تحویل شیفت</span><i data-lucide="chevron-left" aria-hidden="true"></i></a>{% endif %}
     {% elif active_membership.role == 'specialist' %}
     <a href="{% url 'dashboard:specialist_section' section='customers' %}" class="maison-sheet__link sp-more-link" {% if request.resolver_match.kwargs.section == 'customers' %}aria-current="page"{% endif %}><i data-lucide="users-round" aria-hidden="true"></i><span>مشتریان من</span><i data-lucide="chevron-left" aria-hidden="true"></i></a>
 <a href="{% url 'dashboard:specialist_section' section='services' %}" class="maison-sheet__link sp-more-link" {% if request.resolver_match.kwargs.section == 'services' %}aria-current="page"{% endif %}><i data-lucide="scissors" aria-hidden="true"></i><span>خدمات من</span><i data-lucide="chevron-left" aria-hidden="true"></i></a>
