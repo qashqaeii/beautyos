@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="{% static 'css/reception-dashboard-v3.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">
 <link rel="stylesheet" href="{% static 'css/reception-calendar-polish.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">
 <script defer src="{% static 'js/reception-dashboard-v4.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}-editorial2"></script>
-<link rel="stylesheet" href="{% static 'css/reception-command.css' %}?v=focused-3">
+<link rel="stylesheet" href="{% static 'css/reception-command.css' %}?v=list-4">
 {% if can_book_appointment and appointment_form %}
 <script defer src="{% static 'js/appointment-customer-picker.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
 <script defer src="{% static 'js/time24-input.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
@@ -34,6 +34,7 @@
       this.bookOpen = false;
       const desk = new URL('{% url 'reception:desk' %}', window.location.origin);
       desk.searchParams.set('view', '{{ board_view }}');
+      {% if board_status %}desk.searchParams.set('status', '{{ board_status|escapejs }}');{% endif %}
       desk.searchParams.set('day', '{{ selected_day|date:'Y-m-d'|escapejs }}');
       {% if board_service_id %}desk.searchParams.set('service', '{{ board_service_id|escapejs }}');{% endif %}
       {% if board_staff_id %}desk.searchParams.set('staff', '{{ board_staff_id|escapejs }}');{% endif %}
@@ -53,7 +54,7 @@
   <div class="reception-week__heading"><span>تقویم پذیرش</span><small>برای مشاهده نوبت‌ها، روز را انتخاب کنید</small></div>
   <div class="reception-week__days">
     {% for d in reception_week_days %}
-    <a class="reception-week__day{% if d.selected %} is-selected{% endif %}{% if d.today %} is-today{% endif %}" href="{% url 'reception:desk' %}?day={{ d.iso }}&amp;view={{ board_view }}{% if board_service_id %}&amp;service={{ board_service_id|unlocalize }}{% endif %}{% if board_staff_id %}&amp;staff={{ board_staff_id|unlocalize }}{% endif %}" {% if d.selected %}aria-current="date"{% endif %}>
+    <a class="reception-week__day{% if d.selected %} is-selected{% endif %}{% if d.today %} is-today{% endif %}" href="{% url 'reception:desk' %}?day={{ d.iso }}&amp;view={{ board_view }}{% if board_status %}&amp;status={{ board_status }}{% endif %}{% if board_service_id %}&amp;service={{ board_service_id|unlocalize }}{% endif %}{% if board_staff_id %}&amp;staff={{ board_staff_id|unlocalize }}{% endif %}" {% if d.selected %}aria-current="date"{% endif %}>
       <span class="rc-day-name">{{ d.day|fa_weekday }}{% if d.today %}<small class="rc-today-label">امروز</small>{% endif %}</span><strong>{{ d.jalali_day|fa_num }}</strong><small class="rc-day-count{% if d.count %} has-bookings{% endif %}"><i aria-hidden="true"></i>{{ d.count|fa_num }} نوبت</small>
     </a>
     {% endfor %}
@@ -70,13 +71,42 @@
     <div class="reception-flow__heading">
       <div>
         
-        <h2 id="reception-flow-title"><i data-lucide="layers-3" aria-hidden="true"></i>جریان پذیرش</h2>
+        <h2 id="reception-flow-title"><i data-lucide="layers-3" aria-hidden="true"></i>{% if board_view == 'list' %}برنامه نوبت‌ها{% else %}جریان پذیرش{% endif %}</h2>
         <p>{{ selected_day|fa_jalali }} · از تأیید نوبت تا تکمیل خدمت</p>
       </div>
       <span class="reception-flow__total">{{ day_operations_summary.total|fa_num }} نوبت</span>
     </div>
-    <form method="get" class="rc-filter" aria-label="فیلتر نوبت‌ها"><input type="hidden" name="day" value="{{ selected_day|date:'Y-m-d' }}"><input type="hidden" name="view" value="{{ board_view }}"><label>متخصص<select name="staff" class="input-field"><option value="">همه متخصصان</option>{% for s in board_staff_options %}<option value="{{ s.pk|unlocalize }}" {% if s.pk == board_staff_id %}selected{% endif %}>{{ s.full_display_name }}</option>{% endfor %}</select></label><label>خدمت<select name="service" class="input-field"><option value="">همه خدمات</option>{% for s in board_service_options %}<option value="{{ s.pk|unlocalize }}" {% if s.pk == board_service_id %}selected{% endif %}>{{ s.name }}</option>{% endfor %}</select></label><button class="btn-secondary" type="submit">اعمال فیلتر</button><a class="rc-clear" href="?day={{ selected_day|date:'Y-m-d' }}&amp;view={{ board_view }}">پاک کردن</a><nav class="rc-view-switch" aria-label="نمای نوبت‌ها"><a href="?day={{ selected_day|date:'Y-m-d' }}&amp;view=board{% if board_staff_id %}&amp;staff={{ board_staff_id|unlocalize }}{% endif %}{% if board_service_id %}&amp;service={{ board_service_id|unlocalize }}{% endif %}" {% if board_view == 'board' %}aria-current="page"{% endif %}><i data-lucide="columns-3"></i> کانبان</a><a href="?day={{ selected_day|date:'Y-m-d' }}&amp;view=list{% if board_staff_id %}&amp;staff={{ board_staff_id|unlocalize }}{% endif %}{% if board_service_id %}&amp;service={{ board_service_id|unlocalize }}{% endif %}" {% if board_view == 'list' %}aria-current="page"{% endif %}><i data-lucide="list"></i> فهرست</a></nav></form>
-    <div class="reception-flow__list rc-board{% if board_view == 'list' %} rc-list-view{% endif %}">
+    <form method="get" class="rc-filter" aria-label="فیلتر نوبت‌ها"><input type="hidden" name="day" value="{{ selected_day|date:'Y-m-d' }}"><input type="hidden" name="view" value="{{ board_view }}"><label>متخصص<select name="staff" class="input-field"><option value="">همه متخصصان</option>{% for s in board_staff_options %}<option value="{{ s.pk|unlocalize }}" {% if s.pk == board_staff_id %}selected{% endif %}>{{ s.full_display_name }}</option>{% endfor %}</select></label><label>خدمت<select name="service" class="input-field"><option value="">همه خدمات</option>{% for s in board_service_options %}<option value="{{ s.pk|unlocalize }}" {% if s.pk == board_service_id %}selected{% endif %}>{{ s.name }}</option>{% endfor %}</select></label><label>وضعیت<select name="status" class="input-field"><option value="">همه وضعیت‌ها</option>{% for key,label in board_status_options %}<option value="{{ key }}" {% if board_status == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label><button class="btn-secondary" type="submit">اعمال فیلتر</button><a class="rc-clear" href="?day={{ selected_day|date:'Y-m-d' }}&amp;view={{ board_view }}">پاک کردن</a><nav class="rc-view-switch" aria-label="نمای نوبت‌ها"><a href="?day={{ selected_day|date:'Y-m-d' }}&amp;view=board{% if board_status %}&amp;status={{ board_status }}{% endif %}{% if board_staff_id %}&amp;staff={{ board_staff_id|unlocalize }}{% endif %}{% if board_service_id %}&amp;service={{ board_service_id|unlocalize }}{% endif %}" {% if board_view == 'board' %}aria-current="page"{% endif %}><i data-lucide="columns-3"></i> کانبان</a><a href="?day={{ selected_day|date:'Y-m-d' }}&amp;view=list{% if board_status %}&amp;status={{ board_status }}{% endif %}{% if board_staff_id %}&amp;staff={{ board_staff_id|unlocalize }}{% endif %}{% if board_service_id %}&amp;service={{ board_service_id|unlocalize }}{% endif %}" {% if board_view == 'list' %}aria-current="page"{% endif %}><i data-lucide="list"></i> فهرست</a></nav></form>
+    {% if board_view == 'list' %}
+<div class="rc-table-wrap"><table class="rc-table"><thead><tr><th>ساعت نوبت</th><th>مشتری</th><th>خدمت</th><th>متخصص</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>
+{% for item in day_operations %}<tr><td data-label="ساعت"><span class="rc-table-time" dir="ltr">{{ item.appointment.start_at|fa_time }} – {{ item.appointment.end_at|fa_time }}</span></td><td data-label="مشتری"><strong>{{ item.appointment.customer.full_name }}</strong></td><td data-label="خدمت">{{ item.appointment.service.name }}</td><td data-label="متخصص">{{ item.appointment.staff.full_display_name }}</td><td data-label="وضعیت"><span class="reception-flow__status reception-flow__status--{{ item.appointment.status }}">{% if item.appointment.status == 'checked_in' %}{% if item.appointment.service_started_at %}در حال دریافت خدمت{% else %}منتظر شروع خدمت{% endif %}{% else %}{{ item.appointment.get_status_display }}{% endif %}</span></td><td data-label="عملیات">        <div class="reception-flow__actions">
+          {% if can_confirm and item.can_confirm %}
+          <form method="post" action="{% url 'reception:confirm' pk=item.appointment.pk %}">
+            {% csrf_token %}<input type="hidden" name="view" value="{{ board_view }}"><input type="hidden" name="status" value="{{ board_status }}"><input type="hidden" name="staff" value="{{ board_staff_id|default_if_none:''|unlocalize }}"><input type="hidden" name="service" value="{{ board_service_id|default_if_none:''|unlocalize }}"><input type="hidden" name="day" value="{{ selected_day|date:'Y-m-d' }}">
+            <button type="submit" class="reception-flow__button reception-flow__button--primary">تأیید نوبت</button>
+          </form>
+          {% elif can_checkin and item.can_checkin %}
+          <form method="post" action="{% url 'reception:checkin' pk=item.appointment.pk %}">
+            {% csrf_token %}<input type="hidden" name="view" value="{{ board_view }}"><input type="hidden" name="status" value="{{ board_status }}"><input type="hidden" name="staff" value="{{ board_staff_id|default_if_none:''|unlocalize }}"><input type="hidden" name="service" value="{{ board_service_id|default_if_none:''|unlocalize }}"><input type="hidden" name="day" value="{{ selected_day|date:'Y-m-d' }}">
+            <button type="submit" class="reception-flow__button reception-flow__button--primary">ثبت ورود</button>
+          </form>
+          {% elif can_checkin and item.appointment.status == 'checked_in' and not item.appointment.service_started_at %}
+          <form method="post" action="{% url 'reception:start' pk=item.appointment.pk %}">
+            {% csrf_token %}<input type="hidden" name="view" value="{{ board_view }}"><input type="hidden" name="status" value="{{ board_status }}"><input type="hidden" name="staff" value="{{ board_staff_id|default_if_none:''|unlocalize }}"><input type="hidden" name="service" value="{{ board_service_id|default_if_none:''|unlocalize }}"><input type="hidden" name="day" value="{{ selected_day|date:'Y-m-d' }}">
+            <button type="submit" class="reception-flow__button reception-flow__button--primary">شروع خدمت</button>
+          </form>
+          {% elif can_complete and item.can_complete %}
+          <form method="post" action="{% url 'reception:complete' pk=item.appointment.pk %}">
+            {% csrf_token %}<input type="hidden" name="view" value="{{ board_view }}"><input type="hidden" name="status" value="{{ board_status }}"><input type="hidden" name="staff" value="{{ board_staff_id|default_if_none:''|unlocalize }}"><input type="hidden" name="service" value="{{ board_service_id|default_if_none:''|unlocalize }}"><input type="hidden" name="day" value="{{ selected_day|date:'Y-m-d' }}">
+            <button type="submit" class="reception-flow__button reception-flow__button--primary">تکمیل خدمت</button>
+          </form>
+          {% endif %}
+          <a class="reception-flow__details" href="{% url 'appointments:detail' pk=item.appointment.pk %}" aria-label="جزئیات نوبت {{ item.appointment.customer.full_name }}"><i data-lucide="arrow-up-left" aria-hidden="true"></i><span>جزئیات</span></a>
+        </div>
+        {% if item.appointment.status == 'completed' %}{% if can_view_invoices and item.invoice_id %}<a class="rc-invoice-link" href="{% url 'finance:invoice_detail' invoice_id=item.invoice_id %}">فاکتور این نوبت</a>{% elif can_issue_invoice and item.can_checkout %}<a class="rc-invoice-link" href="{% url 'finance:checkout' item.appointment.customer_id %}?appointment={{ item.appointment.pk|unlocalize }}">تسویه این نوبت</a>{% endif %}{% endif %}
+</td></tr>
+{% empty %}<tr><td colspan="6"><div class="rc-table-empty"><i data-lucide="calendar-check" aria-hidden="true"></i><strong>نوبتی یافت نشد</strong><p>{% if board_staff_id or board_service_id or board_status %}فیلترها را تغییر دهید یا پاک کنید.{% else %}برای روز انتخاب‌شده نوبتی ثبت نشده است.{% endif %}</p>{% if can_book_appointment %}<a class="btn-primary" href="?book=1&amp;day={{ selected_day|date:'Y-m-d' }}&amp;view=list{% if board_status %}&amp;status={{ board_status }}{% endif %}{% if board_staff_id %}&amp;staff={{ board_staff_id|unlocalize }}{% endif %}{% if board_service_id %}&amp;service={{ board_service_id|unlocalize }}{% endif %}">ثبت نوبت جدید</a>{% endif %}</div></td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="reception-flow__list rc-board">
 {% for lane in reception_lanes %}<section class="rc-lane rc-lane--{{ lane.key }}"><header class="rc-lane-head"><i data-lucide="{{ lane.icon }}" aria-hidden="true"></i><h3>{{ lane.title }}</h3><span>{{ lane.rows|length|fa_num }}</span></header><div class="rc-lane-body">{% for item in lane.rows %}
       <article class="reception-flow__item" aria-label="نوبت {{ item.appointment.customer.full_name }}">
         <div class="reception-flow__time">
@@ -93,22 +123,22 @@
         <div class="reception-flow__actions">
           {% if can_confirm and item.can_confirm %}
           <form method="post" action="{% url 'reception:confirm' pk=item.appointment.pk %}">
-            {% csrf_token %}<input type="hidden" name="day" value="{{ selected_day|date:'Y-m-d' }}">
+            {% csrf_token %}<input type="hidden" name="view" value="{{ board_view }}"><input type="hidden" name="status" value="{{ board_status }}"><input type="hidden" name="staff" value="{{ board_staff_id|default_if_none:''|unlocalize }}"><input type="hidden" name="service" value="{{ board_service_id|default_if_none:''|unlocalize }}"><input type="hidden" name="day" value="{{ selected_day|date:'Y-m-d' }}">
             <button type="submit" class="reception-flow__button reception-flow__button--primary">تأیید نوبت</button>
           </form>
           {% elif can_checkin and item.can_checkin %}
           <form method="post" action="{% url 'reception:checkin' pk=item.appointment.pk %}">
-            {% csrf_token %}<input type="hidden" name="day" value="{{ selected_day|date:'Y-m-d' }}">
+            {% csrf_token %}<input type="hidden" name="view" value="{{ board_view }}"><input type="hidden" name="status" value="{{ board_status }}"><input type="hidden" name="staff" value="{{ board_staff_id|default_if_none:''|unlocalize }}"><input type="hidden" name="service" value="{{ board_service_id|default_if_none:''|unlocalize }}"><input type="hidden" name="day" value="{{ selected_day|date:'Y-m-d' }}">
             <button type="submit" class="reception-flow__button reception-flow__button--primary">ثبت ورود</button>
           </form>
           {% elif can_checkin and item.appointment.status == 'checked_in' and not item.appointment.service_started_at %}
           <form method="post" action="{% url 'reception:start' pk=item.appointment.pk %}">
-            {% csrf_token %}<input type="hidden" name="day" value="{{ selected_day|date:'Y-m-d' }}">
+            {% csrf_token %}<input type="hidden" name="view" value="{{ board_view }}"><input type="hidden" name="status" value="{{ board_status }}"><input type="hidden" name="staff" value="{{ board_staff_id|default_if_none:''|unlocalize }}"><input type="hidden" name="service" value="{{ board_service_id|default_if_none:''|unlocalize }}"><input type="hidden" name="day" value="{{ selected_day|date:'Y-m-d' }}">
             <button type="submit" class="reception-flow__button reception-flow__button--primary">شروع خدمت</button>
           </form>
           {% elif can_complete and item.can_complete %}
           <form method="post" action="{% url 'reception:complete' pk=item.appointment.pk %}">
-            {% csrf_token %}<input type="hidden" name="day" value="{{ selected_day|date:'Y-m-d' }}">
+            {% csrf_token %}<input type="hidden" name="view" value="{{ board_view }}"><input type="hidden" name="status" value="{{ board_status }}"><input type="hidden" name="staff" value="{{ board_staff_id|default_if_none:''|unlocalize }}"><input type="hidden" name="service" value="{{ board_service_id|default_if_none:''|unlocalize }}"><input type="hidden" name="day" value="{{ selected_day|date:'Y-m-d' }}">
             <button type="submit" class="reception-flow__button reception-flow__button--primary">تکمیل خدمت</button>
           </form>
           {% endif %}
@@ -120,6 +150,7 @@
       <div class="rc-empty"><i data-lucide="{{ lane.icon }}" aria-hidden="true"></i><span>بدون نوبت</span></div>
       {% endfor %}</div></section>{% endfor %}
     </div>
+    {% endif %}
     {% if day_operations_summary.truncated %}
       <p class="reception-flow__more">از {{ day_operations_summary.total|fa_num }} نوبت این روز، {{ day_operations_summary.visible_count|fa_num }} نوبت نمایش داده شده است. برای مشاهده سایر نوبت‌ها به تقویم مراجعه کنید.</p>
     {% endif %}
