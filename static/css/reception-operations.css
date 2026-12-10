@@ -48,3 +48,18 @@
 .ro-task-note p{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px}
 #ro-task :is(input,select,textarea,button,summary):focus-visible{outline:1px solid #ab8277;outline-offset:2px;box-shadow:none}
 @media(max-width:640px){#ro-task .ro-body{padding:10px 12px}#ro-task .ro-field :is(input.input-field,select.input-field){height:44px;min-height:44px;font-size:16px}#ro-task .jalali-date__calendar-btn{height:44px;min-height:44px}#ro-task footer button{flex:1 1 0;min-width:0;height:44px}}
+
+/* Handover uses the same section rhythm and controls as the task modal. */
+#ro-handover[open]{width:min(680px,calc(100% - 24px));max-height:92dvh}
+#ro-handover .ro-body{display:grid;gap:10px;padding:12px 16px}
+#ro-handover .ro-fields{gap:8px 12px;align-items:start}
+#ro-handover .ro-field label{line-height:1.5;margin-bottom:4px}
+#ro-handover .ro-field :is(input.input-field,select.input-field),#ro-handover .ro-readonly{box-sizing:border-box;height:40px;min-height:40px;width:100%;border:1px solid #decac0;border-radius:9px;margin:0}
+#ro-handover .ro-field select{padding-inline-end:30px}
+#ro-handover .ro-field input[type=time]{direction:ltr;text-align:center;font-variant-numeric:tabular-nums}
+#ro-handover .ro-field textarea{box-sizing:border-box;min-height:76px;max-width:100%;border-radius:9px}
+#ro-handover .ro-help{margin-top:6px}
+#ro-handover footer{direction:ltr;justify-content:flex-start;background:#fffaf7}
+#ro-handover footer button{direction:rtl}
+#ro-handover :is(input,select,textarea,button):focus-visible{outline:1px solid #ab8277;outline-offset:2px;box-shadow:none}
+@media(max-width:640px){#ro-handover .ro-body{padding:10px 12px}#ro-handover .ro-field :is(input.input-field,select.input-field),#ro-handover .ro-readonly{height:44px;min-height:44px}#ro-handover .ro-field :is(input,select,textarea){font-size:16px}#ro-handover footer button{flex:1 1 0;min-width:0;height:44px}}
