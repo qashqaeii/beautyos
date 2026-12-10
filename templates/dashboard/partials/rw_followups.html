@@ -1,0 +1,12 @@
+{% load format_tags l10n %}
+{% if can_customers and followups %}
+  <section class="rw-followups">
+    <div class="flex items-center justify-between gap-2"><h3 class="rw-subheading">پیگیری مشتریان</h3><a class="text-sm" href="{% url 'retention:queue' %}">همه پیگیری‌ها</a></div>
+    
+    <div class="divide-y divide-line mt-3">
+    {% for f in followups %}
+      <article class="flex flex-wrap items-center gap-3 py-3"><i data-lucide="phone-call" aria-hidden="true"></i><div class="flex-1 min-w-0"><a href="{% url 'customers:detail' pk=f.customer_id %}"><strong>{{ f.customer.full_name }}</strong></a><p class="text-sm text-ink-secondary">{{ f.reason }} · {{ f.days_since_visit|fa_num }} روز</p><span class="text-xs">اولویت: {{ f.get_priority_display }}</span></div><button type="button" class="btn-secondary" data-rw-open="rw-follow-{{ f.pk|unlocalize }}">ثبت نتیجه</button><dialog class="rw-dialog" id="rw-follow-{{ f.pk|unlocalize }}" aria-labelledby="rw-follow-title-{{ f.pk|unlocalize }}"><header class="rw-dialog-head"><h2 id="rw-follow-title-{{ f.pk|unlocalize }}">پیگیری {{ f.customer.full_name }}</h2><button type="button" data-rw-close aria-label="بستن"><i data-lucide="x" aria-hidden="true"></i></button></header><div class="rw-dialog-body"><form method="post" action="{% url 'retention:done' pk=f.pk %}">{% csrf_token %}<input type="hidden" name="origin" value="reception_workspace"><label for="rw-note-{{ f.pk|unlocalize }}">نتیجه تماس یا اقدام بعدی</label><textarea id="rw-note-{{ f.pk|unlocalize }}" name="result_note" class="input-field w-full" rows="4" maxlength="2000" required></textarea><div class="rw-dialog-actions"><button type="submit" class="btn-primary">ذخیره پیگیری</button><button type="submit" name="action" value="snooze" formnovalidate class="btn-secondary">تعویق ۷ روزه</button></div></form></div></dialog>{% if f.customer.marketing_consent %}<a class="btn-secondary" href="tel:{{ f.customer.phone }}">تماس</a>{% endif %}</article>
+    {% empty %}<p class="text-sm text-ink-muted py-4">پیگیری سررسیدشده‌ای وجود ندارد.</p>{% endfor %}
+    </div>
+  </section>
+  {% endif %}
