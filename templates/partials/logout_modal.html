@@ -1,6 +1,7 @@
 <div
   id="logout-modal"
-  class="fixed inset-0 z-50 hidden items-center justify-center bg-aubergine/40 px-4 backdrop-blur-sm luna-confirm-root"
+  style="z-index: 1200;"
+  class="fixed inset-0 hidden items-center justify-center bg-aubergine/40 px-4 backdrop-blur-sm luna-confirm-root"
   role="dialog"
   aria-modal="true"
   aria-labelledby="logout-modal-title"
@@ -21,6 +22,9 @@
 document.addEventListener("DOMContentLoaded", function () {
   var modal = document.getElementById("logout-modal");
   if (!modal) return;
+  // The homepage tools live in a fixed portal directly under body (z-index 90).
+  // Keep the confirmation overlay in the same stacking context, above them.
+  document.body.appendChild(modal);
   var opener = null;
   function openModal(event) {
     opener = event && event.currentTarget;
