@@ -4,7 +4,7 @@ from django.urls import reverse
 
 from apps.retention.models import FollowUp
 from apps.retention.services import sync_follow_up_queue, open_queue
-from apps.salons.permissions_policy import P_MARKETING_MANAGE, has_permission
+from apps.salons.permissions_policy import P_MARKETING_MANAGE, P_CUSTOMER_VIEW, P_APPOINTMENT_VIEW, has_permission
 from django.db import transaction
 from django.utils import timezone
 from datetime import timedelta
@@ -53,6 +53,11 @@ def follow_up_queue(request):
 @require_role(SalonMembership.Role.RECEPTIONIST)
 @transaction.atomic
 def follow_up_done(request, pk):
+    workspace = (request.method == "POST" and request.POST.get("origin") == "reception_workspace"
+                 and request.membership.role == SalonMembership.Role.RECEPTIONIST
+                 and has_permission(request.membership, P_CUSTOMER_VIEW)
+                 and has_permission(request.membership, P_APPOINTMENT_VIEW))
+    destination = "dashboard:home" if workspace else "retention:queue"
     item = get_object_or_404(FollowUp.scoped(request.salon).select_for_update(), pk=pk)
     if request.method == "POST" and item.status == FollowUp.Status.OPEN:
         if request.POST.get("action")=="snooze":
@@ -60,7 +65,7 @@ def follow_up_done(request, pk):
             item.next_follow_up_at=timezone.localdate()+timedelta(days=7)
             item.save(update_fields=["status","next_follow_up_at","updated_at"])
             messages.success(request,"پیگیری برای ۷ روز به تعویق افتاد.")
-            return redirect("retention:queue")
+            return redirect(destination)
         raw_note = request.POST.get("result_note", "")
         note = raw_note.strip()[:2000]
         if not note:
@@ -72,4 +77,4 @@ def follow_up_done(request, pk):
         item.save(update_fields=["status", "result_note", "updated_at"])
         request.session.pop(f"followup_draft_{pk}", None)
         messages.success(request, "پیگیری ثبت شد.")
-    return redirect("retention:queue")
+    return redirect(destination)
