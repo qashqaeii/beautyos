@@ -1,15 +1,14 @@
 {% load format_tags %}
-  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4" data-rw-live="appointments">
-    <section class="maison-panel min-w-0">
-      <div class="flex items-center justify-between gap-2"><h2 class="maison-panel__title">نوبت‌های پیش رو</h2><a class="text-sm" href="{% url 'reception:desk' %}">میز پذیرش</a></div>
-      <div class="divide-y divide-line mt-3">
+  <section class="maison-panel rw-module rw-upcoming" data-rw-live="appointments">
+      <header class="rw-module-head"><h2 class="maison-panel__title"><i data-lucide="calendar-days" aria-hidden="true"></i> نوبت‌های پیش رو</h2></header>
+      <div class="rw-module-body divide-y divide-line">
       {% for a in upcoming %}
         <a class="flex items-center gap-3 py-3" href="{% url 'appointments:detail' pk=a.pk %}">
           <time class="font-semibold tabular-nums">{{ a.start_at|fa_time }}</time>
           <div class="flex-1 min-w-0"><strong class="block">{{ a.customer.full_name }}</strong><span class="text-sm text-ink-secondary">{{ a.service.name }} · {{ a.staff.full_display_name }}</span></div>
           <span class="text-xs">{{ a.get_status_display }}</span>
         </a>
-      {% empty %}<p class="text-sm text-ink-muted py-4">نوبت دیگری برای امروز ثبت نشده است.</p>{% endfor %}
+      {% empty %}<div class="rw-module-empty"><i data-lucide="calendar-check" aria-hidden="true"></i><p>نوبت دیگری برای امروز ثبت نشده است.</p></div>{% endfor %}
       </div>
-    </section>
-  </div>
+    <footer class="rw-module-footer"><a class="btn-secondary" href="{% url 'reception:desk' %}">میز پذیرش</a>{% if can_book %}<a class="btn-primary" href="{% url 'dashboard:home' %}?book=1">ثبت نوبت جدید</a>{% endif %}</footer>
+  </section>
