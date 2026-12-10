@@ -99,3 +99,30 @@ body.theme-app .luna-reception-shell .reception-desk-page>.reception-desk-header
  .luna-reception-shell .reception-desk-page{height:auto!important;overflow:visible!important}
  .luna-reception-shell .reception-calendar-layout{flex:1 1 auto}
 }
+
+/* Appointment-focused desk: shared rhythm, no duplicate financial command bar. */
+.luna-reception-shell .reception-desk-page{gap:10px}
+.rc-header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rc-book-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;white-space:nowrap;font-size:12px}
+.rc-book-button svg{width:20px;height:20px}
+.luna-reception-shell .reception-overview-kpis.rc-focused-kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.luna-reception-shell .rc-focused-kpis .reception-overview-kpi{min-height:72px;padding:10px 14px}
+.luna-reception-shell .rc-focused-kpis .reception-overview-kpi strong{font-size:24px}
+.rc-filter{display:flex;align-items:end;gap:8px;flex-wrap:wrap;padding:8px 0;border-block:1px solid var(--rc-line);flex:none}
+.rc-filter label{display:grid;gap:4px;min-width:120px;flex:1 1 145px;font-size:11px;color:var(--rc-ink)}
+.rc-filter select{width:100%;min-width:0;height:38px;min-height:38px;font-size:12px}
+.rc-filter button{min-height:38px;white-space:nowrap}
+.rc-clear{align-self:center;font-size:11px;white-space:nowrap}
+.rc-view-switch{display:flex;align-items:center;gap:4px;background:#f3e8e1;border-radius:9px;padding:3px;flex:none}
+.rc-view-switch a{display:flex;align-items:center;gap:4px;border-radius:7px;padding:7px 9px;font-size:11px;white-space:nowrap}
+.rc-view-switch a[aria-current]{background:#fffaf7;color:#65413f;box-shadow:0 1px 3px #65413f16}
+.rc-view-switch svg{width:15px;height:15px}
+.luna-reception-shell .rc-board.rc-list-view{display:flex!important;flex-direction:column;gap:8px;overflow:visible!important}
+.rc-list-view .rc-lane{overflow:visible}
+.rc-list-view .rc-lane-body{overflow:visible}
+.luna-reception-shell .rc-list-view .reception-flow__item{display:grid!important;grid-template-columns:minmax(85px,.7fr) minmax(125px,1.4fr) minmax(90px,.8fr) minmax(145px,1fr);align-items:center;gap:10px}
+.rc-list-view .rc-invoice-link{grid-column:1/-1;justify-self:end}
+.rc-invoice-link{font-size:11px;color:#79564a;text-decoration:underline;text-underline-offset:3px}
+.luna-reception-shell .rc-lane .reception-flow__time{flex-wrap:wrap}
+@media(max-width:900px){body.theme-app .luna-reception-shell .reception-desk-page>.reception-desk-header{height:auto;min-height:88px;max-height:none}.rc-header-actions{justify-content:flex-end}.rc-filter label{flex-basis:40%}}
+@media(max-width:700px){.luna-reception-shell .rc-focused-kpis .reception-overview-kpi{padding:7px;gap:4px;min-height:76px}.luna-reception-shell .rc-focused-kpis .reception-overview-kpi strong{font-size:20px}.luna-reception-shell .rc-focused-kpis .reception-overview-kpi__label{font-size:10px}.luna-reception-shell .rc-focused-kpis .reception-overview-kpi__icon{width:18px}.rc-header-actions{width:100%;justify-content:space-between}.rc-filter label{min-width:0}.rc-filter select,.rc-filter button,.rc-book-button{min-height:44px}.luna-reception-shell .rc-list-view .reception-flow__item{grid-template-columns:1fr 1fr}.rc-list-view .reception-flow__actions{grid-column:1/-1}}
