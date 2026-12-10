@@ -5,7 +5,7 @@
   const input = root.querySelector("#reception-customer-q");
   const results = root.querySelector("#rw-customer-results");
   const searchStatus = root.querySelector("#rw-search-status");
-  const refreshStatus = root.querySelector("#rw-refresh-status");
+  const refreshStatus = document.querySelector("#rw-refresh-status");
   let timer, searchController, generation = 0, refreshing = false;
   const icons = () => { if (window.lucide) window.lucide.createIcons(); };
   async function search() {
@@ -57,9 +57,12 @@
     const dialog = document.getElementById(id);
     if (dialog instanceof HTMLDialogElement && !dialog.open && !modalVisible()) dialog.showModal();
   };
-  root.addEventListener("click", event => {
-    const target = event.target.closest("[data-rw-open],[data-rw-close],[data-rw-refresh]");
-    if (target?.hasAttribute("data-rw-open")) openDialog(target.dataset.rwOpen);
+  document.addEventListener("click", event => {
+    const target = event.target.closest("[data-rw-open],[data-rw-close],[data-rw-refresh],[data-rw-switch]");
+    if (target?.hasAttribute("data-rw-switch")) {
+      target.closest("dialog")?.close();
+      openDialog(target.dataset.rwSwitch);
+    } else if (target?.hasAttribute("data-rw-open")) openDialog(target.dataset.rwOpen);
     else if (target?.hasAttribute("data-rw-close")) target.closest("dialog")?.close();
     else if (target?.hasAttribute("data-rw-refresh")) refresh();
     else if (event.target instanceof HTMLDialogElement && event.target.classList.contains("rw-dialog")) {
@@ -107,7 +110,7 @@
       if (modalVisible()) return;
       for (const old of root.querySelectorAll("[data-rw-live]")) {
         const fresh = Array.from(incoming.querySelectorAll("[data-rw-live]")).find(el => el.dataset.rwLive === old.dataset.rwLive);
-        if (fresh && !old.contains(document.activeElement) && !old.querySelector("form")) old.replaceWith(document.importNode(fresh, true));
+        if (fresh && !old.contains(document.activeElement) && (!old.querySelector("form") || old.hasAttribute("data-rw-refresh-safe"))) old.replaceWith(document.importNode(fresh, true));
       }
       icons();
       refreshStatus.textContent = "اطلاعات عملیاتی به‌روز شد.";
