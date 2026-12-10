@@ -178,9 +178,9 @@ def render_receptionist_workspace(request):
         from apps.customers.views import _customer_advanced_open
         context.update(form=customer_form if customer_form is not None else CustomerCreateForm(salon=request.salon), create_modal_open=True, reception_customer_create=True, advanced_open=_customer_advanced_open(customer_form) if customer_form is not None else False)
     booking_form = getattr(request, "booking_form_override", None)
-    if not refresh and can_book and (request.GET.get("book") == "1" or booking_form is not None):
+    if not refresh and can_book and not context.get("create_modal_open"):
         from apps.appointments.booking import appointment_booking_context
-        context.update(appointment_booking_context(request, form=booking_form, book_modal_open=True))
+        context.update(appointment_booking_context(request, form=booking_form, book_modal_open=request.GET.get("book") == "1" or booking_form is not None))
         # Preserve the search and return to the workspace after successful booking.
         from urllib.parse import urlencode
         context["booking_return_path"] = reverse("dashboard:home") + ("?" + urlencode({"customer_q": customer_q}) if customer_q else "")
