@@ -10,6 +10,7 @@ from django.views.decorators.http import require_http_methods
 
 from apps.appointments.models import Appointment
 from apps.staff.models import StaffProfile
+from apps.services.models import Service
 from apps.appointments.services.confirmation import AppointmentConfirmError, confirm_pending_appointment
 from apps.appointments.services.lifecycle import AppointmentLifecycleError, complete_appointment
 from apps.audit.models import AuditLog
@@ -20,7 +21,7 @@ from apps.dashboard.role_services import get_reception_context, parse_dashboard_
 from django.utils import timezone
 from django.db.models import Count
 from django.db.models.functions import TruncDate
-from apps.dashboard.nav import can_see_reception, reception_quick_access_links
+from apps.dashboard.nav import can_see_reception
 from apps.reception.operations import day_operations
 from apps.salons.decorators import salon_required
 from apps.salons.models import SalonMembership
@@ -53,6 +54,10 @@ def desk(request):
         slot_staff_pk = int(staff_id) if staff_id else None
     except (TypeError, ValueError):
         slot_staff_pk = None
+    if service_pk is not None and not 0 < service_pk < 2**63:
+        service_pk = None
+    if slot_staff_pk is not None and not 0 < slot_staff_pk < 2**63:
+        slot_staff_pk = None
     ctx = get_reception_context(
         request.salon,
         day,
@@ -60,11 +65,30 @@ def desk(request):
         service_id=service_pk,
         slot_staff_id=slot_staff_pk,
     )
-    ctx.update(day_operations(salon=request.salon, queue=ctx["queue"]))
+    # The booking-slot selection and the appointment board filter are separate.
+    staff_options = StaffProfile.scoped(request.salon).filter(is_deleted=False).select_related("membership__user").order_by("pk")
+    service_options = Service.scoped(request.salon).filter(is_deleted=False).order_by("name")
+    board_staff_id = slot_staff_pk if slot_staff_pk and 0 < slot_staff_pk < 2**63 and staff_options.filter(pk=slot_staff_pk).exists() else None
+    board_service_id = service_pk if service_pk and 0 < service_pk < 2**63 and service_options.filter(pk=service_pk).exists() else None
+    queue = ctx["queue"]
+    if board_staff_id:
+        queue = queue.filter(staff_id=board_staff_id)
+    if board_service_id:
+        queue = queue.filter(service_id=board_service_id)
+    ctx.update(day_operations(salon=request.salon, queue=queue))
+    ctx["day_operations_summary"]["serving"] = queue.filter(status=Appointment.Status.CHECKED_IN, service_started_at__isnull=False).count()
+    ctx.update(board_staff_options=staff_options, board_service_options=service_options,
+               board_staff_id=board_staff_id, board_service_id=board_service_id,
+               board_view="list" if request.GET.get("view") == "list" else "board")
+    week_qs = _appointment_qs(request)
+    if board_staff_id:
+        week_qs = week_qs.filter(staff_id=board_staff_id)
+    if board_service_id:
+        week_qs = week_qs.filter(service_id=board_service_id)
     week_start = day - timedelta(days=(day.weekday() + 2) % 7)
     week_begin, _ = day_bounds(week_start)
     week_end, _ = day_bounds(week_start + timedelta(days=7))
-    daily_counts = dict(_appointment_qs(request).filter(start_at__gte=week_begin, start_at__lt=week_end)
+    daily_counts = dict(week_qs.filter(start_at__gte=week_begin, start_at__lt=week_end)
         .exclude(status__in=[Appointment.Status.CANCELLED, Appointment.Status.NO_SHOW])
         .annotate(local_day=TruncDate("start_at", tzinfo=timezone.get_current_timezone()))
         .values("local_day").annotate(n=Count("pk")).values_list("local_day", "n"))
@@ -73,7 +97,7 @@ def desk(request):
         {"key": "confirmed", "title": "در انتظار ورود", "icon": "calendar-check", "rows": []},
         {"key": "checked_in", "title": "منتظر شروع خدمت", "icon": "hourglass", "rows": []},
         {"key": "serving", "title": "در حال دریافت خدمت", "icon": "scissors", "rows": []},
-        {"key": "completed", "title": "تکمیل و تسویه", "icon": "wallet", "rows": []},
+        {"key": "completed", "title": "تکمیل خدمت", "icon": "circle-check", "rows": []},
     ]
     by_status = {lane["key"]: lane for lane in lanes}
     closed = {"key": "closed", "title": "لغو و عدم حضور", "icon": "calendar-x", "rows": []}
@@ -110,7 +134,6 @@ def desk(request):
             "can_manage_staff": has_permission(membership, P_STAFF_MANAGE),
             "prev_day": (day - timedelta(days=1)).isoformat(),
             "next_day": (day + timedelta(days=1)).isoformat(),
-            "quick_access_links": reception_quick_access_links(membership),
             "can_book_appointment": has_permission(membership, P_APPOINTMENT_CREATE),
         }
     )
