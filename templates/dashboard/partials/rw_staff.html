@@ -8,14 +8,14 @@
     <div><strong>{{ staff_counts.leave|fa_num }}</strong><small>مرخصی</small></div>
   </div>
   <div class="rw-staff-list">
-    {% for row in staff_rows|slice:":4" %}
+    {% for row in active_staff_rows %}
       <a class="rw-staff-row" href="{% url 'appointments:calendar' %}?staff={{ row.staff.pk|unlocalize }}">
         <span class="rw-staff-avatar"><i data-lucide="user-round" aria-hidden="true"></i></span>
         <span class="rw-staff-person"><strong>{{ row.staff.full_display_name }}</strong>{% if row.overdue %}<small class="rw-staff-overdue">زمان خدمت گذشته است</small>{% elif row.current %}<small>{{ row.current.service.name }}</small>{% elif row.next %}<small>بعدی: {{ row.next.start_at|fa_time }} · {{ row.next.service.name }}</small>{% endif %}</span>
         <span class="rw-staff-status rw-staff-status--{{ row.key }}"><span aria-hidden="true"></span>{{ row.label }}</span>
         <i data-lucide="chevron-left" aria-hidden="true"></i>
       </a>
-    {% empty %}<p class="rw-empty">متخصص قابل رزروی ثبت نشده است.</p>{% endfor %}
+    {% empty %}<div class="rw-empty rw-staff-empty"><i data-lucide="clock" aria-hidden="true"></i><span>{% if staff_rows %}در حال حاضر متخصصی در شیفت کاری نیست.{% else %}متخصص قابل رزروی ثبت نشده است.{% endif %}</span></div>{% endfor %}
   </div>
   {% if staff_rows %}<button type="button" class="rw-text-button rw-more" data-rw-open="rw-staff-dialog">مشاهده همه {{ staff_rows|length|fa_num }} متخصص <i data-lucide="chevron-left" aria-hidden="true"></i></button>{% endif %}
   <dialog id="rw-staff-dialog" class="rw-dialog" aria-labelledby="rw-staff-dialog-title">
