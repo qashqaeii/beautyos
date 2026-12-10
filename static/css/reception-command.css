@@ -126,3 +126,33 @@ body.theme-app .luna-reception-shell .reception-desk-page>.reception-desk-header
 .luna-reception-shell .rc-lane .reception-flow__time{flex-wrap:wrap}
 @media(max-width:900px){body.theme-app .luna-reception-shell .reception-desk-page>.reception-desk-header{height:auto;min-height:88px;max-height:none}.rc-header-actions{justify-content:flex-end}.rc-filter label{flex-basis:40%}}
 @media(max-width:700px){.luna-reception-shell .rc-focused-kpis .reception-overview-kpi{padding:7px;gap:4px;min-height:76px}.luna-reception-shell .rc-focused-kpis .reception-overview-kpi strong{font-size:20px}.luna-reception-shell .rc-focused-kpis .reception-overview-kpi__label{font-size:10px}.luna-reception-shell .rc-focused-kpis .reception-overview-kpi__icon{width:18px}.rc-header-actions{width:100%;justify-content:space-between}.rc-filter label{min-width:0}.rc-filter select,.rc-filter button,.rc-book-button{min-height:44px}.luna-reception-shell .rc-list-view .reception-flow__item{grid-template-columns:1fr 1fr}.rc-list-view .reception-flow__actions{grid-column:1/-1}}
+
+/* Independent chronological appointment list. */
+.luna-reception-shell .rc-table-wrap{width:100%;min-width:0;overflow-x:auto;margin-top:10px;border:1px solid #e7d5cc;border-radius:10px}
+.luna-reception-shell .rc-table{width:100%;border-collapse:collapse;text-align:start;font-size:13px;color:#65413f}
+.luna-reception-shell .rc-table th{background:#f1e5de;text-align:start;padding:11px 12px;font-weight:650;font-size:12px;white-space:nowrap}
+.luna-reception-shell .rc-table td{padding:12px;vertical-align:middle;border-bottom:1px solid #e7d5cc;overflow-wrap:anywhere}
+.luna-reception-shell .rc-table tbody tr:last-child td{border-bottom:0}
+.luna-reception-shell .rc-table tbody tr:hover{background:#fcf6f1}
+.luna-reception-shell .rc-table-time{display:inline-block;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:650}
+.luna-reception-shell .rc-table .reception-flow__actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0;padding:0;border:0}
+.luna-reception-shell .rc-table .reception-flow__button{min-height:34px;white-space:nowrap}
+.luna-reception-shell .rc-table-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;min-height:180px;padding:20px 12px;color:#79564a}
+.luna-reception-shell .rc-table-empty>svg{width:34px;height:34px;color:#b58a7c}
+.luna-reception-shell .rc-table-empty strong{font-size:15px;color:#65413f}
+.luna-reception-shell .rc-table-empty p{font-size:12px}
+.luna-reception-shell .rc-table-empty .btn-primary{min-height:40px;margin-top:3px}
+.luna-reception-shell .rc-filter{align-items:flex-end;gap:8px}
+.luna-reception-shell .rc-filter label{min-width:0;flex:1 1 120px}
+.luna-reception-shell .rc-filter :is(select,button,.rc-clear,.rc-view-switch){box-sizing:border-box;height:40px;min-height:40px}
+.luna-reception-shell .rc-filter .rc-clear{display:flex;align-items:center;justify-content:center;padding:0 10px;border:1px solid #e7d5cc;border-radius:8px;color:#79564a;align-self:flex-end}
+@media(max-width:700px){
+.luna-reception-shell .rc-table-wrap{overflow:visible;border:0}
+.luna-reception-shell .rc-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.luna-reception-shell .rc-table,.luna-reception-shell .rc-table tbody,.luna-reception-shell .rc-table tr{display:block;width:100%}
+.luna-reception-shell .rc-table tr{border:1px solid #e7d5cc;border-radius:10px;margin-bottom:8px;padding:6px;background:#fffaf7}
+.luna-reception-shell .rc-table td{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px;border:0;flex-wrap:wrap}
+.luna-reception-shell .rc-table td[data-label]::before{content:attr(data-label);font-size:11px;color:#79564a}
+.luna-reception-shell .rc-table td[colspan]{display:block}
+.luna-reception-shell .rc-filter label{flex-basis:45%}
+}
