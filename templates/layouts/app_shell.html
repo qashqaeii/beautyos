@@ -49,6 +49,7 @@
       </div>
       {% if active_membership.role == 'specialist' and request.resolver_match.url_name != 'specialist_workspace' %}<span class="sp-editorial-art" aria-hidden="true"></span>{% endif %}
       {% if active_membership.role == 'receptionist' %}{% block receptionist_header_art %}{% endblock %}{% endif %}
+      {% if active_membership.role == 'receptionist' and request.resolver_match.url_name == 'home' or active_membership.role == 'receptionist' and request.resolver_match.url_name == 'reception_leads' or active_membership.role == 'receptionist' and request.resolver_match.url_name == 'specialists' or active_membership.role == 'receptionist' and request.resolver_match.url_name == 'reception_operations' or active_membership.role == 'receptionist' and request.resolver_match.namespace == 'retention' and request.resolver_match.url_name == 'queue' %}<span class="rh-art" aria-hidden="true"></span>{% endif %}
       <div class="maison-unified-header__actions">
         <div class="maison-page-actions">
           {% block page_actions %}{% endblock %}
