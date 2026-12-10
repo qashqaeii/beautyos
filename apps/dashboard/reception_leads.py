@@ -61,7 +61,7 @@ def leads(request):
                 lead = form.save(commit=False)
                 lead.salon = request.salon
                 lead.save()
-                messages.success(request, "درخواست ثبت شد.")
+                messages.success(request, "متقاضی ثبت شد.")
                 return redirect("dashboard:reception_leads")
         elif action in ("stage", "edit", "link"):
             raw = request.POST.get("lead_id", "")
@@ -73,10 +73,10 @@ def leads(request):
                 if action == "edit":
                     form = LeadForm(request.POST, instance=lead)
                     if lead.status == ReceptionLead.Status.BOOKED:
-                        messages.error(request, "درخواست رزروشده قابل ویرایش نیست.")
+                        messages.error(request, "متقاضی دارای رزرو قابل ویرایش نیست.")
                     elif form.is_valid():
                         form.save()
-                        messages.success(request, "اطلاعات درخواست به‌روز شد.")
+                        messages.success(request, "اطلاعات متقاضی به‌روز شد.")
                     else:
                         return _render(request, scoped, form, editing=lead)
                 elif action == "link":
