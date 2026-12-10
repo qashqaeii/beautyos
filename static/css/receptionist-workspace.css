@@ -116,3 +116,88 @@
 @media (prefers-reduced-motion: reduce) {
   .receptionist-workspace *, .receptionist-workspace *::before, .receptionist-workspace *::after { transition: none !important; animation: none !important; }
 }
+
+/* Compact editorial command centre: layout follows content width, not screen width. */
+.receptionist-workspace {gap:12px;align-content:start}
+.receptionist-workspace .maison-panel {padding:14px;border-radius:13px;margin:0}
+.receptionist-workspace .maison-panel__title {font-size:1rem;line-height:1.5}
+.rw-topline,.rw-overview-heading,.rw-panel-heading {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.rw-topline {padding-inline:3px}
+.rw-overview-heading h2 {font-size:.9rem;font-weight:700;color:var(--rw-ink)}
+.rw-overview-heading small {font-size:.73rem;color:var(--rw-muted)}
+.receptionist-workspace .rw-overview {padding:10px 12px}
+.rw-kpi-grid {margin-top:8px;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.receptionist-workspace .rw-kpi {padding:9px;min-height:0;gap:5px;border-radius:10px}
+.rw-kpi-top {display:flex;align-items:center;justify-content:space-between;width:100%;gap:6px}
+.rw-kpi-value {font-size:1.45rem;line-height:1.2}
+.rw-kpi-label {font-size:.73rem}
+.rw-kpi-icon {width:26px;height:26px;background:transparent}
+.rw-kpi-icon svg {width:17px;height:17px}
+.receptionist-workspace .rw-kpi--featured {background:var(--rw-soft)}
+.rw-commandbar {display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.receptionist-workspace .rw-commandbar {padding:8px}
+.receptionist-workspace .rw-commandbar .btn-secondary {min-height:38px;flex:1 1 auto;font-size:.8rem;gap:5px;padding:7px 9px}
+.rw-commandbar svg {width:17px;height:17px}
+.rw-main-grid {display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start;min-width:0}
+.rw-main-grid > * {min-width:0}
+.rw-main-grid [data-rw-live="appointments"] {display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.rw-main-grid .rw-assistant {grid-column:1/-1}
+.rw-heading {gap:8px}
+.rw-icon {flex-basis:32px;height:32px;border-radius:9px}
+.rw-assistant-list {margin-top:6px}
+.receptionist-workspace .rw-recommendation {min-height:40px;padding:8px 2px;gap:7px}
+.rw-recommendation-copy {gap:2px}
+.rw-recommendation-copy strong {font-size:.83rem}
+.rw-recommendation-copy small {font-size:.73rem}
+.rw-text-button {display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:32px;color:var(--rw-accent);font-size:.77rem;font-weight:650;cursor:pointer}
+.rw-text-button svg {width:16px;height:16px}
+.rw-more {width:100%;border-top:1px solid var(--rw-border);margin-top:4px}
+.rw-staff-totals {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:10px 0}
+.rw-staff-totals>div {display:grid;gap:3px;text-align:center;background:var(--rw-soft);border-radius:8px;padding:7px 3px;color:var(--rw-muted)}
+.rw-staff-totals strong {font-size:1.15rem;line-height:1.2}
+.rw-staff-totals small {font-size:.68rem;line-height:1.5}
+.rw-staff-totals .rw-total-free {background:#e5ecde;color:#386247}
+.rw-staff-totals .rw-total-busy {background:#f5e6d4;color:#7c5323}
+.rw-staff-list {display:grid}
+.rw-staff-row {display:flex;align-items:center;gap:7px;padding:8px 0;border-bottom:1px solid var(--rw-border);min-width:0}
+.rw-staff-row:last-child {border-bottom:0}
+.rw-staff-person {flex:1;min-width:0;display:grid;gap:2px;overflow-wrap:anywhere;font-size:.8rem}
+.rw-staff-person small {font-size:.7rem;color:var(--rw-muted)}
+.rw-staff-row .rw-staff-avatar {width:29px;height:29px;border-radius:50%}
+.rw-staff-row .rw-staff-status {margin:0;padding:3px 5px;align-self:center;font-size:.68rem;max-width:42%;overflow-wrap:anywhere}
+.rw-staff-row>svg {width:14px;height:14px;flex:none}
+.rw-cash-methods {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.rw-cash-methods .premium-card {padding:7px;border-radius:8px;background:var(--rw-soft);font-size:.73rem}
+.rw-cash-methods .premium-card span {font-size:.73rem}
+.rw-cash-methods strong {overflow-wrap:anywhere}
+.rw-cash>strong {font-size:1.45rem}
+.rw-empty {padding:12px 0;color:var(--rw-muted);font-size:.8rem}
+.receptionist-workspace dialog.rw-dialog:not([open]) {display:none!important}
+.receptionist-workspace dialog.rw-dialog[open] {display:flex;flex-direction:column;position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(640px,calc(100% - 24px));max-width:calc(100% - 24px);max-height:min(85dvh,720px);padding:0;border:1px solid var(--rw-border);border-radius:16px;background:var(--rw-paper);color:var(--rw-ink);box-shadow:0 24px 70px #432b2733;overflow:hidden;direction:rtl;text-align:start}
+.rw-dialog::backdrop {background:rgba(53,40,37,.38);backdrop-filter:blur(4px)}
+.rw-dialog-head {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--rw-border);flex:none}
+.rw-dialog-head h2 {font-weight:750;font-size:1.05rem}
+.rw-dialog-head button {display:grid;place-items:center;width:40px;height:40px;border-radius:9px;background:var(--rw-soft);color:var(--rw-ink);cursor:pointer}
+.rw-dialog-head button svg {width:18px;height:18px}
+.rw-dialog-body {padding:16px;overflow:auto;min-height:0;overscroll-behavior:contain}
+.rw-dialog-actions {display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.rw-progress {display:grid;gap:7px;font-size:.82rem;margin-bottom:12px}
+.rw-progress progress {width:100%;height:8px;border:0;border-radius:99px;overflow:hidden;accent-color:#738b65}
+.rw-progress progress::-webkit-progress-bar {background:var(--rw-soft)}
+.rw-progress progress::-webkit-progress-value {background:#738b65}
+.rw-progress progress::-moz-progress-bar {background:#738b65}
+@container (min-width:520px) {.rw-kpi-grid {grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container (min-width:820px) {
+ .rw-kpi-grid {grid-template-columns:repeat(6,minmax(0,1fr))}
+ .rw-main-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .rw-main-grid .rw-assistant {grid-column:2;grid-row:1}
+ .rw-main-grid [data-rw-live="appointments"] {grid-column:1;grid-row:1}
+ .rw-main-grid .rw-staff {grid-column:1}
+ .rw-main-grid .rw-cash {grid-column:2}
+}
+@container (max-width:480px) {
+ .rw-staff-totals {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .rw-commandbar .btn-secondary {flex:1 1 42%}
+ .rw-dialog-body {padding:12px}
+ .rw-cash-methods {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
