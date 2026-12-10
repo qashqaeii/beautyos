@@ -56,10 +56,30 @@ class ReceptionHandover(TenantModelMixin, TimeStampedModel):
 
 
 class ReceptionTask(TenantModelMixin, TimeStampedModel):
+    class Priority(models.IntegerChoices):
+        NORMAL = 1, "عادی"
+        IMPORTANT = 2, "مهم"
+        URGENT = 3, "فوری"
+
     creator = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="created_reception_tasks")
     assignee = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="assigned_reception_tasks")
     title = models.CharField(max_length=160)
     due_on = models.DateField()
+    due_time = models.TimeField(null=True, blank=True)
+    priority = models.PositiveSmallIntegerField(choices=Priority.choices, default=Priority.NORMAL)
+    description = models.TextField(blank=True, default="", max_length=1000)
+
+    @staticmethod
+    def due_filter(now=None):
+        from django.utils import timezone
+        local = timezone.localtime(now or timezone.now())
+        return models.Q(completed_at__isnull=True) & (
+            models.Q(due_on__lt=local.date()) |
+            (models.Q(due_on=local.date()) & (
+                models.Q(due_time__isnull=True) | models.Q(due_time__lte=local.time())
+            ))
+        )
+
     completed_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
