@@ -48,8 +48,12 @@ class TaskForm(forms.Form):
     assignee = MemberChoice(queryset=SalonMembership.objects.none(), label="مسئول انجام")
     title = forms.CharField(max_length=160, label="عنوان وظیفه")
     due_on = forms.DateField(label="مهلت انجام", widget=JalaliDateWidget(attrs={"portal_target": "#ro-task"}))
+    due_time = forms.TimeField(label="ساعت سررسید", required=False, widget=forms.TimeInput(format="%H:%M", attrs={"type":"time", "step":60}))
+    priority = forms.TypedChoiceField(label="اولویت", choices=ReceptionTask.Priority.choices, coerce=int, initial=ReceptionTask.Priority.NORMAL, required=False, empty_value=ReceptionTask.Priority.NORMAL)
+    description = forms.CharField(label="توضیحات تکمیلی", required=False, max_length=1000, widget=forms.Textarea(attrs={"rows":2, "placeholder":"جزئیات انجام وظیفه"}))
     def __init__(self, *args, request, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["title"].widget.attrs["placeholder"] = "مثلاً پیگیری نوبت‌های فردا"
         self.fields["assignee"].queryset = eligible_members(request.salon).select_related("user")
         self.fields["assignee"].empty_label = "انتخاب مسئول"
         self.fields["assignee"].initial = request.membership.pk
@@ -104,7 +108,8 @@ def operations(request):
                     if not assignee:
                         raise PermissionDenied
                     ReceptionTask.objects.create(salon=salon, creator=user, assignee=assignee.user,
-                        title=task_form.cleaned_data["title"], due_on=task_form.cleaned_data["due_on"])
+                        title=task_form.cleaned_data["title"], due_on=task_form.cleaned_data["due_on"],
+                        due_time=task_form.cleaned_data["due_time"], priority=task_form.cleaned_data["priority"], description=task_form.cleaned_data["description"])
                 messages.success(request, "وظیفه ثبت شد.")
                 return redirect("dashboard:reception_operations")
         elif action == "receive":
@@ -125,7 +130,7 @@ def operations(request):
         checklists = checklists.filter(user=user)
     stats = visible_tasks.aggregate(
         opened=Count("pk", filter=Q(completed_at__isnull=True)),
-        due=Count("pk", filter=Q(completed_at__isnull=True, due_on__lte=today)),
+        due=Count("pk", filter=ReceptionTask.due_filter()),
         completed=Count("pk", filter=Q(completed_at__date=today)),
     )
     stats["unread"] = handovers.filter(recipient=user, received_at__isnull=True).count()
@@ -142,7 +147,7 @@ def operations(request):
     elif task_status == "done":
         visible_tasks = visible_tasks.filter(completed_at__isnull=False)
     elif task_status == "due":
-        visible_tasks = visible_tasks.filter(completed_at__isnull=True, due_on__lte=today)
+        visible_tasks = visible_tasks.filter(ReceptionTask.due_filter())
     else:
         task_status = "all"
     assignees = eligible_members(salon).select_related("user").order_by("user__full_name", "pk")
@@ -156,7 +161,7 @@ def operations(request):
         "assignees": assignees, "assignee_filter": assignee,
         "handover_form": handover_form, "task_form": task_form,
         "handovers": Paginator(visible_handovers.select_related("sender","recipient").order_by("-created_at","-pk"), 15).get_page(request.GET.get("handover_page")),
-        "tasks": Paginator(visible_tasks.select_related("creator","assignee").order_by("completed_at","due_on","pk"), 15).get_page(request.GET.get("task_page")),
+        "tasks": Paginator(visible_tasks.select_related("creator","assignee").order_by("completed_at","-priority","due_on","due_time","pk"), 15).get_page(request.GET.get("task_page")),
         "checklists": checklists.select_related("user").order_by("-day","-pk")[:15],
-        "today": today,
+        "today": today, "local_time": timezone.localtime().time(),
     })
