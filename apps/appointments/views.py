@@ -526,4 +526,23 @@ def _specialist_appointment_detail(request, pk):
     history = Appointment.scoped(request.salon).filter(
         staff=profile, customer_id=appt.customer_id, status=Appointment.Status.COMPLETED
     ).exclude(pk=appt.pk).select_related("service").order_by("-start_at")[:20]
-    return render(request, "appointments/specialist_detail.html", {"appointment": appt, "history": history})
+    # Scheduled and actual times are separate: never infer actual work from a booking.
+    actual_start = appt.service_started_at
+    actual_end = appt.completed_at
+    # Legacy records may contain a completion on an earlier calendar day.
+    # Do not invent timestamps or modify financial history while rendering.
+    if actual_end and (
+        timezone.localtime(actual_end).date() < timezone.localtime(appt.start_at).date()
+        or (actual_start and actual_end < actual_start)
+    ):
+        actual_end = None
+    duration_minutes = None
+    if actual_start and actual_end:
+        duration_minutes = int((actual_end - actual_start).total_seconds() // 60)
+    return render(request, "appointments/specialist_detail.html", {
+        "appointment": appt,
+        "history": history,
+        "actual_start": actual_start,
+        "actual_end": actual_end,
+        "duration_minutes": duration_minutes,
+    })
