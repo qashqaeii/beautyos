@@ -55,7 +55,7 @@ def browser_data(owner_membership):
 
 
 @pytest.mark.django_db(transaction=True)
-@pytest.mark.parametrize("width,height", [(360,800),(768,1024),(1280,720),(1440,900)])
+@pytest.mark.parametrize("width,height", [(320,720),(360,800),(390,844),(430,932),(768,1024),(1280,720),(1440,900)])
 def test_real_browser_layout_and_controls(live_server, client, owner_membership, browser_data, width, height):
     salon, staff, customer, appt, account = browser_data
     from apps.appointments.models import Appointment
