@@ -1,5 +1,7 @@
 (() => {
   function init() {
+    if (!window.beautyosPageScope) window.beautyosPageScope = new AbortController();
+    const signal = window.beautyosPageScope.signal;
     const page = document.querySelector('.wl-page');
     if (!page) return;
     // Keep the picker in its native dialog's top layer, without nesting a modal.
@@ -67,13 +69,14 @@
         event.stopImmediatePropagation();
         closeClock(true);
       }
-    }, true);
+    }, {capture:true,signal});
     page.querySelectorAll("dialog").forEach(dialog => {
       dialog.addEventListener("close", () => { if (clock?.parent === dialog) closeClock(); });
       dialog.addEventListener("scroll", placeClock, true);
     });
-    window.addEventListener("resize", placeClock);
+    window.addEventListener("resize", placeClock, {signal});
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, {once:true});
   else init();
+  document.addEventListener("beautyos:page-ready", init);
 })();
