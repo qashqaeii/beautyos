@@ -7,7 +7,7 @@
 {% block page_title %}پیگیری مشتریان{% endblock %}
 {% block page_subtitle %}مدیریت ارتباط و بازگشت مشتریان{% endblock %}
 {% block page_actions %}
-<form method="post" action="{% url 'retention:queue' %}">{% csrf_token %}<input type="hidden" name="action" value="sync"><button class="btn-primary" type="submit"><i data-lucide="refresh-cw" aria-hidden="true"></i> به‌روزرسانی صف</button></form>
+
 {% if can_marketing %}<a class="btn-secondary" href="{% url 'retention:campaigns' %}">کمپین‌ها</a>{% endif %}
 {% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="{% static 'css/retention-editorial.css' %}?v=1"><script defer src="{% static 'js/retention-editorial.js' %}?v=1"></script>{% endblock %}
