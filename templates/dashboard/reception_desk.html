@@ -46,7 +46,7 @@
         window.location.replace(desk.pathname + desk.search);
         return;
       }
-      window.history.replaceState({}, '', desk.pathname + desk.search);
+      window.history.replaceState(window.history.state, '', desk.pathname + desk.search);
     }
   }"
   x-effect="document.documentElement.classList.toggle('app-modal-open', bookOpen)"
