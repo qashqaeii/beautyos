@@ -107,3 +107,23 @@ body.theme-app .maison-app.rh-receptionist.wl-shell .wl-kpis article{box-sizing:
  body.theme-app .maison-app.rh-receptionist.wl-shell .wl-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:380px){body.theme-app .maison-app.rh-receptionist.wl-shell{--wl-page-gutter:8px}}
+
+/* Match the booking clock and calendar controls, without a second backdrop. */
+#wl-new .ro-time-picker{min-width:0}
+#wl-new .ro-time-picker input[type=time]{flex:1 1 0;width:0!important;min-width:0;border-radius:0 9px 9px 0!important;direction:ltr;text-align:center}
+#wl-new .ro-time-picker input[type=time]::-webkit-calendar-picker-indicator{display:none}
+#wl-new .ro-time-picker .jalali-date__calendar-btn{display:grid;place-items:center;flex:0 0 42px;width:42px;height:40px;min-height:40px;border-radius:9px 0 0 9px;color:#986f68}
+#wl-new .ro-time-picker .jalali-date__calendar-btn svg{width:18px;height:18px}
+#wl-new .ro-time-popover[hidden]{display:none!important}
+#wl-new .ro-time-popover{position:fixed;z-index:100;inset:auto;margin:0;width:280px;box-sizing:border-box;overflow:auto;padding:16px;border:1px solid #e7d5cc;border-radius:14px;background:#fff8f3;color:#65413f;box-shadow:0 8px 30px #65413f26;direction:rtl}
+#wl-new .ro-time-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;font-size:14px}
+#wl-new .ro-time-heading button{min-width:40px;min-height:40px}
+#wl-new .ro-time-selects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#wl-new .ro-time-selects label{display:grid;gap:5px;font-size:12px;font-weight:600}
+#wl-new .ro-time-selects select{width:100%;min-width:0;min-height:40px}
+#wl-new .ro-time-actions{display:flex;gap:8px;margin-top:14px}
+#wl-new .ro-time-actions button{min-width:0;min-height:40px;white-space:nowrap}
+#wl-new .ro-time-actions .btn-primary{flex:1}
+@media(max-width:640px){#wl-new .ro-time-picker .jalali-date__calendar-btn,#wl-new .ro-time-selects select,#wl-new .ro-time-actions button{min-height:44px}#wl-new .ro-time-selects select{font-size:16px}}
+
+#wl-new .wl-field .ro-time-picker input[type=time]{flex:1 1 0;width:0!important;border-radius:0 9px 9px 0!important;padding:7px 11px;height:42px} #wl-new .ro-time-picker .jalali-date__calendar-btn{height:42px} #wl-new .ro-time-selects label{display:grid;gap:5px} #wl-new .ro-time-selects select{min-width:0;width:100%}
