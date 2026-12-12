@@ -305,3 +305,66 @@
 @media screen and (max-width:359px){
   body.theme-app .maison-app.specialist-shell .st-week-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+
+/* M5 — Reception mobile. Keep all existing links, forms and live refresh hooks. */
+@media screen and (max-width:768px){
+ body.theme-app .maison-app.rh-receptionist #workspace-content{padding-inline:12px!important;min-width:0}
+ body.theme-app .maison-app.rh-receptionist :is(.rw-kpi-grid,.ld-kpis,.ro-kpis,.wl-kpis,.rt-kpis,.sp-kpis,.rc-focused-kpis){
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:1px!important;border:1px solid var(--sm-line);border-radius:14px;background:var(--sm-line);overflow:hidden;min-width:0
+ }
+ body.theme-app .maison-app.rh-receptionist :is(.rw-kpi,.ld-kpi,.ro-kpi,.wl-kpis article,.rt-kpi,.sp-kpi,.reception-overview-kpi){
+  min-width:0;min-height:62px!important;height:auto!important;margin:0!important;padding:10px!important;gap:6px!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;background:var(--sm-paper)!important;box-sizing:border-box
+ }
+ body.theme-app .maison-app.rh-receptionist :is(.rw-kpi--featured,.reception-overview-kpi--featured,.wl-rose){background:var(--sm-accent-soft)!important}
+ body.theme-app .maison-app.rh-receptionist :is(.ro-completed,.wl-green,.sp-green){background:#edf2e9!important;color:#416347}
+ body.theme-app .maison-app.rh-receptionist :is(.ro-due,.ro-unread,.wl-amber,.sp-amber){background:#f8efe0!important;color:#805728}
+ body.theme-app .maison-app.rh-receptionist :is(.ld-kpi,.ro-kpi,.wl-kpis article,.rt-kpi,.sp-kpi,.reception-overview-kpi)>div{min-width:0}
+ body.theme-app .maison-app.rh-receptionist :is(.rw-kpi-value,.ld-kpi strong,.ro-kpi strong,.wl-kpis strong,.rt-kpi strong,.sp-kpi strong,.reception-overview-kpi strong){
+  font-size:var(--sm-number-size)!important;line-height:1.3!important;font-weight:750;font-variant-numeric:tabular-nums;overflow-wrap:anywhere
+ }
+ body.theme-app .maison-app.rh-receptionist :is(.rw-kpi-label,.ld-kpi div>span,.ro-kpi div>span,.wl-kpis article div>span,.rt-kpi div>span,.sp-kpi div>span,.reception-overview-kpi__label){
+  font-size:11px!important;line-height:1.5!important;white-space:normal!important
+ }
+ body.theme-app .maison-app.rh-receptionist :is(.rw-kpi-icon,.reception-overview-kpi__icon){width:24px!important;height:24px!important;background:none!important}
+ body.theme-app .maison-app.rh-receptionist :is(.rw-kpi,.ld-kpi,.ro-kpi,.wl-kpis article,.rt-kpi,.sp-kpi,.reception-overview-kpi) svg{width:18px!important;height:18px!important;flex:none}
+ body.theme-app .maison-app.rh-receptionist :is(.ld-kpi,.rt-kpi,.sp-kpi)[aria-current]{outline:2px solid var(--sm-accent);outline-offset:-2px}
+ body.theme-app .maison-app.rh-receptionist :is(.rw-overview,.rw-module,.ld-panel,.ro-panel,.wl-panel,.rt-panel,.sp-card,.sp-toolbar,.reception-flow){
+  min-width:0;padding:12px!important;border-radius:14px!important;box-shadow:none!important
+ }
+ body.theme-app .maison-app.rh-receptionist .rw-main-grid{grid-template-columns:minmax(0,1fr)!important;gap:10px}
+ body.theme-app .maison-app.rh-receptionist .rw-commandbar{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:8px!important;background:var(--sm-paper);border:1px solid var(--sm-line);border-radius:12px}
+ body.theme-app .maison-app.rh-receptionist .rw-commandbar :is(a,button){min-height:44px!important;min-width:0;padding:7px!important;font-size:12px!important;border-radius:10px!important;box-shadow:none!important;white-space:normal}
+ body.theme-app .maison-app.rh-receptionist :is(.ro-tabs,.rt-tabs,.wl-tabs){
+  display:flex!important;flex-wrap:wrap!important;overflow:visible!important;padding:4px!important;gap:4px!important;
+  border:0!important;border-radius:11px;background:var(--sm-accent-soft)
+ }
+ body.theme-app .maison-app.rh-receptionist :is(.ro-tabs,.rt-tabs,.wl-tabs)>a{
+  flex:1 1 90px!important;min-width:0;min-height:44px;padding:6px!important;white-space:normal!important;
+  text-align:center;justify-content:center;line-height:1.5;font-size:12px!important
+ }
+ body.theme-app .maison-app.rh-receptionist :is(.ro-tabs,.rt-tabs,.wl-tabs)>a[aria-current]{background:var(--sm-paper)!important;color:var(--sm-accent);border-radius:8px;box-shadow:0 1px 3px #65413f14}
+ body.theme-app .maison-app.rh-receptionist :is(.ld-filter,.ro-toolbar form,.rt-toolbar form,.wl-search,.rc-filter){
+  display:flex;flex-wrap:wrap;align-items:stretch;gap:8px!important;min-width:0
+ }
+ body.theme-app .maison-app.rh-receptionist :is(.ld-filter,.ro-toolbar form,.rt-toolbar form,.wl-search,.rc-filter)>:is(input:not([type=hidden]),select,label){
+  flex:1 1 125px;min-width:0;max-width:100%
+ }
+ body.theme-app .maison-app.rh-receptionist :is(.ld-filter,.ro-toolbar form,.rt-toolbar form,.wl-search,.rc-filter) :is(input:not([type=hidden]),select){min-height:44px;font-size:16px!important}
+ body.theme-app .maison-app.rh-receptionist :is(.ld-table,.ro-table,.wl-table,.rt-table,.sp-table,.rc-table) tbody{gap:8px}
+ body.theme-app .maison-app.rh-receptionist :is(.ld-table,.ro-table,.wl-table,.rt-table,.sp-table,.rc-table) tbody tr{box-shadow:none}
+ body.theme-app .maison-app.rh-receptionist :is(.rp-pagination,.ro-pagination,.wl-pagination,.rt-pagination){display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:10px 0}
+ body.theme-app .maison-app.rh-receptionist :is(.rp-pagination,.ro-pagination,.wl-pagination,.rt-pagination)>a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 13px;border:1px solid var(--sm-line);border-radius:999px;background:var(--sm-paper);color:var(--sm-accent);text-decoration:none;font-size:12px}
+ body.theme-app .maison-app.rh-receptionist .reception-flow__actions{gap:6px}
+ body.theme-app .maison-app.rh-receptionist .reception-flow__button{min-height:44px;max-width:100%;white-space:normal;border-radius:10px;box-shadow:none}
+ body.theme-app .maison-app.rh-receptionist .reception-week__day{border-radius:10px;min-height:58px}
+ body.theme-app .maison-app.rh-receptionist.editorial-calendar-shell :is(.appt-month-card,.appt-month-day-list){padding:10px!important;border-radius:14px;box-shadow:none}
+ body.theme-app .maison-app.rh-receptionist.editorial-calendar-shell .appt-month-card__day{min-height:44px;padding-inline:1px}
+ body.theme-app .maison-app.rh-receptionist.editorial-calendar-shell .appt-month-card__weekday{font-size:11px}
+ body.theme-app .maison-app.rh-receptionist .sm-header-actions:has(.sm-header-action-rail > .sr-only:only-child){display:none!important}
+}
+@media screen and (max-width:700px){
+ body.theme-app .maison-app.rh-receptionist :is(.ld-table,.ro-table,.wl-table,.rt-table,.sp-table,.rc-table) td[data-label]{padding-block:6px;font-size:12px}
+ body.theme-app .maison-app.rh-receptionist .rc-board{grid-template-columns:minmax(0,1fr)!important}
+}
