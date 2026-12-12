@@ -1,5 +1,7 @@
 (() => {
   function init() {
+    if (!window.beautyosPageScope) window.beautyosPageScope = new AbortController();
+    const signal = window.beautyosPageScope.signal;
     const page = document.querySelector(".wl-page");
     if (!page) return;
     const open = id => {
@@ -11,7 +13,7 @@
       if (target?.matches(".wl-header a")) {event.preventDefault();open("wl-new");}
       else if (target?.hasAttribute("data-wl-open")) open(target.dataset.wlOpen);
       else if (target?.hasAttribute("data-wl-close")) target.closest("dialog")?.close();
-    });
+    }, {signal});
     page.querySelectorAll("dialog").forEach(dialog => {
       dialog.addEventListener("cancel", event => {
         if (window.__beautyosJalaliCalendarOpen) event.preventDefault();
@@ -28,4 +30,5 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, {once:true});
   else init();
+  document.addEventListener("beautyos:page-ready", init);
 })();
