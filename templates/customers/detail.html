@@ -258,10 +258,10 @@
         </div>
       </div>
     </section>
-    <section class="customer-detail-card customer-detail-card--notes" aria-labelledby="customer-notes-heading" x-data="{ noteOpen: false, showAllNotes: false }">
+    <section class="customer-detail-card customer-detail-card--notes" aria-labelledby="customer-notes-heading" x-data="{ showAllNotes: false }">
       <div class="customer-detail-card__head">
         <h2 id="customer-notes-heading" class="customer-detail-card__title"><i data-lucide="notebook-pen" aria-hidden="true"></i> یادداشت‌های داخلی</h2>
-        <button type="button" class="customer-detail-card__action" @click="noteOpen = !noteOpen" :aria-expanded="noteOpen.toString()" aria-controls="customer-new-note-form">
+        <button type="button" class="customer-detail-card__action" @click="$refs.noteDialog.showModal()" aria-haspopup="dialog" aria-controls="customer-note-dialog">
           <i data-lucide="plus" aria-hidden="true"></i> یادداشت جدید
         </button>
       </div>
@@ -281,13 +281,17 @@
         <i data-lucide="chevron-down" aria-hidden="true" :class="{ 'customer-detail-expand__chevron--up': showAllNotes }"></i>
       </button>
       {% endif %}
-      <form id="customer-new-note-form" method="post" action="{% url 'customers:add_note' pk=customer.pk %}"
-        class="customer-detail-note-form" x-show="noteOpen" x-cloak x-transition.opacity>
-        {% csrf_token %}
-        <label for="{{ note_form.body.id_for_label }}" class="customer-detail-note-form__label">متن یادداشت</label>
-        {{ note_form.body }}
-        <button type="submit" class="customer-detail-header__btn customer-detail-header__btn--primary">ثبت یادداشت</button>
-      </form>
+      <dialog x-ref="noteDialog" id="customer-note-dialog" class="customer-note-dialog" aria-labelledby="customer-note-title" @click.self="$refs.noteDialog.close()">
+        <header><h2 id="customer-note-title">ثبت یادداشت داخلی</h2><button type="button" class="btn-secondary" aria-label="بستن" @click="$refs.noteDialog.close()">×</button></header>
+        <form id="customer-new-note-form" method="post" action="{% url 'customers:add_note' pk=customer.pk %}">
+          {% csrf_token %}
+          <div class="customer-note-dialog__body">
+            <label for="{{ note_form.body.id_for_label }}" class="customer-detail-note-form__label">متن یادداشت</label>
+            {{ note_form.body }}{{ note_form.body.errors }}
+          </div>
+          <footer><button type="submit" class="btn-primary">ثبت یادداشت</button><button type="button" class="btn-secondary" @click="$refs.noteDialog.close()">انصراف</button></footer>
+        </form>
+      </dialog>
     </section>
     </aside>
   </div>
