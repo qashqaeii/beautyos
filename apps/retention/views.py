@@ -1,7 +1,9 @@
 from django.contrib import messages
 from django.core.paginator import Paginator
-from django.db.models import Q, OuterRef, Subquery
+from django.db.models import Q, OuterRef, Subquery, Count
 from apps.appointments.models import Appointment
+from apps.core.utils.phone import normalize_iran_mobile, display_iran_mobile
+from apps.salons.permissions_policy import P_APPOINTMENT_CREATE
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
@@ -63,9 +65,31 @@ def follow_up_queue(request):
     latest = Appointment.scoped(request.salon).filter(customer_id=OuterRef("customer_id"), status=Appointment.Status.COMPLETED).order_by("-start_at", "-pk")
     items = items.select_related("customer").annotate(last_visit=Subquery(latest.values("start_at")[:1]), last_service=Subquery(latest.values("service__name")[:1]))
     page = Paginator(items, 12).get_page(request.GET.get("page"))
+    rows = list(page.object_list)
+    customer_ids = [item.customer_id for item in rows]
+    history = base.filter(customer_id__in=customer_ids, status=FollowUp.Status.DONE)
+    counts = dict(history.values("customer_id").annotate(total=Count("pk")).values_list("customer_id", "total"))
+    latest_done = {}
+    for record in history.order_by("customer_id", "-updated_at", "-pk").values("customer_id", "result_note", "updated_at").iterator():
+        latest_done.setdefault(record["customer_id"], record)
+    for item in rows:
+        item.completed_followups = counts.get(item.customer_id, 0)
+        item.latest_followup = latest_done.get(item.customer_id)
+        item.contact_phone = ""
+        item.display_phone = ""
+        try:
+            number = normalize_iran_mobile(item.customer.phone)
+            if number.startswith("+989"):
+                item.display_phone = display_iran_mobile(number)
+                if item.customer.marketing_consent:
+                    item.contact_phone = number
+        except ValueError:
+            pass
+        item.draft_note = request.session.get(f"followup_draft_{item.pk}", "")
+    page.object_list = rows
     opened = queue.filter(pk=open_item_id).select_related("customer").first() if open_item_id and 0 < open_item_id < 2**63 else None
     return render(request, "retention/queue.html", {
-        "items": page, "page": page, "stats": stats, "tab": tab, "query": query,
+        "items": page, "page": page, "can_book": has_permission(request.membership, P_APPOINTMENT_CREATE), "stats": stats, "tab": tab, "query": query,
         "priority": priority, "priority_choices": FollowUp.Priority.choices,
         "can_marketing": has_permission(request.membership, P_MARKETING_MANAGE),
         "queue_count": stats["open"], "snoozed_count": stats["snoozed"],
@@ -83,7 +107,7 @@ def follow_up_done(request, pk):
                  and has_permission(request.membership, P_CUSTOMER_VIEW)
                  and has_permission(request.membership, P_APPOINTMENT_VIEW))
     destination = "dashboard:home" if workspace else "retention:queue"
-    item = get_object_or_404(FollowUp.scoped(request.salon).select_for_update(), pk=pk)
+    item = get_object_or_404(FollowUp.scoped(request.salon).filter(customer__is_deleted=False, customer__salon=request.salon).select_for_update(), pk=pk)
     if request.method == "POST" and item.status == FollowUp.Status.OPEN:
         if request.POST.get("action")=="snooze":
             item.status=FollowUp.Status.SNOOZED
