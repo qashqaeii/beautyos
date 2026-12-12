@@ -7,7 +7,7 @@
 {% block page_title %}مدیریت متقاضیان{% endblock %}
 {% block page_subtitle %}مدیریت متقاضیان از اولین تماس تا رزرو نوبت{% endblock %}
 {% block page_actions %}<a class="btn-primary" href="?new=1" data-ld-open="lead-form"><i data-lucide="plus" aria-hidden="true"></i> ثبت متقاضی جدید</a>{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'css/reception-pages.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}"><link rel="stylesheet" href="{% static 'css/reception-leads.css' %}?v=2"><script defer src="{% static 'js/reception-leads.js' %}?v=2"></script>{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/reception-pages.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}"><link rel="stylesheet" href="{% static 'css/reception-leads.css' %}?v=2"><script defer src="{% static 'js/reception-leads.js' %}?v=nav3"></script>{% endblock %}
 {% block content %}
 <div class="rp-page ld-page" dir="rtl">
 <section class="ld-kpis" aria-label="وضعیت درخواست‌ها">{% for item in summary %}<a class="ld-kpi ld-{{ item.key }}" href="?stage={{ item.key }}" {% if stage == item.key %}aria-current="page"{% endif %}><i data-lucide="{% if item.key == 'new' %}inbox{% elif item.key == 'consulted' %}messages-square{% elif item.key == 'quoted' %}receipt{% elif item.key == 'booked' %}calendar-check{% else %}archive{% endif %}" aria-hidden="true"></i><div><strong>{{ item.count|fa_num }}</strong><span>{{ item.label }}</span></div></a>{% endfor %}{% if analytics %}<article class="ld-kpi"><i data-lucide="trending-up" aria-hidden="true"></i><div><strong>{% if conversion != None %}{{ conversion|fa_num }}٪{% else %}—{% endif %}</strong><span>تبدیل به نوبت معتبر</span></div></article>{% endif %}</section>
