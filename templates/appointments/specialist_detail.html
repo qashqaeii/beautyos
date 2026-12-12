@@ -24,7 +24,7 @@
 .sp-facts dd{margin:8px 0 0;font-weight:600;overflow-wrap:anywhere}
 .sp-visit__notice{display:flex;align-items:center;gap:12px;padding:12px 16px;border:1px solid var(--color-divider);border-radius:14px;background:#f1eee7;color:#53604d}
 .sp-visit__notice p{margin:3px 0 0;font-size:13px}
-.sp-visit__notice--warning{background:#fbf0e2;color:#81552d;margin-top:12px}
+.sp-facts__time{display:block;margin-top:5px;color:var(--color-ink-muted);font-size:12px;font-weight:500}.sp-facts__missing{color:var(--color-ink-muted);font-weight:500;font-size:13px}
 .sp-visit__body{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}
 .sp-visit__body--single{grid-template-columns:1fr}
 .sp-visit textarea{width:100%;min-height:120px;resize:vertical;box-sizing:border-box;line-height:1.9;border-radius:12px}
@@ -44,11 +44,12 @@
 <div class="sp-visit">
 <section class="maison-panel" aria-labelledby="sp-visit-title"><div class="sp-visit__head"><h2 id="sp-visit-title"><i data-lucide="calendar-days" aria-hidden="true"></i> اطلاعات نوبت</h2><span class="sp-visit__status sp-visit__status--{{ appointment.status }}">{{ appointment.get_status_display }}</span></div>
 <div class="sp-visit__identity"><div class="sp-visit__avatar" aria-hidden="true">{{ appointment.customer.full_name|slice:":1" }}</div><div><strong>{{ appointment.customer.full_name }}</strong>{% if appointment.customer.phone %}<a class="sp-visit__phone" dir="ltr" href="tel:{{ appointment.customer.phone }}">{{ appointment.customer.phone }}</a>{% endif %}</div></div>
-<dl class="sp-facts"><div><dt><i data-lucide="scissors" aria-hidden="true"></i> نوع خدمت</dt><dd>{{ appointment.service.name }}</dd></div>
-<div><dt><i data-lucide="calendar" aria-hidden="true"></i> زمان نوبت</dt><dd>{{ appointment.start_at|fa_jalali_datetime }}</dd></div>
-{% if appointment.service_started_at %}<div><dt>شروع واقعی خدمت</dt><dd>{{ appointment.service_started_at|fa_jalali_datetime }}</dd></div>{% endif %}
-{% if appointment.completed_at %}<div><dt>پایان خدمت</dt><dd>{{ appointment.completed_at|fa_jalali_datetime }}</dd></div>{% endif %}
-</dl>{% if appointment.completed_at and appointment.completed_at < appointment.start_at %}<div class="sp-visit__notice sp-visit__notice--warning"><i data-lucide="alert-triangle" aria-hidden="true"></i><p>زمان ثبت‌شده پایان خدمت پیش از زمان برنامه‌ریزی‌شده نوبت است.</p></div>{% endif %}</section>
+<dl class="sp-facts">
+<div><dt><i data-lucide="calendar" aria-hidden="true"></i> زمان رزرو</dt><dd><span>{{ appointment.start_at|fa_jalali }}</span><span class="sp-facts__time">ساعت {{ appointment.start_at|fa_time }}</span></dd></div>
+<div><dt><i data-lucide="play-circle" aria-hidden="true"></i> شروع خدمت</dt><dd>{% if actual_start %}<span>{{ actual_start|fa_jalali }}</span><span class="sp-facts__time">ساعت {{ actual_start|fa_time }}</span>{% else %}<span class="sp-facts__missing">ثبت نشده</span>{% endif %}</dd></div>
+<div><dt><i data-lucide="check-circle" aria-hidden="true"></i> پایان خدمت</dt><dd>{% if actual_end %}<span>{{ actual_end|fa_jalali }}</span><span class="sp-facts__time">ساعت {{ actual_end|fa_time }}</span>{% else %}<span class="sp-facts__missing">ثبت نشده</span>{% endif %}</dd></div>
+<div><dt><i data-lucide="timer" aria-hidden="true"></i> مدت انجام خدمت</dt><dd>{% if duration_minutes != None %}{{ duration_minutes|fa_num }} دقیقه{% else %}<span class="sp-facts__missing">ثبت نشده</span>{% endif %}</dd></div>
+</dl></section>
 {% if appointment.status == "completed" %}<div class="sp-visit__notice" role="status"><i data-lucide="check-circle" aria-hidden="true"></i><div><strong>خدمت تکمیل شده است</strong><p>تسویه توسط پذیرش انجام می‌شود.</p></div></div>{% else %}<section class="maison-panel"><h2><i data-lucide="activity" aria-hidden="true"></i> عملیات خدمت</h2>
 {% if appointment.status == "confirmed" %}<form method="post">{% csrf_token %}<button class="btn-primary" name="action" value="checkin">ثبت حضور مشتری</button></form>
 {% elif appointment.status == "checked_in" %}<form method="post">{% csrf_token %}{% if appointment.service_started_at %}<button class="btn-primary" name="action" value="finish">پایان خدمت و ارسال به پذیرش</button>{% else %}<button class="btn-primary" name="action" value="start">شروع خدمت</button>{% endif %}</form>
