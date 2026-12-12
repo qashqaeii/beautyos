@@ -41,8 +41,7 @@
   <div class="maison-main min-w-0 flex-1">
     <div class="maison-htmx-progress htmx-indicator" aria-hidden="true"></div>
     {% block workspace_header %}
-    <div class="sm-header-frame">
-    <header class="maison-unified-header maison-reveal {% block header_modifier %}{% endblock %}">
+    <header class="maison-unified-header maison-reveal sm-header-frame {% block header_modifier %}{% endblock %}">
       <div class="maison-unified-header__primary">
         <div class="maison-unified-header__copy min-w-0 flex-1">
           <p class="maison-page-date hidden lg:block">{% block page_eyebrow %}{% endblock %}</p>
@@ -63,7 +62,6 @@
         {% endif %}
       </div>
     </header>
-    </div>
     {% endblock workspace_header %}
 
     <main id="workspace-content" tabindex="-1" class="maison-content maison-content--enter">
