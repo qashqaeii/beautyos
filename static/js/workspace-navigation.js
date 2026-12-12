@@ -8,6 +8,8 @@
   const pageScripts = doc => [...doc.head.querySelectorAll("script[src]")].filter(n=>scriptNames.has(new URL(n.src,location.href).pathname.split("/").pop()));
   const loaded = new Set(pageScripts(document).map(n=>n.src));
   let pending = null;
+  let currentUrl=location.href;
+  if(eligible(new URL(location.href)))history.replaceState({...history.state,boPartial:true},"",location.href);
   const hasOverlay = () => !!document.querySelector("dialog[open],.maison-app--sheet-open,[data-salon-onboarding]") || document.documentElement.classList.contains("app-modal-open");
   function loadScript(src) {
     return new Promise((resolve,reject)=>{
@@ -16,7 +18,7 @@
     });
   }
   async function navigate(url,push=true) {
-    if(pending) pending.abort();
+    if(pending) return location.assign(url.href);
     const controller=new AbortController();pending=controller;
     const old=shell();
     old?.setAttribute("aria-busy","true");
@@ -52,6 +54,7 @@
       // Alpine owns initialization and destruction via its mutation observer.
       old.replaceWith(imported);
       if(push)history.pushState({boPartial:true},"",url.href);
+      currentUrl=url.href;
       document.title=doc.title;
       const headers=doc.body.getAttribute("hx-headers");
       if(headers)document.body.setAttribute("hx-headers",headers);
@@ -85,9 +88,20 @@
     if(["new","open","edit","book"].some(k=>url.searchParams.has(k)))return;
     event.preventDefault();navigate(url);
   });
-  window.addEventListener("popstate",()=>{
+  document.addEventListener("submit",event=>{
+    const form=event.target;
+    if(event.defaultPrevented||!(form instanceof HTMLFormElement)||form.method.toLowerCase()!=="get"||form.target||form.closest("dialog")||hasOverlay())return;
+    if(!form.matches(".ld-filter,.rt-toolbar form,.ro-toolbar form,.wl-toolbar form"))return;
+    const url=new URL(form.action||location.href,location.href);
+    if(!eligible(new URL(location.href))||!eligible(url))return;
+    url.search=new URLSearchParams(new FormData(form)).toString();
+    event.preventDefault();navigate(url);
+  });
+  window.addEventListener("popstate",event=>{
     const url=new URL(location.href);
-    if(!eligible(url)||!shell()||hasOverlay()){location.reload();return;}
+    if(url.href===currentUrl)return;
+    if(url.hash && url.pathname===new URL(currentUrl).pathname && url.search===new URL(currentUrl).search)return;
+    if(!event.state?.boPartial||!eligible(url)||!shell()||hasOverlay()){location.reload();return;}
     navigate(url,false);
   });
 })();
