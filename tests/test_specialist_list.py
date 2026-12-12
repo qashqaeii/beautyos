@@ -52,5 +52,8 @@ def test_specialists_page_has_card_markup(client, salon, owner_membership):
     assert resp.status_code == 200
     html = resp.content.decode()
     assert "specialists-page" in html
-    assert "specialists-list" in html
-    assert "specialists-list__row" in html
+    assert 'class="sp-grid' in html
+    assert 'class="sp-card"' in html
+    assert "کارت تست" in html
+    assert "برنامه کاری" in html
+    assert "appointment-booking-modal-title" in html
