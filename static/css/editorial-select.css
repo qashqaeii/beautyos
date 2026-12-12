@@ -1,0 +1,33 @@
+/* Shared editorial dropdown surface across BeautyOS shells. */
+.bo-select-menu {
+  --bo-choice-ink:#65413f; --bo-choice-line:#e7d5cc; --bo-choice-accent:#80544e;
+  position:fixed; inset:auto; margin:0; box-sizing:border-box; padding:5px;
+  border:1px solid var(--bo-choice-line); border-radius:14px; color:var(--bo-choice-ink);
+  background:#fffaf7; box-shadow:0 12px 32px #65413f25,0 2px 5px #65413f0a;
+  overflow:auto; overscroll-behavior:contain; scrollbar-width:thin;
+  scrollbar-color:#cfada1 transparent; font-family:inherit; font-size:13px;
+  text-align:start; line-height:1.55;
+}
+.bo-select-menu:popover-open {display:block; animation:bo-choice-in .13s ease-out}
+.bo-select-option {
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  min-height:40px; padding:8px 11px; border-radius:9px; cursor:pointer;
+  overflow-wrap:anywhere; outline:none;
+}
+.bo-select-option[aria-selected=true] {background:#f0ded8;color:#65413f;font-weight:700}
+.bo-select-option[aria-selected=true]::after {
+  content:""; width:7px;height:12px; border:solid var(--bo-choice-accent);
+  border-width:0 2px 2px 0; transform:rotate(45deg); flex:none; margin-inline:4px;
+}
+.bo-select-option:not([aria-disabled=true]):hover,
+.bo-select-option:not([aria-disabled=true]):focus-visible {background:#f6e8e3;outline:1px solid #b99589;outline-offset:-1px}
+.bo-select-option[aria-disabled=true] {opacity:.48;cursor:default}
+.bo-select-group {padding:8px 11px 4px;font-size:11px;color:#79564a;font-weight:600}
+select[aria-expanded=true] {border-color:#986f68!important;outline:2px solid #d6afa3;outline-offset:1px}
+body .appt-choice-panel {background:#fffaf7;border:1px solid #e7d5cc;border-radius:14px;box-shadow:0 12px 32px #65413f22}
+body .appt-choice-option {border-radius:9px;min-height:40px;color:#65413f}
+body .appt-choice-option[aria-pressed=true] {background:#f0ded8;color:#65413f;font-weight:700}
+body .appt-choice-option:hover {background:#f6e8e3}
+@media(max-width:768px){.bo-select-option,body .appt-choice-option{min-height:46px;font-size:14px}.bo-select-menu{padding:6px}}
+@keyframes bo-choice-in{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.bo-select-menu:popover-open{animation:none}}
