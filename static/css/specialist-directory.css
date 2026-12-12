@@ -65,13 +65,6 @@
 .sp-directory-shell .sp-state.sp-off{background:#eee8e1;color:#695e56}
 .sp-directory-shell .sp-card footer :is(a,button),.sp-directory-shell .sp-table-actions :is(a,button){min-height:44px;font-size:12px}
 .sp-directory-shell .sp-table{table-layout:fixed}
-.sp-directory-shell .sp-table th:nth-child(1){width:20%}
-.sp-directory-shell .sp-table th:nth-child(2){width:16%}
-.sp-directory-shell .sp-table th:nth-child(3){width:12%}
-.sp-directory-shell .sp-table th:nth-child(4){width:12%}
-.sp-directory-shell .sp-table th:nth-child(5){width:8%}
-.sp-directory-shell .sp-table th:nth-child(6){width:15%}
-.sp-directory-shell .sp-table th:nth-child(7){width:17%}
 .sp-directory-shell .sp-table th{white-space:normal}
 .sp-directory-shell .sp-table td{font-size:12px}
 .sp-directory-shell .sp-table-person{min-width:0}
@@ -93,4 +86,47 @@
  body.theme-app .maison-app.sp-directory-shell .sp-filter-form .sp-mobile-filter-trigger{grid-column:3;grid-row:1}
  body.theme-app .maison-app.sp-directory-shell .sp-filter-fields{display:contents}
  body.theme-app .maison-app.sp-directory-shell .sp-filter-fields>:is(select,a){display:none!important}
+}
+
+/* Directory list: compact identity, equal filter controls and aligned columns. */
+.sp-directory-shell .sp-table th:nth-child(1){width:28%}
+.sp-directory-shell .sp-table th:nth-child(2){width:14%}
+.sp-directory-shell .sp-table th:nth-child(3){width:14%}
+.sp-directory-shell .sp-table th:nth-child(4){width:9%}
+.sp-directory-shell .sp-table th:nth-child(5){width:17%}
+.sp-directory-shell .sp-table th:nth-child(6){width:18%}
+.sp-directory-shell .sp-table th,.sp-directory-shell .sp-table td{padding:12px 10px;box-sizing:border-box}
+.sp-directory-shell .sp-table th:not(:first-child),.sp-directory-shell .sp-table td:not(:first-child){text-align:center}
+.sp-directory-shell .sp-table-person{align-items:flex-start;gap:10px}
+.sp-directory-shell .sp-table-person .sp-avatar{width:44px;height:44px}
+.sp-directory-shell .sp-table-person strong{font-size:14px;line-height:1.6}
+.sp-directory-shell .sp-table-person small{font-size:12px;line-height:1.5}
+.sp-directory-shell .sp-table-person .sp-services{max-width:none;margin-top:5px;align-items:center}
+.sp-directory-shell .sp-table .sp-state{font-size:11px;padding:6px 8px}
+.sp-directory-shell .sp-table .sp-count{font-size:16px}
+.sp-directory-shell .sp-table-actions :is(a,button){box-sizing:border-box;min-height:44px;font-size:12px;word-break:normal}
+.sp-directory-shell .sp-table-actions button:disabled{opacity:1;background:#eee5df;color:#806d64;border-color:transparent}
+.sp-directory-shell .sp-table-wrap{overflow:auto;max-height: min(640px, 65dvh);scrollbar-width:thin}
+.sp-directory-shell .sp-table thead th{position:sticky;top:0;z-index:1;background:#f1e5de}
+@media(min-width:701px){
+ body.theme-app .maison-app.sp-directory-shell .sp-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+ body.theme-app .maison-app.sp-directory-shell .sp-toolbar-heading{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px}
+ body.theme-app .maison-app.sp-directory-shell .sp-toolbar .sp-filter-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto auto;gap:8px;min-width:0;width:100%;margin:0}
+ body.theme-app .maison-app.sp-directory-shell .sp-filter-form :is(input:not([type=hidden]),select){box-sizing:border-box;width:100%;min-width:0;height:44px!important;min-height:44px;max-height:44px;padding-block:0;font-size:13px;border-radius:10px;margin:0}
+ body.theme-app .maison-app.sp-directory-shell .sp-filter-form :is(.btn-primary,.btn-secondary){box-sizing:border-box;height:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;padding-inline:10px}
+ body.theme-app .maison-app.sp-directory-shell .sp-switch{align-items:center}
+ body.theme-app .maison-app.sp-directory-shell .sp-switch a{min-height:38px;white-space:nowrap}
+ body.theme-app .maison-app.sp-directory-shell .specialists-page .sp-mobile-cards{display:none!important}
+}
+@media(min-width:701px) and (max-width:1200px){
+ body.theme-app .maison-app.sp-directory-shell .sp-toolbar{grid-template-columns:minmax(0,1fr)}
+ body.theme-app .maison-app.sp-directory-shell .sp-switch{justify-self:start}
+ .sp-directory-shell .sp-table{min-width:720px}
+}
+@media(max-width:700px){
+ body.theme-app .maison-app.sp-directory-shell .specialists-page .sp-mobile-cards{display:grid!important}
+ body.theme-app .maison-app.sp-directory-shell .sp-toolbar .sp-filter-form{grid-template-columns:minmax(0,1fr) 44px 44px!important}
+ body.theme-app .maison-app.sp-directory-shell .sp-toolbar .sp-filter-fields{display:contents}
+ body.theme-app .maison-app.sp-directory-shell .sp-toolbar .sp-filter-fields>:is(select,a){display:none!important}
+ .sp-directory-shell .sp-table-wrap{max-height:none}
 }
