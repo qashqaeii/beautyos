@@ -53,11 +53,15 @@ def test_reception_can_issue_and_print_invoice_with_prior_deposit(
     desk = client.get(reverse("reception:desk"), {"day": day.isoformat()})
     assert desk.status_code == 200
     html = desk.content.decode()
-    assert "صدور فاکتور و چاپ" in html
-    assert "ثبت و چاپ فاکتور" in html
-    assert "فاکتورهای صادرشده" in html
-    assert 'name="request_key"' in html
-    assert 'name="cash"' in html and 'name="card"' in html
+    checkout_url = reverse("finance:checkout", args=[customer.pk]) + f"?appointment={appointment.pk}"
+    assert f'href="{checkout_url}"' in html
+    checkout = client.get(checkout_url)
+    assert checkout.status_code == 200
+    row = next(row for row in checkout.context["rows"] if row["appointment"].pk == appointment.pk)
+    assert row["selected"] and row["paid"] == 200_000 and row["owed"] == 600_000
+    checkout_html = checkout.content.decode()
+    assert 'name="request_key"' in checkout_html
+    assert 'name="cash"' in checkout_html and 'name="card"' in checkout_html
     assert desk.context["day_operations"][0]["can_checkout"] is True
     request_key = uuid4()
     response = client.post(issue_url(appointment), payload(key=request_key, card=500_000, discount=100_000))
@@ -84,9 +88,8 @@ def test_reception_can_issue_and_print_invoice_with_prior_deposit(
 
     desk = client.get(reverse("reception:desk"), {"day": day.isoformat()})
     html = desk.content.decode()
-    assert "چاپ فاکتور" in html
-    assert f"/invoices/{invoice.pk}/?print=1" in html
-    assert "صدور فاکتور و چاپ برای" not in html
+    assert f'href="{reverse("finance:invoice_detail", args=[invoice.pk])}"' in html
+    assert f'href="{checkout_url}"' not in html
 
     # Posting from a stale tab cannot issue a duplicate invoice or charge again.
     again = client.post(issue_url(appointment), payload(key=request_key, card=500_000, discount=100_000))
@@ -157,7 +160,7 @@ def test_reception_cannot_double_invoice_package_covered_visit(
     sign_in(client, owner_membership)
     desk = client.get(reverse("reception:desk"), {"day": day.isoformat()})
     assert desk.context["day_operations"][0]["can_checkout"] is False
-    assert "صدور فاکتور و چاپ برای" not in desk.content.decode()
+    assert f'?appointment={appointment.pk}"' not in desk.content.decode()
     assert client.post(issue_url(appointment), payload()).status_code == 302
     assert not Invoice.scoped(salon).exists()
 
