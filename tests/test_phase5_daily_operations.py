@@ -84,7 +84,7 @@ def test_phase5_day_queue_shows_actions_real_payment_and_tenant_data(
     assert "نوبت‌های روز انتخاب‌شده" in text
     assert "تأیید نوبت" in text
     assert "نرگس امینی" in text
-    assert "۸۰۰.۰۰۰" in text  # fa_money uses Persian digits and dot grouping
+    assert response.context["day_operations"][0]["payment"]["owed_toman"] == 800_000
     assert "مشتری خصوصی بتا" not in text
     assert response.context["day_operations_summary"]["total"] == 1
     assert response.context["day_operations_summary"]["pending"] == 1
@@ -141,7 +141,11 @@ def test_phase5_pending_must_be_confirmed_then_checkin_then_complete_and_invoice
     assert response.context["day_operations_summary"]["completed"] == 1
     assert response.context["day_operations_summary"]["outstanding_toman"] == 800_000
     assert response.context["day_operations_summary"]["settled"] == 0
-    assert "صدور فاکتور و چاپ" in response.content.decode()
+    checkout_url = reverse("finance:checkout", args=[customer.pk]) + f"?appointment={appointment.pk}"
+    assert f'href="{checkout_url}"' in response.content.decode()
+    checkout = client.get(checkout_url)
+    assert checkout.status_code == 200
+    assert any(row["appointment"].pk == appointment.pk and row["selected"] for row in checkout.context["rows"])
 
     invoice = issue_invoice(
         salon=salon, customer_id=customer.pk,
@@ -156,7 +160,8 @@ def test_phase5_pending_must_be_confirmed_then_checkin_then_complete_and_invoice
     assert Invoice.scoped(salon).count() == 1
 
     response = client.get(reverse("reception:desk"), {"day": day.isoformat()})
-    assert "مشاهده فاکتور" in response.content.decode()
+    assert f'href="{reverse("finance:invoice_detail", args=[invoice.pk])}"' in response.content.decode()
+    assert f'href="{checkout_url}"' not in response.content.decode()
     assert "رفتن به صندوق" not in response.content.decode()
     assert response.context["day_operations_summary"]["outstanding_toman"] == 0
     assert response.context["day_operations_summary"]["settled"] == 1
