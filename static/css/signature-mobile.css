@@ -184,3 +184,52 @@
   .cp-app .cp-actions > form > button {width:100%;height:100%}
   .cp-app .cp-actions .cp-btn {white-space:normal;line-height:1.5;text-align:center}
 }
+
+/* M3 — Compact KPI System. Reuse the real KPI primitives already used by
+ * specialist, reception and management screens; preserve values and semantics. */
+@media screen and (max-width:768px) {
+  body.theme-app .maison-app :is(.maison-kpi,.dashboard-stat-mini__surface,.finance-stat-card,.loyalty-stat,.customers-list-card__stat,.staff-team-card__stat,.customer-detail-summary,.sc-history-metrics>div,.sa-kpi,.st-kpi,.sw-kpi) {
+    min-width:0!important;min-height:0!important;height:auto!important;
+    padding:10px 11px!important;gap:5px!important;
+    border:1px solid var(--sm-line)!important;border-radius:12px!important;
+    background:var(--sm-paper)!important;box-shadow:none!important;
+    box-sizing:border-box;
+  }
+  body.theme-app .maison-app :is(.maison-kpi .kpi-value,.dashboard-stat-mini__value,.finance-stat-card__value,.loyalty-stat__value,.customers-list-card__stat dd,.staff-team-card__stat dd,.customer-detail-summary__value,.sc-history-metrics strong,.sa-kpi strong,.st-kpi strong,.sw-kpi strong) {
+    font-size:clamp(17px,4.7vw,22px)!important;line-height:1.3!important;
+    font-weight:750!important;color:var(--sm-ink)!important;
+    font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
+  }
+  body.theme-app .maison-app :is(.maison-kpi .kpi-label,.dashboard-stat-mini__label,.finance-stat-card__label,.loyalty-stat__label,.customers-list-card__stat dt,.staff-team-card__stat dt,.customer-detail-summary__label,.sc-history-metrics small,.sa-kpi small,.st-kpi small,.sw-kpi small) {
+    font-size:11px!important;line-height:1.5!important;font-weight:550!important;
+    color:var(--sm-muted)!important;white-space:normal!important;
+  }
+  body.theme-app .maison-app :is(.maison-kpi__icon,.maison-kpi__icon--plain,.finance-stat-card__icon,.loyalty-stat__icon) {
+    width:30px!important;height:30px!important;min-width:30px;min-height:30px;
+    border-radius:9px!important;background:var(--sm-accent-soft)!important;color:var(--sm-accent)!important;
+  }
+  body.theme-app .maison-app :is(.maison-kpi-row,.dashboard-stat-grid,.finance-stat-grid,.loyalty-stats-grid,.sa-kpis,.st-kpis,.sw-kpis) {
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    align-items:stretch;gap:8px!important;min-width:0;
+  }
+  body.theme-app .maison-app :is(.maison-kpi-row,.dashboard-stat-grid,.finance-stat-grid,.loyalty-stats-grid,.sa-kpis,.st-kpis,.sw-kpis) > :only-child {grid-column:1/-1}
+  body.theme-app .maison-app :is(.maison-kpi-row,.dashboard-stat-grid,.finance-stat-grid,.loyalty-stats-grid) > .kpi-primary,
+  body.theme-app .maison-app :is(.maison-kpi-row,.dashboard-stat-grid,.finance-stat-grid,.loyalty-stats-grid) > .maison-kpi--featured {grid-column:1/-1}
+  body.theme-app .maison-app :is(.maison-kpi--compact,.dashboard-stat-mini__surface) {padding:9px 10px!important}
+  body.theme-app .maison-app .dashboard-stat-mini__digits {font-size:clamp(16px,4.4vw,20px)!important;line-height:1.3}
+  body.theme-app .maison-app .finance-stat-grid {gap:8px!important}
+  body.theme-app .maison-app .finance-stat-grid--two {grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  body.theme-app .maison-app .finance-stat-card__unit,
+  body.theme-app .maison-app .dashboard-stat-mini__unit {font-size:10px!important;color:var(--sm-muted)}
+  body.theme-app .maison-app :is(.maison-kpi,.finance-stat-card,.dashboard-stat-mini__surface,.loyalty-stat) :is(svg,i) {max-width:20px;max-height:20px}
+  /* Avoid forcing a wide KPI row to overflow on narrow handsets. */
+  @media(max-width:359px) {
+    body.theme-app .maison-app :is(.maison-kpi-row,.dashboard-stat-grid,.finance-stat-grid,.loyalty-stats-grid,.sa-kpis,.st-kpis,.sw-kpis) {gap:6px!important}
+    body.theme-app .maison-app :is(.maison-kpi,.finance-stat-card,.dashboard-stat-mini__surface,.loyalty-stat,.sa-kpi,.st-kpi,.sw-kpi) {padding:8px!important}
+  }
+  /* Customer portal summary tiles use the same compact rhythm. */
+  .cp-app :is(.cp-summary,.cp-stats,.cp-kpis) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .cp-app :is(.cp-stat,.cp-kpi,.cp-summary-card) {min-width:0;min-height:0;padding:10px 11px;border:1px solid var(--sm-line);border-radius:12px;background:var(--sm-paper);box-shadow:none}
+  .cp-app :is(.cp-stat__value,.cp-kpi__value,.cp-summary-card strong) {font-size:clamp(17px,4.7vw,22px);line-height:1.3;font-weight:750;color:var(--sm-ink);font-variant-numeric:tabular-nums}
+  .cp-app :is(.cp-stat__label,.cp-kpi__label,.cp-summary-card small) {font-size:11px;line-height:1.5;color:var(--sm-muted)}
+}
