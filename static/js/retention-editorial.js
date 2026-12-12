@@ -3,7 +3,8 @@
     if (!window.beautyosPageScope) window.beautyosPageScope = new AbortController();
     const signal = window.beautyosPageScope.signal;
     const page = document.querySelector(".rt-page");
-    if (!page) return;
+    if (!page || page.dataset.rtInitialized) return;
+    page.dataset.rtInitialized = "1";
     page.addEventListener("click", event => {
       const target = event.target.closest("[data-rt-open],[data-rt-close]");
       if (target?.hasAttribute("data-rt-open")) {
@@ -16,7 +17,7 @@
       auto.addEventListener("close", () => {
         const url = new URL(location.href);
         url.searchParams.delete("open");
-        history.replaceState(null, "", url);
+        history.replaceState(history.state, "", url);
       });
       auto.showModal();
     }
