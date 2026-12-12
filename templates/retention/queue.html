@@ -10,7 +10,7 @@
 
 {% if can_marketing %}<a class="btn-secondary" href="{% url 'retention:campaigns' %}">کمپین‌ها</a>{% endif %}
 {% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'css/retention-editorial.css' %}?v=1"><script defer src="{% static 'js/retention-editorial.js' %}?v=1"></script>{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/retention-editorial.css' %}?v=2"><script defer src="{% static 'js/retention-editorial.js' %}?v=1"></script>{% endblock %}
 {% block content %}
 <div class="rt-page" dir="rtl">
 {% for message in messages %}<p class="rt-message" role="status">{{ message }}</p>{% endfor %}
