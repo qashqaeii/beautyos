@@ -1,10 +1,12 @@
 {% extends "base.html" %}
+{% load static %}
 {% block body %}
 <div
   class="maison-app beautyos-main-bg__shell {% if active_membership.role == 'receptionist' %}rh-receptionist{% endif %} {% if active_membership.role == 'specialist' %}specialist-shell{% endif %} {% block shell_modifier %}{% endblock %} {% if request.resolver_match.namespace == "staff" or request.resolver_match.namespace == "customers" or request.resolver_match.namespace == "services" or request.resolver_match.namespace == "inventory" or request.resolver_match.namespace == "loyalty" or request.resolver_match.namespace == "salons_members" or request.resolver_match.namespace == "salons_settings" or request.resolver_match.namespace == "portfolio" or request.resolver_match.namespace == "packages" or request.resolver_match.namespace == "retention" or request.resolver_match.namespace == "waitlist" %}management-suite{% endif %} flex min-h-screen"
   {% if active_membership.role == 'specialist' %}
   data-specialist-editorial="{% if request.resolver_match.namespace == 'appointments' %}{% if request.resolver_match.url_name == 'detail' or request.resolver_match.url_name == 'create' %}appointments{% else %}calendar{% endif %}{% elif request.resolver_match.url_name == 'specialist_requests' or request.resolver_match.url_name == 'specialist_requests_legacy' %}requests{% elif request.resolver_match.kwargs.section == 'appointments' %}appointments{% elif request.resolver_match.kwargs.section == 'customers' %}customers{% elif request.resolver_match.kwargs.section == 'services' %}services{% elif request.resolver_match.kwargs.section == 'hours' %}hours{% elif request.resolver_match.kwargs.section == 'tasks' %}tasks{% elif request.resolver_match.kwargs.section == 'finance' or request.resolver_match.kwargs.section == 'performance' %}finance{% elif request.resolver_match.url_name == 'specialist_workspace' %}workspace{% endif %}"
   {% endif %}
+  data-bo-navigation-context="{{ user.pk }}:{{ active_salon.pk }}:{{ active_membership.role }}"
   x-data="{
     sidebarCollapsed: false,
     quickSheetOpen: false,
@@ -76,6 +78,7 @@
   {% block app_overlays %}{% endblock %}
 </div>
 <style>[x-cloak]{display:none!important}</style>
+<script defer src="{% static 'js/workspace-navigation.js' %}?v=1"></script>
 <script>
   document.addEventListener("DOMContentLoaded", function () {
     if (window.beautyosInitIcons) window.beautyosInitIcons();
