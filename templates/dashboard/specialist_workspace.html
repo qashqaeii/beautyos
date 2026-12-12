@@ -1,11 +1,11 @@
 {% extends "layouts/app_shell.html" %}
 {% load static format_tags %}
 {% block title %}میز کار من · {{ active_salon.name }}{% endblock %}
-{% block page_eyebrow %}{{ today_jalali|persian_digits }}{% endblock %}
-{% block page_title %}<span class="inline-flex items-center gap-2"><i data-lucide="scissors" class="h-6 w-6" style="color:var(--color-primary)" aria-hidden="true"></i>میز کار من</span>{% endblock %}
-{% block page_subtitle %}برنامه و عملکرد شخصی متخصص{% endblock %}
+{% block page_eyebrow %}{% endblock %}
+{% block page_title %}میز کار من{% endblock %}
+{% block page_subtitle %}{{ today_jalali|persian_digits }} · برنامه روزانه و عملکرد من{% endblock %}
 {% block header_modifier %}sw-header{% endblock %}
-{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/specialist-workspace.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">{% endblock %}
+{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/specialist-workspace.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-editorial2">{% endblock %}
 {% block page_actions %}{% endblock %}
 {% block content %}
 <div class="sw-board">
