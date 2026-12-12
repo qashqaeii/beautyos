@@ -10,7 +10,7 @@
   {% if active_membership.role == 'specialist' %}<span class="sp-editorial-art" aria-hidden="true"></span>{% endif %}
   {% if active_membership.role == 'receptionist' %}{% include "partials/reception_editorial_art.html" with art="images/HEADER/BeautyOS-HEADER-WebP/calendar-art.webp" fallback="images/HEADER/calendar.webp" %}{% endif %}
   <div class="editorial-calendar-heading__actions">
-    {% if active_membership.role != "receptionist" %}<a class="editorial-calendar-today" href="{{ calendar_today_href }}" title="رفتن به امروز"><i data-lucide="calendar" aria-hidden="true"></i><span>امروز</span></a>{% endif %}
+    {% if active_membership.role != "receptionist" and active_membership.role != "specialist" %}<a class="editorial-calendar-today" href="{{ calendar_today_href }}" title="رفتن به امروز"><i data-lucide="calendar" aria-hidden="true"></i><span>امروز</span></a>{% endif %}
 {% if can_book_appointment %}<a class="btn-primary cs-book appt-month-day-list__book" {% if appointment_form %}@click.prevent="bookOpen=true; $nextTick(() => window.dispatchEvent(new CustomEvent('beautyos-modal-opened')))"{% endif %} href="?{{ month_query }}&amp;book=1"><i data-lucide="calendar-plus"></i>ثبت نوبت جدید</a>{% endif %}
   </div>
 </header>
