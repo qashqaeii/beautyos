@@ -1000,7 +1000,11 @@
         if (!form) return;
         const hidden = form.elements.namedItem ? form.elements.namedItem(fieldName) : form.querySelector('[name="' + fieldName + '"]');
         if (hidden) hidden.value = this.iso;
-        form.submit();
+        if (form.matches(".reception-desk-header__picker-form") && typeof form.requestSubmit === "function") {
+          form.requestSubmit();
+        } else {
+          form.submit();
+        }
       },
     }));
   }
