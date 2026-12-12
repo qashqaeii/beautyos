@@ -33,7 +33,7 @@
   {% else %}
   <div class="editorial-calendar-empty">
     <div class="editorial-calendar-empty__art" aria-hidden="true"><img src="{% static 'images/photos/bg3.webp' %}?v={{ BEAUTYOS_ASSET_VERSION }}" width="1254" height="1254" alt="" decoding="async"></div>
-    <p class="appt-month-day-list__empty">برای این روز نوبتی ثبت نشده است.</p>{% if can_book_appointment %}<p class="cs-empty-hint">اولین نوبت را ثبت کنید.</p>{% endif %}{% if can_book_appointment %}<a class="cs-empty-book" href="?{{ month_query }}&amp;book=1"><i data-lucide="plus" aria-hidden="true"></i> ثبت نوبت جدید</a>{% endif %}
+    <p class="appt-month-day-list__empty">برای این روز نوبتی ثبت نشده است.</p>{% if can_book_appointment and active_membership.role != "receptionist" %}<p class="cs-empty-hint">اولین نوبت را ثبت کنید.</p>{% endif %}{% if can_book_appointment and active_membership.role != "receptionist" %}<a class="cs-empty-book" href="?{{ month_query }}&amp;book=1"><i data-lucide="plus" aria-hidden="true"></i> ثبت نوبت جدید</a>{% endif %}
   </div>
   {% endif %}
 </section>
