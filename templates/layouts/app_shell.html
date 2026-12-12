@@ -41,6 +41,7 @@
   <div class="maison-main min-w-0 flex-1">
     <div class="maison-htmx-progress htmx-indicator" aria-hidden="true"></div>
     {% block workspace_header %}
+    <div class="sm-header-frame">
     <header class="maison-unified-header maison-reveal {% block header_modifier %}{% endblock %}">
       <div class="maison-unified-header__primary">
         <div class="maison-unified-header__copy min-w-0 flex-1">
@@ -51,8 +52,8 @@
       </div>
       {% if active_membership.role == 'specialist' %}<span class="sp-editorial-art" aria-hidden="true"></span>{% endif %}
       {% if active_membership.role == 'receptionist' %}{% block receptionist_header_art %}{% endblock %}{% endif %}
-      <div class="maison-unified-header__actions">
-        <div class="maison-page-actions">
+      <div class="maison-unified-header__actions sm-header-actions">
+        <div class="maison-page-actions sm-header-action-rail">
           {% block page_actions %}{% endblock %}
         </div>
         {% if user.is_authenticated %}
@@ -62,6 +63,7 @@
         {% endif %}
       </div>
     </header>
+    </div>
     {% endblock workspace_header %}
 
     <main id="workspace-content" tabindex="-1" class="maison-content maison-content--enter">
