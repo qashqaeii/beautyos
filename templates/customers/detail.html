@@ -1,13 +1,14 @@
 {% extends "layouts/app_shell.html" %}
 {% load appointment_tags static %}
 {% block title %}{{ customer.full_name }}{% endblock %}
+{% block shell_modifier %}customer-profile-shell{% endblock %}
 {% block workspace_header %}{% endblock %}
 {% block page_title %}{% endblock %}
 {% block page_subtitle %}{% endblock %}
 
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/customer-detail-premium.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">
-<link rel="stylesheet" href="{% static 'css/customer-detail-header-scale.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">
+<link rel="stylesheet" href="{% static 'css/customer-detail-header-scale.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-profile2">
 {% if can_book_appointment %}
 <script defer src="{% static 'js/appointment-customer-picker.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
 <script defer src="{% static 'js/time24-input.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
@@ -86,7 +87,7 @@
       </div>
       <div class="customer-detail-header__actions">
         {% if can_book_appointment %}
-        <a href="{% url 'customers:detail' pk=customer.pk %}?book=1"
+        <a href="{% url 'customers:detail' pk=customer.pk %}?book=1" @click.prevent="if (!editOpen) { bookOpen = true; $nextTick(() => window.dispatchEvent(new CustomEvent('beautyos-modal-opened'))); }"
           class="customer-detail-header__btn customer-detail-header__btn--primary"
           aria-haspopup="dialog">
           <i data-lucide="calendar-plus" class="customer-detail-header__icon" aria-hidden="true"></i>
@@ -103,7 +104,7 @@
     </div>
   </header>
 
-  <section class="customer-detail-summary" aria-label="خلاصه وضعیت مشتری">
+  <section class="customer-detail-summary{% if 'finance.reports' not in membership_permissions %} customer-detail-summary--three{% endif %}" aria-label="خلاصه وضعیت مشتری">
     <div class="customer-detail-summary__item">
       <span class="customer-detail-summary__icon" aria-hidden="true"><i data-lucide="calendar-check-2"></i></span>
       <div class="customer-detail-summary__copy">
@@ -171,7 +172,7 @@
       {% endif %}
       {% else %}
       <div class="customer-detail-empty customer-detail-empty--illustrated"><i data-lucide="calendar-x-2" aria-hidden="true"></i><p>هنوز نوبتی برای روزهای آینده ثبت نشده است.</p>
-        {% if can_book_appointment %}<a href="{% url 'customers:detail' pk=customer.pk %}?book=1" aria-haspopup="dialog"><i data-lucide="plus" aria-hidden="true"></i>ثبت اولین نوبت</a>{% endif %}
+        {% if can_book_appointment %}<a href="{% url 'customers:detail' pk=customer.pk %}?book=1" @click.prevent="if (!editOpen) { bookOpen = true; $nextTick(() => window.dispatchEvent(new CustomEvent('beautyos-modal-opened'))); }" aria-haspopup="dialog"><i data-lucide="plus" aria-hidden="true"></i>ثبت اولین نوبت</a>{% endif %}
       </div>
       {% endif %}
     </section>
