@@ -15,7 +15,7 @@ pw = pytest.importorskip("playwright.sync_api")
 
 
 @pytest.mark.django_db(transaction=True)
-@pytest.mark.parametrize("width,height", [(375, 812), (1366, 768)])
+@pytest.mark.parametrize("width,height", [(320, 720), (360, 800), (390, 844), (430, 932), (768, 1024), (1366, 768)])
 def test_customer_portal_responsive_no_external_assets(
     live_server, client, salon, public_booking_setup, width, height,
 ):
@@ -36,6 +36,7 @@ def test_customer_portal_responsive_no_external_assets(
     }
     session.save()
     session_cookie = client.cookies[settings.SESSION_COOKIE_NAME].value
+    accepting_bookings = salon.is_accepting_bookings
 
     with pw.sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True)
@@ -82,6 +83,10 @@ def test_customer_portal_responsive_no_external_assets(
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 3"), route
             assert page.locator('meta[name="robots"]').get_attribute("content") == "noindex,nofollow"
         assert page.get_by_role("heading", name="انتخاب زمان جدید").is_visible()
+        page.goto(live_server.url + routes[0], wait_until="load")
+        assert page.locator(".cp-home-actions").is_visible()
+        if accepting_bookings:
+            assert page.locator(".cp-home-actions .cp-btn--primary").is_visible()
         assert not external, external
         assert not errors, errors
         context.close()
