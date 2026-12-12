@@ -33,6 +33,9 @@ def follow_up_queue(request):
         sync_follow_up_queue(request.salon)
         messages.success(request, "صف پیگیری به‌روز شد.")
         return redirect("retention:queue")
+    # Refresh derived follow-up records before rendering the queue.
+    if request.method == "GET":
+        sync_follow_up_queue(request.salon)
     base = FollowUp.scoped(request.salon).filter(customer__is_deleted=False, customer__salon=request.salon)
     queue = open_queue(request.salon)
     today = timezone.localdate()
