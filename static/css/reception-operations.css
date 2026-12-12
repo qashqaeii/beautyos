@@ -63,3 +63,21 @@
 #ro-handover footer button{direction:rtl}
 #ro-handover :is(input,select,textarea,button):focus-visible{outline:1px solid #ab8277;outline-offset:2px;box-shadow:none}
 @media(max-width:640px){#ro-handover .ro-body{padding:10px 12px}#ro-handover .ro-field :is(input.input-field,select.input-field),#ro-handover .ro-readonly{height:44px;min-height:44px}#ro-handover .ro-field :is(input,select,textarea){font-size:16px}#ro-handover footer button{flex:1 1 0;min-width:0;height:44px}}
+
+/* Match the booking clock and calendar controls, without a second backdrop. */
+.ro-dialog .ro-time-picker{min-width:0}
+.ro-dialog .ro-time-picker input[type=time]{flex:1 1 0;width:0!important;min-width:0;border-radius:0 9px 9px 0!important;direction:ltr;text-align:center}
+.ro-dialog .ro-time-picker input[type=time]::-webkit-calendar-picker-indicator{display:none}
+.ro-dialog .ro-time-picker .jalali-date__calendar-btn{display:grid;place-items:center;flex:0 0 42px;width:42px;height:40px;min-height:40px;border-radius:9px 0 0 9px;color:#986f68}
+.ro-dialog .ro-time-picker .jalali-date__calendar-btn svg{width:18px;height:18px}
+.ro-dialog .ro-time-popover[hidden]{display:none!important}
+.ro-dialog .ro-time-popover{position:fixed;z-index:100;inset:auto;margin:0;width:280px;box-sizing:border-box;overflow:auto;padding:16px;border:1px solid #e7d5cc;border-radius:14px;background:#fff8f3;color:#65413f;box-shadow:0 8px 30px #65413f26;direction:rtl}
+.ro-dialog .ro-time-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;font-size:14px}
+.ro-dialog .ro-time-heading button{min-width:40px;min-height:40px}
+.ro-dialog .ro-time-selects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ro-dialog .ro-time-selects label{display:grid;gap:5px;font-size:12px;font-weight:600}
+.ro-dialog .ro-time-selects select{width:100%;min-width:0;min-height:40px}
+.ro-dialog .ro-time-actions{display:flex;gap:8px;margin-top:14px}
+.ro-dialog .ro-time-actions button{min-width:0;min-height:40px;white-space:nowrap}
+.ro-dialog .ro-time-actions .btn-primary{flex:1}
+@media(max-width:640px){.ro-dialog .ro-time-picker .jalali-date__calendar-btn,.ro-dialog .ro-time-selects select,.ro-dialog .ro-time-actions button{min-height:44px}.ro-dialog .ro-time-selects select{font-size:16px}}
