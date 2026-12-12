@@ -39,10 +39,18 @@ def test_specialists_page_has_card_markup(client, salon, owner_membership):
     Service.objects.create(
         salon=salon, category=cat, name="S", duration_minutes=30, price_toman=1
     )
-    StaffProfile.objects.get_or_create(
+    from apps.accounts.models import User
+    from apps.salons.models import SalonMembership
+
+    specialist = SalonMembership.objects.create(
         salon=salon,
-        membership=owner_membership,
-        defaults={"display_name": "کارت تست", "is_active": True, "is_bookable": True},
+        user=User.objects.create_user(phone="+989121789654", full_name="کارت تست"),
+        role=SalonMembership.Role.SPECIALIST,
+        is_active=True,
+    )
+    profile = StaffProfile.objects.create(
+        salon=salon, membership=specialist,
+        display_name="کارت تست", is_active=True, is_bookable=True,
     )
     client.force_login(owner_membership.user)
     session = client.session
@@ -52,6 +60,7 @@ def test_specialists_page_has_card_markup(client, salon, owner_membership):
     assert resp.status_code == 200
     html = resp.content.decode()
     assert "specialists-page" in html
+    assert any(row["profile"].pk == profile.pk for row in resp.context["staff_rows"])
     assert 'class="sp-grid' in html
     assert 'class="sp-card"' in html
     assert "کارت تست" in html
