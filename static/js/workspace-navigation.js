@@ -27,7 +27,7 @@
       if(!response.ok || response.redirected || !response.headers.get("content-type")?.includes("text/html")) throw Error("native");
       const doc=new DOMParser().parseFromString(await response.text(),"text/html");
       const next=doc.querySelector(".maison-app[data-bo-navigation-context]");
-      if(!old || !next || next.dataset.boNavigationContext!==old.dataset.boNavigationContext || !next.classList.contains("rh-receptionist") ||
+      if(!old || !next || next.dataset.boNavigationContext!==old.dataset.boNavigationContext || !(next.classList.contains("rh-receptionist") || (next.classList.contains("specialist-shell") && old.classList.contains("specialist-shell") && url.pathname === "/appointments/" && new URL(currentUrl).pathname === "/appointments/")) ||
           next.querySelector("[data-salon-onboarding]") || next.querySelector('dialog[data-ld-auto],dialog[data-wl-auto],dialog[data-ro-auto],dialog[data-rt-auto]') ||
           [...next.querySelectorAll('script:not([type="application/json"])')].some(s=>!s.hasAttribute("data-bo-booking-init"))) throw Error("native");
       // Keep global assets and swap only the page-specific styles in their original head order.
@@ -96,7 +96,9 @@
     if(dialog && (!workspaceLink || !dialog.classList.contains("rw-dialog")))return;
     if(!workspaceLink && !a.closest("#workspace-sidebar-nav,.maison-mobile-bar,.ld-filter,.rt-tabs,.rt-kpis,.rt-toolbar,.rt-pagination,.rp-pagination,.ro-tabs,.wl-tabs,.ld-kpis,.sp-kpis,.sp-switch,.sp-filter-form,.sp-empty,.appt-month-card,.editorial-calendar-today,.reception-week,.rc-filter"))return;
     const url=new URL(a.href,location.href);
-    if(!eligible(new URL(location.href))||!eligible(url)||url.href===location.href)return;
+    if(!eligible(new URL(location.href))||!eligible(url) )return;
+    if(url.href===location.href && a.closest(".appt-month-card,.editorial-calendar-today")){event.preventDefault();return;}
+    if(url.href===location.href)return;
     const presetBooking = workspaceLink && url.pathname === "/app/" && url.searchParams.get("book") === "1";
     if(["new","open","edit","create"].some(k=>url.searchParams.has(k)) || (url.searchParams.has("book") && !presetBooking))return;
     if(hasOverlay() && !dialog)return;
