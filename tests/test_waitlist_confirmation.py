@@ -36,7 +36,7 @@ def _pending_appt(salon, owner_membership, customer, *, offset_hours, name_suffi
 
 
 @pytest.mark.django_db
-def test_waitlist_confirm_second_row_renumbers(client, salon, owner_membership):
+def test_waitlist_confirm_second_row_updates_pending_queue(client, salon, owner_membership):
     customers = [
         Customer.objects.create(salon=salon, full_name="مشتری الف", phone="+98912111001"),
         Customer.objects.create(salon=salon, full_name="مشتری ب", phone="+98912111002"),
@@ -53,9 +53,14 @@ def test_waitlist_confirm_second_row_renumbers(client, salon, owner_membership):
     session["active_salon_id"] = str(salon.id)
     session.save()
 
-    html_before = client.get(reverse("waitlist:queue")).content.decode()
+    before = client.get(reverse("waitlist:queue"), {"tab": "pending"})
+    assert before.status_code == 200
+    assert before.context["active_tab"] == "pending"
+    assert before.context["queue_count"] == 3
+    html_before = before.content.decode()
     assert html_before.count("waitlist-confirm-form") == 3
-    assert "۳ نوبت در انتظار تأیید" in html_before
+    for appt in appts:
+        assert f'action="{reverse("waitlist:confirm", kwargs={"pk": appt.pk})}"' in html_before
 
     resp = client.post(reverse("waitlist:confirm", kwargs={"pk": middle.pk}), follow=True)
     assert resp.status_code == 200
@@ -65,8 +70,12 @@ def test_waitlist_confirm_second_row_renumbers(client, salon, owner_membership):
     remaining = list(pending_confirmation_queue(salon))
     assert len(remaining) == 2
     html_after = resp.content.decode()
-    assert html_after.count('data-row="۱"') == 1
-    assert html_after.count('data-row="۲"') == 1
+    assert resp.context["active_tab"] == "pending"
+    assert resp.context["queue_count"] == 2
+    assert html_after.count("waitlist-confirm-form") == 2
+    assert f'action="{reverse("waitlist:confirm", kwargs={"pk": middle.pk})}"' not in html_after
+    for appt in (appts[0], appts[2]):
+        assert f'action="{reverse("waitlist:confirm", kwargs={"pk": appt.pk})}"' in html_after
     assert "نوبت تأیید شد" in html_after
 
     middle.refresh_from_db()
