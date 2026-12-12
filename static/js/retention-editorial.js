@@ -1,5 +1,7 @@
 (() => {
   function init() {
+    if (!window.beautyosPageScope) window.beautyosPageScope = new AbortController();
+    const signal = window.beautyosPageScope.signal;
     const page = document.querySelector(".rt-page");
     if (!page) return;
     page.addEventListener("click", event => {
@@ -21,4 +23,5 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, {once:true});
   else init();
+  document.addEventListener("beautyos:page-ready", init);
 })();
