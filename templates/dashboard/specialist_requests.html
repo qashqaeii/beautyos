@@ -3,28 +3,40 @@
 {% block title %}{% if review_mode %}درخواست‌های متخصصان{% else %}درخواست‌های من{% endif %}{% endblock %}
 {% block shell_modifier %}{% if not review_mode %}sa-shell sr-shell{% endif %}{% endblock %}
 {% block header_modifier %}sa-header{% endblock %}
-{% block page_title %}<span class="sr-title"><i data-lucide="clipboard-check" aria-hidden="true"></i>{% if review_mode %}درخواست‌های متخصصان{% else %}درخواست‌های من{% endif %}</span>{% endblock %}
+{% block page_title %}<span class="sr-title">{% if review_mode %}<i data-lucide="clipboard-check" aria-hidden="true"></i>{% endif %}{% if review_mode %}درخواست‌های متخصصان{% else %}درخواست‌های من{% endif %}</span>{% endblock %}
 {% block page_actions %}{% if not review_mode %}<a class="btn-primary" href="?modal=create"><i data-lucide="plus" aria-hidden="true"></i>ثبت درخواست جدید</a>{% endif %}{% endblock %}
-{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/specialist-services.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-2"><link rel="stylesheet" href="{% static 'css/specialist-requests.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-calendar3">{% endblock %}
+{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/specialist-services.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-2"><link rel="stylesheet" href="{% static 'css/specialist-requests.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-accordion1">{% endblock %}
 {% block page_subtitle %}{% if not review_mode %}خدمات من · {% endif %}ثبت و پیگیری درخواست‌های کاری{% endblock %}
 {% block content %}
 
 <div class="sr-grid">
 {% if not review_mode %}<nav class="ss-section-tabs" aria-label="بخش‌های خدمات من"><a href="{% url 'dashboard:specialist_section' section='services' %}"><i data-lucide="scissors" aria-hidden="true"></i>خدمات من</a><a href="{% url 'dashboard:specialist_requests' %}" aria-current="page"><i data-lucide="clipboard-check" aria-hidden="true"></i>درخواست‌های من</a></nav>{% endif %}
 
-<section class="maison-panel"><h2 class="font-semibold">تاریخچه درخواست‌ها</h2>
-<p class="sr-note">تأیید درخواست به معنی ثبت موافقت مدیر است؛ اعمال شیفت، مرخصی یا پرداخت از بخش عملیاتی مربوطه انجام می‌شود.</p>
+<section class="maison-panel sr-history" aria-labelledby="sr-history-title">
+<header class="sr-history-head"><div><h2 id="sr-history-title" class="font-semibold">تاریخچه درخواست‌ها</h2><p class="sr-note">تأیید درخواست به معنی ثبت موافقت مدیر است؛ اعمال شیفت، مرخصی یا پرداخت از بخش عملیاتی مربوطه انجام می‌شود.</p></div><span class="sr-count">{{ page.paginator.count|fa_num }} درخواست</span></header>
+<div class="sr-history-list">
 {% for row in page %}
-<article class="sr-row"><div class="sr-head"><strong>{% if review_mode %}{{ row.staff.full_display_name }} · {% endif %}{{ row.get_kind_display }}</strong><span class="sp-request-status sp-request-{{ row.status }}">{{ row.get_status_display }}</span></div>
-<p class="sr-description">{{ row.description }}</p><p class="sr-note">{{ row.created_at|fa_jalali_datetime }}{% if row.start_date %} · از {{ row.start_date|fa_jalali }}{% endif %}{% if row.end_date %} تا {{ row.end_date|fa_jalali }}{% endif %}</p>
-{% if row.review_note %}<p class="sr-description">پاسخ مدیر: {{ row.review_note }}</p>{% endif %}
-{% if row.status == "pending" %}
-<form method="post" class="sr-form">{% csrf_token %}<input type="hidden" name="request_id" value="{{ row.pk|unlocalize }}">
-{% if review_mode %}<label>توضیحات بررسی<input class="input-field" name="review_note" maxlength="500"></label><div class="sr-actions"><button class="btn-primary" name="decision" value="approved">تأیید</button><button class="btn-secondary" name="decision" value="rejected">رد درخواست</button></div>{% else %}<div><button class="btn-secondary" name="action" value="withdraw">پس گرفتن درخواست</button></div>{% endif %}
-</form>{% endif %}
-</article>
+<details class="sr-row sr-disclosure" name="sr-request-history">
+  <summary class="sr-summary">
+    <span class="sr-request-icon" aria-hidden="true"><i data-lucide="clipboard-list"></i></span>
+    <span class="sr-summary-copy"><strong>{% if review_mode %}{{ row.staff.full_display_name }} · {% endif %}{{ row.get_kind_display }}</strong><span class="sr-preview">{{ row.description|truncatechars:100 }}</span></span>
+    <time datetime="{{ row.created_at|date:'c' }}" class="sr-summary-date">{{ row.created_at|fa_jalali_datetime }}</time>
+    <span class="sp-request-status sp-request-{{ row.status }}">{{ row.get_status_display }}</span>
+    <span class="sr-chevron" aria-hidden="true"><i data-lucide="chevron-down"></i></span>
+  </summary>
+  <div class="sr-detail">
+    <div class="sr-detail-block"><h3>متن درخواست</h3><p class="sr-description">{{ row.description }}</p></div>
+    {% if row.start_date or row.end_date %}<p class="sr-note">{% if row.start_date %}از {{ row.start_date|fa_jalali }}{% endif %}{% if row.end_date %} تا {{ row.end_date|fa_jalali }}{% endif %}</p>{% endif %}
+    {% if row.review_note %}<div class="sr-detail-block sr-review-note"><h3>پاسخ مدیر</h3><p class="sr-description">{{ row.review_note }}</p></div>{% endif %}
+    {% if row.status == "pending" %}
+    <form method="post" class="sr-form">{% csrf_token %}<input type="hidden" name="request_id" value="{{ row.pk|unlocalize }}">
+    {% if review_mode %}<label>توضیحات بررسی<input class="input-field" name="review_note" maxlength="500"></label><div class="sr-actions"><button class="btn-primary" name="decision" value="approved">تأیید</button><button class="btn-secondary" name="decision" value="rejected">رد درخواست</button></div>{% else %}<div class="sr-actions"><button class="btn-secondary" name="action" value="withdraw">پس گرفتن درخواست</button></div>{% endif %}
+    </form>{% endif %}
+  </div>
+</details>
 {% empty %}<div class="sr-empty"><i data-lucide="clipboard-list" aria-hidden="true"></i><strong>هنوز درخواستی ثبت نشده است</strong><p class="sr-note">درخواست‌های ثبت‌شده و پاسخ مدیر در این بخش نمایش داده می‌شوند.</p></div>{% endfor %}
-{% if page.has_other_pages %}<nav class="sr-actions">{% if page.has_previous %}<a href="?page={{ page.previous_page_number|unlocalize }}">قبلی</a>{% endif %}<span>{{ page.number|fa_num }} از {{ page.paginator.num_pages|fa_num }}</span>{% if page.has_next %}<a href="?page={{ page.next_page_number|unlocalize }}">بعدی</a>{% endif %}</nav>{% endif %}
+</div>
+{% if page.has_other_pages %}<nav class="sr-actions sa-pagination sr-pagination" aria-label="صفحه‌بندی درخواست‌ها">{% if page.has_previous %}<a href="?page={{ page.previous_page_number|unlocalize }}">قبلی</a>{% endif %}<span>{{ page.number|fa_num }} از {{ page.paginator.num_pages|fa_num }}</span>{% if page.has_next %}<a href="?page={{ page.next_page_number|unlocalize }}">بعدی</a>{% endif %}</nav>{% endif %}
 </section></div>
 {% endblock %}
 
