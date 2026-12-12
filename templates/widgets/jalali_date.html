@@ -7,7 +7,8 @@
     iso: '{{ widget.iso_value|escapejs }}',
     display: '{{ widget.jalali_value|escapejs }}',
     maxIso: '{{ widget.max_iso|escapejs }}',
-    birthPicker: {{ widget.birth_picker|yesno:'true,false' }}
+    birthPicker: {{ widget.birth_picker|yesno:'true,false' }},
+    requestTimeField: '{{ widget.attrs.request_time_field|default:""|escapejs }}'
   })"
   @keydown.escape.window="handleEscapeKey($event)"
   @pointerdown.window="jalaliDismissPointer($event)"
@@ -16,7 +17,7 @@
     <input
       type="text"
       class="jalali-date__display {{ widget.attrs.class }}"
-      {% for name, value in widget.attrs.items %}{% if name != 'class' and name != 'type' and name != 'portal_target' and name != 'name' %} {{ name }}="{{ value }}"{% endif %}{% endfor %}
+      {% for name, value in widget.attrs.items %}{% if name != 'class' and name != 'type' and name != 'portal_target' and name != 'name' and name != 'request_time_field' %} {{ name }}="{{ value }}"{% endif %}{% endfor %}
       x-model="display"
       x-ref="displayInput"
       @input="onDisplayInput($event)"
@@ -47,5 +48,5 @@
     {% endif %}
   </div>
   <input type="hidden" data-jalali-iso name="{{ widget.name }}" x-model="iso" />
-  {% include "partials/jalali_calendar_popover.html" with portal_target=widget.attrs.portal_target %}
+  {% include "partials/jalali_calendar_popover.html" with portal_target=widget.attrs.portal_target request_time_field=widget.attrs.request_time_field %}
 </div>

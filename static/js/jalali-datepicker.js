@@ -386,6 +386,7 @@
           this._jalaliDialogClose = () => this.closeCalendar();
           dialog.addEventListener("close", this._jalaliDialogClose);
         }
+        if (this.requestTimeField) this.requestClock = this._fieldRoot?.closest("form")?.elements.namedItem(this.requestTimeField)?.value || "";
         this.open = true;
         const finalizeOpen = () => {
           const ready = this._finishPopoverPosition();
@@ -441,6 +442,12 @@
       display: config.display ? toFa(config.display) : "",
       maxIso: config.maxIso || "",
       birthPicker: Boolean(config.birthPicker),
+      requestTimeField: config.requestTimeField || "",
+      requestClock: "",
+      syncRequestClock() {
+        const field = this._fieldRoot?.closest("form")?.elements.namedItem(this.requestTimeField);
+        if (field) { field.value = this.requestClock; field.dispatchEvent(new Event("change", {bubbles:true})); }
+      },
       directNavigation: true,
       monthsFaList: MONTHS_FA,
       open: false,
@@ -484,7 +491,7 @@
         const input = root.querySelector(".jalali-date__display");
         if (input) input.value = this.display;
         this.setIso(iso);
-        this.closeCalendar();
+        if (!this.requestTimeField) this.closeCalendar();
       },
       commitOnBlur(event) {
         if (this.open) return;

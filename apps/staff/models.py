@@ -130,6 +130,8 @@ class SpecialistRequest(TenantModelMixin, TimeStampedModel):
     description = models.TextField(max_length=1000)
     start_date = models.DateField(null=True, blank=True)
     end_date = models.DateField(null=True, blank=True)
+    start_time = models.TimeField(null=True, blank=True)
+    end_time = models.TimeField(null=True, blank=True)
     review_note = models.CharField(max_length=500, blank=True)
     reviewed_at = models.DateTimeField(null=True, blank=True)
     reviewer = models.ForeignKey("salons.SalonMembership", null=True, blank=True, on_delete=models.SET_NULL, related_name="reviewed_specialist_requests")

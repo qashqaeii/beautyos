@@ -86,9 +86,10 @@
         ></button>
       </template>
     </div>
+    {% if request_time_field %}<div class="sr-calendar-time"><label><span>ساعت انتخابی (اختیاری)</span><input type="time" step="60" dir="ltr" x-model="requestClock" @change="syncRequestClock()" aria-label="ساعت انتخابی"></label><button type="button" class="sr-calendar-clear" @click="requestClock='';syncRequestClock()">بدون ساعت</button></div>{% endif %}
     <footer class="jalali-date__popover-foot" >
       <button type="button" class="jalali-date__today-link" @click.stop="pickToday()">امروز</button>
-      <button type="button" class="jalali-date__dismiss" @click.stop="closeCalendar()">بستن</button>
+      <button type="button" class="jalali-date__dismiss" @click.stop="closeCalendar()">{% if request_time_field %}تأیید انتخاب{% else %}بستن{% endif %}</button>
     </footer>
   </div>
 </template>

@@ -4,8 +4,8 @@
 {% block shell_modifier %}{% if not review_mode %}sa-shell sr-shell{% endif %}{% endblock %}
 {% block header_modifier %}sa-header{% endblock %}
 {% block page_title %}<span class="sr-title">{% if review_mode %}<i data-lucide="clipboard-check" aria-hidden="true"></i>{% endif %}{% if review_mode %}درخواست‌های متخصصان{% else %}درخواست‌های من{% endif %}</span>{% endblock %}
-{% block page_actions %}{% if not review_mode %}<a class="btn-primary" href="?modal=create"><i data-lucide="plus" aria-hidden="true"></i>ثبت درخواست جدید</a>{% endif %}{% endblock %}
-{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/specialist-services.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-2"><link rel="stylesheet" href="{% static 'css/specialist-requests.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-accordion1">{% endblock %}
+{% block page_actions %}{% if not review_mode %}<a class="btn-primary" href="?modal=create" data-sr-open aria-haspopup="dialog" aria-controls="sr-dialog"><i data-lucide="plus" aria-hidden="true"></i>ثبت درخواست جدید</a>{% endif %}{% endblock %}
+{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/specialist-services.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-2"><link rel="stylesheet" href="{% static 'css/specialist-requests.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-datetime2">{% endblock %}
 {% block page_subtitle %}{% if not review_mode %}خدمات من · {% endif %}ثبت و پیگیری درخواست‌های کاری{% endblock %}
 {% block content %}
 
@@ -26,7 +26,7 @@
   </summary>
   <div class="sr-detail">
     <div class="sr-detail-block"><h3>متن درخواست</h3><p class="sr-description">{{ row.description }}</p></div>
-    {% if row.start_date or row.end_date %}<p class="sr-note">{% if row.start_date %}از {{ row.start_date|fa_jalali }}{% endif %}{% if row.end_date %} تا {{ row.end_date|fa_jalali }}{% endif %}</p>{% endif %}
+    {% if row.start_date or row.end_date %}<p class="sr-note">{% if row.start_date %}از {{ row.start_date|fa_jalali }}{% if row.start_time %} ساعت {{ row.start_time|time:"H:i" }}{% endif %}{% endif %}{% if row.end_date %} تا {{ row.end_date|fa_jalali }}{% if row.end_time %} ساعت {{ row.end_time|time:"H:i" }}{% endif %}{% endif %}</p>{% endif %}
     {% if row.review_note %}<div class="sr-detail-block sr-review-note"><h3>پاسخ مدیر</h3><p class="sr-description">{{ row.review_note }}</p></div>{% endif %}
     {% if row.status == "pending" %}
     <form method="post" class="sr-form">{% csrf_token %}<input type="hidden" name="request_id" value="{{ row.pk|unlocalize }}">
@@ -41,20 +41,19 @@
 {% endblock %}
 
 {% block app_overlays %}
-{% if not review_mode and modal_open %}
-<dialog class="sr-dialog" id="sr-dialog" aria-labelledby="sr-dialog-title" data-return="{% url 'dashboard:specialist_requests' %}">
+{% if not review_mode %}
+<dialog class="sr-dialog" id="sr-dialog" {% if modal_open %}data-sr-auto{% endif %} aria-labelledby="sr-dialog-title" data-return="{% url 'dashboard:specialist_requests' %}">
 <form method="post" action="{% url 'dashboard:specialist_requests' %}?modal=create" class="sr-dialog-form">
 {% csrf_token %}<input type="hidden" name="action" value="create">
-<header class="sr-dialog-head"><div><h2 id="sr-dialog-title"><i data-lucide="clipboard-plus" aria-hidden="true"></i>ثبت درخواست جدید</h2><p>ارسال درخواست کاری برای بررسی مدیر سالن</p></div><a class="sr-close" href="{% url 'dashboard:specialist_requests' %}" aria-label="بستن"><i data-lucide="x" aria-hidden="true"></i></a></header>
+<header class="sr-dialog-head"><div><h2 id="sr-dialog-title"><i data-lucide="clipboard-plus" aria-hidden="true"></i>ثبت درخواست جدید</h2><p>ارسال درخواست کاری برای بررسی مدیر سالن</p></div><a class="sr-close" data-sr-close href="{% url 'dashboard:specialist_requests' %}" aria-label="بستن"><i data-lucide="x" aria-hidden="true"></i></a></header>
 <div class="sr-dialog-body">{{ form.non_field_errors }}
 <div class="sr-field">{{ form.kind.label_tag }}{{ form.kind }}{{ form.kind.errors }}</div>
 <div class="sr-field">{{ form.description.label_tag }}{{ form.description }}{{ form.description.errors }}</div>
-<div class="sr-date-grid" data-request-dates><div class="sr-field">{{ form.start_date.label_tag }}{{ form.start_date }}{{ form.start_date.errors }}</div><div class="sr-field">{{ form.end_date.label_tag }}{{ form.end_date }}{{ form.end_date.errors }}</div></div>
-<p class="sr-note" data-date-hint>تاریخ شروع و پایان برای مرخصی الزامی است.</p>
+<div class="sr-date-grid" data-request-dates><div class="sr-field sr-date-card"><div class="sr-date-caption"><i data-lucide="calendar-days" aria-hidden="true"></i>{{ form.start_date.label_tag }}</div>{{ form.start_date }}{{ form.start_date.errors }}<div class="sr-time-field">{{ form.start_time.label_tag }}{{ form.start_time }}{{ form.start_time.errors }}</div></div><div class="sr-field sr-date-card"><div class="sr-date-caption"><i data-lucide="calendar-days" aria-hidden="true"></i>{{ form.end_date.label_tag }}</div>{{ form.end_date }}{{ form.end_date.errors }}<div class="sr-time-field">{{ form.end_time.label_tag }}{{ form.end_time }}{{ form.end_time.errors }}</div></div></div>
+<p class="sr-note" data-date-hint>تاریخ شروع و پایان برای مرخصی الزامی است. ساعت‌ها اختیاری‌اند؛ برای مرخصی ساعتی هر دو ساعت را انتخاب کنید.</p>
 </div>
-<footer class="sr-dialog-foot"><button class="btn-primary" type="submit">ارسال برای مدیر</button><a class="btn-secondary" href="{% url 'dashboard:specialist_requests' %}">انصراف</a></footer>
+<footer class="sr-dialog-foot"><button class="btn-primary" type="submit">ارسال برای مدیر</button><a class="btn-secondary" data-sr-close href="{% url 'dashboard:specialist_requests' %}">انصراف</a></footer>
 </form></dialog>
-<script defer src="{% static 'js/specialist-request-modal.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}-1"></script>
-<noscript><style>#sr-dialog{display:block;position:relative;margin:12px auto}</style></noscript>
+{% if modal_open %}<noscript><style>#sr-dialog{display:block;position:relative;margin:12px auto}</style></noscript>{% endif %}
 {% endif %}
 {% endblock %}

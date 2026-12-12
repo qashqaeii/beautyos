@@ -29,7 +29,7 @@
       const doc=new DOMParser().parseFromString(await response.text(),"text/html");
       const next=doc.querySelector(".maison-app[data-bo-navigation-context]");
       if(!old || !next || next.dataset.boNavigationContext!==old.dataset.boNavigationContext || !(next.classList.contains("rh-receptionist") || (next.classList.contains("specialist-shell") && old.classList.contains("specialist-shell") && specialistRoutes.has(url.pathname) && specialistRoutes.has(new URL(currentUrl).pathname))) ||
-          next.querySelector("[data-salon-onboarding],#sc-history,#sr-dialog,#st-dialog") || next.querySelector('dialog[data-ld-auto],dialog[data-wl-auto],dialog[data-ro-auto],dialog[data-rt-auto]') ||
+          next.querySelector("[data-salon-onboarding],#sc-history,#sr-dialog[data-sr-auto],#st-dialog") || next.querySelector('dialog[data-ld-auto],dialog[data-wl-auto],dialog[data-ro-auto],dialog[data-rt-auto]') ||
           [...next.querySelectorAll('script:not([type="application/json"])')].some(s=>!s.hasAttribute("data-bo-booking-init"))) throw Error("native");
       // Keep global assets and swap only the page-specific styles in their original head order.
       const oldLinks=[...document.head.querySelectorAll('link[rel="stylesheet"]')];

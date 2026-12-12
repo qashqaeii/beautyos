@@ -72,3 +72,20 @@
  .sr-detail .sr-actions>*{min-height:44px}
 }
 @media(prefers-reduced-motion:reduce){.sr-chevron svg{transition:none}}
+
+/* Request date and optional time: compact matching controls. */
+.sr-date-grid{gap:10px}
+.sr-date-card{padding:10px;border:1px solid #e7d5cc;border-radius:12px;background:#fffaf7;min-width:0}
+.sr-date-caption{display:flex;align-items:center;gap:6px;color:#65413f;margin-bottom:7px}
+.sr-date-caption svg{width:16px;height:16px;color:#986f68}
+.sr-date-caption label{margin:0}
+.sr-dialog .sr-date-card .jalali-date__control{display:flex;align-items:center;gap:0;border:1px solid #d6afa3;border-radius:10px;overflow:hidden;background:#fffdfa;width:100%;box-sizing:border-box}
+.sr-dialog .sr-date-card .jalali-date__display{flex:1;min-width:0;width:0;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent;text-align:center;padding:6px!important;min-height:44px}
+.sr-dialog .sr-date-card .jalali-date__calendar-btn{flex:0 0 44px;width:44px;height:44px;border:0;border-inline-start:1px solid #e7d5cc;border-radius:0;background:#f6e8e3;color:#986f68}
+.sr-time-field{margin-top:10px}
+.sr-time-field input{width:100%;min-height:44px;text-align:center;direction:ltr;border-radius:10px}
+.sr-calendar-time{display:flex;align-items:end;gap:8px;padding:10px 4px;border-top:1px solid #e7d5cc}
+.sr-calendar-time label{display:grid;gap:5px;flex:1;font-size:11px;color:#65413f}
+.sr-calendar-time input{width:100%;min-width:0;min-height:40px;border:1px solid #d6afa3;border-radius:8px;background:#fffdfa;text-align:center;padding:5px}
+.sr-calendar-clear{min-height:40px;padding:5px 9px;border-radius:8px;background:#f6e8e3;color:#79564a;font-size:11px}
+@media(max-width:600px){.sr-dialog{inset:0;margin:auto;width:calc(100% - 20px);max-width:560px;max-height:90dvh;border-radius:16px}.sr-dialog-form{max-height:90dvh}.sr-date-card{padding:9px}.sr-dialog-foot>*{min-height:44px}}
