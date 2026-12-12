@@ -48,6 +48,15 @@
       results.replaceChildren();
       timer = setTimeout(search, 400);
     });
+    input.form.addEventListener("click", event => {
+      const clear = event.target.closest("a[href$='#customer-lookup']");
+      if (!clear) return;
+      event.preventDefault();
+      clearTimeout(timer);
+      input.value = "";
+      search();
+      input.focus();
+    });
     input.form.addEventListener("submit", event => {
       event.preventDefault();
       clearTimeout(timer);
