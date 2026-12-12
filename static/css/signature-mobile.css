@@ -1,0 +1,81 @@
+/* BeautyOS Signature Mobile / M1
+ * Shared Native iOS Premium + Luxury Editorial foundation.
+ * Mobile-only, scoped to authenticated workspaces and the customer portal.
+ * Role-specific layouts, permissions and interactions remain untouched.
+ */
+@media screen and (max-width:768px) {
+  :is(.maison-app,.cp-app,.pc-shell) {
+    --sm-paper:#fffaf7;
+    --sm-canvas:#fff8f3;
+    --sm-ink:#65413f;
+    --sm-muted:#79564a;
+    --sm-accent:#80544e;
+    --sm-accent-soft:#f6e8e3;
+    --sm-line:#e7d5cc;
+    --sm-radius:14px;
+    --sm-radius-small:10px;
+    --sm-space:12px;
+    --sm-gap:8px;
+    --sm-touch:44px;
+    --sm-safe-bottom:env(safe-area-inset-bottom,0px);
+    --sm-safe-top:env(safe-area-inset-top,0px);
+    --sm-title-size:clamp(18px,4.8vw,22px);
+    --sm-body-size:14px;
+    --sm-caption-size:12px;
+    --sm-number-size:clamp(18px,5vw,22px);
+    --sm-focus:#79504e;
+  }
+  /* Explicit primitives: pages opt in during the subsequent migration phases. */
+  .sm-surface {
+    background:var(--sm-paper,#fffaf7);
+    border:1px solid var(--sm-line,#e7d5cc);
+    border-radius:var(--sm-radius,14px);
+    padding:var(--sm-space,12px);
+    box-shadow:none;min-width:0;box-sizing:border-box;
+  }
+  .sm-stack {display:grid;gap:var(--sm-gap,8px);min-width:0}
+  .sm-section-title {color:var(--sm-ink,#65413f);font-size:16px;font-weight:700;line-height:1.55;margin:0}
+  .sm-caption {font-size:var(--sm-caption-size,12px);color:var(--sm-muted,#79564a);line-height:1.65}
+  .sm-action-rail {display:flex;align-items:center;flex-wrap:wrap;gap:var(--sm-gap,8px);min-width:0}
+  .sm-action {
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    min-height:var(--sm-touch,44px);max-width:100%;padding:8px 14px;
+    border:1px solid var(--sm-line,#e7d5cc);border-radius:var(--sm-radius-small,10px);
+    background:var(--sm-paper,#fffaf7);color:var(--sm-ink,#65413f);
+    font:inherit;font-size:13px;font-weight:650;line-height:1.5;
+    text-decoration:none;white-space:normal;box-sizing:border-box;
+  }
+  .sm-action--primary {background:var(--sm-accent,#80544e);border-color:var(--sm-accent,#80544e);color:#fff}
+  .sm-action :is(svg,i) {width:18px;height:18px;flex:none}
+  .sm-action:is(:disabled,[aria-disabled="true"]) {opacity:.55;cursor:not-allowed}
+  .sm-summary {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sm-gap,8px);min-width:0}
+  .sm-stat {min-width:0;display:grid;align-content:center;gap:4px;padding:10px 12px;border-radius:var(--sm-radius-small,10px);border:1px solid var(--sm-line,#e7d5cc);background:var(--sm-paper,#fffaf7)}
+  .sm-stat__value {font-size:var(--sm-number-size,20px);font-weight:750;line-height:1.3;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;color:var(--sm-ink,#65413f)}
+  .sm-stat__label {font-size:var(--sm-caption-size,12px);line-height:1.5;color:var(--sm-muted,#79564a)}
+  .sm-stat--wide {grid-column:1/-1}
+  :is(.maison-app,.cp-app,.pc-shell) .sm-action:focus-visible {outline:2px solid var(--sm-focus);outline-offset:3px}
+  /* Shared navigation appearance; preserve each role's existing links and state. */
+  .maison-app .maison-mobile-bar {
+    background:var(--sm-paper)!important;border-top:1px solid var(--sm-line)!important;
+    box-shadow:0 -3px 16px #65413f0a;
+  }
+  .maison-app .maison-mobile-bar .maison-mobile-bar__link {
+    min-height:48px;min-width:0;border-radius:var(--sm-radius-small);
+  }
+  .maison-app .maison-mobile-bar .maison-mobile-bar__link.is-active {
+    background:var(--sm-accent-soft)!important;color:var(--sm-accent)!important;
+  }
+  /* Customer portal has an independent shell; align its mobile palette only. */
+  .cp-app {
+    --cp-ink:var(--sm-ink);--cp-muted:var(--sm-muted);--cp-border:var(--sm-line);
+    --cp-lilac:var(--sm-accent);background:linear-gradient(145deg,var(--sm-canvas),var(--sm-accent-soft));
+  }
+  .cp-app :is(.cp-card,.cp-section){background:var(--sm-paper);border-color:var(--sm-line);border-radius:var(--sm-radius);box-shadow:none}
+  .cp-app .cp-btn{min-height:var(--sm-touch);border-radius:var(--sm-radius-small)}
+  .cp-app .cp-btn--primary{background:var(--sm-accent);border-color:var(--sm-accent)}
+  .cp-app .cp-btn--primary:hover{background:#754a46}
+  .cp-app :is(.cp-brand__mark,.cp-auth__icon,.cp-section__icon){background:var(--sm-accent-soft);color:var(--sm-accent)}
+  .cp-app :is(.cp-link,.cp-back){color:var(--sm-accent)!important}
+  .cp-app :is(a,button,input):focus-visible{outline:2px solid var(--sm-focus);outline-offset:2px}
+  @media(prefers-reduced-motion:reduce){.sm-action{transition:none!important;animation:none!important}}
+}
