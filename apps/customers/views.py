@@ -243,17 +243,20 @@ def _customer_detail_context(
 
     appt_extra = {}
     if has_permission(request.membership, P_APPOINTMENT_CREATE):
-        if appointment_form is None:
-            appointment_form = AppointmentForm(
-                salon=request.salon,
-                membership=request.membership,
-                initial={
-                    "customer": customer,
-                    "appointment_date": timezone.localdate(),
-                    "appointment_time": time(9, 0),
-                },
-            )
+        # Keep the customer profile lightweight. The booking form contains
+        # salon service/staff options and is only needed after an explicit
+        # booking action (or when re-rendering an invalid submitted form).
         if appointment_form is not None or book_modal_open:
+            if appointment_form is None:
+                appointment_form = AppointmentForm(
+                    salon=request.salon,
+                    membership=request.membership,
+                    initial={
+                        "customer": customer,
+                        "appointment_date": timezone.localdate(),
+                        "appointment_time": time(9, 0),
+                    },
+                )
             appt_extra = appointment_booking_context(
                 request,
                 form=appointment_form,
