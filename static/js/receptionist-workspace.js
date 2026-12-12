@@ -118,7 +118,7 @@
       const doc = new DOMParser().parseFromString(await response.text(), "text/html");
       const incoming = doc.querySelector(".receptionist-workspace");
       if (!incoming || incoming.dataset.salon !== root.dataset.salon || incoming.dataset.day !== root.dataset.day) {
-        refreshStatus.textContent = "روز کاری یا سالن تغییر کرده است؛ صفحه را دوباره باز کنید.";
+        if (refreshStatus) refreshStatus.textContent = "روز کاری یا سالن تغییر کرده است؛ صفحه را دوباره باز کنید.";
         return;
       }
       if (modalVisible()) return;
@@ -127,9 +127,9 @@
         if (fresh && !old.contains(document.activeElement) && (!old.querySelector("form") || old.hasAttribute("data-rw-refresh-safe"))) old.replaceWith(document.importNode(fresh, true));
       }
       icons();
-      refreshStatus.textContent = "اطلاعات عملیاتی به‌روز شد.";
+      if (refreshStatus) refreshStatus.textContent = "اطلاعات عملیاتی به‌روز شد.";
     } catch {
-      refreshStatus.textContent = "به‌روزرسانی ناموفق بود؛ اطلاعات قبلی حفظ شده است.";
+      if (refreshStatus) refreshStatus.textContent = "به‌روزرسانی ناموفق بود؛ اطلاعات قبلی حفظ شده است.";
     } finally {
       clearTimeout(timeout);
       refreshing = false;
