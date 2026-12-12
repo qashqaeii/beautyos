@@ -1,25 +1,62 @@
 {% extends "layouts/app_shell.html" %}
 {% load format_tags %}
 {% block title %}جزئیات خدمت{% endblock %}
-{% block page_title %}جزئیات خدمت{% endblock %}
-{% block page_subtitle %}{{ appointment.customer.full_name }} · {{ appointment.service.name }}{% endblock %}
-{% block page_actions %}<a class="btn-secondary" href="{% url 'dashboard:specialist_section' section='appointments' %}">نوبت‌های من</a>{% endblock %}
+{% block page_title %}{{ appointment.service.name }}{% endblock %}
+{% block page_subtitle %}پرونده خدمت · {{ appointment.customer.full_name }}{% endblock %}
+{% block page_actions %}<a class="btn-secondary" href="{% url 'dashboard:specialist_section' section='appointments' %}"><i data-lucide="arrow-right" aria-hidden="true"></i> نوبت‌های من</a>{% endblock %}
 {% block content %}
-<style>.sp-visit{display:grid;gap:12px}.sp-visit .maison-panel{padding:16px;border-radius:14px}.sp-visit h2{font-weight:700;margin-bottom:12px}.sp-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.sp-facts dt{font-size:12px;color:var(--color-ink-muted)}.sp-facts dd{margin:4px 0;font-weight:600}.sp-history{padding:12px 0;border-bottom:1px solid var(--color-divider);overflow-wrap:anywhere}.sp-history:last-child{border:0}.sp-notes{white-space:pre-wrap;overflow-wrap:anywhere}@media(max-width:520px){.sp-facts{grid-template-columns:1fr}}</style>
+<style>
+.sp-visit{display:grid;gap:16px;direction:rtl;min-width:0}
+.sp-visit .maison-panel{padding:clamp(16px,2vw,24px);border-radius:18px;min-width:0}
+.sp-visit h2{font-size:15px;font-weight:700;margin:0 0 16px;display:flex;align-items:center;gap:8px}
+.sp-visit svg{width:18px;height:18px;flex-shrink:0}
+.sp-visit__head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.sp-visit__head h2{margin:0}
+.sp-visit__identity{display:flex;align-items:center;gap:12px;margin:18px 0;padding-bottom:16px;border-bottom:1px solid var(--color-divider)}
+.sp-visit__avatar{width:48px;height:48px;border-radius:16px;background:#f2e3dc;color:#79584e;display:grid;place-items:center;font-size:22px;flex-shrink:0}
+.sp-visit__identity strong{display:block;font-size:17px;overflow-wrap:anywhere}
+.sp-visit__phone{display:inline-block;margin-top:4px;color:var(--color-ink-muted)}
+.sp-visit__status{border-radius:999px;padding:5px 12px;background:#f1e4dd;color:#79584e;font-size:12px;font-weight:700}
+.sp-visit__status--completed{background:#e9eee5;color:#45634a}
+.sp-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin:0}
+.sp-facts>div{border:1px solid var(--color-divider);border-radius:12px;padding:12px;min-width:0}
+.sp-facts dt{font-size:12px;color:var(--color-ink-muted);display:flex;align-items:center;gap:6px}
+.sp-facts dd{margin:8px 0 0;font-weight:600;overflow-wrap:anywhere}
+.sp-visit__notice{display:flex;align-items:center;gap:12px;padding:12px 16px;border:1px solid var(--color-divider);border-radius:14px;background:#f1eee7;color:#53604d}
+.sp-visit__notice p{margin:3px 0 0;font-size:13px}
+.sp-visit__notice--warning{background:#fbf0e2;color:#81552d;margin-top:12px}
+.sp-visit__body{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}
+.sp-visit__body--single{grid-template-columns:1fr}
+.sp-visit textarea{width:100%;min-height:120px;resize:vertical;box-sizing:border-box;line-height:1.9;border-radius:12px}
+.sp-visit__hint{font-size:12px;color:var(--color-ink-muted);margin:0}
+.sp-visit .btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px}
+.sp-history{padding:14px 0;border-bottom:1px solid var(--color-divider);overflow-wrap:anywhere}
+.sp-history:last-child{border:0;padding-bottom:0}
+.sp-history time{display:block;color:var(--color-ink-muted);font-size:12px;margin-top:4px}
+.sp-notes{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0}
+.sp-visit__empty{text-align:center;padding:24px 8px 8px;color:var(--color-ink-muted)}
+.sp-visit__empty svg{width:30px;height:30px;margin:auto auto 10px;display:block}
+.sp-visit__empty strong{display:block;margin-bottom:6px}
+.sp-visit__empty p{font-size:12px;margin:0}
+@media(max-width:850px){.sp-visit__body{grid-template-columns:1fr}}
+@media(max-width:520px){.sp-visit,.sp-visit__body{gap:10px}.sp-visit .btn-primary{width:100%}.sp-visit .maison-panel{border-radius:14px}}
+</style>
 <div class="sp-visit">
-<section class="maison-panel"><h2>اطلاعات نوبت</h2><dl class="sp-facts">
-<div><dt>مشتری</dt><dd>{{ appointment.customer.full_name }}</dd></div><div><dt>خدمت</dt><dd>{{ appointment.service.name }}</dd></div>
-<div><dt>زمان نوبت</dt><dd>{{ appointment.start_at|fa_jalali_datetime }}</dd></div><div><dt>وضعیت</dt><dd>{{ appointment.get_status_display }}</dd></div>
+<section class="maison-panel" aria-labelledby="sp-visit-title"><div class="sp-visit__head"><h2 id="sp-visit-title"><i data-lucide="calendar-days" aria-hidden="true"></i> اطلاعات نوبت</h2><span class="sp-visit__status sp-visit__status--{{ appointment.status }}">{{ appointment.get_status_display }}</span></div>
+<div class="sp-visit__identity"><div class="sp-visit__avatar" aria-hidden="true">{{ appointment.customer.full_name|slice:":1" }}</div><div><strong>{{ appointment.customer.full_name }}</strong>{% if appointment.customer.phone %}<a class="sp-visit__phone" dir="ltr" href="tel:{{ appointment.customer.phone }}">{{ appointment.customer.phone }}</a>{% endif %}</div></div>
+<dl class="sp-facts"><div><dt><i data-lucide="scissors" aria-hidden="true"></i> نوع خدمت</dt><dd>{{ appointment.service.name }}</dd></div>
+<div><dt><i data-lucide="calendar" aria-hidden="true"></i> زمان نوبت</dt><dd>{{ appointment.start_at|fa_jalali_datetime }}</dd></div>
 {% if appointment.service_started_at %}<div><dt>شروع واقعی خدمت</dt><dd>{{ appointment.service_started_at|fa_jalali_datetime }}</dd></div>{% endif %}
 {% if appointment.completed_at %}<div><dt>پایان خدمت</dt><dd>{{ appointment.completed_at|fa_jalali_datetime }}</dd></div>{% endif %}
-</dl></section>
-<section class="maison-panel"><h2>عملیات خدمت</h2>
+</dl>{% if appointment.completed_at and appointment.completed_at < appointment.start_at %}<div class="sp-visit__notice sp-visit__notice--warning"><i data-lucide="alert-triangle" aria-hidden="true"></i><p>زمان ثبت‌شده پایان خدمت پیش از زمان برنامه‌ریزی‌شده نوبت است.</p></div>{% endif %}</section>
+{% if appointment.status == "completed" %}<div class="sp-visit__notice" role="status"><i data-lucide="check-circle" aria-hidden="true"></i><div><strong>خدمت تکمیل شده است</strong><p>تسویه توسط پذیرش انجام می‌شود.</p></div></div>{% else %}<section class="maison-panel"><h2><i data-lucide="activity" aria-hidden="true"></i> عملیات خدمت</h2>
 {% if appointment.status == "confirmed" %}<form method="post">{% csrf_token %}<button class="btn-primary" name="action" value="checkin">ثبت حضور مشتری</button></form>
 {% elif appointment.status == "checked_in" %}<form method="post">{% csrf_token %}{% if appointment.service_started_at %}<button class="btn-primary" name="action" value="finish">پایان خدمت و ارسال به پذیرش</button>{% else %}<button class="btn-primary" name="action" value="start">شروع خدمت</button>{% endif %}</form>
-{% elif appointment.status == "completed" %}<p>خدمت تکمیل شده است؛ تسویه توسط پذیرش انجام می‌شود.</p>
+
 {% else %}<p>در وضعیت فعلی عملیاتی در دسترس نیست.</p>{% endif %}
-</section>
-{% if appointment.status == "checked_in" or appointment.status == "completed" %}<section class="maison-panel"><h2>یادداشت تخصصی</h2><form method="post" class="space-y-3">{% csrf_token %}<label for="specialist-notes">جزئیات خدمت</label><textarea class="input-field" id="specialist-notes" name="notes" rows="4" maxlength="4000">{{ appointment.specialist_notes }}</textarea><button class="btn-primary" name="action" value="notes">ذخیره یادداشت</button></form></section>{% endif %}
-<section class="maison-panel"><h2>سوابق خدمات همین مشتری نزد شما</h2>{% for item in history %}<div class="sp-history"><strong>{{ item.service.name }}</strong><p>{{ item.start_at|fa_jalali_datetime }}</p>{% if item.specialist_notes %}<p class="sp-notes">{{ item.specialist_notes }}</p>{% endif %}</div>{% empty %}<p>سابقه تکمیل‌شده‌ای وجود ندارد.</p>{% endfor %}</section>
-</div>
+</section>{% endif %}
+<div class="sp-visit__body{% if appointment.status != 'checked_in' and appointment.status != 'completed' %} sp-visit__body--single{% endif %}">
+{% if appointment.status == "checked_in" or appointment.status == "completed" %}<section class="maison-panel"><h2><i data-lucide="notebook-pen" aria-hidden="true"></i> یادداشت تخصصی</h2><form method="post" class="space-y-3" data-sp-note-form>{% csrf_token %}<label for="specialist-notes">توضیحات و نکات خدمت</label><textarea class="input-field" id="specialist-notes" name="notes" rows="4" maxlength="4000" placeholder="نکات تخصصی، جزئیات خدمت و توصیه‌های مراقبتی..." aria-describedby="sp-note-hint">{{ appointment.specialist_notes }}</textarea><p id="sp-note-hint" class="sp-visit__hint">حداکثر ۴۰۰۰ کاراکتر</p><button class="btn-primary" name="action" value="notes"><i data-lucide="save" aria-hidden="true"></i> ذخیره یادداشت</button><p data-sp-note-status role="status" aria-live="polite"></p></form></section>{% endif %}
+<section class="maison-panel"><h2><i data-lucide="history" aria-hidden="true"></i> سوابق خدمات مشتری</h2>{% for item in history %}<div class="sp-history"><strong>{{ item.service.name }}</strong><time>{{ item.start_at|fa_jalali_datetime }}</time>{% if item.specialist_notes %}<p class="sp-notes">{{ item.specialist_notes }}</p>{% endif %}</div>{% empty %}<div class="sp-visit__empty"><i data-lucide="clipboard-list" aria-hidden="true"></i><strong>هنوز سابقه‌ای ثبت نشده است</strong><p>خدمات قبلی این مشتری نزد شما در این بخش نمایش داده می‌شود.</p></div>{% endfor %}</section>
+</div></div>
 {% endblock %}
