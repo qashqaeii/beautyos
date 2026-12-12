@@ -68,6 +68,33 @@
 {% if active_membership.role == 'specialist' %}<link rel="stylesheet" href="{% static 'css/specialist-editorial-headers.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-silk9">{% endif %}
 {% if active_membership.role == 'receptionist' %}<link rel="stylesheet" href="{% static 'css/reception-editorial-headers.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-mobile6">{% endif %}
 {% if active_membership.role == 'receptionist' %}<link rel="stylesheet" href="{% static 'css/reception-mobile-polish.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-mobile1">{% endif %}
+  {# Shared pagination styling, loaded after role-specific and page-specific styles. #}
+  <style id="beautyos-pagination-system">
+    body :is(.suite-pagination,.pc-pagination,.pub3-pagination,.customers-list-page__pagination,.sa-pagination,nav.sa-footer,.sa-footer nav,nav[aria-label*="صفحه‌بندی"],nav[aria-label*="صفحه بندی"],.pagination):not(.sa-pagination *) {
+      display:flex;align-items:center;flex-wrap:wrap;gap:7px;direction:rtl;
+      --pg-ink:var(--color-text-primary,var(--color-ink,#79564A));
+      --pg-border:var(--color-border,#E7D5CC);
+      --pg-hover:var(--color-surface-muted,#F6E8E3);
+    }
+    body :is(.suite-pagination,.pc-pagination,.pub3-pagination,.customers-list-page__pagination,.sa-pagination,nav.sa-footer,.sa-footer nav,nav[aria-label*="صفحه‌بندی"],nav[aria-label*="صفحه بندی"],.pagination) :is(a,button,.is-disabled,[aria-disabled="true"]):not(.page-item):not(.active) {
+      display:inline-flex!important;align-items:center;justify-content:center;gap:5px;
+      min-height:38px;min-width:38px;padding:0 13px!important;box-sizing:border-box;
+      border:1px solid var(--pg-border,#E7D5CC)!important;border-radius:999px!important;
+      background:transparent!important;color:var(--pg-ink,#79564A)!important;
+      box-shadow:none!important;text-decoration:none!important;white-space:nowrap;
+      font-size:12px!important;font-weight:600;line-height:1.4;
+      transition:background-color .18s ease,border-color .18s ease;
+    }
+    body :is(.suite-pagination,.pc-pagination,.pub3-pagination,.customers-list-page__pagination,.sa-pagination,nav.sa-footer,.sa-footer nav,nav[aria-label*="صفحه‌بندی"],nav[aria-label*="صفحه بندی"],.pagination) :is(a,button):hover {
+      background:var(--pg-hover,#F6E8E3)!important;border-color:#B99488!important;
+    }
+    body :is(.suite-pagination,.pc-pagination,.pub3-pagination,.customers-list-page__pagination,.sa-pagination,nav.sa-footer,.sa-footer nav,nav[aria-label*="صفحه‌بندی"],nav[aria-label*="صفحه بندی"],.pagination) :is(a,button):focus-visible {outline:2px solid currentColor;outline-offset:3px}
+    body :is(.suite-pagination,.pc-pagination,.pub3-pagination,.customers-list-page__pagination,.sa-pagination,nav.sa-footer,.sa-footer nav,nav[aria-label*="صفحه‌بندی"],nav[aria-label*="صفحه بندی"],.pagination) :is(.is-disabled,[aria-disabled="true"],:disabled,.disabled) {opacity:.45;cursor:default;pointer-events:none}
+    body :is(.suite-pagination,.pc-pagination,.pub3-pagination,.customers-list-page__pagination,.sa-pagination,nav.sa-footer,.sa-footer nav,nav[aria-label*="صفحه‌بندی"],nav[aria-label*="صفحه بندی"],.pagination) :is(svg) {width:14px;height:14px;flex:none;color:currentColor}
+    body :is(.suite-pagination,.pc-pagination,.pub3-pagination,.customers-list-page__pagination,.sa-pagination,nav.sa-footer,.sa-footer nav,nav[aria-label*="صفحه‌بندی"],nav[aria-label*="صفحه بندی"],.pagination)>span:not(.is-disabled):not([aria-disabled]) {font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+    @media(max-width:650px){body :is(.suite-pagination,.pc-pagination,.pub3-pagination,.customers-list-page__pagination,.sa-pagination,nav.sa-footer,.sa-footer nav,nav[aria-label*="صفحه‌بندی"],nav[aria-label*="صفحه بندی"],.pagination) :is(a,button,.is-disabled,[aria-disabled="true"]):not(.page-item){min-height:44px;min-width:44px}}
+    @media(prefers-reduced-motion:reduce){body :is(.suite-pagination,.pc-pagination,.pub3-pagination,.customers-list-page__pagination,.sa-pagination,nav.sa-footer,.sa-footer nav,nav[aria-label*="صفحه‌بندی"],nav[aria-label*="صفحه بندی"],.pagination) :is(a,button){transition:none}}
+  </style>
 </head>
 <body
   class="min-h-screen theme-app beautyos-main-bg"
