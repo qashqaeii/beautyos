@@ -89,7 +89,7 @@ def follow_up_queue(request):
     page.object_list = rows
     opened = queue.filter(pk=open_item_id).select_related("customer").first() if open_item_id and 0 < open_item_id < 2**63 else None
     return render(request, "retention/queue.html", {
-        "items": page, "page": page, "can_book": has_permission(request.membership, P_APPOINTMENT_CREATE), "stats": stats, "tab": tab, "query": query,
+        "items": page, "page": page, "page_item_ids": [item.pk for item in rows], "can_book": has_permission(request.membership, P_APPOINTMENT_CREATE), "stats": stats, "tab": tab, "query": query,
         "priority": priority, "priority_choices": FollowUp.Priority.choices,
         "can_marketing": has_permission(request.membership, P_MARKETING_MANAGE),
         "queue_count": stats["open"], "snoozed_count": stats["snoozed"],
