@@ -3,7 +3,7 @@
 {% block title %}تقویم {{ jalali_year|persian_digits }} · BeautyOS{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/editorial-calendar.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">
-<link rel="stylesheet" href="{% static 'css/calendar-studio.css' %}?v=2">
+<link rel="stylesheet" href="{% static 'css/calendar-studio.css' %}?v=rose3">
 {% if can_book_appointment and appointment_form %}
 <script defer src="{% static 'js/appointment-customer-picker.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
 <script defer src="{% static 'js/time24-input.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
@@ -30,7 +30,7 @@
       const params = new URLSearchParams(window.location.search);
       params.delete('book');
       const qs = params.toString();
-      window.history.replaceState({}, '', window.location.pathname + (qs ? '?' + qs : ''));
+      window.history.replaceState(window.history.state, '', window.location.pathname + (qs ? '?' + qs : ''));
     }
   }"
   x-effect="document.documentElement.classList.toggle('app-modal-open', bookOpen)"
@@ -54,7 +54,7 @@
   {% include "appointments/partials/appointment_booking_modal.html" %}
   {% endif %}
 </div>
-<script>
+<script data-bo-booking-init>
   function initCalendarBookingModal() {
     const form = document.querySelector("[data-appt-booking-form]");
     if (form && window.initTime24Fields) window.initTime24Fields(form);
