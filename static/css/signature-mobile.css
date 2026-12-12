@@ -4,7 +4,7 @@
  * Role-specific layouts, permissions and interactions remain untouched.
  */
 @media screen and (max-width:768px) {
-  :is(.maison-app,.cp-app,.pc-shell) {
+  :is(body.theme-app,.maison-app,.cp-app,.pc-shell) {
     --sm-paper:#fffaf7;
     --sm-canvas:#fff8f3;
     --sm-ink:#65413f;
@@ -82,9 +82,9 @@
 
 /* M2 — shared header and independent action rail. Keep the existing DOM,
  * event handlers, form ownership and role guards. Desktop is unchanged. */
-.sm-header-frame {display:contents}
+/* Header marker is on the header itself; preserve direct-child shell selectors. */
 @media screen and (max-width:768px) {
-  body.theme-app .maison-app .sm-header-frame > .maison-unified-header {
+  body.theme-app .maison-app .maison-unified-header.sm-header-frame {
     --sp-art-height:66px;
     position:relative!important;inset:auto!important;
     display:grid!important;
@@ -99,7 +99,7 @@
     background:none!important;box-shadow:none!important;
     overflow:visible!important;isolation:isolate;
   }
-  body.theme-app .maison-app .sm-header-frame > .maison-unified-header::before {
+  body.theme-app .maison-app .maison-unified-header.sm-header-frame::before {
     content:""!important;display:block!important;position:relative!important;inset:auto!important;
     grid-column:1/-1;grid-row:1;align-self:stretch;justify-self:stretch;
     z-index:-1;pointer-events:none;
@@ -107,46 +107,46 @@
     background:linear-gradient(270deg,#fff8f3eb,#f6e8e3aa),url('../images/HEADER/header-background.webp') center/cover no-repeat!important;
     opacity:1!important;
   }
-  body.theme-app .maison-app .sm-header-frame > .maison-unified-header::after {content:none!important;display:none!important}
-  body.theme-app .maison-app .sm-header-frame .maison-unified-header__primary {
+  body.theme-app .maison-app .maison-unified-header.sm-header-frame::after {content:none!important;display:none!important}
+  body.theme-app .maison-app .maison-unified-header.sm-header-frame .maison-unified-header__primary {
     grid-column:1;grid-row:1;min-width:0;max-width:none!important;
     width:100%!important;min-height:84px;box-sizing:border-box;
     padding:12px 12px 12px 4px!important;
     margin:0!important;align-self:center;
   }
-  body.theme-app .maison-app .sm-header-frame > .maison-unified-header:not(:has(.sp-editorial-art,.rh-art)) .maison-unified-header__primary {
+  body.theme-app .maison-app .maison-unified-header.sm-header-frame:not(:has(.sp-editorial-art,.rh-art)) .maison-unified-header__primary {
     grid-column:1/-1;padding-inline:14px!important;
   }
-  body.theme-app .maison-app .sm-header-frame .maison-unified-header__copy {padding:0!important;min-width:0}
-  body.theme-app .maison-app .sm-header-frame .maison-page-title {
+  body.theme-app .maison-app .maison-unified-header.sm-header-frame .maison-unified-header__copy {padding:0!important;min-width:0}
+  body.theme-app .maison-app .maison-unified-header.sm-header-frame .maison-page-title {
     font-size:var(--sm-title-size)!important;line-height:1.45!important;font-weight:750;
     color:var(--sm-ink)!important;margin:0!important;overflow-wrap:anywhere;
   }
-  body.theme-app .maison-app .sm-header-frame .maison-page-subtitle {
+  body.theme-app .maison-app .maison-unified-header.sm-header-frame .maison-page-subtitle {
     font-size:var(--sm-caption-size)!important;line-height:1.6!important;
     color:var(--sm-muted)!important;white-space:normal!important;margin:4px 0 0!important;
   }
-  body.theme-app .maison-app .sm-header-frame .maison-page-subtitle:empty {display:none!important}
-  body.theme-app .maison-app .sm-header-frame :is(.sp-editorial-art,.rh-art) {
+  body.theme-app .maison-app .maison-unified-header.sm-header-frame .maison-page-subtitle:empty {display:none!important}
+  body.theme-app .maison-app .maison-unified-header.sm-header-frame :is(.sp-editorial-art,.rh-art) {
     grid-column:2;grid-row:1;height:66px!important;max-height:66px!important;
     min-width:0;width:100%;align-self:center;overflow:hidden!important;
   }
-  body.theme-app .maison-app .sm-header-frame .sm-header-actions {
+  body.theme-app .maison-app .maison-unified-header.sm-header-frame .sm-header-actions {
     grid-column:1/-1!important;grid-row:2!important;position:relative!important;
     display:flex!important;align-items:stretch!important;justify-content:stretch!important;
     width:100%!important;max-width:none!important;min-width:0;
     margin:0!important;padding:10px 0 0!important;
     background:none!important;border:0!important;box-shadow:none!important;
   }
-  body.theme-app .maison-app .sm-header-frame .sm-header-actions:not(:has(.sm-header-action-rail > *)) {display:none!important}
-  body.theme-app .maison-app .sm-header-frame .sm-header-actions .app-user-chip {display:none!important}
-  body.theme-app .maison-app .sm-header-frame .sm-header-action-rail {
+  body.theme-app .maison-app .maison-unified-header.sm-header-frame .sm-header-actions:not(:has(.sm-header-action-rail > *)) {display:none!important}
+  body.theme-app .maison-app .maison-unified-header.sm-header-frame .sm-header-actions .app-user-chip {display:none!important}
+  body.theme-app .maison-app .maison-unified-header.sm-header-frame .sm-header-action-rail {
     display:flex!important;flex-wrap:wrap!important;align-items:stretch!important;
     justify-content:stretch!important;gap:8px!important;
     width:100%!important;max-width:none!important;min-width:0;
     margin:0!important;padding:0!important;
   }
-  body.theme-app .maison-app .sm-header-frame .sm-header-action-rail > :is(a,button) {
+  body.theme-app .maison-app .maison-unified-header.sm-header-frame .sm-header-action-rail > :is(a,button) {
     flex:1 1 120px!important;min-width:0!important;width:auto!important;
     max-width:100%!important;height:auto!important;min-height:var(--sm-touch)!important;
     display:inline-flex!important;align-items:center!important;justify-content:center!important;
@@ -155,14 +155,14 @@
     font-size:13px!important;font-weight:650;line-height:1.5!important;
     text-align:center;white-space:normal!important;text-decoration:none;
   }
-  body.theme-app .maison-app .sm-header-frame .sm-header-action-rail > .btn-primary:not(:disabled):not([aria-disabled="true"]) {
+  body.theme-app .maison-app .maison-unified-header.sm-header-frame .sm-header-action-rail > .btn-primary:not(:disabled):not([aria-disabled="true"]) {
     background:var(--sm-accent)!important;border:1px solid var(--sm-accent)!important;color:#fff!important;
   }
-  body.theme-app .maison-app .sm-header-frame .sm-header-action-rail > .btn-secondary:not(:disabled):not([aria-disabled="true"]) {
+  body.theme-app .maison-app .maison-unified-header.sm-header-frame .sm-header-action-rail > .btn-secondary:not(:disabled):not([aria-disabled="true"]) {
     background:var(--sm-paper)!important;border:1px solid var(--sm-line)!important;color:var(--sm-ink)!important;
   }
-  body.theme-app .maison-app .sm-header-frame .sm-header-action-rail > :is(a,button) :is(svg,i) {width:17px!important;height:17px!important;flex:none}
-  body.theme-app .maison-app .sm-header-frame .sm-header-action-rail > :is(a,button):focus-visible {outline:2px solid var(--sm-focus);outline-offset:3px}
+  body.theme-app .maison-app .maison-unified-header.sm-header-frame .sm-header-action-rail > :is(a,button) :is(svg,i) {width:17px!important;height:17px!important;flex:none}
+  body.theme-app .maison-app .maison-unified-header.sm-header-frame .sm-header-action-rail > :is(a,button):focus-visible {outline:2px solid var(--sm-focus);outline-offset:3px}
   /* Independent customer shell: same spacing, typography and action rhythm. */
   .cp-app .cp-header {background:var(--sm-paper);border-color:var(--sm-line);backdrop-filter:none}
   .cp-app .cp-header__inner {min-height:60px;gap:8px}
@@ -303,7 +303,7 @@
   body.theme-app .maison-app.specialist-shell :is(.sr-description,.st-copy,.sa-table td){overflow-wrap:anywhere}
 }
 @media screen and (max-width:359px){
-  body.theme-app .maison-app.specialist-shell .st-week-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  body.theme-app .maison-app.specialist-shell .st-week-grid{gap:2px}
 }
 
 /* M5 — Reception mobile. Keep all existing links, forms and live refresh hooks. */
@@ -526,7 +526,7 @@
 @media screen and (max-width:768px){
  body.theme-app .luna-modal-root{
   position:fixed!important;inset:0!important;z-index:1000!important;
-  display:flex!important;align-items:center!important;justify-content:center!important;
+  align-items:center!important;justify-content:center!important;
   padding: max(12px,env(safe-area-inset-top,0px)) 12px max(12px,env(safe-area-inset-bottom,0px))!important;
   overflow:hidden!important;overscroll-behavior:contain;
  }
@@ -544,7 +544,7 @@
   border-bottom:1px solid var(--sm-line)!important;
  }
  body.theme-app .luna-modal .inventory-create-modal__title{font-size:15px!important;line-height:1.5}
- body.theme-app .luna-modal .inventory-create-modal__close{width:40px!important;height:40px!important;min-width:40px}
+ body.theme-app .luna-modal .inventory-create-modal__close{width:44px!important;height:44px!important;min-width:44px}
  body.theme-app .luna-modal .inventory-create-modal__scroll{
   flex:1 1 auto!important;min-height:0!important;max-height:none!important;
   padding:12px!important;overflow-y:auto!important;overflow-x:hidden!important;
@@ -588,7 +588,7 @@
   box-shadow:0 12px 36px #432b2726;
  }
  body.theme-app :is(.jalali-calendar-popover,.jalali-date__popover--portal) :is(button,[role=button]){
-  min-width:36px;min-height:40px;border-radius:8px
+  min-width:0;min-height:36px;border-radius:8px
  }
  body.theme-app .luna-modal :is(input,select,textarea,.input-field),
  body.theme-app .club-dialog :is(input,select,textarea,.input-field){
@@ -609,7 +609,7 @@
  body.theme-app .maison-app :is(.maison-content,.maison-main) :is(button,a,[role=button]):focus-visible{
   outline:2px solid var(--sm-focus);outline-offset:2px
  }
- html:has(body.theme-app .luna-modal-root),html:has(body.theme-app dialog[open]){scroll-padding-block:12px}
+ html.app-modal-open,html:has(body.theme-app dialog[open]){scroll-padding-block:12px}
 }
 @media(prefers-reduced-motion:reduce){
  body.theme-app .luna-modal-root *,body.theme-app .maison-sheet *,body.theme-app .club-dialog *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
