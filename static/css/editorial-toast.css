@@ -1,0 +1,16 @@
+/* Shared non-blocking notifications. */
+body .bo-toast-stack{position:fixed;inset-inline-start:auto;inset-inline-end:20px;bottom:20px;max-width:min(390px,calc(100vw - 32px));width:max-content;z-index:950;pointer-events:none;direction:rtl;gap:8px}
+body .bo-toast-stack .bo-toast{display:flex;align-items:center;gap:10px;padding:10px 11px;border:1px solid #e7d5cc;border-radius:14px;background:#fffaf7;color:#65413f;box-shadow:0 8px 26px #65413f20;font-size:13px;line-height:1.7;pointer-events:auto;transition:opacity .18s ease,transform .18s ease;min-width:0;max-width:100%;box-sizing:border-box}
+.bo-toast-message{flex:1;min-width:0;overflow-wrap:anywhere}
+.bo-toast-icon{display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:50%;background:#f6e8e3;color:#986f68}
+.bo-toast-icon svg,.bo-toast-close svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bo-toast[data-toast-level=success] .bo-toast-icon{background:#e5ecde;color:#416b4d}
+.bo-toast[data-toast-level=error] .bo-toast-icon{background:#f2e1de;color:#91443e}
+.bo-toast[data-toast-level=warning] .bo-toast-icon{background:#f5ecd5;color:#806322}
+body .bo-toast-close{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;padding:0;border:0;background:transparent;color:#79564a;border-radius:9px;cursor:pointer}
+body .bo-toast-close:hover{background:#f6e8e3}
+body .bo-toast-close:focus-visible{outline:2px solid #986f68;outline-offset:-2px}
+body .bo-toast-stack .bo-toast.bo-toast-leaving{opacity:0;transform:translateY(8px);pointer-events:none}
+@media(min-width:1024px){body:has(.maison-app .executive-sidebar:not(.is-collapsed)) .bo-toast-stack{inset-inline-end:20px}}
+@media(max-width:1023px){body .bo-toast-stack{bottom:calc(78px + env(safe-area-inset-bottom,0px));inset-inline:12px;width:auto;max-width:none}body .bo-toast-close{width:44px;height:44px;flex-basis:44px}}
+@media(prefers-reduced-motion:reduce){body .bo-toast-stack .bo-toast{transition:none;animation:none}}

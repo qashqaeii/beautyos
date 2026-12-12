@@ -98,6 +98,8 @@
   <link rel="stylesheet" href="{% static 'css/signature-mobile.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-m10">
   <link rel="stylesheet" href="{% static 'css/editorial-select.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-1">
   <script defer src="{% static 'js/editorial-select.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}-1"></script>
+  <link rel="stylesheet" href="{% static 'css/editorial-toast.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-1">
+  <script defer src="{% static 'js/editorial-toast.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}-1"></script>
 </head>
 <body
   class="min-h-screen theme-app beautyos-main-bg"
@@ -107,10 +109,12 @@
 >
   {% block body %}{% endblock %}
   {% if messages %}
-  <div class="maison-toast-stack fixed bottom-20 left-4 z-50 flex max-w-sm flex-col gap-2 md:bottom-4" x-data>
+  <div class="maison-toast-stack bo-toast-stack fixed z-50 flex flex-col gap-2">
     {% for message in messages %}
-    <div class="maison-toast maison-toast--enter rounded-xl border border-line bg-surface px-4 py-3 text-sm shadow-lift" role="status">
-      {{ message }}
+    <div class="maison-toast maison-toast--enter bo-toast" data-bo-toast data-toast-level="{{ message.level_tag }}" role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}">
+      <span class="bo-toast-icon" aria-hidden="true">{% if message.level_tag == 'success' %}<svg viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></svg>{% elif message.level_tag == 'error' or message.level_tag == 'warning' %}<svg viewBox="0 0 24 24"><path d="M12 7v6m0 4h.01"/><circle cx="12" cy="12" r="10"/></svg>{% else %}<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 11v6m0-10h.01"/></svg>{% endif %}</span>
+      <span class="bo-toast-message">{{ message }}</span>
+      <button type="button" class="bo-toast-close" data-toast-close aria-label="بستن اعلان"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     </div>
     {% endfor %}
   </div>
