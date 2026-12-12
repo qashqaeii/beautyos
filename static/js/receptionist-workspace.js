@@ -1,7 +1,11 @@
 (() => {
   "use strict";
+  function init() {
   const root = document.querySelector(".receptionist-workspace");
-  if (!root) return;
+  if (!root || root.dataset.rwInitialized) return;
+  root.dataset.rwInitialized="1";
+  const scope=window.beautyosPageScope ||= new AbortController();
+  const signal=scope.signal;
   const input = root.querySelector("#reception-customer-q");
   const results = root.querySelector("#rw-customer-results");
   const searchStatus = root.querySelector("#rw-search-status");
@@ -70,7 +74,7 @@
     if (modalVisible()) return;
     event.preventDefault();
     window.dispatchEvent(new CustomEvent("beautyos-open-reception-booking"));
-  });
+  }, {signal});
   document.addEventListener("click", event => {
     const target = event.target.closest("[data-rw-open],[data-rw-close],[data-rw-refresh],[data-rw-switch]");
     if (target?.hasAttribute("data-rw-switch")) {
@@ -83,7 +87,7 @@
       const rect = event.target.getBoundingClientRect();
       if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) event.target.close();
     }
-  });
+  }, {signal});
   const checklist = root.querySelector("#rw-checklist-dialog");
   function updateProgress() {
     if (!checklist) return;
@@ -105,7 +109,7 @@
   else if (location.hash === "#customer-lookup") openDialog("rw-customer-dialog");
 
   async function refresh() {
-    if (refreshing || document.hidden || !navigator.onLine) return;
+    if (signal.aborted || refreshing || document.hidden || !navigator.onLine) return;
     if (modalVisible()) return;
     refreshing = true;
     const controls = Array.from(document.querySelectorAll("[data-rw-refresh]"));
@@ -123,7 +127,7 @@
         if (refreshStatus) refreshStatus.textContent = "روز کاری یا سالن تغییر کرده است؛ صفحه را دوباره باز کنید.";
         return;
       }
-      if (modalVisible()) return;
+      if (signal.aborted || modalVisible()) return;
       for (const old of root.querySelectorAll("[data-rw-live]")) {
         const fresh = Array.from(incoming.querySelectorAll("[data-rw-live]")).find(el => el.dataset.rwLive === old.dataset.rwLive);
         if (fresh && !old.contains(document.activeElement) && (!old.querySelector("form") || old.hasAttribute("data-rw-refresh-safe"))) old.replaceWith(document.importNode(fresh, true));
@@ -139,10 +143,14 @@
     }
   }
   let interval = setInterval(refresh, 60000);
+  signal.addEventListener("abort",()=>{clearInterval(interval);clearTimeout(timer);++generation;searchController?.abort();},{once:true});
   // Refresh once on entry, after deferred UI initialization.
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", refresh, { once: true });
   else refresh();
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
-  window.addEventListener("pagehide", () => { clearInterval(interval); clearTimeout(timer); ++generation; if (searchController) searchController.abort(); });
-  window.addEventListener("pageshow", event => { if (event.persisted) { clearInterval(interval); interval = setInterval(refresh, 60000); refresh(); } });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); }, {signal});
+  window.addEventListener("pagehide", () => { clearInterval(interval); clearTimeout(timer); ++generation; if (searchController) searchController.abort(); }, {signal});
+  window.addEventListener("pageshow", event => { if (event.persisted) { clearInterval(interval); interval = setInterval(refresh, 60000); refresh(); } }, {signal});
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+  document.addEventListener("beautyos:page-ready",init);
 })();
