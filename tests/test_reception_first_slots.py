@@ -131,12 +131,15 @@ def test_reception_editorial_layout_preserves_booking_and_single_header(client, 
     assert 'class="maison-unified-header ' not in html
     assert "luna-reception-shell" in html
     assert "luna-reception.css" in html
-    assert "reception-desk-quick__link--primary" in html
-    assert html.index("reception-desk-quick dashboard-enter") < html.index("reception-desk-layout reception-calendar-layout")
+    assert "rc-book-button" in html
+    assert html.index("rc-book-button") < html.index("reception-desk-layout reception-calendar-layout")
     assert "ثبت نوبت جدید" in html
     assert "reception-overview-kpis" in html
     assert "reception-week__days" in html
-    assert "reception-flow__list" in html
+    assert "rc-table" in html
+    board = client.get(url, {"view": "board"})
+    assert board.status_code == 200
+    assert "rc-board" in board.content.decode()
     for name in ("next", "pending"):
         asset = f"images/photos/beautyos-reception-{name}.webp"
         assert finders.find(asset)
