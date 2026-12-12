@@ -16,6 +16,7 @@
       
       <form action="{% url 'reception:desk' %}" method="get" class="reception-desk-header__picker-form min-w-0">
         <input type="hidden" name="view" value="{{ board_view }}">
+        {% if board_status %}<input type="hidden" name="status" value="{{ board_status }}">{% endif %}
         {% if board_service_id %}<input type="hidden" name="service" value="{{ board_service_id|unlocalize }}">{% endif %}
         {% if board_staff_id %}<input type="hidden" name="staff" value="{{ board_staff_id|unlocalize }}">{% endif %}
         {% include "partials/jalali_day_field.html" with iso_day=selected_day|date:'Y-m-d' fallback_jalali=day_jalali|default:today_jalali %}
