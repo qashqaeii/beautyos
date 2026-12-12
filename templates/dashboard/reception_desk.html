@@ -30,6 +30,10 @@
   class="reception-desk-page w-full min-w-0"
   x-data="{
     bookOpen: {{ book_modal_open|yesno:'true,false' }},
+    openBooking() {
+      this.bookOpen = true;
+      this.$nextTick(() => window.dispatchEvent(new CustomEvent('beautyos-modal-opened')));
+    },
     closeModals() {
       this.bookOpen = false;
       const desk = new URL('{% url 'reception:desk' %}', window.location.origin);
@@ -105,7 +109,7 @@
         </div>
         {% if item.appointment.status == 'completed' %}{% if can_view_invoices and item.invoice_id %}<a class="rc-invoice-link" href="{% url 'finance:invoice_detail' invoice_id=item.invoice_id %}">فاکتور این نوبت</a>{% elif can_issue_invoice and item.can_checkout %}<a class="rc-invoice-link" href="{% url 'finance:checkout' item.appointment.customer_id %}?appointment={{ item.appointment.pk|unlocalize }}">تسویه این نوبت</a>{% endif %}{% endif %}
 </td></tr>
-{% empty %}<tr><td colspan="6"><div class="rc-table-empty"><i data-lucide="calendar-check" aria-hidden="true"></i><strong>نوبتی یافت نشد</strong><p>{% if board_staff_id or board_service_id or board_status %}فیلترها را تغییر دهید یا پاک کنید.{% else %}برای روز انتخاب‌شده نوبتی ثبت نشده است.{% endif %}</p>{% if can_book_appointment %}<a class="btn-primary" href="?book=1&amp;day={{ selected_day|date:'Y-m-d' }}&amp;view=list{% if board_status %}&amp;status={{ board_status }}{% endif %}{% if board_staff_id %}&amp;staff={{ board_staff_id|unlocalize }}{% endif %}{% if board_service_id %}&amp;service={{ board_service_id|unlocalize }}{% endif %}">ثبت نوبت جدید</a>{% endif %}</div></td></tr>{% endfor %}</tbody></table></div>
+{% empty %}<tr><td colspan="6"><div class="rc-table-empty"><i data-lucide="calendar-check" aria-hidden="true"></i><strong>نوبتی یافت نشد</strong><p>{% if board_staff_id or board_service_id or board_status %}فیلترها را تغییر دهید یا پاک کنید.{% else %}برای روز انتخاب‌شده نوبتی ثبت نشده است.{% endif %}</p>{% if can_book_appointment %}<a class="btn-primary" {% if appointment_form %}@click.prevent="openBooking()"{% endif %} href="?book=1&amp;day={{ selected_day|date:'Y-m-d' }}&amp;view=list{% if board_status %}&amp;status={{ board_status }}{% endif %}{% if board_staff_id %}&amp;staff={{ board_staff_id|unlocalize }}{% endif %}{% if board_service_id %}&amp;service={{ board_service_id|unlocalize }}{% endif %}">ثبت نوبت جدید</a>{% endif %}</div></td></tr>{% endfor %}</tbody></table></div>
 {% else %}<div class="reception-flow__list rc-board">
 {% for lane in reception_lanes %}<section class="rc-lane rc-lane--{{ lane.key }}"><header class="rc-lane-head"><i data-lucide="{{ lane.icon }}" aria-hidden="true"></i><h3>{{ lane.title }}</h3><span>{{ lane.rows|length|fa_num }}</span></header><div class="rc-lane-body">{% for item in lane.rows %}
       <article class="reception-flow__item" aria-label="نوبت {{ item.appointment.customer.full_name }}">
