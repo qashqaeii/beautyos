@@ -18,7 +18,7 @@
     });
   }
   async function navigate(url,push=true) {
-    if(pending) return location.assign(url.href);
+    if(pending) return;
     const controller=new AbortController();pending=controller;
     const old=shell();
     old?.setAttribute("aria-busy","true");
@@ -91,7 +91,7 @@
     if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
     const a=event.target.closest("a[href]");
     if(!a||a.target||a.hasAttribute("download")||a.closest("dialog")||a.hasAttribute("data-ld-open")||a.hasAttribute("data-ro-open")||a.hasAttribute("data-wl-open")||a.hasAttribute("data-rt-open"))return;
-    if(!a.closest("#workspace-sidebar-nav,.maison-mobile-bar,.ld-filter,.rt-tabs,.rt-kpis,.rt-toolbar,.rt-pagination,.rp-pagination,.ro-tabs,.wl-tabs,.ld-kpis,.sp-kpis,.sp-switch,.sp-filter-form,.sp-empty,.appt-month-card,.editorial-calendar-today"))return;
+    if(!a.closest("#workspace-sidebar-nav,.maison-mobile-bar,.ld-filter,.rt-tabs,.rt-kpis,.rt-toolbar,.rt-pagination,.rp-pagination,.ro-tabs,.wl-tabs,.ld-kpis,.sp-kpis,.sp-switch,.sp-filter-form,.sp-empty,.appt-month-card,.editorial-calendar-today,.reception-week,.rc-filter"))return;
     const url=new URL(a.href,location.href);
     if(!eligible(new URL(location.href))||!eligible(url)||hasOverlay()||url.href===location.href)return;
     if(["new","open","edit","book"].some(k=>url.searchParams.has(k)))return;
@@ -100,7 +100,7 @@
   document.addEventListener("submit",event=>{
     const form=event.target;
     if(event.defaultPrevented||!(form instanceof HTMLFormElement)||form.method.toLowerCase()!=="get"||form.target||form.closest("dialog")||hasOverlay())return;
-    if(!form.matches(".ld-filter,.rt-toolbar form,.ro-toolbar form,.wl-toolbar form,.sp-filter-form,.sp-sheet-form,.rc-filter"))return;
+    if(!form.matches(".ld-filter,.rt-toolbar form,.ro-toolbar form,.wl-toolbar form,.sp-filter-form,.sp-sheet-form,.rc-filter,.reception-desk-header__picker-form"))return;
     const url=new URL(form.action||location.href,location.href);
     if(!eligible(new URL(location.href))||!eligible(url))return;
     url.search=new URLSearchParams(new FormData(form)).toString();
