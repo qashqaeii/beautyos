@@ -11,3 +11,31 @@
 .ld-dialog::backdrop{background:#4a35335c;backdrop-filter:blur(4px)}.ld-dialog>header,.ld-dialog footer{display:flex;align-items:center;gap:8px;padding:12px 16px;flex:none}.ld-dialog>header{justify-content:space-between;border-bottom:1px solid var(--rp-border);background:linear-gradient(110deg,#fffaf7,#f7ebe4)}.ld-heading{display:flex;align-items:center;gap:10px;min-width:0}.ld-heading>span{display:grid;place-items:center;width:38px;height:38px;flex:none;background:#f0e1d9;border-radius:10px;color:var(--rp-accent)}.ld-heading svg{width:21px;height:21px}.ld-heading h2{font-size:16px;font-weight:750}.ld-heading p{font-size:12px;color:var(--rp-muted)}.ld-dialog>header button{display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--rp-border);border-radius:9px}.ld-dialog>header button svg{width:18px;height:18px}
 .ld-dialog>form{display:flex;flex-direction:column;min-height:0}.ld-body{display:grid;gap:10px;min-height:0;overflow:auto;padding:12px 16px;overscroll-behavior:contain}.ld-section{padding:10px 12px;border:1px solid var(--rp-border);border-radius:12px;background:#fdf8f3;min-width:0}.ld-section h3{font-size:13px;font-weight:700;margin-bottom:8px}.ld-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}.ld-field{min-width:0}.ld-wide{grid-column:1/-1}.ld-field label{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;font-weight:650;margin-bottom:4px}.ld-field label small{font-size:10px;font-weight:400;color:var(--rp-muted)}.ld-page .ld-field :is(input.input-field,select.input-field){box-sizing:border-box;min-height:40px;height:40px;width:100%;border-radius:9px;background:#fffdfa;border:1px solid #decac0;margin:0}.ld-field .jalali-date__control{display:flex;align-items:stretch;width:100%;min-width:0;direction:rtl}.ld-field .jalali-date__control .jalali-date__display{flex:1 1 0;min-width:0;width:0;text-align:right;border-radius:0 9px 9px 0}.ld-field .jalali-date__calendar-btn{flex:0 0 40px;height:40px;min-height:40px;border-radius:9px 0 0 9px}.ld-field textarea{width:100%;min-height:64px;resize:vertical}.ld-dialog .errorlist{color:#963f38;font-size:12px}.ld-advanced{padding:8px 10px;background:#f8efe9;border:1px solid var(--rp-border);border-radius:9px}.ld-advanced summary{cursor:pointer;font-size:12px;font-weight:650}.ld-advanced[open] summary{margin-bottom:8px}.ld-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}.ld-actions select{flex:1 1 220px;min-width:0}.ld-note{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;margin:8px 0}.ld-dialog footer{direction:ltr;justify-content:flex-start;border-top:1px solid var(--rp-border)}.ld-page .ld-dialog footer button{direction:rtl;min-width:132px;min-height:40px;white-space:nowrap;border-radius:9px}
 @media(max-width:640px){.ld-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ld-kpi{padding:8px}.ld-fields{grid-template-columns:1fr}.ld-body{padding:10px 12px}.ld-table thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.ld-table,.ld-table tbody,.ld-table tr,.ld-table td{display:block;width:100%}.ld-table tr{border:1px solid var(--rp-border);border-radius:9px;margin-bottom:8px;padding:6px}.ld-table td{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px;border:0}.ld-table td[data-label]::before{content:attr(data-label);font-size:11px;color:var(--rp-muted)}.ld-page .ld-dialog footer button{flex:1;min-width:0;min-height:44px}.ld-page .ld-field :is(input.input-field,select.input-field){font-size:16px;min-height:44px;height:44px}}
+
+/* Match the booking clock and calendar controls, without a second backdrop. */
+#lead-form .ro-time-picker{min-width:0}
+#lead-form .ro-time-picker input[type=time]{flex:1 1 0;width:0!important;min-width:0;border-radius:0 9px 9px 0!important;direction:ltr;text-align:center}
+#lead-form .ro-time-picker input[type=time]::-webkit-calendar-picker-indicator{display:none}
+#lead-form .ro-time-picker .jalali-date__calendar-btn{display:grid;place-items:center;flex:0 0 42px;width:42px;height:40px;min-height:40px;border-radius:9px 0 0 9px;color:#986f68}
+#lead-form .ro-time-picker .jalali-date__calendar-btn svg{width:18px;height:18px}
+#lead-form .ro-time-popover[hidden]{display:none!important}
+#lead-form .ro-time-popover{position:fixed;z-index:100;inset:auto;margin:0;width:280px;box-sizing:border-box;overflow:auto;padding:16px;border:1px solid #e7d5cc;border-radius:14px;background:#fff8f3;color:#65413f;box-shadow:0 8px 30px #65413f26;direction:rtl}
+#lead-form .ro-time-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;font-size:14px}
+#lead-form .ro-time-heading button{min-width:40px;min-height:40px}
+#lead-form .ro-time-selects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#lead-form .ro-time-selects label{display:grid;gap:5px;font-size:12px;font-weight:600}
+#lead-form .ro-time-selects select{width:100%;min-width:0;min-height:40px}
+#lead-form .ro-time-actions{display:flex;gap:8px;margin-top:14px}
+#lead-form .ro-time-actions button{min-width:0;min-height:40px;white-space:nowrap}
+#lead-form .ro-time-actions .btn-primary{flex:1}
+@media(max-width:640px){#lead-form .ro-time-picker .jalali-date__calendar-btn,#lead-form .ro-time-selects select,#lead-form .ro-time-actions button{min-height:44px}#lead-form .ro-time-selects select{font-size:16px}}
+
+#lead-form .ld-body{gap:8px;padding:10px 16px}
+#lead-form .ld-section{padding:9px 12px}
+#lead-form .ld-section h3{margin-bottom:6px}
+#lead-form .ld-field textarea{box-sizing:border-box;min-height:48px;height:52px;padding:8px 10px;resize:vertical}
+#lead-form .ld-field .ro-time-picker input[type=time]{width:0!important;flex:1 1 0}
+#lead-form .ld-field .ro-time-picker .jalali-date__calendar-btn{flex:0 0 40px;height:40px;min-height:40px}
+#lead-form .ro-time-selects label{display:grid;gap:5px}
+#lead-form .ro-time-selects select{width:100%;min-width:0}
+@media(max-width:640px){#lead-form .ld-body{padding:10px 12px}#lead-form .ld-field .ro-time-picker .jalali-date__calendar-btn,#lead-form .ld-field .jalali-date__calendar-btn{height:44px;min-height:44px}#lead-form .ld-field textarea{font-size:16px}}
