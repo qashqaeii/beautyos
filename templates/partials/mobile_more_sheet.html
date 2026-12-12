@@ -28,12 +28,19 @@
     {% if 'customer.view' in membership_permissions and 'customer.update' in membership_permissions %}<a href="{% url 'retention:queue' %}" class="maison-sheet__link reception-more-link" {% if request.resolver_match.namespace == 'retention' %}aria-current="page"{% endif %}><i data-lucide="headset" aria-hidden="true"></i><span>پیگیری مشتریان</span><i data-lucide="chevron-left" aria-hidden="true"></i></a>{% endif %}
     {% if 'appointment.view' in membership_permissions %}<a href="{% url 'dashboard:reception_operations' %}" class="maison-sheet__link reception-more-link" {% if request.resolver_match.url_name == 'reception_operations' %}aria-current="page"{% endif %}><i data-lucide="file-check" aria-hidden="true"></i><span>وظایف و تحویل شیفت</span><i data-lucide="chevron-left" aria-hidden="true"></i></a>{% endif %}
     {% elif active_membership.role == 'specialist' %}
-    <a href="{% url 'dashboard:specialist_section' section='customers' %}" class="maison-sheet__link sp-more-link" {% if request.resolver_match.kwargs.section == 'customers' %}aria-current="page"{% endif %}><i data-lucide="users-round" aria-hidden="true"></i><span>مشتریان من</span><i data-lucide="chevron-left" aria-hidden="true"></i></a>
 <a href="{% url 'dashboard:specialist_section' section='services' %}" class="maison-sheet__link sp-more-link" {% if request.resolver_match.kwargs.section == 'services' %}aria-current="page"{% endif %}><i data-lucide="scissors" aria-hidden="true"></i><span>خدمات من</span><i data-lucide="chevron-left" aria-hidden="true"></i></a>
 <a href="{% url 'dashboard:specialist_section' section='hours' %}" class="maison-sheet__link sp-more-link" {% if request.resolver_match.kwargs.section == 'hours' %}aria-current="page"{% endif %}><i data-lucide="clock" aria-hidden="true"></i><span>ساعات کاری و مرخصی</span><i data-lucide="chevron-left" aria-hidden="true"></i></a>
 <a href="{% url 'dashboard:specialist_section' section='tasks' %}" class="maison-sheet__link sp-more-link" {% if request.resolver_match.kwargs.section == 'tasks' %}aria-current="page"{% endif %}><i data-lucide="list-todo" aria-hidden="true"></i><span>وظایف و یادآوری‌ها</span><i data-lucide="chevron-left" aria-hidden="true"></i></a>
 <a href="{% url 'dashboard:specialist_section' section='finance' %}" class="maison-sheet__link sp-more-link" {% if request.resolver_match.kwargs.section == 'finance' %}aria-current="page"{% endif %}><i data-lucide="wallet" aria-hidden="true"></i><span>درآمد و پورسانت من</span><i data-lucide="chevron-left" aria-hidden="true"></i></a>
 <div class="sp-more-link sp-more-locked" aria-disabled="true"><i data-lucide="lock-keyhole" aria-hidden="true"></i><span>مدیریت سالن</span><small>فقط مدیر</small></div>
+    {% if user.is_authenticated %}
+    <form method="post" action="{% url 'accounts:logout' %}" class="mt-2">
+      {% csrf_token %}
+      <button type="submit" class="maison-sheet__link sp-more-link w-full" style="color:#986f68">
+        <i data-lucide="log-out" aria-hidden="true"></i><span>خروج از حساب</span><i data-lucide="chevron-left" aria-hidden="true"></i>
+      </button>
+    </form>
+    {% endif %}
     {% else %}
     {% if nav_management %}<a href="{% url 'dashboard:management' %}" class="maison-sheet__link" @click="moreSheetOpen = false"><i data-lucide="briefcase" aria-hidden="true"></i><span>مدیریت</span></a>{% endif %}
     {% if nav_specialists %}<a href="{% url 'dashboard:specialists' %}" class="maison-sheet__link" @click="moreSheetOpen = false"><i data-lucide="sparkles" aria-hidden="true"></i><span>متخصص‌ها</span></a>{% endif %}
