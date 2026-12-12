@@ -15,15 +15,7 @@
 <div class="maison-panel sw-kpi"><div><small>نوبت‌های باقی‌مانده</small><strong>{{ today_remaining|fa_num }}</strong></div><i data-lucide="hourglass" aria-hidden="true"></i></div>
 <div class="maison-panel sw-kpi"><div><small>ساعت کاری امروز</small><strong class="sw-hours">{% if leave_today %}مرخصی{% elif hours and not hours.is_closed %}<bdi>{{ hours.start_time|time:"H:i"|fa_num }} – {{ hours.end_time|time:"H:i"|fa_num }}</bdi>{% else %}تعطیل یا ثبت‌نشده{% endif %}</strong></div><i data-lucide="clock" aria-hidden="true"></i></div>
 </section>
-{% if not team_profiles %}
-<section class="sw-quick" aria-label="اقدامات سریع">
-<a href="{% url 'dashboard:specialist_section' section='tasks' %}?modal=create"><i data-lucide="list-plus" aria-hidden="true"></i>ثبت وظیفه{% if due_tasks %}<small>{{ due_tasks|fa_num }} سررسید</small>{% endif %}</a>
-<a href="{% url 'dashboard:specialist_requests' %}?kind=leave"><i data-lucide="calendar-off" aria-hidden="true"></i>درخواست مرخصی</a>
-<a href="{% url 'dashboard:specialist_requests' %}?kind=shift"><i data-lucide="clock" aria-hidden="true"></i>تغییر شیفت</a>
-<a href="{% url 'dashboard:specialist_requests' %}?kind=settlement"><i data-lucide="wallet" aria-hidden="true"></i>درخواست تسویه</a>
-<a href="{% url 'dashboard:specialist_requests' %}?kind=material"><i data-lucide="package-plus" aria-hidden="true"></i>درخواست مواد</a>
-</section>
-{% endif %}
+
 <div class="sw-main">
 <section class="maison-panel sw-next">
 <div class="sw-heading"><h2><i data-lucide="calendar-clock" aria-hidden="true"></i>نوبت بعدی</h2></div>
