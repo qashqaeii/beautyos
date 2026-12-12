@@ -71,7 +71,14 @@
         </div>
         <div class="customer-form-field">
           <label class="field-label" for="{{ appointment_form.appointment_time.id_for_label }}">{{ appointment_form.appointment_time.label }}</label>
-          {{ appointment_form.appointment_time }}
+          <div class="jalali-date appt-booking-time">
+            <div class="jalali-date__control" dir="rtl">
+              {{ appointment_form.appointment_time }}
+              <button type="button" class="jalali-date__calendar-btn" aria-label="وارد کردن ساعت شروع" onclick="document.getElementById('{{ appointment_form.appointment_time.id_for_label|escapejs }}').focus()">
+                <i data-lucide="clock" class="jalali-date__calendar-icon" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
           {% if appointment_form.appointment_time.errors %}<p class="customer-form-field__error">{{ appointment_form.appointment_time.errors.0 }}</p>{% endif %}
         </div>
       </div>
