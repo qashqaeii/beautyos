@@ -13,9 +13,9 @@
     box-shadow: 0 8px 24px color-mix(in srgb, var(--color-text-primary) 5%, transparent);
     color: var(--color-text-primary);
     position: sticky;
-    top: 12px;
-    height: calc(100dvh - 24px);
-    max-height: calc(100dvh - 24px);
+    top: 0;
+    height: 100dvh;
+    max-height: 100dvh;
     min-height: 0;
     overflow: hidden;
     align-self: flex-start;
@@ -157,4 +157,39 @@ body.theme-app .maison-app .executive-sidebar.is-collapsed .nav-lock-icon {displ
 }
 @media(min-width:1024px) and (max-height:760px){
  body.theme-app .maison-app > .receptionist-sidebar.maison-sidebar--premium{--executive-row:38px;--executive-gap:3px;gap:7px}
+}
+
+/* Full-height shared desktop sidebar: no floating top/bottom gutter. */
+@media (min-width:1024px) {
+  body.theme-app .maison-app > .executive-sidebar.maison-sidebar--premium {
+    position:sticky;
+    inset-block-start:0;
+    height:100vh;
+    height:100dvh;
+    max-height:100dvh;
+    min-height:0;
+    margin-block:0;
+    box-sizing:border-box;
+    border-start-start-radius:0;
+    border-start-end-radius:0;
+    border-end-start-radius:0;
+    border-end-end-radius:0;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+  }
+  body.theme-app .maison-app > .executive-sidebar .maison-sidebar__nav {
+    flex:1 1 0;
+    min-height:0;
+    overflow-y:auto;
+    overflow-x:hidden;
+    overscroll-behavior-y:contain;
+  }
+  body.theme-app .maison-app > .executive-sidebar :is(.maison-sidebar__brand,.luna-active-salon,.executive-bottom-bar) {
+    flex-shrink:0;
+  }
+  body.theme-app .maison-app > .executive-sidebar .executive-bottom-bar {
+    margin-block-start:auto;
+    margin-block-end:0;
+  }
 }
