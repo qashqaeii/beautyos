@@ -1,5 +1,7 @@
 (() => {
  function init(){
+    if (!window.beautyosPageScope) window.beautyosPageScope = new AbortController();
+    const signal = window.beautyosPageScope.signal;
   const page=document.querySelector(".ld-page");if(!page)return;
   const open=id=>{const d=document.getElementById(id);if(d instanceof HTMLDialogElement&&!d.open)d.showModal();};
   document.addEventListener("click",e=>{
@@ -8,15 +10,18 @@
    const d=document.getElementById(t.dataset.ldOpen);
    if(d?.querySelector('input[name="action"][value="edit"]')&&t.dataset.ldOpen==="lead-form")return;
    e.preventDefault();open(t.dataset.ldOpen);
-  });
+  }, {signal});
   const d=page.querySelector("dialog[data-ld-auto]");
   if(d){d.addEventListener("close",()=>{if(d.querySelector('input[name="action"][value="edit"]')){location.replace(location.pathname);return;}const u=new URL(location.href);u.searchParams.delete("new");history.replaceState(null,"",u);});open(d.id);}
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+  document.addEventListener("beautyos:page-ready", init);
 })();
 
 (() => {
   function init() {
+    if (!window.beautyosPageScope) window.beautyosPageScope = new AbortController();
+    const signal = window.beautyosPageScope.signal;
     const page = document.querySelector('.ld-page');
     if (!page) return;
     // Keep the picker in its native dialog's top layer, without nesting a modal.
@@ -84,15 +89,16 @@
         event.stopImmediatePropagation();
         closeClock(true);
       }
-    }, true);
+    }, {capture:true,signal});
     page.querySelectorAll("dialog").forEach(dialog => {
       dialog.addEventListener("close", () => { if (clock?.parent === dialog) closeClock(); });
       dialog.addEventListener("scroll", placeClock, true);
     });
-    window.addEventListener("resize", placeClock);
+    window.addEventListener("resize", placeClock, {signal});
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, {once:true});
   else init();
+  document.addEventListener("beautyos:page-ready", init);
 })();
 
 document.addEventListener("change",e=>{
