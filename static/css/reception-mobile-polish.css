@@ -92,3 +92,40 @@ body.theme-app .rh-receptionist :is(.ld-panel,.ro-panel,.wl-panel,.rt-panel,.rw-
  body.theme-app .rh-receptionist .rw-cash-methods{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(prefers-reduced-motion:reduce){.rh-receptionist :is(.sp-card,.rw-module,.ld-kpi,.ro-kpi,.rt-kpi){animation:none!important;transition:none!important}}
+
+/* Specialist directory: independent mobile layout, not a compressed desktop toolbar. */
+.sp-directory-shell .sp-mobile-filter-trigger,.sp-directory-shell .sp-mobile-cards{display:none}
+.sp-directory-shell .sp-filter-fields{display:contents}
+@media(max-width:700px){
+ body.theme-app .maison-app.sp-directory-shell #workspace-content{padding-inline:12px!important;padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))!important}
+ body.theme-app .maison-app.sp-directory-shell .specialists-page{display:grid;grid-template-columns:minmax(0,1fr);width:100%;gap:12px;overflow-wrap:normal}
+ body.theme-app .maison-app.sp-directory-shell .sp-directory-header{margin-inline:12px!important}
+ body.theme-app .maison-app.sp-directory-shell .sp-directory-header .maison-unified-header__actions:has(.maison-page-actions:empty){display:none}
+ body.theme-app .maison-app.sp-directory-shell .sp-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ body.theme-app .maison-app.sp-directory-shell .sp-kpi:first-child{grid-column:1/-1}
+ body.theme-app .maison-app.sp-directory-shell .sp-kpi{min-height:72px;padding:12px;box-sizing:border-box}
+ body.theme-app .maison-app.sp-directory-shell .sp-kpi span{font-size:12px;overflow-wrap:normal}
+ body.theme-app .maison-app.sp-directory-shell .sp-toolbar{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px;padding:12px;min-width:0}
+ body.theme-app .maison-app.sp-directory-shell .sp-toolbar-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}
+ body.theme-app .maison-app.sp-directory-shell .sp-toolbar .sp-filter-form{display:grid!important;grid-template-columns:minmax(0,1fr) 44px!important;width:100%;min-width:0;gap:8px;margin:0}
+ body.theme-app .maison-app.sp-directory-shell .sp-filter-form>input[name=q]{width:100%!important;min-width:0;height:44px;font-size:16px}
+ body.theme-app .maison-app.sp-directory-shell .sp-mobile-filter-trigger{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--sp-line);border-radius:10px;background:#f1e5de;color:var(--sp-accent)}
+ body.theme-app .maison-app.sp-directory-shell .sp-mobile-filter-trigger svg{width:20px;height:20px}
+ body.theme-app .maison-app.sp-directory-shell .sp-filter-fields{display:none}
+ body.theme-app .maison-app.sp-directory-shell .sp-switch,body.theme-app .maison-app.sp-directory-shell .sp-desktop-list{display:none!important}
+ body.theme-app .maison-app.sp-directory-shell .sp-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+ body.theme-app .maison-app.sp-directory-shell .sp-card{padding:12px;gap:10px;overflow-wrap:normal}
+ body.theme-app .maison-app.sp-directory-shell .sp-card header{min-height:0;gap:8px}
+ body.theme-app .maison-app.sp-directory-shell .sp-person h3{font-size:15px}
+ body.theme-app .maison-app.sp-directory-shell .sp-person small,.sp-directory-shell .sp-info,.sp-directory-shell .sp-services span,.sp-directory-shell .sp-reason{font-size:12px}
+ body.theme-app .maison-app.sp-directory-shell .sp-state{font-size:11px;max-width:95px}
+ body.theme-app .maison-app.sp-directory-shell .sp-card footer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.theme-app .maison-app.sp-directory-shell .sp-card footer :is(a,button){width:100%;min-height:44px;white-space:normal;font-size:13px;overflow-wrap:normal}
+ body.theme-app .maison-app.sp-directory-shell .sp-card footer>:only-child{grid-column:1/-1}
+ body.theme-app .maison-app.sp-directory-shell .sp-filter-sheet[open]{position:fixed;inset:auto 0 0;margin:0;width:100%;max-width:100%;max-height:85dvh;border-radius:18px 18px 0 0}
+ body.theme-app .maison-app.sp-directory-shell .sp-filter-sheet form{display:flex;flex-direction:column;min-height:0;width:100%;gap:0}
+ body.theme-app .maison-app.sp-directory-shell .sp-filter-sheet label{display:grid;gap:6px;font-size:13px}
+ body.theme-app .maison-app.sp-directory-shell .sp-filter-sheet select{width:100%;height:44px;font-size:16px}
+ body.theme-app .maison-app.sp-directory-shell .sp-filter-sheet footer{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+}
+@media(min-width:701px){.sp-directory-shell .sp-filter-sheet{display:none!important}}
