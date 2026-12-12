@@ -49,7 +49,7 @@
           <p class="maison-page-subtitle">{% block page_subtitle %}{% endblock %}</p>
         </div>
       </div>
-      {% if active_membership.role == 'specialist' and request.resolver_match.url_name != 'specialist_workspace' %}<span class="sp-editorial-art" aria-hidden="true"></span>{% endif %}
+      {% if active_membership.role == 'specialist' %}{% if request.resolver_match.url_name == 'specialist_workspace' %}{% include "partials/reception_editorial_art.html" with art="images/HEADER/BeautyOS-HEADER-WebP/specialists-art.webp" fallback="images/HEADER/services.webp" %}{% else %}<span class="sp-editorial-art" aria-hidden="true"></span>{% endif %}{% endif %}
       {% if active_membership.role == 'receptionist' %}{% block receptionist_header_art %}{% endblock %}{% endif %}
       <div class="maison-unified-header__actions">
         <div class="maison-page-actions">
