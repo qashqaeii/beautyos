@@ -21,16 +21,6 @@
   @beautyos-close-create-modal.window="closeCreate()"
   @keydown.escape.window="!window.__beautyosJalaliCalendarOpen && (createOpen ? closeCreate() : (bookOpen && closeModals()))">
   {% include "dashboard/partials/rw_metrics.html" %}
-  <section class="maison-panel rw-commandbar" aria-label="عملیات ضروری">
-    {% for link in actions %}
-      {% if link.icon == 'user-plus' or link.icon == 'list-ordered' %}
-        <a href="{{ link.url }}" class="btn-secondary"><i data-lucide="{{ link.icon }}" aria-hidden="true"></i>{{ link.label }}</a>
-      {% endif %}
-    {% endfor %}
-    {% if can_customers %}<button type="button" class="btn-secondary" data-rw-open="rw-customer-dialog"><i data-lucide="search" aria-hidden="true"></i> پرونده سریع مشتری</button>{% endif %}
-    <button type="button" class="btn-secondary" data-rw-open="rw-checklist-dialog"><i data-lucide="clipboard-check" aria-hidden="true"></i> چک‌لیست شیفت</button>
-    <a class="btn-secondary" href="{% url 'dashboard:reception_operations' %}"><i data-lucide="clipboard-list" aria-hidden="true"></i> وظایف و تحویل شیفت</a>
-  </section>
   <div class="rw-main-grid{% if not cash %} rw-main-grid--no-cash{% endif %}">
     {% include "dashboard/partials/rw_appointments.html" %}
     {% include "dashboard/partials/rw_assistant.html" %}
