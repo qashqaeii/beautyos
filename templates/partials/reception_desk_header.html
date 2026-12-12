@@ -11,7 +11,7 @@
       <div class="reception-desk-header__copy"><h1 class="reception-desk-header__title">میز پذیرش</h1><p>مدیریت نوبت‌ها و برنامه متخصصان</p></div>
     </div>
     {% if active_membership.role == 'receptionist' %}{% include "partials/reception_editorial_art.html" with art="images/HEADER/BeautyOS-HEADER-WebP/reception-art.webp" fallback="images/HEADER/header-wave.webp" %}{% endif %}
-    <div class="rc-header-actions">{% if can_book_appointment %}<a class="btn-primary rc-book-button" href="{% url 'reception:desk' %}?book=1&amp;day={{ selected_day|date:'Y-m-d' }}&amp;view={{ board_view }}{% if board_service_id %}&amp;service={{ board_service_id|unlocalize }}{% endif %}{% if board_staff_id %}&amp;staff={{ board_staff_id|unlocalize }}{% endif %}"><i data-lucide="calendar-plus" aria-hidden="true"></i> ثبت نوبت جدید</a>{% endif %}
+    <div class="rc-header-actions">{% if can_book_appointment %}<a class="btn-primary rc-book-button" {% if appointment_form %}@click.prevent="openBooking()"{% endif %} href="{% url 'reception:desk' %}?book=1&amp;day={{ selected_day|date:'Y-m-d' }}&amp;view={{ board_view }}{% if board_service_id %}&amp;service={{ board_service_id|unlocalize }}{% endif %}{% if board_staff_id %}&amp;staff={{ board_staff_id|unlocalize }}{% endif %}"><i data-lucide="calendar-plus" aria-hidden="true"></i> ثبت نوبت جدید</a>{% endif %}
     <div class="reception-desk-header__date" aria-label="انتخاب روز">
       
       <form action="{% url 'reception:desk' %}" method="get" class="reception-desk-header__picker-form min-w-0">
