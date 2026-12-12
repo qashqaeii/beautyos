@@ -89,6 +89,7 @@
     </div>
   </header>
   {% if show_staff_legend %}
+  {% if active_membership.role == "receptionist" %}<details class="cs-staff-legend"><summary><i data-lucide="palette" aria-hidden="true"></i>راهنمای رنگ متخصصان</summary>{% endif %}
   <ul class="appt-month-legend" aria-label="رنگ متخصصان">
     {% for member in calendar_staff %}
     <li class="appt-month-legend__item">
@@ -101,6 +102,7 @@
     </li>
     {% endfor %}
   </ul>
+  {% if active_membership.role == "receptionist" %}</details>{% endif %}
   {% endif %}
   <div class="appt-month-card__matrix">
     <div class="appt-month-card__weekdays" aria-hidden="true">
