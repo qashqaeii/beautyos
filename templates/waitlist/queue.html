@@ -6,7 +6,7 @@
 {% block page_title %}لیست انتظار{% endblock %}
 {% block page_subtitle %}مدیریت ظرفیت سالن و تأیید نوبت‌ها{% endblock %}
 {% block page_actions %}<a class="btn-primary" href="?new=1"><i data-lucide="plus" aria-hidden="true"></i> درخواست جدید</a>{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'css/waitlist-editorial.css' %}?v=editorial5"><script defer src="{% static 'js/waitlist-editorial.js' %}?v=editorial4"></script>{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/waitlist-editorial.css' %}?v=editorial6"><script defer src="{% static 'js/waitlist-editorial.js' %}?v=editorial4"></script><script defer src="{% static 'js/waitlist-time-picker.js' %}?v=1"></script>{% endblock %}
 {% block content %}
 <div class="wl-page">
   {% if messages %}<div class="wl-messages" role="status">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}
@@ -59,7 +59,7 @@
         </div>
         <section class="wl-form-section"><h3>زمان ترجیحی <small>اختیاری</small></h3><div class="wl-form-grid">
           <div class="wl-field"><label for="{{ form.preferred_date.id_for_label }}">تاریخ</label>{{ form.preferred_date }}{{ form.preferred_date.errors }}</div>
-          <div class="wl-field"><label for="{{ form.preferred_time.id_for_label }}">ساعت شروع</label>{{ form.preferred_time }}{{ form.preferred_time.errors }}</div>
+          <div class="wl-field"><label for="{{ form.preferred_time.id_for_label }}">ساعت شروع</label>{% include "dashboard/partials/ro_time_picker.html" with field=form.preferred_time picker_label="انتخاب ساعت شروع" only %}{{ form.preferred_time.errors }}</div>
         </div></section>
         <details class="wl-advanced" {% if form.time_note.errors or form.time_note.value %}open{% endif %}><summary>توضیحات بیشتر <i data-lucide="chevron-down" aria-hidden="true"></i></summary><div class="wl-field"><label for="{{ form.time_note.id_for_label }}">توضیح زمان ترجیحی</label>{{ form.time_note }}{{ form.time_note.errors }}</div></details>
       </div>
