@@ -90,12 +90,20 @@
   document.addEventListener("click",event=>{
     if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
     const a=event.target.closest("a[href]");
-    if(!a||a.target||a.hasAttribute("download")||a.closest("dialog")||a.hasAttribute("data-ld-open")||a.hasAttribute("data-ro-open")||a.hasAttribute("data-wl-open")||a.hasAttribute("data-rt-open"))return;
-    if(!a.closest("#workspace-sidebar-nav,.maison-mobile-bar,.ld-filter,.rt-tabs,.rt-kpis,.rt-toolbar,.rt-pagination,.rp-pagination,.ro-tabs,.wl-tabs,.ld-kpis,.sp-kpis,.sp-switch,.sp-filter-form,.sp-empty,.appt-month-card,.editorial-calendar-today,.reception-week,.rc-filter"))return;
+    if(!a||a.target||a.hasAttribute("download")||a.hasAttribute("data-ld-open")||a.hasAttribute("data-ro-open")||a.hasAttribute("data-wl-open")||a.hasAttribute("data-rt-open"))return;
+    const workspaceLink = !!a.closest(".receptionist-workspace");
+    const dialog = a.closest("dialog");
+    if(dialog && (!workspaceLink || !dialog.classList.contains("rw-dialog")))return;
+    if(!workspaceLink && !a.closest("#workspace-sidebar-nav,.maison-mobile-bar,.ld-filter,.rt-tabs,.rt-kpis,.rt-toolbar,.rt-pagination,.rp-pagination,.ro-tabs,.wl-tabs,.ld-kpis,.sp-kpis,.sp-switch,.sp-filter-form,.sp-empty,.appt-month-card,.editorial-calendar-today,.reception-week,.rc-filter"))return;
     const url=new URL(a.href,location.href);
-    if(!eligible(new URL(location.href))||!eligible(url)||hasOverlay()||url.href===location.href)return;
-    if(["new","open","edit","book"].some(k=>url.searchParams.has(k)))return;
-    event.preventDefault();navigate(url);
+    if(!eligible(new URL(location.href))||!eligible(url)||url.href===location.href)return;
+    const presetBooking = workspaceLink && url.pathname === "/app/" && url.searchParams.get("book") === "1";
+    if(["new","open","edit","create"].some(k=>url.searchParams.has(k)) || (url.searchParams.has("book") && !presetBooking))return;
+    if(hasOverlay() && !dialog)return;
+    if(dialog && !dialog.open)return;
+    event.preventDefault();
+    if(dialog)dialog.close();
+    navigate(url);
   });
   document.addEventListener("submit",event=>{
     const form=event.target;
