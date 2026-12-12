@@ -111,6 +111,7 @@ def build_specialist_rows(
                 "service_count": len(services),
                 "service_extra": max(0, len(services) - 3),
                 "color_class": staff_color_class(profile.pk),
+                "schedule_configured": configured,
                 "today_kind": kind,
                 "today_label": today_label,
                 "week_lines": week_lines,
