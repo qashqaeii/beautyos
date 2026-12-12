@@ -152,12 +152,12 @@ def desk(request):
         }
     )
     booking_form = getattr(request, "booking_form_override", None)
-    if request.GET.get("book") == "1" or booking_form is not None:
+    if ctx["can_book_appointment"]:
         ctx.update(
             appointment_booking_context(
                 request,
                 form=booking_form,
-                book_modal_open=True,
+                book_modal_open=request.GET.get("book") == "1" or booking_form is not None,
             )
         )
     return render(request, "dashboard/reception_desk.html", ctx)
