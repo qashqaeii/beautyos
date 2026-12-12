@@ -2,6 +2,7 @@
 {% load static format_tags l10n %}
 {% block title %}لیست انتظار{% endblock %}
 {% block shell_modifier %}wl-shell{% endblock %}
+{% block receptionist_header_art %}{% include "partials/reception_editorial_art.html" with art="images/HEADER/BeautyOS-HEADER-WebP/calendar-art.webp" fallback="images/HEADER/calendar.webp" %}{% endblock %}
 {% block header_modifier %}wl-header{% endblock %}
 {% block page_title %}لیست انتظار{% endblock %}
 {% block page_subtitle %}مدیریت ظرفیت سالن و تأیید نوبت‌ها{% endblock %}
