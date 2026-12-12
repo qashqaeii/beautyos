@@ -1,5 +1,7 @@
 (() => {
   function init() {
+    if (!window.beautyosPageScope) window.beautyosPageScope = new AbortController();
+    const signal = window.beautyosPageScope.signal;
     const page = document.querySelector(".ro-page");
     if (!page) return;
     const open = id => {
@@ -14,7 +16,7 @@
       } else if (target?.hasAttribute("data-ro-close")) {
         target.closest("dialog")?.close();
       }
-    });
+    }, {signal});
     page.querySelectorAll("dialog").forEach(dialog => {
       dialog.addEventListener("cancel", event => {
         if (window.__beautyosJalaliCalendarOpen) event.preventDefault();
@@ -85,15 +87,16 @@
         event.stopImmediatePropagation();
         closeClock(true);
       }
-    }, true);
+    }, {capture:true,signal});
     page.querySelectorAll("dialog").forEach(dialog => {
       dialog.addEventListener("close", () => { if (clock?.parent === dialog) closeClock(); });
       dialog.addEventListener("scroll", placeClock, true);
     });
-    window.addEventListener("resize", placeClock);
+    window.addEventListener("resize", placeClock, {signal});
     const auto = page.querySelector("dialog[data-ro-auto]");
     if (auto) open(auto.id);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, {once:true});
   else init();
+  document.addEventListener("beautyos:page-ready", init);
 })();
