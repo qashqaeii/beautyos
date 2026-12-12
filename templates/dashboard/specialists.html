@@ -54,7 +54,7 @@
   {% include "appointments/partials/appointment_booking_modal.html" %}
   {% endif %}
 </div>
-<script>
+<script data-bo-booking-init>
   function initSpecialistsBookingModal() {
     const form = document.querySelector("[data-appt-booking-form]");
     if (form && window.initTime24Fields) window.initTime24Fields(form);
