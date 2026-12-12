@@ -239,11 +239,12 @@ def test_management_receptionist_cards_match_destination_permissions(client, sal
     assert client.get(reverse("dashboard:management")).status_code == 403
     assert client.get(reverse("staff:list")).status_code == 200
     html = client.get(reverse("dashboard:home")).content.decode()
-    assert "nav-link--locked" in html
     assert f'href="{reverse("dashboard:management")}"' not in html
+    assert "management-hub-link" not in html
     membership.can_manage_staff = False
     membership.save(update_fields=["can_manage_staff"])
     assert client.get(reverse("dashboard:management")).status_code == 403
+    assert client.get(reverse("staff:list")).status_code == 403
 
 
 @pytest.mark.django_db
