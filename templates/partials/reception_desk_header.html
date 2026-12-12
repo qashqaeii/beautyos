@@ -13,14 +13,14 @@
     {% if active_membership.role == 'receptionist' %}{% include "partials/reception_editorial_art.html" with art="images/HEADER/BeautyOS-HEADER-WebP/reception-art.webp" fallback="images/HEADER/header-wave.webp" %}{% endif %}
     <div class="rc-header-actions">{% if can_book_appointment %}<a class="btn-primary rc-book-button" href="{% url 'reception:desk' %}?book=1&amp;day={{ selected_day|date:'Y-m-d' }}&amp;view={{ board_view }}{% if board_service_id %}&amp;service={{ board_service_id|unlocalize }}{% endif %}{% if board_staff_id %}&amp;staff={{ board_staff_id|unlocalize }}{% endif %}"><i data-lucide="calendar-plus" aria-hidden="true"></i> ثبت نوبت جدید</a>{% endif %}
     <div class="reception-desk-header__date" aria-label="انتخاب روز">
-      <a href="{% url 'reception:desk' %}?day={{ prev_day }}&amp;view={{ board_view }}{% if board_service_id %}&amp;service={{ board_service_id|unlocalize }}{% endif %}{% if board_staff_id %}&amp;staff={{ board_staff_id|unlocalize }}{% endif %}" class="reception-desk-header__nav" aria-label="روز قبل"><i data-lucide="chevron-right" aria-hidden="true"></i></a>
+      
       <form action="{% url 'reception:desk' %}" method="get" class="reception-desk-header__picker-form min-w-0">
         <input type="hidden" name="view" value="{{ board_view }}">
         {% if board_service_id %}<input type="hidden" name="service" value="{{ board_service_id|unlocalize }}">{% endif %}
         {% if board_staff_id %}<input type="hidden" name="staff" value="{{ board_staff_id|unlocalize }}">{% endif %}
         {% include "partials/jalali_day_field.html" with iso_day=selected_day|date:'Y-m-d' fallback_jalali=day_jalali|default:today_jalali %}
       </form>
-      <a href="{% url 'reception:desk' %}?day={{ next_day }}&amp;view={{ board_view }}{% if board_service_id %}&amp;service={{ board_service_id|unlocalize }}{% endif %}{% if board_staff_id %}&amp;staff={{ board_staff_id|unlocalize }}{% endif %}" class="reception-desk-header__nav" aria-label="روز بعد"><i data-lucide="chevron-left" aria-hidden="true"></i></a>
+      
     </div></div>
 
   </div>
