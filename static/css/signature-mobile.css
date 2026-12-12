@@ -233,3 +233,75 @@
   .cp-app :is(.cp-stat__value,.cp-kpi__value,.cp-summary-card strong) {font-size:clamp(17px,4.7vw,22px);line-height:1.3;font-weight:750;color:var(--sm-ink);font-variant-numeric:tabular-nums}
   .cp-app :is(.cp-stat__label,.cp-kpi__label,.cp-summary-card small) {font-size:11px;line-height:1.5;color:var(--sm-muted)}
 }
+
+/* M4 — specialist experience, after shared M1–M3. Preserve all existing
+   data, actions, permission guards and native form submission. */
+@media screen and (max-width:768px) {
+  body.theme-app .maison-app.specialist-shell .maison-content {padding:12px!important;min-width:0}
+  body.theme-app .maison-app.specialist-shell :is(.sa-board,.sw-board,.st-board,.sr-grid,.sp-visit){gap:10px!important;min-width:0}
+  body.theme-app .maison-app.specialist-shell :is(.sa-kpis,.sw-kpis,.st-kpis){
+    gap:1px!important;background:var(--sm-line);border:1px solid var(--sm-line);
+    border-radius:14px;overflow:hidden;
+  }
+  body.theme-app .maison-app.specialist-shell :is(.sa-kpi,.sw-kpi,.st-kpi){
+    min-height:64px!important;margin:0!important;border:0!important;border-radius:0!important;
+    padding:10px!important;background:var(--sm-paper)!important;
+  }
+  body.theme-app .maison-app.specialist-shell :is(.sa-kpi.sa-featured,.sw-kpi--hero,.st-kpi--hero){
+    background:var(--sm-accent-soft)!important;color:var(--sm-ink)!important;
+  }
+  body.theme-app .maison-app.specialist-shell :is(.sa-featured,.sw-kpi--hero,.st-kpi--hero) :is(strong,small,svg){color:var(--sm-ink)!important}
+  body.theme-app .maison-app.specialist-shell :is(.sa-kpi.ss-success,.sa-kpi.sh-success,.sa-kpi.sf-success,.st-kpi--success){background:#edf2e9!important}
+  body.theme-app .maison-app.specialist-shell .st-kpi--overdue{background:#f9e9e6!important}
+  body.theme-app .maison-app.specialist-shell .st-kpi--overdue :is(strong,small,svg){color:#91443e!important}
+  body.theme-app .maison-app.specialist-shell :is(.sa-kpi,.st-kpi,.sw-kpi)>svg{width:18px!important;height:18px!important;color:var(--sm-accent)!important}
+  body.theme-app .maison-app.specialist-shell .sw-kpi .sw-hours{font-size:13px!important;line-height:1.5!important}
+  body.theme-app .maison-app.specialist-shell .sf-kpis{grid-template-columns:minmax(0,1fr)!important}
+  body.theme-app .maison-app.specialist-shell .sf-kpis .sa-kpi{min-height:52px!important}
+  body.theme-app .maison-app.specialist-shell .sf-kpis .sa-kpi>div{display:flex;flex:1;min-width:0;flex-wrap:wrap;align-items:baseline;gap:2px 6px}
+  body.theme-app .maison-app.specialist-shell .sf-kpis .sa-kpi>div>small:first-child{flex:1 1 100%}
+  body.theme-app .maison-app.specialist-shell .sf-kpis .sa-kpi strong{font-size:clamp(16px,4.8vw,21px)!important;white-space:normal;overflow-wrap:anywhere}
+  body.theme-app .maison-app.specialist-shell :is(.sa-panel,.sw-board .maison-panel:not(.sw-kpi),.st-list,.st-week,.sr-grid .maison-panel,.sp-visit .maison-panel){
+    padding:12px!important;border-radius:14px!important;box-shadow:none!important;min-width:0;
+  }
+  body.theme-app .maison-app.specialist-shell :is(.sa-filters,.sa-filters.sc-filters,.sa-filters.ss-filters,.sa-filters.sf-filters,.st-toolbar,.sf-period){
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;min-width:0;
+  }
+  body.theme-app .maison-app.specialist-shell :is(.sa-search,.st-search){grid-column:1/-1!important}
+  body.theme-app .maison-app.specialist-shell :is(.sa-filters,.st-toolbar,.sf-period) > label{min-width:0;line-height:1.5}
+  body.theme-app .maison-app.specialist-shell :is(.sa-filters,.st-toolbar,.sf-period) :is(input:not([type=hidden]),select){min-width:0;width:100%;max-width:100%;min-height:44px;font-size:16px!important}
+  body.theme-app .maison-app.specialist-shell :is(.sa-apply,.sa-clear){min-height:44px;border-radius:10px}
+  body.theme-app .maison-app.specialist-shell :is(.ss-section-tabs,.sf-tabs,.st-tabs){display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:11px;background:var(--sm-accent-soft)}
+  body.theme-app .maison-app.specialist-shell :is(.ss-section-tabs,.sf-tabs,.st-tabs)>a{flex:1 1 auto;min-height:44px;min-width:0;justify-content:center;padding:6px 8px;text-align:center;white-space:normal;font-size:12px}
+  body.theme-app .maison-app.specialist-shell :is(.ss-section-tabs,.sf-tabs,.st-tabs)>a:is([aria-current=page],.is-active){background:var(--sm-paper);color:var(--sm-accent);border-radius:8px;box-shadow:0 1px 3px #65413f14}
+  body.theme-app .maison-app.specialist-shell .ss-grid{grid-template-columns:minmax(0,1fr)!important;gap:8px}
+  body.theme-app .maison-app.specialist-shell .ss-card{padding:12px;gap:8px;border-radius:12px;box-shadow:none}
+  body.theme-app .maison-app.specialist-shell .sh-days{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px}
+  body.theme-app .maison-app.specialist-shell .sh-day{min-height:0!important;padding:9px 6px;gap:5px}
+  body.theme-app .maison-app.specialist-shell .sh-day-times bdi{font-size:14px;white-space:normal}
+  body.theme-app .maison-app.specialist-shell .sh-day-duration{padding-top:5px}
+  body.theme-app .maison-app.specialist-shell .st-week-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+  body.theme-app .maison-app.specialist-shell .st-week-day{min-height:62px;padding:5px 1px;gap:3px;border-radius:7px}
+  body.theme-app .maison-app.specialist-shell .st-week-day :is(small,span){font-size:10px;overflow-wrap:anywhere;text-align:center}
+  body.theme-app .maison-app.specialist-shell .st-week-day strong{font-size:15px}
+  body.theme-app .maison-app.specialist-shell .sw-appointment{grid-template-columns:44px minmax(0,1fr) minmax(0,auto);gap:6px;min-height:48px}
+  body.theme-app .maison-app.specialist-shell .sw-appointment>span{max-width:85px;overflow-wrap:anywhere}
+  body.theme-app .maison-app.specialist-shell .sw-next .btn-primary{min-height:44px;font-size:12px}
+  body.theme-app .maison-app.specialist-shell .sw-heading select{min-height:44px;font-size:16px}
+  body.theme-app .maison-app.specialist-shell :is(.sw-money,.sw-finance-row strong){overflow-wrap:anywhere}
+  body.theme-app .maison-app.specialist-shell .sp-facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  body.theme-app .maison-app.specialist-shell .sp-facts>div{padding:9px}
+  body.theme-app .maison-app.specialist-shell .sp-facts dt{font-size:11px;line-height:1.5}
+  body.theme-app .maison-app.specialist-shell .sp-facts dd{margin-top:5px;font-size:13px}
+  body.theme-app .maison-app.specialist-shell .sp-visit__identity{margin:12px 0;padding-bottom:12px}
+  body.theme-app .maison-app.specialist-shell .sp-visit__body{grid-template-columns:minmax(0,1fr);gap:10px}
+  body.theme-app .maison-app.specialist-shell .sp-visit textarea{font-size:16px}
+  body.theme-app .maison-app.specialist-shell.editorial-calendar-shell :is(.appt-month-card,.appt-month-day-list){padding:10px!important;border-radius:14px;box-shadow:none}
+  body.theme-app .maison-app.specialist-shell.editorial-calendar-shell .appt-month-card__nav{min-height:44px;min-width:44px}
+  body.theme-app .maison-app.specialist-shell.editorial-calendar-shell .appt-month-card__day{min-height:44px;padding-inline:1px}
+  body.theme-app .maison-app.specialist-shell.editorial-calendar-shell .appt-month-card__weekday{font-size:11px}
+  body.theme-app .maison-app.specialist-shell :is(.sr-description,.st-copy,.sa-table td){overflow-wrap:anywhere}
+}
+@media screen and (max-width:359px){
+  body.theme-app .maison-app.specialist-shell .st-week-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
