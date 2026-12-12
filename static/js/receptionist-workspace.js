@@ -108,6 +108,8 @@
     if (refreshing || document.hidden || !navigator.onLine) return;
     if (modalVisible()) return;
     refreshing = true;
+    const controls = Array.from(document.querySelectorAll("[data-rw-refresh]"));
+    controls.forEach(button => { button.disabled = true; button.setAttribute("aria-busy", "true"); });
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15000);
     try {
@@ -133,9 +135,13 @@
     } finally {
       clearTimeout(timeout);
       refreshing = false;
+      controls.forEach(button => { button.disabled = false; button.removeAttribute("aria-busy"); });
     }
   }
   let interval = setInterval(refresh, 60000);
+  // Refresh once on entry, after deferred UI initialization.
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", refresh, { once: true });
+  else refresh();
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
   window.addEventListener("pagehide", () => { clearInterval(interval); clearTimeout(timer); ++generation; if (searchController) searchController.abort(); });
   window.addEventListener("pageshow", event => { if (event.persisted) { clearInterval(interval); interval = setInterval(refresh, 60000); refresh(); } });
