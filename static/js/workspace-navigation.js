@@ -2,8 +2,9 @@
 (() => {
   "use strict";
   const routes = new Set(["/app/reception-leads/","/app/reception-operations/","/waitlist/","/retention/","/app/","/reception/","/app/specialists/","/appointments/"]);
+  const specialistRoutes = new Set(["/appointments/","/app/my-workspace/","/app/my-workspace/appointments/","/app/my-workspace/customers/","/app/my-workspace/services/","/app/my-workspace/hours/","/app/my-workspace/tasks/","/app/my-workspace/finance/","/app/my-workspace/performance/","/app/my-workspace/services/requests/","/app/my-workspace/requests/"]);
   const shell = () => document.querySelector(".maison-app[data-bo-navigation-context]");
-  const eligible = u => u.origin === location.origin && routes.has(u.pathname) && !u.hash;
+  const eligible = u => u.origin === location.origin && (shell()?.classList.contains("specialist-shell") ? specialistRoutes.has(u.pathname) : routes.has(u.pathname)) && !u.hash;
   const scriptNames = new Set(["reception-leads.js","reception-operations.js","waitlist-editorial.js","waitlist-time-picker.js","retention-editorial.js","receptionist-workspace.js","reception-dashboard-v4.js","appointment-customer-picker.js","time24-input.js","appointment-deposit-preview.js"]);
   const pageScripts = doc => [...doc.head.querySelectorAll("script[src]")].filter(n=>scriptNames.has(new URL(n.src,location.href).pathname.split("/").pop()));
   const loaded = new Set(pageScripts(document).map(n=>n.src));
@@ -27,8 +28,8 @@
       if(!response.ok || response.redirected || !response.headers.get("content-type")?.includes("text/html")) throw Error("native");
       const doc=new DOMParser().parseFromString(await response.text(),"text/html");
       const next=doc.querySelector(".maison-app[data-bo-navigation-context]");
-      if(!old || !next || next.dataset.boNavigationContext!==old.dataset.boNavigationContext || !(next.classList.contains("rh-receptionist") || (next.classList.contains("specialist-shell") && old.classList.contains("specialist-shell") && url.pathname === "/appointments/" && new URL(currentUrl).pathname === "/appointments/")) ||
-          next.querySelector("[data-salon-onboarding]") || next.querySelector('dialog[data-ld-auto],dialog[data-wl-auto],dialog[data-ro-auto],dialog[data-rt-auto]') ||
+      if(!old || !next || next.dataset.boNavigationContext!==old.dataset.boNavigationContext || !(next.classList.contains("rh-receptionist") || (next.classList.contains("specialist-shell") && old.classList.contains("specialist-shell") && specialistRoutes.has(url.pathname) && specialistRoutes.has(new URL(currentUrl).pathname))) ||
+          next.querySelector("[data-salon-onboarding],#sc-history,#sr-dialog,#st-dialog") || next.querySelector('dialog[data-ld-auto],dialog[data-wl-auto],dialog[data-ro-auto],dialog[data-rt-auto]') ||
           [...next.querySelectorAll('script:not([type="application/json"])')].some(s=>!s.hasAttribute("data-bo-booking-init"))) throw Error("native");
       // Keep global assets and swap only the page-specific styles in their original head order.
       const oldLinks=[...document.head.querySelectorAll('link[rel="stylesheet"]')];
@@ -92,15 +93,16 @@
     const a=event.target.closest("a[href]");
     if(!a||a.target||a.hasAttribute("download")||a.hasAttribute("data-ld-open")||a.hasAttribute("data-ro-open")||a.hasAttribute("data-wl-open")||a.hasAttribute("data-rt-open"))return;
     const workspaceLink = !!a.closest(".receptionist-workspace");
+    const specialistLink = shell()?.classList.contains("specialist-shell") && !!a.closest("#workspace-sidebar-nav,.maison-mobile-bar,.ss-section-tabs,.sw-board");
     const dialog = a.closest("dialog");
     if(dialog && (!workspaceLink || !dialog.classList.contains("rw-dialog")))return;
-    if(!workspaceLink && !a.closest("#workspace-sidebar-nav,.maison-mobile-bar,.ld-filter,.rt-tabs,.rt-kpis,.rt-toolbar,.rt-pagination,.rp-pagination,.ro-tabs,.wl-tabs,.ld-kpis,.sp-kpis,.sp-switch,.sp-filter-form,.sp-empty,.appt-month-card,.editorial-calendar-today,.reception-week,.rc-filter"))return;
+    if(!workspaceLink && !specialistLink && !a.closest("#workspace-sidebar-nav,.maison-mobile-bar,.ld-filter,.rt-tabs,.rt-kpis,.rt-toolbar,.rt-pagination,.rp-pagination,.ro-tabs,.wl-tabs,.ld-kpis,.sp-kpis,.sp-switch,.sp-filter-form,.sp-empty,.appt-month-card,.editorial-calendar-today,.reception-week,.rc-filter"))return;
     const url=new URL(a.href,location.href);
     if(!eligible(new URL(location.href))||!eligible(url) )return;
     if(url.href===location.href && a.closest(".appt-month-card,.editorial-calendar-today")){event.preventDefault();return;}
-    if(url.href===location.href)return;
+    if(url.href===location.href){if(specialistLink)event.preventDefault();return;}
     const presetBooking = workspaceLink && url.pathname === "/app/" && url.searchParams.get("book") === "1";
-    if(["new","open","edit","create"].some(k=>url.searchParams.has(k)) || (url.searchParams.has("book") && !presetBooking))return;
+    if(["new","open","edit","create","modal","kind","detail"].some(k=>url.searchParams.has(k)) || (url.searchParams.has("book") && !presetBooking))return;
     if(hasOverlay() && !dialog)return;
     if(dialog && !dialog.open)return;
     event.preventDefault();
