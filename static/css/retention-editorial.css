@@ -46,3 +46,20 @@ body.theme-app .maison-app.rh-receptionist.rt-shell .rt-kpi{
 @media(max-width:380px){
   body.theme-app .maison-app.rh-receptionist.rt-shell{--rt-page-gutter:8px}
 }
+
+/* Equal filter controls: override differing global input/select dimensions. */
+body.theme-app .rt-shell .rt-toolbar form{align-items:center;gap:8px}
+body.theme-app .rt-shell .rt-toolbar form>.input-field{
+ box-sizing:border-box;width:210px;max-width:100%;min-width:0;flex:0 1 210px;
+ height:44px!important;min-height:44px!important;max-height:44px!important;
+ margin:0!important;padding-block:0!important;font-size:13px;line-height:normal;
+ border-radius:10px;
+}
+body.theme-app .rt-shell .rt-toolbar form>button.btn-secondary{
+ box-sizing:border-box;height:44px!important;min-height:44px!important;max-height:44px!important;margin:0!important;padding-block:0!important;
+}
+@media(max-width:640px){
+ body.theme-app .rt-shell .rt-toolbar form>input.input-field{width:100%;flex:1 1 100%;font-size:16px}
+ body.theme-app .rt-shell .rt-toolbar form>select.input-field{width:0;flex:1 1 0;font-size:16px}
+ body.theme-app .rt-shell .rt-toolbar form>button.btn-secondary{flex:0 0 auto}
+}
