@@ -1,10 +1,10 @@
 /* Opt-in partial navigation. Uncertified pages retain native navigation. */
 (() => {
   "use strict";
-  const routes = new Set(["/app/reception-leads/","/app/reception-operations/","/waitlist/","/retention/"]);
+  const routes = new Set(["/app/reception-leads/","/app/reception-operations/","/waitlist/","/retention/","/app/","/reception/","/app/specialists/"]);
   const shell = () => document.querySelector(".maison-app[data-bo-navigation-context]");
   const eligible = u => u.origin === location.origin && routes.has(u.pathname) && !u.hash;
-  const scriptNames = new Set(["reception-leads.js","reception-operations.js","waitlist-editorial.js","waitlist-time-picker.js","retention-editorial.js"]);
+  const scriptNames = new Set(["reception-leads.js","reception-operations.js","waitlist-editorial.js","waitlist-time-picker.js","retention-editorial.js","receptionist-workspace.js","reception-dashboard-v4.js","appointment-customer-picker.js","time24-input.js","appointment-deposit-preview.js"]);
   const pageScripts = doc => [...doc.head.querySelectorAll("script[src]")].filter(n=>scriptNames.has(new URL(n.src,location.href).pathname.split("/").pop()));
   const loaded = new Set(pageScripts(document).map(n=>n.src));
   let pending = null;
@@ -27,9 +27,9 @@
       if(!response.ok || response.redirected || !response.headers.get("content-type")?.includes("text/html")) throw Error("native");
       const doc=new DOMParser().parseFromString(await response.text(),"text/html");
       const next=doc.querySelector(".maison-app[data-bo-navigation-context]");
-      if(!old || !next || next.dataset.boNavigationContext!==old.dataset.boNavigationContext ||
+      if(!old || !next || next.dataset.boNavigationContext!==old.dataset.boNavigationContext || !next.classList.contains("rh-receptionist") ||
           next.querySelector("[data-salon-onboarding]") || next.querySelector('dialog[data-ld-auto],dialog[data-wl-auto],dialog[data-ro-auto],dialog[data-rt-auto]') ||
-          next.querySelector('script:not([type="application/json"])')) throw Error("native");
+          [...next.querySelectorAll('script:not([type="application/json"])')].some(s=>!s.hasAttribute("data-bo-booking-init"))) throw Error("native");
       // Keep global assets and swap only the page-specific styles in their original head order.
       const oldLinks=[...document.head.querySelectorAll('link[rel="stylesheet"]')];
       const newLinks=[...doc.head.querySelectorAll('link[rel="stylesheet"]')];
@@ -52,6 +52,12 @@
       oldLinks.filter(n=>!newLinks.some(s=>abs(s)===abs(n))).forEach(n=>n.remove());
       const imported=document.importNode(next,true);
       // Alpine owns initialization and destruction via its mutation observer.
+      imported.querySelectorAll("script[data-bo-booking-init]").forEach(n=>n.remove());
+      // Register booking Alpine components before inserting the new page.
+      for(const n of pageScripts(doc)){
+        const src=new URL(n.getAttribute("src"),location.origin).href;
+        if(/(?:appointment-customer-picker|appointment-deposit-preview|time24-input)\.js/.test(src)&&!loaded.has(src))await loadScript(src);
+      }
       old.replaceWith(imported);
       if(push)history.pushState({boPartial:true},"",url.href);
       currentUrl=url.href;
@@ -67,11 +73,14 @@
         const src=new URL(n.getAttribute("src"),location.origin).href;
         if(!loaded.has(src))await loadScript(src);
       }
+      window.initTime24Fields?.(document);
+      window.lucide?.createIcons();
       window.beautyosInitIcons?.();
       document.body.dispatchEvent(new CustomEvent("htmx:afterSwap",{bubbles:true,detail:{target:imported}}));
       document.querySelector("#workspace-content")?.scrollTo(0,0);
       window.scrollTo(0,0);
       document.querySelector("#workspace-content")?.focus({preventScroll:true});
+      imported.removeAttribute("aria-busy");
     } catch(err) {
       if(!controller.signal.aborted)location.assign(url.href);
     } finally {
@@ -82,7 +91,7 @@
     if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
     const a=event.target.closest("a[href]");
     if(!a||a.target||a.hasAttribute("download")||a.closest("dialog")||a.hasAttribute("data-ld-open")||a.hasAttribute("data-ro-open")||a.hasAttribute("data-wl-open")||a.hasAttribute("data-rt-open"))return;
-    if(!a.closest("#workspace-sidebar-nav,.maison-mobile-bar,.ld-filter,.rt-tabs,.rt-pagination,.rp-pagination,.ro-tabs,.wl-tabs,.ld-kpis"))return;
+    if(!a.closest("#workspace-sidebar-nav,.maison-mobile-bar,.ld-filter,.rt-tabs,.rt-pagination,.rp-pagination,.ro-tabs,.wl-tabs,.ld-kpis,.sp-kpis,.sp-switch"))return;
     const url=new URL(a.href,location.href);
     if(!eligible(new URL(location.href))||!eligible(url)||hasOverlay()||url.href===location.href)return;
     if(["new","open","edit","book"].some(k=>url.searchParams.has(k)))return;
@@ -91,7 +100,7 @@
   document.addEventListener("submit",event=>{
     const form=event.target;
     if(event.defaultPrevented||!(form instanceof HTMLFormElement)||form.method.toLowerCase()!=="get"||form.target||form.closest("dialog")||hasOverlay())return;
-    if(!form.matches(".ld-filter,.rt-toolbar form,.ro-toolbar form,.wl-toolbar form"))return;
+    if(!form.matches(".ld-filter,.rt-toolbar form,.ro-toolbar form,.wl-toolbar form,.sp-filter-form,.rc-filter"))return;
     const url=new URL(form.action||location.href,location.href);
     if(!eligible(new URL(location.href))||!eligible(url))return;
     url.search=new URLSearchParams(new FormData(form)).toString();
