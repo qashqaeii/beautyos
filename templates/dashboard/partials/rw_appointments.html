@@ -10,5 +10,5 @@
         </a>
       {% empty %}<div class="rw-module-empty"><i data-lucide="calendar-check" aria-hidden="true"></i><p>نوبت دیگری برای امروز ثبت نشده است.</p></div>{% endfor %}
       </div>
-    <footer class="rw-module-footer"><a class="btn-secondary" href="{% url 'reception:desk' %}">میز پذیرش</a>{% if can_book %}<a class="btn-primary" href="{% url 'dashboard:home' %}?book=1">ثبت نوبت جدید</a>{% endif %}</footer>
+    <footer class="rw-module-footer"><a class="btn-secondary" href="{% url 'reception:desk' %}">میز پذیرش</a></footer>
   </section>
