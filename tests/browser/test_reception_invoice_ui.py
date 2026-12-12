@@ -54,25 +54,32 @@ def test_reception_creates_invoice_and_exposes_print_on_same_day(
         response = page.goto(live_server.url + desk, wait_until="load")
         assert response and response.status == 200
         assert page.get_by_role("heading", name="میز پذیرش").is_visible()
-        assert page.get_by_role("link", name="فاکتورهای صادرشده").is_visible()
-        page.locator(".reception-operations-disclosure > summary").click()
-        invoice = page.locator(".reception-flow__invoice-panel")
-        assert invoice.count() == 1
-        invoice.locator("summary").click()
-        assert invoice.locator('input[name="cash"]').is_visible()
+        checkout = page.get_by_role("link", name="تسویه این نوبت")
+        pw.expect(checkout).to_have_count(1)
+        pw.expect(checkout).to_be_visible()
+        expected = reverse("finance:checkout", args=[customer.pk]) + f"?appointment={appointment.pk}"
+        assert checkout.get_attribute("href") == expected
+        checkout.click()
+        page.wait_for_url("**/checkout/*/?appointment=*")
+        pw.expect(page.locator(".checkout-workspace--builder")).to_be_visible()
+        pw.expect(page.locator(f'input[name="appointment"][value="{appointment.pk}"]')).to_be_checked()
+        pw.expect(page.locator('input[name="cash"]')).to_be_visible()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 3")
-        invoice.locator('input[name="card"]').fill("800000")
-        invoice.get_by_role("button", name="فقط ثبت فاکتور").click()
+        page.locator('input[name="card"]').fill("800000")
+        page.get_by_role("button", name="ثبت فاکتور و پرداخت").click()
         page.wait_for_url("**/invoices/*/")
-        assert page.locator(".checkout-workspace--issued").is_visible()
-        assert page.get_by_role("button", name="چاپ / ذخیره PDF").is_visible()
+        pw.expect(page.locator(".checkout-workspace--issued")).to_be_visible()
+        pw.expect(page.get_by_role("button", name="چاپ / ذخیره PDF")).to_be_visible()
+        issued_path = urlsplit(page.url).path
 
         page.goto(live_server.url + desk, wait_until="load")
-        page.locator(".reception-operations-disclosure > summary").click()
-        assert page.get_by_role("link", name="چاپ فاکتور " + customer.full_name).is_visible()
-        assert page.locator(".reception-flow__invoice-panel").count() == 0
-        print_link = page.get_by_role("link", name="چاپ فاکتور " + customer.full_name)
-        assert print_link.get_attribute("href").endswith("?print=1")
+        pw.expect(page.get_by_role("link", name="تسویه این نوبت")).to_have_count(0)
+        issued = page.get_by_role("link", name="فاکتور این نوبت")
+        pw.expect(issued).to_be_visible()
+        assert issued.get_attribute("href") == issued_path
+        issued.click()
+        page.wait_for_url("**/invoices/*/")
+        pw.expect(page.get_by_role("button", name="چاپ / ذخیره PDF")).to_be_visible()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 3")
         assert not external, external
         assert not errors, errors
