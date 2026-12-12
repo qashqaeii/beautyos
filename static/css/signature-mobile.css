@@ -459,3 +459,64 @@
  body.theme-app .maison-app.luna-overview-shell .dashboard-stat-grid{gap:5px!important}
  body.theme-app .maison-app.management-suite .suite-kpi{padding:7px}
 }
+
+/* M7 — Customer portal: a quiet, task-oriented interface. */
+.cp-home-actions{display:flex;flex-wrap:wrap;gap:8px;margin-block:0 16px}
+@media screen and (max-width:768px){
+ .cp-app .cp-home-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-block:0 12px}
+ .cp-app .cp-home-actions>:only-child{grid-column:1/-1}
+ .cp-app .cp-home-actions .cp-btn{min-width:0;min-height:44px;padding:9px 8px;white-space:normal;text-align:center}
+ .cp-app .cp-btn:not(.cp-btn--primary):not(.cp-btn--danger){background:var(--sm-paper);border-color:var(--sm-line);color:var(--sm-ink)}
+ .cp-app .cp-btn--text{border:0;background:transparent!important}
+ .cp-app .cp-intro>form>.cp-btn{min-height:44px;width:auto;background:transparent;border:0;font-size:12px}
+ .cp-app .cp-intro>form{justify-self:end}
+ .cp-app .cp-intro .cp-eyebrow,.cp-app .cp-auth .cp-eyebrow{display:none}
+ .cp-app .cp-identity{margin-bottom:12px;padding:12px;gap:10px;background:var(--sm-accent-soft);border-color:var(--sm-line)}
+ .cp-app .cp-avatar{width:36px;height:36px;border-radius:12px;background:#e7d5cc;color:var(--sm-ink);flex:none}
+ .cp-app .cp-identity div span,.cp-app .cp-identity>svg{color:var(--sm-muted)}
+ .cp-app .cp-section{margin-bottom:12px}
+ .cp-app .cp-section__title{padding:12px;gap:8px;border-color:var(--sm-line)}
+ .cp-app .cp-section__title h2{font-size:15px}
+ .cp-app .cp-section__title p{color:var(--sm-muted);font-size:11px;line-height:1.6}
+ .cp-app .cp-section__icon{width:30px;height:30px;border-radius:9px;flex:none}
+ .cp-app .cp-appointment{padding:12px;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;min-height:64px;border-color:var(--sm-line)}
+ .cp-app .cp-appointment__details{min-width:0;overflow-wrap:anywhere}
+ .cp-app .cp-appointment__details strong{font-size:14px;color:var(--sm-ink)}
+ .cp-app .cp-appointment__details small,.cp-app .cp-appointment__date{font-size:11px;color:var(--sm-muted)}
+ .cp-app .cp-appointment__date{min-width:0;white-space:normal;overflow-wrap:anywhere}
+ .cp-app .cp-appointment .cp-pill{align-self:start;max-width:95px;white-space:normal;text-align:center}
+ .cp-app .cp-appointment:hover{background:var(--sm-accent-soft)}
+ .cp-app .cp-empty{padding:24px 12px;color:var(--sm-muted)}
+ .cp-app .cp-empty strong,.cp-app .cp-empty>svg{color:var(--sm-ink)}
+ .cp-app .cp-back{min-height:44px;margin-bottom:8px}
+ .cp-app :is(.cp-detail,.cp-day-picker){padding:12px}
+ .cp-app .cp-detail__hero{padding:12px;gap:10px;background:var(--sm-accent-soft)}
+ .cp-app .cp-detail__hero>span{width:36px;height:36px;border-radius:10px;background:#e7d5cc;color:var(--sm-ink);flex:none}
+ .cp-app .cp-detail__hero h2{font-size:16px;overflow-wrap:anywhere}
+ .cp-app .cp-detail__hero small,.cp-app .cp-facts dt,.cp-app .cp-footnote{color:var(--sm-muted)}
+ .cp-app .cp-facts>div{padding:12px 0;gap:8px;border-color:var(--sm-line)}
+ .cp-app .cp-facts dd{min-width:0;margin:0;overflow-wrap:anywhere}
+ .cp-app .cp-help{background:var(--sm-accent-soft);color:var(--sm-ink);padding:10px;line-height:1.7}
+ .cp-app .cp-auth{margin:12px auto;padding:20px 16px}
+ .cp-app .cp-auth h1{font-size:20px;line-height:1.6}
+ .cp-app .cp-auth__icon{width:44px;height:44px;margin-bottom:10px}
+ .cp-app .cp-form{margin-top:18px;gap:8px}
+ .cp-app .cp-form input{min-height:48px;font-size:16px;background:var(--sm-paper);border-color:var(--sm-line);color:var(--sm-ink)}
+ .cp-app .cp-verify-actions{flex-wrap:wrap;gap:8px}
+ .cp-app .cp-verify-actions .cp-link{display:inline-flex;align-items:center;min-height:44px}
+ .cp-app .cp-day-nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);gap:5px;margin-bottom:12px}
+ .cp-app .cp-day-nav .cp-btn{padding:6px;gap:3px;font-size:11px;white-space:normal}
+ .cp-app .cp-day-nav .cp-btn svg{width:14px;height:14px}
+ .cp-app .cp-day-nav strong{font-size:12px;overflow-wrap:anywhere}
+ .cp-app .cp-date-options{gap:6px;margin-bottom:12px}
+ .cp-app .cp-btn--date.is-selected{background:var(--sm-accent-soft)!important;border-color:var(--sm-accent)!important;color:var(--sm-ink)!important}
+ .cp-app .cp-slots{gap:6px;margin-top:12px}
+ .cp-app .cp-btn--slot{font-size:14px;min-height:44px}
+ .cp-app .cp-footer{padding:16px 12px calc(16px + var(--sm-safe-bottom));color:var(--sm-muted)}
+ .cp-app .cp-footer strong{color:var(--sm-ink)}
+}
+@media screen and (max-width:359px){
+ .cp-app .cp-home-actions{grid-template-columns:minmax(0,1fr)}
+ .cp-app .cp-day-nav{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .cp-app .cp-day-nav>div{grid-column:1/-1;grid-row:1}
+}
