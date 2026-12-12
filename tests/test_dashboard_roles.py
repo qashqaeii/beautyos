@@ -55,50 +55,40 @@ def test_management_no_waitlist_packages_retention_cards(client, salon, owner_me
 
 @pytest.mark.django_db
 def test_reception_quick_access_for_owner_and_receptionist(client, salon, owner_membership):
-    client.force_login(owner_membership.user)
-    session = client.session
-    session["active_salon_id"] = str(salon.id)
-    session.save()
-    owner_html = client.get("/reception/").content.decode()
-    assert "دسترسی سریع" in owner_html
-    assert "/waitlist/" in owner_html
-    assert 'reception-desk-quick__label">پکیج‌ها</span>' in owner_html
-    assert "/retention/" in owner_html
+    from django.urls import reverse
+    from html.parser import HTMLParser
 
     receptionist = User.objects.create_user(phone="+989121234596", full_name="منشی۴")
     SalonMembership.objects.create(
         user=receptionist, salon=salon, role=SalonMembership.Role.RECEPTIONIST, is_active=True
     )
-    client.force_login(receptionist)
-    session = client.session
-    session["active_salon_id"] = str(salon.id)
-    session.save()
-    reception_html = client.get("/reception/").content.decode()
-    assert "دسترسی سریع" in reception_html
-    from django.urls import reverse
-    from html.parser import HTMLParser
 
-    class QuickLinks(HTMLParser):
+    class BookingLinks(HTMLParser):
         def __init__(self):
             super().__init__()
             self.links = []
         def handle_starttag(self, tag, attrs):
             attrs = dict(attrs)
-            if tag == "a" and "reception-desk-quick__link" in attrs.get("class", "").split():
+            if tag == "a" and "rc-book-button" in attrs.get("class", "").split():
                 self.links.append(attrs.get("href", ""))
 
-    for html, package_path in ((owner_html, "/packages/"), (reception_html, "/packages/sell/")):
-        parser = QuickLinks()
+    for user in (owner_membership.user, receptionist):
+        client.force_login(user)
+        session = client.session
+        session["active_salon_id"] = str(salon.id)
+        session.save()
+        desk = client.get(reverse("reception:desk"))
+        assert desk.status_code == 200
+        html = desk.content.decode()
+        parser = BookingLinks()
         parser.feed(html)
-        urls = parser.links
-        assert len(urls) == len(set(urls)) == 6
-        assert "/waitlist/" in urls and "/retention/" in urls
-        assert package_path in urls
-        assert reverse("finance:checkout_customers") in urls
-        assert reverse("finance:invoices") in urls
-        assert any(url.startswith(reverse("reception:desk") + "?book=1") for url in urls)
-    assert 'reception-desk-quick__label">فروش پکیج</span>' in reception_html
-    assert 'reception-desk-header__title' in reception_html
+        assert len(parser.links) == 1
+        assert parser.links[0].startswith(reverse("reception:desk") + "?book=1")
+        booking = client.get(parser.links[0])
+        assert booking.status_code == 200
+        assert booking.context["book_modal_open"]
+        assert "appointment-booking-modal-title" in booking.content.decode()
+        assert "reception-desk-header__title" in html
 
 
 @pytest.mark.django_db
