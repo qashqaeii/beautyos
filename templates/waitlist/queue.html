@@ -61,7 +61,7 @@
           <div class="wl-field"><label for="{{ form.preferred_date.id_for_label }}">تاریخ</label>{{ form.preferred_date }}{{ form.preferred_date.errors }}</div>
           <div class="wl-field"><label for="{{ form.preferred_time.id_for_label }}">ساعت شروع</label>{% include "dashboard/partials/ro_time_picker.html" with field=form.preferred_time picker_label="انتخاب ساعت شروع" only %}{{ form.preferred_time.errors }}</div>
         </div></section>
-        <details class="wl-advanced" {% if form.time_note.errors or form.time_note.value %}open{% endif %}><summary>توضیحات بیشتر <i data-lucide="chevron-down" aria-hidden="true"></i></summary><div class="wl-field"><label for="{{ form.time_note.id_for_label }}">توضیح زمان ترجیحی</label>{{ form.time_note }}{{ form.time_note.errors }}</div></details>
+        
       </div>
       <footer><button class="btn-primary" type="submit">ثبت درخواست</button><button class="btn-secondary" type="button" data-wl-close>انصراف</button></footer>
     </form>
