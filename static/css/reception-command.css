@@ -156,3 +156,55 @@ body.theme-app .luna-reception-shell .reception-desk-page>.reception-desk-header
 .luna-reception-shell .rc-table td[colspan]{display:block}
 .luna-reception-shell .rc-filter label{flex-basis:45%}
 }
+
+/* Reception desk editorial header: one layout rail, no nested date surface. */
+body.theme-app .maison-app.rh-receptionist.luna-reception-shell #workspace-content{
+  box-sizing:border-box;padding-inline:40px!important;
+}
+body.theme-app .maison-app.rh-receptionist.luna-reception-shell .reception-desk-page{
+  width:100%;min-width:0;gap:12px;grid-template-rows:auto auto auto minmax(0,1fr)!important;
+}
+body.theme-app .maison-app.rh-receptionist.luna-reception-shell .reception-desk-page>.reception-desk-header{
+  width:100%!important;margin:0!important;min-height:124px!important;height:auto!important;max-height:none!important;
+  padding:8px 18px!important;grid-template-columns:minmax(0,1fr) minmax(0,28%) minmax(0,40%);gap:10px;
+}
+body.theme-app .maison-app.rh-receptionist.luna-reception-shell .reception-desk-header .rh-art{height:106px!important;max-height:106px;align-self:center}
+body.theme-app .maison-app.rh-receptionist.luna-reception-shell .reception-desk-header__brand{gap:9px}
+body.theme-app .maison-app.rh-receptionist.luna-reception-shell .reception-desk-header__brand>.rc-header-icon{display:block!important;width:24px;height:24px;flex:none;color:#986f68;opacity:1;visibility:visible}
+body.theme-app .maison-app.rh-receptionist.luna-reception-shell .reception-desk-header__copy::after{border-bottom-color:#b58a7c;opacity:1}
+body.theme-app .maison-app.rh-receptionist.luna-reception-shell .rc-header-actions{
+  display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;
+}
+body.theme-app .maison-app.rh-receptionist.luna-reception-shell .reception-desk-header__date{
+  display:flex;flex-wrap:nowrap;align-items:center;gap:4px;padding:0;border:0;background:transparent;box-shadow:none;min-width:0;
+}
+body.theme-app .maison-app.rh-receptionist.luna-reception-shell .reception-desk-header__date .reception-desk-header__nav{
+  display:grid;place-items:center;width:40px;height:44px;min-width:40px;border:1px solid #e7d5cc;border-radius:10px;background:#fffaf7;
+}
+body.theme-app .maison-app.rh-receptionist.luna-reception-shell .reception-desk-header__picker-form{margin:0;min-width:0}
+body.theme-app .maison-app.rh-receptionist.luna-reception-shell .reception-desk-header__date .jalali-date__inline-trigger{box-sizing:border-box;min-height:44px;height:44px;padding-inline:9px;white-space:nowrap}
+body.theme-app .maison-app.rh-receptionist.luna-reception-shell .rc-header-actions .rc-book-button{min-height:44px;height:44px;padding-inline:12px;white-space:nowrap}
+body.theme-app .maison-app.rh-receptionist.luna-reception-shell .reception-desk-page>:is(.reception-week,.rc-focused-kpis,.reception-calendar-layout){box-sizing:border-box;width:100%;min-width:0;margin-inline:0}
+body.theme-app .maison-app.rh-receptionist.luna-reception-shell .rc-focused-kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+body.theme-app .maison-app.rh-receptionist.luna-reception-shell .rc-focused-kpis .reception-overview-kpi{min-height:78px;height:auto}
+@media(min-width:1024px) and (max-width:1399px){
+ body.theme-app .maison-app.rh-receptionist.luna-reception-shell .reception-desk-page>.reception-desk-header{grid-template-columns:minmax(0,1fr) minmax(0,25%) minmax(0,43%)}
+}
+@media(max-width:1023px){
+ body.theme-app .maison-app.rh-receptionist.luna-reception-shell #workspace-content{padding-inline:12px!important}
+ body.theme-app .maison-app.rh-receptionist.luna-reception-shell .reception-desk-page{grid-template-rows:auto!important}
+ body.theme-app .maison-app.rh-receptionist.luna-reception-shell .reception-desk-page>.reception-desk-header{grid-template-columns:minmax(0,1fr) minmax(0,34%)!important;grid-template-rows:auto auto;min-height:0!important;padding:12px!important}
+ body.theme-app .maison-app.rh-receptionist.luna-reception-shell .reception-desk-header .rh-art{height:80px!important;max-height:80px}
+ body.theme-app .maison-app.rh-receptionist.luna-reception-shell .rc-header-actions{grid-column:1/-1;grid-row:2;justify-content:space-between;width:100%!important}
+}
+@media(min-width:1024px){
+ body.theme-app .maison-app.rh-receptionist.luna-reception-shell .rc-header-actions{grid-column:3;grid-row:1;justify-content:flex-end}
+}
+@media(max-width:480px){
+ body.theme-app .maison-app.rh-receptionist.luna-reception-shell .rc-header-actions>.rc-book-button{flex:1 1 100%}
+ body.theme-app .maison-app.rh-receptionist.luna-reception-shell .reception-desk-header__date{flex:1 1 100%;justify-content:center}
+ body.theme-app .maison-app.rh-receptionist.luna-reception-shell .reception-desk-header__picker-form{flex:1}
+ body.theme-app .maison-app.rh-receptionist.luna-reception-shell .reception-desk-header__date .jalali-date__inline-trigger{width:100%}
+ body.theme-app .maison-app.rh-receptionist.luna-reception-shell .rc-focused-kpis .reception-overview-kpi{padding:8px;min-width:0}
+}
+@media(max-width:380px){body.theme-app .maison-app.rh-receptionist.luna-reception-shell #workspace-content{padding-inline:8px!important}}
