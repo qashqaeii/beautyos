@@ -28,6 +28,7 @@ class ReceptionLead(TenantModelMixin, TimeStampedModel):
     requested_service = models.CharField(max_length=120)
     notes = models.TextField(blank=True, max_length=1000)
     follow_up_on = models.DateField(null=True, blank=True)
+    follow_up_time = models.TimeField(null=True, blank=True)
     appointment_id_ref = models.PositiveBigIntegerField(null=True, blank=True)
 
     class Meta:
