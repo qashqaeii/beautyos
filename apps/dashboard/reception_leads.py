@@ -11,6 +11,7 @@ from apps.salons.models import Salon, SalonMembership
 from apps.dashboard.models import ReceptionLead
 from apps.core.utils.phone import normalize_iran_mobile
 from apps.customers.models import Customer
+from apps.services.models import Service
 from apps.appointments.models import Appointment
 from apps.salons.decorators import salon_required
 from apps.salons.permissions_policy import P_CUSTOMER_VIEW, P_CUSTOMER_CREATE, P_CUSTOMER_UPDATE, P_APPOINTMENT_VIEW, has_permission, require_permission
@@ -19,13 +20,17 @@ from apps.salons.permissions_policy import P_CUSTOMER_VIEW, P_CUSTOMER_CREATE, P
 class LeadForm(forms.ModelForm):
     class Meta:
         model = ReceptionLead
-        fields = ["name", "phone", "contact_handle", "source", "requested_service", "notes", "follow_up_on"]
-        labels = {"name":"نام متقاضی","phone":"موبایل","contact_handle":"شناسه ارتباطی","source":"کانال جذب","requested_service":"خدمت درخواستی","notes":"یادداشت و استعلام","follow_up_on":"تاریخ پیگیری"}
-        widgets = {"follow_up_on": JalaliDateWidget(attrs={"portal_target": "#lead-form"}), "notes": forms.Textarea(attrs={"rows":3})}
+        fields = ["name", "phone", "contact_handle", "source", "requested_service", "notes", "follow_up_on", "follow_up_time"]
+        labels = {"name":"نام متقاضی","phone":"موبایل","contact_handle":"شناسه ارتباطی","source":"کانال جذب","requested_service":"خدمت درخواستی","notes":"یادداشت و استعلام","follow_up_on":"تاریخ پیگیری","follow_up_time":"ساعت پیگیری"}
+        widgets = {"follow_up_on": JalaliDateWidget(attrs={"portal_target": "#lead-form"}), "notes": forms.Textarea(attrs={"rows":2, "placeholder":"توضیح کوتاه درخواست"}), "follow_up_time": forms.TimeInput(format="%H:%M", attrs={"type":"time", "step":"60"})}
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, salon=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["source"].choices = [("", "انتخاب کانال جذب")] + list(ReceptionLead.Source.choices)
+        self.fields["requested_service"].widget.attrs.update({"list":"lead-service-options", "placeholder":"انتخاب خدمت یا ورود درخواست متفرقه", "autocomplete":"off"})
+        self.fields["phone"].widget.attrs.update({"placeholder":"09xxxxxxxxx", "inputmode":"tel", "dir":"ltr"})
+        self.fields["contact_handle"].widget.attrs["placeholder"] = "شناسه شبکه اجتماعی یا راه ارتباطی"
+        self.service_names = list(Service.scoped(salon).filter(is_active=True).order_by("name").values_list("name", flat=True).distinct()) if salon else []
         for field in self.fields.values():
             field.widget.attrs["class"] = "input-field"
 
@@ -42,6 +47,8 @@ class LeadForm(forms.ModelForm):
         data = super().clean()
         if not data.get("phone") and not data.get("contact_handle"):
             raise forms.ValidationError("شماره موبایل یا شناسه ارتباطی را وارد کنید.")
+        if data.get("follow_up_time") and not data.get("follow_up_on"):
+            self.add_error("follow_up_on", "برای تعیین ساعت، تاریخ پیگیری را نیز انتخاب کنید.")
         return data
 
 
@@ -52,11 +59,11 @@ class LeadForm(forms.ModelForm):
 @require_http_methods(["GET", "POST"])
 def leads(request):
     scoped = ReceptionLead.scoped(request.salon)
-    form = LeadForm()
+    form = LeadForm(salon=request.salon)
     if request.method == "POST":
         action = request.POST.get("action")
         if action == "create":
-            form = LeadForm(request.POST)
+            form = LeadForm(request.POST, salon=request.salon)
             if form.is_valid():
                 lead = form.save(commit=False)
                 lead.salon = request.salon
@@ -71,7 +78,7 @@ def leads(request):
                 Salon.objects.select_for_update().get(pk=request.salon.pk)
                 lead = get_object_or_404(scoped.select_for_update(), pk=pk)
                 if action == "edit":
-                    form = LeadForm(request.POST, instance=lead)
+                    form = LeadForm(request.POST, instance=lead, salon=request.salon)
                     if lead.status == ReceptionLead.Status.BOOKED:
                         messages.error(request, "متقاضی دارای رزرو قابل ویرایش نیست.")
                     elif form.is_valid():
@@ -103,7 +110,7 @@ def leads(request):
     if raw.isascii() and raw.isdigit() and len(raw) <= 18:
         editing = scoped.exclude(status=ReceptionLead.Status.BOOKED).filter(pk=int(raw)).first()
         if editing:
-            form = LeadForm(instance=editing)
+            form = LeadForm(instance=editing, salon=request.salon)
     return _render(request, scoped, form, editing=editing)
 
 
