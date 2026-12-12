@@ -43,3 +43,54 @@
 .sp-capacity{padding:10px;border:1px solid var(--sp-line);border-radius:9px;background:#f7eee8;font-size:12px}
 .sp-capacity h3{font-weight:700;margin-bottom:4px}
 @media(max-width:700px){.sp-table-wrap{border:0;background:transparent;overflow:visible}.sp-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.sp-table,.sp-table tbody,.sp-table tr{display:block;width:100%}.sp-table tr{border:1px solid var(--sp-line);border-radius:10px;background:var(--sp-paper);padding:8px;margin-bottom:8px}.sp-table td{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border:0;padding:6px}.sp-table td[data-label]::before{content:attr(data-label);font-size:11px;color:var(--sp-muted)}.sp-table td[colspan]{display:block}.sp-table-actions :is(a,button){min-height:44px}.sp-toolbar form{justify-content:flex-start}}
+
+/* Capacity directory: compact, equal-height cards and predictable table columns. */
+.sp-directory-shell .specialists-page .sp-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.sp-directory-shell .specialists-page .sp-card{padding:14px;gap:10px;border-radius:14px}
+.sp-directory-shell .sp-card .sp-avatar{width:48px;height:48px}
+.sp-directory-shell .sp-card .sp-person h3{font-size:15px}
+.sp-directory-shell .sp-card .sp-person small{font-size:12px}
+.sp-directory-shell .sp-card .sp-services{min-height:0}
+.sp-directory-shell .sp-card-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sp-directory-shell .sp-card-metrics>div{display:grid;justify-items:center;align-content:center;text-align:center;gap:4px;padding:9px 6px;min-height:78px;background:#f6ede7;border:1px solid var(--sp-line);border-radius:9px;min-width:0}
+.sp-directory-shell .sp-card-metrics svg{width:18px;height:18px;color:var(--sp-accent)}
+.sp-directory-shell .sp-card-metrics span{font-size:11px;color:var(--sp-muted)}
+.sp-directory-shell .sp-card-metrics strong{font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.sp-directory-shell .sp-slot{display:flex;align-items:center;gap:7px;padding:8px 10px;border-radius:8px;background:#e8eee2;color:#416347;font-size:12px}
+.sp-directory-shell .sp-slot svg{width:17px;height:17px;flex:none}
+.sp-directory-shell .sp-slot>div{display:grid;gap:2px;min-width:0}
+.sp-directory-shell .sp-slot small,.sp-directory-shell .sp-slot-cell small{font-size:11px;display:block;color:var(--sp-muted)}
+.sp-directory-shell .sp-slot-muted{background:#f5eee8;color:var(--sp-muted)}
+.sp-directory-shell .sp-state.sp-unconfigured{background:#f5e9d8;color:#805728}
+.sp-directory-shell .sp-state.sp-off{background:#eee8e1;color:#695e56}
+.sp-directory-shell .sp-card footer :is(a,button),.sp-directory-shell .sp-table-actions :is(a,button){min-height:44px;font-size:12px}
+.sp-directory-shell .sp-table{table-layout:fixed}
+.sp-directory-shell .sp-table th:nth-child(1){width:20%}
+.sp-directory-shell .sp-table th:nth-child(2){width:16%}
+.sp-directory-shell .sp-table th:nth-child(3){width:12%}
+.sp-directory-shell .sp-table th:nth-child(4){width:12%}
+.sp-directory-shell .sp-table th:nth-child(5){width:8%}
+.sp-directory-shell .sp-table th:nth-child(6){width:15%}
+.sp-directory-shell .sp-table th:nth-child(7){width:17%}
+.sp-directory-shell .sp-table th{white-space:normal}
+.sp-directory-shell .sp-table td{font-size:12px}
+.sp-directory-shell .sp-table-person{min-width:0}
+.sp-directory-shell .sp-table-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.sp-directory-shell .sp-table-actions :is(a,button){padding:6px 4px;white-space:normal;overflow-wrap:normal}
+.sp-directory-shell .sp-table-actions>:only-child{grid-column:1/-1}
+.sp-directory-shell .sp-table tbody tr:hover{background:#f7ede6}
+.sp-directory-shell .sp-search-submit{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;white-space:nowrap}
+.sp-directory-shell .sp-search-submit svg{width:17px;height:17px}
+.sp-directory-shell .sp-filter-form :is(input:not([type=hidden]),select),.sp-directory-shell .sp-filter-form .btn-secondary{min-height:44px}
+.sp-directory-shell .sp-filter-fields{display:contents}
+.sp-directory-shell .sp-mobile-filter-trigger,.sp-directory-shell .sp-mobile-cards{display:none}
+@media(min-width:701px) and (max-width:1150px){.sp-directory-shell .specialists-page .sp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sp-directory-shell .sp-table-actions{grid-template-columns:1fr}}
+@media(max-width:700px){
+ body.theme-app .maison-app.sp-directory-shell .specialists-page .sp-grid{grid-template-columns:minmax(0,1fr)}
+ body.theme-app .maison-app.sp-directory-shell .sp-toolbar .sp-filter-form{grid-template-columns:minmax(0,1fr) 44px 44px!important}
+ body.theme-app .maison-app.sp-directory-shell .sp-filter-form .sp-search-submit{display:grid;place-items:center;grid-column:2;grid-row:1;width:44px;padding:0}
+ body.theme-app .maison-app.sp-directory-shell .sp-filter-form .sp-search-submit span{display:none}
+ body.theme-app .maison-app.sp-directory-shell .sp-filter-form .sp-mobile-filter-trigger{grid-column:3;grid-row:1}
+ body.theme-app .maison-app.sp-directory-shell .sp-filter-fields{display:contents}
+ body.theme-app .maison-app.sp-directory-shell .sp-filter-fields>:is(select,a){display:none!important}
+}
