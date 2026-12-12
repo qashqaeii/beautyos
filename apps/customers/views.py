@@ -46,25 +46,28 @@ def _get_customer(request, pk):
 
 @salon_required
 def customer_search(request):
-    q = request.GET.get("q", "")[:100]
+    from apps.customers.search import picker_page
+    q = request.GET.get("q", "")[:100].strip()
+    try:
+        offset = max(0, min(1000, int(request.GET.get("offset", "0"))))
+    except ValueError:
+        offset = 0
+    staff = None
     if has_permission(request.membership, P_CUSTOMER_VIEW):
-        items = search_customers_for_picker(request.salon, q, limit=12)
+        pass
     elif request.membership.role == SalonMembership.Role.SPECIALIST and has_permission(request.membership, P_APPOINTMENT_CREATE):
         from apps.staff.models import StaffProfile
-        from apps.core.utils.phone import display_iran_mobile
-        from apps.appointments.forms import specialist_booking_customers
         staff = StaffProfile.scoped(request.salon).filter(membership=request.membership,
             is_active=True, is_deleted=False, is_bookable=True).first()
         if not staff:
             raise PermissionDenied
-        q = q.strip()
-        if not q:
-            return JsonResponse({"results":[]})
-        qs = specialist_booking_customers(request.salon, staff, q).order_by("full_name","pk")[:12]
-        items = [{"id":c.pk,"full_name":c.full_name,"phone_display":display_iran_mobile(c.phone)} for c in qs]
     else:
         raise PermissionDenied
-    return JsonResponse({"results": items})
+    result = picker_page(request.salon, q, staff=staff, offset=offset, limit=10 if q else 5)
+    response = JsonResponse(result)
+    response["Cache-Control"] = "private, no-store"
+    return response
+
 
 
 def _resolve_customers_view_mode(request) -> str:

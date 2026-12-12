@@ -1,0 +1,14 @@
+body .appt-customer-picker{min-width:0}
+body .appt-customer-picker__list{position:static!important;max-height:220px;overflow:auto;overscroll-behavior:contain;margin:6px 0;padding:4px;border:1px solid #e7d5cc;background:#fffaf7;border-radius:12px;box-shadow:none}
+body .appt-customer-picker__option{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;padding:7px;border-radius:9px;text-align:start;background:transparent;color:#65413f}
+body .appt-customer-picker__option:hover,body .appt-customer-picker__option.is-active{background:#f6e8e3}
+.bo-picker-avatar{display:grid;place-items:center;flex:0 0 29px;height:29px;border-radius:50%;background:#eedbd5;color:#80544e;font-weight:700}
+.bo-picker-copy{display:grid;gap:2px;min-width:0;flex:1}
+.bo-picker-copy small{font-size:10px;color:#79564a}
+body .appt-customer-picker__name{overflow-wrap:anywhere;font-size:12px}
+body .appt-customer-picker__phone{font-size:11px;white-space:nowrap;color:#79564a}
+.bo-picker-hint{display:flex;justify-content:space-between;gap:6px;color:#79564a;font-size:11px;margin:8px 0 4px}
+.bo-picker-empty{padding:10px;text-align:center;color:#79564a;font-size:12px}
+body .bo-picker-more,body .appt-customer-picker__back{display:block;width:100%;min-height:38px;padding:7px;border:1px solid #e7d5cc;border-radius:9px;color:#65413f;background:#f6e8e3;font-weight:600;font-size:12px}
+body .appt-customer-picker__selected{border:1px solid #e7d5cc;border-radius:12px;background:#f6e8e3;padding:12px}
+@media(max-width:768px){body .appt-customer-picker__option{min-height:54px}body .bo-picker-more,body .appt-customer-picker__back{min-height:44px}}

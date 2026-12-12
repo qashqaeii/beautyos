@@ -29,7 +29,8 @@ def _post_new_customer_mode(data) -> bool:
 
 
 def resolve_customer_picker_context(*, form, membership, salon) -> dict:
-    can_create = has_permission(membership, P_CUSTOMER_CREATE)
+    from apps.appointments.forms import can_create_booking_customer
+    can_create = can_create_booking_customer(membership)
     can_search = has_permission(membership, P_CUSTOMER_VIEW) or has_permission(membership, P_APPOINTMENT_CREATE)
 
     customer_pk = None
@@ -78,9 +79,9 @@ def resolve_customer_picker_context(*, form, membership, salon) -> dict:
         elif (form.data.get("customer_search") or "").strip() and not raw_customer:
             mode = "search"
         else:
-            mode = "new"
+            mode = "search"
     else:
-        mode = "new"
+        mode = "search"
 
     return {
         "picker_initial_mode": mode,

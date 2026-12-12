@@ -24,17 +24,24 @@ def _combine_full_name(first: str, last: str) -> str:
     return f"{first.strip()} {last.strip()}".strip()
 
 
+def can_create_booking_customer(membership):
+    from apps.salons.models import SalonMembership
+    from apps.salons.permissions_policy import P_APPOINTMENT_CREATE
+    return has_permission(membership, P_CUSTOMER_CREATE) or bool(
+        membership and membership.role == SalonMembership.Role.SPECIALIST
+        and has_permission(membership, P_APPOINTMENT_CREATE)
+    )
+
+
 def specialist_booking_customers(salon, staff, query):
     from django.db.models import Q
+    from apps.customers.search import picker_match
     q = (query or "").strip()[:160]
-    phone = q.rsplit("·", 1)[-1].strip().translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩","01234567890123456789"))
-    phone = phone.replace(" ", "").replace("-", "")
-    if len(phone)==11 and phone.startswith("09"):
-        phone = "+98"+phone[1:]
-    exact = Q(phone=phone) if len(phone)==13 and phone.startswith("+989") and phone[1:].isdigit() else Q(pk__in=[])
     known = Appointment.scoped(salon).filter(staff=staff).values("customer_id")
+    match, exact = picker_match(q)
     return Customer.scoped(salon).filter(is_deleted=False).filter(
-        (Q(pk__in=known) & (Q(full_name__icontains=q) | exact)) | exact)
+        (Q(pk__in=known) & match) | exact
+    )
 
 
 class ServiceStaffSelect(forms.Select):
@@ -286,7 +293,7 @@ class AppointmentForm(PersianModelForm):
 
         wants_new = bool(new_mode or first or last or phone_raw)
         if wants_new:
-            if not has_permission(self.membership, P_CUSTOMER_CREATE):
+            if not can_create_booking_customer(self.membership):
                 raise ValidationError("مجوز ثبت مشتری جدید را ندارید.")
             if not first:
                 self.add_error("new_customer_first_name", "نام الزامی است.")
@@ -333,7 +340,7 @@ class AppointmentForm(PersianModelForm):
         self.add_error(
             "customer_search",
             "مشتری را از فهرست انتخاب کنید."
-            if not has_permission(self.membership, P_CUSTOMER_CREATE)
+            if not can_create_booking_customer(self.membership)
             else "مشتری را انتخاب کنید یا اطلاعات مشتری جدید را کامل کنید.",
         )
         self._clean_deposit(cleaned)
@@ -345,7 +352,15 @@ class AppointmentForm(PersianModelForm):
         create_form: CustomerCreateForm | None = self.cleaned_data.get("_new_customer_form")
         if not create_form:
             raise ValidationError("مشتری مشخص نیست.")
-        customer = create_form.save()
+        from django.db import IntegrityError, transaction
+        try:
+            with transaction.atomic():
+                customer = create_form.save()
+        except IntegrityError:
+            existing = find_customer_by_phone(self.salon, create_form.cleaned_data["phone_input"])
+            if existing is None:
+                raise
+            return existing
         log_activity(
             salon=self.salon,
             customer=customer,

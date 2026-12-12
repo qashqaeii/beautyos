@@ -62,8 +62,8 @@ def test_appointment_customer_fields_visible_with_day_query(client, salon, owner
     session["active_salon_id"] = str(salon.id)
     session.save()
     html = client.get("/appointments/new/?day=2026-11-13").content.decode()
-    assert '"initialMode": "new"' in html
-    assert 'class="appt-customer-picker__new-fields"' in html
+    assert '"initialMode": "search"' in html
+    assert 'class="appt-customer-picker__new-fields hidden"' in html
     assert 'id="id_new_customer_first_name"' in html
     assert "انتخاب مشتری موجود" in html
 
@@ -408,3 +408,20 @@ def test_internal_booking_post_success_with_deposit(client, salon, owner_members
     appt = Appointment.objects.get(staff=staff, start_at=start)
     assert appt.customer_id == customer.pk
     assert Payment.scoped(salon).filter(appointment=appt, paid_amount_toman=150_000).exists()
+
+
+@pytest.mark.django_db
+def test_picker_recent_and_paginated_partial_phone(client, salon, owner_membership):
+    for i in range(13):
+        Customer.objects.create(salon=salon, full_name=f"مشتری نمونه {i}", phone=f"+989121234{i:03d}")
+    client.force_login(owner_membership.user)
+    session=client.session
+    session["active_salon_id"]=str(salon.pk)
+    session.save()
+    first=client.get("/customers/search/", {"q":"۱۲۳۴"}).json()
+    assert len(first["results"]) == 10
+    assert first["has_more"]
+    second=client.get("/customers/search/", {"q":"۱۲۳۴","offset":first["next_offset"]}).json()
+    assert len(second["results"]) == 3
+    assert not set(r["id"] for r in first["results"]) & set(r["id"] for r in second["results"])
+    assert len(client.get("/customers/search/").json()["results"]) == 5
