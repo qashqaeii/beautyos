@@ -1,7 +1,7 @@
 /* Opt-in partial navigation. Uncertified pages retain native navigation. */
 (() => {
   "use strict";
-  const routes = new Set(["/app/reception-leads/","/app/reception-operations/","/waitlist/","/retention/","/app/","/reception/","/app/specialists/"]);
+  const routes = new Set(["/app/reception-leads/","/app/reception-operations/","/waitlist/","/retention/","/app/","/reception/","/app/specialists/","/appointments/"]);
   const shell = () => document.querySelector(".maison-app[data-bo-navigation-context]");
   const eligible = u => u.origin === location.origin && routes.has(u.pathname) && !u.hash;
   const scriptNames = new Set(["reception-leads.js","reception-operations.js","waitlist-editorial.js","waitlist-time-picker.js","retention-editorial.js","receptionist-workspace.js","reception-dashboard-v4.js","appointment-customer-picker.js","time24-input.js","appointment-deposit-preview.js"]);
@@ -91,7 +91,7 @@
     if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
     const a=event.target.closest("a[href]");
     if(!a||a.target||a.hasAttribute("download")||a.closest("dialog")||a.hasAttribute("data-ld-open")||a.hasAttribute("data-ro-open")||a.hasAttribute("data-wl-open")||a.hasAttribute("data-rt-open"))return;
-    if(!a.closest("#workspace-sidebar-nav,.maison-mobile-bar,.ld-filter,.rt-tabs,.rt-pagination,.rp-pagination,.ro-tabs,.wl-tabs,.ld-kpis,.sp-kpis,.sp-switch,.sp-filter-form,.sp-empty"))return;
+    if(!a.closest("#workspace-sidebar-nav,.maison-mobile-bar,.ld-filter,.rt-tabs,.rt-pagination,.rp-pagination,.ro-tabs,.wl-tabs,.ld-kpis,.sp-kpis,.sp-switch,.sp-filter-form,.sp-empty,.appt-month-card,.editorial-calendar-today"))return;
     const url=new URL(a.href,location.href);
     if(!eligible(new URL(location.href))||!eligible(url)||hasOverlay()||url.href===location.href)return;
     if(["new","open","edit","book"].some(k=>url.searchParams.has(k)))return;
