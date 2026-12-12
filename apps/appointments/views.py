@@ -247,7 +247,7 @@ def calendar_day(request):
         "staff_filter_queries": {s.pk: calendar_query(staff_id=s.pk) for s in calendar_staff},
     }
     booking_form = getattr(request, "booking_form_override", None)
-    if can_book and (membership.role == SalonMembership.Role.RECEPTIONIST or request.GET.get("book") == "1" or booking_form is not None):
+    if can_book and (membership.role in (SalonMembership.Role.RECEPTIONIST, SalonMembership.Role.SPECIALIST) or request.GET.get("book") == "1" or booking_form is not None):
         ctx.update(
             appointment_booking_context(
                 request,
