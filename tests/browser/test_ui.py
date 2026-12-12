@@ -195,27 +195,6 @@ def test_real_browser_layout_and_controls(live_server, client, owner_membership,
                         )
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), "horizontal page overflow"
                 assert page.locator('link[href*="phase7-ui-polish.css"]').count() == 1, "phase 7 styling missing"
-                if width <= 639 and name == "reception":
-                    invoice_panel = page.locator(".reception-flow__invoice-panel").first
-                    if invoice_panel.count():
-                        disclosure_toggle = page.locator(".reception-operations-disclosure > summary")
-                        disclosure_toggle.click()
-                        invoice_panel.locator("summary").click()
-                        invoice_inputs = invoice_panel.locator(".reception-flow__invoice-fields input")
-                        if invoice_inputs.count():
-                            pw.expect(invoice_inputs.first).to_be_visible()
-                            assert invoice_inputs.first.evaluate(
-                                "(el) => el.getBoundingClientRect().width <= el.parentElement.getBoundingClientRect().width + 2"
-                            ), "reception invoice amount extends outside its field"
-                        actions = invoice_panel.locator(".reception-flow__invoice-controls > button")
-                        if actions.count():
-                            pw.expect(actions.first).to_be_visible()
-                            assert actions.first.evaluate(
-                                "(el) => el.getBoundingClientRect().height >= 42"
-                            ), "reception invoice actions are too small to tap"
-                        invoice_panel.locator("summary").click()
-                        disclosure_toggle.click()
-
                 assert not external, f"external runtime requests {external}"
                 assert not broken, f"broken static assets {broken}"
                 assert not js_errors, f"JavaScript exceptions {js_errors}"
@@ -348,69 +327,34 @@ def test_real_browser_layout_and_controls(live_server, client, owner_membership,
                         pw.expect(modal).not_to_be_visible()
                 if name == "reception":
                     kpis = page.locator(".reception-overview-kpis > .reception-overview-kpi")
-                    pw.expect(kpis).to_have_count(4)
-                    assert kpis.first.evaluate(
-                        "(el) => getComputedStyle(el).backgroundImage.includes('linear-gradient')"
-                    ), "the leading KPI must carry the warm rose highlight"
-                    header_art = page.locator(".reception-desk-header").evaluate(
-                        "(el) => getComputedStyle(el).backgroundImage"
-                    )
-                    if width > 640:
-                        assert "reception-desk-hero.svg" in header_art, "desktop reception illustration is missing"
-                    else:
-                        assert "linear-gradient" in header_art, "mobile reception must retain its simplified gradient"
-                    journey_steps = page.locator(".reception-journey__step")
-                    pw.expect(journey_steps).to_have_count(4)
-                    disclosure = page.locator(".reception-operations-disclosure")
-                    pw.expect(disclosure).to_be_visible()
-                    disclosure.locator(":scope > summary").click()
-                    assert disclosure.evaluate("(el) => el.open"), "daily operations must remain accessible"
-                    pw.expect(disclosure.locator(".reception-flow__list")).to_be_visible()
-                    disclosure.locator(":scope > summary").click()
-                    assert not disclosure.evaluate("(el) => el.open")
-
-                    header = page.locator(".reception-desk-header").bounding_box()
+                    pw.expect(kpis).to_have_count(3)
+                    pw.expect(kpis.first).to_have_class("reception-overview-kpi reception-overview-kpi--featured")
+                    header = page.locator(".reception-desk-header")
+                    booking = header.locator(".rc-book-button")
+                    pw.expect(booking).to_be_visible()
+                    pw.expect(page.locator(".reception-week__days")).to_be_visible()
+                    pw.expect(page.locator(".reception-week__day")).to_have_count(7)
+                    pw.expect(page.locator(".rc-filter")).to_be_visible()
+                    pw.expect(page.locator(".rc-table")).to_be_visible()
+                    header_box = header.bounding_box()
                     kpi_box = page.locator(".reception-overview-kpis").bounding_box()
-                    assert header and kpi_box and kpi_box["y"] >= header["y"] + header["height"] - 2
-                    if width >= 800:
-                        day_picker = page.locator(".reception-desk-header__date").bounding_box()
-                        heading = page.locator(".reception-desk-header__brand").bounding_box()
-                        assert day_picker and heading
-                        assert day_picker["y"] >= header["y"] - 2
-                        assert day_picker["y"] + day_picker["height"] <= header["y"] + header["height"] + 2, (
-                            "date picker must remain inside the shared-height reception header"
-                        )
-                        assert heading["y"] + heading["height"] <= header["y"] + header["height"] + 2
-                        assert day_picker["x"] + day_picker["width"] <= header["x"] + header["width"] + 2
-
-                    buttons = page.locator(".reception-desk-quick")
-                    if buttons.count():
-                        action_box = buttons.bounding_box()
-                        assert action_box and action_box["y"] >= kpi_box["y"] + kpi_box["height"] - 2
-                    assert page.locator('link[href*="reception-dashboard-v3.css"]').count() == 1
                     flow = page.locator(".reception-flow")
                     pw.expect(flow).to_be_visible()
-                    if width >= 1180 and height >= 650:
-                        layout = page.locator(".reception-desk-layout").bounding_box()
-                        flow_box = flow.bounding_box()
-                        next_box = page.locator(".reception-desk-priority__next").bounding_box()
-                        team_box = page.locator(".reception-desk-workspace__team").bounding_box()
-                        assert layout and flow_box and next_box and team_box
-                        assert flow_box["width"] > next_box["width"], "today operations must be the main panel"
-                        assert abs(flow_box["y"] - next_box["y"]) <= 3, "today and next appointment must share a row"
-                        assert team_box["y"] >= flow_box["y"] + flow_box["height"] - 2, "team and free slots belong below operations"
-                        next_card = page.locator(".reception-desk-priority__next").bounding_box()
-                        pending_card = page.locator(".reception-desk-priority__pending").bounding_box()
-                        assert next_card and pending_card
-                        assert next_card["height"] >= 85 and pending_card["height"] >= 85, "priority cards became too short"
-                        assert pending_card["y"] >= next_card["y"] + next_card["height"] - 2
-                        assert abs(pending_card["y"] - team_box["y"]) <= 3
-                        for selector in (".reception-desk-priority__next", ".reception-desk-priority__pending"):
-                            assert page.locator(selector).evaluate("(el) => el.scrollHeight <= el.clientHeight + 3"), selector + " content clipped"
-
-                        assert page.locator(".reception-desk-page").evaluate(
-                            "(el) => el.getBoundingClientRect().bottom <= innerHeight + 3"
-                        ), "reception desk must fit the standard desktop viewport"
+                    flow_box = flow.bounding_box()
+                    assert header_box and kpi_box and flow_box
+                    assert kpi_box["y"] >= header_box["y"] + header_box["height"] - 2
+                    assert flow_box["y"] >= kpi_box["y"] + kpi_box["height"] - 2
+                    if width <= 768:
+                        assert booking.evaluate("(el) => el.getBoundingClientRect().height >= 42"), "booking touch target too small"
+                    page.locator(".rc-view-switch a").filter(has_text="کانبان").click()
+                    pw.expect(page.locator(".rc-board")).to_be_visible()
+                    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2")
+                    page.locator(".rc-view-switch a").filter(has_text="فهرست").click()
+                    pw.expect(page.locator(".rc-table")).to_be_visible()
+                    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2")
+                    assert not js_errors, f"JavaScript exceptions {js_errors}"
+                    assert not external, f"external runtime requests {external}"
+                    assert not broken, f"broken static assets {broken}"
                 if name == "customers":
                     # Directory must never nest a vertical scroller or clip customer cards.
                     assert page.evaluate("getComputedStyle(document.querySelector('.maison-main')).overflowY === 'visible'"), "nested workspace scroll"
@@ -465,11 +409,11 @@ def test_real_browser_layout_and_controls(live_server, client, owner_membership,
                 page.evaluate("window.scrollTo(0,0)")
                 reception_page = page.locator(".reception-desk-page")
                 pw.expect(reception_page).to_be_visible()
-                assert reception_page.evaluate(
-                    "(el) => el.getBoundingClientRect().bottom <= innerHeight + 3"
-                ), "reception should fit the 1366x640 laptop content viewport"
+                pw.expect(page.locator(".reception-desk-header .rc-book-button")).to_be_in_viewport()
+                pw.expect(page.locator(".reception-week__days")).to_be_visible()
+                page.locator(".reception-flow").scroll_into_view_if_needed()
+                pw.expect(page.locator(".rc-table")).to_be_visible()
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 3")
-                assert page.evaluate("document.documentElement.scrollHeight <= innerHeight + 3")
                 page.screenshot(path=str(ARTIFACT/"1366-reception-compact.png"),animations="disabled")
 
             except Exception as exc:
