@@ -105,6 +105,7 @@
         const q = this.query.trim();
         if (/^[+\d۰-۹٠-٩\s()-]+$/.test(q)) this.newPhone = q;
         else if (q) {const parts=q.split(/\s+/);this.firstName=parts.shift();this.lastName=parts.join(" ");}
+        clearTimeout(this.debounceTimer); this.loading=false;
         this.searchGeneration++; this.open=false; this.customerId=""; this.query=""; this.duplicateMatch=null; this.mode="new";
         this.$nextTick(()=>this.$refs.firstName?.focus());
       },
@@ -123,7 +124,6 @@
 
       async fetchResults(q, offset=0) {
         if (!this.searchUrl) return {results:[]};
-        this.loading = true;
         try {
           const url = new URL(this.searchUrl, window.location.origin);
           url.searchParams.set("q", q);
@@ -136,15 +136,15 @@
           return await res.json();
         } catch (_e) {
           return {results:[],error:true};
-        } finally {
-          this.loading = false;
         }
       },
 
       async runSearch(q, append=false) {
         const generation = ++this.searchGeneration;
+        this.loading = true;
         const data = await this.fetchResults(q, append ? this.nextOffset : 0);
         if (generation !== this.searchGeneration || this.mode !== "search" || this.query.trim() !== q) return;
+        this.loading = false;
         const rows = data.results || [];
         this.results = append ? [...this.results,...rows.filter(r=>!this.results.some(old=>old.id===r.id))] : rows;
         this.hasMore = Boolean(data.has_more);
