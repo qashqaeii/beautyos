@@ -182,3 +182,6 @@
   body.theme-app .maison-app.specialist-shell :is(.sa-kpi,.st-kpi,.sw-kpi) strong{font-size:18px!important}
   body.theme-app .maison-app.specialist-shell .maison-page-actions>a{padding-inline:11px!important}
 }
+
+/* The workspace intentionally has no decorative illustration. */
+[data-specialist-editorial="workspace"] .sp-editorial-art{display:none!important;}
