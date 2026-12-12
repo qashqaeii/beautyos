@@ -184,3 +184,16 @@ body.theme-app .maison-app.rh-receptionist.customer-profile-shell #workspace-con
  .maison-app.rh-receptionist.management-suite .customer-detail-page .customer-detail-appt-row__meta{grid-column:3;grid-row:2}
  .maison-app.rh-receptionist.management-suite .customer-detail-page .customer-detail-card__action{min-height:44px}
 }
+
+.customer-note-dialog:not([open]){display:none!important}
+.customer-note-dialog[open]{position:fixed;inset:0;margin:auto;display:flex;flex-direction:column;width:min(520px,calc(100% - 24px));max-width:calc(100% - 24px);max-height:90dvh;overflow:auto;padding:0;border:1px solid #e7d5cc;border-radius:16px;background:#fffaf7;color:#65413f;box-shadow:0 20px 70px #432b2733;direction:rtl}
+.customer-note-dialog::backdrop{background:#4a35335c;backdrop-filter:blur(4px)}
+.customer-note-dialog header,.customer-note-dialog footer{display:flex;align-items:center;gap:8px;padding:12px 16px;background:#fbf4ef}
+.customer-note-dialog header{justify-content:space-between;border-bottom:1px solid #e7d5cc}
+.customer-note-dialog header h2{font-size:16px;font-weight:700}
+.customer-note-dialog header button{min-width:44px;min-height:44px}
+.customer-note-dialog__body{display:grid;gap:8px;padding:16px}
+.customer-note-dialog__body textarea{box-sizing:border-box;width:100%;min-height:120px;max-width:100%;font-size:14px}
+.customer-note-dialog footer{border-top:1px solid #e7d5cc}
+.customer-note-dialog footer button{min-height:44px;flex:1}
+@media(max-width:640px){.customer-note-dialog__body textarea{font-size:16px}}
