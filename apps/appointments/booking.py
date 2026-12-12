@@ -253,45 +253,13 @@ def render_booking_host(request, return_path: str, form: AppointmentForm):
         return render_appointments(request, profile, Appointment.scoped(request.salon).filter(staff=profile))
 
     if namespace == "reception" and url_name == "desk":
-        from apps.appointments.views import _appointment_qs
+        from apps.reception.views import desk
 
-        request.booking_form_override = form
         if not can_see_reception(request.membership):
             raise Http404
+        request.booking_form_override = form
         _fake_get_for_return(request, return_path)
-        day = parse_dashboard_day(request)
-        service_id = request.GET.get("service")
-        staff_id = request.GET.get("staff")
-        try:
-            service_pk = int(service_id) if service_id else None
-        except (TypeError, ValueError):
-            service_pk = None
-        try:
-            slot_staff_pk = int(staff_id) if staff_id else None
-        except (TypeError, ValueError):
-            slot_staff_pk = None
-        membership = request.membership
-        ctx = get_reception_context(
-            request.salon,
-            day,
-            _appointment_qs(request).prefetch_related("payments"),
-            service_id=service_pk,
-            slot_staff_id=slot_staff_pk,
-        )
-        from apps.core.utils.dates import to_jalali
-
-        ctx.update(
-            {
-                "day_jalali": to_jalali(day),
-                "can_checkin": has_permission(membership, P_APPOINTMENT_CHECKIN),
-                "can_manage_staff": has_permission(membership, P_STAFF_MANAGE),
-                "prev_day": (day - timedelta(days=1)).isoformat(),
-                "next_day": (day + timedelta(days=1)).isoformat(),
-                "quick_access_links": reception_quick_access_links(membership),
-            }
-        )
-        ctx.update(appointment_booking_context(request, form=form, book_modal_open=True))
-        return render(request, "dashboard/reception_desk.html", ctx)
+        return desk(request)
 
     if namespace == "appointments" and url_name == "calendar":
         from apps.appointments import views as appt_views
