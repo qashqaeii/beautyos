@@ -34,6 +34,8 @@
 <a href="{% url 'dashboard:specialist_section' section='finance' %}" class="maison-sheet__link sp-more-link" {% if request.resolver_match.kwargs.section == 'finance' %}aria-current="page"{% endif %}><i data-lucide="wallet" aria-hidden="true"></i><span>درآمد و پورسانت من</span><i data-lucide="chevron-left" aria-hidden="true"></i></a>
 <div class="sp-more-link sp-more-locked" aria-disabled="true"><i data-lucide="lock-keyhole" aria-hidden="true"></i><span>مدیریت سالن</span><small>فقط مدیر</small></div>
     {% else %}
+    {% if nav_management %}<a href="{% url 'dashboard:management' %}" class="maison-sheet__link" @click="moreSheetOpen = false"><i data-lucide="briefcase" aria-hidden="true"></i><span>مدیریت</span></a>{% endif %}
+    {% if nav_specialists %}<a href="{% url 'dashboard:specialists' %}" class="maison-sheet__link" @click="moreSheetOpen = false"><i data-lucide="sparkles" aria-hidden="true"></i><span>متخصص‌ها</span></a>{% endif %}
     <a href="{% url 'reception:desk' %}" class="maison-sheet__link" @click="moreSheetOpen = false">میز پذیرش</a>
     <a href="{% url 'services:list' %}" class="maison-sheet__link" @click="moreSheetOpen = false">خدمات</a>
     <a href="{% url 'staff:list' %}" class="maison-sheet__link" @click="moreSheetOpen = false">کارکنان</a>
