@@ -56,7 +56,15 @@
 {% else %}<p>در وضعیت فعلی عملیاتی در دسترس نیست.</p>{% endif %}
 </section>{% endif %}
 <div class="sp-visit__body{% if appointment.status != 'checked_in' and appointment.status != 'completed' %} sp-visit__body--single{% endif %}">
-{% if appointment.status == "checked_in" or appointment.status == "completed" %}<section class="maison-panel"><h2><i data-lucide="notebook-pen" aria-hidden="true"></i> یادداشت تخصصی</h2><form method="post" class="space-y-3" data-sp-note-form>{% csrf_token %}<label for="specialist-notes">توضیحات و نکات خدمت</label><textarea class="input-field" id="specialist-notes" name="notes" rows="4" maxlength="4000" placeholder="نکات تخصصی، جزئیات خدمت و توصیه‌های مراقبتی..." aria-describedby="sp-note-hint">{{ appointment.specialist_notes }}</textarea><p id="sp-note-hint" class="sp-visit__hint">حداکثر ۴۰۰۰ کاراکتر</p><button class="btn-primary" name="action" value="notes"><i data-lucide="save" aria-hidden="true"></i> ذخیره یادداشت</button><p data-sp-note-status role="status" aria-live="polite"></p></form></section>{% endif %}
+{% if appointment.status == "checked_in" or appointment.status == "completed" %}<section class="maison-panel"><h2><i data-lucide="notebook-pen" aria-hidden="true"></i> یادداشت تخصصی</h2><form method="post" class="space-y-3" data-sp-note-form x-data="{ saving: false, feedback: '' }" @submit.prevent="
+if (saving) return;
+saving = true; feedback = '';
+const payload = new FormData($el); payload.set('action', 'notes');
+fetch(window.location.href, {method: 'POST', body: payload, credentials: 'same-origin', headers: {'X-BeautyOS-Notes': '1', 'Accept': 'application/json'}})
+.then(async response => { if (response.redirected || !response.headers.get('content-type')?.includes('application/json')) throw new Error(); const data = await response.json(); feedback = data.message || 'ذخیره انجام نشد.'; })
+.catch(() => { feedback = 'ذخیره انجام نشد؛ دوباره تلاش کنید.'; })
+.finally(() => { saving = false; });
+">{% csrf_token %}<label for="specialist-notes">توضیحات و نکات خدمت</label><textarea class="input-field" id="specialist-notes" name="notes" rows="4" maxlength="4000" placeholder="نکات تخصصی، جزئیات خدمت و توصیه‌های مراقبتی..." aria-describedby="sp-note-hint">{{ appointment.specialist_notes }}</textarea><p id="sp-note-hint" class="sp-visit__hint">حداکثر ۴۰۰۰ کاراکتر</p><button class="btn-primary" name="action" value="notes" :disabled="saving"><i data-lucide="save" aria-hidden="true"></i> ذخیره یادداشت</button><p data-sp-note-status x-text="feedback" role="status" aria-live="polite"></p></form></section>{% endif %}
 <section class="maison-panel"><h2><i data-lucide="history" aria-hidden="true"></i> سوابق خدمات مشتری</h2>{% for item in history %}<div class="sp-history"><strong>{{ item.service.name }}</strong><time>{{ item.start_at|fa_jalali_datetime }}</time>{% if item.specialist_notes %}<p class="sp-notes">{{ item.specialist_notes }}</p>{% endif %}</div>{% empty %}<div class="sp-visit__empty"><i data-lucide="clipboard-list" aria-hidden="true"></i><strong>هنوز سابقه‌ای ثبت نشده است</strong><p>خدمات قبلی این مشتری نزد شما در این بخش نمایش داده می‌شود.</p></div>{% endfor %}</section>
 </div></div>
 {% endblock %}
