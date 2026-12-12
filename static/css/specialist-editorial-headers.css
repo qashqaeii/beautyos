@@ -2,6 +2,7 @@
    Artwork ratios are based on the opaque subject bounds in the original PNGs.
    Keep the artwork track reserved even when there are no actions. */
 @media screen {
+.specialist-shell[data-specialist-editorial="workspace"]{--sp-editorial-art:url('../images/HEADER/BeautyOS-HEADER-WebP/specialists-art.webp');--sp-art-scale:1.08;--sp-art-offset:0%}
 .specialist-shell[data-specialist-editorial="appointments"]{--sp-editorial-art:url('../images/HEADER/appointments.webp');--sp-art-scale:1.91;--sp-art-offset:0%}
 .specialist-shell[data-specialist-editorial="calendar"]{--sp-editorial-art:url('../images/HEADER/calendar.webp');--sp-art-scale:1.99;--sp-art-offset:-1%}
 .specialist-shell[data-specialist-editorial="customers"]{--sp-editorial-art:url('../images/HEADER/customers.webp');--sp-art-scale:1.67;--sp-art-offset:-4%}
@@ -84,9 +85,13 @@
 }
 }
 
-/* Workspace deliberately has no foreground artwork; retain shared silk layers. */
+
+/* Keep a continuous silk layer and identical artwork track for every specialist header. */
 @media screen {
-.specialist-shell[data-specialist-editorial="workspace"] .maison-unified-header{grid-template-columns:minmax(0,1fr)!important;}
-.specialist-shell[data-specialist-editorial="workspace"] .sp-editorial-art{display:none!important;}
-.specialist-shell[data-specialist-editorial="workspace"] .maison-unified-header__actions{grid-column:1/-1;grid-row:2;}
+.specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-unified-header,.appt-month-page-head)::before{background-size:cover;background-position:center;}
+.specialist-shell[data-specialist-editorial="workspace"] .sp-editorial-art::before{background-size:contain;background-position:center;}
+@media(min-width:1024px){
+ body.theme-app .maison-app.specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-unified-header,.appt-month-page-head){--sp-art-height:108px;grid-template-columns:minmax(0,1fr) minmax(0,34%) minmax(0,25%)!important;min-height:124px!important;padding:7px 18px!important;gap:8px 12px}
+ body.theme-app .maison-app.specialist-shell[data-specialist-editorial]:not([data-specialist-editorial=""]) :is(.maison-unified-header__actions,.editorial-calendar-heading__actions){grid-column:3;grid-row:1}
+}
 }
