@@ -243,7 +243,7 @@ def _customer_detail_context(
 
     appt_extra = {}
     if has_permission(request.membership, P_APPOINTMENT_CREATE):
-        if appointment_form is None and (book_modal_open or request.GET.get("book") == "1"):
+        if appointment_form is None:
             appointment_form = AppointmentForm(
                 salon=request.salon,
                 membership=request.membership,
