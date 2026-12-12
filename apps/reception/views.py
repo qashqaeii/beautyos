@@ -70,6 +70,13 @@ def desk(request):
     service_options = Service.scoped(request.salon).filter(is_deleted=False).order_by("name")
     board_staff_id = slot_staff_pk if slot_staff_pk and 0 < slot_staff_pk < 2**63 and staff_options.filter(pk=slot_staff_pk).exists() else None
     board_service_id = service_pk if service_pk and 0 < service_pk < 2**63 and service_options.filter(pk=service_pk).exists() else None
+    # A mismatched pair must not silently filter away every appointment.
+    # Preserve historical combinations when actual appointments exist.
+    if board_staff_id and board_service_id:
+        compatible = staff_options.filter(pk=board_staff_id, services__pk=board_service_id).exists()
+        historical = _appointment_qs(request).filter(staff_id=board_staff_id, service_id=board_service_id).exists()
+        if not compatible and not historical:
+            board_staff_id = None
     queue = ctx["queue"]
     if board_staff_id:
         queue = queue.filter(staff_id=board_staff_id)
