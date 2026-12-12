@@ -492,7 +492,7 @@ def appointment_detail(request, pk):
 
 
 def _specialist_appointment_detail(request, pk):
-    from django.http import HttpResponseNotAllowed
+    from django.http import HttpResponseNotAllowed, JsonResponse
     from apps.appointments.services.lifecycle import specialist_service_action
     profile = StaffProfile.scoped(request.salon).filter(
         membership=request.membership, is_active=True, is_deleted=False
@@ -510,10 +510,15 @@ def _specialist_appointment_detail(request, pk):
                 raise PermissionDenied
         else:
             raise PermissionDenied
+        async_notes = action == "notes" and request.headers.get("X-BeautyOS-Notes") == "1"
         try:
             specialist_service_action(salon=request.salon, staff=profile, appointment_id=appt.pk, action=action, notes=request.POST.get("notes", ""))
+            if async_notes:
+                return JsonResponse({"ok": True, "message": "یادداشت ذخیره شد."})
             messages.success(request, "عملیات ثبت شد.")
         except AppointmentLifecycleError as exc:
+            if async_notes:
+                return JsonResponse({"ok": False, "message": str(exc)}, status=400)
             messages.error(request, str(exc))
         return redirect("appointments:detail", pk=pk)
     if request.method != "GET":
