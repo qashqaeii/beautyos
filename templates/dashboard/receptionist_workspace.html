@@ -6,7 +6,7 @@
 {% block header_modifier %}rw-editorial-header{% endblock %}
 {% block page_title %}میز کار منشی{% endblock %}
 {% block page_subtitle %}{{ today_jalali|fa_num }} · برنامه و اقدامات روزانه{% endblock %}
-{% block page_actions %}<button type="button" class="btn-secondary" data-rw-refresh aria-label="به‌روزرسانی میز کار" title="به‌روزرسانی میز کار"><i data-lucide="refresh-cw" aria-hidden="true"></i></button><span id="rw-refresh-status" class="sr-only" role="status"></span>{% endblock %}
+{% block page_actions %}<span id="rw-refresh-status" class="sr-only" role="status"></span>{% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="{% static 'css/receptionist-workspace.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-booking7"><script defer src="{% static 'js/receptionist-workspace.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}-refresh8"></script>{% if can_book_appointment and appointment_form %}
 <script defer src="{% static 'js/appointment-customer-picker.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
 <script defer src="{% static 'js/time24-input.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
