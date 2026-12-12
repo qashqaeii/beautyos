@@ -14,8 +14,9 @@
   x-transition:enter-end="translate-y-0"
   @click.outside="closeMoreSheet()"
   x-cloak
+  id="specialist-more-sheet"
   role="dialog"
-  {% if active_membership.role == 'specialist' or active_membership.role == 'receptionist' %}id="specialist-more-sheet" aria-modal="true" aria-labelledby="specialist-more-title" @keydown.escape.stop="closeMoreSheet()" @keydown.tab="const items = Array.from($el.querySelectorAll('a[href],button:not([disabled])')); if ($event.shiftKey && document.activeElement === items[0]) { $event.preventDefault(); items[items.length-1].focus() } else if (!$event.shiftKey && document.activeElement === items[items.length-1]) { $event.preventDefault(); items[0].focus() }"{% else %}aria-label="منوی بیشتر"{% endif %}
+  {% if active_membership.role == 'specialist' or active_membership.role == 'receptionist' %}aria-modal="true" aria-labelledby="specialist-more-title" @keydown.escape.stop="closeMoreSheet()" @keydown.tab="const items = Array.from($el.querySelectorAll('a[href],button:not([disabled])')); if ($event.shiftKey && document.activeElement === items[0]) { $event.preventDefault(); items[items.length-1].focus() } else if (!$event.shiftKey && document.activeElement === items[items.length-1]) { $event.preventDefault(); items[0].focus() }"{% else %}aria-label="منوی بیشتر"{% endif %}
 >
   <div class="maison-sheet__handle" aria-hidden="true"></div>
   {% if active_membership.role == 'specialist' or active_membership.role == 'receptionist' %}<header class="sp-more-head"><h2 id="specialist-more-title">{% if active_membership.role == 'receptionist' %}دسترسی‌های سالن{% else %}فضای کاری من{% endif %}</h2><button type="button" x-ref="specialistMoreClose" aria-label="بستن" @click="closeMoreSheet()"><i data-lucide="x" aria-hidden="true"></i></button></header>{% else %}<h2 class="mb-4 text-base font-semibold text-ink">بیشتر</h2>{% endif %}
