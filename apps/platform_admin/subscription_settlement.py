@@ -35,6 +35,8 @@ def settle_verified_order(*, order_id, verifier):
         return order, False
     if order.status != PlatformSubscriptionOrder.Status.PENDING:
         raise ValidationError("سفارش قابل تسویه نیست.")
+    from apps.platform_admin.upgrade_guard import require_same_tier_purchase
+    subscription = require_same_tier_purchase(order.salon, order.plan)
     if order.plan.product_tier == "solo":
         from apps.salons.entitlements import validate_solo_eligibility
         try:
@@ -58,9 +60,6 @@ def settle_verified_order(*, order_id, verifier):
         raise ValidationError("شناسه تراکنش قبلاً برای سفارش دیگری ثبت شده است.")
 
     now = timezone.now()
-    subscription = SalonSubscription.objects.select_for_update().filter(
-        salon_id=order.salon_id,
-    ).first()
     if subscription is None:
         subscription = SalonSubscription.objects.create(
             salon=order.salon, plan=order.plan,

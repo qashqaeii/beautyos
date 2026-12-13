@@ -17,6 +17,7 @@ def create_pending_order(*, salon, plan_id, request_key, coupon_code=None):
     from apps.salons.models import Salon
     from apps.platform_admin.models import SubscriptionCoupon, CouponRedemption
     from apps.platform_admin.subscription_coupons import discount_for_order
+    from apps.platform_admin.upgrade_guard import require_same_tier_purchase
     Salon.objects.select_for_update().get(pk=salon.pk)
     if coupon_code is not None and (not isinstance(coupon_code, str) or len(coupon_code) > 60):
         raise ValidationError("کد تخفیف معتبر نیست.")
@@ -30,12 +31,15 @@ def create_pending_order(*, salon, plan_id, request_key, coupon_code=None):
         redemption = CouponRedemption.objects.filter(order=existing).select_related("coupon").first()
         if code != (redemption.coupon.code if redemption else ""):
             raise ValidationError("کد تخفیف سفارش قبلی متفاوت است.")
+        if existing.status == PlatformSubscriptionOrder.Status.PENDING:
+            require_same_tier_purchase(salon, existing.plan)
         return existing, False
 
     plan = SubscriptionPlan.objects.get(pk=plan_id)
     if not plan.is_active or plan.period_days < 1 or plan.price_toman <= 0:
         raise ValidationError("پلن قابل خرید نیست.")
 
+    require_same_tier_purchase(salon, plan)
     if plan.product_tier == "solo":
         from apps.salons.entitlements import validate_solo_eligibility
         try:
