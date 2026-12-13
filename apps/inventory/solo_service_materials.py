@@ -4,6 +4,7 @@ from decimal import Decimal, ROUND_HALF_UP
 from statistics import median
 
 from django.utils import timezone
+from django.db.models import F
 
 from apps.appointments.models import Appointment
 from apps.dashboard.role_services import day_bounds
@@ -31,7 +32,7 @@ def service_material_suggestions(salon, appointment, *, today=None):
     history = MaterialCost.scoped(salon).filter(
         appointment_id__in=visits, appointment__salon=salon,
         movement__salon=salon, movement__item__salon=salon,
-        movement__appointment_id__in=visits,
+        movement__appointment_id=F("appointment_id"),
         movement__kind=StockMovement.Kind.OUT, movement__quantity__gt=0,
         movement__created_at__lt=end,
     ).exclude(movement__item_id__in=used).values_list(
