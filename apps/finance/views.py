@@ -205,7 +205,14 @@ def _finance_overview_context(
                 row["amount"] += balance
         claims = sorted(staff_claims.values(), key=lambda row: (-row["amount"], row["staff_id"]))
         claim_rows = [row for row in claims if not q or q.casefold() in row["name"].casefold()]
+        receivable_rows = []
+        receivable_page = None
+        if dashboard["solo_finance"]:
+            receivable_rows = [row for row in dashboard["all_receivables"]
+                if not q or q.casefold() in (row["appointment"].customer.full_name + " " + row["appointment"].customer.phone).casefold()]
+            receivable_page = Paginator(receivable_rows, 10).get_page(get_query.get("receivable_page", 1))
         debt_directory = {"debt_q": q, "debt_state": state, "debt_today": today,
+            "receivable_page": receivable_page,
             "debt_overdue": sum(x.balance_toman for x in overdue),
             "debt_upcoming": sum(x.balance_toman for x in upcoming),
             "debt_rows": rows, "staff_claim_rows": claim_rows, "staff_claim_total": sum(row["amount"] for row in claims), "staff_claim_count": len(claims)}
