@@ -31,3 +31,45 @@ def test_appointment_insights_scope_and_status(salon, salon_b, owner_membership)
         appointment_insights(salon=salon, start=end, end=now)
     with pytest.raises(ValueError):
         appointment_insights(salon=salon, start=now, end=now+timedelta(days=367))
+
+
+@pytest.mark.django_db
+def test_financial_insights_uses_shared_projection(salon, salon_b):
+    from apps.dashboard.solo_insights import financial_insights
+    from apps.dashboard.role_services import day_bounds
+    from apps.finance.dashboard import finance_dashboard
+    from apps.finance.models import Payment
+
+    today = timezone.localdate()
+    first = today - timedelta(days=2)
+    customer = Customer.objects.create(salon=salon, full_name="مشتری مالی", phone="+989121115513")
+    other = Customer.objects.create(salon=salon_b, full_name="مشتری دیگر", phone="+989121115514")
+    for tenant, person, day, amount in (
+        (salon, customer, first, 120000),
+        (salon, customer, first-timedelta(days=3), 100000),
+        (salon_b, other, first, 900000),
+    ):
+        receipt = Payment.objects.create(salon=tenant, customer=person,
+            total_amount_toman=amount, paid_amount_toman=amount, status=Payment.Status.PAID)
+        start, _ = day_bounds(day)
+        Payment.objects.filter(pk=receipt.pk).update(created_at=start+timedelta(hours=12))
+
+    result = financial_insights(salon=salon, first=first, last=today)
+    assert result["previous_first"] == first-timedelta(days=3)
+    assert result["previous_last"] == first-timedelta(days=1)
+    assert result["metrics"]["received"] == {
+        "current": 120000, "previous": 100000,
+        "difference": 20000, "change_percent": 20.0,
+    }
+    start, _ = day_bounds(first)
+    _, end = day_bounds(today)
+    existing = finance_dashboard(salon, {"start_dt": start, "end_dt": end,
+        "start_date": first, "end_date": today})
+    for key, metric in result["metrics"].items():
+        assert metric["current"] == existing[key]
+    assert result["includes_partial_today"]
+    assert financial_insights(salon=salon_b, first=first, last=today)["metrics"]["received"]["change_percent"] is None
+    with pytest.raises(ValueError):
+        financial_insights(salon=salon, first=first, last=today+timedelta(days=1))
+    with pytest.raises(ValueError):
+        financial_insights(salon=salon, first=today, last=first)
