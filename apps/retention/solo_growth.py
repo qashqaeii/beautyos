@@ -145,7 +145,7 @@ def daily_growth_review(*, salon, membership, limit=5):
             continue
         seen.add(row["customer_id"])
         actions.append({"kind":"rebooking","customer_id":row["customer_id"],
-            "name":row["name"],"service_name":row["service_name"],
+            "name":row["name"],"service_id":row["service_id"],"service_name":row["service_name"],
             "due_day":row["due_day"],"candidate_slot":row["candidate_slot"],
             "reason":"موعد مراجعه مجدد بر اساس سابقه خدمت"})
     for row in followups["candidates"]:
