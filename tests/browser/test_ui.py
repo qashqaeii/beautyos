@@ -531,12 +531,15 @@ def test_real_browser_layout_and_controls(live_server, client, owner_membership,
         try:
             external.clear(); js_errors.clear(); broken.clear()
             page.goto(live_server.url+reverse("finance:product_sales"),wait_until="load")
-            page.locator("select[name='customer']").select_option(str(customer.pk))
-            page.locator("select[name='item']").select_option(str(item.pk))
+            page.locator(".retail-create[data-retail-open]").click()
+            sale_dialog = page.get_by_role("dialog", name="ثبت فروش محصول")
+            pw.expect(sale_dialog).to_be_visible()
+            sale_dialog.locator("select[name='customer']").select_option(str(customer.pk))
+            sale_dialog.locator("select[name='item']").select_option(str(item.pk))
             page.locator("input[name='quantity']").fill("1")
             page.locator("#id_unit_price").fill("250000")
             page.locator("select[name='method']").select_option("card")
-            page.get_by_role("button",name="ثبت فروش و رسید").click()
+            sale_dialog.get_by_role("button",name="ثبت فروش و صدور رسید",exact=True).click()
             pw.expect(page.get_by_role("heading",name="رسید پرداخت",exact=True).first).to_be_visible()
             assert "/receipt/" in page.url
             page.get_by_role("link",name="برگشت کالا و وجه").click()
