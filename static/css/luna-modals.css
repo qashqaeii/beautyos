@@ -938,7 +938,7 @@ body.theme-app .luna-modal-root .luna-modal .inventory-create-modal__foot {
 /* Payment dialog is not a service editor: prevent service-only paired field
    rules from affecting the finance workflow. */
 body.theme-app .luna-modal-root .luna-modal--payment {
-  --modal-max-width:560px;
+  --modal-max-width:520px;
 }
 body.theme-app .luna-modal-root .luna-modal--payment .finance-payment-form--modal {
   min-width:0;
@@ -1315,9 +1315,9 @@ body.theme-app .luna-modal--payment #finance-payment-create-form .finance-paymen
 /* Payment dialog: give its content the same visual grammar as shared dialogs.
    Previous payment overrides only changed widths and left service-card visuals unset. */
 body.theme-app .luna-modal-root .luna-modal--payment {
-  --modal-max-width:600px;
-  width:min(600px,calc(100vw - 32px));
-  max-width:calc(100vw - 32px);
+  --modal-max-width:520px;
+  width:min(520px,calc(100vw - 32px));
+  max-width:min(520px,calc(100vw - 32px));
 }
 body.theme-app .luna-modal-root .luna-modal--payment .inventory-create-modal__scroll {
   padding:14px 16px;
@@ -1392,9 +1392,9 @@ body.theme-app .luna-modal-root .luna-modal--payment #finance-payment-create-for
 
 /* Expense dialog: match the shared service/payment modal visual system. */
 body.theme-app .luna-modal-root .luna-modal--expense {
-  --modal-max-width:600px;
-  width:min(600px,calc(100vw - 32px));
-  max-width:calc(100vw - 32px);
+  --modal-max-width:520px;
+  width:min(520px,calc(100vw - 32px));
+  max-width:min(520px,calc(100vw - 32px));
 }
 body.theme-app .luna-modal-root .luna-modal--expense .inventory-create-modal__scroll {
   min-width:0;
@@ -1586,3 +1586,10 @@ body.theme-app .luna-modal-root .appointment-booking-modal .inventory-create-mod
 
 /* Preserve the localized label as the touch target, not its hidden file input. */
 body.theme-app .luna-modal-root .luna-modal :is(.customer-form-file__btn,.service-form-file__btn)>input[type=file]{min-width:0!important;min-height:0!important;width:1px!important;height:1px!important;inline-size:1px!important;block-size:1px!important;max-width:1px!important;max-height:1px!important;}
+
+/* Shared financial dialog limits: keep the footer outside the scrollable form body. */
+body.theme-app .luna-modal-root .luna-modal:is(.luna-modal--payment,.luna-modal--expense){width:min(520px,calc(100vw - 20px));max-width:min(520px,calc(100vw - 20px));max-height:min(84dvh,560px);}
+body.theme-app .luna-modal-root .luna-modal:is(.luna-modal--payment,.luna-modal--expense) .inventory-create-modal__form{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;min-width:0;}
+body.theme-app .luna-modal-root .luna-modal:is(.luna-modal--payment,.luna-modal--expense) .inventory-create-modal__scroll{flex:1 1 auto;min-height:0;min-width:0;overflow-y:auto;overscroll-behavior:contain;}
+body.theme-app .luna-modal-root .luna-modal:is(.luna-modal--payment,.luna-modal--expense) .inventory-create-modal__foot{flex:none;}
+@media(max-width:639px){body.theme-app .luna-modal-root .luna-modal:is(.luna-modal--payment,.luna-modal--expense){max-height:92dvh;}}
