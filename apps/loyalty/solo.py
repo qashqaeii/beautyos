@@ -12,7 +12,9 @@ def solo_club_summary(salon):
     policy = LoyaltyPolicy.scoped(salon).first()
     accounts = active_accounts(salon).aggregate(
         members=Count("pk"), with_points=Count("pk", filter=Q(points_balance__gt=0)))
+    from apps.loyalty.solo_referrals import referral_summary
     return {
+        "referrals": referral_summary(salon),
         **accounts, "enabled": bool(policy and policy.enabled),
         "visit_points": policy.visit_points if policy else 0,
         "reward_count": LoyaltyReward.scoped(salon).filter(is_active=True).count(),
@@ -34,7 +36,9 @@ def solo_customer_loyalty(salon, customer):
     from apps.loyalty.benefits import available_vouchers
     from django.db.models import Sum
     vouchers = available_vouchers(salon, customer)
+    from apps.loyalty.solo_referrals import referral_summary
     return {
+        "referrals": referral_summary(salon, customer),
         "voucher_count": vouchers.count(),
         "voucher_total": vouchers.aggregate(total=Sum("amount_toman"))["total"] or 0,
         "account": account, "points": points, "tier": tier,

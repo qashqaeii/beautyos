@@ -50,13 +50,45 @@ class VoucherForm(BenefitForm):
 @require_permission(P_LOYALTY_MANAGE)
 @require_http_methods(["GET","POST"])
 def referrals(request):
-    form=ReferralForm(request.POST if request.method=="POST" else None,salon=request.salon)
+    from apps.customers.solo_crm import is_solo_owner
+    from apps.loyalty.solo_referrals import eligible_referrers, referral_rows, referral_summary
+    from django.core.paginator import Paginator
+    from django.db.models import Q
+    from django.http import Http404
+    solo = is_solo_owner(request)
+    customer = None
+    if solo and request.GET.get("customer"):
+        raw = request.GET["customer"]
+        if not raw.isascii() or not raw.isdecimal() or len(raw)>19 or not 0<int(raw)<2**63:
+            raise Http404
+        customer = get_object_or_404(Customer.scoped(request.salon),pk=int(raw),is_deleted=False)
+    initial = {"referred":customer.pk} if customer else {}
+    form=ReferralForm(request.POST if request.method=="POST" else None,salon=request.salon,initial=initial)
+    if solo:
+        referrers = eligible_referrers(request.salon).order_by("full_name","pk")
+        if customer:
+            referrers=referrers.exclude(pk=customer.pk)
+            form.fields["referred"].queryset=Customer.scoped(request.salon).filter(pk=customer.pk,is_deleted=False)
+            form.fields["referred"].disabled=True
+        form.fields["referrer"].queryset=referrers
+    destination=reverse("loyalty:referrals") + (f"?customer={customer.pk}" if customer else "")
     if request.method=="POST" and form.is_valid():
         d=form.cleaned_data
         try:register_referral(salon=request.salon,referrer_id=d["referrer"].pk,referred_id=d["referred"].pk,actor=request.user)
         except ValidationError as exc:form.add_error(None,exc)
-        else:return redirect("loyalty:referrals")
-    return render(request,"loyalty/referrals.html",{"form":form,"rows":Referral.scoped(request.salon).select_related("referrer","referred").order_by("-pk")[:100]})
+        else:
+            messages.success(request,"معرف مشتری ثبت شد.")
+            return redirect(destination)
+    rows=referral_rows(request.salon).select_related("referrer","referred").order_by("-pk")
+    if customer:
+        rows=rows.filter(Q(referrer=customer)|Q(referred=customer))
+    status=request.GET.get("status","")
+    if status in ("pending","awarded","reversed"):
+        rows=rows.filter(status=status)
+    else:
+        status=""
+    page=Paginator(rows,12).get_page(request.GET.get("page"))
+    return render(request,"loyalty/referrals.html",{"form":form,"rows":page,"referral_page":page,"referral_customer":customer,"referral_status":status,"referral_summary":referral_summary(request.salon) if solo else None,"customer_summary":referral_summary(request.salon,customer) if customer else None})
 
 
 @salon_required
