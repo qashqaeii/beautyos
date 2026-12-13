@@ -1,5 +1,7 @@
 """Browser release coverage for Solo guest registry and financial sheets."""
 from datetime import time, timedelta
+from concurrent.futures import ThreadPoolExecutor
+from django.db import close_old_connections
 
 import pytest
 from django.urls import reverse
@@ -24,6 +26,18 @@ def test_guest_registry_and_finance_sheets(live_server, client, settings, salon,
     visit = GuestVisit.objects.create(salon=salon, guest=guest, day=timezone.localdate()-timedelta(days=1),
         start_time=time(10), end_time=time(12), mode="fixed", amount=100000)
     client.force_login(owner_membership.user)
+
+    def database_check(fn):
+        # Playwright sync API owns an active asyncio loop on this thread.
+        # Run real ORM assertions on an independent synchronous connection.
+        def run():
+            close_old_connections()
+            try:
+                return fn()
+            finally:
+                close_old_connections()
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            return executor.submit(run).result()
 
     def check_width(page):
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), page.url
@@ -58,7 +72,7 @@ def test_guest_registry_and_finance_sheets(live_server, client, settings, salon,
             dialog.get_by_role("button", name="تأیید و ثبت تعهد").click()
             page.wait_for_load_state("domcontentloaded")
             playwright.expect(page.get_by_role("button", name="ثبت پرداخت", exact=True)).to_be_visible()
-            obligation = GuestVisitObligation.objects.get(visit=visit)
+            obligation_id = database_check(lambda: GuestVisitObligation.objects.get(visit_id=visit.pk).pk)
             page.get_by_role("button", name="ثبت پرداخت", exact=True).click()
             dialog = page.get_by_role("dialog", name="ثبت تسویه همکاری")
             playwright.expect(dialog).to_be_visible()
@@ -67,7 +81,7 @@ def test_guest_registry_and_finance_sheets(live_server, client, settings, salon,
             dialog.get_by_role("button", name="ثبت تسویه", exact=True).click()
             page.wait_for_load_state("domcontentloaded")
             playwright.expect(page.get_by_role("button", name="ثبت پرداخت", exact=True)).to_be_visible()
-            assert list(GuestVisitPayment.objects.filter(obligation=obligation).values_list("amount_toman", flat=True)) == [40000]
+            assert database_check(lambda: list(GuestVisitPayment.objects.filter(obligation_id=obligation_id).values_list("amount_toman", flat=True))) == [40000]
             page.get_by_role("button", name="ثبت پرداخت", exact=True).click()
             dialog = page.get_by_role("dialog", name="ثبت تسویه همکاری")
             playwright.expect(dialog.locator('input[name="amount"]')).to_have_value("60000")
