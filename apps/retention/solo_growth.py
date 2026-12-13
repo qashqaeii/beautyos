@@ -218,3 +218,86 @@ def cross_sell_review(*, salon, membership, limit=25):
     candidates.sort(key=lambda r:(*rank(r),r["customer_id"]))
     return {"pairs":pairs[:limit],"candidates":candidates[:limit],"eligible_count":len(candidates),
             "profile_ready":True,"basis":"same_day_distinct_customer_association","as_of":today}
+
+
+def package_review(*, salon, membership, limit=25):
+    """Read-only offers based on observed visit cadence and actual catalog prices.
+
+    Packages currently represent generic sessions, not service-specific contracts.
+    The comparison is a historical-price illustration, not a savings guarantee.
+    """
+    from collections import defaultdict
+    from datetime import timedelta
+    from statistics import median
+    from django.db.models import F
+    from apps.customers.models import Customer
+    from apps.packages.models import CustomerPackage, ServicePackage
+    from apps.staff.models import StaffProfile
+
+    if (not membership or membership.salon_id != salon.pk or not membership.is_active
+            or membership.role != SalonMembership.Role.OWNER
+            or not salon.is_active or not entitlements_for(salon).is_solo):
+        raise PermissionDenied
+    if not isinstance(limit, int) or not 1 <= limit <= 100:
+        raise ValueError("Limit must be between 1 and 100")
+    now = timezone.now()
+    today = timezone.localdate(now)
+    profile = StaffProfile.scoped(salon).filter(membership=membership,guest__isnull=True,
+        is_active=True,is_bookable=True,is_deleted=False).first()
+    if not profile:
+        return {"candidates":[],"eligible_count":0,"profile_ready":False}
+    packages = list(ServicePackage.scoped(salon).filter(is_active=True,
+        price_toman__gt=0,session_count__gte=2,validity_days__gt=0).order_by("pk"))
+    if not packages:
+        return {"candidates":[],"eligible_count":0,"profile_ready":True}
+    service_ids = profile.services.filter(salon=salon,is_active=True,is_deleted=False).values("pk")
+    active_package = CustomerPackage.scoped(salon).filter(customer_id=OuterRef("pk"),
+        package__salon=salon,expires_at__gt=now,sessions_used__lt=F("sessions_total"))
+    recent = AutomationMessage.scoped(salon).filter(customer_id=OuterRef("pk"),
+        kind__in=["winback","campaign","birthday"]).filter(
+        Q(status__in=["pending","claimed","unknown"]) |
+        Q(status__in=["accepted","delivered"],attempted_at__gte=now-timedelta(days=30)) |
+        Q(status__in=["accepted","delivered"],attempted_at__isnull=True,created_at__gte=now-timedelta(days=30)))
+    eligible = Customer.scoped(salon).filter(is_deleted=False,marketing_consent=True).exclude(phone="").annotate(
+        has_package=Exists(active_package),recent_contact=Exists(recent)).filter(has_package=False,recent_contact=False)
+    visits = defaultdict(dict)
+    names = {}
+    history = Appointment.scoped(salon).filter(
+        staff=profile,customer__salon=salon,customer_id__in=eligible.values("pk"),
+        service_id__in=service_ids,status=Appointment.Status.COMPLETED,
+        start_at__gte=now-timedelta(days=180),start_at__lt=now,price_toman__gt=0,
+    ).exclude(package_use__reversed_at__isnull=True,package_use__isnull=False).order_by().values_list(
+        "customer_id","customer__full_name","start_at","price_toman")
+    for customer_id,name,start,price in history.iterator(chunk_size=1000):
+        day=timezone.localdate(start)
+        # One conservative observation per visit day, avoiding multi-service inflation.
+        visits[customer_id][day]=min(price,visits[customer_id].get(day,price))
+        names[customer_id]=name
+    candidates=[]
+    for customer_id,observations in visits.items():
+        days=sorted(observations)
+        if len(days)<3 or days[-1]<today-timedelta(days=60):
+            continue
+        cadence=max(1,round(median((b-a).days for a,b in zip(days,days[1:]))))
+        typical_price=int(median(observations.values()))
+        options=[]
+        for package in packages:
+            # Allow a complete cadence interval before the first predicted visit.
+            expected_days=cadence*package.session_count
+            comparison=typical_price*package.session_count
+            if expected_days>package.validity_days or package.price_toman>=comparison:
+                continue
+            options.append({"package_id":package.pk,"package_name":package.name,
+                "sessions":package.session_count,"validity_days":package.validity_days,
+                "price_toman":package.price_toman,"historical_face_value_toman":comparison,
+                "illustrative_difference_toman":comparison-package.price_toman,
+                "estimated_use_days":expected_days})
+        if options:
+            best=min(options,key=lambda r:(r["price_toman"],r["sessions"],r["package_id"]))
+            candidates.append({**best,"customer_id":customer_id,"name":names[customer_id],
+                "visit_days":len(days),"last_visit":days[-1],"cadence_days":cadence,
+                "median_booked_price_toman":typical_price})
+    candidates.sort(key=lambda r:(-r["visit_days"],r["customer_id"]))
+    return {"candidates":candidates[:limit],"eligible_count":len(candidates),
+            "profile_ready":True,"basis":"historical_booked_price_and_visit_cadence",
+            "as_of":today}
