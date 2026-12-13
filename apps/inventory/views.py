@@ -16,6 +16,7 @@ from apps.inventory.forms import (
 )
 from apps.inventory.models import InventoryCategory, InventoryItem, StockMovement
 from apps.inventory.solo_purchase import purchase_suggestion
+from apps.inventory.solo_consumption import consumption_review
 from apps.inventory.services import apply_movement, create_inventory_item, update_inventory_prices
 from django.views.decorators.http import require_http_methods
 from apps.salons.decorators import salon_required
@@ -74,6 +75,10 @@ def _inventory_list_context(
             "estimated_cost": sum(row["estimated_cost"] for row in suggestions if row["estimated_cost"] is not None),
             "missing_cost_count": sum(row["estimated_cost"] is None for row in suggestions),
         }
+    consumption = consumption_review(request.salon, items=items) if solo_inventory else None
+    if consumption is not None:
+        for item in items:
+            item.consumption_summary = consumption["rows"].get(item.pk)
     pager = Paginator(items, 12).get_page(request.GET.get("page"))
     if item_form is None:
         item_form = InventoryItemCreateForm(salon=request.salon)
@@ -81,6 +86,7 @@ def _inventory_list_context(
         "items": pager.object_list, "inventory_page": pager,
         "solo_inventory": solo_inventory, "stock_filter": stock_filter,
         "purchase_summary": purchase_summary,
+        "consumption": consumption,
         "out_count": out_count, "low_only_count": low_only_count,
         "reorder_count": out_count + low_only_count,
         "categories": categories,
