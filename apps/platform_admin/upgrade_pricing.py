@@ -52,6 +52,11 @@ def simulate_upgrade(*, salon, membership, target_plan_id, now=None):
                 and logs[0].reason == f"تسویه سفارش اشتراک شماره {order.pk}"):
             credit = prorated_credit(paid_toman=order.amount_toman,start=sub.starts_at,end=sub.ends_at,now=now)
             reason = "برآورد براساس مبلغ پرداخت‌شده و زمان مصرف‌نشده."
+    from apps.platform_admin.subscription_credit import ledger_credit
+    ledger_value = ledger_credit(sub, now=now)
+    if ledger_value is not None:
+        credit = ledger_value
+        reason = "برآورد براساس دفتر دوره‌های پرداخت تأییدشده."
     applied = min(credit, target.price_toman) if credit is not None else None
     return {
         "target": target, "list_price_toman": target.price_toman,

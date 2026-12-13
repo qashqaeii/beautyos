@@ -92,6 +92,12 @@ def settle_verified_order(*, order_id, verifier):
         reason=f"تسویه سفارش اشتراک شماره {order.pk}",
         source="verified_provider",
     )
+    from apps.platform_admin.models import SubscriptionPaidPeriod
+    SubscriptionPaidPeriod.objects.create(
+        subscription=subscription, order=order,
+        starts_at=subscription.ends_at-timedelta(days=order.period_days),
+        ends_at=subscription.ends_at, paid_toman=order.amount_toman,
+    )
     from apps.platform_admin.sales_lifecycle import record_verified_purchase
     record_verified_purchase(order=order)
     return order, True

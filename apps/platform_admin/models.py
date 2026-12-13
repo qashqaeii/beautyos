@@ -841,3 +841,18 @@ class SubscriptionUpgradeDraft(TimeStampedModel):
             models.CheckConstraint(condition=models.Q(credit_toman__gte=models.F("applied_credit_toman")), name="upgrade_credit_cap"),
             models.CheckConstraint(condition=models.Q(list_price_toman=models.F("applied_credit_toman")+models.F("payable_toman")), name="upgrade_price_balance"),
         ]
+
+
+class SubscriptionPaidPeriod(TimeStampedModel):
+    """Auditable allocation of a verified purchase; not a spendable wallet."""
+    subscription = models.ForeignKey(SalonSubscription, on_delete=models.PROTECT, related_name="paid_periods")
+    order = models.OneToOneField(PlatformSubscriptionOrder, on_delete=models.PROTECT, related_name="paid_period")
+    starts_at = models.DateTimeField()
+    ends_at = models.DateTimeField()
+    paid_toman = models.PositiveBigIntegerField()
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=models.Q(ends_at__gt=models.F("starts_at")), name="paid_period_positive_duration"),
+        ]
+        indexes = [models.Index(fields=["subscription", "starts_at"], name="paid_period_sub_start_idx")]
