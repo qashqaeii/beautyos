@@ -110,12 +110,21 @@ def finance_dashboard(salon, range_ctx, *, include_current_balances=True):
         if entry.appointment_id in timed_ids:
             service_rows[by_service[entry.appointment_id]]["timed_contribution"] -= amount
     from apps.finance.models import MaterialCost, ProductSale, ProductReturn
+    material_visits = defaultdict(set)
     for row in service_rows.values(): row["materials"]=0
-    for cost in MaterialCost.scoped(salon).filter(appointment_id__in=completed_ids):
+    for cost in MaterialCost.scoped(salon).filter(appointment_id__in=completed_ids, movement__salon=salon, movement__item__salon=salon):
+        if cost.unit_cost_toman > 0:
+            material_visits[by_service[cost.appointment_id]].add(cost.appointment_id)
         service_rows[by_service[cost.appointment_id]]["materials"]+=cost.cost_toman
         if cost.appointment_id in timed_ids:
             service_rows[by_service[cost.appointment_id]]["timed_contribution"] -= cost.cost_toman
-    for row in service_rows.values():
+    for service_id, row in service_rows.items():
+        row["material_recorded_count"] = len(material_visits[service_id])
+        row["material_unrecorded_count"] = row["count"] - row["material_recorded_count"]
+        row["material_coverage_percent"] = round(row["material_recorded_count"] * 100 / row["count"], 1)
+        row["after_materials"] = row["revenue"] - row["materials"]
+        row["material_cost_share"] = round(row["materials"] * 100 / row["revenue"], 1) if row["revenue"] > 0 else None
+        row["average_recorded_material_cost"] = round(row["materials"] / row["material_recorded_count"]) if row["material_recorded_count"] else None
         row["contribution"] = row["revenue"] - row["commission"] - row["materials"]
         row["average_revenue"] = row["revenue"] // row["count"]
         row["contribution_margin"] = round(row["contribution"] * 100 / row["revenue"], 1) if row["revenue"] > 0 else None
@@ -187,6 +196,10 @@ def finance_dashboard(salon, range_ctx, *, include_current_balances=True):
     chart_refunds = Refund.scoped(salon).filter(created_at__gte=start, created_at__lt=end) if solo else None
     return {
         "solo_finance": solo,
+        "service_material_total": sum(row["materials"] for row in service_rows.values()),
+        "service_material_recorded_count": sum(row["material_recorded_count"] for row in service_rows.values()),
+        "service_completed_count": len(completed_ids),
+        "service_negative_contribution_count": sum(row["contribution"] < 0 for row in service_rows.values()),
         "show_staff_cost": not solo or bool(specialist_cost or staff_rows or paid_commissions),
         "total_earned":total_earned,"general_expenses":general_expenses,"specialist_cost":specialist_cost,"other_cost":other_cost,
         "revenue_mix":mix,"revenue_mix_valid":mix_valid,
