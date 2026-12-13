@@ -152,6 +152,18 @@ def materials(request):
             ).values("item_id")
             consume.fields["item"].queryset = consume.fields["item"].queryset.exclude(pk__in=used_ids)
 
+    suggestions = []
+    if quick:
+        from apps.inventory.solo_service_materials import service_material_suggestions
+        suggestions = service_material_suggestions(salon, selected_appointment)
+        if request.method == "GET":
+            preset = request.GET.get("suggested_item", "")
+            for row in suggestions:
+                if row["available"] and preset == str(row["item"].pk):
+                    consume.initial["item"] = row["item"].pk
+                    consume.initial["quantity"] = row["quantity"]
+                    break
+
     if request.method=="POST":
         form={"cost":cost,"consume":consume}.get(action)
         if form and form.is_valid():
@@ -169,5 +181,6 @@ def materials(request):
                 return redirect("finance:materials")
     return render(request,"finance/materials.html",{"cost_form":cost,"consume_form":consume,
         "selected_appointment": selected_appointment, "quick_material": quick, "from_dashboard": from_dashboard,
+        "material_suggestions": suggestions,
         "items":InventoryItem.scoped(salon).order_by("name")[:50],
         "costs":MaterialCost.scoped(salon).select_related("appointment__service","movement").order_by("-pk")[:40]})
