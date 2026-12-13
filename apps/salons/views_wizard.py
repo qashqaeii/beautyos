@@ -10,6 +10,7 @@ from django.utils.decorators import method_decorator
 from django.views import View
 
 from apps.salons import onboarding_wizard as ow
+from apps.salons.entitlements import entitlements_for
 from apps.salons.business_catalog import presets_for
 from apps.salons.forms_wizard import (
     OnboardingBusinessTypeForm,
@@ -110,8 +111,9 @@ class OnboardingWizardView(View):
             profile = ow.get_owner_staff_profile(salon, request.user) if salon else None
             form = OnboardingStaffForm(
                 instance=profile, salon=salon,
-                initial={"display_name": request.user.full_name, "is_bookable": False}
+                initial={"display_name": request.user.full_name, "is_bookable": entitlements_for(salon).is_solo}
                 if profile is None else None,
+                solo=entitlements_for(salon).is_solo,
             )
         elif step == 5:
             form = None
@@ -204,19 +206,31 @@ class OnboardingWizardView(View):
             salon = _wizard_salon(request)
             if not salon:
                 return self._step_redirect(request, step=2)
-            if request.POST.get("action") == "skip":
+            solo = entitlements_for(salon).is_solo
+            if request.POST.get("action") == "skip" and not solo:
                 return self._step_redirect(request, step=5)
             profile = ow.get_owner_staff_profile(salon, request.user)
-            if request.POST.get("is_bookable") != "on":
+            if not solo and request.POST.get("is_bookable") != "on":
                 # Leaving this unchecked does not create a specialist account.
                 if profile and profile.is_bookable:
                     profile.is_bookable = False
                     profile.save(update_fields=["is_bookable", "updated_at"])
                 return self._step_redirect(request, step=5)
-            form = OnboardingStaffForm(request.POST, instance=profile, salon=salon)
+            data = request.POST.copy()
+            if solo:
+                data["is_bookable"] = "on"
+            form = OnboardingStaffForm(data, instance=profile, salon=salon, solo=solo)
             if form.is_valid():
                 with transaction.atomic():
-                    if profile is None:
+                    if solo:
+                        from apps.staff.owner_profile import activate_owner_profile
+                        profile = activate_owner_profile(salon=salon, user=request.user)
+                        profile.display_name = form.cleaned_data["display_name"]
+                        profile.title = form.cleaned_data["title"]
+                        profile.is_bookable = True
+                        profile.save(update_fields=["display_name", "title", "is_bookable", "updated_at"])
+                        profile.services.set(form.cleaned_data["services"])
+                    elif profile is None:
                         profile = ow.ensure_owner_staff_profile(salon, request.user)
                         profile.display_name = form.cleaned_data["display_name"]
                         profile.title = form.cleaned_data["title"]
@@ -234,12 +248,12 @@ class OnboardingWizardView(View):
                 return self._step_redirect(request, step=2)
             if request.POST.get("action") == "skip":
                 ow.apply_default_salon_work_hours(salon)
-                ow.initialize_owner_specialist_hours(salon, request.user)
+                ow.initialize_owner_specialist_hours(salon, request.user, replace=entitlements_for(salon).is_solo)
                 return self._step_redirect(request, step=6)
             rows, hours_errors = ow.parse_work_hours_post(request.POST)
             if not hours_errors:
                 ow.save_salon_work_hours(salon, rows)
-                ow.initialize_owner_specialist_hours(salon, request.user)
+                ow.initialize_owner_specialist_hours(salon, request.user, replace=entitlements_for(salon).is_solo)
                 return self._step_redirect(request, step=6)
         elif step == WIZARD_STEPS_TOTAL:
             salon = _wizard_salon(request)
@@ -250,6 +264,10 @@ class OnboardingWizardView(View):
                 request.session.pop(ow.SESSION_BUSINESS_TYPE, None)
                 request.session.pop(ow.SESSION_SALON_NAME, None)
                 return redirect("dashboard:home")
+            if entitlements_for(salon).is_solo:
+                missing_step = ow.solo_setup_missing_step(salon, request.user)
+                if missing_step:
+                    return self._step_redirect(request, step=missing_step)
             ow.complete_onboarding(salon)
             request.session.pop(ow.SESSION_SALON_KEY, None)
             request.session.pop(ow.SESSION_BUSINESS_TYPE, None)
@@ -268,10 +286,12 @@ class OnboardingWizardView(View):
 
     def _base_context(self, request, step, salon, form):
         salon_name = request.session.get(ow.SESSION_SALON_NAME) or (salon.name if salon else "")
+        solo = entitlements_for(salon).is_solo
         return {
+            "solo_setup": solo,
             "step": step,
             "steps_total": WIZARD_STEPS_TOTAL,
-            "wizard_step_labels": ow.WIZARD_STEP_LABELS,
+            "wizard_step_labels": ow.SOLO_WIZARD_STEP_LABELS if solo else ow.WIZARD_STEP_LABELS,
             "salon_name": salon_name,
             "form": form,
             "salon": salon,

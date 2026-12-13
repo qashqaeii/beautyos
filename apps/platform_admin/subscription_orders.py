@@ -36,6 +36,13 @@ def create_pending_order(*, salon, plan_id, request_key, coupon_code=None):
     if not plan.is_active or plan.period_days < 1 or plan.price_toman <= 0:
         raise ValidationError("پلن قابل خرید نیست.")
 
+    if plan.product_tier == "solo":
+        from apps.salons.entitlements import validate_solo_eligibility
+        try:
+            validate_solo_eligibility(salon)
+        except ValueError as exc:
+            raise ValidationError(str(exc)) from exc
+
     coupon = None
     discount = 0
     if code:

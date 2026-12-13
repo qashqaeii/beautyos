@@ -129,13 +129,20 @@ class OnboardingStaffForm(PersianModelForm):
         widget=forms.CheckboxSelectMultiple,
     )
 
-    def __init__(self, *args, salon=None, **kwargs):
+    def __init__(self, *args, salon=None, solo=False, **kwargs):
         super().__init__(*args, **kwargs)
+        self.solo = solo
+        if solo:
+            self.fields["display_name"].required = True
+            self.fields["services"].required = True
+            self.fields["is_bookable"].widget = forms.HiddenInput()
         self.fields["is_bookable"].label = "قابل رزرو در نوبت‌دهی"
         if salon:
             self.fields["services"].queryset = Service.scoped(salon).filter(is_deleted=False, is_active=True)
         if self.instance and self.instance.pk and not self.is_bound:
             self.fields["services"].initial = self.instance.services.all()
+        elif solo and not self.is_bound:
+            self.fields["services"].initial = self.fields["services"].queryset
 
     def save(self, commit=True):
         profile = super().save(commit=commit)

@@ -4,6 +4,7 @@ from datetime import time
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import F
 from django.utils import timezone
 
 from django.utils.text import slugify
@@ -29,6 +30,8 @@ WIZARD_STEP_LABELS = (
     "ساعات کاری",
     "تکمیل",
 )
+
+SOLO_WIZARD_STEP_LABELS = ("اطلاعات اولیه", "هویت کسب‌وکار", "خدمات من", "پروفایل کاری من", "ساعات کاری من", "تکمیل")
 
 DEFAULT_OPEN_START = time(9, 0)
 DEFAULT_OPEN_END = time(21, 0)
@@ -221,10 +224,10 @@ def apply_default_salon_work_hours(salon: Salon) -> None:
     save_salon_work_hours(salon, rows)
 
 
-def initialize_owner_specialist_hours(salon: Salon, user) -> None:
+def initialize_owner_specialist_hours(salon: Salon, user, *, replace=False) -> None:
     """Only an explicitly bookable owner gets an initial personal schedule."""
     profile = get_owner_staff_profile(salon, user)
-    if profile and profile.is_bookable and not profile.work_hours.exists():
+    if profile and profile.is_bookable and (replace or not profile.work_hours.exists()):
         rows = list(SalonWorkHours.objects.filter(salon=salon).values(
             "weekday", "start_time", "end_time", "is_closed"
         ))
@@ -305,7 +308,8 @@ def onboarding_summary(salon: Salon) -> dict:
     if services == 0:
         missing.append("حداقل یک خدمت")
     if staff == 0:
-        missing.append("افزودن متخصص قابل رزرو از بخش کارکنان")
+        from apps.salons.entitlements import entitlements_for
+        missing.append("تکمیل پروفایل کاری من" if entitlements_for(salon).is_solo else "افزودن متخصص قابل رزرو از بخش کارکنان")
     if hours_count == 0:
         missing.append("ساعات فعالیت سالن")
     if not salon.is_accepting_bookings:
@@ -327,3 +331,14 @@ def complete_onboarding(salon: Salon) -> bool:
     settings.onboarding_completed_at = timezone.now()
     settings.save(update_fields=["onboarding_completed_at", "updated_at"])
     return True
+
+
+def solo_setup_missing_step(salon, user):
+    if not Service.scoped(salon).filter(is_active=True, is_deleted=False).exists():
+        return 3
+    profile = get_owner_staff_profile(salon, user)
+    if not profile or not profile.is_active or not profile.is_bookable or not profile.services.filter(salon=salon, is_active=True, is_deleted=False).exists():
+        return 4
+    if not profile.work_hours.filter(is_closed=False, end_time__gt=F("start_time")).exists():
+        return 5
+    return None

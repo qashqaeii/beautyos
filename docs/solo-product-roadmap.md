@@ -10,3 +10,9 @@
   partitions, sidebar, mobile navigation, Jalali calendar and customer picker.
 - S01 implements product classification only. Do not advertise Solo as ready until
   entitlement, onboarding, operations, finance and browser quality gates pass.
+
+S02: commercial capability resolver, one permanent seat, invitation create/accept guards, eligibility checks at checkout, settlement and operator assignment. Legacy/unassigned salons unchanged. Guest provider workflow and commission enforcement are not released; no automatic deactivation or entitlement expiry lockout. S03 must expose owner profile activation before Solo is published.
+
+S03: explicit owner provider activation uses the existing membership and profile; no invitation or second identity. Existing services and hours preserved. New profiles stay non-bookable until configured. Reuse staff directory, profile editor and working-hours screens. Owner providers enter the specialist directory when bookable.
+
+S04: subscription-derived Solo wizard reuses the six existing steps and shared shells. Owner profile and at least one service plus valid working hours required before completion. Solo setup initializes provider and salon hours together; public booking remains opt-in. New users without an assigned subscription retain the existing flow; commercial checkout/onboarding linkage remains a later phase.

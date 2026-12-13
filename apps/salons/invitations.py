@@ -28,6 +28,9 @@ def create_invitation(
     invitee_specialty: str = "",
     invitee_service: Service | None = None,
 ) -> SalonInvitation:
+    from apps.salons.entitlements import require_team_invitation
+    Salon.objects.select_for_update().get(pk=salon.pk)
+    require_team_invitation(salon)
     phone = normalize_iran_mobile(phone)
     if invitee_service is not None:
         # Never trust a service id from another tenant or a disabled service.
@@ -61,6 +64,10 @@ def create_invitation(
 
 @transaction.atomic
 def accept_invitation(token: str, user: User) -> SalonMembership:
+    from apps.salons.entitlements import require_team_invitation
+    salon_id = SalonInvitation.objects.values_list("salon_id", flat=True).get(token=token)
+    salon = Salon.objects.select_for_update().get(pk=salon_id)
+    require_team_invitation(salon)
     invite = SalonInvitation.objects.select_for_update().select_related("salon").get(token=token)
     if invite.status != SalonInvitation.Status.PENDING:
         raise ValueError("دعوت‌نامه معتبر نیست.")

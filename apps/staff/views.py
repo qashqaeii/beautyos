@@ -95,12 +95,18 @@ def _staff_list_context(
     if form is None:
         form = StaffInviteForm(salon=salon)
     has_salon_services = form.fields["specialty"].queryset.exists()
+    from apps.salons.entitlements import entitlements_for
+    solo = entitlements_for(salon).is_solo
+    owner_profile = StaffProfile.scoped(salon).filter(membership=membership, is_deleted=False).first() if membership and membership.role == SalonMembership.Role.OWNER else None
     return {
+        "can_activate_owner": bool(membership and membership.role == SalonMembership.Role.OWNER and membership.is_active and (not owner_profile or not owner_profile.is_active)),
+        "owner_work_profile": owner_profile,
+        "solo_plan": solo,
         "staff_list": page.object_list,
         "staff_page": page, "directory_stats": directory_stats, "q": q,
         "status": status, "specialty": specialty, "specialties": specialties,
         "view_mode": view_mode,
-        "can_add_staff": has_permission(membership, P_STAFF_MANAGE),
+        "can_add_staff": has_permission(membership, P_STAFF_MANAGE) and not solo,
         "form": form,
         "has_salon_services": has_salon_services,
         "create_modal_open": create_modal_open,
@@ -121,7 +127,29 @@ def staff_list(request):
 
 @salon_required
 @require_permission(P_STAFF_MANAGE)
+def owner_profile_activate(request):
+    from django.views.decorators.http import require_POST
+    from django.http import HttpResponseNotAllowed
+    from django.core.exceptions import ValidationError
+    from apps.staff.owner_profile import activate_owner_profile
+    if request.method != "POST":
+        return HttpResponseNotAllowed(["POST"])
+    try:
+        profile = activate_owner_profile(salon=request.salon, user=request.user)
+    except ValidationError as exc:
+        messages.error(request, "؛ ".join(exc.messages))
+        return redirect("staff:list")
+    messages.success(request, "پروفایل کاری شما فعال شد. خدمات و رزروپذیری را تنظیم کنید.")
+    return redirect(reverse("staff:detail", kwargs={"pk": profile.pk}) + "?edit=1")
+
+
+@salon_required
+@require_permission(P_STAFF_MANAGE)
 def staff_create(request):
+    from apps.salons.entitlements import entitlements_for
+    if entitlements_for(request.salon).is_solo:
+        messages.error(request, "افزودن عضو دائمی نیازمند پلن سالن است.")
+        return redirect("staff:list")
     if request.method == "GET":
         params = request.GET.copy()
         params.pop("create", None)

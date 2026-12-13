@@ -45,7 +45,11 @@ def salon_context(request):
     theme_vars = css_variables_for_dashboard(theme_key)
     theme_style = css_variables_inline(theme_key)
 
+    from apps.salons.entitlements import entitlements_for
+    capabilities = entitlements_for(active_salon)
     return {
+        "salon_entitlements": capabilities,
+        "is_solo_plan": capabilities.is_solo,
         "active_salon": active_salon,
         "salon_onboarding_available": onboarding_available,
         "salon_onboarding_auto_open": onboarding_auto_open,
