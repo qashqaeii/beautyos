@@ -1,0 +1,29 @@
+{% load appointment_tags %}
+<section class="customer-detail-card customer-detail-card--main" aria-labelledby="solo-history-heading" x-data="{expanded:false}">
+  <div class="customer-detail-card__head"><h2 id="solo-history-heading" class="customer-detail-card__title"><i data-lucide="history" aria-hidden="true"></i>سوابق نوبت‌ها و خدمات</h2></div>
+  {% if solo_last_completed %}<p class="text-sm text-ink-secondary">آخرین خدمت انجام‌شده: {{ solo_last_completed.service.name }} · {{ solo_days_since_visit|fa_num }} روز پیش</p>{% endif %}
+  <ul class="customer-detail-appt-list">
+    {% for a in history %}
+    <li {% if forloop.counter > 3 %}x-show="expanded" x-cloak{% endif %}><a class="customer-detail-appt-row" href="{% url 'appointments:detail' pk=a.pk %}">
+      <span class="customer-detail-appt-row__icon"><i data-lucide="scissors" aria-hidden="true"></i></span>
+      <div class="customer-detail-appt-row__main"><p class="customer-detail-appt-row__service">{{ a.service.name }}</p></div>
+      <div class="customer-detail-appt-row__date"><time>{{ a.start_at|fa_jalali }}</time><span>{{ a.start_at|fa_time }}</span></div>
+      <span class="customer-detail-appt-row__meta"><span class="{{ a.status|status_badge }}">{{ a.get_status_display }}</span></span>
+      <i data-lucide="chevron-left" class="customer-detail-appt-row__arrow" aria-hidden="true"></i>
+    </a></li>
+    {% empty %}<li class="customer-detail-empty">هنوز سابقه نوبتی ثبت نشده است.</li>{% endfor %}
+  </ul>
+  {% if history|length > 3 %}<button type="button" class="customer-detail-expand" @click="expanded=!expanded" :aria-expanded="expanded.toString()" x-text="expanded ? 'نمایش کمتر' : 'نمایش سوابق بیشتر'">نمایش سوابق بیشتر</button>{% endif %}
+</section>
+{% if solo_show_balance %}
+<section class="customer-detail-card customer-detail-payments" aria-labelledby="solo-balance-heading">
+  <div class="customer-detail-card__head"><h2 id="solo-balance-heading" class="customer-detail-card__title"><i data-lucide="wallet" aria-hidden="true"></i>مانده خدمات انجام‌شده</h2></div>
+  <div class="customer-detail-pay-row"><span class="customer-detail-pay-row__amount">{{ solo_balance|fa_money }} تومان</span><span>{{ solo_unpaid_count|fa_num }} خدمت دارای مانده</span></div>
+  {% if solo_can_checkout %}<a class="btn-secondary" href="{% url 'finance:checkout' customer_id=customer.pk %}">صندوق و صدور فاکتور</a>{% endif %}
+</section>
+{% endif %}
+<section class="customer-detail-card" aria-labelledby="solo-followup-heading">
+  <div class="customer-detail-card__head"><h2 id="solo-followup-heading" class="customer-detail-card__title"><i data-lucide="heart-handshake" aria-hidden="true"></i>پیگیری مراجعه مجدد</h2></div>
+  <ul class="customer-detail-notes-list">{% for item in solo_followups %}<li class="customer-detail-note"><p class="customer-detail-note__body">{{ item.reason }}</p><p class="customer-detail-note__meta">{{ item.get_status_display }}{% if item.next_follow_up_at %} · {{ item.next_follow_up_at|fa_jalali }}{% endif %}</p></li>{% empty %}<li class="customer-detail-empty">پیگیری بازی ثبت نشده است.</li>{% endfor %}</ul>
+  <a class="btn-secondary" href="{{ solo_followup_url }}">مشاهده صف پیگیری این مشتری</a>
+</section>

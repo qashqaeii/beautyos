@@ -43,7 +43,7 @@
       <span class="customers-list-page__head-icon" aria-hidden="true">
         <i data-lucide="users" class="h-5 w-5"></i>
       </span>
-      <div class="editorial-directory-copy"><h1 class="customers-list-page__title">مدیریت مشتریان</h1><p>پرونده مشتریان، سوابق و ارتباطات سالن</p></div>
+      <div class="editorial-directory-copy"><h1 class="customers-list-page__title">مدیریت مشتریان</h1><p>{% if solo_navigation %}پرونده، سوابق خدمات و ارتباط با مشتریان من{% else %}پرونده مشتریان، سوابق و ارتباطات سالن{% endif %}</p></div>
     </div>
     <div class="customers-hero__art" aria-hidden="true">
       <img src="{% static 'images/customers-network-hero.svg' %}?v={{ BEAUTYOS_ASSET_VERSION }}" alt="" width="850" height="320" decoding="async">
@@ -64,7 +64,9 @@
         <form method="get" class="customers-list-page__search-form suite-filter-form" role="search">
           <input type="hidden" name="view" value="{{ view_mode }}">
           {% if segment %}<input type="hidden" name="segment" value="{{ segment }}">{% endif %}
-          <label class="sr-only" for="customers-search-input">جست‌وجوی نام یا موبایل</label>
+          {% if ordering %}<input type="hidden" name="sort" value="{{ ordering }}">{% endif %}
+          {% if tag_id %}<input type="hidden" name="tag" value="{{ tag_id }}">{% endif %}
+          <label class="sr-only" for="customers-search-input">جست‌وجوی نام یا بخشی از موبایل</label>
           <div class="customers-list-page__search-wrap">
             <i data-lucide="search" class="customers-list-page__search-icon" aria-hidden="true"></i>
             <input
@@ -73,7 +75,7 @@
               name="q"
               value="{{ q }}"
               class="input-field customers-list-page__search"
-              placeholder="جست‌وجوی نام یا موبایل"
+              placeholder="جست‌وجوی نام یا بخشی از موبایل"
               autocomplete="off"
             />
           </div>

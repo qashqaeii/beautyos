@@ -86,7 +86,7 @@ def _customer_list_context(
     create_modal_open: bool = False,
     advanced_open: bool = False,
 ):
-    q = request.GET.get("q", "").strip()
+    q = request.GET.get("q", "").strip()[:160]
     segment = request.GET.get("segment", "")
     tag_id = request.GET.get("tag")
     ordering = request.GET.get("sort", "-created")
@@ -244,12 +244,14 @@ def _customer_detail_context(
         .order_by("-total", "service__name")[:5]
     )
 
+    from apps.customers.solo_crm import solo_customer_context, is_solo_owner
+    solo_ctx = solo_customer_context(request, customer)
     appt_extra = {}
     if has_permission(request.membership, P_APPOINTMENT_CREATE):
         # Keep the customer profile lightweight. The booking form contains
         # salon service/staff options and is only needed after an explicit
         # booking action (or when re-rendering an invalid submitted form).
-        if appointment_form is not None or book_modal_open:
+        if appointment_form is not None or book_modal_open or is_solo_owner(request):
             if appointment_form is None:
                 appointment_form = AppointmentForm(
                     salon=request.salon,
@@ -283,6 +285,7 @@ def _customer_detail_context(
         "edit_modal_open": edit_modal_open,
         "book_modal_open": book_modal_open,
         **appt_extra,
+        **solo_ctx,
     }
 
 

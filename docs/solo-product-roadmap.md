@@ -22,3 +22,5 @@ S05: owner-only Solo home uses the existing overview shell, editorial header, mi
 S06: adaptive owner navigation uses shared executive sidebar and five-slot mobile bar (More, Customers, Home, Calendar, Appointments). Shared More sheet retains account and business operations. Management hub omits team-only shortcuts; existing authorization remains unchanged. Fix missing legacy owner/manager mobile branch. Personal task editing and direct booking remain future phases.
 
 S07: shared booking modal on Solo home, server-side owner provider lock and service scoping, bound-form error return to Solo home, existing customer picker/time selector and transactional booking validation. Guest selection remains deferred to S10. Successful booking uses existing POST/redirect flow; opening and cancellation do not reload the page.
+
+S08: shared customer directory and profile remain authoritative; improve normalized search and stable pagination, expose existing history, last completed service, current completed-service receivables using shared refund/package-aware calculation, scoped follow-up shortcuts and shared booking modal. No new CRM tables or duplicate contact records.

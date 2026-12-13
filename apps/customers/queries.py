@@ -11,10 +11,19 @@ def filter_customers(salon, *, q="", segment="", tag_id=None, ordering="-created
     qs = Customer.scoped(salon).filter(is_deleted=False).prefetch_related("tags")
 
     if q:
-        qs = qs.filter(Q(full_name__icontains=q) | Q(phone__icontains=q) | Q(email__icontains=q))
+        from apps.customers.search import picker_match
+        match, _ = picker_match(q)
+        qs = qs.filter(match | Q(email__icontains=q))
 
     if tag_id:
-        qs = qs.filter(tags__id=tag_id)
+        try:
+            tag_id = int(tag_id)
+        except (ValueError, TypeError):
+            tag_id = 0
+        if 0 < tag_id <= 2**63-1:
+            qs = qs.filter(tags__id=tag_id, tags__salon=salon)
+        else:
+            qs = qs.none()
 
     now = timezone.now()
     if segment == "new":
@@ -53,5 +62,5 @@ def filter_customers(salon, *, q="", segment="", tag_id=None, ordering="-created
         "created": "created_at",
         "-created": "-created_at",
     }
-    qs = qs.order_by(allowed.get(ordering, "-created_at"))
+    qs = qs.order_by(allowed.get(ordering, "-created_at"), "pk")
     return qs.distinct()
