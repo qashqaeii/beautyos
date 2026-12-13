@@ -194,7 +194,7 @@ def booking_contact(request, slug):
             invalidate_phone_verifications(request=request, salon=salon)
 
         try:
-            issue_otp(
+            issued = issue_otp(
                 phone=phone,
                 purpose=OTPChallenge.Purpose.BOOKING_VERIFY,
                 request_ip=request.META.get("REMOTE_ADDR"),
@@ -221,6 +221,7 @@ def booking_contact(request, slug):
                 "public/booking/step_contact.html",
                 _booking_context(salon, full_name=name, phone=phone_raw),
             )
+        merge_booking_session(request, otp_challenge_id=str(issued.challenge.pk))
         return redirect(reverse("salons_public:booking_verify", kwargs={"slug": slug}))
     return render(request, "public/booking/step_contact.html", _booking_context(salon))
 
@@ -261,12 +262,13 @@ def booking_verify(request, slug):
 
     if request.method == "POST" and request.POST.get("action") == "resend":
         try:
-            issue_otp(
+            issued = issue_otp(
                 phone=phone,
                 purpose=OTPChallenge.Purpose.BOOKING_VERIFY,
                 request_ip=request.META.get("REMOTE_ADDR"),
                 user_agent=request.META.get("HTTP_USER_AGENT", ""),
             )
+            merge_booking_session(request, otp_challenge_id=str(issued.challenge.pk))
             messages.success(request, "کد جدید ارسال شد.")
         except OTPRateLimited:
             messages.error(request, "تعداد درخواست‌ها بیش از حد مجاز است. لطفاً بعداً تلاش کنید.")
@@ -279,11 +281,15 @@ def booking_verify(request, slug):
     if request.method == "POST":
         form = OTPVerifyForm(request.POST)
         if form.is_valid():
+            if not booking.get("otp_challenge_id"):
+                form.add_error("code", "ابتدا کد جدید درخواست کنید.")
+                return render(request, "public/booking/step_verify.html", _booking_context(salon, form=form))
             try:
                 challenge = verify_otp(
                     phone=phone,
                     purpose=OTPChallenge.Purpose.BOOKING_VERIFY,
                     code=form.cleaned_data["code"],
+                    challenge_id=booking["otp_challenge_id"],
                 )
             except OTPInvalid as exc:
                 form.add_error("code", str(exc))
