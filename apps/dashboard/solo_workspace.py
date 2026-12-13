@@ -1,4 +1,5 @@
 """Solo daily operations, using the existing owner and tenant authorization."""
+from django.db.models import Exists, OuterRef, Subquery
 from django.shortcuts import render
 from django.urls import reverse
 from django.utils import timezone
@@ -22,13 +23,23 @@ def render_solo_workspace(request, ctx):
     tasks = SpecialistTask.scoped(salon).filter(staff=profile, completed=False, due_date__lte=day).order_by("due_date", "pk")[:5] if profile else []
     ready = bool(profile and profile.is_active and profile.is_bookable and profile.services.filter(salon=salon, is_active=True, is_deleted=False).exists()
                  and profile.work_hours.filter(is_closed=False).exists())
+    from apps.finance.models import InvoiceLine
+    from apps.packages.models import PackageSessionUse
+    from apps.salons.permissions_policy import P_PAYMENT_CREATE, P_PAYMENT_VIEW, has_permission
+    invoice_lines = InvoiceLine.scoped(salon).filter(appointment_id=OuterRef("pk"), invoice__salon=salon)
+    schedule = appointments.exclude(status__in=[Appointment.Status.CANCELLED, Appointment.Status.NO_SHOW]).select_related("customer", "service", "staff").annotate(
+        solo_invoice_id=Subquery(invoice_lines.values("invoice_id")[:1]),
+        solo_package_used=Exists(PackageSessionUse.objects.filter(appointment_id=OuterRef("pk"))),
+    ).order_by("start_at", "pk")[:8]
     ctx.update({
         "solo_workspace": True,
         "solo_profile": profile,
         "solo_ready": ready,
         "solo_remaining": active.count(),
         "solo_next": next_appt,
-        "solo_schedule": appointments.exclude(status__in=[Appointment.Status.CANCELLED, Appointment.Status.NO_SHOW]).select_related("customer", "service", "staff").order_by("start_at", "pk")[:8],
+        "solo_schedule": schedule,
+        "solo_can_checkout": has_permission(request.membership, P_PAYMENT_CREATE),
+        "solo_can_view_invoice": has_permission(request.membership, P_PAYMENT_VIEW),
         "solo_tasks": tasks,
         "solo_booking_url": reverse("appointments:create") + "?day=" + day.isoformat(),
     })
