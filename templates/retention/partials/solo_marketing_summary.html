@@ -1,0 +1,14 @@
+{% load format_tags %}
+<section class="maison-panel rt-solo-marketing" aria-labelledby="rt-solo-title">
+  <header class="rt-solo-marketing__head">
+    <div><h2 id="rt-solo-title">فرصت‌های بازگشت مشتری</h2><p>براساس آخرین مراجعه انجام‌شده و نوبت‌های آینده، نه تعداد تماس‌ها.</p></div>
+    <a class="btn-secondary" href="{% url 'retention:automation' %}">تنظیمات یادآوری</a>
+  </header>
+  <div class="rt-solo-marketing__grid">
+    <div><i data-lucide="calendar-check" aria-hidden="true"></i><strong>{{ marketing_summary.booked|fa_num }}</strong><span>دارای نوبت آینده</span><small>نیازی به دعوت مجدد ندارند</small></div>
+    <div><i data-lucide="calendar-clock" aria-hidden="true"></i><strong>{{ marketing_summary.due|fa_num }}</strong><span>موعد پیگیری مراجعه</span><small>از {{ marketing_summary.low_days|fa_num }} روز بدون مراجعه</small></div>
+    <div><i data-lucide="user-round" aria-hidden="true"></i><strong>{{ marketing_summary.dormant|fa_num }}</strong><span>مشتریان غیرفعال</span><small>{{ marketing_summary.high_days|fa_num }} روز یا بیشتر</small></div>
+    <div><i data-lucide="user-round-plus" aria-hidden="true"></i><strong>{{ marketing_summary.never_visited|fa_num }}</strong><span>بدون مراجعه ثبت‌شده</span><small>بدون نوبت آینده</small></div>
+  </div>
+  <p class="rt-solo-marketing__note">{% if marketing_summary.open_followups %}پیشنهاد امروز: از صف پیگیری پایین، موارد با اولویت بالا را بررسی کنید. {% else %}در حال حاضر پیگیری بازی وجود ندارد. {% endif %}ارسال پیام تبلیغاتی تنها با رضایت مشتری انجام می‌شود.</p>
+</section>

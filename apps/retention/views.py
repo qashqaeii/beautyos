@@ -88,7 +88,14 @@ def follow_up_queue(request):
         item.draft_note = request.session.get(f"followup_draft_{item.pk}", "")
     page.object_list = rows
     opened = queue.filter(pk=open_item_id).select_related("customer").first() if open_item_id and 0 < open_item_id < 2**63 else None
+    from apps.salons.entitlements import entitlements_for
+    solo_marketing = entitlements_for(request.salon).is_solo and request.membership.role == SalonMembership.Role.OWNER and has_permission(request.membership, P_MARKETING_MANAGE)
+    marketing_summary = None
+    if solo_marketing:
+        from apps.retention.solo_marketing import solo_marketing_summary
+        marketing_summary = solo_marketing_summary(request.salon)
     return render(request, "retention/queue.html", {
+        "solo_marketing": solo_marketing, "marketing_summary": marketing_summary,
         "items": page, "page": page, "page_item_ids": [item.pk for item in rows], "can_book": has_permission(request.membership, P_APPOINTMENT_CREATE), "stats": stats, "tab": tab, "query": query,
         "priority": priority, "priority_choices": FollowUp.Priority.choices,
         "can_marketing": has_permission(request.membership, P_MARKETING_MANAGE),
