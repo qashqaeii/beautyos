@@ -19,7 +19,7 @@ def _total(qs, field):
     return int(qs.aggregate(value=Sum(field))["value"] or 0)
 
 
-def _chart(receipts, expenses, first, last):
+def _chart(receipts, expenses, first, last, *, refunds=None):
     """Actual daily/weekly buckets on a shared zero-based scale."""
     days = max(1, (last - first).days + 1)
     period = max(1, (days + 6) // 7)
@@ -28,6 +28,9 @@ def _chart(receipts, expenses, first, last):
     ).values("day").annotate(value=Sum("paid_amount_toman")).values_list("day", "value"))
     outgoing = dict(expenses.order_by().values("expense_date").annotate(
         value=Sum("amount_toman")).values_list("expense_date", "value"))
+    returned = {} if refunds is None else dict(refunds.order_by().annotate(
+        day=TruncDate("created_at", tzinfo=timezone.get_current_timezone())
+    ).values("day").annotate(value=Sum("amount_toman")).values_list("day", "value"))
     rows = []
     for offset in range(0, days, period):
         day = first + timedelta(days=offset)
@@ -35,17 +38,21 @@ def _chart(receipts, expenses, first, last):
         rows.append({"day": day, "end": end,
             "received": sum(incoming.get(day + timedelta(days=i), 0) for i in range((end-day).days+1)),
             "expense": sum(outgoing.get(day + timedelta(days=i), 0) for i in range((end-day).days+1))})
-    peak = max([1] + [max(r["received"], r["expense"]) for r in rows])
+    for row in rows:
+        row["refunded"] = sum(returned.get(row["day"] + timedelta(days=i), 0) for i in range((row["end"] - row["day"]).days + 1))
+        row["net_received"] = row["received"] - row["refunded"]
+    peak = max([1] + [max(r["received"], r["expense"], r["refunded"]) for r in rows])
     for index, row in enumerate(rows):
         row["x"] = round(200 if len(rows) == 1 else 15 + index * 370 / (len(rows)-1), 2)
         row["received_y"] = round(120 - max(0, row["received"]) * 102 / peak, 2)
+        row["refund_y"] = round(120 - row["refunded"] * 102 / peak, 2)
         row["expense_y"] = round(120 - max(0, row["expense"]) * 102 / peak, 2)
     def points(key):
         return " ".join(f"{row['x']},{row[key]}" for row in rows)
     return {"rows": rows, "peak": peak, "received_points": points("received_y"),
-            "expense_points": points("expense_y"),
+            "expense_points": points("expense_y"), "refund_points": points("refund_y"),
             "received_area": f"{rows[0]['x']},120 {points('received_y')} {rows[-1]['x']},120",
-            "has_data": any(r["received"] or r["expense"] for r in rows)}
+            "has_data": any(r["received"] or r["expense"] or r["refunded"] for r in rows)}
 
 
 def finance_dashboard(salon, range_ctx, *, include_current_balances=True):
@@ -159,6 +166,8 @@ def finance_dashboard(salon, range_ctx, *, include_current_balances=True):
         row["percent"]=round(row["amount"]*100/total_earned,1) if mix_valid else 0
     from apps.salons.entitlements import entitlements_for
     solo = entitlements_for(salon).is_solo
+    from apps.finance.models import Refund
+    chart_refunds = Refund.scoped(salon).filter(created_at__gte=start, created_at__lt=end) if solo else None
     return {
         "solo_finance": solo,
         "show_staff_cost": not solo or bool(specialist_cost or staff_rows or paid_commissions),
@@ -182,5 +191,5 @@ def finance_dashboard(salon, range_ctx, *, include_current_balances=True):
         "staff_due_total": sum(row["amount"] for row in staff_rows), "staff_due": staff_rows[:5], "all_staff_due": staff_rows,
         "recent_expenses": expenses.order_by("-expense_date", "-pk")[:4],
         "service_rows": sorted(service_rows.values(), key=lambda row: -row["revenue"]),
-        "chart": _chart(receipts, expenses, first, last),
+        "chart": _chart(receipts, expenses, first, last, refunds=chart_refunds),
     }
