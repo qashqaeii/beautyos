@@ -289,3 +289,28 @@
     padding-block: 12px;
   }
 }
+
+
+/* Compact notebook layout: preserve shared header scale and natural scrolling.
+   Use available width for Solo's four KPI cards rather than two stacked rows. */
+@container overview (min-width:760px) {
+  .luna-overview-shell .overview-kpis .dashboard-stat-grid--adaptive:not(.dashboard-stat-grid--finance):has(> :nth-child(4)):not(:has(> :nth-child(5))) {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+  }
+}
+@media(min-width:1024px) and (max-height:700px) {
+  .luna-overview-shell .dashboard-overview {gap:7px}
+  .luna-overview-shell .overview-analytics-grid {gap:7px}
+  .luna-overview-shell .overview-panel {padding:9px 11px}
+  .luna-overview-shell .overview-chart svg {height:88px}
+  .luna-overview-shell .overview-staff-list {margin-top:6px;gap:5px 10px}
+  .luna-overview-shell .overview-staff-list li {min-width:0}
+  .luna-overview-shell .overview-staff-list li > div:first-child {flex-wrap:wrap}
+  .luna-overview-shell .overview-staff-list strong {white-space:normal;overflow-wrap:anywhere}
+  .luna-overview-shell .overview-customer-grid {margin-top:7px}
+}
+@media(max-width:639px) {
+  .luna-overview-shell .overview-panel-head > div {min-width:0;overflow-wrap:anywhere}
+  .luna-overview-shell .overview-panel-head > :is(a,button) {min-height:44px;max-width:100%}
+  .luna-overview-shell .overview-stat-copy {min-width:0}
+}
