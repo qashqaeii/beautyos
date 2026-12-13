@@ -126,3 +126,95 @@ def rebooking_review(*, salon, membership, limit=25):
         row["candidate_slot"]=slots[duration]
     return {"candidates":candidates,"eligible_count":len(best),"profile_ready":True,
             "basis":"service_revisit_review","as_of":today}
+
+
+def cross_sell_review(*, salon, membership, limit=25):
+    """Suggest complementary services using distinct-customer same-day pairs.
+
+    Observed association is not evidence of compatibility or willingness to buy.
+    Only owner-offered active services are included; no automatic sale or SMS.
+    """
+    from collections import Counter, defaultdict
+    from datetime import timedelta
+    from itertools import combinations
+    from apps.staff.models import StaffProfile
+
+    if (not membership or membership.salon_id != salon.pk or not membership.is_active
+            or membership.role != SalonMembership.Role.OWNER
+            or not salon.is_active or not entitlements_for(salon).is_solo):
+        raise PermissionDenied
+    if not isinstance(limit, int) or not 1 <= limit <= 100:
+        raise ValueError("Limit must be between 1 and 100")
+    now = timezone.now()
+    today = timezone.localdate(now)
+    profile = StaffProfile.scoped(salon).filter(membership=membership,guest__isnull=True,
+        is_active=True,is_bookable=True,is_deleted=False).first()
+    if not profile:
+        return {"pairs":[],"candidates":[],"eligible_count":0,"profile_ready":False}
+    services = {s.pk:s for s in profile.services.filter(salon=salon,is_active=True,
+        is_deleted=False,duration_minutes__gt=0,price_toman__gt=0)}
+    history = Appointment.scoped(salon).filter(
+        customer__salon=salon,customer__is_deleted=False,staff__salon=salon,
+        service_id__in=services,status=Appointment.Status.COMPLETED,
+        start_at__gte=now-timedelta(days=180),start_at__lt=now,
+    ).order_by().values_list("customer_id","service_id","start_at")
+    baskets=defaultdict(set)
+    owned=defaultdict(set)
+    latest={}
+    for customer_id,service_id,start in history.iterator(chunk_size=1000):
+        day=timezone.localdate(start)
+        baskets[customer_id,day].add(service_id)
+        owned[customer_id].add(service_id)
+        previous=latest.get(customer_id)
+        if previous is None or (start,service_id)>previous:
+            latest[customer_id]=(start,service_id)
+    service_customers=defaultdict(set)
+    pair_customers=defaultdict(set)
+    for (customer_id,_),items in baskets.items():
+        for service_id in items:
+            service_customers[service_id].add(customer_id)
+        for pair in combinations(sorted(items),2):
+            pair_customers[pair].add(customer_id)
+    pairs=[]
+    by_source=defaultdict(list)
+    for (a,b),customers in pair_customers.items():
+        support=len(customers)
+        if support<3:
+            continue
+        for source,target in ((a,b),(b,a)):
+            base=len(service_customers[source])
+            confidence=support/base
+            if base<5 or confidence<0.25:
+                continue
+            row={"source_id":source,"source_name":services[source].name,
+                 "target_id":target,"target_name":services[target].name,
+                 "shared_customers":support,"source_customers":base,
+                 "observed_share_percent":round(100*confidence,1),
+                 "target_price_toman":services[target].price_toman}
+            pairs.append(row)
+            by_source[source].append(row)
+    rank=lambda r:(-r["observed_share_percent"],-r["shared_customers"],r["source_id"],r["target_id"])
+    pairs.sort(key=rank)
+    for rows in by_source.values():
+        rows.sort(key=rank)
+    from apps.customers.models import Customer
+    upcoming = Appointment.scoped(salon).filter(customer_id=OuterRef("pk"),start_at__gte=now,
+        status__in=[Appointment.Status.PENDING,Appointment.Status.CONFIRMED,Appointment.Status.CHECKED_IN])
+    recent = AutomationMessage.scoped(salon).filter(customer_id=OuterRef("pk"),
+        kind__in=["winback","campaign","birthday"]).filter(
+        Q(status__in=["pending","claimed","unknown"]) |
+        Q(status__in=["accepted","delivered"],attempted_at__gte=now-timedelta(days=30)) |
+        Q(status__in=["accepted","delivered"],attempted_at__isnull=True,created_at__gte=now-timedelta(days=30)))
+    eligible = Customer.scoped(salon).filter(pk__in=latest,is_deleted=False,marketing_consent=True).exclude(phone="").annotate(
+        has_booking=Exists(upcoming),recent_contact=Exists(recent)).filter(has_booking=False,recent_contact=False)
+    candidates=[]
+    for customer_id,name in eligible.order_by("pk").values_list("pk","full_name").iterator(chunk_size=1000):
+        start,source=latest[customer_id]
+        if timezone.localdate(start)<today-timedelta(days=30):
+            continue
+        pair=next((r for r in by_source[source] if r["target_id"] not in owned[customer_id]),None)
+        if pair:
+            candidates.append({**pair,"customer_id":customer_id,"name":name,"last_visit":timezone.localdate(start)})
+    candidates.sort(key=lambda r:(*rank(r),r["customer_id"]))
+    return {"pairs":pairs[:limit],"candidates":candidates[:limit],"eligible_count":len(candidates),
+            "profile_ready":True,"basis":"same_day_distinct_customer_association","as_of":today}
