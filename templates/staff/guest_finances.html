@@ -1,0 +1,53 @@
+{% extends "layouts/app_shell.html" %}
+{% load static format_tags %}
+{% block title %}مالی همکاران مهمان{% endblock %}
+{% block workspace_header %}{% endblock %}
+{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/staff-viewport.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">{% endblock %}
+{% block content %}
+<div class="staff-team-page staff-board-v2 staff-editorial-team">
+<header class="staff-team-page__header">
+<div class="staff-team-page__headline"><span class="staff-team-page__head-icon"><i data-lucide="wallet" aria-hidden="true"></i></span><div class="editorial-directory-copy"><h1 class="staff-team-page__title">مالی همکاران مهمان</h1><p>مانده تعهدات، دریافت اجاره و تاریخچه تسویه</p></div></div>
+<a href="{% url 'staff:guests' %}" class="btn-secondary">همکاران مهمان</a><a href="{% url 'finance:overview' %}" class="btn-secondary">مدیریت مالی</a>
+</header>
+<section class="suite-kpis staff-board-kpis" aria-label="خلاصه مالی">
+<article class="suite-kpi"><span class="suite-icon"><i data-lucide="wallet"></i></span><div><small>مانده دستمزد ثابت</small><strong>{{ totals.fixed_due|fa_money }}</strong><small>تومان</small></div></article>
+<article class="suite-kpi"><span class="suite-icon"><i data-lucide="percent"></i></span><div><small>مانده سهم درصدی</small><strong>{{ totals.commission_due|fa_money }}</strong><small>تومان</small></div></article>
+<article class="suite-kpi"><span class="suite-icon suite-icon--sage"><i data-lucide="hand-coins"></i></span><div><small>مانده اجاره دریافت‌نشده</small><strong>{{ totals.rent_due|fa_money }}</strong><small>تومان</small></div></article>
+<article class="suite-kpi"><span class="suite-icon suite-icon--sage"><i data-lucide="receipt"></i></span><div><small>اجاره دریافت‌شده</small><strong>{{ totals.rent_paid|fa_money }}</strong><small>تومان</small></div></article>
+</section>
+<section class="overview-panel">
+<div class="overview-panel-head"><h2>حضورهای پایان‌یافته در انتظار تأیید مالی</h2></div>
+<p class="text-sm text-ink-secondary">تنها پس از اطمینان از انجام همکاری، تعهد را تأیید کنید. تأیید تعهد به معنی پرداخت وجه نیست.</p>
+<div class="maison-table-wrap"><table class="maison-table"><thead><tr><th>همکار</th><th>تاریخ</th><th>توافق</th><th>مبلغ</th><th>عملیات</th></tr></thead><tbody>
+{% for visit in pending_visits %}<tr><td>{{ visit.guest.name }}</td><td>{{ visit.day|fa_jalali }}</td><td>{{ visit.get_mode_display }}</td><td>{{ visit.amount|fa_money }} تومان</td><td><button class="btn-secondary" type="button" onclick="document.getElementById('guest-recognize-{{ visit.pk }}').showModal()">تأیید تعهد</button></td></tr>{% empty %}<tr><td colspan="5">حضور منتظر تأیید وجود ندارد.</td></tr>{% endfor %}
+</tbody></table></div>
+{% if pending_visits.has_previous %}<a href="{% querystring pending=pending_visits.previous_page_number %}" class="btn-secondary">قبلی</a>{% endif %}{% if pending_visits.has_next %}<a href="{% querystring pending=pending_visits.next_page_number %}" class="btn-secondary">بعدی</a>{% endif %}
+</section>
+{% for visit in pending_visits %}
+<dialog id="guest-recognize-{{ visit.pk }}" class="maison-sheet" aria-label="تأیید تعهد همکاری">
+<header class="sp-more-head"><h2>تأیید تعهد همکاری</h2><button type="button" aria-label="بستن" onclick="this.closest('dialog').close()"><i data-lucide="x"></i></button></header>
+<form method="post" class="space-y-3">{% csrf_token %}<input type="hidden" name="action" value="recognize"><input type="hidden" name="target" value="{{ visit.pk }}"><p>{{ visit.guest.name }} · {{ visit.day|fa_jalali }}</p><p>{{ visit.get_mode_display }}: {{ visit.amount|fa_money }} تومان</p><p class="text-sm text-ink-secondary">تعهد مالی ثبت می‌شود و حضور دیگر قابل لغو نیست.</p><button class="btn-primary" type="submit">تأیید و ثبت تعهد</button><button class="btn-secondary" type="button" onclick="this.closest('dialog').close()">انصراف</button></form>
+</dialog>
+{% endfor %}
+<section class="overview-panel"><div class="overview-panel-head"><h2>دستمزد ثابت و اجاره جایگاه</h2></div>
+<div class="maison-table-wrap"><table class="maison-table"><thead><tr><th>همکار</th><th>نوع</th><th>تعهد</th><th>تسویه‌شده</th><th>مانده</th><th>عملیات</th></tr></thead><tbody>
+{% for row in obligations %}<tr><td>{{ row.visit.guest.name }}<small class="block">{{ row.visit.day|fa_jalali }}</small></td><td>{{ row.get_kind_display }}</td><td>{{ row.amount_toman|fa_money }}</td><td>{{ row.paid|default:0|fa_money }}</td><td>{{ row.balance|fa_money }}</td><td>{% if row.balance %}<button type="button" class="btn-primary" onclick="document.getElementById('guest-payment-{{ row.pk }}').showModal()">{% if row.kind == 'rent' %}ثبت دریافت{% else %}ثبت پرداخت{% endif %}</button>{% else %}تسویه‌شده{% endif %}</td></tr>{% empty %}<tr><td colspan="6">تعهد مالی ثبت نشده است.</td></tr>{% endfor %}
+</tbody></table></div>
+{% if obligations.has_previous %}<a href="{% querystring page=obligations.previous_page_number %}" class="btn-secondary">قبلی</a>{% endif %}{% if obligations.has_next %}<a href="{% querystring page=obligations.next_page_number %}" class="btn-secondary">بعدی</a>{% endif %}
+</section>
+{% for row in obligations %}{% if row.balance %}
+<dialog id="guest-payment-{{ row.pk }}" class="maison-sheet" aria-label="ثبت تسویه همکاری">
+<header class="sp-more-head"><h2>{% if row.kind == 'rent' %}دریافت اجاره{% else %}پرداخت دستمزد{% endif %}</h2><button type="button" aria-label="بستن" onclick="this.closest('dialog').close()"><i data-lucide="x"></i></button></header>
+<form method="post" class="space-y-3">{% csrf_token %}<input type="hidden" name="action" value="payment"><input type="hidden" name="target" value="{{ row.pk }}"><input type="hidden" name="request_key" value="{{ row.request_key }}">
+<p>{{ row.visit.guest.name }} · {{ row.visit.day|fa_jalali }}</p><p>مانده: {{ row.balance|fa_money }} تومان</p>
+<label class="block">مبلغ واقعی (تومان)<input class="input-field" name="amount" inputmode="numeric" value="{{ row.balance }}" required></label><label class="block">توضیحات (اختیاری)<input class="input-field" name="note" maxlength="255"></label>
+<p class="text-xs text-ink-secondary">پس از ثبت، سند را از بخش حساب‌های مالی به حساب مربوط تخصیص دهید.</p><button class="btn-primary" type="submit">ثبت تسویه</button><button class="btn-secondary" type="button" onclick="this.closest('dialog').close()">انصراف</button></form>
+</dialog>{% endif %}{% endfor %}
+<section class="overview-panel"><div class="overview-panel-head"><h2>مانده همکاری درصدی</h2><a href="{% url 'finance:overview' %}?tab=commissions" class="btn-secondary">تسویه پورسانت</a></div>
+<p class="text-sm text-ink-secondary">مانده هر مهمان در همه حضورها، پس از کسر تسویه‌ها و اصلاحات. پرداخت از موتور مشترک پورسانت انجام می‌شود.</p>
+<div class="maison-table-wrap"><table class="maison-table"><thead><tr><th>همکار</th><th>مانده خالص (تومان)</th></tr></thead><tbody>{% for row in commission_rows %}<tr><td>{{ row.staff__display_name }}</td><td>{{ row.balance|fa_money }}</td></tr>{% empty %}<tr><td colspan="2">سهم درصدی باز ثبت نشده است.</td></tr>{% endfor %}</tbody></table></div></section>
+<section class="overview-panel"><div class="overview-panel-head"><h2>تاریخچه پرداخت و دریافت ثابت</h2></div><div class="maison-table-wrap"><table class="maison-table"><thead><tr><th>همکار</th><th>نوع</th><th>مبلغ</th><th>تاریخ ثبت</th><th>توضیح</th></tr></thead><tbody>
+{% for payment in history %}<tr><td>{{ payment.obligation.visit.guest.name }}</td><td>{{ payment.obligation.get_kind_display }}</td><td>{{ payment.amount_toman|fa_money }} تومان</td><td>{{ payment.created_at|fa_jalali }}</td><td>{{ payment.note|default:"—" }}</td></tr>{% empty %}<tr><td colspan="5">پرداخت یا دریافتی ثبت نشده است.</td></tr>{% endfor %}</tbody></table></div>
+{% if history.has_previous %}<a href="{% querystring history=history.previous_page_number %}" class="btn-secondary">قبلی</a>{% endif %}{% if history.has_next %}<a href="{% querystring history=history.next_page_number %}" class="btn-secondary">بعدی</a>{% endif %}
+</section></div>
+{% endblock %}

@@ -7,9 +7,9 @@
 <div class="staff-team-page staff-board-v2 staff-editorial-team" x-data="{guestOpen:{{ guest_open|yesno:'true,false' }},visitOpen:{{ visit_open|yesno:'true,false' }}}" x-effect="document.documentElement.classList.toggle('app-modal-open',guestOpen||visitOpen)" @keydown.escape.window="if(!window.__beautyosJalaliCalendarOpen){guestOpen=false;visitOpen=false}">
 <header class="staff-team-page__header">
 <div class="staff-team-page__headline"><span class="staff-team-page__head-icon"><i data-lucide="handshake" aria-hidden="true"></i></span><div class="editorial-directory-copy"><h1 class="staff-team-page__title">همکاران مهمان</h1><p>ثبت حضور موردی و شرایط همکاری بدون حساب کاربری مستقل</p></div></div>
-<a class="btn-secondary" href="{% url 'staff:list' %}">بازگشت</a><button class="btn-primary" type="button" @click="guestOpen=true">افزودن همکار مهمان</button>
+<a class="btn-secondary" href="{% url 'staff:list' %}">بازگشت</a><a class="btn-secondary" href="{% url 'staff:guest_finances' %}"><i data-lucide="wallet" aria-hidden="true"></i>تسویه همکاری</a><button class="btn-primary" type="button" @click="guestOpen=true">افزودن همکار مهمان</button>
 </header>
-<p class="text-sm text-ink-secondary">در این مرحله حضور و شرایط همکاری ثبت می‌شود؛ رزرو مشتری و ثبت تسویه برای مهمان هنوز فعال نیست.</p>
+<p class="text-sm text-ink-secondary">مدیریت حضور و شرایط همکاری؛ رزرو مشتری برای مهمان هنوز فعال نیست.</p>
 <section class="overview-panel">
 <div class="overview-panel-head"><h2>همکاران ثبت‌شده</h2></div>
 <div class="maison-table-wrap"><table class="maison-table"><thead><tr><th>نام</th><th>تخصص</th><th>خدمات</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>
