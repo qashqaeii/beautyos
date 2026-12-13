@@ -10,7 +10,7 @@ def reconcile_credit(subscription, *, now):
     def result(status, reason, periods=()):
         return {"status":status,"reason":reason,"periods":list(periods),"credit_toman":None,"missing_count":0}
     if not orders:
-        return result("unpaid","no_verified_orders")
+        return result("review","ledger_mismatch") if stored else result("unpaid","no_verified_orders")
     if len(logs)!=len(orders):
         return result("review","history_count_mismatch")
     if subscription.status!="active" or not subscription.starts_at<=now<subscription.ends_at:

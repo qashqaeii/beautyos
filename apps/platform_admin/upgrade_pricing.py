@@ -40,14 +40,16 @@ def simulate_upgrade(*, salon, membership, target_plan_id, now=None):
         credit, reason = 0, "اعتبار زمانی پایان یافته است."
     elif sub.status == SalonSubscription.Status.TRIAL and not orders:
         credit, reason = 0, "دوره آزمایشی بدون پرداخت تأییدشده."
-    elif len(orders) == 1 and sub.status == SalonSubscription.Status.ACTIVE and preview["currently_valid"]:
+    elif len(orders) == 1 and not sub.paid_periods.exists() and sub.status == SalonSubscription.Status.ACTIVE and preview["currently_valid"]:
         order = orders[0]
         # Only the original, uninterrupted paid interval is recoverable.
         logs = list(SubscriptionChangeLog.objects.filter(subscription=sub).order_by("changed_at","pk")[:2])
         if (order.plan_id == sub.plan_id and order.verified_at and order.verified_at <= now
+                and order.provider and order.provider_reference
                 and order.period_days > 0 and order.verified_at == sub.starts_at
                 and sub.ends_at == sub.starts_at + timedelta(days=order.period_days)
                 and len(logs) == 1 and logs[0].source == "verified_provider"
+                and logs[0].new_status == "active"
                 and logs[0].old_ends_at is None and logs[0].new_ends_at == sub.ends_at
                 and logs[0].reason == f"تسویه سفارش اشتراک شماره {order.pk}"):
             credit = prorated_credit(paid_toman=order.amount_toman,start=sub.starts_at,end=sub.ends_at,now=now)

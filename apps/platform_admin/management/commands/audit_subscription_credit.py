@@ -1,7 +1,6 @@
 from collections import Counter
 import json
 from uuid import UUID
-from django.core.management.base import CommandError
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 from apps.platform_admin.models import SalonSubscription

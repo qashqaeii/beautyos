@@ -1,5 +1,6 @@
 """Superuser-only subscription credit evidence workspace; no financial writes."""
 from django.core.paginator import Paginator
+from apps.platform_admin.guards import platform_required
 from django.db.models import Q
 from django.http import HttpResponseNotAllowed
 from django.shortcuts import get_object_or_404, render
@@ -17,6 +18,7 @@ def describe(sub, now):
     return {"subscription":sub,**data,"status_label":STATUS[data["status"]],"reason_label":REASONS.get(data["reason"],"نیازمند بررسی")}
 
 
+@platform_required
 def workspace(request,tabs):
     # Called only through platform_required subscriptions view.
     if request.method!="GET":
