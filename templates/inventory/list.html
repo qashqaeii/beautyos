@@ -59,7 +59,16 @@
   </header>
 
   <section class="suite-kpis suite-kpis--two"><article class="suite-kpi"><span class="suite-icon"><i data-lucide="boxes" aria-hidden="true"></i></span><div><small>اقلام در فهرست فعلی</small><strong>{{ inventory_page.paginator.count|fa_num }}</strong></div></article><article class="suite-kpi"><span class="suite-icon"><i data-lucide="alert-circle" aria-hidden="true"></i></span><div><small>نیازمند تأمین در فهرست فعلی</small><strong>{{ low_count|fa_num }}</strong></div></article></section><p class="text-sm text-ink-secondary">ارزش موجودی فهرست فعلی بر اساس قیمت خرید: {{ stock_value|fa_money }} تومان (اقلام بدون قیمت خرید، صفر لحاظ شده‌اند)</p>
+  {% if solo_inventory %}
+  <nav class="flex flex-wrap items-center gap-2" aria-label="فیلتر وضعیت موجودی">
+    <a class="{% if not stock_filter %}btn-primary{% else %}btn-secondary{% endif %}" href="{% querystring stock=None page=None create=None %}" {% if not stock_filter %}aria-current="true"{% endif %}>همه اقلام</a>
+    <a class="{% if stock_filter == 'reorder' %}btn-primary{% else %}btn-secondary{% endif %}" href="{% querystring stock='reorder' page=None create=None %}" {% if stock_filter == 'reorder' %}aria-current="true"{% endif %}>نیازمند خرید · {{ reorder_count|fa_num }}</a>
+    <a class="{% if stock_filter == 'out' %}btn-primary{% else %}btn-secondary{% endif %}" href="{% querystring stock='out' page=None create=None %}" {% if stock_filter == 'out' %}aria-current="true"{% endif %}>ناموجود · {{ out_count|fa_num }}</a>
+    <a class="{% if stock_filter == 'low' %}btn-primary{% else %}btn-secondary{% endif %}" href="{% querystring stock='low' page=None create=None %}" {% if stock_filter == 'low' %}aria-current="true"{% endif %}>رو به اتمام · {{ low_only_count|fa_num }}</a>
+  </nav>
+  {% endif %}
   <form method="get" class="inventory-page__filters suite-filter-bar" role="search">
+    {% if stock_filter %}<input type="hidden" name="stock" value="{{ stock_filter }}">{% endif %}
     <label class="sr-only" for="inventory-search-input">جست‌وجوی محصول</label>
     <div class="inventory-page__search">
       <i data-lucide="search" class="inventory-page__search-icon" aria-hidden="true"></i>
@@ -83,7 +92,7 @@
         {% endfor %}
       </select>
       <button type="submit" class="btn-secondary">جستجو</button><a href="{% url 'inventory:categories' %}" class="btn-secondary">مدیریت دسته‌ها</a>
-      {% if query or category_key %}
+      {% if query or category_key or stock_filter %}
       <a href="{% url 'inventory:list' %}" class="inventory-page__clear-filter">پاک کردن فیلتر</a>
       {% endif %}
     </div>
