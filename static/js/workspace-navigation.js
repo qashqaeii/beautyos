@@ -5,7 +5,7 @@
   const specialistRoutes = new Set(["/appointments/","/app/my-workspace/","/app/my-workspace/appointments/","/app/my-workspace/customers/","/app/my-workspace/services/","/app/my-workspace/hours/","/app/my-workspace/tasks/","/app/my-workspace/finance/","/app/my-workspace/performance/","/app/my-workspace/services/requests/","/app/my-workspace/requests/"]);
   const shell = () => document.querySelector(".maison-app[data-bo-navigation-context]");
   const eligible = u => u.origin === location.origin && (shell()?.classList.contains("specialist-shell") ? specialistRoutes.has(u.pathname) : routes.has(u.pathname)) && !u.hash;
-  const scriptNames = new Set(["reception-leads.js","reception-operations.js","waitlist-editorial.js","waitlist-time-picker.js","retention-editorial.js","receptionist-workspace.js","reception-dashboard-v4.js","appointment-customer-picker.js","time24-input.js","appointment-deposit-preview.js"]);
+  const scriptNames = new Set(["reception-leads.js","reception-operations.js","waitlist-editorial.js","waitlist-time-picker.js","retention-editorial.js","receptionist-workspace.js","reception-dashboard-v4.js","appointment-customer-picker.js","time24-input.js","appointment-deposit-preview.js","loyalty-overview.js"]);
   const pageScripts = doc => [...doc.head.querySelectorAll("script[src]")].filter(n=>scriptNames.has(new URL(n.src,location.href).pathname.split("/").pop()));
   const loaded = new Set(pageScripts(document).map(n=>n.src));
   let pending = null;

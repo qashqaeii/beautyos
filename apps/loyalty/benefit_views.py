@@ -71,6 +71,10 @@ def referrals(request):
             form.fields["referred"].queryset=Customer.scoped(request.salon).filter(pk=customer.pk,is_deleted=False)
             form.fields["referred"].disabled=True
         form.fields["referrer"].queryset=referrers
+        from apps.loyalty.customer_picker import configure_picker
+        search_url=reverse("loyalty:customer_search")
+        configure_picker(form,"referrer",search_url+"?kind=referrer"+(f"&exclude={customer.pk}" if customer else ""))
+        configure_picker(form,"referred",search_url+"?kind=customer")
     destination=reverse("loyalty:referrals") + (f"?customer={customer.pk}" if customer else "")
     if request.method=="POST" and form.is_valid():
         d=form.cleaned_data
@@ -109,6 +113,9 @@ def vouchers(request):
     if customer:
         form.fields["customer"].queryset = Customer.scoped(request.salon).filter(pk=customer.pk,is_deleted=False)
         form.fields["customer"].disabled = True
+    if is_solo_owner(request):
+        from apps.loyalty.customer_picker import configure_picker
+        configure_picker(form,"customer",reverse("loyalty:customer_search")+"?kind=customer")
     destination = reverse("loyalty:vouchers") + (f"?customer={customer.pk}" if customer else "")
     if request.method=="POST" and action=="create" and form.is_valid():
         d=form.cleaned_data.copy()
