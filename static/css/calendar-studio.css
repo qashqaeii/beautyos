@@ -137,3 +137,6 @@ body.theme-app .maison-app.rh-receptionist.editorial-calendar-shell :is(.appt-mo
  .rh-receptionist.editorial-calendar-shell .cs-kpis article{padding:8px;min-width:0}
  .rh-receptionist.editorial-calendar-shell .cs-kpis article svg{width:22px;height:22px}
 }
+
+/* Dated guest presence is distinct from appointment counts and color dots. */
+.cs-guest-presence-indicator{display:inline-flex;align-items:center;justify-content:center;gap:3px;font-size:10px;color:var(--color-text-secondary,#79564a);line-height:1.25}.cs-guest-presence-indicator svg{width:12px;height:12px;flex:none}

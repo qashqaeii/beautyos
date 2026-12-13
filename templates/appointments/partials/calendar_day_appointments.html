@@ -22,7 +22,7 @@
           <span class="appt-month-day-list__meta">
             <span class="appt-month-day-list__customer">{{ a.customer.full_name }}</span>
             <span class="appt-month-day-list__sep" aria-hidden="true">·</span>
-            <span class="appt-month-day-list__service">{{ a.service.name }}{% if a.staff %} · {{ a.staff.full_display_name }}{% endif %}</span>
+            <span class="appt-month-day-list__service">{{ a.service.name }}{% if a.staff %} · {{ a.staff.full_display_name }}{% if a.staff.guest_id %} (مهمان){% endif %}{% endif %}</span>
           </span>
         </span>
         <span class="appt-month-day-list__status {{ a.status|status_badge }}">{{ a.get_status_display }}</span>

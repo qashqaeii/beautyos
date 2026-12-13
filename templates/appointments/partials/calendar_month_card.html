@@ -67,7 +67,7 @@
               style="--appt-staff-accent: {{ calendar_staff_colors|dict_item:member.pk }}"
               aria-hidden="true"
             ></span>
-            <span class="appt-month-staff-filter__option-text">{{ member.full_display_name }}</span>
+            <span class="appt-month-staff-filter__option-text">{{ member.full_display_name }}{% if member.guest_id %} · مهمان{% endif %}</span>
             {% if selected_staff_id == member.pk %}
             <i data-lucide="check" class="appt-month-staff-filter__check" aria-hidden="true"></i>
             {% endif %}
@@ -119,10 +119,11 @@
       {% if cell.selected_tint %}style="--appt-day-tint: {{ cell.selected_tint }}"{% endif %}
       role="gridcell"
       aria-current="{% if cell.is_selected %}date{% else %}false{% endif %}"
-      aria-label="{{ cell.jd|persian_digits }} {{ jalali_month_name }} {{ jalali_year|persian_digits }}{% if cell.is_today %}، امروز{% endif %}، {{ cell.count|fa_num }} نوبت"
+      aria-label="{{ cell.jd|persian_digits }} {{ jalali_month_name }} {{ jalali_year|persian_digits }}{% if cell.is_today %}، امروز{% endif %}، {{ cell.count|fa_num }} نوبت{% if cell.guest_count %}، {{ cell.guest_count|fa_num }} حضور مهمان{% endif %}"
     >
       <span class="appt-month-card__day-num tabular-nums">{{ cell.jd|persian_digits }}</span>
       {% if cell.count or cell.is_selected %}<span class="cs-day-count">{{ cell.count|fa_num }} نوبت</span>{% endif %}
+      {% if cell.guest_count %}<span class="cs-guest-presence-indicator" title="حضور مهمان"><i data-lucide="handshake" aria-hidden="true"></i>{{ cell.guest_count|fa_num }}</span>{% endif %}
       {% if cell.dots or cell.dots_extra %}
       <span class="appt-month-card__dots" aria-hidden="true">
         {% for dot in cell.dots %}

@@ -3,7 +3,7 @@
 {% block title %}تقویم {{ jalali_year|persian_digits }} · BeautyOS{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/editorial-calendar.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">
-<link rel="stylesheet" href="{% static 'css/calendar-studio.css' %}?v=rose3">
+<link rel="stylesheet" href="{% static 'css/calendar-studio.css' %}?v=rose4">
 {% if can_book_appointment and appointment_form %}
 <script defer src="{% static 'js/appointment-customer-picker.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
 <script defer src="{% static 'js/time24-input.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
@@ -50,6 +50,7 @@
     {% include "appointments/partials/calendar_day_appointments.html" %}
   </div>
 
+  {% include "appointments/partials/guest_presence.html" with presence_rows=guest_day_presence %}
   {% if can_book_appointment and appointment_form %}
   {% include "appointments/partials/appointment_booking_modal.html" %}
   {% endif %}

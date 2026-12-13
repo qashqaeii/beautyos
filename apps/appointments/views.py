@@ -166,7 +166,12 @@ def calendar_day(request):
         else:
             calendar_staff_qs = calendar_staff_qs.none()
 
-    calendar_staff = list(calendar_staff_qs.select_related("membership__user").order_by("display_name"))
+    from apps.salons.entitlements import entitlements_for
+    if membership.role == SalonMembership.Role.OWNER and entitlements_for(request.salon).is_solo:
+        from apps.staff.models import GuestVisit
+        guest_ids = GuestVisit.scoped(request.salon).filter(day__range=(month_start, month_end), cancelled=False, guest__salon=request.salon).values("guest_id")
+        calendar_staff_qs = calendar_staff_qs | StaffProfile.scoped(request.salon).filter(guest_id__in=guest_ids, is_deleted=False)
+    calendar_staff = list(calendar_staff_qs.select_related("membership__user", "guest").distinct().order_by("display_name"))
     colors_by_staff = staff_color_map(calendar_staff)
 
     selected_staff = None
@@ -208,13 +213,17 @@ def calendar_day(request):
         selected_staff_color=selected_staff_color,
     )
 
+    from apps.staff.guest_calendar import guest_calendar_context
+    guest_ctx = guest_calendar_context(request, month_start, month_end, selected_day, filter_staff_id)
     for cell in calendar_month["cells"]:
         if not cell["pad"]:
             cell["count"] = day_counts[cell["gregorian"]]
+            cell["guest_count"] = guest_ctx.get("guest_presence_counts", {}).get(cell["gregorian"], 0)
     today_year, today_month, today_day = (int(part) for part in to_jalali(today).split("/"))
     weekday_names = ("دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه", "یکشنبه")
     calendar_today_label = f"{weekday_names[today.weekday()]} {today_day} {JALALI_MONTH_NAMES_FA[today_month - 1]} {today_year}"
     ctx = {
+        **guest_ctx,
         "calendar_today_label": calendar_today_label,
         "calendar_month_total": len(month_appointments),
         "calendar_day_total": len(day_appointments),
@@ -247,7 +256,7 @@ def calendar_day(request):
         "staff_filter_queries": {s.pk: calendar_query(staff_id=s.pk) for s in calendar_staff},
     }
     booking_form = getattr(request, "booking_form_override", None)
-    if can_book and (membership.role in (SalonMembership.Role.RECEPTIONIST, SalonMembership.Role.SPECIALIST) or request.GET.get("book") == "1" or booking_form is not None):
+    if can_book and (membership.role in (SalonMembership.Role.RECEPTIONIST, SalonMembership.Role.SPECIALIST) or guest_ctx.get("guest_calendar") or request.GET.get("book") == "1" or booking_form is not None):
         ctx.update(
             appointment_booking_context(
                 request,
@@ -293,10 +302,17 @@ def calendar_week(request):
         staff_list = staff_list.filter(pk=profile.pk) if profile and profile.salon_id == request.salon.pk else staff_list.none()
     today = timezone.localdate()
     hours = list(range(8, 22))
+    from apps.staff.guest_calendar import guest_calendar_context
+    try:
+        guest_staff_id = int(request.GET.get("staff", ""))
+    except (ValueError, TypeError):
+        guest_staff_id = None
+    guest_ctx = guest_calendar_context(request, days[0], days[-1], staff_id=guest_staff_id)
     return render(
         request,
         "appointments/calendar_week.html",
         {
+            **guest_ctx,
             "week_start": week_start,
             "week_end": days[-1],
             "days": days,

@@ -1,0 +1,16 @@
+{% load format_tags %}
+{% if presence_rows %}
+<section class="premium-card p-3" aria-label="حضور همکاران مهمان">
+  <h2 class="text-sm font-semibold flex items-center gap-2"><i data-lucide="handshake" aria-hidden="true"></i>حضور همکاران مهمان</h2>
+  <div class="divide-y divide-line">
+    {% for row in presence_rows %}
+    <div class="py-3 flex flex-wrap items-center justify-between gap-2">
+      <div><strong class="text-sm">{{ row.visit.guest.name }}</strong><p class="text-xs text-ink-secondary">{{ row.visit.start_time|time:"H:i"|fa_num }} تا {{ row.visit.end_time|time:"H:i"|fa_num }}</p></div>
+      <div class="text-xs text-ink-secondary">{% if row.visit.guest.is_active %}{{ row.free_minutes|fa_num }} دقیقه ظرفیت زمانی باقی‌مانده{% else %}پایان همکاری{% endif %}</div>
+      {% if not guest_booking_released %}<span class="text-xs text-ink-muted">حضور ثبت‌شده · رزرو هنوز فعال نیست</span>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  <a class="btn-secondary text-xs" href="{% url 'staff:guests' %}">مدیریت حضورها</a>
+</section>
+{% endif %}

@@ -1,5 +1,5 @@
 {% extends "layouts/app_shell.html" %}
-{% load appointment_tags %}
+{% load appointment_tags tz %}
 {% block page_title %}برنامه نوبت‌ها{% endblock %}
 {% block page_subtitle %}نمای هفتگی · {{ week_start|fa_jalali }} تا {{ week_end|fa_jalali }}{% endblock %}
 {% block content %}
@@ -44,13 +44,13 @@
       {% for day in days %}
       <div class="min-h-[3.25rem] bg-surface p-1">
         {% for a in by_day|dict_item:day %}
-        {% if a.start_at.hour == hour %}
+        {% with local_start=a.start_at|localtime %}{% if local_start.hour == hour %}
         <a href="{% url 'appointments:detail' pk=a.pk %}" class="mb-1 block rounded-lg border border-line bg-accent-soft/50 px-2 py-1 text-[10px] hover:border-accent/40">
           <span class="font-semibold text-espresso">{{ a.start_at|fa_time }}</span>
-          <span class="block truncate">{{ a.customer.full_name }}</span>
+          <span class="block truncate">{{ a.customer.full_name }}{% if a.staff.guest_id %} · {{ a.staff.full_display_name }} (مهمان){% endif %}</span>
           <span class="{{ a.status|status_badge }} mt-0.5 scale-90">{{ a.get_status_display }}</span>
         </a>
-        {% endif %}
+        {% endif %}{% endwith %}
         {% endfor %}
       </div>
       {% endfor %}
@@ -80,7 +80,7 @@
           <span class="font-medium text-espresso">{{ a.start_at|time:"H:i" }} · {{ a.customer.full_name }}</span>
           <span class="{{ a.status|status_badge }}">{{ a.get_status_display }}</span>
         </a>
-        <p class="mt-1 text-xs text-ink-muted">{{ a.service.name }}</p>
+        <p class="mt-1 text-xs text-ink-muted">{{ a.service.name }}{% if a.staff.guest_id %} · {{ a.staff.full_display_name }} (مهمان){% endif %}</p>
       </li>
       {% endfor %}
     </ul>
@@ -90,4 +90,5 @@
   {% endfor %}
   {% if not days %}<p class="text-sm text-ink-muted">بدون نوبت در این هفته</p>{% endif %}
 </div>
+{% if guest_calendar %}<div class="space-y-3">{% for day in days %}{% with presence_rows=guest_presence_by_day|dict_item:day %}{% if presence_rows %}<h3 class="text-sm font-semibold">{{ day|fa_jalali }}</h3>{% include "appointments/partials/guest_presence.html" %}{% endif %}{% endwith %}{% endfor %}</div>{% endif %}
 {% endblock %}

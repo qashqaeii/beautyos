@@ -31,6 +31,8 @@ def guests(request):
                 guest.salon = salon
                 guest.save()
                 guest_form.save_m2m()
+                from apps.staff.guest_booking import prepare_guest_profile
+                prepare_guest_profile(salon=salon, guest_id=guest.pk)
                 messages.success(request, "همکار مهمان ثبت شد.")
                 return redirect("staff:guests")
             if action == "visit" and visit_form.is_valid():
@@ -40,6 +42,8 @@ def guests(request):
                         start_time__lt=data["end_time"], end_time__gt=data["start_time"]).exists():
                     visit_form.add_error(None, "این بازه با حضور دیگری برای همین همکار تداخل دارد.")
                 else:
+                    from apps.staff.guest_booking import prepare_guest_profile
+                    prepare_guest_profile(salon=salon, guest_id=guest.pk)
                     GuestVisit.objects.create(salon=salon, **data)
                     messages.success(request, "زمان حضور ثبت شد.")
                     return redirect("staff:guests")
@@ -59,6 +63,8 @@ def guests(request):
                 else:
                     guest.is_active = False
                     guest.save(update_fields=["is_active", "updated_at"])
+                    from apps.staff.models import StaffProfile
+                    StaffProfile.scoped(salon).filter(guest=guest).update(is_active=False, is_bookable=False)
                 return redirect("staff:guests")
     return render(request, "staff/guests.html", {
         "guest_form": guest_form, "visit_form": visit_form,
