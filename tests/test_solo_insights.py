@@ -223,3 +223,46 @@ def test_guest_insights_separates_visit_value_and_recorded_cash(salon, salon_b):
     assert not guest_insights(salon=salon_b,first=day,last=day)["guests"]
     with pytest.raises(ValueError):
         guest_insights(salon=salon,first=day,last=timezone.localdate()+timedelta(days=1))
+
+
+@pytest.mark.django_db
+def test_revenue_forecast_history_guard_and_weekday_scenarios(salon, salon_b, owner_membership):
+    from uuid import uuid4
+    from apps.dashboard.solo_insights import revenue_forecast
+    from apps.dashboard.role_services import day_bounds
+    from apps.finance.models import Payment, Refund
+
+    today = timezone.localdate()
+    customer = Customer.objects.create(salon=salon, full_name="مشتری پیش‌بینی", phone="+989121115517")
+    other = Customer.objects.create(salon=salon_b, full_name="مشتری دیگر", phone="+989121115518")
+    assert not revenue_forecast(salon=salon)["sufficient_history"]
+    for offset in range(1,57):
+        day = today-timedelta(days=offset)
+        start,_ = day_bounds(day)
+        receipt = Payment.objects.create(salon=salon,customer=customer,
+            total_amount_toman=100000,paid_amount_toman=100000,status=Payment.Status.PAID)
+        Payment.objects.filter(pk=receipt.pk).update(created_at=start+timedelta(hours=10))
+        refund = Refund.objects.create(salon=salon,payment=receipt,request_key=uuid4(),
+            amount_toman=10000,reason="استرداد آزمایشی")
+        Refund.objects.filter(pk=refund.pk).update(created_at=start+timedelta(hours=11))
+    Payment.objects.create(salon=salon_b,customer=other,total_amount_toman=900000,
+        paid_amount_toman=900000,status=Payment.Status.PAID)
+    staff,_ = StaffProfile.objects.get_or_create(salon=salon,membership=owner_membership)
+    service = Service.objects.create(salon=salon,name="خدمت آینده",duration_minutes=30,price_toman=500000)
+    start,_ = day_bounds(today+timedelta(days=1))
+    for status,hour in ((Appointment.Status.CONFIRMED,10),(Appointment.Status.CANCELLED,11)):
+        at=start+timedelta(hours=hour)
+        Appointment.objects.create(salon=salon,staff=staff,service=service,customer=customer,
+            start_at=at,end_at=at+timedelta(minutes=30),status=status,price_toman=500000)
+    result=revenue_forecast(salon=salon)
+    assert result["sufficient_history"] and result["data_support"]=="substantial"
+    assert result["receipt_days"]==56 and result["observed_weeks"]==8
+    assert result["trend_percent"]==0
+    for horizon in result["horizons"]:
+        expected=90000*horizon["days"]
+        assert horizon["net_receipt_scenarios"]==dict.fromkeys(("conservative","baseline","optimistic"),expected)
+        assert horizon["future_booking_count"]==1
+        assert horizon["future_booked_value"]==500000
+    assert revenue_forecast(salon=salon_b)["horizons"][0]["net_receipt_scenarios"] is None
+    with pytest.raises(ValueError):
+        revenue_forecast(salon=salon,as_of=today-timedelta(days=1))
