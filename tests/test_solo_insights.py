@@ -174,3 +174,52 @@ def test_capacity_insights_clips_hours_merges_bookings_and_excludes_leave(salon,
         capacity_insights(salon=salon_b,staff_id=staff.pk,first=day,last=day)
     with pytest.raises(ValueError):
         capacity_insights(salon=salon,staff_id=staff.pk,first=day,last=day+timedelta(days=92))
+
+
+@pytest.mark.django_db
+def test_guest_insights_separates_visit_value_and_recorded_cash(salon, salon_b):
+    from datetime import time
+    from uuid import uuid4
+    from apps.dashboard.solo_insights import guest_insights
+    from apps.dashboard.role_services import day_bounds
+    from apps.staff.models import GuestProvider, GuestVisit, GuestVisitObligation, GuestVisitPayment
+    from apps.commissions.models import CommissionEntry
+
+    day = timezone.localdate()-timedelta(days=2)
+    guest = GuestProvider.objects.create(salon=salon,name="همکار")
+    profile = StaffProfile.objects.create(salon=salon,guest=guest,is_bookable=False)
+    service = Service.objects.create(salon=salon,name="خدمت مهمان",duration_minutes=30,price_toman=500000)
+    customer = Customer.objects.create(salon=salon,full_name="مشتری مهمان",phone="+989121115516")
+    start,_ = day_bounds(day)
+    for index,mode in enumerate(("percent","fixed","rent")):
+        visit = GuestVisit.objects.create(salon=salon,guest=guest,day=day,
+            start_time=time(9+index*2),end_time=time(11+index*2),
+            mode=mode,amount=30 if mode=="percent" else 100000)
+        at = start+timedelta(hours=9+index*2)
+        appt = Appointment.objects.create(salon=salon,guest_visit=visit,staff=profile,
+            service=service,customer=customer,start_at=at,end_at=at+timedelta(minutes=30),
+            status=Appointment.Status.COMPLETED,price_toman=500000)
+        CommissionEntry.objects.update_or_create(appointment=appt,defaults={
+            "salon":salon,"staff":profile,"base_amount_toman":500000,
+            "commission_amount_toman":150000 if mode=="percent" else 0,
+            "status":CommissionEntry.Status.RECOGNIZED})
+        if mode!="percent":
+            obligation = GuestVisitObligation.objects.create(salon=salon,visit=visit,
+                kind=mode,amount_toman=100000)
+            GuestVisitPayment.objects.create(salon=salon,obligation=obligation,
+                request_key=uuid4(),amount_toman=40000)
+    GuestVisit.objects.create(salon=salon,guest=guest,day=day,start_time=time(16),
+        end_time=time(17),mode="fixed",amount=100000,cancelled=True)
+    result = guest_insights(salon=salon,first=day,last=day)
+    assert len(result["visits"])==3
+    assert result["guests"][0]["scheduled_minutes"]==360
+    assert result["guests"][0]["completed_services"]==3
+    assert result["modes"]["percent"]["commission_cost"]==150000
+    assert result["modes"]["fixed"]["fixed_due"]==60000
+    assert result["modes"]["rent"]["rent_received"]==40000
+    assert result["modes"]["rent"]["rent_due"]==60000
+    assert result["modes"]["rent"]["booked_service_value"]==500000
+    assert result["guests"][0]["missing_commission_count"]==0
+    assert not guest_insights(salon=salon_b,first=day,last=day)["guests"]
+    with pytest.raises(ValueError):
+        guest_insights(salon=salon,first=day,last=timezone.localdate()+timedelta(days=1))
