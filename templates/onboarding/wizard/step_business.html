@@ -1,10 +1,32 @@
 {% extends "onboarding/wizard/base.html" %}
 {% block title %}اطلاعات اولیه · {{ BEAUTYOS_PRODUCT_NAME }}{% endblock %}
 {% block wizard_heading %}اطلاعات اولیه سالن{% endblock %}
-{% block wizard_subtitle %}نام سالن زیبایی خود را وارد کنید تا فضای مدیریت سالن آماده شود.{% endblock %}
+{% block wizard_subtitle %}نوع فعالیت و نام سالن زیبایی خود را مشخص کنید تا فضای مدیریت مناسب شما آماده شود.{% endblock %}
 {% block wizard_form %}
 <form method="post" class="space-y-5" id="onboarding-step-form">
   {% csrf_token %}
+  {% if form.workspace_tier %}
+  <fieldset class="solo-tier-picker">
+    <legend>چطور فعالیت می‌کنید؟</legend>
+    <div class="solo-tier-picker__grid">
+      <label class="solo-tier-picker__card">
+        <input type="radio" name="workspace_tier" value="solo" required {% if form.workspace_tier.value == "solo" %}checked{% endif %}>
+        <i data-lucide="user-round" aria-hidden="true"></i><strong>سالن زیبایی شخصی</strong>
+        <span>خودم خدمات زیبایی ارائه می‌دهم و نوبت‌ها، مشتریان، درآمد و مواد مصرفی‌ام را مدیریت می‌کنم.</span>
+      </label>
+      <label class="solo-tier-picker__card">
+        <input type="radio" name="workspace_tier" value="salon" required {% if form.workspace_tier.value == "salon" %}checked{% endif %}>
+        <i data-lucide="users-round" aria-hidden="true"></i><strong>سالن زیبایی تیمی</strong>
+        <span>با متخصصان یا منشی فعالیت می‌کنم و امور تیم، پذیرش و پورسانت را مدیریت می‌کنم.</span>
+      </label>
+    </div>
+    {% if form.workspace_tier.errors %}<p class="text-xs text-coral" role="alert">{{ form.workspace_tier.errors.0 }}</p>{% endif %}
+    <p class="field-hint">امکان ارتقا از سالن شخصی به سالن تیمی در آینده وجود دارد.</p>
+  </fieldset>
+  <style>
+  .solo-tier-picker{border:0;padding:0;margin:0;min-width:0}.solo-tier-picker legend{font-weight:700;margin-bottom:10px}.solo-tier-picker__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.solo-tier-picker__card{position:relative;display:grid;align-content:start;gap:8px;min-width:0;padding:15px 12px;border:1px solid #e4d5ce;background:#fffaf7;border-radius:14px;cursor:pointer;color:#61463e;line-height:1.8}.solo-tier-picker__card input{position:absolute;inset-inline-end:12px;top:14px;accent-color:#90645b;width:18px;height:18px}.solo-tier-picker__card svg{width:26px;height:26px;color:#956b61}.solo-tier-picker__card strong{font-size:.92rem}.solo-tier-picker__card span{font-size:.78rem;color:#77635c}.solo-tier-picker__card:has(input:checked){border-color:#956b61;background:#f4e5de;box-shadow:0 0 0 1px #956b61}.solo-tier-picker__card:has(input:focus-visible){outline:2px solid #956b61;outline-offset:3px}@media(max-width:480px){.solo-tier-picker__grid{grid-template-columns:minmax(0,1fr)}}
+  </style>
+  {% endif %}
   <div class="public-auth-field">
     <label for="id_name">{{ form.name.label }}</label>
     {{ form.name }}

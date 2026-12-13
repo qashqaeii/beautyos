@@ -31,7 +31,10 @@ def entitlements_for(salon):
     if salon is None:
         return SALON
     subscription = SalonSubscription.objects.filter(salon=salon).select_related("plan").first()
-    return SOLO if subscription and subscription.plan.product_tier == "solo" else SALON
+    # A real subscription always wins. Before purchase, honor the immutable
+    # onboarding choice without inventing a paid or trial subscription.
+    tier = subscription.plan.product_tier if subscription else salon.workspace_tier
+    return SOLO if tier == "solo" else SALON
 
 
 def validate_solo_eligibility(salon):

@@ -20,6 +20,7 @@ from apps.staff.models import StaffProfile, StaffWorkHours
 SESSION_SALON_KEY = "onboarding_salon_id"
 SESSION_BUSINESS_TYPE = "onboarding_business_type"
 SESSION_SALON_NAME = "onboarding_salon_name"
+SESSION_WORKSPACE_TIER = "onboarding_workspace_tier"
 SESSION_CUSTOM_SERVICES = "onboarding_custom_services"
 
 WIZARD_STEP_LABELS = (
@@ -60,7 +61,14 @@ def apply_business_defaults(salon: Salon, business_type: str) -> None:
 
 
 @transaction.atomic
-def create_salon_for_owner(user, *, name, slug, public_phone, city, address, tagline, description, business_type, logo=None):
+def create_salon_for_owner(user, *, name, slug, public_phone, city, address, tagline, description, business_type, logo=None, workspace_tier=Salon.WorkspaceTier.SALON):
+    if workspace_tier not in Salon.WorkspaceTier.values:
+        raise ValidationError("نوع سالن معتبر نیست.")
+    # Serialize initial onboarding for the same account across tabs.
+    from apps.accounts.models import User
+    User.objects.select_for_update().get(pk=user.pk)
+    if SalonMembership.objects.filter(user=user, is_active=True).exists():
+        raise ValidationError("حساب شما قبلاً به یک سالن متصل شده است.")
     salon = Salon(
         name=name,
         slug=slugify(slug) if slug else "",
@@ -70,6 +78,7 @@ def create_salon_for_owner(user, *, name, slug, public_phone, city, address, tag
         tagline=tagline or "",
         description=description or "",
         business_type=business_type,
+        workspace_tier=workspace_tier,
         is_accepting_bookings=False,
     )
     if logo:

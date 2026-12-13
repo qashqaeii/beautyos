@@ -78,7 +78,8 @@ class OnboardingWizardView(View):
         # Previous guard redirected its GET straight back to step 1, trapping
         # every first-time user in an onboarding loop.
         if salon is None:
-            if step == 2 and not (request.session.get(ow.SESSION_SALON_NAME) or "").strip():
+            if step == 2 and (not (request.session.get(ow.SESSION_SALON_NAME) or "").strip()
+                              or request.session.get(ow.SESSION_WORKSPACE_TIER) not in Salon.WorkspaceTier.values):
                 return self._step_redirect(request, step=1)
             if 3 <= step <= WIZARD_STEPS_TOTAL:
                 return self._step_redirect(request, step=1)
@@ -97,7 +98,7 @@ class OnboardingWizardView(View):
 
         if step == 1:
             form = OnboardingBusinessTypeForm(
-                initial={"name": salon_name}
+                initial={"name": salon_name, "workspace_tier": request.session.get(ow.SESSION_WORKSPACE_TIER)}, salon=salon
             )
         elif step == 2:
             form = (
@@ -141,11 +142,13 @@ class OnboardingWizardView(View):
         hours_errors = None
 
         if step == 1:
-            form = OnboardingBusinessTypeForm(request.POST)
+            form = OnboardingBusinessTypeForm(request.POST, salon=salon)
             if form.is_valid():
                 # The onboarding flow is women-only; ignore client-supplied business_type.
                 request.session[ow.SESSION_BUSINESS_TYPE] = Salon.BusinessType.BEAUTY_WOMEN
                 request.session[ow.SESSION_SALON_NAME] = form.cleaned_data["name"]
+                if salon is None:
+                    request.session[ow.SESSION_WORKSPACE_TIER] = form.cleaned_data["workspace_tier"]
                 if salon:
                     salon.name = form.cleaned_data["name"]
                     salon.save(update_fields=["name", "updated_at"])
@@ -181,6 +184,7 @@ class OnboardingWizardView(View):
                                 description=form.cleaned_data.get("description", ""),
                                 business_type=business_type,
                                 logo=form.cleaned_data.get("logo"),
+                                workspace_tier=request.session[ow.SESSION_WORKSPACE_TIER],
                             )
                         request.session[ow.SESSION_SALON_KEY] = str(salon.id)
                         request.session["active_salon_id"] = str(salon.id)
@@ -263,6 +267,7 @@ class OnboardingWizardView(View):
                 request.session.pop(ow.SESSION_SALON_KEY, None)
                 request.session.pop(ow.SESSION_BUSINESS_TYPE, None)
                 request.session.pop(ow.SESSION_SALON_NAME, None)
+                request.session.pop(ow.SESSION_WORKSPACE_TIER, None)
                 return redirect("dashboard:home")
             if entitlements_for(salon).is_solo:
                 missing_step = ow.solo_setup_missing_step(salon, request.user)
@@ -272,6 +277,7 @@ class OnboardingWizardView(View):
             request.session.pop(ow.SESSION_SALON_KEY, None)
             request.session.pop(ow.SESSION_BUSINESS_TYPE, None)
             request.session.pop(ow.SESSION_SALON_NAME, None)
+            request.session.pop(ow.SESSION_WORKSPACE_TIER, None)
             return redirect("dashboard:home")
 
         ctx = self._base_context(request, step, salon, form)
@@ -286,7 +292,7 @@ class OnboardingWizardView(View):
 
     def _base_context(self, request, step, salon, form):
         salon_name = request.session.get(ow.SESSION_SALON_NAME) or (salon.name if salon else "")
-        solo = entitlements_for(salon).is_solo
+        solo = entitlements_for(salon).is_solo if salon else request.session.get(ow.SESSION_WORKSPACE_TIER) == Salon.WorkspaceTier.SOLO
         return {
             "solo_setup": solo,
             "step": step,

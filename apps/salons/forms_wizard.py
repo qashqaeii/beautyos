@@ -11,11 +11,19 @@ from apps.staff.models import StaffProfile
 
 
 class OnboardingBusinessTypeForm(PersianForm):
+    workspace_tier = forms.ChoiceField(label="نوع سالن", choices=Salon.WorkspaceTier.choices, widget=forms.RadioSelect)
+
     name = forms.CharField(
         label="نام سالن",
         max_length=120,
         widget=forms.TextInput(attrs={"class": "input-field", "autocomplete": "organization"}),
     )
+    def __init__(self, *args, salon=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        if salon is not None:
+            # Changing tier on an existing salon belongs to the subscription flow.
+            self.fields.pop("workspace_tier")
+
     def clean_name(self):
         value = (self.cleaned_data.get("name") or "").strip()
         if not value:
