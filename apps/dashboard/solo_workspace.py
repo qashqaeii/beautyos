@@ -32,6 +32,10 @@ def render_solo_workspace(request, ctx):
         "solo_tasks": tasks,
         "solo_booking_url": reverse("appointments:create") + "?day=" + day.isoformat(),
     })
+    # Today's actionable suggestions only; historical calendar navigation stays light.
+    if ready and salon.is_active and day == timezone.localdate():
+        from apps.retention.solo_growth import daily_growth_review
+        ctx["solo_daily_growth"] = daily_growth_review(salon=salon, membership=request.membership)
     from apps.appointments.booking import appointment_booking_context, appointment_booking_form
     override = getattr(request, "booking_form_override", None)
     if ready or override is not None:
