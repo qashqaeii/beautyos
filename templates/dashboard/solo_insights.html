@@ -1,19 +1,20 @@
 {% extends "layouts/app_shell.html" %}
-{% load static format_tags %}
+{% load static format_tags l10n %}
 {% block title %}تحلیل کسب‌وکار · {{ active_salon.name }}{% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="{% static 'css/luna-overview.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">{% endblock %}
+{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/solo-insights.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">{% endblock %}
 {% block shell_modifier %}luna-overview-shell{% endblock %}
 {% block page_eyebrow %}مدیریت کسب‌وکار مستقل{% endblock %}
 {% block page_title %}تحلیل کسب‌وکار{% endblock %}
 {% block page_subtitle %}شناخت عملکرد، فرصت‌های رشد و تصمیم‌گیری بر اساس اطلاعات ثبت‌شده{% endblock %}
 {% block page_actions %}<a class="btn-secondary" href="{% url 'dashboard:home' %}">میز کار من</a>{% endblock %}
 {% block content %}
-<div class="dashboard-overview">
-<section class="overview-panel" aria-labelledby="insights-range">
+<div class="dashboard-overview solo-insights">
+<section class="overview-panel" aria-labelledby="insights-range"><div class="bi-range">
 <div class="overview-panel-head"><div><h2 id="insights-range">بازه تحلیل</h2><p>{{ first|fa_jalali }} تا {{ last|fa_jalali }} · بدون روز جاری</p></div></div>
 <nav class="flex flex-wrap gap-2" aria-label="بازه گزارش">
 {% for key,label in periods %}<a href="?period={{ key }}" class="{% if period == key %}btn-primary{% else %}btn-secondary{% endif %}" {% if period == key %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
-</nav>
+</nav></div>
 </section>
 <section class="overview-kpis" aria-labelledby="insights-kpis">
 <div class="overview-section-heading"><h2 id="insights-kpis">خلاصه عملکرد</h2></div>
@@ -21,26 +22,26 @@
 {% include "partials/dashboard_stat_mini.html" with icon="wallet" label="دریافتی خالص" stat_key="bi_net" anim_value=financial.metrics.net_received.current animate_money=True suffix="تومان" featured=True stat_index=1 %}
 {% include "partials/dashboard_stat_mini.html" with icon="chart-no-axes-combined" label="سود عملیاتی تخمینی" stat_key="bi_profit" anim_value=financial.metrics.operating_estimate.current animate_money=True suffix="تومان" stat_index=2 %}
 {% include "partials/dashboard_stat_mini.html" with icon="calendar-check" label="خدمات انجام‌شده" stat_key="bi_completed" anim_value=performance.totals.completed stat_index=3 %}
-{% include "partials/dashboard_stat_mini.html" with icon="users" label="نرخ بازگشت مشتری" stat_key="bi_repeat" anim_value=customers.repeat_rate suffix="٪" allow_missing=True stat_index=4 %}
+{% include "partials/dashboard_stat_mini.html" with icon="users" label="نرخ بازگشت مشتری" scope_label="در یک سال اخیر" stat_key="bi_repeat" anim_value=customers.repeat_rate suffix="٪" allow_missing=True stat_index=4 %}
 </div>
 </section>
 <section class="overview-panel" aria-labelledby="insights-advisor">
 <div class="overview-panel-head"><div><h2 id="insights-advisor"><i data-lucide="sparkles" aria-hidden="true"></i>مشاور کسب‌وکار</h2><p>پیشنهادهای مبتنی بر قواعد و داده؛ بدون اقدام خودکار</p></div></div>
-<div class="space-y-3">{% for action in advice.actions %}<article class="overview-panel"><div class="overview-panel-head"><div><h3>{{ action.title }}</h3><p>{{ action.description }}</p></div><span class="text-sm">{% if action.priority == 1 %}اولویت بالا{% elif action.priority == 2 %}مهم{% else %}فرصت بررسی{% endif %}</span></div><a href="{{ action.url }}" class="btn-secondary">بررسی</a></article>{% empty %}<p class="text-sm text-ink-secondary">در حال حاضر پیشنهاد ویژه‌ای وجود ندارد.</p>{% endfor %}</div>
+<div class="space-y-3">{% for action in advice.actions %}<article class="bi-action"><div class="bi-action-copy"><h3>{{ action.title }}</h3><p>{{ action.description }}</p><span class="bi-priority">{% if action.priority == 1 %}اولویت بالا{% elif action.priority == 2 %}مهم{% else %}فرصت بررسی{% endif %}</span></div><a href="{{ action.url }}" class="btn-secondary">بررسی</a></article>{% empty %}<p class="text-sm text-ink-secondary">در حال حاضر پیشنهاد ویژه‌ای وجود ندارد.</p>{% endfor %}</div>
 </section>
 <div class="overview-analytics-grid">
 <section class="overview-panel"><div class="overview-panel-head"><div><h2>روند مالی</h2><p>دریافتی ناخالص و هزینه ثبت‌شده</p></div></div>
-{% if financial.chart.has_data %}<svg viewBox="0 0 400 140" width="100%" role="img" aria-label="نمودار دریافتی و هزینه"><polyline points="{{ financial.chart.received_points }}" fill="none" stroke="#987461" stroke-width="3"/><polyline points="{{ financial.chart.expense_points }}" fill="none" stroke="#789486" stroke-width="3"/></svg><p class="text-sm">قهوه‌ای: دریافتی · سبز: هزینه</p>{% else %}<p>داده مالی کافی ثبت نشده است.</p>{% endif %}
+{% if financial.chart.has_data %}<svg class="bi-chart" viewBox="0 0 400 140" width="100%" role="img" aria-label="نمودار دریافتی و هزینه"><polyline points="{{ financial.chart.received_points }}" fill="none" stroke="#987461" stroke-width="3"/><polyline points="{{ financial.chart.expense_points }}" fill="none" stroke="#789486" stroke-width="3"/></svg><p class="text-sm">قهوه‌ای: دریافتی · سبز: هزینه</p>{% else %}<p>داده مالی کافی ثبت نشده است.</p>{% endif %}
 <div class="maison-table-wrap"><table class="maison-table"><thead><tr><th>شاخص</th><th>این دوره</th><th>دوره قبل</th></tr></thead><tbody>{% for item in finance_rows %}<tr><td>{{ item.label }}</td><td>{{ item.metric.current|fa_money }}</td><td>{{ item.metric.previous|fa_money }}</td></tr>{% endfor %}</tbody></table></div>
 <p class="text-sm text-ink-secondary">مبالغ به تومان؛ سود عملیاتی برآورد است و معادل مانده نقدی نیست.</p></section>
 <section class="overview-panel"><div class="overview-panel-head"><div><h2>وفاداری مشتریان</h2><p>بررسی یک سال اخیر</p></div></div>
-<div class="space-y-2">{% for segment in segments %}<div class="flex justify-between gap-2"><span>{{ segment.label }}</span><strong>{{ segment.count|fa_num }}</strong></div>{% endfor %}</div>
+<div class="space-y-2">{% for segment in segments %}<div class="bi-segment"><div class="flex justify-between gap-2"><span>{{ segment.label }}</span><strong>{{ segment.count|fa_num }}</strong></div><div class="bi-track"><progress value="{{ segment.percent|unlocalize }}" max="100" aria-label="{{ segment.label }}"></progress></div></div>{% endfor %}</div>
 <p class="text-sm">پیشنهاد پیگیری: {{ customers.follow_up_count|fa_num }} مشتری؛ ارسال تبلیغات مستلزم رضایت مشتری است.</p><a href="{% url 'customers:list' %}" class="btn-secondary">مشتریان</a></section>
 <section class="overview-panel"><div class="overview-panel-head"><div><h2>ظرفیت کاری</h2><p>بر اساس ساعات کاری فعلی؛ نه تاریخچه شیفت‌ها</p></div></div>
 {% if capacity_ready %}<h3>بازه‌های آزاد آینده</h3>{% for row in capacity.future_capacity_days %}<div class="flex justify-between gap-2"><span>{{ row.day|fa_jalali }}</span><strong>{{ row.future_free_minutes|fa_num }} دقیقه</strong></div>{% empty %}<p>بازه آزاد شناسایی نشد.</p>{% endfor %}<h3>روزهای پرتراکم گذشته</h3>{% for row in capacity.busiest_days %}<div class="flex justify-between gap-2"><span>{{ row.day|fa_jalali }}</span><strong>{{ row.utilization_percent|fa_num }}٪</strong></div>{% empty %}<p>ظرفیت ثبت‌شده وجود ندارد.</p>{% endfor %}{% else %}<p>ابتدا پروفایل کاری خود را فعال کنید.</p><a href="{% url 'staff:list' %}" class="btn-secondary">پروفایل کاری</a>{% endif %}</section>
 <section class="overview-panel"><div class="overview-panel-head"><div><h2>پیش‌بینی دریافتی</h2><p>برآورد آماری بر اساس ۵۶ روز گذشته؛ بدون تضمین درآمد</p></div></div>
 {% if not forecast.sufficient_history %}<p>سابقه مالی برای پیش‌بینی کافی نیست.</p>{% endif %}
-{% for horizon in forecast.horizons %}<article class="overview-panel"><h3>{{ horizon.days|fa_num }} روز آینده</h3>{% if horizon.net_receipt_scenarios %}<p>محافظه‌کارانه: {{ horizon.net_receipt_scenarios.conservative|fa_money }}</p><p>معمولی: {{ horizon.net_receipt_scenarios.baseline|fa_money }}</p><p>خوش‌بینانه: {{ horizon.net_receipt_scenarios.optimistic|fa_money }}</p>{% endif %}<p>ارزش جداگانه رزروهای آینده: {{ horizon.future_booked_value|fa_money }} تومان</p></article>{% endfor %}</section>
+{% for horizon in forecast.horizons %}<article class="bi-forecast"><h3>{{ horizon.days|fa_num }} روز آینده</h3>{% if horizon.net_receipt_scenarios %}<p>محافظه‌کارانه: {{ horizon.net_receipt_scenarios.conservative|fa_money }}</p><p>معمولی: {{ horizon.net_receipt_scenarios.baseline|fa_money }}</p><p>خوش‌بینانه: {{ horizon.net_receipt_scenarios.optimistic|fa_money }}</p>{% endif %}<p>ارزش جداگانه رزروهای آینده: {{ horizon.future_booked_value|fa_money }} تومان</p></article>{% endfor %}</section>
 </div>
 <section class="overview-panel"><div class="overview-panel-head"><div><h2>بازده مستقیم خدمات</h2><p>پیش از هزینه‌های عمومی کسب‌وکار</p></div></div><div class="maison-table-wrap"><table class="maison-table"><thead><tr><th>خدمت</th><th>تعداد</th><th>درآمد</th><th>هزینه مواد</th><th>بازده مستقیم</th></tr></thead><tbody>{% for row in financial.service_contribution %}<tr><td>{{ row.name }}</td><td>{{ row.count|fa_num }}</td><td>{{ row.revenue|fa_money }}</td><td>{{ row.materials|fa_money }}</td><td>{{ row.contribution|fa_money }}</td></tr>{% empty %}<tr><td colspan="5">داده‌ای ثبت نشده است.</td></tr>{% endfor %}</tbody></table></div></section>
 <section class="overview-panel"><div class="overview-panel-head"><div><h2>عملکرد همکاران مهمان</h2><p>مانده فعلی تعهدات حضورهای این دوره؛ مبالغ به تومان</p></div></div><div class="maison-table-wrap"><table class="maison-table"><thead><tr><th>همکار</th><th>حضور</th><th>خدمات</th><th>ارزش خدمات</th><th>مانده دستمزد</th><th>اجاره دریافتی</th></tr></thead><tbody>{% for row in guests.guests %}<tr><td>{{ row.name }}</td><td>{{ row.presence_count|fa_num }}</td><td>{{ row.completed_services|fa_num }}</td><td>{{ row.booked_service_value|fa_money }}</td><td>{{ row.fixed_due|fa_money }}</td><td>{{ row.rent_received|fa_money }}</td></tr>{% empty %}<tr><td colspan="6">همکاری در این بازه ثبت نشده است.</td></tr>{% endfor %}</tbody></table></div></section>
