@@ -1,0 +1,77 @@
+from datetime import timedelta
+from decimal import Decimal
+
+import pytest
+from django.utils import timezone
+
+from apps.inventory.models import InventoryItem, StockMovement
+from apps.inventory.solo_purchase import purchase_suggestion
+from apps.inventory.solo_forecast import stock_coverage, stock_forecast
+from apps.inventory.solo_consumption import consumption_review
+from apps.dashboard.role_services import day_bounds
+
+
+@pytest.mark.parametrize("quantity,minimum,unit,price,expected,cost", [
+    ("120","250","ml",800,Decimal("380"),304000),
+    ("1.5","2","piece",100,Decimal("3"),300),
+    ("0","3","pack",0,Decimal("6"),None),
+    ("0","0","gram",100,None,None),
+    ("-1","3","gram",100,None,None),
+])
+def test_purchase_suggestion(quantity, minimum, unit, price, expected, cost):
+    item = InventoryItem(quantity=Decimal(quantity), minimum_quantity=Decimal(minimum),
+                         unit=unit, purchase_price_toman=price)
+    row = purchase_suggestion(item)
+    assert row["quantity"] == expected
+    assert row["estimated_cost"] == cost
+
+
+def test_healthy_stock_has_no_purchase_suggestion():
+    assert purchase_suggestion(InventoryItem(quantity=Decimal(10), minimum_quantity=Decimal(2))) is None
+
+
+def test_coverage_history_guards():
+    start = timezone.now() - timedelta(days=30)
+    item = InventoryItem(quantity=Decimal(350), created_at=start-timedelta(days=1))
+    assert stock_coverage(item, {"quantity": Decimal(1500), "active_days": 3}, start=start) == {"state":"soon","days":7}
+    assert stock_coverage(item, {"quantity": Decimal(1500), "active_days": 2}, start=start)["state"] == "insufficient"
+    item.created_at = start + timedelta(days=1)
+    assert stock_coverage(item, {"quantity": Decimal(1500), "active_days": 3}, start=start)["state"] == "insufficient"
+    item.quantity = Decimal(0)
+    assert stock_coverage(item, None, start=start) == {"state":"out","days":0}
+    item.quantity = Decimal(-1)
+    assert stock_coverage(item, None, start=start)["state"] == "check_stock"
+
+
+@pytest.mark.django_db
+def test_consumption_and_coverage_boundaries(salon, salon_b):
+    today = timezone.localdate()
+    start, _ = day_bounds(today-timedelta(days=30))
+    end, _ = day_bounds(today)
+    item = InventoryItem.objects.create(salon=salon, name="مواد", quantity=Decimal(350), unit="ml")
+    foreign = InventoryItem.objects.create(salon=salon_b, name="مواد دیگر", quantity=100)
+    InventoryItem.objects.filter(pk=item.pk).update(created_at=start-timedelta(days=1))
+    item.refresh_from_db()
+
+    def movement(owner, product, at, quantity, kind="out"):
+        row = StockMovement.objects.create(salon=owner, item=product, kind=kind, quantity=quantity)
+        StockMovement.objects.filter(pk=row.pk).update(created_at=at)
+
+    for offset in (0, 5, 29):
+        movement(salon, item, start+timedelta(days=offset,hours=1), 500)
+    movement(salon, item, start-timedelta(seconds=1), 999)
+    movement(salon, item, end, 999)
+    movement(salon, item, start+timedelta(hours=2), 999, "in")
+    movement(salon_b, foreign, start+timedelta(hours=1), 999)
+    before = StockMovement.objects.count()
+    report = consumption_review(salon, items=[item, foreign], today=today)
+    assert set(report["rows"]) == {item.pk}
+    assert report["rows"][item.pk]["quantity"] == Decimal(1500)
+    assert report["rows"][item.pk]["daily_average"] == Decimal(50)
+    assert report["unpriced_events"] == 3
+    result = stock_forecast(salon, items=[item, foreign], today=today)
+    assert result["rows"] == {item.pk: {"state":"soon","days":7}}
+    assert result["soon_count"] == 1
+    assert StockMovement.objects.count() == before
+    item.refresh_from_db()
+    assert item.quantity == Decimal(350)
