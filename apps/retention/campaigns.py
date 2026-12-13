@@ -5,10 +5,12 @@ from uuid import UUID
 import jdatetime
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import Exists, OuterRef, Q
 from django.utils import timezone
 
 from apps.audit.models import AuditLog
-from apps.retention.models import Campaign, CampaignRecipient
+from apps.retention.models import Campaign, CampaignRecipient, AutomationMessage
+from apps.appointments.models import Appointment
 from apps.retention.services import visit_customers
 from apps.salons.models import SalonSettings
 
@@ -37,7 +39,28 @@ def segment_members(salon, segment):
     return rows
 
 
+def winback_eligible_members(salon):
+    """Shared preview and preparation criteria for Solo inactive campaigns."""
+    now = timezone.now()
+    upcoming = Appointment.scoped(salon).filter(customer_id=OuterRef("pk"),
+        start_at__gte=now, status__in=[Appointment.Status.PENDING, Appointment.Status.CONFIRMED, Appointment.Status.CHECKED_IN])
+    recent = AutomationMessage.scoped(salon).filter(customer_id=OuterRef("pk"),
+        kind__in=["winback","campaign","birthday"]).filter(
+        Q(status__in=["pending","claimed","unknown"]) |
+        Q(status__in=["accepted","delivered"], attempted_at__gte=now-timedelta(days=30)) |
+        Q(status__in=["accepted","delivered"], attempted_at__isnull=True,created_at__gte=now-timedelta(days=30)))
+    reserved = CampaignRecipient.scoped(salon).filter(customer_id=OuterRef("pk"),
+        campaign__salon=salon,campaign__status__in=[Campaign.Status.PREPARED,Campaign.Status.SCHEDULED],
+    ).filter(Q(campaign__scheduled_at__isnull=True) | Q(campaign__scheduled_at__gte=now-timedelta(days=1)))
+    return segment_members(salon,Campaign.Segment.INACTIVE).filter(marketing_consent=True).exclude(phone="").annotate(
+        has_booking=Exists(upcoming), recent_marketing=Exists(recent), reserved_campaign=Exists(reserved)
+    ).filter(has_booking=False,recent_marketing=False,reserved_campaign=False).order_by("pk")
+
+
 def eligible_members(salon, segment):
+    from apps.salons.entitlements import entitlements_for
+    if segment == Campaign.Segment.INACTIVE and entitlements_for(salon).is_solo:
+        return winback_eligible_members(salon)
     return segment_members(salon,segment).filter(marketing_consent=True).exclude(phone="").order_by("pk")
 
 
@@ -67,6 +90,9 @@ def create_campaign(*,salon,title,segment,message,request_key,actor):
 
 @transaction.atomic
 def prepare_campaign(*,salon,campaign_id,actor):
+    from apps.salons.models import Salon
+    # Serialize audience preparation across campaigns within the same salon.
+    Salon.objects.select_for_update(no_key=True).get(pk=salon.pk)
     row=Campaign.scoped(salon).select_for_update().filter(pk=campaign_id).first()
     if not row:raise ValidationError("کمپین یافت نشد.")
     if row.status==Campaign.Status.PREPARED:return row
