@@ -18,6 +18,12 @@ MAX_RECIPIENTS=5000
 def segment_members(salon, segment):
     now=timezone.now()
     rows=visit_customers(salon)
+    from apps.salons.entitlements import entitlements_for
+    if entitlements_for(salon).is_solo and segment in (Campaign.Segment.AT_RISK, Campaign.Segment.INACTIVE, Campaign.Segment.NEW):
+        from apps.retention.solo_marketing import segment_base
+        rows, filters, _, _ = segment_base(salon, now=now)
+        key = {Campaign.Segment.AT_RISK:"due", Campaign.Segment.INACTIVE:"dormant", Campaign.Segment.NEW:"never_visited"}[segment]
+        return rows.filter(filters[key])
     if segment==Campaign.Segment.ACTIVE:
         rows=rows.filter(actual_last_visit__gte=now-timedelta(days=30))
     elif segment==Campaign.Segment.AT_RISK:

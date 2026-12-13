@@ -76,6 +76,9 @@ def suppression_reason(row, policy, settings, now):
         campaign = recipient.campaign
         if campaign.salon_id != salon.pk or campaign.status != Campaign.Status.SCHEDULED or row.source_key != f"{campaign.pk}:{recipient.pk}":
             return "کمپین لغو یا تغییر کرده است"
+        from apps.salons.entitlements import entitlements_for
+        if entitlements_for(salon).is_solo and campaign.segment in (Campaign.Segment.AT_RISK, Campaign.Segment.INACTIVE, Campaign.Segment.NEW) and future_booking(salon,customer,now):
+            return "مشتری نوبت آینده دارد"
     else:
         return "نوع پیام نامعتبر"
     return ""
