@@ -17,6 +17,7 @@ from apps.finance.models import MaterialCost, Payment, ProductSale, ProductRetur
 from apps.finance.stock_finance import consume_material, return_product, sell_product, set_unit_cost
 from apps.inventory.models import InventoryItem
 from apps.salons.decorators import salon_required
+from apps.salons.entitlements import entitlements_for
 from apps.salons.permissions_policy import P_PAYMENT_CREATE, P_FINANCE_REPORTS, P_INVENTORY_MANAGE, P_EXPENSE_MANAGE, has_permission, require_permission
 
 
@@ -120,7 +121,7 @@ def materials(request):
     raw_id = request.GET.get("appointment", "")
     try:
         appointment_id = int(raw_id)
-        if appointment_id <= 0:
+        if appointment_id <= 0 or appointment_id > 2**63 - 1:
             raise ValueError
     except (ValueError, TypeError):
         appointment_id = None
@@ -132,10 +133,25 @@ def materials(request):
         ).select_related("customer", "service").first()
         if appointment_id else None
     )
+    quick = bool(selected_appointment and entitlements_for(salon).is_solo)
+    from_dashboard = quick and request.GET.get("origin") == "solo"
+    if quick and request.method == "POST" and action != "consume":
+        return redirect("finance:materials")
     cost=CostForm(request.POST if action=="cost" else None,salon=salon,auto_id="cost_%s")
     consume=ConsumeForm(request.POST if action=="consume" else None,salon=salon,
         initial={"request_key":uuid4(), "appointment": selected_appointment.pk if selected_appointment else None},
         auto_id="consume_%s")
+    if quick:
+        consume.fields["appointment"].queryset = Appointment.scoped(salon).filter(pk=selected_appointment.pk)
+        consume.fields["appointment"].disabled = True
+        consume.fields["appointment"].widget = forms.HiddenInput()
+        if request.method == "GET":
+            from apps.inventory.models import StockMovement
+            used_ids = StockMovement.scoped(salon).filter(
+                appointment=selected_appointment, kind=StockMovement.Kind.OUT,
+            ).values("item_id")
+            consume.fields["item"].queryset = consume.fields["item"].queryset.exclude(pk__in=used_ids)
+
     if request.method=="POST":
         form={"cost":cost,"consume":consume}.get(action)
         if form and form.is_valid():
@@ -146,9 +162,12 @@ def materials(request):
             except ValidationError as exc:form.add_error(None,exc)
             else:
                 if action == "consume" and selected_appointment and selected_appointment.pk == d["appointment"].pk:
+                    if from_dashboard:
+                        from django.urls import reverse
+                        return redirect(reverse("dashboard:home") + "?day=" + timezone.localtime(selected_appointment.start_at).date().isoformat())
                     return redirect("appointments:detail", pk=selected_appointment.pk)
                 return redirect("finance:materials")
     return render(request,"finance/materials.html",{"cost_form":cost,"consume_form":consume,
-        "selected_appointment": selected_appointment,
+        "selected_appointment": selected_appointment, "quick_material": quick, "from_dashboard": from_dashboard,
         "items":InventoryItem.scoped(salon).order_by("name")[:50],
         "costs":MaterialCost.scoped(salon).select_related("appointment__service","movement").order_by("-pk")[:40]})
