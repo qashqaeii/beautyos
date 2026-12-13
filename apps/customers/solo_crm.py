@@ -37,10 +37,6 @@ def solo_customer_context(request, customer):
     }
     from apps.salons.permissions_policy import P_LOYALTY_MANAGE
     if has_permission(request.membership, P_LOYALTY_MANAGE):
-        from apps.loyalty.solo import customer_club_snapshot
-        result["solo_club"] = customer_club_snapshot(salon, customer)
-    from apps.salons.permissions_policy import P_LOYALTY_MANAGE
-    if has_permission(request.membership, P_LOYALTY_MANAGE):
         from apps.loyalty.solo import solo_customer_loyalty
         result['solo_loyalty'] = solo_customer_loyalty(salon, customer)
     if has_permission(request.membership, P_FINANCE_REPORTS):

@@ -16,7 +16,8 @@ SEGMENT_LABELS = {
 def segment_base(salon, *, now=None):
     now = now or timezone.now()
     today = timezone.localdate(now)
-    settings = salon.settings
+    from apps.salons.models import SalonSettings
+    settings = SalonSettings.objects.filter(salon=salon).first() or SalonSettings(salon=salon)
     low, medium, high = sorted(max(1, value) for value in (
         settings.retention_days_30, settings.retention_days_60, settings.retention_days_90))
     future = Appointment.scoped(salon).filter(

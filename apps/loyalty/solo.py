@@ -48,3 +48,13 @@ def solo_customer_loyalty(salon, customer):
         "recent": [{"tx": tx, "signed": transaction_signed_points(tx)} for tx in
             LoyaltyTransaction.scoped(salon).filter(account=account).order_by("-created_at","-pk")[:3]] if account else [],
     }
+
+
+def customer_club_snapshot(salon, customer):
+    """Compatibility contract for existing integrations; reuse one projection."""
+    data = solo_customer_loyalty(salon, customer)
+    if data is None:
+        return None
+    if data["account"] is None:
+        return {"account": None}
+    return {**data, "transactions": data["recent"]}
