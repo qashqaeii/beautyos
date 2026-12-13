@@ -106,6 +106,13 @@
   <p class="text-sm text-ink-secondary">موجودی هدف پیشنهادی: دو برابر حداقل ثبت‌شده. {% if purchase_summary.missing_cost_count %}برای {{ purchase_summary.missing_cost_count|fa_num }} قلم، مقدار یا هزینه قابل برآورد نیست. {% endif %}این برآورد به معنی ثبت خرید یا هزینه نیست.</p>
   {% endif %}
 
+  {% if solo_inventory and forecast and forecast.soon_count %}
+  <section class="suite-kpi" aria-label="هشدار پیش‌بینی کمبود موجودی">
+    <span class="suite-icon"><i data-lucide="clock" aria-hidden="true"></i></span>
+    <div><small>احتمال اتمام طی ۷ روز آینده در فهرست فعلی</small><strong>{{ forecast.soon_count|fa_num }} قلم</strong><p class="text-xs text-ink-secondary">براساس خروج ثبت‌شده در ۳۰ روز کامل گذشته، شامل فروش؛ تخمین است نه زمان قطعی.</p></div>
+  </section>
+  {% endif %}
+
   {% if solo_inventory and consumption %}
   <details class="suite-kpi" style="display:block;border-radius:14px" {% if not stock_filter %}open{% endif %}>
     <summary class="cursor-pointer" style="font-weight:600">مصرف ثبت‌شده ۳۰ روز گذشته</summary>
@@ -142,7 +149,7 @@
       <tbody>
         {% for item in items %}
         <tr class="inventory-table__row">
-          <td class="inventory-table__name">{{ item.name }}{% if solo_inventory and item.purchase_suggestion %}{% include "inventory/partials/purchase_suggestion.html" %}{% endif %}{% if solo_inventory and item.consumption_summary %}{% include "inventory/partials/consumption_summary.html" %}{% endif %}</td>
+          <td class="inventory-table__name">{{ item.name }}{% if solo_inventory and item.purchase_suggestion %}{% include "inventory/partials/purchase_suggestion.html" %}{% endif %}{% if solo_inventory and item.consumption_summary %}{% include "inventory/partials/consumption_summary.html" %}{% endif %}{% if solo_inventory and item.stock_forecast %}{% include "inventory/partials/stock_forecast.html" %}{% endif %}</td>
           <td class="inventory-table__category">
             {% if item.category %}{{ item.category.name }}{% else %}<span class="text-ink-muted">بدون دسته‌بندی</span>{% endif %}
           </td>
@@ -171,7 +178,7 @@
     {% for item in items %}
     <li class="inventory-card">
       <div class="inventory-card__main">
-        <p class="inventory-card__name">{{ item.name }}</p>{% if solo_inventory and item.purchase_suggestion %}{% include "inventory/partials/purchase_suggestion.html" %}{% endif %}{% if solo_inventory and item.consumption_summary %}{% include "inventory/partials/consumption_summary.html" %}{% endif %}
+        <p class="inventory-card__name">{{ item.name }}</p>{% if solo_inventory and item.purchase_suggestion %}{% include "inventory/partials/purchase_suggestion.html" %}{% endif %}{% if solo_inventory and item.consumption_summary %}{% include "inventory/partials/consumption_summary.html" %}{% endif %}{% if solo_inventory and item.stock_forecast %}{% include "inventory/partials/stock_forecast.html" %}{% endif %}
         <p class="inventory-card__meta">
           {% if item.category %}{{ item.category.name }}{% else %}بدون دسته‌بندی{% endif %}
           <span class="inventory-card__dot">·</span>
