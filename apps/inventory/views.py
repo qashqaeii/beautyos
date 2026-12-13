@@ -15,6 +15,7 @@ from apps.inventory.forms import (
     inventory_category_queryset,
 )
 from apps.inventory.models import InventoryCategory, InventoryItem, StockMovement
+from apps.inventory.solo_purchase import purchase_suggestion
 from apps.inventory.services import apply_movement, create_inventory_item, update_inventory_prices
 from django.views.decorators.http import require_http_methods
 from apps.salons.decorators import salon_required
@@ -60,12 +61,26 @@ def _inventory_list_context(
         base = base.filter(quantity__gt=0, quantity__lte=F("minimum_quantity"))
     items = list(base)
     low_count = sum(1 for i in items if i.is_low_stock or i.is_out_of_stock)
+    purchase_summary = None
+    if solo_inventory:
+        suggestions = []
+        for item in items:
+            item.purchase_suggestion = purchase_suggestion(item)
+            if item.purchase_suggestion is not None:
+                suggestions.append(item.purchase_suggestion)
+        purchase_summary = {
+            "count": len(suggestions),
+            "known_cost_count": sum(row["estimated_cost"] is not None for row in suggestions),
+            "estimated_cost": sum(row["estimated_cost"] for row in suggestions if row["estimated_cost"] is not None),
+            "missing_cost_count": sum(row["estimated_cost"] is None for row in suggestions),
+        }
     pager = Paginator(items, 12).get_page(request.GET.get("page"))
     if item_form is None:
         item_form = InventoryItemCreateForm(salon=request.salon)
     return {
         "items": pager.object_list, "inventory_page": pager,
         "solo_inventory": solo_inventory, "stock_filter": stock_filter,
+        "purchase_summary": purchase_summary,
         "out_count": out_count, "low_only_count": low_only_count,
         "reorder_count": out_count + low_only_count,
         "categories": categories,
