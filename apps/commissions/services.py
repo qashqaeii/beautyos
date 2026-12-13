@@ -37,7 +37,9 @@ def recognize_commission_for_appointment(appointment: Appointment) -> Commission
     # Existing entries are returned unchanged, including pre-upgrade liabilities.
     from apps.salons.entitlements import entitlements_for
     from apps.salons.models import SalonMembership
-    owner_service = (appointment.staff.membership.role == SalonMembership.Role.OWNER
+    if appointment.staff.guest_id:
+        raise ValidationError("ثبت مالی نوبت مهمان هنوز فعال نشده است.")
+    owner_service = (appointment.staff.membership_id and appointment.staff.membership.role == SalonMembership.Role.OWNER
                      and entitlements_for(appointment.salon).is_solo)
     rule = None if owner_service else _pick_rule(appointment.salon, appointment.staff, appointment.service)
     base = appointment.price_toman or appointment.service.price_toman

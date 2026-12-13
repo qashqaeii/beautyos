@@ -126,7 +126,7 @@ class AppointmentForm(PersianModelForm):
         if salon:
             self.fields["customer"].queryset = Customer.scoped(salon).filter(is_deleted=False)
             staff_qs = StaffProfile.scoped(salon).filter(
-                is_active=True, is_deleted=False, is_bookable=True
+                is_active=True, is_deleted=False, is_bookable=True, membership__isnull=False
             )
             service_qs = Service.scoped(salon).filter(is_active=True, is_deleted=False)
             from apps.salons.models import SalonMembership

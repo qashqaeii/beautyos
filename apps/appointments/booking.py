@@ -51,7 +51,7 @@ def resolve_booking_locked_staff(request, salon) -> StaffProfile | None:
         return None
     return (
         StaffProfile.scoped(salon)
-        .filter(pk=pk, is_active=True, is_deleted=False, is_bookable=True)
+        .filter(pk=pk, is_active=True, is_deleted=False, is_bookable=True, membership__isnull=False)
         .first()
     )
 

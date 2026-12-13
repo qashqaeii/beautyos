@@ -18,7 +18,7 @@ def _local_weekday(d: date) -> int:
 
 
 def staff_is_available(staff: StaffProfile, start: datetime, end: datetime) -> None:
-    if not staff.is_active or not staff.is_bookable or staff.is_deleted or not staff.membership.is_active or staff.membership.salon_id != staff.salon_id:
+    if not staff.is_active or not staff.is_bookable or staff.is_deleted or not staff.membership_id or not staff.membership.is_active or staff.membership.salon_id != staff.salon_id:
         raise SchedulingError("متخصص در دسترس نیست.")
 
     local_start = timezone.localtime(start)
@@ -144,7 +144,7 @@ def create_appointment(
 
 
 def iter_day_slots(staff: StaffProfile, day: date, service_duration: int, step_minutes=15):
-    if not staff.is_active or not staff.is_bookable or staff.is_deleted or not staff.membership.is_active or staff.membership.salon_id != staff.salon_id or service_duration <= 0 or step_minutes <= 0:
+    if not staff.is_active or not staff.is_bookable or staff.is_deleted or not staff.membership_id or not staff.membership.is_active or staff.membership.salon_id != staff.salon_id or service_duration <= 0 or step_minutes <= 0:
         return
     weekday = _local_weekday(day)
     hours = StaffWorkHours.objects.filter(staff=staff, weekday=weekday, is_closed=False).first()

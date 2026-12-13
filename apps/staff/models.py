@@ -9,8 +9,9 @@ class StaffProfile(TenantModelMixin, SoftDeleteModel, TimeStampedModel):
     membership = models.OneToOneField(
         SalonMembership,
         on_delete=models.CASCADE,
-        related_name="staff_profile",
+        related_name="staff_profile", null=True, blank=True,
     )
+    guest = models.OneToOneField("staff.GuestProvider", on_delete=models.PROTECT, related_name="staff_profile", null=True, blank=True)
     display_name = models.CharField(max_length=120, blank=True)
     title = models.CharField(max_length=80, blank=True)
     bio = models.TextField(blank=True)
@@ -27,20 +28,23 @@ class StaffProfile(TenantModelMixin, SoftDeleteModel, TimeStampedModel):
 
     class Meta:
         indexes = [models.Index(fields=["salon", "is_active", "is_bookable"])]
+        constraints = [models.CheckConstraint(condition=(models.Q(membership__isnull=False, guest__isnull=True) | models.Q(membership__isnull=True, guest__isnull=False)), name="staff_profile_exactly_one_identity")]
 
     def __str__(self):
-        return self.display_name or str(self.membership.user)
+        return self.full_display_name
 
     @property
     def user(self):
-        return self.membership.user
+        return self.membership.user if self.membership_id else None
 
     @property
     def full_display_name(self) -> str:
         if self.display_name:
             return self.display_name.strip()
-        user = self.membership.user
-        return (getattr(user, "full_name", None) or str(user)).strip()
+        if self.guest_id:
+            return self.guest.name
+        user = self.user
+        return (getattr(user, "full_name", None) or str(user or "")).strip()
 
     @property
     def initials(self) -> str:

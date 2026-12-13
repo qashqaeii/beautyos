@@ -47,7 +47,7 @@ def _staff_list_context(
     from django.db.models import Prefetch
 
     salon = request.salon
-    staff = list(StaffProfile.scoped(salon).filter(is_deleted=False)
+    staff = list(StaffProfile.scoped(salon).filter(is_deleted=False, membership__isnull=False)
         .select_related("membership__user")
         .prefetch_related(Prefetch("services", queryset=Service.scoped(salon).filter(is_deleted=False).order_by("name", "pk"), to_attr="directory_services"))
         .order_by("display_name", "pk"))
@@ -245,6 +245,7 @@ def staff_detail(request, pk):
         StaffProfile.scoped(request.salon),
         pk=pk,
         is_deleted=False,
+        membership__isnull=False,
     )
     book_modal_open = request.GET.get("book") == "1"
     edit_modal_open = not book_modal_open and request.GET.get("edit") == "1"
@@ -261,7 +262,7 @@ def staff_detail(request, pk):
 @salon_required
 @require_permission(P_STAFF_MANAGE)
 def staff_edit(request, pk):
-    profile = get_object_or_404(StaffProfile.scoped(request.salon), pk=pk, is_deleted=False)
+    profile = get_object_or_404(StaffProfile.scoped(request.salon), pk=pk, is_deleted=False, membership__isnull=False)
     if request.method == "GET":
         return redirect(f"{reverse('staff:detail', kwargs={'pk': pk})}?edit=1")
 
@@ -305,7 +306,7 @@ def _staff_week_schedule(hours_qs, week_start: date):
 @salon_required
 @require_permission(P_STAFF_MANAGE)
 def staff_hours(request, pk):
-    profile = get_object_or_404(StaffProfile.scoped(request.salon), pk=pk, is_deleted=False)
+    profile = get_object_or_404(StaffProfile.scoped(request.salon), pk=pk, is_deleted=False, membership__isnull=False)
     week_anchor = _resolve_week_anchor(request)
     week_start = week_start_saturday(week_anchor)
     week_end = week_start + timedelta(days=6)
@@ -370,7 +371,7 @@ def staff_hours(request, pk):
 @salon_required
 @require_permission(P_STAFF_MANAGE)
 def staff_time_off(request, pk):
-    profile = get_object_or_404(StaffProfile.scoped(request.salon), pk=pk, is_deleted=False)
+    profile = get_object_or_404(StaffProfile.scoped(request.salon), pk=pk, is_deleted=False, membership__isnull=False)
     if request.method == "GET":
         return redirect(f"{reverse('staff:detail', kwargs={'pk': pk})}?timeoff=1")
 
