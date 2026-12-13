@@ -22,6 +22,17 @@
     <a class="btn-primary" href="{% url 'staff:list' %}">تکمیل پروفایل کاری</a>
   </section>
   {% endif %}
+  {% if solo_online_pending_count %}
+  <section class="overview-panel" aria-labelledby="solo-online-title">
+    <div class="overview-panel-head"><div><h2 id="solo-online-title"><i data-lucide="calendar-clock" aria-hidden="true"></i>درخواست‌های رزرو آنلاین</h2><p>{{ solo_online_pending_count|fa_num }} درخواست در انتظار بررسی، مستقل از روز انتخابی</p></div><a class="btn-secondary" href="{% url 'appointments:list' %}?status=pending">همه درخواست‌ها</a></div>
+    <div class="space-y-2">{% for appointment in solo_online_pending %}
+      <div class="premium-card p-3 flex flex-wrap items-center justify-between gap-2">
+        <div><strong class="text-sm">{{ appointment.customer.full_name }}</strong><p class="text-xs text-ink-secondary">{{ appointment.service.name }} · {{ appointment.start_at|fa_jalali_datetime }}</p></div>
+        <a class="btn-secondary" href="{% url 'appointments:detail' pk=appointment.pk %}">بررسی درخواست</a>
+      </div>
+    {% endfor %}</div>
+  </section>
+  {% endif %}
   <div class="overview-analytics-grid">
     <section class="overview-panel" aria-labelledby="solo-schedule-title">
       <div class="overview-panel-head"><div><h2 id="solo-schedule-title"><i data-lucide="calendar-days" aria-hidden="true"></i>برنامه روز انتخابی</h2><p>نوبت‌های کسب‌وکار من</p></div>{% if solo_ready %}<a class="btn-primary" x-ref="soloBookTrigger" href="{{ solo_booking_url }}" @click.prevent="bookOpen=true; $nextTick(()=>window.dispatchEvent(new CustomEvent('beautyos-modal-opened')))">ثبت نوبت</a>{% endif %}</div>

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from django.db import transaction
+from django.utils import timezone
 
 from apps.appointments.models import Appointment
 
@@ -30,6 +31,8 @@ def confirm_pending_appointment(*, salon, appointment_id: int) -> tuple[Appointm
     if appt.status != Appointment.Status.PENDING:
         raise AppointmentConfirmError("این نوبت دیگر در انتظار تأیید نیست.")
 
+    if appt.source == Appointment.Source.PUBLIC and appt.start_at <= timezone.now():
+        raise AppointmentConfirmError("زمان این درخواست گذشته است؛ ابتدا زمان نوبت را تعیین تکلیف کنید.")
     appt.status = Appointment.Status.CONFIRMED
     appt.save(update_fields=["status", "updated_at"])
     from apps.retention.automation import queue_appointment_event

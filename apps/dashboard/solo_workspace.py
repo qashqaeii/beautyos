@@ -22,7 +22,11 @@ def render_solo_workspace(request, ctx):
     tasks = SpecialistTask.scoped(salon).filter(staff=profile, completed=False, due_date__lte=day).order_by("due_date", "pk")[:5] if profile else []
     ready = bool(profile and profile.is_active and profile.is_bookable and profile.services.filter(salon=salon, is_active=True, is_deleted=False).exists()
                  and profile.work_hours.filter(is_closed=False).exists())
+    pending_online = Appointment.scoped(salon).filter(source=Appointment.Source.PUBLIC,
+        status=Appointment.Status.PENDING).select_related("customer", "service", "staff").order_by("start_at", "pk")
     ctx.update({
+        "solo_online_pending_count": pending_online.count(),
+        "solo_online_pending": list(pending_online[:5]),
         "solo_workspace": True,
         "solo_profile": profile,
         "solo_ready": ready,

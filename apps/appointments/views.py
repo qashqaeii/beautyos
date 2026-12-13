@@ -17,6 +17,7 @@ from apps.appointments.booking import (
 from apps.appointments.forms import AppointmentForm
 from apps.appointments.models import Appointment
 from apps.appointments.services.lifecycle import AppointmentLifecycleError, cancel_appointment, complete_appointment
+from apps.appointments.services.confirmation import AppointmentConfirmError, confirm_pending_appointment
 from apps.dashboard.role_services import appointment_payment_summary
 from apps.packages.models import CustomerPackage
 from apps.finance.ledger import payment_refunded
@@ -440,18 +441,29 @@ def appointment_detail(request, pk):
     )
     if request.method == "POST":
         action = request.POST.get("action")
+        if action == "confirm" and not has_permission(request.membership, P_APPOINTMENT_UPDATE):
+            raise PermissionDenied
         if action == "cancel" and not has_permission(request.membership, P_APPOINTMENT_CANCEL):
             raise PermissionDenied
         if action == "complete" and not has_permission(request.membership, P_APPOINTMENT_COMPLETE):
             raise PermissionDenied
         try:
-            if action == "cancel":
+            if action == "confirm":
+                _, changed = confirm_pending_appointment(salon=request.salon, appointment_id=appt.pk)
+                if changed:
+                    from apps.audit.models import AuditLog
+                    AuditLog.objects.create(salon=request.salon, actor=request.user, action=AuditLog.Action.UPDATE,
+                        entity_type="appointment", entity_id=str(appt.pk), message="تأیید نوبت از پرونده مراجعه")
+                    messages.success(request, "نوبت تأیید شد.")
+                else:
+                    messages.info(request, "این نوبت قبلاً تأیید شده است.")
+            elif action == "cancel":
                 cancel_appointment(salon=request.salon, appointment_id=appt.pk)
                 messages.success(request, "نوبت لغو شد.")
             elif action == "complete":
                 complete_appointment(salon=request.salon, appointment_id=appt.pk)
                 messages.success(request, "مراجعه تکمیل شد.")
-        except (AppointmentLifecycleError, ValidationError) as exc:
+        except (AppointmentLifecycleError, AppointmentConfirmError, ValidationError) as exc:
             messages.error(request, exc.messages[0] if isinstance(exc, ValidationError) else str(exc))
         return redirect("appointments:detail", pk=pk)
     payment = appointment_payment_summary(appt)
