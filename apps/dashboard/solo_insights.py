@@ -183,3 +183,112 @@ def customer_insights(*, salon, as_of=None, limit=25):
         "follow_up_count": len(candidates), "follow_up_candidates": candidates[:limit],
         "loyal_customers": loyal[:limit],
     }
+
+
+def capacity_insights(*, salon, staff_id, first, last):
+    """Estimate owner capacity from current weekly hours, not historical shifts.
+
+    Past unused time is not bookable. Future gaps are candidate intervals,
+    not guaranteed service slots. Overlapping appointments count only once.
+    """
+    from datetime import date, datetime, timezone as utc_timezone
+    from apps.dashboard.role_services import day_bounds
+    from apps.salons.models import SalonMembership, SalonWorkHours
+    from apps.staff.models import StaffProfile, StaffWorkHours, StaffTimeOff
+
+    if any(not isinstance(d, date) or isinstance(d, datetime) for d in (first, last)):
+        raise ValueError("Local dates required")
+    count = (last - first).days + 1
+    if not 1 <= count <= 92:
+        raise ValueError("Capacity interval must be 1 to 92 days")
+    staff = StaffProfile.scoped(salon).filter(
+        pk=staff_id, membership__salon=salon, membership__role=SalonMembership.Role.OWNER,
+        membership__is_active=True, is_active=True, is_bookable=True, is_deleted=False,
+        guest__isnull=True,
+    ).first()
+    if staff is None:
+        raise ValueError("Active owner provider required")
+    hours = {h.weekday: h for h in StaffWorkHours.scoped(salon).filter(staff=staff)}
+    opening = {h.weekday: h for h in SalonWorkHours.objects.filter(salon=salon)}
+    leaves = list(StaffTimeOff.scoped(salon).filter(
+        staff=staff, start_date__lte=last, end_date__gte=first
+    ).values_list("start_date", "end_date"))
+    start, _ = day_bounds(first)
+    _, end = day_bounds(last)
+    tz = timezone.get_current_timezone()
+    now = timezone.now()
+    today = timezone.localdate()
+    busy_status = [Appointment.Status.PENDING, Appointment.Status.CONFIRMED,
+                   Appointment.Status.CHECKED_IN, Appointment.Status.COMPLETED]
+    bookings = list(Appointment.scoped(salon).filter(
+        staff=staff, customer__salon=salon, service__salon=salon,
+        start_at__lt=end, end_at__gt=start, status__in=busy_status,
+    ).values("start_at", "end_at", "status", "price_toman"))
+
+    def seconds(a, b):
+        return max(0, (b.astimezone(utc_timezone.utc) - a.astimezone(utc_timezone.utc)).total_seconds())
+
+    def union(intervals):
+        merged = []
+        for a, b in sorted(intervals):
+            if b <= a:
+                continue
+            if merged and a <= merged[-1][1]:
+                merged[-1] = (merged[-1][0], max(b, merged[-1][1]))
+            else:
+                merged.append((a, b))
+        return merged
+
+    rows = []
+    for offset in range(count):
+        day = first + timedelta(days=offset)
+        weekday = (day.weekday() + 2) % 7
+        shift, shop = hours.get(weekday), opening.get(weekday)
+        closed = (not shift or shift.is_closed or (opening and not shop)
+                  or (shop and shop.is_closed) or any(a <= day <= b for a,b in leaves))
+        row = {"day": day, "weekday": weekday, "capacity_minutes": 0,
+               "occupied_minutes": 0, "completed_minutes": 0,
+               "future_free_minutes": 0, "future_gaps": [],
+               "completed_booked_value": 0, "utilization_percent": None,
+               "booked_value_per_capacity_hour": None}
+        day_start, day_end = day_bounds(day)
+        row["completed_booked_value"] = sum(a["price_toman"] for a in bookings
+            if a["status"] == Appointment.Status.COMPLETED and day_start <= a["start_at"] < day_end)
+        if not closed:
+            begin = max(shift.start_time, shop.start_time) if shop else shift.start_time
+            finish = min(shift.end_time, shop.end_time) if shop else shift.end_time
+            a = timezone.make_aware(datetime.combine(day, begin), tz)
+            b = timezone.make_aware(datetime.combine(day, finish), tz)
+            if a < b:
+                relevant = [x for x in bookings if x["start_at"] < b and x["end_at"] > a]
+                occupied = union((max(a,x["start_at"]), min(b,x["end_at"])) for x in relevant)
+                completed = union((max(a,x["start_at"]), min(b,x["end_at"])) for x in relevant
+                                  if x["status"] == Appointment.Status.COMPLETED)
+                row["capacity_minutes"] = int(seconds(a,b)//60)
+                row["occupied_minutes"] = int(sum(seconds(x,y) for x,y in occupied)//60)
+                row["completed_minutes"] = int(sum(seconds(x,y) for x,y in completed)//60)
+                cursor = max(a, now)
+                for x,y in occupied:
+                    if cursor >= b:
+                        break
+                    if x > cursor:
+                        row["future_gaps"].append((cursor,x))
+                    cursor = max(cursor,y)
+                if cursor < b:
+                    row["future_gaps"].append((cursor,b))
+                row["future_free_minutes"] = int(sum(seconds(x,y) for x,y in row["future_gaps"])//60)
+                if row["capacity_minutes"]:
+                    row["utilization_percent"] = round(100*row["occupied_minutes"]/row["capacity_minutes"],1)
+                    row["booked_value_per_capacity_hour"] = round(60*row["completed_booked_value"]/row["capacity_minutes"])
+        rows.append(row)
+    totals = {key: sum(row[key] for row in rows) for key in (
+        "capacity_minutes", "occupied_minutes", "completed_minutes",
+        "future_free_minutes", "completed_booked_value")}
+    totals["utilization_percent"] = round(100*totals["occupied_minutes"]/totals["capacity_minutes"],1) if totals["capacity_minutes"] else None
+    historical = [r for r in rows if r["day"] < today and r["capacity_minutes"]]
+    return {"days": rows, "totals": totals,
+            "schedule_basis": "current_weekly_hours",
+            "busiest_days": sorted(historical, key=lambda r: (-r["utilization_percent"],r["day"]))[:5],
+            "quietest_days": sorted(historical, key=lambda r: (r["utilization_percent"],r["day"]))[:5],
+            "future_capacity_days": sorted((r for r in rows if r["future_free_minutes"]),
+                                          key=lambda r: (-r["future_free_minutes"],r["day"]))[:5]}
