@@ -141,9 +141,14 @@ def finance_dashboard(salon, range_ctx):
     periods=StaffPeriod.scoped(salon).filter(month__range=(first,last))
     salary_total=_total(periods.filter(kind="salary"),"amount_toman")
     rent_total=_total(periods.filter(kind="rent"),"amount_toman")
+    from apps.staff.models import GuestVisitObligation
+    guest_obligations = GuestVisitObligation.scoped(salon).filter(visit__day__range=(first,last))
+    guest_fixed = _total(guest_obligations.filter(kind="fixed"),"amount_toman")
+    guest_rent = _total(guest_obligations.filter(kind="rent"),"amount_toman")
+    rent_total += guest_rent
     total_earned=earned+rent_total+product_revenue
     general_expenses=expenses_total-inventory_purchases
-    specialist_cost=commission+salary_total
+    specialist_cost=commission+salary_total+guest_fixed
     other_cost=general_expenses+material_total+product_cost
     mix=[{"name":"خدمات سالن","amount":earned},{"name":"فروش محصولات","amount":product_revenue},{"name":"اجاره جایگاه","amount":rent_total}]
     mix_valid=total_earned>0 and all(row["amount"]>=0 for row in mix)
@@ -158,7 +163,7 @@ def finance_dashboard(salon, range_ctx):
         "revenue_mix":mix,"revenue_mix_valid":mix_valid,
         "revenue_cut1":round(earned*100/total_earned,2) if mix_valid else 0,
         "revenue_cut2":round((earned+product_revenue)*100/total_earned,2) if mix_valid else 0,
-        "salary_total":salary_total,"rent_total":rent_total,
+        "salary_total":salary_total,"rent_total":rent_total,"guest_fixed":guest_fixed,"guest_rent":guest_rent,
         "product_revenue":product_revenue,"product_cost":product_cost,"material_total":material_total,"inventory_purchases":inventory_purchases,
         "recurring_due":RecurringExpense.scoped(salon).filter(is_active=True,next_due__lte=timezone.localdate()).count(),
         "received": received, "refunded": refunded, "net_received": received-refunded, "earned": earned, "expenses": expenses_total, "commission": commission,

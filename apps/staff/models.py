@@ -179,3 +179,25 @@ class GuestVisit(TenantModelMixin, TimeStampedModel):
             models.CheckConstraint(condition=models.Q(end_time__gt=models.F("start_time")), name="staff_guest_visit_time_order"),
             models.CheckConstraint(condition=~models.Q(mode="percent") | models.Q(amount__lte=100), name="staff_guest_visit_percent_limit"),
         ]
+
+
+class GuestVisitObligation(TenantModelMixin, TimeStampedModel):
+    visit = models.OneToOneField(GuestVisit, on_delete=models.PROTECT, related_name="obligation")
+    kind = models.CharField(max_length=10, choices=[("fixed", "دستمزد حضور"), ("rent", "اجاره جایگاه")])
+    amount_toman = models.PositiveBigIntegerField()
+
+    class Meta:
+        constraints = [models.CheckConstraint(condition=models.Q(amount_toman__gt=0), name="guest_obligation_positive")]
+
+
+class GuestVisitPayment(TenantModelMixin, TimeStampedModel):
+    obligation = models.ForeignKey(GuestVisitObligation, on_delete=models.PROTECT, related_name="payments")
+    amount_toman = models.PositiveBigIntegerField()
+    request_key = models.UUIDField()
+    note = models.CharField(max_length=255, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["salon", "request_key"], name="guest_payment_request_unique"),
+            models.CheckConstraint(condition=models.Q(amount_toman__gt=0), name="guest_payment_positive"),
+        ]

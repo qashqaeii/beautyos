@@ -37,8 +37,12 @@ def recognize_commission_for_appointment(appointment: Appointment) -> Commission
     # Existing entries are returned unchanged, including pre-upgrade liabilities.
     from apps.salons.entitlements import entitlements_for
     from apps.salons.models import SalonMembership
+    guest_visit = None
     if appointment.staff.guest_id:
-        raise ValidationError("ثبت مالی نوبت مهمان هنوز فعال نشده است.")
+        from apps.staff.models import GuestVisit
+        guest_visit = GuestVisit.scoped(appointment.salon).filter(pk=appointment.guest_visit_id, guest_id=appointment.staff.guest_id, cancelled=False).first()
+        if not guest_visit:
+            raise ValidationError("توافق حضور مهمان معتبر نیست.")
     owner_service = (appointment.staff.membership_id and appointment.staff.membership.role == SalonMembership.Role.OWNER
                      and entitlements_for(appointment.salon).is_solo)
     rule = None if owner_service else _pick_rule(appointment.salon, appointment.staff, appointment.service)
@@ -47,7 +51,11 @@ def recognize_commission_for_appointment(appointment: Appointment) -> Commission
     StaffProfile.scoped(appointment.salon).select_for_update().get(pk=appointment.staff_id)
     from apps.finance.periods import agreement_for
     agreement=agreement_for(appointment.salon,appointment.staff_id,timezone.localdate(appointment.completed_at or timezone.now()))
-    if owner_service:
+    if guest_visit:
+        base = max(0, int(appointment.price_toman))
+        commission = base * guest_visit.amount // 100 if guest_visit.mode == "percent" else 0
+        snapshot = {"mode": "guest_" + guest_visit.mode, "guest_visit_id": guest_visit.pk, "amount": guest_visit.amount, "basis": "booked_service_price"}
+    elif owner_service:
         commission = 0
         snapshot = {"mode": "solo_owner", "product_tier": "solo"}
     elif agreement and agreement.mode in ("salary","rent"):

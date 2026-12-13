@@ -53,6 +53,9 @@ def guests(request):
                 if visit.appointments.exclude(status__in=[Appointment.Status.CANCELLED, Appointment.Status.NO_SHOW]).exists():
                     messages.error(request, "ابتدا نوبت‌های مرتبط با این حضور را تعیین تکلیف کنید.")
                     return redirect("staff:guests")
+                if hasattr(visit, "obligation"):
+                    messages.error(request, "حضور دارای سند مالی قابل لغو نیست.")
+                    return redirect("staff:guests")
                 visit.cancelled = True
                 visit.save(update_fields=["cancelled", "updated_at"])
                 return redirect("staff:guests")

@@ -76,6 +76,8 @@ class PostingForm(StyledForm):
           ("package",CustomerPackage.scoped(salon).filter(price_paid_toman__gt=0),"فروش پکیج","price_paid_toman",True)]
         from apps.finance.models import StaffPeriodPayment
         sources.extend([("staff_period",StaffPeriodPayment.scoped(salon).exclude(kind="rent"),"حقوق متخصص","amount_toman",False),("staff_period",StaffPeriodPayment.scoped(salon).filter(kind="rent"),"دریافت اجاره","amount_toman",True)])
+        from apps.staff.models import GuestVisitPayment
+        sources.extend([("guest_visit",GuestVisitPayment.scoped(salon).filter(obligation__kind="fixed"),"پرداخت دستمزد مهمان","amount_toman",False),("guest_visit",GuestVisitPayment.scoped(salon).filter(obligation__kind="rent"),"دریافت اجاره مهمان","amount_toman",True)])
         self.directions={}
         self.documents=[]
         self.unposted_count=0
