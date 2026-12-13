@@ -96,6 +96,14 @@
     </ul>
   </section>
   {% endif %}
+  {% if solo_can_manage_booking %}
+  <section class="overview-panel" aria-labelledby="solo-public-booking-title">
+    <div class="overview-panel-head"><div><h2 id="solo-public-booking-title"><i data-lucide="link" aria-hidden="true"></i>رزرو آنلاین من</h2><p>{% if solo_public_ready %}پیش‌نیازهای پذیرش تکمیل شده‌اند{% else %}پیش از اشتراک‌گذاری لینک، موارد زیر را بررسی کنید{% endif %} · {{ solo_pending_online|fa_num }} درخواست آنلاین در انتظار در روز انتخابی</p></div><a class="btn-secondary" href="{% url 'salons_settings:home' %}">تنظیمات</a></div>
+    <div class="flex flex-wrap gap-2 items-center"><input class="input-field" id="solo-public-booking-url" aria-label="لینک اختصاصی رزرو" dir="ltr" readonly value="{{ solo_public_url }}" style="flex:1 1 220px;min-width:0" onclick="this.select()"><button class="btn-secondary" type="button" onclick="const input=document.getElementById('solo-public-booking-url'); input.select(); if(navigator.clipboard){navigator.clipboard.writeText(input.value).then(()=>{this.textContent='کپی شد'}).catch(()=>{input.focus();input.select()})}">کپی لینک</button><a class="btn-secondary" href="{{ solo_public_url }}" target="_blank" rel="noopener">مشاهده رزرو</a><button class="btn-secondary" type="button" onclick="if(navigator.share){navigator.share({title:'رزرو نوبت',url:document.getElementById('solo-public-booking-url').value}).catch(()=>{})}else{document.getElementById('solo-public-booking-url').select()}">اشتراک‌گذاری</button></div>
+    <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">{% for label, ok in solo_public_checks %}<li class="text-sm"><i data-lucide="{% if ok %}check-circle{% else %}alert-circle{% endif %}" aria-hidden="true"></i> {{ label }} — {% if ok %}تکمیل{% else %}نیاز به بررسی{% endif %}</li>{% endfor %}</ul>
+    <p class="text-xs text-ink-secondary mt-2">این وضعیت پیش‌نیازها را نشان می‌دهد، نه تضمین وجود زمان آزاد.</p>
+  </section>
+  {% endif %}
   <section class="overview-panel" aria-labelledby="solo-insights-entry"><div class="overview-panel-head"><div><h2 id="solo-insights-entry"><i data-lucide="chart-no-axes-combined" aria-hidden="true"></i>تحلیل کسب‌وکار</h2><p>گزارش مالی، وفاداری مشتریان و فرصت‌های رشد</p></div><a class="btn-secondary" href="{% url 'dashboard:solo_insights' %}">مشاهده تحلیل</a></div></section>
   {% include "dashboard/partials/overview_analytics.html" %}
   {% if solo_booking_available %}{% include "appointments/partials/appointment_booking_modal.html" %}{% endif %}
