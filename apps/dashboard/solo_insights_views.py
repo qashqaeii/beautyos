@@ -53,6 +53,9 @@ def solo_insights(request):
     labels = {"no_recent_history":"بدون مراجعه اخیر","one_visit":"تک‌مراجعه‌ای","returning":"بازگشتی",
               "loyal":"وفادار","overdue":"دیرکرده","long_overdue":"غیبت طولانی"}
     segments = [{"label":label,"count":customers["segments"][key]} for key,label in labels.items()]
+    segment_total = sum(row["count"] for row in segments)
+    for row in segments:
+        row["percent"] = round(100 * row["count"] / segment_total) if segment_total else 0
     finance_labels = {"received":"دریافتی ناخالص","refunded":"استرداد","net_received":"دریافتی خالص",
         "general_expenses":"هزینه جاری","material_total":"مواد مصرفی","specialist_cost":"هزینه همکاری",
         "guest_rent":"اجاره شناسایی‌شده مهمان","operating_estimate":"سود عملیاتی تخمینی"}
