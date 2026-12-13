@@ -99,6 +99,9 @@ def create_appointment(
     service = Service.scoped(salon).filter(pk=service.pk, is_active=True, is_deleted=False).first()
     if staff is None or customer is None or service is None:
         raise SchedulingError("اطلاعات رزرو دیگر معتبر نیست.")
+    if source == Appointment.Source.PUBLIC:
+        from apps.appointments.public_booking import validate_public_booking_prerequisites
+        validate_public_booking_prerequisites(salon=salon, staff=staff, service=service, start=start)
     if not staff.services.filter(pk=service.pk).exists():
         raise SchedulingError("این متخصص این خدمت را ارائه نمی‌دهد.")
     if service.duration_minutes <= 0:
