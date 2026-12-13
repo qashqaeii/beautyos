@@ -2,6 +2,8 @@ from datetime import datetime, timedelta
 
 from django.db import transaction
 from django.http import Http404
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_http_methods, require_POST
 
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
@@ -66,6 +68,9 @@ def _booking_context(salon, **extra):
         "salon": salon,
         "public_theme_style": css_variables_inline_public(),
         "solo_booking": entitlements_for(salon).is_solo,
+        "seo_robots": "noindex,nofollow",
+        "cancellation_hours": getattr(getattr(salon, "settings", None), "cancellation_notice_hours", 2),
+        "lead_minutes": getattr(getattr(salon, "settings", None), "booking_lead_time_minutes", 60),
         **extra,
     }
 
@@ -74,6 +79,8 @@ def _ensure_booking_salon(request, salon, booking: dict) -> bool:
     return booking.get("salon_id") == str(salon.id)
 
 
+@never_cache
+@require_http_methods(["GET"])
 def booking_start(request, slug):
     salon = _salon(slug)
     services = Service.scoped(salon).filter(is_active=True, is_public=True, is_deleted=False)
@@ -82,6 +89,8 @@ def booking_start(request, slug):
     return render(request, "public/booking/step_service.html", _booking_context(salon, services=services))
 
 
+@never_cache
+@require_http_methods(["GET"])
 def booking_staff(request, slug):
     salon = _salon(slug)
     service_id = request.GET.get("service")
@@ -103,6 +112,8 @@ def booking_staff(request, slug):
     return render(request, "public/booking/step_staff.html", _booking_context(salon, service=service, staff_list=staff))
 
 
+@never_cache
+@require_http_methods(["GET"])
 def booking_datetime(request, slug):
     salon = _salon(slug)
     booking = request.session.get("booking") or {}
@@ -122,6 +133,15 @@ def booking_datetime(request, slug):
         day = today
     earliest = timezone.now() + timedelta(minutes=getattr(getattr(salon, "settings", None), "booking_lead_time_minutes", 60))
     slots = [slot for slot in iter_day_slots(staff, day, service.duration_minutes) if slot >= earliest]
+    next_available = None
+    if entitlements_for(salon).is_solo and not slots:
+        for offset in range(1, 8):
+            candidate = day + timedelta(days=offset)
+            if candidate > today + timedelta(days=365):
+                break
+            next_available = next((slot for slot in iter_day_slots(staff, candidate, service.duration_minutes) if slot >= earliest), None)
+            if next_available:
+                break
     last_day = today + timedelta(days=365)
     day_choices = [
         {"value": day + timedelta(days=offset), "label": to_jalali(day + timedelta(days=offset)),
@@ -140,11 +160,13 @@ def booking_datetime(request, slug):
             day=day,
             day_jalali=to_jalali(day),
             day_choices=day_choices, previous_week=previous_week, next_week=next_week,
-            slots=slots,
+            slots=slots, next_available=next_available,
         ),
     )
 
 
+@never_cache
+@require_http_methods(["GET", "POST"])
 def booking_contact(request, slug):
     salon = _salon(slug)
     booking = request.session.get("booking") or {}
@@ -203,6 +225,8 @@ def booking_contact(request, slug):
     return render(request, "public/booking/step_contact.html", _booking_context(salon))
 
 
+@never_cache
+@require_POST
 def booking_pick_slot(request, slug):
     salon = _salon(slug)
     booking = request.session.get("booking") or {}
@@ -224,6 +248,8 @@ def booking_pick_slot(request, slug):
     return redirect(reverse("salons_public:booking_start", kwargs={"slug": slug}))
 
 
+@never_cache
+@require_http_methods(["GET", "POST"])
 def booking_verify(request, slug):
     salon = _salon(slug)
     booking = request.session.get("booking") or {}
@@ -269,6 +295,8 @@ def booking_verify(request, slug):
     return render(request, "public/booking/step_verify.html", _booking_context(salon, form=form))
 
 
+@never_cache
+@require_http_methods(["GET", "POST"])
 def booking_confirm(request, slug):
     salon = _salon(slug)
     booking = request.session.get("booking") or {}
@@ -289,6 +317,9 @@ def booking_confirm(request, slug):
         return redirect(reverse("salons_public:booking_datetime", kwargs={"slug": slug}) + f"?staff={staff.pk}")
 
     if request.method == "POST":
+        if entitlements_for(salon).is_solo and request.POST.get("accept_rules") != "yes":
+            messages.error(request, "لطفاً قوانین رزرو را تأیید کنید.")
+            return render(request, "public/booking/step_confirm.html", _booking_context(salon, service=service, staff=staff, start=start, customer_name=booking.get("name", "")))
         try:
             with transaction.atomic():
                 validate_public_booking_prerequisites(salon=salon, staff=staff, service=service, start=start)
