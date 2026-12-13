@@ -6,12 +6,12 @@
   <ol class="public-auth-steps" aria-label="مراحل ثبت‌نام">
     <li class="is-done"><span class="register-step-number"><i data-lucide="check" aria-hidden="true"></i></span><span>تأیید موبایل</span></li>
     <li class="is-done"><span class="register-step-number"><i data-lucide="check" aria-hidden="true"></i></span><span>کد پیامکی</span></li>
-    <li class="is-current" aria-current="step"><span class="register-step-number">۳</span><span>اطلاعات مالک</span></li>
+    <li class="is-current" aria-current="step"><span class="register-step-number">۳</span><span>اطلاعات شما</span></li>
   </ol>
 </div>
 {% endblock %}
-{% block auth_heading %}اطلاعات مالک سالن{% endblock %}
-{% block auth_subtitle %}شماره <span dir="ltr" lang="en" class="font-medium text-aubergine">{{ phone_display }}</span> تأیید شد. نام و نام خانوادگی‌ات را وارد کن تا حساب سالن آماده شود.{% endblock %}
+{% block auth_heading %}اطلاعات شما{% endblock %}
+{% block auth_subtitle %}شماره <span dir="ltr" lang="en" class="font-medium text-aubergine">{{ phone_display }}</span> تأیید شد. نام و نام خانوادگی‌ات را وارد کن تا حساب کاربری‌ات آماده شود.{% endblock %}
 {% block auth_content %}
 <form method="post" action="{% url 'accounts:register_profile' %}" class="luna-auth-phone-form auth-profile-form">
   {% csrf_token %}
@@ -21,9 +21,9 @@
   <div class="public-auth-field">
     <label for="id_full_name">{{ profile_form.full_name.label }}</label>
     {{ profile_form.full_name }}
-    <p class="field-hint">این نام در پنل و برای اعضای تیم نمایش داده می‌شود.</p>
+    <p class="field-hint">این نام در پنل مدیریت نمایش داده می‌شود.</p>
     {% if profile_form.full_name.errors %}<p class="mt-1.5 text-xs text-coral" role="alert">{{ profile_form.full_name.errors.0 }}</p>{% endif %}
   </div>
-  <button type="submit" class="btn-primary register-submit"><span>ادامه و ساخت سالن</span><i data-lucide="arrow-left" aria-hidden="true"></i></button>
+  <button type="submit" class="btn-primary register-submit"><span>ادامه</span><i data-lucide="arrow-left" aria-hidden="true"></i></button>
 </form>
 {% endblock %}
