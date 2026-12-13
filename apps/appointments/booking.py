@@ -35,7 +35,16 @@ def resolve_booking_locked_staff(request, salon) -> StaffProfile | None:
             is_active=True, is_deleted=False, is_bookable=True).first()
     from apps.salons.entitlements import entitlements_for
     if request.membership.role == SalonMembership.Role.OWNER and entitlements_for(salon).is_solo:
-        return StaffProfile.scoped(salon).filter(membership=request.membership, is_active=True, is_deleted=False, is_bookable=True).first()
+        from apps.staff.guest_booking import solo_booking_profiles
+        profiles = solo_booking_profiles(salon, request.membership)
+        if profiles.filter(guest__isnull=False).exists():
+            raw = request.POST.get("booking_staff_locked") if request.method == "POST" else request.GET.get("staff")
+            try:
+                pk = int(raw)
+            except (TypeError, ValueError):
+                return None
+            return profiles.filter(pk=pk).first() if 0 < pk <= 2**63-1 else None
+        return profiles.filter(membership=request.membership).first()
     raw = None
     if request.method == "POST":
         raw = (request.POST.get("booking_staff_locked") or "").strip()
@@ -185,7 +194,7 @@ def appointment_booking_context(
     if form.is_bound:
         booking_return_path = safe_booking_return_path(form.data.get("booking_return_path")) or booking_return_path
 
-    locked_staff = getattr(form, "locked_staff", None) or resolve_booking_locked_staff(request, request.salon)
+    locked_staff = form.locked_staff
 
     return {
         "appointment_form": form,

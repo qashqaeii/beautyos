@@ -45,6 +45,10 @@ def guests(request):
                     return redirect("staff:guests")
             if action == "cancel":
                 visit = get_object_or_404(GuestVisit.scoped(salon), pk=request.POST.get("visit"), day__gte=timezone.localdate())
+                from apps.appointments.models import Appointment
+                if visit.appointments.exclude(status__in=[Appointment.Status.CANCELLED, Appointment.Status.NO_SHOW]).exists():
+                    messages.error(request, "ابتدا نوبت‌های مرتبط با این حضور را تعیین تکلیف کنید.")
+                    return redirect("staff:guests")
                 visit.cancelled = True
                 visit.save(update_fields=["cancelled", "updated_at"])
                 return redirect("staff:guests")

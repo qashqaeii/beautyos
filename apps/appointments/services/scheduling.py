@@ -88,6 +88,10 @@ def create_appointment(
     if timezone.is_naive(start):
         raise SchedulingError("زمان شروع رزرو باید دارای منطقه زمانی باشد.")
 
+    # Same lock order as presence cancellation and guest registration.
+    if staff.guest_id:
+        from apps.salons.models import Salon
+        Salon.objects.select_for_update().get(pk=salon.pk)
     staff = StaffProfile.scoped(salon).select_for_update().filter(pk=staff.pk).first()
     from apps.customers.models import Customer
     from apps.services.models import Service
@@ -100,7 +104,12 @@ def create_appointment(
     if service.duration_minutes <= 0:
         raise SchedulingError("مدت خدمت معتبر نیست.")
     end = start + timedelta(minutes=service.duration_minutes)
-    staff_is_available(staff, start, end)
+    guest_visit = None
+    if staff.guest_id:
+        from apps.staff.guest_booking import validate_guest_booking
+        guest_visit = validate_guest_booking(salon=salon, profile=staff, service=service, start=start, end=end, actor=actor, source=source)
+    else:
+        staff_is_available(staff, start, end)
 
     if has_overlap(salon, staff.pk, start, end):
         raise SchedulingError("این بازه با نوبت دیگری تداخل دارد.")
@@ -114,6 +123,7 @@ def create_appointment(
         salon=salon,
         customer=customer,
         staff=staff,
+        guest_visit=guest_visit,
         service=service,
         start_at=start,
         end_at=end,

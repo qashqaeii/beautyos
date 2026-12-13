@@ -36,6 +36,7 @@ class Appointment(TenantModelMixin, TimeStampedModel):
         on_delete=models.PROTECT,
         related_name="appointments",
     )
+    guest_visit = models.ForeignKey("staff.GuestVisit", on_delete=models.PROTECT, null=True, blank=True, related_name="appointments")
     service = models.ForeignKey(
         "services.Service",
         on_delete=models.PROTECT,

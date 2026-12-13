@@ -146,12 +146,19 @@ class AppointmentForm(PersianModelForm):
                     self.locked_staff = None
             from apps.salons.entitlements import entitlements_for
             if membership and membership.role == SalonMembership.Role.OWNER and entitlements_for(salon).is_solo:
-                staff_qs = staff_qs.filter(membership=membership, membership__is_active=True)
-                self.locked_staff = staff_qs.first()
-                if self.locked_staff is None:
+                from apps.staff.guest_booking import solo_booking_profiles
+                staff_qs = solo_booking_profiles(salon, membership)
+                owner_profile = staff_qs.filter(membership=membership).first()
+                guest_available = staff_qs.filter(guest__isnull=False).exists()
+                if guest_available:
+                    if self.locked_staff and not staff_qs.filter(pk=self.locked_staff.pk).exists():
+                        self.locked_staff = None
+                    if not self.is_bound and not self.locked_staff and owner_profile:
+                        self.initial.setdefault("staff", owner_profile.pk)
+                else:
+                    self.locked_staff = owner_profile
+                if not staff_qs.exists():
                     service_qs = service_qs.none()
-                elif not self.is_bound:
-                    self.initial["staff"] = self.locked_staff.pk
             if self.locked_staff:
                 self.fields["staff"].widget = forms.HiddenInput()
                 self.fields["staff"].queryset = staff_qs.filter(pk=self.locked_staff.pk)
@@ -240,7 +247,7 @@ class AppointmentForm(PersianModelForm):
         staff = self.cleaned_data.get("staff")
         if not staff or not self.salon:
             return staff
-        if staff.salon_id != self.salon.pk or staff.is_deleted or not staff.is_active or not staff.is_bookable:
+        if staff.salon_id != self.salon.pk or staff.is_deleted or not staff.is_active or (not staff.is_bookable and not staff.guest_id):
             raise ValidationError("متخصص معتبر نیست.")
         if self.locked_staff and staff.pk != self.locked_staff.pk:
             raise ValidationError("متخصص قابل تغییر نیست.")
@@ -260,8 +267,8 @@ class AppointmentForm(PersianModelForm):
                     pk=self.locked_staff.pk,
                     is_active=True,
                     is_deleted=False,
-                    is_bookable=True,
                 )
+                .filter(pk__in=self.fields["staff"].queryset.values("pk"))
                 .first()
             )
             if not locked:

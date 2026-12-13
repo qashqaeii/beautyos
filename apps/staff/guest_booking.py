@@ -43,3 +43,42 @@ def confirmed_guest_visit(*, salon, profile, start, end):
     if len(rows) != 1:
         raise ValidationError("تمام مدت خدمت باید در یک حضور تأییدشده مهمان قرار گیرد.")
     return rows[0]
+
+
+def guest_booking_enabled():
+    """Release gate: requires explicit operator opt-in after calendar/finance QA."""
+    from django.conf import settings
+    return getattr(settings, "BEAUTYOS_GUEST_BOOKING_ENABLED", False)
+
+
+def solo_booking_profiles(salon, membership):
+    from django.db.models import Q
+    from apps.salons.models import SalonMembership
+    from apps.salons.entitlements import entitlements_for
+    if not membership or not membership.is_active or membership.salon_id != salon.pk or membership.role != SalonMembership.Role.OWNER or not entitlements_for(salon).is_solo:
+        return StaffProfile.objects.none()
+    allowed = Q(membership=membership)
+    if guest_booking_enabled():
+        allowed |= Q(guest__salon=salon, guest__is_active=True, guest__visits__salon=salon,
+                     guest__visits__cancelled=False, guest__visits__day__gte=timezone.localdate())
+    return StaffProfile.scoped(salon).filter(allowed, is_active=True, is_deleted=False).filter(
+        Q(membership=membership, is_bookable=True) | Q(guest__isnull=False)).distinct()
+
+
+def validate_guest_booking(*, salon, profile, service, start, end, actor, source):
+    from apps.appointments.models import Appointment
+    from apps.salons.models import SalonMembership, SalonWorkHours
+    from apps.salons.entitlements import entitlements_for
+    if not guest_booking_enabled() or source != Appointment.Source.INTERNAL or not entitlements_for(salon).is_solo:
+        raise ValidationError("رزرو مهمان هنوز فعال نیست.")
+    if not SalonMembership.objects.filter(salon=salon, user=actor, role=SalonMembership.Role.OWNER, is_active=True).exists():
+        raise ValidationError("فقط مالک می‌تواند برای مهمان نوبت ثبت کند.")
+    visit = confirmed_guest_visit(salon=salon, profile=profile, start=start, end=end)
+    if not profile.guest.services.filter(pk=service.pk, salon=salon, is_active=True, is_deleted=False).exists():
+        raise ValidationError("مهمان این خدمت را ارائه نمی‌دهد.")
+    first, last = timezone.localtime(start), timezone.localtime(end)
+    hours = SalonWorkHours.objects.filter(salon=salon)
+    opening = hours.filter(weekday=(first.date().weekday()+2)%7).first()
+    if (opening is None and hours.exists()) or (opening and (opening.is_closed or first.time()<opening.start_time or last.time()>opening.end_time)):
+        raise ValidationError("خارج از ساعات فعالیت کسب‌وکار است.")
+    return visit
