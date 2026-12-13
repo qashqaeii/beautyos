@@ -67,11 +67,13 @@ def salon_settings(request):
     public_url = request.build_absolute_uri(reverse("salons_public:landing", kwargs={"slug": salon.slug}))
 
     booking_url = request.build_absolute_uri(reverse("salons_public:booking_start", kwargs={"slug": salon.slug}))
+    from apps.customers.solo_crm import is_solo_owner
     return render(
         request,
         "settings/salon.html",
         {
             "salon": salon,
+            "show_solo_upgrade": is_solo_owner(request),
             "active_tab": active_tab,
             "profile_form": profile_form,
             "retention_form": retention_form,
