@@ -387,3 +387,85 @@ def guest_insights(*, salon, first, last):
         "modes": {mode:finish(row) for mode,row in modes.items()},
         "visits": [finish(row) for row in rows.values()],
     }
+
+
+def revenue_forecast(*, salon, as_of=None):
+    """Weekday-matched empirical net receipt scenarios, not a profit forecast.
+
+    Uses eight complete weeks ending yesterday. Scenario bounds are empirical
+    quartiles, not calibrated prediction intervals. Future bookings are separate.
+    """
+    from datetime import date, datetime
+    from statistics import median
+    from django.db.models.functions import TruncDate
+    from apps.dashboard.role_services import day_bounds
+    from apps.finance.models import Payment, Refund
+
+    today = timezone.localdate()
+    as_of = today if as_of is None else as_of
+    if not isinstance(as_of, date) or isinstance(as_of, datetime) or as_of != today:
+        raise ValueError("Forecast is for the current local date")
+    first = today - timedelta(days=56)
+    start, _ = day_bounds(first)
+    end, _ = day_bounds(today)
+    tz = timezone.get_current_timezone()
+
+    def daily(qs, field):
+        return dict(qs.order_by().annotate(day=TruncDate("created_at", tzinfo=tz))
+                    .values("day").annotate(total=Sum(field)).values_list("day","total"))
+
+    receipts = daily(Payment.scoped(salon).filter(
+        customer__salon=salon, created_at__gte=start, created_at__lt=end,
+        paid_amount_toman__gt=0,
+    ).exclude(status=Payment.Status.REFUNDED), "paid_amount_toman")
+    refunds = daily(Refund.scoped(salon).filter(
+        payment__salon=salon, payment__customer__salon=salon,
+        created_at__gte=start, created_at__lt=end,
+    ), "amount_toman")
+    values = []
+    by_weekday = {i: [] for i in range(7)}
+    for offset in range(56):
+        day = first + timedelta(days=offset)
+        amount = int(receipts.get(day,0)) - int(refunds.get(day,0))
+        values.append(amount)
+        by_weekday[day.weekday()].append(amount)
+    receipt_days = sum(v > 0 for v in receipts.values())
+    observed_weeks = len({(day-first).days//7 for day, amount in receipts.items() if amount > 0})
+    sufficient = receipt_days >= 12 and observed_weeks >= 4
+    support = "limited" if not sufficient else "moderate" if receipt_days < 28 or observed_weeks < 7 else "substantial"
+
+    def scenario(samples):
+        ordered = sorted(samples)
+        return {"conservative": round(median(ordered[:4])),
+                "baseline": round(median(ordered)),
+                "optimistic": round(median(ordered[4:]))}
+
+    future = Appointment.scoped(salon).filter(
+        customer__salon=salon, staff__salon=salon, service__salon=salon,
+        start_at__gte=end, status__in=[Appointment.Status.PENDING, Appointment.Status.CONFIRMED],
+    )
+    horizons = []
+    for length in (7,30):
+        stop, _ = day_bounds(today+timedelta(days=length+1))
+        tomorrow, _ = day_bounds(today+timedelta(days=1))
+        bookings = future.filter(start_at__gte=tomorrow,start_at__lt=stop)
+        scheduled = bookings.aggregate(count=Count("pk"),value=Sum("price_toman"))
+        forecasts = None
+        if sufficient:
+            forecasts = dict.fromkeys(("conservative","baseline","optimistic"),0)
+            for offset in range(1,length+1):
+                estimate = scenario(by_weekday[(today+timedelta(days=offset)).weekday()])
+                for key in forecasts:
+                    forecasts[key] += estimate[key]
+        horizons.append({"days":length,"first":today+timedelta(days=1),
+                         "last":today+timedelta(days=length),
+                         "net_receipt_scenarios":forecasts,
+                         "future_booking_count":scheduled["count"],
+                         "future_booked_value":int(scheduled["value"] or 0)})
+    recent, previous = sum(values[-28:]), sum(values[:28])
+    return {"observation_start":first,"observation_end":today-timedelta(days=1),
+            "receipt_days":receipt_days,"observed_weeks":observed_weeks,
+            "data_support":support,"sufficient_history":sufficient,
+            "recent_net_receipts":recent,"previous_net_receipts":previous,
+            "trend_percent":round(100*(recent-previous)/previous,1) if sufficient and previous>0 else None,
+            "horizons":horizons,"basis":"recorded_customer_net_receipts"}
