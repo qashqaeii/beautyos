@@ -139,3 +139,39 @@ class SpecialistRequest(TenantModelMixin, TimeStampedModel):
     class Meta:
         ordering = ["-created_at", "-pk"]
         indexes = [models.Index(fields=["salon", "status", "staff"], name="staff_request_queue_idx")]
+
+
+class GuestProvider(TenantModelMixin, TimeStampedModel):
+    """Owner-managed collaborator, without a login or permanent membership."""
+    name = models.CharField(max_length=120)
+    phone = models.CharField(max_length=16, blank=True)
+    specialty = models.CharField(max_length=80, blank=True)
+    services = models.ManyToManyField("services.Service", blank=True, related_name="guest_providers")
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["name", "pk"]
+        indexes = [models.Index(fields=["salon", "is_active"], name="staff_guest_active_idx")]
+
+
+class GuestVisit(TenantModelMixin, TimeStampedModel):
+    class Mode(models.TextChoices):
+        PERCENT = "percent", "درصدی"
+        FIXED = "fixed", "مبلغ ثابت همکاری"
+        RENT = "rent", "اجاره جایگاه"
+
+    guest = models.ForeignKey(GuestProvider, on_delete=models.PROTECT, related_name="visits")
+    day = models.DateField()
+    start_time = models.TimeField()
+    end_time = models.TimeField()
+    mode = models.CharField(max_length=10, choices=Mode.choices)
+    amount = models.PositiveBigIntegerField(help_text="درصد صحیح یا مبلغ به تومان")
+    cancelled = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["-day", "start_time", "pk"]
+        indexes = [models.Index(fields=["salon", "day"], name="staff_guest_visit_day_idx")]
+        constraints = [
+            models.CheckConstraint(condition=models.Q(end_time__gt=models.F("start_time")), name="staff_guest_visit_time_order"),
+            models.CheckConstraint(condition=~models.Q(mode="percent") | models.Q(amount__lte=100), name="staff_guest_visit_percent_limit"),
+        ]

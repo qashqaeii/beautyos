@@ -1,0 +1,6 @@
+<div class="maison-sheet-backdrop" x-show="{{ open_var }}" x-cloak @click="{{ open_var }}=false"></div>
+<div class="maison-sheet" x-show="{{ open_var }}" x-cloak role="dialog" aria-modal="true" aria-label="{{ dialog_title }}">
+<header class="sp-more-head"><h2>{{ dialog_title }}</h2><button type="button" aria-label="بستن" @click="{{ open_var }}=false"><i data-lucide="x" aria-hidden="true"></i></button></header>
+<form method="post" class="space-y-3">{% csrf_token %}<input type="hidden" name="action" value="{{ guest_action }}">{{ dialog_form.non_field_errors }}
+{% for field in dialog_form %}<div class="customer-form-field"><label class="field-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}
+<div class="flex gap-2"><button class="btn-primary" type="submit">ثبت</button><button class="btn-secondary" type="button" @click="{{ open_var }}=false">انصراف</button></div></form></div>

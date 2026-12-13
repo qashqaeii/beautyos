@@ -1,0 +1,31 @@
+{% extends "layouts/app_shell.html" %}
+{% load static format_tags %}
+{% block title %}همکاران مهمان{% endblock %}
+{% block workspace_header %}{% endblock %}
+{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/staff-viewport.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">{% endblock %}
+{% block content %}
+<div class="staff-team-page staff-board-v2 staff-editorial-team" x-data="{guestOpen:{{ guest_open|yesno:'true,false' }},visitOpen:{{ visit_open|yesno:'true,false' }}}" x-effect="document.documentElement.classList.toggle('app-modal-open',guestOpen||visitOpen)" @keydown.escape.window="if(!window.__beautyosJalaliCalendarOpen){guestOpen=false;visitOpen=false}">
+<header class="staff-team-page__header">
+<div class="staff-team-page__headline"><span class="staff-team-page__head-icon"><i data-lucide="handshake" aria-hidden="true"></i></span><div class="editorial-directory-copy"><h1 class="staff-team-page__title">همکاران مهمان</h1><p>ثبت حضور موردی و شرایط همکاری بدون حساب کاربری مستقل</p></div></div>
+<a class="btn-secondary" href="{% url 'staff:list' %}">بازگشت</a><button class="btn-primary" type="button" @click="guestOpen=true">افزودن همکار مهمان</button>
+</header>
+<p class="text-sm text-ink-secondary">در این مرحله حضور و شرایط همکاری ثبت می‌شود؛ رزرو مشتری و ثبت تسویه برای مهمان هنوز فعال نیست.</p>
+<section class="overview-panel">
+<div class="overview-panel-head"><h2>همکاران ثبت‌شده</h2></div>
+<div class="maison-table-wrap"><table class="maison-table"><thead><tr><th>نام</th><th>تخصص</th><th>خدمات</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>
+{% for guest in guest_page %}<tr><td>{{ guest.name }}</td><td>{{ guest.specialty|default:"—" }}</td><td>{% for service in guest.services.all %}{{ service.name }}{% if not forloop.last %}، {% endif %}{% endfor %}</td><td>{% if guest.is_active %}فعال{% else %}پایان همکاری{% endif %}</td><td>{% if guest.is_active %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="archive"><input type="hidden" name="guest" value="{{ guest.pk }}"><button class="btn-secondary" type="submit">پایان همکاری</button></form>{% endif %}</td></tr>{% empty %}<tr><td colspan="5">هنوز همکاری ثبت نشده است.</td></tr>{% endfor %}
+</tbody></table></div>
+{% if guest_page.has_previous %}<a class="btn-secondary" href="{% querystring page=guest_page.previous_page_number %}">قبلی</a>{% endif %}{% if guest_page.has_next %}<a class="btn-secondary" href="{% querystring page=guest_page.next_page_number %}">بعدی</a>{% endif %}
+</section>
+<section class="overview-panel">
+<div class="overview-panel-head"><h2>برنامه حضور</h2><button type="button" class="btn-primary" @click="visitOpen=true;$nextTick(()=>{if(window.initTime24Fields)window.initTime24Fields($el.closest('.staff-team-page'))})">ثبت حضور</button></div>
+<div class="maison-table-wrap"><table class="maison-table"><thead><tr><th>همکار</th><th>تاریخ و ساعت</th><th>توافق</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>
+{% for visit in visit_page %}<tr><td>{{ visit.guest.name }}</td><td>{{ visit.day|fa_jalali }} · {{ visit.start_time|time:"H:i"|fa_num }} تا {{ visit.end_time|time:"H:i"|fa_num }}</td><td>{{ visit.get_mode_display }} · {{ visit.amount|fa_money }} {% if visit.mode == "percent" %}درصد{% else %}تومان{% endif %}</td><td>{% if visit.cancelled %}لغوشده{% else %}ثبت‌شده{% endif %}</td><td>{% if not visit.cancelled and visit.day >= today %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="cancel"><input type="hidden" name="visit" value="{{ visit.pk }}"><button class="btn-secondary" type="submit">لغو حضور</button></form>{% endif %}</td></tr>{% empty %}<tr><td colspan="5">هنوز حضوری ثبت نشده است.</td></tr>{% endfor %}
+</tbody></table></div>
+{% if visit_page.has_previous %}<a class="btn-secondary" href="{% querystring visits=visit_page.previous_page_number %}">قبلی</a>{% endif %}{% if visit_page.has_next %}<a class="btn-secondary" href="{% querystring visits=visit_page.next_page_number %}">بعدی</a>{% endif %}
+</section>
+{% include "staff/partials/guest_dialog.html" with open_var="guestOpen" dialog_title="افزودن همکار مهمان" guest_action="guest" dialog_form=guest_form %}
+{% include "staff/partials/guest_dialog.html" with open_var="visitOpen" dialog_title="ثبت حضور مهمان" guest_action="visit" dialog_form=visit_form %}
+</div>
+{% endblock %}
+{% block extra_head %}<script defer src="{% static 'js/time24-input.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>{% endblock %}
