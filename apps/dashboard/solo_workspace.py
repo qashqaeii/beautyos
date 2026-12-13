@@ -25,7 +25,7 @@ def render_solo_workspace(request, ctx):
                  and profile.work_hours.filter(is_closed=False).exists())
     from apps.finance.models import InvoiceLine
     from apps.packages.models import PackageSessionUse
-    from apps.salons.permissions_policy import P_PAYMENT_CREATE, P_PAYMENT_VIEW, has_permission
+    from apps.salons.permissions_policy import P_APPOINTMENT_COMPLETE, P_PAYMENT_CREATE, P_PAYMENT_VIEW, has_permission
     invoice_lines = InvoiceLine.scoped(salon).filter(appointment_id=OuterRef("pk"), invoice__salon=salon)
     schedule = appointments.exclude(status__in=[Appointment.Status.CANCELLED, Appointment.Status.NO_SHOW]).select_related("customer", "service", "staff").annotate(
         solo_invoice_id=Subquery(invoice_lines.values("invoice_id")[:1]),
@@ -38,6 +38,8 @@ def render_solo_workspace(request, ctx):
         "solo_remaining": active.count(),
         "solo_next": next_appt,
         "solo_schedule": schedule,
+        "solo_can_complete": has_permission(request.membership, P_APPOINTMENT_COMPLETE),
+        "solo_today": day == timezone.localdate(),
         "solo_can_checkout": has_permission(request.membership, P_PAYMENT_CREATE),
         "solo_can_view_invoice": has_permission(request.membership, P_PAYMENT_VIEW),
         "solo_tasks": tasks,
