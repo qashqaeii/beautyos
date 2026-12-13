@@ -12,7 +12,7 @@
 <div class="loyalty-page club-dashboard club-luxe">
   <header class="club-hero">
     <picture class="club-hero__art" aria-hidden="true"><img src="{% static 'icons/loyalty-luxe-hero.svg' %}?v={{ BEAUTYOS_ASSET_VERSION }}" alt="" width="665" height="199" decoding="async"></picture>
-    <div class="club-hero__copy"><span class="club-hero__icon"><i data-lucide="users-round" aria-hidden="true"></i></span><div><h1>باشگاه مشتریان</h1><p>امتیاز وفاداری، سطوح عضویت و فعالیت اخیر سالن</p></div></div>
+    <div class="club-hero__copy"><span class="club-hero__icon"><i data-lucide="users-round" aria-hidden="true"></i></span><div><h1>باشگاه مشتریان</h1><p>{% if solo_club_mode %}پاداش مراجعه و خرید مشتریان من{% else %}امتیاز وفاداری، سطوح عضویت و فعالیت اخیر سالن{% endif %}</p></div></div>
     <div class="club-hero-actions"><a class="club-status {% if policy.enabled %}club-status--on{% endif %}" href="{% url 'loyalty:program' %}" data-club-open="club-program" title="تنظیم امتیازدهی"><i></i>امتیازدهی {% if policy.enabled %}فعال{% else %}متوقف{% endif %}</a><div class="club-toolbar__actions"><a href="{% url 'loyalty:program' %}" data-club-open="club-program" class="btn-secondary"><i data-lucide="settings-2" aria-hidden="true"></i>تنظیمات</a><button type="button" class="btn-primary" data-club-open="club-adjust"><i data-lucide="plus-circle" aria-hidden="true"></i>ثبت تغییر امتیاز</button></div></div>
   </header>
   <div class="club-workspace">
@@ -25,6 +25,7 @@
       <a class="club-feature-nav__highlight" href="{% url 'loyalty:insights' %}"><i data-lucide="chart-no-axes-combined" aria-hidden="true"></i><span>تحلیل وفاداری</span></a>
       <a href="{% url 'loyalty:program' %}" data-club-open="club-program"><i data-lucide="sliders-horizontal" aria-hidden="true"></i><span>قوانین امتیاز</span></a>
     </nav>
+    {% if solo_club_mode %}<section class="premium-card p-3"><h2 class="text-sm font-semibold">قوانین امتیازدهی کسب‌وکار من</h2>{% if policy.enabled %}<p class="text-sm text-ink-secondary">هر مراجعه انجام‌شده: {{ policy.visit_points|fa_num }} امتیاز · هر {{ policy.spend_per_point_toman|fa_money }} تومان خرید واجد شرایط: یک امتیاز.</p>{% else %}<p class="text-sm text-ink-secondary">امتیازدهی خودکار متوقف است. برای شروع، قوانین را تنظیم و فعال کنید؛ موجودی قبلی حفظ می‌شود.</p>{% endif %}</section>{% endif %}
     <section class="loyalty-stats-grid club-kpis" aria-label="شاخص‌های باشگاه">
       <article class="loyalty-stat"><span class="club-kpi-icon club-kpi-icon--sage"><i data-lucide="users-round" aria-hidden="true"></i></span><div><p class="loyalty-stat__label">اعضای باشگاه</p><p class="loyalty-stat__value tabular-nums">{{ stats.member_count|fa_num }}</p></div></article>
       <article class="loyalty-stat"><span class="club-kpi-icon"><i data-lucide="coins" aria-hidden="true"></i></span><div><p class="loyalty-stat__label">مجموع امتیاز فعال</p><p class="loyalty-stat__value tabular-nums">{{ stats.total_points|fa_num }}</p><small>{{ stats.active_with_balance|fa_num }} عضو دارای امتیاز</small></div></article>

@@ -1,0 +1,10 @@
+{% load l10n %}
+<div class="club-customer-picker" data-club-picker data-search-url="{{ widget.picker_url }}">
+  <input type="hidden" name="{{ widget.name }}" value="{{ widget.selected_id|unlocalize }}" data-picker-value {% if widget.locked %}disabled{% endif %}>
+  {% if widget.locked %}<div class="club-picker-selected" id="{{ widget.attrs.id }}"><strong>{{ widget.selected.full_name }}</strong><small>مشتری انتخاب‌شده از پرونده</small></div>
+  {% else %}
+  <input type="search" id="{{ widget.attrs.id }}" class="input-field club-picker-search" data-picker-search autocomplete="off" placeholder="نام یا شماره تماس" value="{% if widget.selected %}{{ widget.selected.full_name }}{% endif %}" aria-describedby="{{ widget.attrs.id }}-status" {% if widget.attrs.required %}required{% endif %}>
+  <div id="{{ widget.attrs.id }}-status" class="club-picker-status" data-picker-status role="status">{% if widget.selected %}مشتری انتخاب شد{% else %}برای انتخاب مشتری جست‌وجو کنید.{% endif %}</div>
+  <div class="club-picker-results" data-picker-results hidden></div>
+  {% endif %}
+</div>

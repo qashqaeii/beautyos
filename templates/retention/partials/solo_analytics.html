@@ -1,0 +1,17 @@
+{% load format_tags l10n %}
+<section class="maison-panel rt-panel" id="marketing-analytics" aria-labelledby="marketing-analytics-title">
+<header class="rt-toolbar"><div><h2 id="marketing-analytics-title">تحلیل عملکرد بازاریابی</h2><p>{{ analytics.days|fa_num }} روز اخیر</p></div><a class="btn-secondary" href="?">بستن گزارش</a></header>
+<nav class="rt-tabs" aria-label="دوره گزارش"><a href="?analytics=30#marketing-analytics" {% if analytics.days == 30 %}aria-current="page"{% endif %}>۳۰ روز</a><a href="?analytics=60#marketing-analytics" {% if analytics.days == 60 %}aria-current="page"{% endif %}>۶۰ روز</a><a href="?analytics=90#marketing-analytics" {% if analytics.days == 90 %}aria-current="page"{% endif %}>۹۰ روز</a></nav>
+<div class="rt-kpis">
+<div class="rt-kpi"><div><strong>{{ analytics.visited|fa_num }}</strong><span>مشتریان دارای مراجعه انجام‌شده</span></div></div>
+<div class="rt-kpi"><div><strong>{{ analytics.returning|fa_num }}</strong><span>دارای سابقه مراجعه قبل از دوره</span></div></div>
+<div class="rt-kpi"><div><strong>{% if analytics.return_rate is not None %}{{ analytics.return_rate|fa_num }}٪{% else %}—{% endif %}</strong><span>سهم مشتریان بازگشتی</span></div></div>
+<div class="rt-kpi"><div><strong>{{ analytics.new|fa_num }}</strong><span>اولین مراجعه در دوره</span></div></div>
+</div>
+{% include "retention/partials/analytics_bars.html" with bars=analytics.visit_chart chart_title="ترکیب مشتریان مراجعه‌کننده" %}
+<div class="rt-toolbar"><div><h2>عملکرد پیامک‌های کمپین</h2><p>براساس وضعیت ثبت‌شده در درگاه، نه تعداد مخاطبان پیش‌نویس.</p></div></div>
+<div class="rt-kpis"><div class="rt-kpi"><div><strong>{{ analytics.delivery.attempted|fa_num }}</strong><span>تلاش ارسال</span></div></div><div class="rt-kpi"><div><strong>{{ analytics.delivery.delivered|fa_num }}</strong><span>تحویل تأییدشده</span></div></div><div class="rt-kpi"><div><strong>{{ analytics.delivery.failed|fa_num }}</strong><span>ناموفق</span></div></div><div class="rt-kpi"><div><strong>{% if analytics.delivery_rate is not None %}{{ analytics.delivery_rate|fa_num }}٪{% else %}—{% endif %}</strong><span>سهم تحویل تأییدشده</span></div></div></div>
+{% include "retention/partials/analytics_bars.html" with bars=analytics.delivery_chart chart_title="وضعیت پیامک‌ها" %}
+<div class="rt-toolbar"><div><h2>مراجعه پس از کمپین</h2><p>{{ analytics.post_campaign_visits|fa_num }} از {{ analytics.observed|fa_num }} مشتری با پیام تحویل‌شده و دوره مشاهده کامل</p><p>{% if analytics.post_campaign_rate is not None %}{{ analytics.post_campaign_rate|fa_num }}٪{% else %}داده کافی نیست{% endif %} · مراجعه طی ۱۴ روز پس از زمان تلاش ارسال؛ رابطه زمانی است، نه اثبات اثر تبلیغ.</p></div></div>
+{% if analytics.loyalty %}<div class="rt-toolbar"><div><h2>تخفیف و معرفی</h2><p>اعتبار صادرشده در دوره: {{ analytics.loyalty.issued|fa_num }} · مصرف‌شده از همان اعتبارها: {{ analytics.loyalty.used|fa_num }}</p><p>سهم مصرف: {% if analytics.loyalty.voucher_rate is not None %}{{ analytics.loyalty.voucher_rate|fa_num }}٪{% else %}—{% endif %}</p><p>کل سابقه معرفی: {{ analytics.loyalty.referrals.total|fa_num }} · موفق: {{ analytics.loyalty.referrals.awarded|fa_num }} · در انتظار: {{ analytics.loyalty.referrals.pending|fa_num }}</p><p>سهم معرفی موفق از کل سابقه: {% if analytics.loyalty.referral_rate is not None %}{{ analytics.loyalty.referral_rate|fa_num }}٪{% else %}—{% endif %}</p></div></div>{% endif %}
+</section>

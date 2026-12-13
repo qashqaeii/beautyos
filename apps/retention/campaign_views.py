@@ -49,14 +49,27 @@ def parse_campaign_time(value):
 @require_http_methods(["GET","POST"])
 def campaigns(request):
     salon=request.salon
-    form=CampaignForm(request.POST if request.method=="POST" else None,initial={"request_key":uuid4()})
+    from apps.customers.solo_crm import is_solo_owner
+    solo = is_solo_owner(request)
+    initial = {"request_key":uuid4()}
+    if solo and request.method == "GET":
+        presets = {
+            "at_risk": ("دعوت به مراجعه مجدد", "{name} عزیز، خوشحال می‌شویم دوباره در {salon} ببینیمتان. برای هماهنگی نوبت با ما در تماس باشید."),
+            "inactive": ("بازگشت مشتریان", "{name} عزیز، مدتی از آخرین دیدارمان گذشته است. برای هماهنگی مراجعه بعدی به {salon} با ما در تماس باشید."),
+            "new": ("دعوت به اولین مراجعه", "{name} عزیز، از آشنایی با شما خوشحالیم. برای هماهنگی اولین مراجعه به {salon} با ما در تماس باشید."),
+        }
+        preset = request.GET.get("segment", "")
+        if preset in presets:
+            title, message = presets[preset]
+            initial.update(segment=preset,title=title,message=message)
+    form=CampaignForm(request.POST if request.method=="POST" else None,initial=initial)
     if request.method=="POST" and form.is_valid():
         try:row=create_campaign(salon=salon,actor=request.user,**form.cleaned_data)
         except ValidationError as exc:form.add_error(None,exc)
         else:return redirect("retention:campaign_detail",pk=row.pk)
-    segments=[{"label":label,"eligible":eligible_members(salon,key).count()} for key,label in Campaign.Segment.choices]
+    segments=[{"key":key,"label":label,"eligible":eligible_members(salon,key).count()} for key,label in Campaign.Segment.choices]
     rows=Campaign.scoped(salon).annotate(recipient_count=Count("recipients")).order_by("-pk")[:50]
-    return render(request,"retention/campaigns.html",{"form":form,"rows":rows,"segments":segments,"enabled":marketing_enabled(salon)})
+    return render(request,"retention/campaigns.html",{"form":form,"rows":rows,"segments":segments,"solo_campaign":solo,"enabled":marketing_enabled(salon)})
 
 
 @salon_required
@@ -76,6 +89,8 @@ def campaign_detail(request,pk):
     recipients=row.recipients.filter(salon=request.salon,customer__salon=request.salon)
     delivery=AutomationMessage.scoped(request.salon).filter(campaign_recipient__campaign=row)
     delivery_counts={r["status"]:r["count"] for r in delivery.values("status").annotate(count=Count("pk"))}
-    return render(request,"retention/campaign_detail.html",{"campaign":row,"eligible":eligible_members(request.salon,row.segment).count(),"enabled":marketing_enabled(request.salon),"transport_ready":ready(),"delivery_counts":delivery_counts,
+    from apps.retention.campaign_preview import estimate_snapshot
+    estimate = estimate_snapshot(recipients.values_list("message_snapshot", flat=True).iterator(chunk_size=500))
+    return render(request,"retention/campaign_detail.html",{"campaign":row,"sms_estimate":estimate,"eligible":eligible_members(request.salon,row.segment).count(),"enabled":marketing_enabled(request.salon),"transport_ready":ready(),"delivery_counts":delivery_counts,
         "count":recipients.count(),"current_consent_count":recipients.filter(customer__marketing_consent=True,customer__is_deleted=False).exclude(customer__phone="").count(),
         "recipients":recipients.select_related("customer").order_by("pk")[:100]})

@@ -1,0 +1,17 @@
+{% load format_tags %}
+<section class="maison-panel rt-solo-marketing" aria-labelledby="rt-solo-title">
+  <header class="rt-solo-marketing__head">
+    <div><h2 id="rt-solo-title">فرصت‌های بازگشت مشتری</h2><p>براساس آخرین مراجعه انجام‌شده و نوبت‌های آینده، نه تعداد تماس‌ها.</p></div>
+    <a class="btn-secondary" href="{% url 'retention:automation' %}">تنظیمات یادآوری</a>
+  </header>
+  <div class="rt-solo-marketing__grid">
+    <a href="?marketing_segment=booked#marketing-customers" {% if marketing_segment == 'booked' %}aria-current="true"{% endif %}><i data-lucide="calendar-check" aria-hidden="true"></i><strong>{{ marketing_summary.booked|fa_num }}</strong><span>دارای نوبت آینده</span><small>نیازی به دعوت مجدد ندارند</small></a>
+    <a href="?marketing_segment=due#marketing-customers" {% if marketing_segment == 'due' %}aria-current="true"{% endif %}><i data-lucide="calendar-clock" aria-hidden="true"></i><strong>{{ marketing_summary.due|fa_num }}</strong><span>موعد پیگیری مراجعه</span><small>از {{ marketing_summary.low_days|fa_num }} روز بدون مراجعه</small></a>
+    <a href="?marketing_segment=dormant#marketing-customers" {% if marketing_segment == 'dormant' %}aria-current="true"{% endif %}><i data-lucide="user-round" aria-hidden="true"></i><strong>{{ marketing_summary.dormant|fa_num }}</strong><span>مشتریان غیرفعال</span><small>{{ marketing_summary.high_days|fa_num }} روز یا بیشتر</small></a>
+    <a href="?marketing_segment=never_visited#marketing-customers" {% if marketing_segment == 'never_visited' %}aria-current="true"{% endif %}><i data-lucide="user-round-plus" aria-hidden="true"></i><strong>{{ marketing_summary.never_visited|fa_num }}</strong><span>بدون مراجعه ثبت‌شده</span><small>بدون نوبت آینده</small></a>
+  </div>
+  {% if club_summary %}<div class="rt-solo-marketing__head"><div><h2>باشگاه مشتریان</h2><p>{{ club_summary.members|fa_num }} عضو · {{ club_summary.with_points|fa_num }} دارای امتیاز · {{ club_summary.pending_rewards|fa_num }} جایزه در انتظار تحویل</p><p>{% if club_summary.enabled %}امتیازدهی فعال · {{ club_summary.visit_points|fa_num }} امتیاز هر مراجعه{% else %}امتیازدهی خودکار غیرفعال است{% endif %}</p></div><a class="btn-secondary" href="{% url 'loyalty:overview' %}">مدیریت باشگاه</a></div>{% endif %}
+  <div class="rt-solo-marketing__head"><div><h2>نتیجه بازاریابی</h2><p>بازگشت مشتری، تحویل پیام‌ها و عملکرد تخفیف و معرفی.</p></div><a class="btn-secondary" href="?analytics=30#marketing-analytics">تحلیل عملکرد</a></div>
+  <p class="rt-solo-marketing__note">{% if marketing_summary.open_followups %}پیشنهاد امروز: از صف پیگیری پایین، موارد با اولویت بالا را بررسی کنید. {% else %}در حال حاضر پیگیری بازی وجود ندارد. {% endif %}ارسال پیام تبلیغاتی تنها با رضایت مشتری انجام می‌شود.</p>
+  {% if club_summary %}<div class="rt-solo-marketing__head"><div><h2>معرفی دوستان</h2><p>{{ club_summary.referrals.awarded|fa_num }} معرفی موفق · {{ club_summary.referrals.pending|fa_num }} در انتظار مراجعه</p><p>{% if club_summary.referrals.enabled %}پاداش هر معرفی موفق: {{ club_summary.referrals.points|fa_num }} امتیاز{% else %}پاداش معرفی فعال نیست{% endif %}</p></div><a class="btn-secondary" href="{% url 'loyalty:referrals' %}">مدیریت معرفی‌ها</a></div>{% endif %}
+</section>

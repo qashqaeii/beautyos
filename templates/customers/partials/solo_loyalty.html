@@ -1,0 +1,13 @@
+{% load format_tags l10n %}
+<section class="customer-detail-card" aria-labelledby="solo-loyalty-title">
+  <div class="customer-detail-card__head"><h2 id="solo-loyalty-title" class="customer-detail-card__title"><i data-lucide="gift" aria-hidden="true"></i> وفاداری مشتری</h2><a class="btn-secondary" href="{% if solo_loyalty.account %}{% url 'loyalty:member' pk=solo_loyalty.account.pk %}{% else %}{% url 'loyalty:overview' %}{% endif %}">{% if solo_loyalty.account %}سوابق کامل{% else %}باشگاه مشتریان{% endif %}</a></div>
+  {% if solo_loyalty.account %}
+  <p><strong>{{ solo_loyalty.points|fa_num }}</strong> امتیاز قابل استفاده · {{ solo_loyalty.tier.label_fa }}</p>
+  {% if solo_loyalty.next_tier %}<p>{{ solo_loyalty.remaining|fa_num }} امتیاز تا سطح {{ solo_loyalty.next_tier.label_fa }}</p>{% endif %}
+  <p>{{ solo_loyalty.affordable_count|fa_num }} جایزه قابل دریافت</p>
+  {% for row in solo_loyalty.recent %}<div class="customer-detail-card__head"><span>{{ row.tx.get_kind_display }} · {{ row.tx.created_at|fa_jalali }}</span><strong dir="ltr">{{ row.signed|fa_num }}</strong></div>{% endfor %}
+  {% else %}<p>هنوز حساب امتیاز برای این مشتری ایجاد نشده است.</p>{% endif %}
+  <div class="customer-detail-card__head"><div><strong>اعتبار تخفیف اختصاصی</strong><p>{{ solo_loyalty.voucher_count|fa_num }} اعتبار قابل مصرف · {{ solo_loyalty.voucher_total|fa_money }} تومان</p></div><a class="btn-secondary" href="{% url 'loyalty:vouchers' %}?customer={{ customer.pk|unlocalize }}">مدیریت تخفیف</a></div>
+  {% with r=solo_loyalty.referrals %}<div class="customer-detail-card__head"><div><strong>معرف و معرفی دوستان</strong>{% if r.incoming %}<p>معرف: {{ r.incoming.referrer.full_name }} · {{ r.incoming.get_status_display }}</p>{% else %}<p>معرف ثبت نشده است.</p>{% endif %}<p>{{ r.awarded|fa_num }} معرفی موفق · {{ r.pending|fa_num }} در انتظار مراجعه</p></div><a class="btn-secondary" href="{% url 'loyalty:referrals' %}?customer={{ customer.pk|unlocalize }}">{% if r.can_register %}ثبت معرف{% else %}سوابق معرفی{% endif %}</a></div>{% endwith %}
+  {% if not solo_loyalty.enabled %}<p class="text-sm text-ink-secondary">امتیازدهی خودکار غیرفعال است؛ امتیازات قبلی حفظ می‌شوند.</p>{% endif %}
+</section>

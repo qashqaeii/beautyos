@@ -4,16 +4,17 @@
 {% block shell_modifier %}rt-shell{% endblock %}
 {% block receptionist_header_art %}{% include "partials/reception_editorial_art.html" with art="images/HEADER/BeautyOS-HEADER-WebP/retention-art.webp" fallback="images/HEADER/customers.webp" %}{% endblock %}
 {% block header_modifier %}rt-header{% endblock %}
-{% block page_title %}پیگیری مشتریان{% endblock %}
+{% block page_title %}{% if solo_marketing %}ارتباط و بازگشت مشتریان{% else %}پیگیری مشتریان{% endif %}{% endblock %}
 {% block page_subtitle %}مدیریت ارتباط و بازگشت مشتریان{% endblock %}
 {% block page_actions %}
 
 {% if can_marketing %}<a class="btn-secondary" href="{% url 'retention:campaigns' %}">کمپین‌ها</a>{% endif %}
 {% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'css/retention-editorial.css' %}?v=rose4"><script defer src="{% static 'js/retention-editorial.js' %}?v=rose3"></script>{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/retention-editorial.css' %}?v=rose8"><script defer src="{% static 'js/retention-editorial.js' %}?v=rose3"></script>{% endblock %}
 {% block content %}
 <div class="rt-page" dir="rtl">
 {% for message in messages %}<p class="rt-message" role="status">{{ message }}</p>{% endfor %}
+{% if solo_marketing %}{% include "retention/partials/solo_marketing_summary.html" %}{% if analytics %}{% include "retention/partials/solo_analytics.html" %}{% endif %}{% if marketing_segment %}{% include "retention/partials/solo_marketing_customers.html" %}{% endif %}{% endif %}
 <section class="rt-kpis" aria-label="خلاصه پیگیری‌ها">
 {% for key,count in stats.items %}<a class="rt-kpi rt-{{ key }}" href="?tab={% if key == 'high' %}open&amp;priority=high{% else %}{{ key }}{% endif %}"><i data-lucide="{% if key == 'open' %}phone-call{% elif key == 'high' %}flag{% elif key == 'done' %}circle-check{% else %}calendar-clock{% endif %}" aria-hidden="true"></i><div><strong>{{ count|fa_num }}</strong><span>{% if key == 'open' %}در انتظار پیگیری{% elif key == 'high' %}اولویت بالا{% elif key == 'done' %}پرونده‌های بسته‌شده{% else %}به تعویق افتاده{% endif %}</span></div></a>{% endfor %}
 </section>

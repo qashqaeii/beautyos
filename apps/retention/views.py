@@ -88,7 +88,49 @@ def follow_up_queue(request):
         item.draft_note = request.session.get(f"followup_draft_{item.pk}", "")
     page.object_list = rows
     opened = queue.filter(pk=open_item_id).select_related("customer").first() if open_item_id and 0 < open_item_id < 2**63 else None
+    from apps.salons.entitlements import entitlements_for
+    solo_marketing = entitlements_for(request.salon).is_solo and request.membership.role == SalonMembership.Role.OWNER and has_permission(request.membership, P_MARKETING_MANAGE)
+    marketing_summary = None
+    club_summary = None
+    can_offer_voucher = False
+    analytics = None
+    segment_page = None
+    segment = ""
+    segment_label = ""
+    segment_query = ""
+    segment_consent = ""
+    if solo_marketing:
+        from apps.retention.solo_marketing import solo_marketing_summary, segment_customers, SEGMENT_LABELS
+        now = timezone.now()
+        marketing_summary = solo_marketing_summary(request.salon, now=now)
+        from apps.salons.permissions_policy import P_LOYALTY_MANAGE
+        if has_permission(request.membership, P_LOYALTY_MANAGE):
+            from apps.loyalty.solo import solo_club_summary
+            club_summary = solo_club_summary(request.salon)
+            can_offer_voucher = True
+        if request.GET.get("analytics") in ("30", "60", "90"):
+            from apps.retention.solo_analytics import marketing_analytics
+            analytics = marketing_analytics(request.salon, days=int(request.GET["analytics"]), now=now, include_loyalty=can_offer_voucher)
+        segment = request.GET.get("marketing_segment", "")
+        if segment in SEGMENT_LABELS:
+            segment_label = SEGMENT_LABELS[segment]
+            segment_query = request.GET.get("marketing_q", "").strip()[:100]
+            segment_consent = request.GET.get("consent", "")
+            if segment_consent not in ("yes", "no"):
+                segment_consent = ""
+            segment_page = Paginator(segment_customers(request.salon, segment, query=segment_query, consent=segment_consent, now=now), 12).get_page(request.GET.get("marketing_page"))
+            from apps.retention.revisit import revisit_recommendations
+            segment_rows = list(segment_page.object_list)
+            recommendations = revisit_recommendations(request.salon, segment_rows, now=now)
+            for customer in segment_rows:
+                customer.revisit = recommendations.get(customer.pk)
+            segment_page.object_list = segment_rows
+        else:
+            segment = ""
     return render(request, "retention/queue.html", {
+        "solo_marketing": solo_marketing, "marketing_summary": marketing_summary, "club_summary": club_summary, "can_offer_voucher": can_offer_voucher, "analytics": analytics,
+        "marketing_segment": segment, "marketing_segment_label": segment_label,
+        "marketing_page": segment_page, "marketing_query": segment_query, "marketing_consent": segment_consent,
         "items": page, "page": page, "page_item_ids": [item.pk for item in rows], "can_book": has_permission(request.membership, P_APPOINTMENT_CREATE), "stats": stats, "tab": tab, "query": query,
         "priority": priority, "priority_choices": FollowUp.Priority.choices,
         "can_marketing": has_permission(request.membership, P_MARKETING_MANAGE),
