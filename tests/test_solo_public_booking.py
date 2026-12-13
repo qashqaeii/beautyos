@@ -35,7 +35,7 @@ def test_solo_public_booking_flow(client, salon, owner_membership):
     other.services.add(service, other_service)
     tomorrow = timezone.localdate()+timedelta(days=1)
     weekday = (tomorrow.weekday()+2)%7
-    StaffWorkHours.objects.update_or_create(staff=owner, weekday=weekday,
+    StaffWorkHours.objects.update_or_create(salon=salon, staff=owner, weekday=weekday,
         defaults={"start_time":time(10), "end_time":time(12), "is_closed":False})
     SalonWorkHours.objects.update_or_create(salon=salon, weekday=weekday,
         defaults={"start_time":time(10), "end_time":time(12), "is_closed":False})
