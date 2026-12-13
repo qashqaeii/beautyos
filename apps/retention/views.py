@@ -91,6 +91,7 @@ def follow_up_queue(request):
     from apps.salons.entitlements import entitlements_for
     solo_marketing = entitlements_for(request.salon).is_solo and request.membership.role == SalonMembership.Role.OWNER and has_permission(request.membership, P_MARKETING_MANAGE)
     marketing_summary = None
+    club_summary = None
     segment_page = None
     segment = ""
     segment_label = ""
@@ -100,6 +101,10 @@ def follow_up_queue(request):
         from apps.retention.solo_marketing import solo_marketing_summary, segment_customers, SEGMENT_LABELS
         now = timezone.now()
         marketing_summary = solo_marketing_summary(request.salon, now=now)
+        from apps.salons.permissions_policy import P_LOYALTY_MANAGE
+        if has_permission(request.membership, P_LOYALTY_MANAGE):
+            from apps.loyalty.solo import solo_club_summary
+            club_summary = solo_club_summary(request.salon)
         segment = request.GET.get("marketing_segment", "")
         if segment in SEGMENT_LABELS:
             segment_label = SEGMENT_LABELS[segment]
@@ -117,7 +122,7 @@ def follow_up_queue(request):
         else:
             segment = ""
     return render(request, "retention/queue.html", {
-        "solo_marketing": solo_marketing, "marketing_summary": marketing_summary,
+        "solo_marketing": solo_marketing, "marketing_summary": marketing_summary, "club_summary": club_summary,
         "marketing_segment": segment, "marketing_segment_label": segment_label,
         "marketing_page": segment_page, "marketing_query": segment_query, "marketing_consent": segment_consent,
         "items": page, "page": page, "page_item_ids": [item.pk for item in rows], "can_book": has_permission(request.membership, P_APPOINTMENT_CREATE), "stats": stats, "tab": tab, "query": query,

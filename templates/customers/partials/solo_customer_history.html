@@ -27,3 +27,5 @@
   <ul class="customer-detail-notes-list">{% for item in solo_followups %}<li class="customer-detail-note"><p class="customer-detail-note__body">{{ item.reason }}</p><p class="customer-detail-note__meta">{{ item.get_status_display }}{% if item.next_follow_up_at %} · {{ item.next_follow_up_at|fa_jalali }}{% endif %}</p></li>{% empty %}<li class="customer-detail-empty">پیگیری بازی ثبت نشده است.</li>{% endfor %}</ul>
   <a class="btn-secondary" href="{{ solo_followup_url }}">مشاهده صف پیگیری این مشتری</a>
 </section>
+
+{% if solo_club %}{% include "loyalty/partials/solo_customer_club.html" %}{% endif %}

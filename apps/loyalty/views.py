@@ -79,6 +79,8 @@ def _render_overview(request, form=None, policy_form=None):
     if policy_form is None:
         policy_form=default_policy_form
     stats = loyalty_overview_stats(salon)
+    from apps.customers.solo_crm import is_solo_owner
+    solo_club_mode = is_solo_owner(request)
 
     accounts_qs = (
         LoyaltyAccount.scoped(salon)
@@ -146,6 +148,7 @@ def _render_overview(request, form=None, policy_form=None):
         "loyalty/overview.html",
         {
             "stats": stats,
+            "solo_club_mode": solo_club_mode,
             "policy": policy,
             "policy_form": policy_form,
             "tier_rows": tier_count_rows(stats),

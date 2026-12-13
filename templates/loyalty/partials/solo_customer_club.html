@@ -1,0 +1,11 @@
+{% load format_tags l10n %}
+<section class="customer-detail-card" aria-labelledby="solo-club-heading">
+  <div class="customer-detail-card__head"><h2 id="solo-club-heading" class="customer-detail-card__title"><i data-lucide="gift" aria-hidden="true"></i>وفاداری مشتری</h2></div>
+  {% if solo_club.account %}
+  <div class="customer-detail-pay-row"><strong>{{ solo_club.account.points_balance|fa_num }} امتیاز</strong><span>{{ solo_club.tier.label_fa }}</span></div>
+  {% if solo_club.next_tier %}<p class="text-xs text-ink-secondary">{{ solo_club.remaining|fa_num }} امتیاز تا سطح {{ solo_club.next_tier.label_fa }}</p><progress class="w-full" max="100" value="{{ solo_club.progress|unlocalize }}" aria-label="پیشرفت تا سطح بعدی"></progress>{% endif %}
+  <p class="text-sm">{{ solo_club.affordable_count|fa_num }} جایزه متناسب با موجودی امتیاز</p>
+  <ul class="customer-detail-notes-list">{% for row in solo_club.transactions %}<li class="customer-detail-note"><p class="customer-detail-note__body">{{ row.tx.get_kind_display }} · {{ row.signed|fa_num }} امتیاز</p><p class="customer-detail-note__meta">{{ row.tx.created_at|fa_jalali }}{% if row.tx.note %} · {{ row.tx.note }}{% endif %}</p></li>{% empty %}<li class="customer-detail-empty">تراکنش امتیازی ثبت نشده است.</li>{% endfor %}</ul>
+  <a class="btn-secondary" href="{% url 'loyalty:member' pk=solo_club.account.pk %}">تاریخچه کامل امتیاز</a>
+  {% else %}<p class="customer-detail-empty">هنوز حساب امتیازی برای این مشتری ایجاد نشده است.</p><a class="btn-secondary" href="{% url 'loyalty:overview' %}">باشگاه مشتریان</a>{% endif %}
+</section>

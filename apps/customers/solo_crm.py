@@ -35,6 +35,10 @@ def solo_customer_context(request, customer):
         "solo_followup_url": reverse("retention:queue") + "?" + urlencode({"q": customer.phone}),
         "solo_can_checkout": has_permission(request.membership, P_PAYMENT_CREATE),
     }
+    from apps.salons.permissions_policy import P_LOYALTY_MANAGE
+    if has_permission(request.membership, P_LOYALTY_MANAGE):
+        from apps.loyalty.solo import customer_club_snapshot
+        result["solo_club"] = customer_club_snapshot(salon, customer)
     if has_permission(request.membership, P_FINANCE_REPORTS):
         owed = 0
         count = 0

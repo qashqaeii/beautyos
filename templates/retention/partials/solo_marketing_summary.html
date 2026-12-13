@@ -11,4 +11,5 @@
     <a href="?marketing_segment=never_visited#marketing-customers" {% if marketing_segment == 'never_visited' %}aria-current="true"{% endif %}><i data-lucide="user-round-plus" aria-hidden="true"></i><strong>{{ marketing_summary.never_visited|fa_num }}</strong><span>بدون مراجعه ثبت‌شده</span><small>بدون نوبت آینده</small></a>
   </div>
   <p class="rt-solo-marketing__note">{% if marketing_summary.open_followups %}پیشنهاد امروز: از صف پیگیری پایین، موارد با اولویت بالا را بررسی کنید. {% else %}در حال حاضر پیگیری بازی وجود ندارد. {% endif %}ارسال پیام تبلیغاتی تنها با رضایت مشتری انجام می‌شود.</p>
+  {% if club_summary %}<div class="rt-toolbar"><div><h2>باشگاه مشتریان</h2><p>{{ club_summary.members|fa_num }} عضو · {{ club_summary.with_points|fa_num }} عضو دارای امتیاز · امتیازدهی {% if club_summary.enabled %}فعال{% else %}متوقف{% endif %}</p></div><a class="btn-secondary" href="{% url 'loyalty:overview' %}">مدیریت باشگاه</a></div>{% endif %}
 </section>
