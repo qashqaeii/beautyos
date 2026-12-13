@@ -173,3 +173,59 @@ body.beautyos-main-bg .maison-app .maison-unified-header:has(.maison-page-title:
  .maison-app .maison-content :is(.public-auth-field,.fin-tools-form) :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea){font-size:16px}
  .maison-app .maison-content :is(.editorial-module-actions,.customer-detail-header__actions,.staff-profile-header__actions){min-width:0;max-width:100%}
 }
+
+
+/* S17 — Solo responsive finish. Retain shared editorial colors and desktop layouts. */
+.solo-workspace-shell :is(.customer-detail-header__copy,.customer-detail-workspace__primary,.customer-detail-workspace__aside,.customer-detail-appt-row__main,.customers-list-card__copy,.ops-appt__card,.fin-panel,.fin-kpi,.inventory-card__main){min-width:0;overflow-wrap:anywhere}
+.solo-workspace-shell :is(.fin-line,.ops-appt__materials-list>div,.customer-detail-pay-row__top){min-width:0;gap:8px}
+@media(max-width:767px){
+ .maison-app.solo-workspace-shell.editorial-calendar-shell .appt-month-body{grid-template-columns:minmax(0,1fr)!important;min-width:0;height:auto;max-height:none}
+ .solo-workspace-shell.editorial-calendar-shell :is(.appt-month-card,.appt-month-card__matrix,.appt-month-day-list){min-width:0;max-width:100%;height:auto;max-height:none}
+ .solo-workspace-shell.editorial-calendar-shell .appt-month-card__grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+ .solo-workspace-shell.editorial-calendar-shell .appt-month-card__day{min-width:0;min-height:44px;padding-inline:1px}
+ .solo-workspace-shell.editorial-calendar-shell .appt-month-day-list__items{max-height:none;overflow:visible}
+ .solo-workspace-shell .ops-appt__grid{grid-template-columns:minmax(0,1fr)}
+ .solo-workspace-shell .ops-appt__heading{flex-wrap:wrap;gap:8px}
+ .solo-workspace-shell .ops-appt__action-row{display:flex;flex-wrap:wrap;gap:8px}
+ .solo-workspace-shell .ops-appt__action-row>form{flex:1 1 140px;min-width:0}
+ .solo-workspace-shell .ops-appt__action-row>form .ops-appt__btn{width:100%}
+ .solo-workspace-shell .ops-appt__btn{min-height:44px;max-width:100%;white-space:normal;justify-content:center}
+ .solo-workspace-shell .customer-detail-workspace{grid-template-columns:minmax(0,1fr)}
+ .solo-workspace-shell .customer-detail-header__identity{min-width:0;max-width:100%}
+ .solo-workspace-shell .customer-detail-header__name-row{flex-wrap:wrap}
+ .solo-workspace-shell .customer-detail-appt-row{min-width:0}
+ .solo-workspace-shell .customer-detail-appt-row__meta{min-width:0;overflow-wrap:anywhere}
+ .solo-workspace-shell .customer-detail-note__body{overflow-wrap:anywhere}
+ .solo-workspace-shell .customers-filter-bar__primary{flex-wrap:wrap;min-width:0}
+ .solo-workspace-shell .customers-list-page__search-form{min-width:0;flex:1 1 100%}
+ .solo-workspace-shell .customers-list-page__segment{min-height:44px}
+ .solo-workspace-shell .customers-list-card__cta{min-height:44px}
+ .solo-workspace-shell .fin-balance-grid,.solo-workspace-shell .finance-checkout-wrap,.solo-workspace-shell .fin-tools-grid{grid-template-columns:minmax(0,1fr)}
+ .solo-workspace-shell .fin-line{flex-wrap:wrap;align-items:baseline}
+ .solo-workspace-shell .fin-line bdi{max-width:100%;margin-inline-start:auto;white-space:normal}
+ .solo-workspace-shell .fin-tools-form label{min-width:0}
+ .solo-workspace-shell .fin-tools-form :is(input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select,textarea){width:100%;min-height:44px;font-size:16px;box-sizing:border-box}
+ .solo-workspace-shell :is(.fin-tools-form,.finance-checkout-wrap,.fin-panel) :is(.btn-primary,.btn-secondary){min-height:44px;white-space:normal}
+ .solo-workspace-shell .finance-checkout-row{grid-template-columns:auto minmax(0,1fr);gap:7px;min-height:44px}
+ .solo-workspace-shell .finance-checkout-row bdi{grid-column:2;text-align:start}
+ .solo-workspace-shell #workspace-content .inventory-page__filters .input-field{min-height:44px!important;height:auto!important;font-size:16px}
+ .solo-workspace-shell #workspace-content .inventory-page__search{flex-basis:100%;max-width:100%}
+ .solo-workspace-shell .inventory-card{min-width:0;flex-wrap:wrap}
+ .solo-workspace-shell .inventory-card__actions{display:flex;flex-wrap:wrap;width:100%;gap:6px}
+ .solo-workspace-shell .inventory-card__actions>a{flex:1 1 90px;min-height:44px;white-space:normal;justify-content:center}
+ .solo-workspace-shell .suite-kpi{min-width:0;overflow-wrap:anywhere}
+ .solo-workspace-shell .suite-kpi summary{min-height:44px;align-content:center}
+ .solo-workspace-shell .editorial-module-actions>:is(a,button){min-height:44px;white-space:normal}
+ .solo-workspace-shell .maison-page-actions>:is(a,button){min-height:44px}
+ .solo-workspace-shell .luna-mobile-account-sheet{max-width:100%;overflow-y:auto;overscroll-behavior:contain}
+ .solo-workspace-shell .luna-mobile-nav .maison-mobile-bar__link{min-width:0;min-height:44px}
+ .solo-workspace-shell .luna-mobile-nav .maison-mobile-bar__link span{max-width:100%;overflow-wrap:anywhere}
+ .solo-workspace-shell .luna-active-salon{min-width:0}
+}
+@media(max-width:359px){
+ .solo-workspace-shell .fin-summary-grid,.solo-workspace-shell .customers-list-grid,.solo-workspace-shell .suite-kpis--two{grid-template-columns:minmax(0,1fr)}
+ .solo-workspace-shell .appt-month-card__weekday{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){
+ .solo-workspace-shell :is(.inventory-card,.customers-list-card,.fin-panel,.ops-appt__card){animation:none;transition:none}
+}
