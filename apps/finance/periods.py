@@ -31,8 +31,8 @@ def create_agreement(*,salon,staff_id,month,mode,amount,actor):
     if not staff:
         raise ValidationError("متخصص معتبر نیست.")
     from apps.salons.entitlements import entitlements_for
-    if entitlements_for(salon).is_solo:
-        raise ValidationError("تعریف قرارداد دائمی کارکنان در پلن متخصص مستقل امکان‌پذیر نیست.")
+    if staff.guest_id or entitlements_for(salon).is_solo:
+        raise ValidationError("تعریف قرارداد دائمی برای متخصص مستقل یا مهمان امکان‌پذیر نیست.")
     existing=StaffAgreement.scoped(salon).filter(staff=staff,effective_month=start).first()
     if existing:
         if (existing.mode,existing.monthly_toman)==(mode,amount): return existing
@@ -51,7 +51,7 @@ def open_staff_period(*,salon,staff_id,month,actor):
     if month>timezone.localdate():
         raise ValidationError("دوره آینده هنوز قابل ثبت نیست.")
     staff=StaffProfile.scoped(salon).select_for_update().filter(pk=staff_id).first()
-    if not staff: raise ValidationError("متخصص معتبر نیست.")
+    if not staff or staff.guest_id: raise ValidationError("متخصص دائمی معتبر نیست.")
     agreement=agreement_for(salon,staff_id,month)
     if not agreement or agreement.mode=="commission": raise ValidationError("برای این ماه حقوق یا اجاره تعریف نشده است.")
     row,created=StaffPeriod.objects.get_or_create(salon=salon,staff=staff,month=month,defaults={

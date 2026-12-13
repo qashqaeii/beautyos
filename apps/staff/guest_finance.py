@@ -40,7 +40,7 @@ def pay_visit(*, salon, obligation_id, amount, request_key, note, actor):
     if len(note)>255:
         raise ValidationError("توضیح طولانی است.")
     Salon.objects.select_for_update().get(pk=salon.pk)
-    row = GuestVisitObligation.scoped(salon).select_for_update().filter(pk=obligation_id, visit__salon=salon).first()
+    row = GuestVisitObligation.scoped(salon).select_for_update().filter(pk=obligation_id, visit__salon=salon, visit__guest__salon=salon).first()
     if not row:
         raise ValidationError("تعهد یافت نشد.")
     previous = GuestVisitPayment.scoped(salon).filter(request_key=key).first()

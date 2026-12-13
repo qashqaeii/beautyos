@@ -157,6 +157,8 @@ class AppointmentForm(PersianModelForm):
                         self.initial.setdefault("staff", owner_profile.pk)
                 else:
                     self.locked_staff = owner_profile
+                    if not self.is_bound and owner_profile:
+                        self.initial["staff"] = owner_profile.pk
                 if not staff_qs.exists():
                     service_qs = service_qs.none()
             if self.locked_staff:

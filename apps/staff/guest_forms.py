@@ -52,6 +52,10 @@ class GuestVisitForm(forms.Form):
             self.add_error("day", "تاریخ حضور نباید در گذشته باشد.")
         if start and end and end <= start:
             self.add_error("end_time", "ساعت پایان باید بعد از شروع باشد.")
-        if data.get("mode") == "percent" and data.get("amount", 0) > 100:
-            self.add_error("amount", "درصد باید بین صفر و صد باشد.")
+        amount = data.get("amount")
+        if amount is not None:
+            if data.get("mode") == "percent" and amount > 100:
+                self.add_error("amount", "درصد باید بین صفر و صد باشد.")
+            elif data.get("mode") in ("fixed", "rent") and amount <= 0:
+                self.add_error("amount", "مبلغ توافق باید بیشتر از صفر باشد.")
         return data

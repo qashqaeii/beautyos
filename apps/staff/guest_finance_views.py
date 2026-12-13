@@ -55,7 +55,7 @@ def guest_finances(request):
                 form.add_error(None, exc)
         for error in form.errors.values():
             messages.error(request, "؛ ".join(error))
-    obligations = GuestVisitObligation.scoped(salon).select_related("visit__guest").annotate(
+    obligations = GuestVisitObligation.scoped(salon).filter(visit__salon=salon, visit__guest__salon=salon).select_related("visit__guest").annotate(
         paid=Sum("payments__amount_toman", filter=Q(payments__salon=salon))).order_by("-visit__day","-pk")
     totals = {"fixed_due":0,"rent_due":0,"fixed_paid":0,"rent_paid":0,"commission_due":0}
     for row in obligations.iterator(chunk_size=200):
@@ -66,7 +66,7 @@ def guest_finances(request):
     for row in page.object_list:
         row.balance = max(0,row.amount_toman-int(row.paid or 0))
         row.request_key = uuid4()
-    pending = GuestVisit.scoped(salon).filter(cancelled=False, mode__in=["fixed","rent"],
+    pending = GuestVisit.scoped(salon).filter(guest__salon=salon, cancelled=False, mode__in=["fixed","rent"],
         amount__gt=0, obligation__isnull=True, day__lte=timezone.localdate()).select_related("guest").order_by("-day","-pk")
     pending = pending.filter(Q(day__lt=timezone.localdate()) | Q(end_time__lte=timezone.localtime().time()))
     pending_page = Paginator(pending,12).get_page(request.GET.get("pending"))
@@ -76,7 +76,7 @@ def guest_finances(request):
     for row in commissions:
         row["balance"] = int(row["recognized"] or 0)-int(row["settled"] or 0)
         totals["commission_due"] += max(0,row["balance"])
-    payments = GuestVisitPayment.scoped(salon).select_related("obligation__visit__guest").order_by("-created_at","-pk")
+    payments = GuestVisitPayment.scoped(salon).filter(obligation__salon=salon, obligation__visit__salon=salon, obligation__visit__guest__salon=salon).select_related("obligation__visit__guest").order_by("-created_at","-pk")
     history = Paginator(payments,12).get_page(request.GET.get("history"))
     return render(request,"staff/guest_finances.html",{
         "totals":totals,"obligations":page,"pending_visits":pending_page,

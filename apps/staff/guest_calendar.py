@@ -48,7 +48,7 @@ def guest_calendar_context(request, first, last, selected_day=None, staff_id=Non
             gaps.append((cursor, end))
         profile = getattr(visit.guest, "staff_profile", None)
         by_day[visit.day].append({
-            "visit": visit, "free_minutes": sum(max(0, int((b-a).total_seconds()//60)) for a,b in gaps),
+            "visit": visit, "free_minutes": sum(max(0, int((b-a).total_seconds()//60)) for a,b in gaps) if visit.guest.is_active else 0,
             "gaps": gaps if visit.guest.is_active else [],
             "can_book": bool(guest_booking_enabled() and profile and profile.is_active and not profile.is_deleted and visit.guest.is_active and gaps),
             "profile_id": profile.pk if profile else None,

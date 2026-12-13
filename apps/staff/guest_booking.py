@@ -74,7 +74,7 @@ def validate_guest_booking(*, salon, profile, service, start, end, actor, source
     if not SalonMembership.objects.filter(salon=salon, user=actor, role=SalonMembership.Role.OWNER, is_active=True).exists():
         raise ValidationError("فقط مالک می‌تواند برای مهمان نوبت ثبت کند.")
     visit = confirmed_guest_visit(salon=salon, profile=profile, start=start, end=end)
-    if not profile.guest.services.filter(pk=service.pk, salon=salon, is_active=True, is_deleted=False).exists():
+    if service.salon_id != salon.pk or not profile.guest.services.filter(pk=service.pk, salon=salon, is_active=True, is_deleted=False).exists():
         raise ValidationError("مهمان این خدمت را ارائه نمی‌دهد.")
     first, last = timezone.localtime(start), timezone.localtime(end)
     hours = SalonWorkHours.objects.filter(salon=salon)
