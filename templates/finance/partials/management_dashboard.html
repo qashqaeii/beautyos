@@ -89,9 +89,27 @@
 <section class="fin-panel">
   <header class="fin-panel-head"><h2><i data-lucide="scissors" aria-hidden="true"></i>عملکرد خدمات</h2><a href="{% url 'finance:export_report' %}?range={{ range_key }}&amp;day={{ selected_day|date:'Y-m-d' }}">خروجی اکسل (CSV)</a></header>
   <p class="fin-muted">سهم باقی‌مانده هر خدمت پس از {% if dashboard.show_staff_cost %}پورسانت و {% endif %}مواد مصرف ثبت‌شده، پیش از هزینه عمومی. فروش پکیج در لحظه فروش درآمد خدمات محسوب نمی‌شود.</p>
-  <div class="fin-report-table">
+  {% if dashboard.solo_finance %}<p class="fin-muted">شاخص ساعتی از فاصله شروع و پایان برنامه‌ریزی‌شده نوبت محاسبه می‌شود، نه زمان واقعی کار. مانده مستقیم شامل اجاره، مالیات، هزینه عمومی و مواد ثبت‌نشده نیست.</p>{% endif %}
+  <div class="{% if dashboard.solo_finance %}space-y-3{% else %}fin-report-table{% endif %}">
   {% for row in dashboard.service_rows %}
+    {% if dashboard.solo_finance %}
+    <article class="fin-panel" aria-label="{{ row.name }}">
+      <header class="fin-panel-head"><h3>{{ row.name }}</h3><span class="fin-muted">{{ row.count|fa_num }} خدمت</span></header>
+      <div class="fin-balance-grid">
+        <div class="fin-line"><span>درآمد</span><bdi>{{ row.revenue|fa_money }} تومان</bdi></div>
+        <div class="fin-line"><span>میانگین درآمد هر مراجعه</span><bdi>{{ row.average_revenue|fa_money }} تومان</bdi></div>
+        <div class="fin-line"><span>مواد ثبت‌شده</span><bdi>{{ row.materials|fa_money }} تومان</bdi></div>
+        {% if row.commission %}<div class="fin-line"><span>سهم همکاری</span><bdi>{{ row.commission|fa_money }} تومان</bdi></div>{% endif %}
+        <div class="fin-line"><span>مانده مستقیم</span><bdi>{{ row.contribution|fa_money }} تومان</bdi></div>
+        <div class="fin-line"><span>حاشیه مانده مستقیم</span><bdi>{% if row.contribution_margin != None %}{{ row.contribution_margin|fa_num }}٪{% else %}—{% endif %}</bdi></div>
+        <div class="fin-line"><span>درآمد هر ساعت برنامه‌ریزی‌شده</span><bdi>{% if row.revenue_per_hour != None %}{{ row.revenue_per_hour|fa_money }} تومان{% else %}—{% endif %}</bdi></div>
+        <div class="fin-line"><span>مانده مستقیم هر ساعت</span><bdi>{% if row.contribution_per_hour != None %}{{ row.contribution_per_hour|fa_money }} تومان{% else %}—{% endif %}</bdi></div>
+      </div>
+      {% if row.timed_count != row.count %}<p class="fin-muted">شاخص ساعتی بر اساس {{ row.timed_count|fa_num }} مراجعه دارای مدت معتبر محاسبه شده است.</p>{% endif %}
+    </article>
+    {% else %}
     <div class="fin-report-row"><strong>{{ row.name }}</strong><span>{{ row.count|fa_num }} خدمت</span><span>درآمد <bdi>{{ row.revenue|fa_money }}</bdi></span>{% if dashboard.show_staff_cost %}<span>سهم متخصص <bdi>{{ row.commission|fa_money }}</bdi></span>{% endif %}<span>مواد <bdi>{{ row.materials|fa_money }}</bdi></span><span>مانده <bdi>{{ row.contribution|fa_money }}</bdi> تومان</span></div>
+    {% endif %}
   {% empty %}<div class="fin-empty">خدمت انجام‌شده‌ای در این بازه ثبت نشده است.</div>{% endfor %}
   </div>
   <div class="fin-line"><span>خالص فروش محصولات</span><bdi>{{ dashboard.product_revenue|fa_money }} تومان</bdi></div>
