@@ -314,3 +314,17 @@
   .luna-overview-shell .overview-panel-head > :is(a,button) {min-height:44px;max-width:100%}
   .luna-overview-shell .overview-stat-copy {min-width:0}
 }
+
+/* Solo dashboard: content-driven panels and readable financial values. */
+.luna-overview-shell .solo-overview .overview-analytics-grid{align-items:start;}
+.luna-overview-shell .solo-overview .overview-panel,.luna-overview-shell .solo-overview .solo-schedule-item{min-width:0;overflow-wrap:anywhere;}
+.luna-overview-shell .solo-overview .overview-panel-head{flex-wrap:wrap;align-items:center;}
+.luna-overview-shell .solo-overview .overview-panel-head>div{flex:1 1 150px;min-width:0;}
+.luna-overview-shell .solo-overview .solo-schedule-item :is(a,button){max-width:100%;white-space:normal;}
+@container overview (min-width:760px) and (max-width:939px){
+  .luna-overview-shell .dashboard-stat-grid--finance{grid-template-columns:repeat(3,minmax(0,1fr));}
+}
+@media(max-width:639px){
+  .luna-overview-shell .solo-overview .overview-panel-head>a{min-height:44px;}
+  .luna-overview-shell .solo-overview .solo-schedule-item :is(.btn-primary,.btn-secondary){min-height:44px;}
+}
