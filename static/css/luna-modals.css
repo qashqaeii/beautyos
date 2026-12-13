@@ -1459,9 +1459,9 @@ body.theme-app .luna-modal-root .luna-modal--expense #expense-create-form :is(.s
 
 /* Shared booking modal: compact two-column editorial form, one control per field. */
 body.theme-app .luna-modal-root .luna-modal.appointment-booking-modal {
-  --modal-max-width:740px;
-  width:min(740px,calc(100vw - 32px));
-  max-width:calc(100vw - 32px);
+  --modal-max-width:620px;
+  width:min(620px,calc(100vw - 32px));
+  max-width:min(620px,calc(100vw - 32px));
   max-height:min(90dvh,780px);
 }
 body.theme-app .luna-modal.appointment-booking-modal .appt-booking-modal__primary-pair {
@@ -1510,6 +1510,8 @@ body.theme-app .luna-modal-root .luna-modal.appointment-booking-modal .appt-book
 body.theme-app .luna-modal-root .luna-modal.appointment-booking-modal {
   --booking-control-height:40px;
   --modal-max-width:620px!important;
+  width:min(620px,calc(100vw - 20px));
+  max-width:min(620px,calc(100vw - 20px));
   max-height:min(84dvh,560px);
 }
 body.theme-app .luna-modal-root .appointment-booking-modal .inventory-create-modal__scroll {
@@ -1581,3 +1583,6 @@ body.theme-app .luna-modal-root .appointment-booking-modal .inventory-create-mod
 body.theme-app .luna-modal-root .appointment-booking-modal .inventory-create-modal__form {min-height:0;min-width:0;display:flex;flex-direction:column;flex:1 1 auto;}
 body.theme-app .luna-modal-root .appointment-booking-modal .inventory-create-modal__scroll {min-height:0;min-width:0;flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;}
 @media(max-width:639px){body.theme-app .luna-modal-root .luna-modal.appointment-booking-modal {max-height:92dvh;}}
+
+/* Preserve the localized label as the touch target, not its hidden file input. */
+body.theme-app .luna-modal-root .luna-modal :is(.customer-form-file__btn,.service-form-file__btn)>input[type=file]{min-width:0!important;min-height:0!important;width:1px!important;height:1px!important;inline-size:1px!important;block-size:1px!important;max-width:1px!important;max-height:1px!important;}
