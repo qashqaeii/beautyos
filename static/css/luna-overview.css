@@ -328,3 +328,26 @@
   .luna-overview-shell .solo-overview .overview-panel-head>a{min-height:44px;}
   .luna-overview-shell .solo-overview .solo-schedule-item :is(.btn-primary,.btn-secondary){min-height:44px;}
 }
+
+
+/* S17: keep newly added daily operations in the shared editorial system. */
+.luna-overview-shell .solo-overview .solo-public-link-actions{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.luna-overview-shell .solo-overview .solo-public-link-actions input{max-width:100%;box-sizing:border-box;text-overflow:ellipsis}
+.luna-overview-shell .solo-overview .solo-public-link-actions :is(a,button){min-width:0;max-width:100%;white-space:normal;text-align:center}
+.luna-overview-shell .solo-overview .solo-public-checklist li{display:flex;align-items:center;gap:7px;min-width:0;line-height:1.8}
+.luna-overview-shell .solo-overview .solo-public-checklist svg{width:16px;height:16px;flex:none;color:var(--overview-accent,#986f68)}
+.luna-overview-shell .solo-overview .solo-appointment-actions{display:flex;flex-wrap:wrap;gap:6px}
+@media(max-width:639px){
+  .luna-overview-shell .solo-overview .overview-analytics-grid{grid-template-columns:minmax(0,1fr)}
+  .luna-overview-shell .solo-overview .solo-public-link-actions input{flex:1 0 100%!important;width:100%;min-height:44px;font-size:16px}
+  .luna-overview-shell .solo-overview .solo-public-link-actions :is(a,button){flex:1 1 95px;min-height:44px}
+  .luna-overview-shell .solo-overview .solo-appointment-actions :is(a,button){min-height:44px;flex:1 1 auto;justify-content:center}
+  .luna-overview-shell .solo-overview .overview-panel-head :is(a,button){min-height:44px;white-space:normal}
+  .luna-overview-shell .solo-overview .bo-action-dialog{max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
+  .luna-overview-shell .solo-overview .bo-action-dialog footer{display:flex;flex-wrap:wrap;gap:8px}
+  .luna-overview-shell .solo-overview .bo-action-dialog footer button{flex:1 1 110px;min-height:44px}
+}
+@media(max-width:359px){
+  .luna-overview-shell .solo-overview .solo-public-link-actions :is(a,button){flex-basis:100%}
+  .luna-overview-shell .solo-overview .overview-panel{padding:10px}
+}
