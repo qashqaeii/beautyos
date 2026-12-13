@@ -15,6 +15,20 @@ class BookingVerificationError(Exception):
     pass
 
 
+def public_booking_profiles(salon):
+    from apps.staff.models import StaffProfile
+    from apps.salons.entitlements import entitlements_for
+    from apps.salons.models import SalonMembership
+    profiles = StaffProfile.scoped(salon).filter(
+        is_active=True, is_bookable=True, is_deleted=False,
+        membership__salon=salon, membership__is_active=True,
+        guest__isnull=True,
+    )
+    if entitlements_for(salon).is_solo:
+        profiles = profiles.filter(membership__role=SalonMembership.Role.OWNER)
+    return profiles
+
+
 def validate_public_booking_prerequisites(*, salon, staff, service, start) -> None:
     from apps.services.models import Service
     from apps.staff.models import StaffProfile
@@ -25,9 +39,7 @@ def validate_public_booking_prerequisites(*, salon, staff, service, start) -> No
         pk=service.pk, is_active=True, is_public=True, is_deleted=False
     ).exists():
         raise SchedulingError("خدمت انتخاب‌شده دیگر قابل رزرو نیست.")
-    if not StaffProfile.scoped(salon).filter(
-        pk=staff.pk, is_active=True, is_bookable=True, is_deleted=False
-    ).exists():
+    if not public_booking_profiles(salon).filter(pk=staff.pk).exists():
         raise SchedulingError("متخصص انتخاب‌شده دیگر قابل رزرو نیست.")
     staff = StaffProfile.scoped(salon).filter(pk=staff.pk).first()
     if staff is None or not staff.services.filter(pk=service.pk).exists():
