@@ -144,6 +144,14 @@ class AppointmentForm(PersianModelForm):
                 # A forged staff preset must never bypass the authenticated identity.
                 if self.locked_staff and not staff_qs.filter(pk=self.locked_staff.pk).exists():
                     self.locked_staff = None
+            from apps.salons.entitlements import entitlements_for
+            if membership and membership.role == SalonMembership.Role.OWNER and entitlements_for(salon).is_solo:
+                staff_qs = staff_qs.filter(membership=membership, membership__is_active=True)
+                self.locked_staff = staff_qs.first()
+                if self.locked_staff is None:
+                    service_qs = service_qs.none()
+                elif not self.is_bound:
+                    self.initial["staff"] = self.locked_staff.pk
             if self.locked_staff:
                 self.fields["staff"].widget = forms.HiddenInput()
                 self.fields["staff"].queryset = staff_qs.filter(pk=self.locked_staff.pk)

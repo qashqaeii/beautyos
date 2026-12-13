@@ -33,6 +33,9 @@ def resolve_booking_locked_staff(request, salon) -> StaffProfile | None:
     if request.membership.role == SalonMembership.Role.SPECIALIST:
         return StaffProfile.scoped(salon).filter(membership=request.membership,
             is_active=True, is_deleted=False, is_bookable=True).first()
+    from apps.salons.entitlements import entitlements_for
+    if request.membership.role == SalonMembership.Role.OWNER and entitlements_for(salon).is_solo:
+        return StaffProfile.scoped(salon).filter(membership=request.membership, is_active=True, is_deleted=False, is_bookable=True).first()
     raw = None
     if request.method == "POST":
         raw = (request.POST.get("booking_staff_locked") or "").strip()
@@ -236,6 +239,12 @@ def render_booking_host(request, return_path: str, form: AppointmentForm):
     if namespace == "dashboard" and url_name == "home":
         from apps.salons.models import SalonMembership
         from apps.dashboard.receptionist_workspace import render_receptionist_workspace
+        from apps.salons.entitlements import entitlements_for
+        if request.membership.role == SalonMembership.Role.OWNER and entitlements_for(request.salon).is_solo and has_permission(request.membership, P_APPOINTMENT_CREATE):
+            from apps.dashboard.views import home
+            request.booking_form_override = form
+            _fake_get_for_return(request, return_path)
+            return home(request)
         if request.membership.role != SalonMembership.Role.RECEPTIONIST or not has_permission(request.membership, P_APPOINTMENT_CREATE):
             raise PermissionDenied
         request.booking_form_override = form

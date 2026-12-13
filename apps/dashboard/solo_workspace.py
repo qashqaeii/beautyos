@@ -32,6 +32,12 @@ def render_solo_workspace(request, ctx):
         "solo_tasks": tasks,
         "solo_booking_url": reverse("appointments:create") + "?day=" + day.isoformat(),
     })
+    from apps.appointments.booking import appointment_booking_context, appointment_booking_form
+    override = getattr(request, "booking_form_override", None)
+    if ready or override is not None:
+        form = override if override is not None else appointment_booking_form(request, initial={"appointment_date": day}, locked_staff=profile)
+        ctx.update(appointment_booking_context(request, form=form, book_modal_open=override is not None or request.GET.get("book") == "1"))
+        ctx["solo_booking_available"] = True
     # Team rankings add no value for a single permanent provider.
     ctx["analytics"]["staff_visible"] = False
     return render(request, "dashboard/solo_workspace.html", ctx)
