@@ -181,9 +181,14 @@ def iter_day_slots(staff: StaffProfile, day: date, service_duration: int, step_m
     day_end = timezone.make_aware(datetime.combine(day, end_time), tz)
     duration = timedelta(minutes=service_duration)
 
+    busy = list(Appointment.objects.filter(
+        salon_id=staff.salon_id, staff_id=staff.pk,
+        status__in=[Appointment.Status.PENDING, Appointment.Status.CONFIRMED, Appointment.Status.CHECKED_IN],
+        start_at__lt=day_end, end_at__gt=cursor,
+    ).order_by("start_at").values_list("start_at", "end_at"))
+    now = timezone.now()
     while cursor + duration <= day_end:
         slot_end = cursor + duration
-        if cursor >= timezone.now():
-            if not has_overlap(staff.salon, staff.pk, cursor, slot_end):
-                yield cursor
+        if cursor >= now and not any(a < slot_end and b > cursor for a, b in busy):
+            yield cursor
         cursor += timedelta(minutes=step_minutes)
