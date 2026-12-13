@@ -71,7 +71,7 @@ def test_verify_page_register_steps(client, settings):
     phone = "09129998844"
     client.post(reverse("accounts:register"), {"phone": phone})
     html = client.get(reverse("accounts:verify")).content.decode()
-    assert "اطلاعات مالک" in html
+    assert "نوع سالن و اطلاعات شما" in html
     assert "تکمیل ثبت‌نام" in html
     assert "public-auth--verify" in html
     assert "auth-steps--two" not in html
@@ -94,10 +94,17 @@ def test_register_profile_page_shell(client, settings, monkeypatch):
     phone = "09128887766"
     client.post(reverse("accounts:register"), {"phone": phone})
     response = client.post(reverse("accounts:verify"), {"code": captured["code"]})
+    assert response.status_code == 302
+    assert response.url == reverse("accounts:register_workspace")
+    selection = client.get(response.url)
+    assert "سالن زیبایی شخصی" in selection.content.decode()
+    assert "سالن زیبایی تیمی" in selection.content.decode()
+    client.post(response.url, {"workspace_tier": "solo"})
+    response = client.get(reverse("accounts:register_profile"))
     html = response.content.decode()
     assert response.status_code == 200
     assert "public-auth-shell" in html
-    assert "اطلاعات مالک سالن" in html
+    assert "اطلاعات شما" in html
     assert "public-auth--profile" in html
     assert "register-progress__caption" not in html
     assert "register-submit" in html
