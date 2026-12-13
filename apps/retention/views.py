@@ -91,11 +91,29 @@ def follow_up_queue(request):
     from apps.salons.entitlements import entitlements_for
     solo_marketing = entitlements_for(request.salon).is_solo and request.membership.role == SalonMembership.Role.OWNER and has_permission(request.membership, P_MARKETING_MANAGE)
     marketing_summary = None
+    segment_page = None
+    segment = ""
+    segment_label = ""
+    segment_query = ""
+    segment_consent = ""
     if solo_marketing:
-        from apps.retention.solo_marketing import solo_marketing_summary
-        marketing_summary = solo_marketing_summary(request.salon)
+        from apps.retention.solo_marketing import solo_marketing_summary, segment_customers, SEGMENT_LABELS
+        now = timezone.now()
+        marketing_summary = solo_marketing_summary(request.salon, now=now)
+        segment = request.GET.get("marketing_segment", "")
+        if segment in SEGMENT_LABELS:
+            segment_label = SEGMENT_LABELS[segment]
+            segment_query = request.GET.get("marketing_q", "").strip()[:100]
+            segment_consent = request.GET.get("consent", "")
+            if segment_consent not in ("yes", "no"):
+                segment_consent = ""
+            segment_page = Paginator(segment_customers(request.salon, segment, query=segment_query, consent=segment_consent, now=now), 12).get_page(request.GET.get("marketing_page"))
+        else:
+            segment = ""
     return render(request, "retention/queue.html", {
         "solo_marketing": solo_marketing, "marketing_summary": marketing_summary,
+        "marketing_segment": segment, "marketing_segment_label": segment_label,
+        "marketing_page": segment_page, "marketing_query": segment_query, "marketing_consent": segment_consent,
         "items": page, "page": page, "page_item_ids": [item.pk for item in rows], "can_book": has_permission(request.membership, P_APPOINTMENT_CREATE), "stats": stats, "tab": tab, "query": query,
         "priority": priority, "priority_choices": FollowUp.Priority.choices,
         "can_marketing": has_permission(request.membership, P_MARKETING_MANAGE),
