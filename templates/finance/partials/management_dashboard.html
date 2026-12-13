@@ -113,6 +113,14 @@
   <header class="fin-panel-head"><h2><i data-lucide="scissors" aria-hidden="true"></i>عملکرد خدمات</h2><a href="{% url 'finance:export_report' %}?range={{ range_key }}&amp;day={{ selected_day|date:'Y-m-d' }}">خروجی اکسل (CSV)</a></header>
   <p class="fin-muted">سهم باقی‌مانده هر خدمت پس از {% if dashboard.show_staff_cost %}پورسانت و {% endif %}مواد مصرف ثبت‌شده، پیش از هزینه عمومی. فروش پکیج در لحظه فروش درآمد خدمات محسوب نمی‌شود.</p>
   {% if dashboard.solo_finance %}<p class="fin-muted">شاخص ساعتی از فاصله شروع و پایان برنامه‌ریزی‌شده نوبت محاسبه می‌شود، نه زمان واقعی کار. مانده مستقیم شامل اجاره، مالیات، هزینه عمومی و مواد ثبت‌نشده نیست.</p>{% endif %}
+  {% if dashboard.solo_finance and dashboard.service_completed_count %}
+  <div class="fin-balance-grid" aria-label="خلاصه ثبت مواد خدمات">
+    <div class="fin-line"><span>بهای مواد نوبت‌های تکمیل‌شده این بازه</span><bdi>{{ dashboard.service_material_total|fa_money }} تومان</bdi></div>
+    <div class="fin-line"><span>مراجعات دارای ثبت معتبر مواد</span><bdi>{{ dashboard.service_material_recorded_count|fa_num }} از {{ dashboard.service_completed_count|fa_num }}</bdi></div>
+    {% if dashboard.service_negative_contribution_count %}<div class="fin-line"><span>خدمات با مانده مستقیم منفی</span><bdi>{{ dashboard.service_negative_contribution_count|fa_num }}</bdi></div>{% endif %}
+  </div>
+  <p class="fin-muted">پوشش ثبت مواد، تعداد مراجعات دارای حداقل یک ثبت با بهای معتبر است؛ تضمین کامل بودن هزینه‌ها نیست. برخی خدمات ممکن است اصلاً ماده مصرفی نداشته باشند. بهای مواد نوبت‌های تکمیل‌شده بر اساس نوبت گزارش می‌شود و ممکن است با بهای مصرف ثبت‌شده در تاریخ بازه متفاوت باشد.</p>
+  {% endif %}
   <div class="{% if dashboard.solo_finance %}space-y-3{% else %}fin-report-table{% endif %}">
   {% for row in dashboard.service_rows %}
     {% if dashboard.solo_finance %}
@@ -122,12 +130,18 @@
         <div class="fin-line"><span>درآمد</span><bdi>{{ row.revenue|fa_money }} تومان</bdi></div>
         <div class="fin-line"><span>میانگین درآمد هر مراجعه</span><bdi>{{ row.average_revenue|fa_money }} تومان</bdi></div>
         <div class="fin-line"><span>مواد ثبت‌شده</span><bdi>{{ row.materials|fa_money }} تومان</bdi></div>
+        <div class="fin-line"><span>درآمد پس از مواد ثبت‌شده</span><bdi>{{ row.after_materials|fa_money }} تومان</bdi></div>
+        <div class="fin-line"><span>نسبت بهای مواد به درآمد</span><bdi>{% if row.material_cost_share != None %}{{ row.material_cost_share|fa_num }}٪{% else %}—{% endif %}</bdi></div>
+        <div class="fin-line"><span>میانگین بهای مواد در مراجعات دارای ثبت معتبر</span><bdi>{% if row.average_recorded_material_cost != None %}{{ row.average_recorded_material_cost|fa_money }} تومان{% else %}—{% endif %}</bdi></div>
+        <div class="fin-line"><span>مراجعات دارای ثبت معتبر مواد</span><bdi>{{ row.material_recorded_count|fa_num }} از {{ row.count|fa_num }} ({{ row.material_coverage_percent|fa_num }}٪)</bdi></div>
         {% if row.commission %}<div class="fin-line"><span>سهم همکاری</span><bdi>{{ row.commission|fa_money }} تومان</bdi></div>{% endif %}
         <div class="fin-line"><span>مانده مستقیم</span><bdi>{{ row.contribution|fa_money }} تومان</bdi></div>
         <div class="fin-line"><span>حاشیه مانده مستقیم</span><bdi>{% if row.contribution_margin != None %}{{ row.contribution_margin|fa_num }}٪{% else %}—{% endif %}</bdi></div>
         <div class="fin-line"><span>درآمد هر ساعت برنامه‌ریزی‌شده</span><bdi>{% if row.revenue_per_hour != None %}{{ row.revenue_per_hour|fa_money }} تومان{% else %}—{% endif %}</bdi></div>
         <div class="fin-line"><span>مانده مستقیم هر ساعت</span><bdi>{% if row.contribution_per_hour != None %}{{ row.contribution_per_hour|fa_money }} تومان{% else %}—{% endif %}</bdi></div>
       </div>
+      {% if row.contribution < 0 %}<p class="fin-muted">هزینه مستقیم ثبت‌شده از درآمد این خدمت بیشتر است؛ قیمت و مصرف مواد را بررسی کنید.</p>{% endif %}
+      {% if row.material_unrecorded_count %}<p class="fin-muted">{{ row.material_unrecorded_count|fa_num }} مراجعه بدون ثبت معتبر مواد؛ مانده مستقیم سود قطعی نیست.</p>{% endif %}
       {% if row.timed_count != row.count %}<p class="fin-muted">شاخص ساعتی بر اساس {{ row.timed_count|fa_num }} مراجعه دارای مدت معتبر محاسبه شده است.</p>{% endif %}
     </article>
     {% else %}
