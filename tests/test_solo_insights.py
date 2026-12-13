@@ -73,3 +73,59 @@ def test_financial_insights_uses_shared_projection(salon, salon_b):
         financial_insights(salon=salon, first=first, last=today+timedelta(days=1))
     with pytest.raises(ValueError):
         financial_insights(salon=salon, first=today, last=first)
+
+
+@pytest.mark.django_db
+def test_customer_insights_cadence_and_follow_up(salon, salon_b, owner_membership):
+    from apps.dashboard.solo_insights import customer_insights
+    from apps.dashboard.role_services import day_bounds
+
+    today = timezone.localdate()
+    staff, _ = StaffProfile.objects.get_or_create(salon=salon, membership=owner_membership)
+    service = Service.objects.create(salon=salon, name="خدمت آزمایشی", duration_minutes=30, price_toman=100000)
+
+    def customer(index, tenant=salon, **kwargs):
+        return Customer.objects.create(salon=tenant, full_name=f"مشتری {index}",
+            phone=f"+989121116{index:03d}", **kwargs)
+
+    def visit(person, days_ago, status=Appointment.Status.COMPLETED, hour=10):
+        start, _ = day_bounds(today-timedelta(days=days_ago))
+        start += timedelta(hours=hour)
+        return Appointment.objects.create(salon=salon, customer=person, staff=staff,
+            service=service, start_at=start, end_at=start+timedelta(minutes=30),
+            status=status, price_toman=100000)
+
+    overdue = customer(1)
+    booked = customer(2, marketing_consent=True)
+    loyal = customer(3)
+    empty = customer(4)
+    stale = customer(5)
+    deleted = customer(6, is_deleted=True)
+    other = customer(7, tenant=salon_b)
+    for person, offsets in ((overdue, [75,55,35]), (booked, [75,55,35]),
+                            (loyal, [45,25,5]), (stale, [200,180,160])):
+        for offset in offsets:
+            visit(person, offset)
+    visit(loyal, 5, hour=12)
+    visit(booked, -3, status=Appointment.Status.CONFIRMED)
+    visit(empty, 10, status=Appointment.Status.CANCELLED)
+    visit(deleted, 10)
+    result = customer_insights(salon=salon)
+    assert result["segments"] == {"no_recent_history":1, "one_visit":0,
+        "returning":0, "loyal":1, "overdue":2, "long_overdue":1}
+    assert result["visited_customers"] == 4
+    assert result["repeat_rate"] == 100.0
+    assert result["median_visit_gap_days"] == 20
+    assert result["follow_up_count"] == 2
+    rows = result["follow_up_candidates"]
+    assert [row["customer_id"] for row in rows] == [stale.pk, overdue.pk]
+    assert rows[1]["cadence_days"] == 20
+    assert rows[1]["next_suggested_day"] == today-timedelta(days=15)
+    assert rows[1]["marketing_consent"] is False
+    assert result["loyal_customers"][0]["visit_days"] == 3
+    assert len(customer_insights(salon=salon, limit=1)["follow_up_candidates"]) == 1
+    assert customer_insights(salon=salon_b)["segments"]["no_recent_history"] == 1
+    with pytest.raises(ValueError):
+        customer_insights(salon=salon, limit=0)
+    with pytest.raises(ValueError):
+        customer_insights(salon=salon, as_of=today-timedelta(days=1))
