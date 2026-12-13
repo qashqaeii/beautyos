@@ -154,7 +154,10 @@ def test_real_browser_layout_and_controls(live_server, client, owner_membership,
                             "getComputedStyle(document.querySelector('.maison-main')).overflowY === 'visible'"
                         ), "nested workspace scroll"
                     if width >= 1024:
-                        pw.expect(page.locator(".luna-active-salon")).to_have_text(salon.name)
+                        active_salon = page.locator(".luna-active-salon")
+                        pw.expect(active_salon).to_have_attribute("title", salon.name)
+                        pw.expect(active_salon.locator(".executive-salon-copy strong")).to_have_text(salon.name)
+                        pw.expect(active_salon.locator(".executive-salon-copy small")).to_have_text("سالن فعال")
                         assert page.locator(".maison-sidebar .luna-salon-switch-list").count() == 0
                         assert page.evaluate("getComputedStyle(document.querySelector('#workspace-sidebar-nav')).overflowY === 'auto'"), "desktop sidebar should scroll its own navigation"
                         assert page.evaluate("getComputedStyle(document.querySelector('.maison-sidebar--premium')).position === 'sticky'"), "desktop sidebar must remain sticky"
