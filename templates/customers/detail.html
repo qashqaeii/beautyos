@@ -178,6 +178,7 @@
     </section>
       <div class="customer-detail-history">
       {% if solo_crm %}{% include "customers/partials/solo_customer_history.html" %}{% endif %}
+      {% if solo_loyalty %}{% include "customers/partials/solo_loyalty.html" %}{% endif %}
         {% if 'finance.reports' in membership_permissions %}
     <section class="customer-detail-card customer-detail-payments" aria-labelledby="customer-payments-heading" x-data="{ showAllPayments: false }">
       <div class="customer-detail-card__head">

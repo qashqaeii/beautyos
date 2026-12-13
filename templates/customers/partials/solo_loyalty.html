@@ -1,0 +1,11 @@
+{% load format_tags %}
+<section class="customer-detail-card" aria-labelledby="solo-loyalty-title">
+  <div class="customer-detail-card__head"><h2 id="solo-loyalty-title" class="customer-detail-card__title"><i data-lucide="gift" aria-hidden="true"></i> وفاداری مشتری</h2><a class="btn-secondary" href="{% if solo_loyalty.account %}{% url 'loyalty:member' pk=solo_loyalty.account.pk %}{% else %}{% url 'loyalty:overview' %}{% endif %}">{% if solo_loyalty.account %}سوابق کامل{% else %}باشگاه مشتریان{% endif %}</a></div>
+  {% if solo_loyalty.account %}
+  <p><strong>{{ solo_loyalty.points|fa_num }}</strong> امتیاز قابل استفاده · {{ solo_loyalty.tier.label_fa }}</p>
+  {% if solo_loyalty.next_tier %}<p>{{ solo_loyalty.remaining|fa_num }} امتیاز تا سطح {{ solo_loyalty.next_tier.label_fa }}</p>{% endif %}
+  <p>{{ solo_loyalty.affordable_count|fa_num }} جایزه قابل دریافت</p>
+  {% for row in solo_loyalty.recent %}<div class="customer-detail-card__head"><span>{{ row.tx.get_kind_display }} · {{ row.tx.created_at|fa_jalali }}</span><strong dir="ltr">{{ row.signed|fa_num }}</strong></div>{% endfor %}
+  {% else %}<p>هنوز حساب امتیاز برای این مشتری ایجاد نشده است.</p>{% endif %}
+  {% if not solo_loyalty.enabled %}<p class="text-sm text-ink-secondary">امتیازدهی خودکار غیرفعال است؛ امتیازات قبلی حفظ می‌شوند.</p>{% endif %}
+</section>
