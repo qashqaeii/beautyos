@@ -182,6 +182,10 @@ def _finance_overview_context(
     from django.utils import timezone
     cash_close_record = CashClose.scoped(request.salon).filter(day=range_ctx["selected_day"]).first() if tab == "cash" else None
     dashboard = finance_dashboard(request.salon, range_ctx) if tab in ("income", "cash", "debts", "reports") else None
+    monthly_comparison = None
+    if tab == "reports" and range_ctx["range_key"] == "month" and dashboard["solo_finance"]:
+        from apps.finance.solo_monthly import monthly_review
+        monthly_comparison = monthly_review(request.salon, range_ctx["selected_day"])
     debt_directory = {}
     if tab == "debts":
         today = timezone.localdate()
@@ -226,6 +230,7 @@ def _finance_overview_context(
         "tab": tab,
         "income": income,
         "dashboard": dashboard,
+        "monthly_comparison": monthly_comparison,
         "payments": payments,
         "cash_query": cash_query,
         "receipt_query": receipt_query,
