@@ -1,5 +1,5 @@
 {% extends "dashboard/overview.html" %}
-{% load static format_tags %}
+{% load static format_tags l10n %}
 {% block title %}میز کار من · {{ active_salon.name }}{% endblock %}
 {% block extra_head %}{{ block.super }}
 {% if solo_booking_available %}<script defer src="{% static 'js/appointment-customer-picker.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script><script defer src="{% static 'js/time24-input.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script><script defer src="{% static 'js/appointment-deposit-preview.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>{% endif %}
@@ -26,7 +26,22 @@
   <div class="overview-analytics-grid">
     <section class="overview-panel" aria-labelledby="solo-schedule-title">
       <div class="overview-panel-head"><div><h2 id="solo-schedule-title"><i data-lucide="calendar-days" aria-hidden="true"></i>برنامه روز انتخابی</h2><p>نوبت‌های کسب‌وکار من</p></div>{% if solo_ready %}<a class="btn-primary" x-ref="soloBookTrigger" href="{{ solo_booking_url }}" @click.prevent="bookOpen=true; $nextTick(()=>window.dispatchEvent(new CustomEvent('beautyos-modal-opened')))">ثبت نوبت</a>{% endif %}</div>
-      <div class="space-y-2">{% for appointment in solo_schedule %}{% include "partials/appointment_card_compact.html" %}{% empty %}<div class="overview-empty"><i data-lucide="calendar-check" aria-hidden="true"></i><p>نوبتی در این روز ثبت نشده است.</p></div>{% endfor %}</div>
+      <div class="space-y-2">{% for appointment in solo_schedule %}
+        <div class="solo-schedule-item">
+          {% include "partials/appointment_card_compact.html" %}
+          {% if appointment.status == "completed" %}
+          <div class="flex flex-wrap items-center justify-end gap-2 mt-1">
+            {% if appointment.solo_invoice_id %}
+              {% if solo_can_view_invoice %}<a class="btn-secondary" href="{% url 'finance:invoice_detail' invoice_id=appointment.solo_invoice_id %}"><i data-lucide="receipt-text" aria-hidden="true"></i>مشاهده فاکتور</a>{% endif %}
+            {% elif appointment.solo_package_used %}
+              <span class="text-xs text-ink-secondary">دارای سابقه مصرف پکیج</span>
+            {% elif solo_can_checkout and not appointment.customer.is_deleted %}
+              <a class="btn-primary" href="{% url 'finance:checkout' customer_id=appointment.customer_id %}?appointment={{ appointment.pk|unlocalize }}"><i data-lucide="wallet" aria-hidden="true"></i>صدور فاکتور و تسویه</a>
+            {% endif %}
+          </div>
+          {% endif %}
+        </div>
+      {% empty %}<div class="overview-empty"><i data-lucide="calendar-check" aria-hidden="true"></i><p>نوبتی در این روز ثبت نشده است.</p></div>{% endfor %}</div>
       <a class="btn-secondary mt-3" href="{% url 'appointments:calendar' %}?day={{ selected_day|date:'Y-m-d' }}">مشاهده تقویم</a>
     </section>
     <section class="overview-panel" aria-labelledby="solo-next-title">
