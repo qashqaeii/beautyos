@@ -14,7 +14,7 @@
 {% block content %}
 <div class="rt-page" dir="rtl">
 {% for message in messages %}<p class="rt-message" role="status">{{ message }}</p>{% endfor %}
-{% if solo_marketing %}{% include "retention/partials/solo_marketing_summary.html" %}{% if marketing_segment %}{% include "retention/partials/solo_marketing_customers.html" %}{% endif %}{% endif %}
+{% if solo_marketing %}{% include "retention/partials/solo_marketing_summary.html" %}{% if analytics %}{% include "retention/partials/solo_analytics.html" %}{% endif %}{% if marketing_segment %}{% include "retention/partials/solo_marketing_customers.html" %}{% endif %}{% endif %}
 <section class="rt-kpis" aria-label="خلاصه پیگیری‌ها">
 {% for key,count in stats.items %}<a class="rt-kpi rt-{{ key }}" href="?tab={% if key == 'high' %}open&amp;priority=high{% else %}{{ key }}{% endif %}"><i data-lucide="{% if key == 'open' %}phone-call{% elif key == 'high' %}flag{% elif key == 'done' %}circle-check{% else %}calendar-clock{% endif %}" aria-hidden="true"></i><div><strong>{{ count|fa_num }}</strong><span>{% if key == 'open' %}در انتظار پیگیری{% elif key == 'high' %}اولویت بالا{% elif key == 'done' %}پرونده‌های بسته‌شده{% else %}به تعویق افتاده{% endif %}</span></div></a>{% endfor %}
 </section>
