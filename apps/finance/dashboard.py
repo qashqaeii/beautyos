@@ -149,7 +149,11 @@ def finance_dashboard(salon, range_ctx):
     mix_valid=total_earned>0 and all(row["amount"]>=0 for row in mix)
     for row in mix:
         row["percent"]=round(row["amount"]*100/total_earned,1) if mix_valid else 0
+    from apps.salons.entitlements import entitlements_for
+    solo = entitlements_for(salon).is_solo
     return {
+        "solo_finance": solo,
+        "show_staff_cost": not solo or bool(specialist_cost or staff_rows or paid_commissions),
         "total_earned":total_earned,"general_expenses":general_expenses,"specialist_cost":specialist_cost,"other_cost":other_cost,
         "revenue_mix":mix,"revenue_mix_valid":mix_valid,
         "revenue_cut1":round(earned*100/total_earned,2) if mix_valid else 0,

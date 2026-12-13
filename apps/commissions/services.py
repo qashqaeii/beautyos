@@ -33,13 +33,22 @@ def recognize_commission_for_appointment(appointment: Appointment) -> Commission
     if existing:
         return existing
 
-    rule = _pick_rule(appointment.salon, appointment.staff, appointment.service)
+    # Keep a zero-value recognition record for lifecycle/audit compatibility.
+    # Existing entries are returned unchanged, including pre-upgrade liabilities.
+    from apps.salons.entitlements import entitlements_for
+    from apps.salons.models import SalonMembership
+    owner_service = (appointment.staff.membership.role == SalonMembership.Role.OWNER
+                     and entitlements_for(appointment.salon).is_solo)
+    rule = None if owner_service else _pick_rule(appointment.salon, appointment.staff, appointment.service)
     base = appointment.price_toman or appointment.service.price_toman
     from apps.staff.models import StaffProfile
     StaffProfile.scoped(appointment.salon).select_for_update().get(pk=appointment.staff_id)
     from apps.finance.periods import agreement_for
     agreement=agreement_for(appointment.salon,appointment.staff_id,timezone.localdate(appointment.completed_at or timezone.now()))
-    if agreement and agreement.mode in ("salary","rent"):
+    if owner_service:
+        commission = 0
+        snapshot = {"mode": "solo_owner", "product_tier": "solo"}
+    elif agreement and agreement.mode in ("salary","rent"):
         commission=0
         snapshot={"agreement_id":agreement.pk,"mode":agreement.mode}
     elif rule:

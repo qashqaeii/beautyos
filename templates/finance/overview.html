@@ -74,7 +74,7 @@ body.theme-app .maison-app.luna-finance-shell .finance-page--debts .debt-filter>
       <span class="finance-page__head-icon" aria-hidden="true"><i data-lucide="wallet"></i></span>
       <div class="finance-page__heading-copy">
         <h1 class="finance-page__title">مدیریت مالی</h1>
-        <p class="luna-finance-subtitle">درآمد، هزینه‌ها، تسویه متخصصان و سود سالن</p>
+        <p class="luna-finance-subtitle">{% if solo_navigation %}درآمد، هزینه‌ها، مطالبات و عملکرد مالی کسب‌وکار من{% else %}درآمد، هزینه‌ها، تسویه متخصصان و سود سالن{% endif %}</p>
       </div>
     </div>
   </header>

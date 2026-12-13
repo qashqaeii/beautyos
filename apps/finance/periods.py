@@ -30,6 +30,9 @@ def create_agreement(*,salon,staff_id,month,mode,amount,actor):
     staff=StaffProfile.scoped(salon).select_for_update().filter(pk=staff_id,is_deleted=False).first()
     if not staff:
         raise ValidationError("متخصص معتبر نیست.")
+    from apps.salons.entitlements import entitlements_for
+    if entitlements_for(salon).is_solo:
+        raise ValidationError("تعریف قرارداد دائمی کارکنان در پلن متخصص مستقل امکان‌پذیر نیست.")
     existing=StaffAgreement.scoped(salon).filter(staff=staff,effective_month=start).first()
     if existing:
         if (existing.mode,existing.monthly_toman)==(mode,amount): return existing
@@ -53,7 +56,11 @@ def open_staff_period(*,salon,staff_id,month,actor):
     if not agreement or agreement.mode=="commission": raise ValidationError("برای این ماه حقوق یا اجاره تعریف نشده است.")
     row,created=StaffPeriod.objects.get_or_create(salon=salon,staff=staff,month=month,defaults={
         "agreement":agreement,"kind":"rent" if agreement.mode=="rent" else "salary","amount_toman":agreement.monthly_toman})
-    if created: _audit(salon,actor,row,"staff_period","ثبت تعهد ماهانه",{"amount_toman":row.amount_toman})
+    if created:
+        from apps.salons.entitlements import entitlements_for
+        if entitlements_for(salon).is_solo:
+            raise ValidationError("ثبت تعهد ماهانه جدید کارکنان در پلن متخصص مستقل امکان‌پذیر نیست.")
+        _audit(salon,actor,row,"staff_period","ثبت تعهد ماهانه",{"amount_toman":row.amount_toman})
     return row
 
 

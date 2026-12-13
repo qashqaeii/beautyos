@@ -160,6 +160,10 @@ def rules_list(request):
 
 
 def _rule_editor(request, pk=None, duplicate=False):
+    from apps.salons.entitlements import entitlements_for
+    from django.core.exceptions import PermissionDenied
+    if entitlements_for(request.salon).is_solo:
+        raise PermissionDenied("تعریف قانون پورسانت تیم در پلن متخصص مستقل در دسترس نیست.")
     source = get_object_or_404(CommissionRule.scoped(request.salon), pk=pk) if pk is not None else None
     instance = source if not duplicate else None
     initial = {}
@@ -222,6 +226,10 @@ from django.views.decorators.http import require_POST
 @require_permission(P_COMMISSION_MANAGE)
 @require_POST
 def rule_toggle(request, pk):
+    from apps.salons.entitlements import entitlements_for
+    from django.core.exceptions import PermissionDenied
+    if entitlements_for(request.salon).is_solo and request.POST.get("active") == "1":
+        raise PermissionDenied("فعال‌سازی قانون پورسانت تیم در پلن متخصص مستقل در دسترس نیست.")
     with transaction.atomic():
         Salon.objects.select_for_update().get(pk=request.salon.pk)
         rule = get_object_or_404(CommissionRule.scoped(request.salon).select_for_update(), pk=pk)
