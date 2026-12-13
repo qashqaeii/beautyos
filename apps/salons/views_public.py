@@ -9,7 +9,6 @@ from apps.portfolio.models import PortfolioItem
 from apps.salons.models import Salon, SalonSettings, SalonWorkHours
 from apps.salons.themes import css_variables_inline_public
 from apps.services.models import Service
-from apps.staff.models import StaffProfile
 from apps.website.seo import meta, salon_schema
 
 
@@ -50,7 +49,6 @@ def _whatsapp_url(raw):
 def public_landing(request, slug):
     salon = get_object_or_404(Salon, slug=slug, is_active=True)
     from apps.salons.entitlements import entitlements_for
-    from apps.salons.models import SalonMembership
     solo = entitlements_for(salon).is_solo
     from apps.appointments.public_booking import public_booking_staff
     eligible_staff = public_booking_staff(salon)

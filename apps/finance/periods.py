@@ -31,8 +31,10 @@ def create_agreement(*,salon,staff_id,month,mode,amount,actor):
     if not staff:
         raise ValidationError("متخصص معتبر نیست.")
     from apps.salons.entitlements import entitlements_for
-    if staff.guest_id or entitlements_for(salon).is_solo:
-        raise ValidationError("تعریف قرارداد دائمی برای متخصص مستقل یا مهمان امکان‌پذیر نیست.")
+    if staff.guest_id:
+        raise ValidationError("تعریف قرارداد دائمی برای متخصص مهمان امکان‌پذیر نیست.")
+    if entitlements_for(salon).is_solo:
+        raise ValidationError("تعریف قرارداد دائمی در پلن متخصص مستقل امکان‌پذیر نیست.")
     existing=StaffAgreement.scoped(salon).filter(staff=staff,effective_month=start).first()
     if existing:
         if (existing.mode,existing.monthly_toman)==(mode,amount): return existing

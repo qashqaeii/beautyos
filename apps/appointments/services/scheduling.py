@@ -89,7 +89,7 @@ def create_appointment(
         raise SchedulingError("زمان شروع رزرو باید دارای منطقه زمانی باشد.")
 
     # Same lock order as presence cancellation and guest registration.
-    if staff.guest_id:
+    if staff.guest_id or source == Appointment.Source.PUBLIC:
         from apps.salons.models import Salon
         Salon.objects.select_for_update().get(pk=salon.pk)
     staff = StaffProfile.scoped(salon).select_for_update().filter(pk=staff.pk).first()
@@ -103,6 +103,9 @@ def create_appointment(
         raise SchedulingError("این متخصص این خدمت را ارائه نمی‌دهد.")
     if service.duration_minutes <= 0:
         raise SchedulingError("مدت خدمت معتبر نیست.")
+    if source == Appointment.Source.PUBLIC:
+        from apps.appointments.public_booking import validate_public_booking_prerequisites
+        validate_public_booking_prerequisites(salon=salon, staff=staff, service=service, start=start)
     end = start + timedelta(minutes=service.duration_minutes)
     guest_visit = None
     if staff.guest_id:
@@ -153,7 +156,7 @@ def create_appointment(
     return appt
 
 
-def iter_day_slots(staff: StaffProfile, day: date, service_duration: int, step_minutes=15):
+def iter_day_slots(staff: StaffProfile, day: date, service_duration: int, step_minutes=15, *, exclude_id=None):
     if not staff.is_active or not staff.is_bookable or staff.is_deleted or not staff.membership_id or not staff.membership.is_active or staff.membership.salon_id != staff.salon_id or service_duration <= 0 or step_minutes <= 0:
         return
     weekday = _local_weekday(day)
@@ -179,10 +182,13 @@ def iter_day_slots(staff: StaffProfile, day: date, service_duration: int, step_m
     duration = timedelta(minutes=service_duration)
 
     # One bounded query per day, rather than one query per candidate slot.
-    occupied = list(Appointment.scoped(staff.salon).filter(
+    occupied_qs = Appointment.scoped(staff.salon).filter(
         staff_id=staff.pk, status__in=[Appointment.Status.PENDING, Appointment.Status.CONFIRMED, Appointment.Status.CHECKED_IN],
         start_at__lt=day_end, end_at__gt=cursor,
-    ).order_by("start_at").values_list("start_at", "end_at"))
+    )
+    if exclude_id is not None:
+        occupied_qs = occupied_qs.exclude(pk=exclude_id)
+    occupied = list(occupied_qs.order_by("start_at").values_list("start_at", "end_at"))
     now = timezone.now()
     while cursor + duration <= day_end:
         slot_end = cursor + duration

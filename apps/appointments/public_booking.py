@@ -35,11 +35,17 @@ def validate_public_booking_prerequisites(*, salon, staff, service, start) -> No
     from apps.services.models import Service
     from apps.staff.models import StaffProfile
 
+    from apps.salons.models import Salon
+    if not Salon.objects.filter(pk=salon.pk, is_active=True, is_accepting_bookings=True).exists():
+        raise SchedulingError("رزرو آنلاین در حال حاضر غیرفعال است.")
+    if timezone.is_naive(start):
+        raise SchedulingError("زمان رزرو معتبر نیست.")
     if staff.salon_id != salon.pk or service.salon_id != salon.pk:
         raise SchedulingError("داده‌ها متعلق به این سالن نیستند.")
-    if not Service.scoped(salon).filter(
+    service = Service.scoped(salon).filter(
         pk=service.pk, is_active=True, is_public=True, is_deleted=False
-    ).exists():
+    ).first()
+    if service is None or service.duration_minutes <= 0:
         raise SchedulingError("خدمت انتخاب‌شده دیگر قابل رزرو نیست.")
     if not public_booking_staff(salon).filter(pk=staff.pk).exists():
         raise SchedulingError("متخصص انتخاب‌شده دیگر قابل رزرو نیست.")
