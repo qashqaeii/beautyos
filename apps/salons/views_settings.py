@@ -1,4 +1,9 @@
+from io import BytesIO
+from urllib.parse import urlencode
+
 from django.contrib import messages
+from django.http import HttpResponse
+from django.views.decorators.http import require_GET
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods
@@ -61,6 +66,7 @@ def salon_settings(request):
 
     public_url = request.build_absolute_uri(reverse("salons_public:landing", kwargs={"slug": salon.slug}))
 
+    booking_url = request.build_absolute_uri(reverse("salons_public:booking_start", kwargs={"slug": salon.slug}))
     return render(
         request,
         "settings/salon.html",
@@ -72,6 +78,36 @@ def salon_settings(request):
             "hours_rows": hours_rows,
             "hours_errors": hours_errors,
             "public_url": public_url,
+            "booking_url": booking_url,
+            "booking_share_whatsapp": "https://wa.me/?" + urlencode({"text": booking_url}),
+            "booking_share_telegram": "https://t.me/share/url?" + urlencode({"url": booking_url, "text": "رزرو آنلاین " + salon.name}),
             "business_type_label": salon.get_business_type_display(),
         },
     )
+
+
+@salon_required
+@require_permission(P_SALON_SETTINGS)
+@require_GET
+def booking_qr(request):
+    """Generate a print-ready QR for the saved salon URL; no external service."""
+    import qrcode
+    from qrcode.constants import ERROR_CORRECT_M
+    from qrcode.exceptions import DataOverflowError
+
+    salon = request.salon
+    url = request.build_absolute_uri(reverse("salons_public:booking_start", kwargs={"slug": salon.slug}))
+    qr = qrcode.QRCode(error_correction=ERROR_CORRECT_M, box_size=16, border=4)
+    qr.add_data(url)
+    try:
+        qr.make(fit=True)
+    except DataOverflowError:
+        return HttpResponse("آدرس رزرو برای QR بیش از حد طولانی است.", status=400, content_type="text/plain; charset=utf-8")
+    buffer = BytesIO()
+    qr.make_image(fill_color="black", back_color="white").save(buffer, format="PNG")
+    response = HttpResponse(buffer.getvalue(), content_type="image/png")
+    response["Cache-Control"] = "private, no-store"
+    disposition = "attachment" if request.GET.get("download") == "1" else "inline"
+    response["Content-Disposition"] = f'{disposition}; filename="beautyos-booking-{salon.pk}.png"'
+    response["X-Content-Type-Options"] = "nosniff"
+    return response
