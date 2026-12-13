@@ -64,3 +64,52 @@ def test_solo_public_booking_flow(client, salon, owner_membership):
     assert client.get(url("booking_start")).status_code == 404
     with pytest.raises(SchedulingError):
         validate_public_booking_prerequisites(salon=salon, staff=owner, service=service, start=start+timedelta(hours=10))
+
+
+@pytest.mark.django_db(transaction=True)
+def test_concurrent_public_booking_one_slot(salon, owner_membership):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+    from django.db import connection, connections, close_old_connections
+    from apps.appointments.models import Appointment
+    from apps.appointments.services.scheduling import create_appointment
+    from apps.customers.models import Customer
+
+    if connection.vendor != "postgresql":
+        pytest.skip("Requires PostgreSQL row locks")
+    owner, _ = StaffProfile.objects.get_or_create(salon=salon, membership=owner_membership,
+        defaults={"display_name":"مالک"})
+    owner.is_active = owner.is_bookable = True
+    owner.save(update_fields=["is_active", "is_bookable"])
+    service = Service.objects.create(salon=salon, name="رزرو همزمان", duration_minutes=60, price_toman=100000)
+    owner.services.add(service)
+    customers = [Customer.objects.create(salon=salon, full_name=f"مشتری {i}", phone=f"+98912111554{i}") for i in (1,2)]
+    tomorrow = timezone.localdate()+timedelta(days=1)
+    weekday = (tomorrow.weekday()+2)%7
+    StaffWorkHours.objects.update_or_create(salon=salon, staff=owner, weekday=weekday,
+        defaults={"start_time":time(10),"end_time":time(12),"is_closed":False})
+    SalonWorkHours.objects.update_or_create(salon=salon, weekday=weekday,
+        defaults={"start_time":time(10),"end_time":time(12),"is_closed":False})
+    salon.is_accepting_bookings = True
+    salon.save(update_fields=["is_accepting_bookings"])
+    start, _ = day_bounds(tomorrow)
+    start += timedelta(hours=10)
+    barrier = Barrier(2)
+
+    def worker(customer):
+        close_old_connections()
+        try:
+            barrier.wait(timeout=10)
+            appointment = create_appointment(salon=salon, customer=customer, staff=owner,
+                service=service, start=start, source=Appointment.Source.PUBLIC,
+                status=Appointment.Status.PENDING)
+            return ("ok", appointment.pk)
+        except SchedulingError:
+            return ("rejected", None)
+        finally:
+            connections.close_all()
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        results = list(executor.map(worker, customers))
+    assert sorted(result[0] for result in results) == ["ok", "rejected"]
+    assert Appointment.scoped(salon).filter(staff=owner, start_at=start).count() == 1
