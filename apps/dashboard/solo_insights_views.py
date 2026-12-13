@@ -53,7 +53,13 @@ def solo_insights(request):
     labels = {"no_recent_history":"بدون مراجعه اخیر","one_visit":"تک‌مراجعه‌ای","returning":"بازگشتی",
               "loyal":"وفادار","overdue":"دیرکرده","long_overdue":"غیبت طولانی"}
     segments = [{"label":label,"count":customers["segments"][key]} for key,label in labels.items()]
+    finance_labels = {"received":"دریافتی ناخالص","refunded":"استرداد","net_received":"دریافتی خالص",
+        "general_expenses":"هزینه جاری","material_total":"مواد مصرفی","specialist_cost":"هزینه همکاری",
+        "guest_rent":"اجاره شناسایی‌شده مهمان","operating_estimate":"سود عملیاتی تخمینی"}
+    finance_rows = [{"label":label,"metric":financial["metrics"][key]} for key,label in finance_labels.items()]
+    periods = [("7","۷ روز اخیر"),("30","۳۰ روز اخیر"),("month","ماه شمسی تا دیروز")]
     return render(request,"dashboard/solo_insights.html",{
+        "periods":periods,"finance_rows":finance_rows,
         "period":period,"first":first,"last":last,"performance":performance,
         "financial":financial,"customers":customers,"segments":segments,
         "capacity":capacity,"capacity_ready":bool(profile),"guests":guests,
