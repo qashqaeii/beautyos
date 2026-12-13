@@ -278,6 +278,19 @@ def quick_complete(request, pk):
     if request.POST.get("origin") == "solo_workspace" and request.membership.role == SalonMembership.Role.OWNER:
         from apps.salons.entitlements import entitlements_for
         if entitlements_for(request.salon).is_solo:
+            # Checkout is explicit; completion alone never records a receipt.
+            if request.POST.get("after") == "checkout" and has_permission(request.membership, P_PAYMENT_CREATE):
+                from apps.finance.models import InvoiceLine
+                from apps.packages.models import PackageSessionUse
+                from apps.customers.models import Customer
+                current = Appointment.scoped(request.salon).filter(pk=pk, status=Appointment.Status.COMPLETED).first()
+                if current and Customer.scoped(request.salon).filter(pk=current.customer_id, is_deleted=False).exists():
+                    line = InvoiceLine.scoped(request.salon).filter(appointment=current, invoice__salon=request.salon).first()
+                    if line:
+                        if has_permission(request.membership, P_PAYMENT_VIEW):
+                            return redirect("finance:invoice_detail", invoice_id=line.invoice_id)
+                    elif not PackageSessionUse.objects.filter(appointment=current).exists():
+                        return redirect(reverse("finance:checkout", kwargs={"customer_id": current.customer_id}) + "?" + urlencode({"appointment": current.pk}))
             return redirect(reverse("dashboard:home") + "?" + urlencode({"day": timezone.localtime(appointment.start_at).date().isoformat()}))
     return _return_to_desk(request)
 
