@@ -266,3 +266,41 @@ def test_revenue_forecast_history_guard_and_weekday_scenarios(salon, salon_b, ow
     assert revenue_forecast(salon=salon_b)["horizons"][0]["net_receipt_scenarios"] is None
     with pytest.raises(ValueError):
         revenue_forecast(salon=salon,as_of=today-timedelta(days=1))
+
+
+def test_business_advice_priorities_and_safety_guards():
+    from apps.dashboard.solo_insights import business_advice
+    customers = {"follow_up_candidates": [
+        {"customer_id":1,"marketing_consent":False,"has_upcoming_booking":False},
+        {"customer_id":2,"marketing_consent":True,"has_upcoming_booking":True},
+        {"customer_id":3,"marketing_consent":True,"has_upcoming_booking":False},
+    ]}
+    financial = {"includes_partial_today":False,
+        "metrics":{"net_received":{"previous":100000,"change_percent":-20,"difference":-20000},
+                   "general_expenses":{"previous":100000,"change_percent":25,"difference":25000}},
+        "current_receivables":50000,
+        "service_contribution":[{"name":"خدمت","count":3,"contribution":-10000}]}
+    day=timezone.localdate()
+    capacity={"busiest_days":[{"day":day-timedelta(days=i),"utilization_percent":90} for i in (1,2,3)],
+        "future_capacity_days":[{"day":day+timedelta(days=1),"future_free_minutes":180}],
+        "schedule_basis":"current_weekly_hours"}
+    guests={"guests":[{"guest_id":1,"active":True,"presence_count":3,"completed_services":3,
+        "missing_commission_count":0,"unconfirmed_fixed_or_rent":0},
+        {"guest_id":2,"active":True,"presence_count":3,"completed_services":3,
+        "missing_commission_count":0,"unconfirmed_fixed_or_rent":1}]}
+    forecast={"sufficient_history":False,"receipt_days":3,"observed_weeks":1}
+    inputs=dict(customers=customers,financial=financial,capacity=capacity,guests=guests,forecast=forecast)
+    result=business_advice(**inputs,limit=20)
+    actions=result["actions"]
+    by_code={a["code"]:a for a in actions}
+    assert len(actions)==10
+    assert [a["priority"] for a in actions]==sorted(a["priority"] for a in actions)
+    assert by_code["customer_followup"]["evidence"]["customer_ids"]==[3]
+    assert by_code["guest_review"]["evidence"]["guest_ids"]==[1]
+    assert by_code["guest_obligation_review"]["priority"]==1
+    assert business_advice(**inputs,limit=1)["actions"]==actions[:1]
+    financial["includes_partial_today"]=True
+    codes={a["code"] for a in business_advice(**inputs,limit=20)["actions"]}
+    assert "receipt_decline" not in codes and "expense_increase" not in codes
+    with pytest.raises(ValueError):
+        business_advice(**inputs,limit=0)
