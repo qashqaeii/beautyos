@@ -1014,7 +1014,7 @@ def test_staff_directory_viewport_fit_and_pagination(live_server, client, owner_
 def test_finance_payment_modal_amount_partition_alignment(
     live_server, client, owner_membership, width, height,
 ):
-    """Payment amount inputs share a baseline on desktop and stack cleanly on phones."""
+    """Single-amount receipt form remains readable and reachable on desktop and phones."""
     client.force_login(owner_membership.user)
     session = client.session
     session["active_salon_id"] = str(owner_membership.salon_id)
@@ -1036,17 +1036,29 @@ def test_finance_payment_modal_amount_partition_alignment(
                   + "?tab=cash&range=today&payment=1", wait_until="load")
         dialog = page.get_by_role("dialog", name="ثبت پرداخت مشتری")
         pw.expect(dialog).to_be_visible()
-        amounts = dialog.locator(".finance-payment-form__fields--amounts")
-        fields = amounts.locator(":scope > .finance-payment-form__field")
-        pw.expect(fields).to_have_count(3)
-        assert "برای نوبت دارای بیعانه" not in dialog.inner_text()
-        boxes = [field.locator("input").bounding_box() for field in fields.all()]
+        fields = dialog.locator(".finance-payment-form__fields > .luna-service-field-card")
+        pw.expect(fields).to_have_count(4)
+        pw.expect(dialog.locator('input[name="payment_kind"]')).to_have_count(2)
+        amount = dialog.locator('[name="paid_amount_toman"]')
+        method = dialog.locator('[name="method"]')
+        pw.expect(amount).to_be_visible()
+        pw.expect(amount).to_be_editable()
+        pw.expect(method).to_have_count(1)
+        pw.expect(dialog.locator('[name="customer"]')).to_have_count(1)
+        pw.expect(dialog.locator('[name="notes"]')).to_be_visible()
+        # The current receipt form deliberately exposes a single amount, not
+        # the obsolete total/discount/paid triple. Check actual card geometry.
+        boxes = [field.bounding_box() for field in fields.all()]
         assert all(boxes)
-        if width >= 640:
-            assert max(b["y"] for b in boxes) - min(b["y"] for b in boxes) <= 3, "amount fields do not align"
-            assert max(b["width"] for b in boxes) - min(b["width"] for b in boxes) <= 3, "unequal amount widths"
-        else:
-            assert boxes[0]["y"] < boxes[1]["y"] < boxes[2]["y"], "mobile amounts not stacked"
+        for i, first in enumerate(boxes):
+            for second in boxes[i + 1:]:
+                assert (first["x"] + first["width"] <= second["x"] + 2
+                        or second["x"] + second["width"] <= first["x"] + 2
+                        or first["y"] + first["height"] <= second["y"] + 2
+                        or second["y"] + second["height"] <= first["y"] + 2), "payment fields overlap"
+        if width < 640:
+            assert all(a["y"] < b["y"] for a, b in zip(boxes, boxes[1:])), "mobile payment fields not stacked"
+        pw.expect(dialog.get_by_role("button", name="ثبت پرداخت", exact=True)).to_be_visible()
         assert dialog.evaluate("(el) => el.scrollWidth <= el.clientWidth + 2"), "payment modal overflows horizontally"
         context.close()
         browser.close()
