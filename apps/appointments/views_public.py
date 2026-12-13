@@ -131,14 +131,12 @@ def booking_datetime(request, slug):
         day = today
     if not today <= day <= today + timedelta(days=365):
         day = today
-    earliest = timezone.now() + timedelta(minutes=getattr(getattr(salon, "settings", None), "booking_lead_time_minutes", 60))
-    slots = [slot for slot in iter_day_slots(staff, day, service.duration_minutes) if slot >= earliest]
+    from apps.appointments.services.public_availability import availability_window
+    availability = availability_window(salon, staff, service, day)
+    slots = availability["slots"]
     last_day = today + timedelta(days=365)
-    day_choices = [
-        {"value": day + timedelta(days=offset), "label": to_jalali(day + timedelta(days=offset)),
-         "selected": offset == 0}
-        for offset in range(7) if day + timedelta(days=offset) <= last_day
-    ]
+    day_choices = [{**option, "label": to_jalali(option["value"])} for option in availability["days"]]
+    nearest = availability["nearest"]
     previous_week = max(today, day - timedelta(days=7)) if day > today else None
     next_week = day + timedelta(days=7) if day + timedelta(days=7) <= last_day else None
     return render(
@@ -151,7 +149,9 @@ def booking_datetime(request, slug):
             day=day,
             day_jalali=to_jalali(day),
             day_choices=day_choices, previous_week=previous_week, next_week=next_week,
-            slots=slots,
+            slots=slots, nearest_slot=nearest,
+            nearest_day=timezone.localtime(nearest).date() if nearest else None,
+            nearest_day_jalali=to_jalali(timezone.localtime(nearest).date()) if nearest else "",
         ),
     )
 

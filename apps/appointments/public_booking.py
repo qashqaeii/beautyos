@@ -51,6 +51,9 @@ def validate_public_booking_prerequisites(*, salon, staff, service, start) -> No
         raise SchedulingError("زمان رزرو کوتاه‌تر از مهلت تعیین‌شده سالن است.")
     end = start + timedelta(minutes=service.duration_minutes)
     staff_is_available(staff, start, end)
+    from apps.appointments.services.public_availability import public_slots
+    if start not in public_slots(salon, staff, service, timezone.localtime(start).date()):
+        raise SchedulingError("این زمان دیگر قابل رزرو نیست؛ ساعت دیگری انتخاب کنید.")
 
 
 @transaction.atomic
