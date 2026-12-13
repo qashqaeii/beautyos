@@ -31,7 +31,12 @@ def solo_customer_loyalty(salon, customer):
     tier = tier_for_points(points)
     nxt, _, _ = next_tier_progress(points)
     rewards = LoyaltyReward.scoped(salon).filter(is_active=True, points_cost__lte=points).order_by("points_cost","pk")
+    from apps.loyalty.benefits import available_vouchers
+    from django.db.models import Sum
+    vouchers = available_vouchers(salon, customer)
     return {
+        "voucher_count": vouchers.count(),
+        "voucher_total": vouchers.aggregate(total=Sum("amount_toman"))["total"] or 0,
         "account": account, "points": points, "tier": tier,
         "enabled": bool(policy and policy.enabled),
         "next_tier": nxt, "remaining": max(0, nxt.min_points-points) if nxt else 0,

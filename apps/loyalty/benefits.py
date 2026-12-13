@@ -57,7 +57,7 @@ def reverse_referral(appointment):
 
 
 def available_vouchers(salon,customer):
-    return LoyaltyVoucher.scoped(salon).filter(customer=customer,is_active=True,invoice__isnull=True,expires_on__gte=timezone.localdate()).order_by("expires_on","pk")
+    return LoyaltyVoucher.scoped(salon).filter(customer=customer,customer__salon=salon,customer__is_deleted=False,is_active=True,invoice__isnull=True,expires_on__gte=timezone.localdate()).order_by("expires_on","pk")
 
 
 def lock_voucher(*, salon, customer, voucher_id):

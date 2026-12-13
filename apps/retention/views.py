@@ -92,6 +92,7 @@ def follow_up_queue(request):
     solo_marketing = entitlements_for(request.salon).is_solo and request.membership.role == SalonMembership.Role.OWNER and has_permission(request.membership, P_MARKETING_MANAGE)
     marketing_summary = None
     club_summary = None
+    can_offer_voucher = False
     club_summary = None
     segment_page = None
     segment = ""
@@ -106,6 +107,7 @@ def follow_up_queue(request):
         if has_permission(request.membership, P_LOYALTY_MANAGE):
             from apps.loyalty.solo import solo_club_summary
             club_summary = solo_club_summary(request.salon)
+            can_offer_voucher = True
         from apps.salons.permissions_policy import P_LOYALTY_MANAGE
         if has_permission(request.membership, P_LOYALTY_MANAGE):
             from apps.loyalty.solo import solo_club_summary
@@ -127,7 +129,7 @@ def follow_up_queue(request):
         else:
             segment = ""
     return render(request, "retention/queue.html", {
-        "solo_marketing": solo_marketing, "marketing_summary": marketing_summary, "club_summary": club_summary, "club_summary": club_summary,
+        "solo_marketing": solo_marketing, "marketing_summary": marketing_summary, "club_summary": club_summary, "can_offer_voucher": can_offer_voucher, "club_summary": club_summary,
         "marketing_segment": segment, "marketing_segment_label": segment_label,
         "marketing_page": segment_page, "marketing_query": segment_query, "marketing_consent": segment_consent,
         "items": page, "page": page, "page_item_ids": [item.pk for item in rows], "can_book": has_permission(request.membership, P_APPOINTMENT_CREATE), "stats": stats, "tab": tab, "query": query,
