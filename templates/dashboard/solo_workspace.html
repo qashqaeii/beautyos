@@ -5,9 +5,8 @@
 {% if solo_booking_available %}<script defer src="{% static 'js/appointment-customer-picker.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script><script defer src="{% static 'js/time24-input.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script><script defer src="{% static 'js/appointment-deposit-preview.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>{% endif %}
 {% endblock %}
 {% block content %}
-<div class="dashboard-overview" {% if solo_booking_available %}x-data="{ bookOpen: {{ book_modal_open|yesno:'true,false' }}, closeBooking(){ this.bookOpen=false; const url=new URL(window.location.href); if(url.searchParams.has('book')){url.searchParams.delete('book');url.searchParams.delete('rebook_customer');url.searchParams.delete('rebook_service');history.replaceState({},'',url.pathname+url.search+url.hash);} this.$nextTick(()=>this.$refs.soloBookTrigger?.focus()); } }" x-effect="document.documentElement.classList.toggle('app-modal-open',bookOpen)" @beautyos-close-modal.window="closeBooking()" @keydown.escape.window="bookOpen && !window.__beautyosJalaliCalendarOpen && closeBooking()"{% endif %}>
+<div class="dashboard-overview solo-overview" {% if solo_booking_available %}x-data="{ bookOpen: {{ book_modal_open|yesno:'true,false' }}, closeBooking(){ this.bookOpen=false; const url=new URL(window.location.href); if(url.searchParams.has('book')){url.searchParams.delete('book');url.searchParams.delete('rebook_customer');url.searchParams.delete('rebook_service');history.replaceState({},'',url.pathname+url.search+url.hash);} this.$nextTick(()=>this.$refs.soloBookTrigger?.focus()); } }" x-effect="document.documentElement.classList.toggle('app-modal-open',bookOpen)" @beautyos-close-modal.window="closeBooking()" @keydown.escape.window="bookOpen && !window.__beautyosJalaliCalendarOpen && closeBooking()"{% endif %}>
   {% include "partials/overview_hero_header.html" %}
-  <section class="overview-panel" aria-labelledby="solo-insights-entry"><div class="overview-panel-head"><div><h2 id="solo-insights-entry"><i data-lucide="chart-no-axes-combined" aria-hidden="true"></i>تحلیل کسب‌وکار</h2><p>گزارش مالی، وفاداری مشتریان و فرصت‌های رشد</p></div><a class="btn-secondary" href="{% url 'dashboard:solo_insights' %}">مشاهده تحلیل</a></div></section>
   <section class="overview-kpis" aria-labelledby="solo-kpi-title">
     <div class="overview-section-heading"><h2 id="solo-kpi-title">خلاصه عملکرد من</h2><span>{{ day_jalali|fa_num }}{% if range_key != "day" %} · دریافتی: {{ finance_period_label }}{% endif %}</span></div>
     <div class="dashboard-stat-grid dashboard-stat-grid--adaptive">
@@ -94,6 +93,7 @@
     </ul>
   </section>
   {% endif %}
+  <section class="overview-panel" aria-labelledby="solo-insights-entry"><div class="overview-panel-head"><div><h2 id="solo-insights-entry"><i data-lucide="chart-no-axes-combined" aria-hidden="true"></i>تحلیل کسب‌وکار</h2><p>گزارش مالی، وفاداری مشتریان و فرصت‌های رشد</p></div><a class="btn-secondary" href="{% url 'dashboard:solo_insights' %}">مشاهده تحلیل</a></div></section>
   {% include "dashboard/partials/overview_analytics.html" %}
   {% if solo_booking_available %}{% include "appointments/partials/appointment_booking_modal.html" %}{% endif %}
 </div>
