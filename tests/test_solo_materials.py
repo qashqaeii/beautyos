@@ -75,3 +75,60 @@ def test_consumption_and_coverage_boundaries(salon, salon_b):
     assert StockMovement.objects.count() == before
     item.refresh_from_db()
     assert item.quantity == Decimal(350)
+
+
+@pytest.mark.django_db
+def test_material_transaction_idempotency_and_historical_cost(salon, salon_b, owner_membership):
+    from uuid import uuid4
+    from django.core.exceptions import ValidationError
+    from apps.appointments.models import Appointment
+    from apps.customers.models import Customer
+    from apps.finance.models import MaterialCost
+    from apps.finance.stock_finance import consume_material
+    from apps.services.models import Service
+    from apps.staff.models import StaffProfile
+
+    staff, _ = StaffProfile.objects.get_or_create(salon=salon, membership=owner_membership,
+        defaults={"display_name": "مالک"})
+    customer = Customer.objects.create(salon=salon, full_name="مشتری", phone="+989121115533")
+    service = Service.objects.create(salon=salon, name="رنگ", duration_minutes=60, price_toman=600000)
+    start, end = day_bounds(timezone.localdate()-timedelta(days=1))
+    visit = Appointment.objects.create(salon=salon, staff=staff, customer=customer, service=service,
+        start_at=start+timedelta(hours=10), end_at=start+timedelta(hours=11),
+        completed_at=start+timedelta(hours=11), status=Appointment.Status.COMPLETED, price_toman=600000)
+    item = InventoryItem.objects.create(salon=salon, name="رنگ", quantity=100, unit="gram", purchase_price_toman=2000)
+    foreign = InventoryItem.objects.create(salon=salon_b, name="رنگ دیگر", quantity=100, purchase_price_toman=2000)
+    no_price = InventoryItem.objects.create(salon=salon, name="بدون قیمت", quantity=100)
+    low = InventoryItem.objects.create(salon=salon, name="کمبود", quantity=1, purchase_price_toman=100)
+    args = dict(salon=salon, appointment_id=visit.pk, item_id=item.pk,
+                quantity="12.50", request_key=uuid4(), actor=owner_membership.user)
+    row = consume_material(**args)
+    assert row.cost_toman == 25000
+    assert consume_material(**args).pk == row.pk
+    for changes in ({"quantity": "13"}, {"request_key": uuid4()},
+                    {"item_id": foreign.pk, "request_key": uuid4()},
+                    {"item_id": no_price.pk, "request_key": uuid4()},
+                    {"item_id": low.pk, "request_key": uuid4()},
+                    {"salon": salon_b, "request_key": uuid4()}):
+        with pytest.raises(ValidationError):
+            consume_material(**{**args, **changes})
+    item.refresh_from_db()
+    assert item.quantity == Decimal("87.50")
+    assert MaterialCost.scoped(salon).count() == 1
+    assert StockMovement.scoped(salon).count() == 1
+    for other, expected in ((foreign, 100), (no_price, 100), (low, 1)):
+        other.refresh_from_db()
+        assert other.quantity == expected
+    InventoryItem.objects.filter(pk=item.pk).update(purchase_price_toman=4000)
+    row.refresh_from_db()
+    assert row.unit_cost_toman == 2000 and row.cost_toman == 25000
+    from apps.finance.dashboard import finance_dashboard
+    day = timezone.localdate()-timedelta(days=1)
+    report = finance_dashboard(salon, {"start_dt":start,"end_dt":end,"start_date":day,"end_date":day},
+                               include_current_balances=False)
+    result = report["service_rows"][0]
+    assert result["materials"] == 25000
+    assert result["after_materials"] == 575000
+    assert result["material_recorded_count"] == 1
+    assert result["material_coverage_percent"] == 100
+    assert report["service_material_total"] == 25000
