@@ -8,7 +8,7 @@
       <span class="executive-sidebar-logo">{% include "partials/site_logo.html" with logo_class="maison-sidebar__product-logo-img" %}</span>
       <span class="executive-sidebar-copy" x-show="!sidebarCollapsed" x-cloak>
         <strong dir="ltr">{{ BEAUTYOS_PRODUCT_NAME }}</strong>
-        <small>مدیریت هوشمند سالن</small>
+        <small>{% if solo_navigation %}مدیریت کسب‌وکار مستقل{% else %}مدیریت هوشمند سالن{% endif %}</small>
       </span>
     </a>
     <div class="luna-sidebar-control">
@@ -20,12 +20,12 @@
   {% if active_salon %}
   <div class="luna-active-salon" x-show="!sidebarCollapsed" x-cloak title="{{ active_salon.name }}">
     <i data-lucide="store" aria-hidden="true"></i>
-    <span class="executive-salon-copy"><small>سالن فعال</small><strong>{{ active_salon.name }}</strong></span>
+    <span class="executive-salon-copy"><small>{% if solo_navigation %}کسب‌وکار فعال{% else %}سالن فعال{% endif %}</small><strong>{{ active_salon.name }}</strong></span>
   </div>
   {% endif %}
   <nav id="workspace-sidebar-nav" class="maison-sidebar__nav theme-sidebar-nav min-h-0 flex-1 space-y-1 p-2.5" aria-label="منوی اصلی">
     {% include "partials/dashboard_nav_core.html" %}
-  {% if nav_salon_settings %}
+  {% if nav_salon_settings and not solo_navigation %}
   {% if not nav_management or request.resolver_match.app_name == "salons_settings" %}
   <div class="maison-sidebar__extras shrink-0 px-2.5 pb-1">
     <a href="{% url 'salons_settings:home' %}" class="nav-link {% if request.resolver_match.app_name == 'salons_settings' %}nav-link-active{% endif %}" title="اطلاعات سالن">

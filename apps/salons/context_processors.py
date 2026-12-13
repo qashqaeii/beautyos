@@ -50,6 +50,7 @@ def salon_context(request):
     return {
         "salon_entitlements": capabilities,
         "is_solo_plan": capabilities.is_solo,
+        "solo_navigation": bool(capabilities.is_solo and active_membership and active_membership.role == SalonMembership.Role.OWNER),
         "active_salon": active_salon,
         "salon_onboarding_available": onboarding_available,
         "salon_onboarding_auto_open": onboarding_auto_open,

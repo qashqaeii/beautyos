@@ -133,6 +133,15 @@ def management(request):
         links.append({"title": "اطلاعات سالن", "url": reverse("salons_settings:home"), "icon": "building-2"})
     if can_manage_catalog:
         links.append({"title": "نمونه‌کارها", "url": reverse("portfolio:list"), "icon": "images"})
+    from apps.salons.entitlements import entitlements_for
+    solo = membership.role == SalonMembership.Role.OWNER and entitlements_for(request.salon).is_solo
+    if solo:
+        links = [link for link in links if link["icon"] not in {"clipboard-check", "clipboard-list", "percent", "user-plus"}]
+        for link in links:
+            if link["icon"] == "user-round":
+                link["title"] = "پروفایل و ساعات کاری من"
+            elif link["icon"] == "building-2":
+                link["title"] = "اطلاعات کسب‌وکار"
     descriptions = {
         "clipboard-check": "بررسی درخواست‌های مرخصی، شیفت و تسویه",
         "clipboard-list": "وظایف تیم و گزارش تحویل شیفت",
@@ -151,6 +160,10 @@ def management(request):
     }
     for link in links:
         link["description"] = descriptions.get(link["icon"], "")
+        if solo and link["icon"] == "user-round":
+            link["description"] = "پروفایل شخصی، خدمات و برنامه کاری"
+        if solo and link["icon"] == "wallet":
+            link["description"] = "دریافتی و مانده مطالبات کسب‌وکار"
     group_specs = (
         ("مدیریت افراد", "users-round", ("user-round", "users", "user-plus", "clipboard-check", "clipboard-list")),
         ("مدیریت مالی", "wallet", ("wallet", "receipt", "percent")),
