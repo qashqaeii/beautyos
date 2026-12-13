@@ -48,7 +48,7 @@ def _chart(receipts, expenses, first, last):
             "has_data": any(r["received"] or r["expense"] for r in rows)}
 
 
-def finance_dashboard(salon, range_ctx):
+def finance_dashboard(salon, range_ctx, *, include_current_balances=True):
     start, end = range_ctx["start_dt"], range_ctx["end_dt"]
     first, last = range_ctx["start_date"], range_ctx["end_date"]
     receipts = Payment.scoped(salon).filter(
@@ -116,21 +116,24 @@ def finance_dashboard(salon, range_ctx):
     # Open receivables are current balances of completed non-package appointments.
     # Future bookings and unused prepaid sessions are not debts.
     receivables = []
-    owing = Appointment.scoped(salon).filter(status=Appointment.Status.COMPLETED,
-        package_use__isnull=True).select_related("customer", "service").prefetch_related("payments__refunds")
-    for appt in owing:
-        balance = appointment_payment_summary(appt)["owed_toman"]
-        if balance:
-            receivables.append({"appointment": appt, "amount": balance})
-    receivables.sort(key=lambda row: row["appointment"].start_at)
-    debt = open_debts_summary(salon)
-    staff_due = defaultdict(int)
-    staff_names = {}
-    for entry in CommissionEntry.scoped(salon).filter(status=CommissionEntry.Status.RECOGNIZED).select_related("staff"):
-        staff_due[entry.staff_id] += int(entry.commission_amount_toman) - int(entry.settled_amount_toman)
-        staff_names[entry.staff_id] = entry.staff.full_display_name
-    staff_rows = sorted([{"name": staff_names[key], "amount": amount, "staff_id": key}
-                         for key, amount in staff_due.items() if amount > 0], key=lambda row: -row["amount"])
+    staff_rows = []
+    debt = {"total_balance": 0, "open_debts": []}
+    if include_current_balances:
+        owing = Appointment.scoped(salon).filter(status=Appointment.Status.COMPLETED,
+            package_use__isnull=True).select_related("customer", "service").prefetch_related("payments__refunds")
+        for appt in owing:
+            balance = appointment_payment_summary(appt)["owed_toman"]
+            if balance:
+                receivables.append({"appointment": appt, "amount": balance})
+        receivables.sort(key=lambda row: row["appointment"].start_at)
+        debt = open_debts_summary(salon)
+        staff_due = defaultdict(int)
+        staff_names = {}
+        for entry in CommissionEntry.scoped(salon).filter(status=CommissionEntry.Status.RECOGNIZED).select_related("staff"):
+            staff_due[entry.staff_id] += int(entry.commission_amount_toman) - int(entry.settled_amount_toman)
+            staff_names[entry.staff_id] = entry.staff.full_display_name
+        staff_rows = sorted([{"name": staff_names[key], "amount": amount, "staff_id": key}
+                             for key, amount in staff_due.items() if amount > 0], key=lambda row: -row["amount"])
     package_sales = _total(CustomerPackage.scoped(salon).filter(
         purchased_at__gte=start, purchased_at__lt=end), "price_paid_toman")
     paid_commissions = _total(CommissionSettlement.scoped(salon).filter(
