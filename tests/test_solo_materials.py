@@ -207,3 +207,57 @@ def test_service_suggestions_and_quick_form_security(client, salon, salon_b, own
     assert MaterialCost.scoped(salon).filter(appointment=target, movement__item=item).count() == 1
     assert not MaterialCost.scoped(salon).filter(appointment=other).exists()
     assert service_material_suggestions(salon, target) == []
+
+
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.parametrize("same_request", [True, False])
+def test_concurrent_material_consumption(salon, owner_membership, same_request):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+    from uuid import uuid4
+    from django.core.exceptions import ValidationError
+    from django.db import connection, connections, close_old_connections
+    from apps.appointments.models import Appointment
+    from apps.customers.models import Customer
+    from apps.finance.models import MaterialCost
+    from apps.finance.stock_finance import consume_material
+    from apps.services.models import Service
+    from apps.staff.models import StaffProfile
+
+    if connection.vendor != "postgresql":
+        pytest.skip("Requires PostgreSQL row-level locks")
+    staff, _ = StaffProfile.objects.get_or_create(salon=salon, membership=owner_membership,
+        defaults={"display_name":"مالک"})
+    customer = Customer.objects.create(salon=salon, full_name="مشتری همزمان", phone="+989121115535")
+    service = Service.objects.create(salon=salon, name="خدمت", duration_minutes=60, price_toman=100000)
+    at = timezone.now()-timedelta(hours=2)
+    appointment = Appointment.objects.create(salon=salon, staff=staff, customer=customer, service=service,
+        start_at=at, end_at=at+timedelta(hours=1), completed_at=at+timedelta(hours=1),
+        price_toman=100000, status=Appointment.Status.COMPLETED)
+    item = InventoryItem.objects.create(salon=salon, name="مواد همزمان", quantity=10, purchase_price_toman=100)
+    first_key = uuid4()
+    keys = [first_key, first_key if same_request else uuid4()]
+    barrier = Barrier(2)
+
+    def worker(key):
+        close_old_connections()
+        try:
+            barrier.wait(timeout=10)
+            row = consume_material(salon=salon, appointment_id=appointment.pk, item_id=item.pk,
+                quantity=7, request_key=key, actor=owner_membership.user)
+            return ("ok", row.pk)
+        except ValidationError:
+            return ("rejected", None)
+        finally:
+            connections.close_all()
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        results = list(executor.map(worker, keys))
+    item.refresh_from_db()
+    assert item.quantity == Decimal(3)
+    assert MaterialCost.scoped(salon).count() == 1
+    assert StockMovement.scoped(salon).count() == 1
+    if same_request:
+        assert results[0] == results[1] and results[0][0] == "ok"
+    else:
+        assert sorted(row[0] for row in results) == ["ok", "rejected"]
