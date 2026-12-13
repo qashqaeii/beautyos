@@ -31,11 +31,12 @@
           {% include "partials/appointment_card_compact.html" %}
           {% if solo_today and solo_can_complete %}
             {% if appointment.status == "confirmed" or appointment.status == "checked_in" %}
-              <form class="flex justify-end mt-1" method="post" action="{% url 'reception:complete' pk=appointment.pk %}" onsubmit="return confirm('آیا خدمت این مشتری انجام شده است؟');">
+              <form class="flex flex-wrap justify-end gap-2 mt-1" method="post" action="{% url 'reception:complete' pk=appointment.pk %}" onsubmit="return confirm('آیا خدمت این مشتری انجام شده است؟');">
                 {% csrf_token %}
                 <input type="hidden" name="origin" value="solo_workspace">
                 <input type="hidden" name="day" value="{{ selected_day|date:'Y-m-d' }}">
                 <button type="submit" class="btn-secondary"><i data-lucide="check-check" aria-hidden="true"></i>تکمیل خدمت</button>
+                {% if solo_can_checkout and not appointment.customer.is_deleted %}<button type="submit" name="after" value="checkout" class="btn-primary"><i data-lucide="wallet" aria-hidden="true"></i>تکمیل و تسویه</button>{% endif %}
               </form>
             {% endif %}
           {% endif %}
