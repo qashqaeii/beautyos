@@ -52,9 +52,8 @@ def public_landing(request, slug):
     from apps.salons.entitlements import entitlements_for
     from apps.salons.models import SalonMembership
     solo = entitlements_for(salon).is_solo
-    eligible_staff = StaffProfile.scoped(salon).filter(is_active=True, is_bookable=True, is_deleted=False, membership__is_active=True, membership__salon=salon)
-    if solo:
-        eligible_staff = eligible_staff.filter(membership__role=SalonMembership.Role.OWNER)
+    from apps.appointments.public_booking import public_booking_staff
+    eligible_staff = public_booking_staff(salon)
     owner_profile = eligible_staff.order_by("pk").first() if solo else None
     service_qs = Service.scoped(salon).filter(
         is_active=True, is_public=True, is_deleted=False,

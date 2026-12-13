@@ -15,6 +15,22 @@ class BookingVerificationError(Exception):
     pass
 
 
+def public_booking_staff(salon):
+    """Never expose guest providers or inactive/cross-tenant membership."""
+    from apps.staff.models import StaffProfile
+    from apps.salons.models import SalonMembership
+    from apps.salons.entitlements import entitlements_for
+    qs = StaffProfile.scoped(salon).filter(is_active=True, is_bookable=True,
+        is_deleted=False, membership__is_active=True, membership__salon=salon,
+        guest__isnull=True)
+    if entitlements_for(salon).is_solo:
+        qs = qs.filter(membership__role=SalonMembership.Role.OWNER)
+        # Invalid legacy multi-owner data must not lead to arbitrary assignment.
+        ids = list(qs.values_list("pk", flat=True)[:2])
+        return qs.filter(pk=ids[0]) if len(ids) == 1 else qs.none()
+    return qs
+
+
 def validate_public_booking_prerequisites(*, salon, staff, service, start) -> None:
     from apps.services.models import Service
     from apps.staff.models import StaffProfile
@@ -25,9 +41,7 @@ def validate_public_booking_prerequisites(*, salon, staff, service, start) -> No
         pk=service.pk, is_active=True, is_public=True, is_deleted=False
     ).exists():
         raise SchedulingError("خدمت انتخاب‌شده دیگر قابل رزرو نیست.")
-    if not StaffProfile.scoped(salon).filter(
-        pk=staff.pk, is_active=True, is_bookable=True, is_deleted=False
-    ).exists():
+    if not public_booking_staff(salon).filter(pk=staff.pk).exists():
         raise SchedulingError("متخصص انتخاب‌شده دیگر قابل رزرو نیست.")
     staff = StaffProfile.scoped(salon).filter(pk=staff.pk).first()
     if staff is None or not staff.services.filter(pk=service.pk).exists():
@@ -177,6 +191,9 @@ def finalize_public_booking(
 
     from apps.appointments.models import Appointment
 
+    from apps.salons.models import Salon
+    Salon.objects.select_for_update().get(pk=salon.pk)
+    validate_public_booking_prerequisites(salon=salon, staff=staff, service=service, start=start)
     appt = create_appointment(
         salon=salon,
         customer=customer,
