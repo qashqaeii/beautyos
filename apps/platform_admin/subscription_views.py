@@ -77,6 +77,12 @@ class AssignmentForm(forms.Form):
             raise ValidationError("پلن یا سالن دیگر واجد شرایط تخصیص نیست.")
         if PlatformSubscriptionOrder.objects.filter(salon=salon,status=PlatformSubscriptionOrder.Status.PENDING).exists():
             raise ValidationError("ابتدا وضعیت سفارش در انتظار پرداخت را بررسی کنید.")
+        if plan.product_tier == "solo":
+            from apps.salons.entitlements import validate_solo_eligibility
+            try:
+                validate_solo_eligibility(salon)
+            except ValueError as exc:
+                raise ValidationError(str(exc)) from exc
         trial=self.cleaned_data["kind"]=="trial"
         days=plan.trial_days if trial else plan.period_days
         if not days:

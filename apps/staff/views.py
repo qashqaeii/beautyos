@@ -95,12 +95,15 @@ def _staff_list_context(
     if form is None:
         form = StaffInviteForm(salon=salon)
     has_salon_services = form.fields["specialty"].queryset.exists()
+    from apps.salons.entitlements import entitlements_for
+    solo = entitlements_for(salon).is_solo
     return {
+        "solo_plan": solo,
         "staff_list": page.object_list,
         "staff_page": page, "directory_stats": directory_stats, "q": q,
         "status": status, "specialty": specialty, "specialties": specialties,
         "view_mode": view_mode,
-        "can_add_staff": has_permission(membership, P_STAFF_MANAGE),
+        "can_add_staff": has_permission(membership, P_STAFF_MANAGE) and not solo,
         "form": form,
         "has_salon_services": has_salon_services,
         "create_modal_open": create_modal_open,
@@ -122,6 +125,10 @@ def staff_list(request):
 @salon_required
 @require_permission(P_STAFF_MANAGE)
 def staff_create(request):
+    from apps.salons.entitlements import entitlements_for
+    if entitlements_for(request.salon).is_solo:
+        messages.error(request, "افزودن عضو دائمی نیازمند پلن سالن است.")
+        return redirect("staff:list")
     if request.method == "GET":
         params = request.GET.copy()
         params.pop("create", None)

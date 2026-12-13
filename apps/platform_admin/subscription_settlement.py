@@ -35,6 +35,12 @@ def settle_verified_order(*, order_id, verifier):
         return order, False
     if order.status != PlatformSubscriptionOrder.Status.PENDING:
         raise ValidationError("سفارش قابل تسویه نیست.")
+    if order.plan.product_tier == "solo":
+        from apps.salons.entitlements import validate_solo_eligibility
+        try:
+            validate_solo_eligibility(order.salon)
+        except ValueError as exc:
+            raise ValidationError(str(exc)) from exc
     proof = verifier(order)
     if not isinstance(proof, dict) or proof.get("verified") is not True:
         raise ValidationError("تأیید معتبر از درگاه دریافت نشد.")
