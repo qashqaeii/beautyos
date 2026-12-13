@@ -35,6 +35,26 @@
       <ul class="space-y-2">{% for task in solo_tasks %}<li class="text-sm">{{ task.title }} · {{ task.due_date|fa_jalali }}</li>{% empty %}<li class="text-sm text-ink-secondary">وظیفه سررسیدشده‌ای ثبت نشده است.</li>{% endfor %}</ul>
     </section>
   </div>
+  {% if solo_daily_growth.actions %}
+  <section class="overview-panel" aria-labelledby="solo-growth-title">
+    <div class="overview-panel-head">
+      <div><h2 id="solo-growth-title"><i data-lucide="calendar-clock" aria-hidden="true"></i>پیگیری‌های پیشنهادی امروز</h2><p>حداکثر پنج مشتری برای بررسی؛ هیچ پیامی خودکار ارسال نمی‌شود.</p></div>
+      <a class="btn-secondary" href="{% url 'retention:queue' %}">همه پیگیری‌ها</a>
+    </div>
+    <ul class="divide-y divide-rose-100">
+      {% for action in solo_daily_growth.actions %}
+      <li class="flex flex-wrap items-center justify-between gap-2 py-3">
+        <div class="min-w-0 flex-1">
+          <p class="text-sm font-semibold text-ink">{{ action.name }}</p>
+          <p class="text-xs text-ink-secondary">{% if action.kind == 'rebooking' %}{{ action.service_name }} · موعد مراجعه {{ action.due_day|fa_jalali }}{% else %}{{ action.days_since_visit|fa_num }} روز بدون مراجعه · {{ action.reason }}{% endif %}</p>
+          {% if action.candidate_slot %}<p class="text-xs text-ink-secondary">زمان آزاد پیشنهادی: {{ action.candidate_slot|fa_jalali }} · {{ action.candidate_slot|time:"H:i"|fa_num }} (رزرو نشده)</p>{% endif %}
+        </div>
+        {% if action.kind == 'followup' %}<a class="btn-secondary" href="{% url 'retention:queue' %}?open={{ action.followup_id }}">پیگیری</a>{% else %}<a class="btn-secondary" href="{% url 'customers:detail' action.customer_id %}">پرونده مشتری</a>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
   {% include "dashboard/partials/overview_analytics.html" %}
   {% if solo_booking_available %}{% include "appointments/partials/appointment_booking_modal.html" %}{% endif %}
 </div>
