@@ -1,0 +1,16 @@
+/* Shared editorial storefront: optional service imagery, readable work captions. */
+.pub3-salon .public-showcase-service{display:flex;flex-direction:column;min-width:0;gap:.85rem}
+.pub3-salon .public-showcase-service__image{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:14px}
+.pub3-salon .public-showcase-kicker{display:block;font-size:.72rem;opacity:.75;margin-block-end:.2rem}
+.pub3-salon .public-showcase-description{font-size:.86rem;line-height:1.9;overflow-wrap:anywhere;margin:0}
+.pub3-salon .public-showcase-action{display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-height:44px;border-top:1px solid currentColor;padding-block-start:.65rem;margin-block-start:auto;font-size:.85rem;font-weight:650;text-decoration:none}
+.pub3-salon .public-showcase-action svg{width:16px;height:16px;flex:none}
+.pub3-salon .public-showcase-action:focus-visible,.pub3-salon .public-showcase-work__image:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+.pub3-salon .public-showcase-avatar{object-fit:cover;flex:none}
+.pub3-salon .public-showcase-work{position:relative;display:flex;flex-direction:column;min-width:0;overflow:hidden;height:auto}
+.pub3-salon .public-showcase-work__image{display:block;overflow:hidden}
+.pub3-salon .public-showcase-work__image img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}
+.pub3-salon .public-showcase-work__caption{position:static;display:flex;flex-direction:column;gap:.4rem;padding:.85rem;background:transparent;color:inherit;overflow-wrap:anywhere}
+.pub3-salon .public-showcase-work__caption strong{font-weight:650}
+.pub3-salon .public-showcase-work__caption p{font-size:.8rem;line-height:1.8;margin:0}
+@media(max-width:480px){.pub3-salon .public-showcase-work__caption{padding:.65rem}.pub3-salon .public-showcase-action{font-size:.8rem}}

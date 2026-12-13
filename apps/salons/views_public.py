@@ -60,12 +60,23 @@ def public_landing(request, slug):
     )
     if solo:
         service_qs = service_qs.filter(staff_members=owner_profile) if owner_profile else service_qs.none()
-    services = list(service_qs.order_by("name")[:60])
-    staff = list(eligible_staff.order_by("display_name")[:30])
+    services = list(service_qs.select_related("category").order_by("sort_order", "name", "pk")[:60])
+    staff = list(eligible_staff.select_related("membership__user").order_by("display_name")[:30])
     public_booking_available = salon.is_accepting_bookings and (not solo or bool(owner_profile and services and owner_profile.work_hours.filter(is_closed=False).exists()))
-    portfolio = list(PortfolioItem.scoped(salon).filter(
-        is_published=True, is_deleted=False,
-    ).order_by("-created_at")[:12])
+    from django.db.models import Q
+    portfolio_qs = PortfolioItem.scoped(salon).filter(is_published=True, is_deleted=False).filter(
+        Q(service__isnull=True) | Q(service__salon=salon, service__is_public=True,
+                                      service__is_active=True, service__is_deleted=False))
+    portfolio = list(portfolio_qs.select_related("service").order_by("sort_order", "-created_at", "pk")[:12])
+    bookable_ids = set(service_qs.filter(staff_members__in=eligible_staff).values_list("pk", flat=True))
+    for service in services:
+        service.public_can_book = public_booking_available and service.pk in bookable_ids
+    for item in portfolio:
+        item.public_can_book = public_booking_available and item.service_id in bookable_ids
+    # Category names are never read from a different tenant.
+    for service in services:
+        service.public_category = service.category.name if service.category and service.category.salon_id == salon.pk and service.category.is_active and not service.category.is_deleted else ""
+
     hours = list(SalonWorkHours.objects.filter(salon=salon).order_by("weekday"))
     onboarding_done = SalonSettings.objects.filter(
         salon=salon, onboarding_completed_at__isnull=False,

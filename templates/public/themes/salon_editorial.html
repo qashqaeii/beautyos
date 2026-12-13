@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/public-showcase.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">{% endblock %}
 {% block title %}{{ salon.name }} · خدمات و رزرو نوبت{% endblock %}
 {% block body %}
 <div class="pub3-salon {% block salon_variant %}pub3-salon--elegant{% endblock %}{% if public_booking_available %} pub3-salon--with-booking{% endif %}" id="top">
@@ -69,15 +70,18 @@
         </header>
         <div class="pub3-salon__services">
           {% for service in services %}
-          <article class="pub3-salon__service">
+          <article class="pub3-salon__service public-showcase-service">
+            {% if service.image %}<img class="public-showcase-service__image" src="{{ service.image.url }}" alt="" loading="lazy" decoding="async" width="480" height="300">{% endif %}
             <div class="pub3-salon__service-head">
               <span><i data-lucide="sparkles" aria-hidden="true"></i></span>
-              <h3>{{ service.name }}</h3>
+              <div>{% if service.public_category %}<small class="public-showcase-kicker">{{ service.public_category }}</small>{% endif %}<h3>{{ service.name }}</h3></div>
             </div>
+            {% if service.description %}<p class="public-showcase-description">{{ service.description|truncatechars:180 }}</p>{% endif %}
             <div class="pub3-salon__service-info">
               <span>{{ service.duration_minutes|fa_num }} دقیقه</span>
               {% if service.price_toman %}<strong>{{ service.price_toman|fa_money }} تومان</strong>{% else %}<span>برای اطلاع از هزینه تماس بگیرید</span>{% endif %}
             </div>
+            {% if service.public_can_book %}<a class="public-showcase-action" href="{% url 'salons_public:booking_staff' slug=salon.slug %}?service={{ service.pk }}">رزرو این خدمت <i data-lucide="arrow-left" aria-hidden="true"></i></a>{% endif %}
           </article>
           {% endfor %}
         </div>
@@ -94,8 +98,8 @@
         <ul class="pub3-salon__team">
           {% for specialist in staff_list %}
           <li>
-            <span class="pub3-salon__team-avatar" aria-hidden="true">{{ specialist.full_display_name|slice:":1" }}</span>
-            <div><strong>{{ specialist.full_display_name }}</strong>{% if specialist.title %}<small>{{ specialist.title }}</small>{% endif %}</div>
+            {% if specialist.avatar %}<img class="pub3-salon__team-avatar public-showcase-avatar" src="{{ specialist.avatar.url }}" alt="" width="72" height="72" loading="lazy" decoding="async">{% else %}<span class="pub3-salon__team-avatar" aria-hidden="true">{{ specialist.initials }}</span>{% endif %}
+            <div><strong>{{ specialist.full_display_name }}</strong>{% if specialist.title %}<small>{{ specialist.title }}</small>{% endif %}{% if solo_public and specialist.bio %}<p class="public-showcase-description">{{ specialist.bio|truncatechars:600 }}</p>{% endif %}</div>
           </li>
           {% endfor %}
         </ul>
@@ -112,9 +116,16 @@
         <div class="pub3-salon__portfolio">
           {% for item in portfolio %}
           {% if item.image %}
-          <figure>
-            <img src="{{ item.image.url }}" alt="{{ item.title|default:'نمونه‌کار سالن' }}" width="400" height="500" loading="lazy" decoding="async">
-            {% if item.title %}<figcaption>{{ item.title }}</figcaption>{% endif %}
+          <figure class="public-showcase-work">
+            <a class="public-showcase-work__image" href="{{ item.image.url }}" target="_blank" rel="noopener noreferrer" aria-label="مشاهده تصویر کامل {{ item.title }}">
+              <img src="{{ item.image.url }}" alt="{{ item.title|default:'نمونه‌کار' }}" width="400" height="500" loading="lazy" decoding="async">
+            </a>
+            <figcaption class="public-showcase-work__caption">
+              <strong>{{ item.title }}</strong>
+              {% if item.category %}<small>{{ item.category }}</small>{% endif %}
+              {% if item.description %}<p>{{ item.description|truncatechars:140 }}</p>{% endif %}
+              {% if item.public_can_book %}<a class="public-showcase-action" href="{% url 'salons_public:booking_staff' slug=salon.slug %}?service={{ item.service_id }}">رزرو {{ item.service.name }} <i data-lucide="arrow-left" aria-hidden="true"></i></a>{% endif %}
+            </figcaption>
           </figure>
           {% endif %}
           {% endfor %}
