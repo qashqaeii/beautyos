@@ -49,6 +49,9 @@
               </dialog>
             {% endif %}
           {% endif %}
+          {% if solo_can_record_material %}{% if appointment.status == "checked_in" or appointment.status == "completed" %}
+          <div class="flex justify-end mt-1"><a class="btn-secondary" href="{% url 'finance:materials' %}?appointment={{ appointment.pk|unlocalize }}&amp;origin=solo"><i data-lucide="package-check" aria-hidden="true"></i>ثبت مصرف مواد</a></div>
+          {% endif %}{% endif %}
           {% if appointment.status == "completed" %}
           <div class="flex flex-wrap items-center justify-end gap-2 mt-1">
             {% if appointment.solo_invoice_id %}
