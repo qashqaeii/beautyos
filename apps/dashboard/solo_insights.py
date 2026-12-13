@@ -52,18 +52,18 @@ def financial_insights(*, salon, first, last):
     if not 1 <= days <= 366 or last > timezone.localdate():
         raise ValueError("Use a past or current interval of at most 366 days")
 
-    def project(a, b):
+    def project(a, b, *, include_current_balances=True):
         start, _ = day_bounds(a)
         _, end = day_bounds(b)
         return finance_dashboard(salon, {
             "start_dt": start, "end_dt": end,
             "start_date": a, "end_date": b,
-        })
+        }, include_current_balances=include_current_balances)
 
     previous_first = first - timedelta(days=days)
     previous_last = first - timedelta(days=1)
     current = project(first, last)
-    previous = project(previous_first, previous_last)
+    previous = project(previous_first, previous_last, include_current_balances=False)
     fields = (
         "received", "refunded", "net_received", "earned", "total_earned",
         "general_expenses", "material_total", "specialist_cost", "product_cost",
