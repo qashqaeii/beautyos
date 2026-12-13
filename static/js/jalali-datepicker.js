@@ -301,9 +301,10 @@
           // Prefer directly above the icon; only flip if the upper space is
           // too short for a usable calendar and the lower side offers more.
           const useAbove = above >= naturalHeight || above >= Math.min(220, naturalHeight) || above >= below;
-          // Keep the whole month visible. If neither side fits, overlap the
-          // form within the dialog rather than cutting off dates and footer.
-          const height = Math.min(naturalHeight, available);
+          // Anchor to the calendar icon when the chosen side can fit a usable
+          // calendar. On very short dialogs, allow overlap within the dialog.
+          const sideSpace = useAbove ? above : below;
+          const height = Math.min(naturalHeight, sideSpace >= 220 ? sideSpace : available);
           const targetTop = useAbove ? r.top - gap - height : r.bottom + gap;
           const top = Math.max(topEdge, Math.min(targetTop, bottomEdge - height));
           const left = Math.max(leftEdge, Math.min(r.left + (r.width - width) / 2, rightEdge - width));
