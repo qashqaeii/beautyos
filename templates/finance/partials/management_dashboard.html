@@ -1,10 +1,17 @@
 {% load format_tags l10n %}
 {% if tab != 'cash' %}
 <section class="fin-summary-grid" aria-label="خلاصه مالی">
+  {% if dashboard.solo_finance %}
+  <article class="fin-kpi fin-kpi--primary"><div><span>درآمد تحقق‌یافته</span><i data-lucide="trending-up" aria-hidden="true"></i></div><strong><bdi>{{ dashboard.total_earned|fa_money }}</bdi></strong><small>تومان · ارزش درآمد ثبت‌شده در بازه</small></article>
+  <article class="fin-kpi"><div><span>خالص دریافتی مشتریان</span><i data-lucide="wallet" aria-hidden="true"></i></div><strong><bdi>{{ dashboard.net_received|fa_money }}</bdi></strong><small>تومان · دریافتی پس از استرداد</small></article>
+  <article class="fin-kpi"><div><span>هزینه عملیاتی</span><i data-lucide="layers" aria-hidden="true"></i></div><strong><bdi>{{ dashboard.other_cost|add:dashboard.specialist_cost|fa_money }}</bdi></strong><small>تومان · هزینه عمومی، بهای مستقیم و همکاری</small></article>
+  <article class="fin-kpi"><div><span>سود عملیاتی برآوردی</span><i data-lucide="sprout" class="{% if dashboard.operating_estimate >= 0 %}fin-success{% endif %}" aria-hidden="true"></i></div><strong><bdi>{{ dashboard.operating_estimate|fa_money }}</bdi></strong><small>تومان · درآمد منهای هزینه عملیاتی</small></article>
+  {% else %}
   <article class="fin-kpi fin-kpi--primary"><div><span>درآمد کل</span><i data-lucide="trending-up" aria-hidden="true"></i></div><strong><bdi>{{ dashboard.total_earned|fa_money }}</bdi></strong><small>تومان · خدمات، کالا{% if not dashboard.solo_finance or dashboard.rent_total %} و اجاره{% endif %}</small></article>
   <article class="fin-kpi"><div><span>هزینه‌ها</span><i data-lucide="layers" aria-hidden="true"></i></div><strong><bdi>{{ dashboard.other_cost|fa_money }}</bdi></strong><small>تومان · هزینه عمومی و بهای مستقیم</small></article>
   {% if dashboard.show_staff_cost %}<article class="fin-kpi"><div><span>{% if dashboard.solo_finance %}هزینه همکاری{% else %}سهم متخصصان{% endif %}</span><i data-lucide="users-round" aria-hidden="true"></i></div><strong><bdi>{{ dashboard.specialist_cost|fa_money }}</bdi></strong><small>تومان · {% if dashboard.solo_finance %}هزینه همکاری ثبت‌شده{% else %}پورسانت و حقوق{% endif %}</small></article>{% endif %}
   <article class="fin-kpi"><div><span>سود عملیاتی برآوردی</span><i data-lucide="sprout" class="fin-success" aria-hidden="true"></i></div><strong><bdi>{{ dashboard.operating_estimate|fa_money }}</bdi></strong><small>تومان · {% if dashboard.solo_finance and not dashboard.show_staff_cost %}پس از هزینه‌های عمومی و بهای مستقیم{% else %}پس از هزینه، حقوق و بهای مستقیم{% endif %}</small></article>
+  {% endif %}
 </section>
 {% endif %}
 {% if tab != 'cash' %}
