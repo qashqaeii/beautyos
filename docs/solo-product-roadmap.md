@@ -12,3 +12,5 @@
   entitlement, onboarding, operations, finance and browser quality gates pass.
 
 S02: commercial capability resolver, one permanent seat, invitation create/accept guards, eligibility checks at checkout, settlement and operator assignment. Legacy/unassigned salons unchanged. Guest provider workflow and commission enforcement are not released; no automatic deactivation or entitlement expiry lockout. S03 must expose owner profile activation before Solo is published.
+
+S03: explicit owner provider activation uses the existing membership and profile; no invitation or second identity. Existing services and hours preserved. New profiles stay non-bookable until configured. Reuse staff directory, profile editor and working-hours screens. Owner providers enter the specialist directory when bookable.

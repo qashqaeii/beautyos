@@ -184,7 +184,8 @@ def specialists(request):
     week_start = week_start_saturday(timezone.localdate())
     profiles = list(
         StaffProfile.scoped(request.salon)
-        .filter(is_deleted=False, is_active=True, membership__is_active=True, membership__salon=request.salon, membership__role=SalonMembership.Role.SPECIALIST)
+        .filter(is_deleted=False, is_active=True, membership__is_active=True, membership__salon=request.salon, membership__role__in=[SalonMembership.Role.SPECIALIST, SalonMembership.Role.OWNER])
+        .exclude(membership__role=SalonMembership.Role.OWNER, is_bookable=False)
         .select_related("membership__user")
         .prefetch_related("services", "work_hours", "time_off")
         .order_by("display_name")

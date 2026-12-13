@@ -6,6 +6,7 @@ app_name = "staff"
 
 urlpatterns = [
     path("", views.staff_list, name="list"),
+    path("activate-owner/", views.owner_profile_activate, name="activate_owner"),
     path("add/", views.staff_create, name="create"),
     path("<int:pk>/", views.staff_detail, name="detail"),
     path("<int:pk>/edit/", views.staff_edit, name="edit"),
