@@ -86,6 +86,29 @@
 </section>
 {% endif %}
 {% if tab == 'reports' %}
+{% if dashboard.solo_finance and range_key == 'month' %}
+<section class="fin-panel" aria-labelledby="solo-monthly-review-title">
+  <header class="fin-panel-head"><h2 id="solo-monthly-review-title"><i data-lucide="calendar-range" aria-hidden="true"></i>مقایسه مالی ماهانه</h2></header>
+  {% if monthly_comparison %}
+    <p class="fin-muted">بازه انتخابی: {{ monthly_comparison.current_label|persian_digits }} · بازه مقایسه: {{ monthly_comparison.previous_label|persian_digits }}</p>
+    {% if monthly_comparison.partial %}<p class="fin-muted">فقط روزهای کامل و هم‌تعداد دو ماه مقایسه شده‌اند؛ امروز در محاسبه نیست.</p>{% endif %}
+    <div class="fin-balance-grid">
+    {% for metric in monthly_comparison.rows %}
+      <article class="fin-panel">
+        <h3>{{ metric.label }}</h3>
+        <div class="fin-line"><span>بازه انتخابی</span><bdi>{{ metric.current|fa_money }} تومان</bdi></div>
+        <div class="fin-line"><span>بازه قبل</span><bdi>{{ metric.previous|fa_money }} تومان</bdi></div>
+        <div class="fin-line"><span>اختلاف</span><bdi>{{ metric.difference|fa_money }} تومان</bdi></div>
+        {% if metric.percent != None %}<div class="fin-line"><span>تغییر نسبت به قبل</span><bdi>{{ metric.percent|fa_num }}٪</bdi></div>{% endif %}
+      </article>
+    {% endfor %}
+    </div>
+    <p class="fin-muted">درصد تغییر فقط برای مبنای مثبت نمایش داده می‌شود. افزایش هزینه لزوماً مطلوب نیست. این گزارش بر اساس اسناد فعلی است، نه صورت مالی قطعی پایان ماه.</p>
+  {% else %}
+    <div class="fin-empty">هنوز روز کامل قابل مقایسه‌ای در این ماه وجود ندارد.</div>
+  {% endif %}
+</section>
+{% endif %}
 <section class="fin-panel">
   <header class="fin-panel-head"><h2><i data-lucide="scissors" aria-hidden="true"></i>عملکرد خدمات</h2><a href="{% url 'finance:export_report' %}?range={{ range_key }}&amp;day={{ selected_day|date:'Y-m-d' }}">خروجی اکسل (CSV)</a></header>
   <p class="fin-muted">سهم باقی‌مانده هر خدمت پس از {% if dashboard.show_staff_cost %}پورسانت و {% endif %}مواد مصرف ثبت‌شده، پیش از هزینه عمومی. فروش پکیج در لحظه فروش درآمد خدمات محسوب نمی‌شود.</p>
