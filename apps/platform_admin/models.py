@@ -69,6 +69,11 @@ class SupportMessage(TimeStampedModel):
 class SubscriptionPlan(TimeStampedModel):
     """Commercial offering of BeautyOS, unrelated to salon service prices."""
 
+    class ProductTier(models.TextChoices):
+        SALON = "salon", "سالن"
+        SOLO = "solo", "متخصص مستقل"
+
+    product_tier = models.CharField(max_length=10, choices=ProductTier.choices, default=ProductTier.SALON)
     code = models.SlugField(max_length=50, unique=True)
     name = models.CharField(max_length=100)
     price_toman = models.PositiveBigIntegerField(default=0)

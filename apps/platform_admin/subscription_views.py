@@ -28,6 +28,14 @@ class PlanForm(forms.ModelForm):
         self.fields["name"].widget.attrs["placeholder"] = "نام پلن"
         self.fields["code"].widget.attrs.update({"placeholder": "professional", "dir": "ltr"})
         self.fields["description"].widget.attrs["placeholder"] = "توضیح کوتاه پلن"
+        self.fields["product_tier"].required = False
+
+    def clean_product_tier(self):
+        tier = self.cleaned_data["product_tier"] or (self.instance.product_tier if self.instance.pk else SubscriptionPlan.ProductTier.SALON)
+        if self.instance.pk and tier != self.instance.product_tier:
+            if self.instance.subscriptions.exists() or self.instance.platform_orders.exists():
+                raise forms.ValidationError("نوع محصول پلن دارای اشتراک یا سفارش قابل تغییر نیست.")
+        return tier
 
     def clean_code(self):
         code = self.cleaned_data["code"]
@@ -37,8 +45,8 @@ class PlanForm(forms.ModelForm):
 
     class Meta:
         model = SubscriptionPlan
-        fields = ("code", "name", "price_toman", "period_days", "trial_days", "description", "is_active")
-        labels = {"code":"کد پلن", "name":"نام پلن", "price_toman":"قیمت (تومان)", "period_days":"مدت اعتبار (روز)", "trial_days":"دوره آزمایشی (روز)", "description":"توضیحات", "is_active":"فعال برای فروش"}
+        fields = ("code", "name", "product_tier", "price_toman", "period_days", "trial_days", "description", "is_active")
+        labels = {"product_tier":"نوع محصول", "code":"کد پلن", "name":"نام پلن", "price_toman":"قیمت (تومان)", "period_days":"مدت اعتبار (روز)", "trial_days":"دوره آزمایشی (روز)", "description":"توضیحات", "is_active":"فعال برای فروش"}
 
 
 class AssignmentForm(forms.Form):
@@ -169,7 +177,7 @@ def subscriptions(request):
     instance = get_object_or_404(SubscriptionPlan, pk=int(plan_id)) if plan_id.isdigit() and int(plan_id)>0 else None
     duplicate_id = request.GET.get("duplicate", "")
     duplicate = get_object_or_404(SubscriptionPlan, pk=int(duplicate_id)) if tab=="plans" and duplicate_id.isascii() and duplicate_id.isdigit() and len(duplicate_id)<19 and not instance and request.method=="GET" else None
-    initial = {k:getattr(duplicate,k) for k in ("name","price_toman","period_days","trial_days","description")} if duplicate else None
+    initial = {k:getattr(duplicate,k) for k in ("name","product_tier","price_toman","period_days","trial_days","description")} if duplicate else None
     plan_form = PlanForm(request.POST if request.method=="POST" else None, instance=instance, initial=initial)
     if request.method=="POST" and not assignment:
         tab="plans"
