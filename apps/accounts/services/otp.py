@@ -117,7 +117,7 @@ def issue_otp(*, phone: str, purpose: str, request_ip=None, user_agent: str = ""
     return IssuedOTP(challenge=challenge, dev_code=dev_code)
 
 
-def verify_otp(*, phone: str, purpose: str, code: str) -> OTPChallenge:
+def verify_otp(*, phone: str, purpose: str, code: str, challenge_id=None) -> OTPChallenge:
     """Verify OTP. Failed attempts persist."""
     phone = normalize_iran_mobile(phone)
     invalid_message = None
@@ -134,7 +134,9 @@ def verify_otp(*, phone: str, purpose: str, code: str) -> OTPChallenge:
             .order_by("-created_at")
             .first()
         )
-        if challenge is None:
+        if challenge is not None and challenge_id is not None and str(challenge.pk) != str(challenge_id):
+            invalid_message = "کد متعلق به این نشست نیست؛ دوباره درخواست دهید."
+        elif challenge is None:
             invalid_message = "کد تأیید یافت نشد."
         elif challenge.is_expired:
             invalid_message = "کد تأیید منقضی شده است."
