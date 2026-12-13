@@ -46,6 +46,36 @@ def render_solo_workspace(request, ctx):
         "solo_tasks": tasks,
         "solo_booking_url": reverse("appointments:create") + "?day=" + day.isoformat(),
     })
+    from apps.appointments.public_booking import public_booking_profiles
+    from apps.salons.models import SalonWorkHours
+    from apps.salons.permissions_policy import P_SALON_SETTINGS
+    from apps.staff.models import StaffWorkHours
+    providers = public_booking_profiles(salon)
+    public_services = profile.services.filter(salon=salon, is_active=True, is_public=True, is_deleted=False, duration_minutes__gt=0) if profile else None
+    opening = {row.weekday: row for row in SalonWorkHours.objects.filter(salon=salon, is_closed=False)}
+    compatible_hours = False
+    if profile and public_services is not None:
+        minimum = public_services.order_by("duration_minutes").values_list("duration_minutes", flat=True).first()
+        if minimum:
+            for row in StaffWorkHours.objects.filter(staff=profile, is_closed=False):
+                other = opening.get(row.weekday)
+                if other:
+                    a, b = max(row.start_time, other.start_time), min(row.end_time, other.end_time)
+                    minutes = (b.hour*60+b.minute)-(a.hour*60+a.minute)
+                    if minutes >= minimum:
+                        compatible_hours = True
+                        break
+    checks = [
+        ("پروفایل کاری قابل رزرو", bool(profile and providers.filter(pk=profile.pk).exists() and providers.count() == 1)),
+        ("خدمت عمومی فعال", bool(public_services is not None and public_services.exists())),
+        ("ساعات کاری هماهنگ", compatible_hours),
+        ("شماره تماس عمومی", bool(salon.public_phone.strip())),
+        ("پذیرش آنلاین فعال", salon.is_active and salon.is_accepting_bookings),
+    ]
+    ctx.update({"solo_public_checks": checks, "solo_public_ready": all(ok for _, ok in checks),
+                "solo_public_url": request.build_absolute_uri(reverse("salons_public:booking_start", kwargs={"slug":salon.slug})),
+                "solo_can_manage_booking": has_permission(request.membership, P_SALON_SETTINGS),
+                "solo_pending_online": appointments.filter(source=Appointment.Source.PUBLIC, status=Appointment.Status.PENDING).count()})
     # Today's actionable suggestions only; historical calendar navigation stays light.
     if ready and salon.is_active and day == timezone.localdate():
         from apps.retention.solo_growth import daily_growth_review
