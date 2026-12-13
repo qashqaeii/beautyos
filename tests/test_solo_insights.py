@@ -304,3 +304,24 @@ def test_business_advice_priorities_and_safety_guards():
     assert "receipt_decline" not in codes and "expense_increase" not in codes
     with pytest.raises(ValueError):
         business_advice(**inputs,limit=0)
+
+
+@pytest.mark.django_db
+def test_finance_comparison_skips_current_balance_queries(salon):
+    from django.db import connection
+    from django.test.utils import CaptureQueriesContext
+    from apps.finance.dashboard import finance_dashboard
+    from apps.dashboard.role_services import day_bounds
+
+    day = timezone.localdate()-timedelta(days=1)
+    start,end = day_bounds(day)
+    ctx = {"start_dt":start,"end_dt":end,"start_date":day,"end_date":day}
+    with CaptureQueriesContext(connection) as full:
+        normal = finance_dashboard(salon,ctx)
+    with CaptureQueriesContext(connection) as compact:
+        comparison = finance_dashboard(salon,ctx,include_current_balances=False)
+    assert len(compact) < len(full)
+    for field in ("received","refunded","net_received","earned","total_earned",
+        "general_expenses","material_total","specialist_cost","product_cost",
+        "inventory_purchases","guest_fixed","guest_rent","operating_estimate"):
+        assert normal[field] == comparison[field]
