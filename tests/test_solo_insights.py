@@ -129,3 +129,48 @@ def test_customer_insights_cadence_and_follow_up(salon, salon_b, owner_membershi
         customer_insights(salon=salon, limit=0)
     with pytest.raises(ValueError):
         customer_insights(salon=salon, as_of=today-timedelta(days=1))
+
+
+@pytest.mark.django_db
+def test_capacity_insights_clips_hours_merges_bookings_and_excludes_leave(salon, salon_b, owner_membership):
+    from datetime import time
+    from apps.dashboard.solo_insights import capacity_insights
+    from apps.dashboard.role_services import day_bounds
+    from apps.staff.models import StaffWorkHours, StaffTimeOff
+    from apps.salons.models import SalonWorkHours
+
+    day = timezone.localdate() + timedelta(days=2)
+    staff, _ = StaffProfile.objects.get_or_create(salon=salon, membership=owner_membership)
+    staff.is_bookable = True
+    staff.save(update_fields=["is_bookable"])
+    for d in (day, day+timedelta(days=1)):
+        weekday = (d.weekday()+2)%7
+        StaffWorkHours.objects.update_or_create(staff=staff, weekday=weekday,
+            defaults={"salon":salon,"start_time":time(9),"end_time":time(17),"is_closed":False})
+        SalonWorkHours.objects.update_or_create(salon=salon, weekday=weekday,
+            defaults={"start_time":time(10),"end_time":time(16),"is_closed":False})
+    StaffTimeOff.objects.create(salon=salon, staff=staff,
+        start_date=day+timedelta(days=1),end_date=day+timedelta(days=1))
+    service = Service.objects.create(salon=salon,name="ظرفیت",duration_minutes=60,price_toman=100000)
+    customer = Customer.objects.create(salon=salon,full_name="مشتری ظرفیت",phone="+989121115515")
+    midnight,_=day_bounds(day)
+    for a,b,status in ((9,11,Appointment.Status.CONFIRMED),
+                       (10,12,Appointment.Status.CONFIRMED),
+                       (13,14,Appointment.Status.CANCELLED)):
+        Appointment.objects.create(salon=salon,staff=staff,customer=customer,service=service,
+            start_at=midnight+timedelta(hours=a),end_at=midnight+timedelta(hours=b),
+            status=status,price_toman=100000)
+    result=capacity_insights(salon=salon,staff_id=staff.pk,first=day,last=day+timedelta(days=1))
+    first,second=result["days"]
+    assert first["capacity_minutes"]==360
+    assert first["occupied_minutes"]==120
+    assert first["future_free_minutes"]==240
+    assert first["future_gaps"]==[(midnight+timedelta(hours=12),midnight+timedelta(hours=16))]
+    assert first["utilization_percent"]==33.3
+    assert second["capacity_minutes"]==0
+    assert second["utilization_percent"] is None
+    assert result["totals"]["capacity_minutes"]==360
+    with pytest.raises(ValueError):
+        capacity_insights(salon=salon_b,staff_id=staff.pk,first=day,last=day)
+    with pytest.raises(ValueError):
+        capacity_insights(salon=salon,staff_id=staff.pk,first=day,last=day+timedelta(days=92))
