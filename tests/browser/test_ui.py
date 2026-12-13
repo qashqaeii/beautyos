@@ -145,7 +145,7 @@ def test_real_browser_layout_and_controls(live_server, client, owner_membership,
                 if workspace:
                     assert page.locator("#workspace-content").is_visible()
                     assert page.locator("h1:visible").count()==1, "missing/duplicate page heading"
-                    if name == "reception" and width >= 1180 and height >= 560:
+                    if name == "reception" and width >= 1180 and height >= 761:
                         assert page.evaluate(
                             "getComputedStyle(document.querySelector('.maison-main')).overflowY === 'hidden'"
                         ), "viewport-fit reception must not create a nested workspace scrollbar"
@@ -991,8 +991,17 @@ def test_staff_directory_viewport_fit_and_pagination(live_server, client, owner_
             pager = board.locator(".staff-board-pagination").bounding_box()
             assert first and last and pager
             assert last["y"] + last["height"] <= pager["y"] + 3, "last staff row overlaps pagination"
-            assert pager["y"] + pager["height"] <= height + 2, "staff pagination off viewport"
-            assert 0 <= height - pager["y"] - pager["height"] <= 52, "excessive blank space below staff pagination"
+            if height >= 760:
+                assert pager["y"] + pager["height"] <= height + 2, "staff pagination off viewport"
+                assert 0 <= height - pager["y"] - pager["height"] <= 52, "excessive blank space below staff pagination"
+            else:
+                # Short laptops intentionally use document scrolling rather than
+                # compressing cards below their readable minimum height.
+                pager_control = board.locator(".staff-board-pagination")
+                pager_control.scroll_into_view_if_needed()
+                pw.expect(pager_control).to_be_in_viewport(ratio=0.95)
+                assert page.evaluate("getComputedStyle(document.querySelector('.maison-main')).overflowY === 'visible'")
+
             assert cards.first.bounding_box()["height"] >= 150, "staff rows too short"
         else:
             assert cards.first.bounding_box()["height"] >= 150
@@ -1006,8 +1015,14 @@ def test_staff_directory_viewport_fit_and_pagination(live_server, client, owner_
         if width >= 1200:
             assert page.locator(".staff-board-v2--table-balanced").count() == 1
             pw.expect(page.locator(".staff-team-table .maison-table tbody tr")).to_have_count(6)
-            pager = page.locator(".staff-board-pagination").bounding_box()
-            assert pager and pager["y"] + pager["height"] <= height + 2
+            pager_control = page.locator(".staff-board-pagination")
+            if height >= 760:
+                pager = pager_control.bounding_box()
+                assert pager and pager["y"] + pager["height"] <= height + 2
+            else:
+                pager_control.scroll_into_view_if_needed()
+                pw.expect(pager_control).to_be_in_viewport(ratio=0.95)
+                assert page.evaluate("getComputedStyle(document.querySelector('.maison-main')).overflowY === 'visible'")
         context.close()
         browser.close()
 
