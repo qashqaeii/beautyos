@@ -1,0 +1,29 @@
+/* Scoped editorial polish: reuse overview tokens, never change other workspaces. */
+.solo-insights .overview-panel { gap: 12px; }
+.solo-insights .overview-panel h3 { font-size:.86rem; font-weight:700; color:var(--overview-ink); }
+.solo-insights .bi-action { display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--overview-border); min-width:0; }
+.solo-insights .bi-action:last-child { border-bottom:0; }
+.solo-insights .bi-action-copy { flex:1; min-width:0; overflow-wrap:anywhere; }
+.solo-insights .bi-action-copy p { font-size:.78rem; line-height:1.8; }
+.solo-insights .bi-priority { font-size:.7rem; color:var(--overview-ink); border-inline-start:2px solid #a88c76; padding-inline-start:6px; }
+.solo-insights .bi-segment { display:grid; gap:6px; }
+.solo-insights .bi-track { height:7px; border-radius:8px; background:#eee2da; overflow:hidden; }
+.solo-insights .bi-track progress { display:block; width:100%; height:100%; appearance:none; border:0; background:transparent; }
+.solo-insights .bi-track progress::-webkit-progress-bar { background:transparent; }
+.solo-insights .bi-track progress::-webkit-progress-value { background:#a78b78; border-radius:8px; }
+.solo-insights .bi-track progress::-moz-progress-bar { background:#a78b78; border-radius:8px; }
+.solo-insights .bi-chart { display:block; width:100%; height:auto; }
+.solo-insights .maison-table-wrap { min-width:0; max-width:100%; overflow-x:auto; }
+.solo-insights .bi-forecast { border-top:1px solid var(--overview-border); padding-block:12px; display:grid; gap:8px; }
+.solo-insights .bi-forecast p { font-size:.8rem; overflow-wrap:anywhere; }
+.solo-insights .bi-forecast h3 { margin:0; }
+.solo-insights .bi-range { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+.solo-insights .bi-range nav a { min-height:40px; }
+@media(max-width:640px){
+ .solo-insights .bi-action { flex-wrap:wrap; }
+ .solo-insights .bi-action-copy { flex-basis:100%; }
+ .solo-insights .bi-range nav { width:100%; }
+ .solo-insights .bi-range nav a { flex:1 1 auto; justify-content:center; }
+ .solo-insights .dashboard-stat-mini__value { overflow-wrap:anywhere; white-space:normal; }
+}
+@media(prefers-reduced-motion:reduce){ .solo-insights * { scroll-behavior:auto; } }

@@ -252,7 +252,7 @@
 .maison-app.management-suite .staff-board-v2 .staff-team-table .maison-table tbody tr{
   min-height:40px;
 }
-@media(min-width:1200px) and (min-height:620px){
+@media(min-width:1200px) and (min-height:760px){
   /* Full, two-row card pages fill the desktop without over-sizing sparse pages. */
   .maison-app.management-suite .staff-board-v2--balanced,
   .maison-app.management-suite .staff-board-v2--table-balanced{
@@ -380,7 +380,7 @@
     min-width:620px;
   }
 }
-@media(max-height:619px){
+@media(max-height:759px){
   .maison-app.management-suite .staff-board-v2{
     min-height:0;
     grid-template-rows:none;
@@ -424,4 +424,31 @@ body.theme-app .luna-modal--staff-invite .staff-invite-field__services-link {
 }
 body.theme-app .luna-modal--staff-invite .staff-invite-field__services-link:hover {
   color: #6c4039;
+}
+
+/* Short desktop screens: preserve readable cards and let the document scroll.
+   Percentage-height tracks inside an auto-sized grid inflate the second row. */
+@media (min-width:1200px) and (max-height:759px) {
+  body.theme-app .maison-app.management-suite .staff-board-v2 {
+    height:auto;
+    min-height:0;
+    grid-template-rows:none;
+    align-content:start;
+    overflow:visible;
+  }
+  body.theme-app .maison-app.management-suite .staff-board-v2 .staff-board-grid {
+    height:auto;
+    grid-template-rows:none;
+    grid-auto-rows:max-content;
+    align-content:start;
+    overflow:visible;
+  }
+  body.theme-app .maison-app.management-suite .staff-board-v2 .staff-board-card {
+    height:auto;
+    min-height:150px;
+  }
+  body.theme-app .maison-app.management-suite .staff-board-v2 .staff-board-pagination {
+    position:static;
+    margin-block:4px 0;
+  }
 }
