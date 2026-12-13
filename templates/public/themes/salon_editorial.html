@@ -2,7 +2,7 @@
 {% load static %}
 {% block title %}{{ salon.name }} · خدمات و رزرو نوبت{% endblock %}
 {% block body %}
-<div class="pub3-salon {% block salon_variant %}pub3-salon--elegant{% endblock %}{% if salon.is_accepting_bookings %} pub3-salon--with-booking{% endif %}" id="top">
+<div class="pub3-salon {% block salon_variant %}pub3-salon--elegant{% endblock %}{% if public_booking_available %} pub3-salon--with-booking{% endif %}" id="top">
   <a href="#salon-content" class="editorial-skip-link">رفتن به محتوای سالن</a>
   <div class="pub3-salon__nav-wrap">
     <div class="pub3-salon__container">
@@ -17,12 +17,12 @@
         </a>
         <nav class="pub3-salon__links" aria-label="بخش‌های صفحه سالن">
           {% if services %}<a href="#services">خدمات</a>{% endif %}
-          {% if staff_list %}<a href="#team">متخصصان</a>{% endif %}
+          {% if staff_list %}<a href="#team">{% if solo_public %}معرفی متخصص{% else %}متخصصان{% endif %}</a>{% endif %}
           {% if portfolio %}<a href="#portfolio">نمونه‌کارها</a>{% endif %}
           <a href="#contact">ارتباط و ساعات</a>
           <a href="{% url 'salons_public:customer_home' slug=salon.slug %}">نوبت‌های من</a>
         </nav>
-        {% if salon.is_accepting_bookings %}
+        {% if public_booking_available %}
           <a class="pub3-salon__nav-cta" href="{% url 'salons_public:booking_start' slug=salon.slug %}">رزرو آنلاین</a>
         {% else %}
           <span class="pub3-salon__nav-status" role="status">رزرو آنلاین غیرفعال</span>
@@ -35,11 +35,11 @@
     <div class="pub3-salon__container">
       <section class="pub3-salon__hero" aria-labelledby="salon-hero-title">
         <div class="pub3-salon__hero-copy">
-          <span class="pub3-salon__badge"><i data-lucide="flower-2" aria-hidden="true"></i> سالن زیبایی زنانه{% if salon.city %} · {{ salon.city }}{% endif %}</span>
+          <span class="pub3-salon__badge"><i data-lucide="flower-2" aria-hidden="true"></i> {% if solo_public %}متخصص مستقل{% else %}{{ salon.get_business_type_display }}{% endif %}{% if salon.city %} · {{ salon.city }}{% endif %}</span>
           <h1 id="salon-hero-title">{{ salon.name }}</h1>
-          <p>{% if salon.tagline %}{{ salon.tagline }}{% elif salon.description %}{{ salon.description|truncatechars:180 }}{% else %}خدمات زیبایی و مراقبت، با امکان آشنایی با خدمات و متخصصان این سالن.{% endif %}</p>
+          <p>{% if salon.tagline %}{{ salon.tagline }}{% elif salon.description %}{{ salon.description|truncatechars:180 }}{% else %}{% if solo_public %}با خدمات تخصصی و نمونه‌کارهای این کسب‌وکار آشنا شوید و زمان مراجعه خود را انتخاب کنید.{% else %}خدمات زیبایی و مراقبت، با امکان آشنایی با خدمات و متخصصان این سالن.{% endif %}{% endif %}</p>
           <div class="pub3-salon__hero-actions">
-            {% if salon.is_accepting_bookings %}
+            {% if public_booking_available %}
               <a class="pub3-button pub3-button--primary" href="{% url 'salons_public:booking_start' slug=salon.slug %}"><i data-lucide="calendar-check" aria-hidden="true"></i> انتخاب وقت و رزرو</a>
             {% else %}
               <span class="pub3-button pub3-button--soft" aria-disabled="true">رزرو آنلاین در حال حاضر غیرفعال است</span>
@@ -47,7 +47,7 @@
             {% if services %}<a class="pub3-button pub3-button--soft" href="#services">مشاهده خدمات <i data-lucide="arrow-down-left"></i></a>{% endif %}
             <a class="pub3-button pub3-button--soft" href="{% url 'salons_public:customer_home' slug=salon.slug %}"><i data-lucide="calendar-days" aria-hidden="true"></i> پیگیری نوبت‌های من</a>
           </div>
-          {% if salon.is_accepting_bookings %}<span class="pub3-salon__hero-note">انتخاب خدمت، متخصص و زمان از میان ظرفیت‌های قابل رزرو سالن</span>{% endif %}
+          {% if public_booking_available %}<span class="pub3-salon__hero-note">{% if solo_public %}انتخاب خدمت و زمان مراجعه از میان ظرفیت‌های قابل رزرو{% else %}انتخاب خدمت، متخصص و زمان از میان ظرفیت‌های قابل رزرو سالن{% endif %}</span>{% endif %}
         </div>
         <div class="pub3-salon__hero-media">
           {% if salon.cover_image %}
@@ -65,7 +65,7 @@
     <section id="services" class="pub3-salon__section pub3-salon__section--alternate" aria-labelledby="salon-services-title">
       <div class="pub3-salon__container">
         <header class="pub3-salon__section-head">
-          <div><span class="pub3-eyebrow">OUR SERVICES</span><h2 id="salon-services-title">خدمات سالن</h2><p>خدماتی که از سوی این سالن برای مراجعه‌کنندگان معرفی شده‌اند.</p></div>
+          <div><span class="pub3-eyebrow">OUR SERVICES</span><h2 id="salon-services-title">{% if solo_public %}خدمات من{% else %}خدمات سالن{% endif %}</h2><p>خدماتی که از سوی این سالن برای مراجعه‌کنندگان معرفی شده‌اند.</p></div>
         </header>
         <div class="pub3-salon__services">
           {% for service in services %}
@@ -89,13 +89,13 @@
     <section id="team" class="pub3-salon__section" aria-labelledby="salon-team-title">
       <div class="pub3-salon__container">
         <header class="pub3-salon__section-head">
-          <div><span class="pub3-eyebrow">OUR TEAM</span><h2 id="salon-team-title">متخصصان سالن</h2><p>با تیمی که خدمات سالن را ارائه می‌دهد آشنا شوید.</p></div>
+          <div><span class="pub3-eyebrow">{% if solo_public %}YOUR SPECIALIST{% else %}OUR TEAM{% endif %}</span><h2 id="salon-team-title">{% if solo_public %}معرفی متخصص{% else %}متخصصان سالن{% endif %}</h2><p>{% if solo_public %}با ارائه‌دهنده خدمات آشنا شوید.{% else %}با تیمی که خدمات سالن را ارائه می‌دهد آشنا شوید.{% endif %}</p></div>
         </header>
         <ul class="pub3-salon__team">
           {% for specialist in staff_list %}
           <li>
-            <span class="pub3-salon__team-avatar" aria-hidden="true">{{ specialist.display_name|slice:":1" }}</span>
-            <div><strong>{{ specialist.display_name }}</strong>{% if specialist.title %}<small>{{ specialist.title }}</small>{% endif %}</div>
+            <span class="pub3-salon__team-avatar" aria-hidden="true">{{ specialist.full_display_name|slice:":1" }}</span>
+            <div><strong>{{ specialist.full_display_name }}</strong>{% if specialist.title %}<small>{{ specialist.title }}</small>{% endif %}</div>
           </li>
           {% endfor %}
         </ul>
@@ -107,7 +107,7 @@
     <section id="portfolio" class="pub3-salon__section pub3-salon__section--alternate" aria-labelledby="salon-portfolio-title">
       <div class="pub3-salon__container">
         <header class="pub3-salon__section-head">
-          <div><span class="pub3-eyebrow">SELECTED WORK</span><h2 id="salon-portfolio-title">نمونه‌کارهای سالن</h2><p>تصاویری که خود سالن برای معرفی خدماتش منتشر کرده است.</p></div>
+          <div><span class="pub3-eyebrow">SELECTED WORK</span><h2 id="salon-portfolio-title">{% if solo_public %}نمونه‌کارهای من{% else %}نمونه‌کارهای سالن{% endif %}</h2><p>تصاویری که خود سالن برای معرفی خدماتش منتشر کرده است.</p></div>
         </header>
         <div class="pub3-salon__portfolio">
           {% for item in portfolio %}
@@ -126,7 +126,7 @@
     {% if salon.description %}
     <section id="about" class="pub3-salon__section">
       <div class="pub3-salon__container">
-        <div class="pub3-salon__about"><span class="pub3-eyebrow">ABOUT US</span><h2>درباره {{ salon.name }}</h2><p>{{ salon.description }}</p></div>
+        <div class="pub3-salon__about"><span class="pub3-eyebrow">{% if solo_public %}ABOUT ME{% else %}ABOUT US{% endif %}</span><h2>درباره {{ salon.name }}</h2><p>{{ salon.description }}</p></div>
       </div>
     </section>
     {% endif %}
@@ -180,11 +180,11 @@
 
   <footer class="pub3-salon__footer">
     <div class="pub3-salon__container pub3-salon__footer-inner">
-      <div><strong>{{ salon.name }}</strong><p>صفحه رسمی معرفی خدمات این سالن</p></div>
+      <div><strong>{{ salon.name }}</strong><p>{% if solo_public %}صفحه رسمی معرفی خدمات متخصص مستقل{% else %}صفحه رسمی معرفی خدمات این سالن{% endif %}</p></div>
       <a href="{% url 'website:home' %}" target="_blank" rel="noopener noreferrer">ساخته‌شده با BeautyOS <i data-lucide="arrow-up-left" aria-hidden="true"></i></a>
     </div>
   </footer>
-  {% if salon.is_accepting_bookings %}
+  {% if public_booking_available %}
   <div class="pub3-salon__mobile-book">
     <span>وقت رزرو کنید</span>
     <a class="pub3-button pub3-button--primary" href="{% url 'salons_public:booking_start' slug=salon.slug %}"><i data-lucide="calendar-check"></i> انتخاب زمان</a>

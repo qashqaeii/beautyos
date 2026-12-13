@@ -49,12 +49,21 @@ def _whatsapp_url(raw):
 
 def public_landing(request, slug):
     salon = get_object_or_404(Salon, slug=slug, is_active=True)
-    services = list(Service.scoped(salon).filter(
+    from apps.salons.entitlements import entitlements_for
+    from apps.salons.models import SalonMembership
+    solo = entitlements_for(salon).is_solo
+    eligible_staff = StaffProfile.scoped(salon).filter(is_active=True, is_bookable=True, is_deleted=False, membership__is_active=True, membership__salon=salon)
+    if solo:
+        eligible_staff = eligible_staff.filter(membership__role=SalonMembership.Role.OWNER)
+    owner_profile = eligible_staff.order_by("pk").first() if solo else None
+    service_qs = Service.scoped(salon).filter(
         is_active=True, is_public=True, is_deleted=False,
-    ).order_by("name")[:60])
-    staff = list(StaffProfile.scoped(salon).filter(
-        is_active=True, is_bookable=True, is_deleted=False,
-    ).order_by("display_name")[:30])
+    )
+    if solo:
+        service_qs = service_qs.filter(staff_members=owner_profile) if owner_profile else service_qs.none()
+    services = list(service_qs.order_by("name")[:60])
+    staff = list(eligible_staff.order_by("display_name")[:30])
+    public_booking_available = salon.is_accepting_bookings and (not solo or bool(owner_profile and services and owner_profile.work_hours.filter(is_closed=False).exists()))
     portfolio = list(PortfolioItem.scoped(salon).filter(
         is_published=True, is_deleted=False,
     ).order_by("-created_at")[:12])
@@ -71,6 +80,8 @@ def public_landing(request, slug):
     )
     return render(request, template, {
         "salon": salon,
+        "solo_public": solo,
+        "public_booking_available": public_booking_available,
         "services": services,
         "staff_list": staff,
         "portfolio": portfolio,
@@ -87,7 +98,7 @@ def public_landing(request, slug):
             schema=salon_schema(request, salon, services),
             image=salon.cover_image.url if salon.cover_image else None,
             robots=(
-                "index,follow" if salon.is_accepting_bookings and onboarding_done
+                "index,follow" if public_booking_available and onboarding_done
                 else "noindex,follow"
             ),
         ),
