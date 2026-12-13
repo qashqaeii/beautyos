@@ -103,10 +103,13 @@ class AssignmentForm(forms.Form):
 def subscriptions(request):
     tabs = [("overview","Subscription Overview","نمای کلی"),("subscriptions","Subscriptions","اشتراک‌ها"),
             ("plans","Pricing Plans","پلن‌ها"),("renewals","Renewal Center","تمدیدها"),
-            ("orders","Subscription Orders","سفارش‌ها"),("history","Subscription History","تاریخچه")]
+            ("orders","Subscription Orders","سفارش‌ها"),("history","Subscription History","تاریخچه"),("credit","Credit Audit","تطبیق اعتبار")]
     tab = request.GET.get("tab", "subscriptions" if request.GET.get("status") else "overview")
     if tab not in {x[0] for x in tabs}:
         tab = "overview"
+    if tab == "credit":
+        from apps.platform_admin.credit_workspace import workspace
+        return workspace(request, tabs)
     if tab == "history":
         from apps.platform_admin.subscription_audit import audit_workspace
         return audit_workspace(request, tabs)
