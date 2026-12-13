@@ -275,6 +275,10 @@ def quick_complete(request, pk):
             else:
                 _audit_transition(request, completed, "تکمیل مراجعه در پذیرش", previous)
                 messages.success(request, "خدمت تکمیل شد؛ برای تسویه به صندوق مراجعه کنید.")
+    if request.POST.get("origin") == "solo_workspace" and request.membership.role == SalonMembership.Role.OWNER:
+        from apps.salons.entitlements import entitlements_for
+        if entitlements_for(request.salon).is_solo:
+            return redirect(reverse("dashboard:home") + "?" + urlencode({"day": timezone.localtime(appointment.start_at).date().isoformat()}))
     return _return_to_desk(request)
 
 
