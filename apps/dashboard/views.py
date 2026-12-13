@@ -81,6 +81,10 @@ def home(request):
             "show_finance": ctx["finance"] is not None,
         }
     )
+    from apps.salons.entitlements import entitlements_for
+    if membership.role == SalonMembership.Role.OWNER and entitlements_for(request.salon).is_solo:
+        from apps.dashboard.solo_workspace import render_solo_workspace
+        return render_solo_workspace(request, ctx)
     return render(request, "dashboard/overview.html", ctx)
 
 
