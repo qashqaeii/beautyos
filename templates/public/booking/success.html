@@ -4,7 +4,7 @@
   <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-sage-soft text-sage">
     <i data-lucide="check" class="h-7 w-7"></i>
   </span>
-  <h1 class="display-editorial mt-6 text-2xl font-semibold text-espresso">نوبت شما ثبت شد</h1>
+  <h1 class="display-editorial mt-6 text-2xl font-semibold text-espresso">{% if solo_booking %}درخواست رزرو ثبت شد{% else %}نوبت شما ثبت شد{% endif %}</h1>{% if solo_booking %}<p class="mt-3 text-sm text-ink-secondary">در انتظار تأیید کسب‌وکار · {{ appointment.start_at|fa_jalali_datetime }} · {{ appointment.service.name }}. وضعیت را از نوبت‌های من پیگیری کنید.</p>{% endif %}
   <p class="mt-3 text-sm text-ink-secondary">کد پیگیری:</p>
   <p class="mt-1 text-lg font-semibold tracking-wide text-espresso" dir="ltr">{{ appointment.tracking_code }}</p>
   <div class="mt-7 flex flex-wrap justify-center gap-3">
