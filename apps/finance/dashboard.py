@@ -111,10 +111,12 @@ def finance_dashboard(salon, range_ctx, *, include_current_balances=True):
             service_rows[by_service[entry.appointment_id]]["timed_contribution"] -= amount
     from apps.finance.models import MaterialCost, ProductSale, ProductReturn
     material_visits = defaultdict(set)
+    priced_material_totals = defaultdict(int)
     for row in service_rows.values(): row["materials"]=0
     for cost in MaterialCost.scoped(salon).filter(appointment_id__in=completed_ids, movement__salon=salon, movement__item__salon=salon):
         if cost.unit_cost_toman > 0:
             material_visits[by_service[cost.appointment_id]].add(cost.appointment_id)
+            priced_material_totals[by_service[cost.appointment_id]] += cost.cost_toman
         service_rows[by_service[cost.appointment_id]]["materials"]+=cost.cost_toman
         if cost.appointment_id in timed_ids:
             service_rows[by_service[cost.appointment_id]]["timed_contribution"] -= cost.cost_toman
@@ -124,7 +126,7 @@ def finance_dashboard(salon, range_ctx, *, include_current_balances=True):
         row["material_coverage_percent"] = round(row["material_recorded_count"] * 100 / row["count"], 1)
         row["after_materials"] = row["revenue"] - row["materials"]
         row["material_cost_share"] = round(row["materials"] * 100 / row["revenue"], 1) if row["revenue"] > 0 else None
-        row["average_recorded_material_cost"] = round(row["materials"] / row["material_recorded_count"]) if row["material_recorded_count"] else None
+        row["average_recorded_material_cost"] = round(priced_material_totals[service_id] / row["material_recorded_count"]) if row["material_recorded_count"] else None
         row["contribution"] = row["revenue"] - row["commission"] - row["materials"]
         row["average_revenue"] = row["revenue"] // row["count"]
         row["contribution_margin"] = round(row["contribution"] * 100 / row["revenue"], 1) if row["revenue"] > 0 else None
