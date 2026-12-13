@@ -2,16 +2,17 @@
 {% block booking_content %}
 {% include "partials/booking_progress.html" with step=3 %}
 <h1 class="display-editorial text-xl font-semibold text-espresso">{{ day_jalali }}</h1>
-<p class="mt-1 text-sm text-ink-secondary">ابتدا روز موردنظر را انتخاب کنید، سپس از ساعت‌های آزاد نوبت بگیرید.</p>
+<p class="mt-1 text-sm text-ink-secondary">{{ service.name }} · {{ service.duration_minutes|fa_num }} دقیقه</p>
+{% if nearest_slot %}<div class="premium-card mt-4 p-3 flex flex-wrap items-center justify-between gap-2"><div><strong class="text-sm text-espresso">نزدیک‌ترین زمان آزاد از روز انتخابی</strong><p class="text-xs text-ink-secondary">{{ nearest_day_jalali|fa_num }} · {{ nearest_slot|time:"H:i"|fa_num }}</p></div><a class="btn-secondary text-xs" href="?{% if not solo_public %}staff={{ staff.pk }}&amp;{% endif %}day={{ nearest_day|date:'Y-m-d' }}">مشاهده ساعت‌ها</a></div>{% else %}<p class="mt-4 text-sm text-ink-secondary">در ۲۸ روز آینده از تاریخ انتخابی زمان آزادی پیدا نشد؛ تاریخ دیگری را بررسی کنید.</p>{% endif %}
 <nav aria-label="انتخاب روز رزرو" class="mt-5 rounded-xl border border-line bg-surface-elevated p-3">
   <div class="flex flex-wrap items-center justify-between gap-2">
-    {% if previous_week %}<a class="btn-secondary min-h-[40px] px-3 text-xs" href="?staff={{ staff.pk }}&day={{ previous_week|date:'Y-m-d' }}">۷ روز قبل</a>{% else %}<span></span>{% endif %}
+    {% if previous_week %}<a class="btn-secondary min-h-[40px] px-3 text-xs" href="?{% if not solo_public %}staff={{ staff.pk }}&amp;{% endif %}day={{ previous_week|date:'Y-m-d' }}">۷ روز قبل</a>{% else %}<span></span>{% endif %}
     <strong class="text-xs text-ink-secondary">روزهای قابل رزرو</strong>
-    {% if next_week %}<a class="btn-secondary min-h-[40px] px-3 text-xs" href="?staff={{ staff.pk }}&day={{ next_week|date:'Y-m-d' }}">۷ روز بعد</a>{% else %}<span></span>{% endif %}
+    {% if next_week %}<a class="btn-secondary min-h-[40px] px-3 text-xs" href="?{% if not solo_public %}staff={{ staff.pk }}&amp;{% endif %}day={{ next_week|date:'Y-m-d' }}">۷ روز بعد</a>{% else %}<span></span>{% endif %}
   </div>
   <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
     {% for option in day_choices %}
-    <a href="?staff={{ staff.pk }}&day={{ option.value|date:'Y-m-d' }}" aria-current="{% if option.selected %}date{% else %}false{% endif %}" class="min-h-[42px] rounded-lg border px-2 py-3 text-center text-xs {% if option.selected %}border-accent bg-accent/10 font-bold text-accent{% else %}border-line bg-surface text-ink-secondary hover:border-accent{% endif %}">{{ option.label|fa_num }}</a>
+    <a href="?{% if not solo_public %}staff={{ staff.pk }}&amp;{% endif %}day={{ option.value|date:'Y-m-d' }}" aria-current="{% if option.selected %}date{% else %}false{% endif %}" class="min-h-[42px] rounded-lg border px-2 py-3 text-center text-xs {% if option.selected %}border-accent bg-accent/10 font-bold text-accent{% else %}border-line bg-surface text-ink-secondary hover:border-accent{% endif %}"><span class="block">{{ option.label|fa_num }}</span><small class="block mt-1 text-[10px]">{% if option.available %}وقت آزاد{% else %}بدون ظرفیت{% endif %}</small></a>
     {% endfor %}
   </div>
 </nav>
@@ -19,7 +20,7 @@
   {% csrf_token %}
   <div class="editorial-booking-slots grid grid-cols-3 gap-2 sm:grid-cols-4">
     {% for slot in slots %}
-    <button type="submit" name="start_iso" value="{{ slot.isoformat }}" class="btn-secondary min-h-[44px] text-xs py-2">{{ slot|time:"H:i" }}</button>
+    <button type="submit" name="start_iso" value="{{ slot.isoformat }}" class="btn-secondary min-h-[44px] text-xs py-2">{{ slot|time:"H:i"|fa_num }}</button>
     {% empty %}
     <p class="col-span-full empty-state border-none bg-transparent py-6 text-sm">زمان آزاد برای این روز نیست.</p>
     {% endfor %}

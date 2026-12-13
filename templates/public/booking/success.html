@@ -4,7 +4,13 @@
   <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-sage-soft text-sage">
     <i data-lucide="check" class="h-7 w-7"></i>
   </span>
-  <h1 class="display-editorial mt-6 text-2xl font-semibold text-espresso">نوبت شما ثبت شد</h1>
+  <h1 class="display-editorial mt-6 text-2xl font-semibold text-espresso">{% if appointment.status == "pending" %}درخواست نوبت ثبت شد{% else %}نوبت شما ثبت شد{% endif %}</h1>
+  <p class="mt-3 text-sm text-ink-secondary">{% if appointment.status == "pending" %}درخواست شما در انتظار تأیید کسب‌وکار است. وضعیت آن را از بخش نوبت‌های من پیگیری کنید.{% else %}جزئیات نوبت در بخش نوبت‌های من در دسترس است.{% endif %}</p>
+  <dl class="mt-4 space-y-2 text-sm text-start">
+    <div class="flex justify-between gap-2"><dt>خدمت</dt><dd>{{ appointment.service.name }}</dd></div>
+    <div class="flex justify-between gap-2"><dt>زمان مراجعه</dt><dd>{{ appointment.start_at|fa_jalali_datetime }}</dd></div>
+    <div class="flex justify-between gap-2"><dt>وضعیت</dt><dd>{{ appointment.get_status_display }}</dd></div>
+  </dl>
   <p class="mt-3 text-sm text-ink-secondary">کد پیگیری:</p>
   <p class="mt-1 text-lg font-semibold tracking-wide text-espresso" dir="ltr">{{ appointment.tracking_code }}</p>
   <div class="mt-7 flex flex-wrap justify-center gap-3">

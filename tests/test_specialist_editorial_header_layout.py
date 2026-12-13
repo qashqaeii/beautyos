@@ -29,11 +29,11 @@ def test_specialist_editorial_art_is_decorative_and_actions_remain_live():
     # The decorative illustration must not be cropped; the separate hero
     # background is intentionally allowed to cover the header surface.
     import re
-    art_rules = re.findall(r"([^{}]*\\.sp-editorial-art[^{}]*)\\{([^{}]*)\\}", css)
+    art_rules = re.findall(r"([^{}]*\.sp-editorial-art[^{}]*)\{([^{}]*)\}", css)
     assert art_rules
     for selector, declarations in art_rules:
-        assert not re.search(r"background-size\\s*:\\s*cover\\b", declarations), selector
-        assert not re.search(r"background\\s*:[^;]*?/\\s*cover\\b", declarations), selector
+        assert not re.search(r"background-size\s*:\s*cover\b", declarations), selector
+        assert not re.search(r"background\s*:[^;]*?/\s*cover\b", declarations), selector
     assert "rose-gold flourish" in css
     assert "<svg" in (root / "templates/appointments/partials/calendar_day_header.html").read_text(encoding="utf-8")
 

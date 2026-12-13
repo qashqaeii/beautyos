@@ -1,0 +1,28 @@
+<section class="premium-card ss-booking-share" x-show.important="tab === 'profile'" x-cloak
+         x-data="{ copied:false, shared:false, async copyLink(){ const field=this.$refs.bookingLink; try { await navigator.clipboard.writeText(field.value); this.copied=true; } catch(e){ field.focus();field.select();this.copied=false; } }, async shareLink(){ if(navigator.share){try{await navigator.share({title:this.$refs.bookingLink.dataset.title,url:this.$refs.bookingLink.value});this.shared=true;}catch(e){if(e.name !== 'AbortError')await this.copyLink();}}else await this.copyLink(); } }">
+  <div class="ss-booking-share__head">
+    <div><h3><i data-lucide="qr-code" aria-hidden="true"></i>لینک رزرو آنلاین</h3><p class="text-xs text-ink-secondary">لینک اختصاصی را در بیوی اینستاگرام، پیام‌رسان‌ها یا روی کارت ویزیت قرار دهید.</p></div>
+    {% if salon.is_active and salon.is_accepting_bookings %}<span class="text-xs text-ink-secondary">پذیرش رزرو روشن است؛ ظرفیت تابع خدمات و ساعات کاری است.</span>{% else %}<span class="text-xs text-ink-secondary">رزرو آنلاین غیرفعال است؛ قبل از انتشار لینک آن را فعال کنید.</span>{% endif %}
+  </div>
+  <div class="ss-booking-share__grid">
+    <div class="ss-booking-share__copy">
+      <label for="ss-booking-url" class="text-sm font-medium">لینک مستقیم رزرو</label>
+      <input id="ss-booking-url" class="input-field" dir="ltr" readonly x-ref="bookingLink" data-title="{{ salon.name }}" value="{{ booking_url }}" @focus="$event.target.select()">
+      <div class="ss-booking-share__actions">
+        <button type="button" class="btn-primary" @click="copyLink()"><i data-lucide="copy" aria-hidden="true"></i>کپی لینک</button>
+        <button type="button" class="btn-secondary" @click="shareLink()"><i data-lucide="share-2" aria-hidden="true"></i>اشتراک‌گذاری</button>
+        <a class="btn-secondary" href="{{ booking_url }}" target="_blank" rel="noopener noreferrer">مشاهده رزرو</a>
+      </div>
+      <p class="text-xs text-ink-secondary" role="status" x-text="copied ? 'لینک کپی شد.' : shared ? 'اشتراک‌گذاری انجام شد.' : ''"></p>
+      <div class="ss-booking-share__actions">
+        <a class="btn-secondary" href="{{ booking_share_whatsapp }}" target="_blank" rel="noopener noreferrer">واتساپ</a>
+        <a class="btn-secondary" href="{{ booking_share_telegram }}" target="_blank" rel="noopener noreferrer">تلگرام</a>
+      </div>
+      <p class="text-xs text-ink-secondary">برای اینستاگرام، لینک را کپی کرده و در بخش پیوندهای پروفایل قرار دهید. پس از تغییر آدرس اختصاصی، QR جدید دریافت کنید.</p>
+    </div>
+    <div class="ss-booking-share__qr">
+      <img src="{% url 'salons_settings:booking_qr' %}" width="180" height="180" alt="QR Code لینک رزرو {{ salon.name }}" loading="lazy">
+      <a class="btn-secondary" href="{% url 'salons_settings:booking_qr' %}?download=1"><i data-lucide="download" aria-hidden="true"></i>دریافت QR برای چاپ</a>
+    </div>
+  </div>
+</section>

@@ -1,6 +1,6 @@
 {% extends "layouts/app_shell.html" %}
 {% load static %}
-{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/salon-settings-luxe.css' %}?v=3">{% endblock %}
+{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/salon-settings-luxe.css' %}?v=4">{% endblock %}
 {% block title %}اطلاعات سالن{% endblock %}
 {% block page_title %}اطلاعات سالن{% endblock %}
 {% block page_subtitle %}مدیریت هویت، تماس، صفحه عمومی و ساعات فعالیت سالن شما{% endblock %}
@@ -41,6 +41,7 @@
 <section class="premium-card ss-status"><h3><i data-lucide="shield-check"></i>وضعیت انتشار</h3><div class="ss-switches"><label class="ss-switch"><span>سالن فعال است</span>{{ profile_form.is_active }}</label><label class="ss-switch"><span>پذیرش رزرو آنلاین</span>{{ profile_form.is_accepting_bookings }}</label></div>{% if not salon.is_accepting_bookings %}<small>برای فعال‌سازی رزرو، خدمات، متخصصان و ساعات فعالیت را تکمیل کنید.</small>{% endif %}<div class="ss-completion"><span>تکمیل اطلاعات معرفی سالن</span><strong id="ss-completion-value"></strong><progress id="ss-completion" max="100" value="0" aria-label="تکمیل اطلاعات معرفی سالن"></progress></div></section>
 <section class="premium-card ss-public"><h3><i data-lucide="globe"></i>صفحه عمومی و شبکه‌های اجتماعی</h3><div class="ss-public-grid"><div class="public-auth-field"><label for="{{ profile_form.slug.id_for_label }}">آدرس اختصاصی سالن</label>{{ profile_form.slug }}{{ profile_form.slug.errors }}</div><div class="public-auth-field"><label for="{{ profile_form.instagram.id_for_label }}">{{ profile_form.instagram.label }}</label>{{ profile_form.instagram }}{{ profile_form.instagram.errors }}</div><div class="public-auth-field"><label for="{{ profile_form.whatsapp.id_for_label }}">{{ profile_form.whatsapp.label }}</label>{{ profile_form.whatsapp }}{{ profile_form.whatsapp.errors }}</div></div><div class="ss-public-actions"><small>تغییر آدرس، لینک قبلی را نامعتبر می‌کند.</small><button type="button" class="btn-secondary" id="ss-copy" data-url="{{ public_url }}">کپی لینک ذخیره‌شده</button></div></section>
   </form>
+  {% include "settings/partials/booking_share_card.html" %}
   {# ساعات فعالیت مستقل سالن، بدون وابستگی به تخصص یا تقویم مالک #}
   <section class="premium-card ss-extra" x-show.important="tab === 'hours'" x-cloak>
     <div>

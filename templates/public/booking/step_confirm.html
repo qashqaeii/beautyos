@@ -5,13 +5,14 @@
   <h1 class="display-editorial text-lg font-semibold text-espresso">تأیید نهایی</h1>
   <ul class="mt-4 space-y-2 text-sm text-ink-secondary">
     <li><span class="text-ink-muted">خدمت:</span> {{ service.name }}</li>
-    <li><span class="text-ink-muted">متخصص:</span> {{ staff.display_name }}</li>
+    <li><span class="text-ink-muted">متخصص:</span> {{ staff.full_display_name }}</li>
     <li><span class="text-ink-muted">زمان:</span> {{ start|fa_jalali_datetime }}</li>
     <li><span class="text-ink-muted">مشتری:</span> {{ customer_name }}</li>
   </ul>
+  <p class="mt-4 text-sm text-ink-secondary">پس از ثبت، درخواست برای بررسی ارسال می‌شود. ثبت درخواست به معنی تأیید قطعی نوبت نیست.</p>
   <form method="post" class="mt-8">
     {% csrf_token %}
-    <button type="submit" class="btn-primary w-full">ثبت نوبت</button>
+    <button type="submit" class="btn-primary w-full">ثبت درخواست نوبت</button>
   </form>
 </div>
 {% endblock %}

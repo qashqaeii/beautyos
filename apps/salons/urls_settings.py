@@ -6,4 +6,5 @@ app_name = "salons_settings"
 
 urlpatterns = [
     path("", views_settings.salon_settings, name="home"),
+    path("booking-qr/", views_settings.booking_qr, name="booking_qr"),
 ]

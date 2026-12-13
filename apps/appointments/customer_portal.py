@@ -132,6 +132,9 @@ def reschedule_customer_appointment(*, salon, appointment_id, phone, start):
     )
     if candidate is None:
         raise CustomerActionError("نوبت موردنظر یافت نشد.")
+    from apps.salons.models import Salon
+    from apps.appointments.public_booking import public_booking_staff
+    Salon.objects.select_for_update().get(pk=salon.pk)
     staff = StaffProfile.scoped(salon).select_for_update().filter(pk=candidate.staff_id).first()
     appointment = (
         Appointment.scoped(salon).select_for_update().select_related("customer", "service")
@@ -147,7 +150,7 @@ def reschedule_customer_appointment(*, salon, appointment_id, phone, start):
     service = appointment.service
     if not service.is_active or service.is_deleted or not service.is_public:
         raise CustomerActionError("این خدمت دیگر برای رزرو آنلاین فعال نیست.")
-    if not staff.is_active or not staff.is_bookable or staff.is_deleted:
+    if not public_booking_staff(salon).filter(pk=staff.pk).exists():
         raise CustomerActionError("این متخصص دیگر برای رزرو آنلاین در دسترس نیست.")
     if not staff.services.filter(pk=service.pk).exists():
         raise CustomerActionError("این متخصص دیگر خدمت انتخاب‌شده را ارائه نمی‌دهد.")
@@ -168,8 +171,12 @@ def reschedule_customer_appointment(*, salon, appointment_id, phone, start):
         raise CustomerActionError(exc.messages[0] if exc.messages else str(exc)) from exc
     # Reject arbitrary times outside the grid even when valid working hours.
     # Current appointment may intersect its old slot but cannot intersect new slot.
-    if start not in set(iter_day_slots(staff, local.date(), service.duration_minutes)):
+    if start not in set(iter_day_slots(staff, local.date(), service.duration_minutes, exclude_id=appointment.pk)):
         raise CustomerActionError("این زمان دیگر در فهرست زمان‌های آزاد نیست.")
+    from apps.customers.models import Customer
+    Customer.scoped(salon).select_for_update().get(pk=appointment.customer_id)
+    if Appointment.scoped(salon).filter(customer_id=appointment.customer_id, status__in=[Appointment.Status.PENDING, Appointment.Status.CONFIRMED, Appointment.Status.CHECKED_IN], start_at__lt=end, end_at__gt=start).exclude(pk=appointment.pk).exists():
+        raise CustomerActionError("مشتری در این زمان نوبت دیگری دارد.")
     previous = appointment.start_at
     appointment.start_at = start
     appointment.end_at = end

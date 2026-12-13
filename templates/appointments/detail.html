@@ -91,7 +91,7 @@
     <div class="ops-appt__card-title"><i data-lucide="workflow" aria-hidden="true"></i><h2 id="ops-actions-title">اقدامات نوبت</h2></div>
     <div class="ops-appt__action-row">
       {% if appointment.status == 'pending' and can_confirm %}
-      <form method="post" action="{% url 'reception:confirm' pk=appointment.pk %}">{% csrf_token %}<input type="hidden" name="day" value="{{ appointment.start_at|date:'Y-m-d' }}"><button type="submit" class="ops-appt__btn ops-appt__btn--primary"><i data-lucide="check-circle" aria-hidden="true"></i> تأیید نوبت</button></form>
+      <form method="post">{% csrf_token %}<button type="submit" name="action" value="confirm" class="ops-appt__btn ops-appt__btn--primary"><i data-lucide="check-circle" aria-hidden="true"></i> تأیید نوبت</button></form>
       {% endif %}
       {% if appointment.status == 'confirmed' and can_checkin %}
       <form method="post" action="{% url 'reception:checkin' pk=appointment.pk %}">{% csrf_token %}<input type="hidden" name="day" value="{{ appointment.start_at|date:'Y-m-d' }}"><button type="submit" class="ops-appt__btn ops-appt__btn--primary"><i data-lucide="user-check" aria-hidden="true"></i> ثبت ورود مشتری</button></form>

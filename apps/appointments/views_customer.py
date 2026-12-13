@@ -1,4 +1,5 @@
 """Women-only salon customer self-service, independent of staff login."""
+from apps.appointments.public_booking import public_booking_staff
 from datetime import datetime, timedelta
 
 from django.contrib import messages
@@ -209,7 +210,7 @@ def customer_reschedule(request, slug, appointment_id):
     allowed, reason = can_customer_manage_appointment(salon, appointment)
     if not salon.is_accepting_bookings:
         allowed, reason = False, "رزرو آنلاین سالن غیرفعال است."
-    elif not (appointment.staff.is_active and appointment.staff.is_bookable and not appointment.staff.is_deleted):
+    elif not public_booking_staff(salon).filter(pk=appointment.staff_id).exists():
         allowed, reason = False, "متخصص این نوبت دیگر برای رزرو آنلاین در دسترس نیست."
     elif not (appointment.service.is_active and appointment.service.is_public and not appointment.service.is_deleted):
         allowed, reason = False, "خدمت این نوبت دیگر برای رزرو آنلاین فعال نیست."
@@ -243,13 +244,8 @@ def customer_reschedule(request, slug, appointment_id):
     if allowed:
         slots = [
             slot for slot in iter_day_slots(
-                appointment.staff, day, appointment.service.duration_minutes,
+                appointment.staff, day, appointment.service.duration_minutes, exclude_id=appointment.pk,
             ) if slot >= earliest and slot != appointment.start_at
-            and not has_overlap(
-                salon, appointment.staff_id, slot,
-                slot + timedelta(minutes=appointment.service.duration_minutes),
-                exclude_id=appointment.pk,
-            )
         ]
     last_day = today + timedelta(days=365)
     day_choices = [

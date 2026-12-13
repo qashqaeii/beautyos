@@ -20,6 +20,7 @@ from apps.appointments.public_booking import (
     grant_phone_verification_after_otp,
     invalidate_phone_verifications,
     merge_booking_session,
+    public_booking_staff,
     validate_public_booking_prerequisites,
 )
 from apps.appointments.services.scheduling import SchedulingError, iter_day_slots
@@ -60,7 +61,9 @@ def _salon(slug):
 
 
 def _booking_context(salon, **extra):
+    from apps.salons.entitlements import entitlements_for
     return {
+        "solo_public": entitlements_for(salon).is_solo,
         "salon": salon,
         "public_theme_style": css_variables_inline_public(),
         **extra,
@@ -74,6 +77,9 @@ def _ensure_booking_salon(request, salon, booking: dict) -> bool:
 def booking_start(request, slug):
     salon = _salon(slug)
     services = Service.scoped(salon).filter(is_active=True, is_public=True, is_deleted=False)
+    from apps.salons.entitlements import entitlements_for
+    if entitlements_for(salon).is_solo:
+        services = services.filter(staff_members__in=public_booking_staff(salon)).distinct()
     return render(request, "public/booking/step_service.html", _booking_context(salon, services=services))
 
 
@@ -81,11 +87,18 @@ def booking_staff(request, slug):
     salon = _salon(slug)
     service_id = request.GET.get("service")
     service = get_object_or_404(Service.scoped(salon), pk=_pk(service_id), is_public=True, is_active=True, is_deleted=False)
-    staff = (
-        StaffProfile.scoped(salon)
-        .filter(is_active=True, is_bookable=True, is_deleted=False, services=service)
-        .distinct()
-    )
+    staff = public_booking_staff(salon).filter(services=service).distinct()
+    from apps.salons.entitlements import entitlements_for
+    if entitlements_for(salon).is_solo:
+        owner = staff.first()
+        if owner is None:
+            messages.error(request, "این خدمت در حال حاضر قابل رزرو نیست.")
+            return redirect("salons_public:booking_start", slug=slug)
+        previous = request.session.get("booking") or {}
+        if (previous.get("salon_id"), previous.get("service_id"), previous.get("staff_id")) != (str(salon.id), service.pk, owner.pk):
+            request.session["booking"] = {}
+        merge_booking_session(request, salon_id=str(salon.id), service_id=service.pk, staff_id=owner.pk, start_iso=None)
+        return redirect("salons_public:booking_datetime", slug=slug)
     previous = request.session.get("booking") or {}
     if previous.get("salon_id") != str(salon.id) or previous.get("service_id") != service.pk:
         request.session["booking"] = {}
@@ -99,8 +112,16 @@ def booking_datetime(request, slug):
     if not _ensure_booking_salon(request, salon, booking):
         return redirect(reverse("salons_public:booking_start", kwargs={"slug": slug}))
     service = get_object_or_404(Service.scoped(salon), pk=_pk(booking.get("service_id")), is_public=True, is_active=True, is_deleted=False)
-    staff = get_object_or_404(StaffProfile.scoped(salon), pk=_pk(request.GET.get("staff") or booking.get("staff_id")),
-        is_active=True, is_bookable=True, is_deleted=False, services=service)
+    from apps.salons.entitlements import entitlements_for
+    staff_qs = public_booking_staff(salon).filter(services=service)
+    if entitlements_for(salon).is_solo:
+        staff = staff_qs.first()
+        if staff is None:
+            request.session.pop("booking", None)
+            messages.error(request, "ارائه‌دهنده این خدمت دیگر در دسترس نیست.")
+            return redirect("salons_public:booking_start", slug=slug)
+    else:
+        staff = get_object_or_404(staff_qs, pk=_pk(request.GET.get("staff") or booking.get("staff_id")))
     if booking.get("staff_id") != staff.pk:
         merge_booking_session(request, staff_id=staff.pk, start_iso=None)
     today = timezone.localdate()
@@ -110,14 +131,12 @@ def booking_datetime(request, slug):
         day = today
     if not today <= day <= today + timedelta(days=365):
         day = today
-    earliest = timezone.now() + timedelta(minutes=getattr(getattr(salon, "settings", None), "booking_lead_time_minutes", 60))
-    slots = [slot for slot in iter_day_slots(staff, day, service.duration_minutes) if slot >= earliest]
+    from apps.appointments.services.public_availability import availability_window
+    availability = availability_window(salon, staff, service, day)
+    slots = availability["slots"]
     last_day = today + timedelta(days=365)
-    day_choices = [
-        {"value": day + timedelta(days=offset), "label": to_jalali(day + timedelta(days=offset)),
-         "selected": offset == 0}
-        for offset in range(7) if day + timedelta(days=offset) <= last_day
-    ]
+    day_choices = [{**option, "label": to_jalali(option["value"])} for option in availability["days"]]
+    nearest = availability["nearest"]
     previous_week = max(today, day - timedelta(days=7)) if day > today else None
     next_week = day + timedelta(days=7) if day + timedelta(days=7) <= last_day else None
     return render(
@@ -130,7 +149,9 @@ def booking_datetime(request, slug):
             day=day,
             day_jalali=to_jalali(day),
             day_choices=day_choices, previous_week=previous_week, next_week=next_week,
-            slots=slots,
+            slots=slots, nearest_slot=nearest,
+            nearest_day=timezone.localtime(nearest).date() if nearest else None,
+            nearest_day_jalali=to_jalali(timezone.localtime(nearest).date()) if nearest else "",
         ),
     )
 
@@ -198,7 +219,7 @@ def booking_pick_slot(request, slug):
     booking = request.session.get("booking") or {}
     if request.method == "POST" and _ensure_booking_salon(request, salon, booking) and booking.get("staff_id") and booking.get("service_id"):
         start = _parse_slot(request.POST.get("start_iso"))
-        staff = get_object_or_404(StaffProfile.scoped(salon), pk=_pk(booking["staff_id"]), is_active=True, is_bookable=True, is_deleted=False)
+        staff = get_object_or_404(public_booking_staff(salon), pk=_pk(booking["staff_id"]))
         service = get_object_or_404(Service.scoped(salon), pk=_pk(booking["service_id"]), is_active=True, is_public=True, is_deleted=False)
         try:
             if start is None:
@@ -272,7 +293,7 @@ def booking_confirm(request, slug):
         return redirect(reverse("salons_public:booking_verify", kwargs={"slug": slug}))
 
     service = get_object_or_404(Service.scoped(salon), pk=_pk(booking["service_id"]))
-    staff = get_object_or_404(StaffProfile.scoped(salon), pk=_pk(booking["staff_id"]))
+    staff = get_object_or_404(public_booking_staff(salon), pk=_pk(booking["staff_id"]))
     start = _parse_slot(booking["start_iso"])
     if start is None:
         messages.error(request, "زمان رزرو معتبر نیست.")
