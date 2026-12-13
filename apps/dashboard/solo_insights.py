@@ -1,6 +1,7 @@
 """Read-only appointment performance projection; booked prices are not cash or profit."""
 from datetime import timedelta
 
+from django.db import models
 from django.db.models import Count, Sum, Q
 from django.db.models.functions import ExtractHour
 from django.utils import timezone
@@ -292,3 +293,97 @@ def capacity_insights(*, salon, staff_id, first, last):
             "quietest_days": sorted(historical, key=lambda r: (r["utilization_percent"],r["day"]))[:5],
             "future_capacity_days": sorted((r for r in rows if r["future_free_minutes"]),
                                           key=lambda r: (-r["future_free_minutes"],r["day"]))[:5]}
+
+
+def guest_insights(*, salon, first, last):
+    """Visit-cohort analysis. Settlement balances are current, not as-of period end.
+
+    Booked service value is not earned revenue or profit. Rental-mode service
+    value is shown separately and is not added to rental income.
+    """
+    from datetime import date, datetime
+    from apps.staff.models import GuestVisit, GuestVisitObligation, GuestVisitPayment
+    from apps.commissions.models import CommissionEntry
+    from apps.finance.models import MaterialCost
+
+    if any(not isinstance(d, date) or isinstance(d, datetime) for d in (first, last)):
+        raise ValueError("Local dates required")
+    if not 1 <= (last-first).days+1 <= 366 or last > timezone.localdate():
+        raise ValueError("Use a past or current interval of at most 366 days")
+    visits = GuestVisit.scoped(salon).filter(
+        guest__salon=salon, day__range=(first,last), cancelled=False
+    ).select_related("guest").order_by("day","pk")
+    keys = ("presence_count", "scheduled_minutes", "completed_services",
+            "booked_service_value", "material_cost", "commission_cost",
+            "fixed_obligation", "rent_obligation", "fixed_paid", "rent_received",
+            "unconfirmed_fixed_or_rent", "missing_commission_count")
+    modes = {mode: dict.fromkeys(keys, 0) for mode in ("percent","fixed","rent")}
+    guests = {}
+    rows = {}
+    for visit in visits.iterator(chunk_size=1000):
+        row = dict.fromkeys(keys, 0)
+        row.update(visit_id=visit.pk, guest_id=visit.guest_id, name=visit.guest.name,
+                   active=visit.guest.is_active, mode=visit.mode, day=visit.day)
+        row["presence_count"] = 1
+        row["scheduled_minutes"] = int((datetime.combine(visit.day,visit.end_time) -
+                                        datetime.combine(visit.day,visit.start_time)).total_seconds()//60)
+        row["unconfirmed_fixed_or_rent"] = int(visit.mode in ("fixed","rent"))
+        rows[visit.pk] = row
+
+    appointments = Appointment.scoped(salon).filter(
+        guest_visit_id__in=rows, guest_visit__guest_id=models.F("staff__guest_id"),
+        staff__salon=salon, customer__salon=salon, service__salon=salon,
+        status=Appointment.Status.COMPLETED,
+    ).order_by()
+    appointment_rows = dict(appointments.values_list("pk","guest_visit_id"))
+    for item in appointments.values("guest_visit_id").annotate(
+        count=Count("pk"), value=Sum("price_toman")
+    ):
+        row = rows[item["guest_visit_id"]]
+        row["completed_services"] = item["count"]
+        row["booked_service_value"] = int(item["value"] or 0)
+        row["missing_commission_count"] = item["count"]
+    for entry in CommissionEntry.scoped(salon).filter(
+        appointment_id__in=appointment_rows, staff_id=models.F("appointment__staff_id")
+    ).exclude(status=CommissionEntry.Status.VOID).values("appointment_id","commission_amount_toman"):
+        row = rows[appointment_rows[entry["appointment_id"]]]
+        row["commission_cost"] += entry["commission_amount_toman"]
+        row["missing_commission_count"] -= 1
+    for item in MaterialCost.scoped(salon).filter(
+        appointment_id__in=appointment_rows
+    ).values("appointment_id").annotate(value=Sum("cost_toman")):
+        rows[appointment_rows[item["appointment_id"]]]["material_cost"] += int(item["value"] or 0)
+    obligations = GuestVisitObligation.scoped(salon).filter(
+        visit_id__in=rows, kind=models.F("visit__mode")
+    )
+    paid = dict(GuestVisitPayment.scoped(salon).filter(
+        obligation__in=obligations
+    ).order_by().values("obligation_id").annotate(value=Sum("amount_toman")).values_list("obligation_id","value"))
+    for obligation in obligations:
+        row = rows[obligation.visit_id]
+        row[obligation.kind+"_obligation"] = obligation.amount_toman
+        row["fixed_paid" if obligation.kind == "fixed" else "rent_received"] = int(paid.get(obligation.pk,0))
+        row["unconfirmed_fixed_or_rent"] = 0
+
+    for row in rows.values():
+        group = guests.setdefault(row["guest_id"], {
+            **dict.fromkeys(keys,0), "guest_id":row["guest_id"], "name":row["name"], "active":row["active"],
+        })
+        for key in keys:
+            group[key] += row[key]
+            modes[row["mode"]][key] += row[key]
+
+    def finish(row):
+        row["fixed_due"] = row["fixed_obligation"] - row["fixed_paid"]
+        row["rent_due"] = row["rent_obligation"] - row["rent_received"]
+        row["booked_value_per_presence_hour"] = (
+            round(60*row["booked_service_value"]/row["scheduled_minutes"])
+            if row["scheduled_minutes"] else None
+        )
+        return row
+    return {
+        "first":first, "last":last, "balance_basis":"current_visit_cohort",
+        "guests": sorted((finish(r) for r in guests.values()), key=lambda r:(-r["completed_services"],r["guest_id"])),
+        "modes": {mode:finish(row) for mode,row in modes.items()},
+        "visits": [finish(row) for row in rows.values()],
+    }
