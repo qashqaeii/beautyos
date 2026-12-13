@@ -170,6 +170,8 @@ def finalize_public_booking(
 ):
     session_key = _session_key(request)
     phone = normalize_iran_mobile(booking["phone"])
+    if customer.salon_id != salon.pk or customer.phone != phone or customer.is_deleted:
+        raise BookingVerificationError("مشتری با شماره تأییدشده مطابقت ندارد.")
 
     locked = (
         PublicBookingPhoneVerification.objects.select_for_update()
@@ -197,6 +199,9 @@ def finalize_public_booking(
     from apps.appointments.models import Appointment
 
     validate_public_booking_prerequisites(salon=salon, staff=staff, service=service, start=start)
+    from apps.appointments.services.scheduling import iter_day_slots
+    if start not in iter_day_slots(staff, timezone.localtime(start).date(), service.duration_minutes):
+        raise SchedulingError("این زمان دیگر قابل رزرو نیست.")
     appt = create_appointment(
         salon=salon,
         customer=customer,
