@@ -6,7 +6,8 @@
   <p class="mt-1 text-sm text-ink-secondary">کد ارسال‌شده را وارد کنید.</p>
   <form method="post" class="mt-6 space-y-4">
     {% csrf_token %}
-    {{ form.code }}
+    <label for="{{ form.code.id_for_label }}" class="text-sm">کد تأیید موبایل</label>
+    {{ form.code }}{{ form.code.errors }}{{ form.non_field_errors }}
     <button type="submit" class="btn-primary w-full">تأیید و ادامه</button>
   </form>
   <form method="post" class="mt-4 text-center">
