@@ -20,6 +20,7 @@ from apps.finance.models import Payment
 from apps.salons.decorators import salon_required
 from apps.salons.models import SalonMembership
 from apps.salons.permissions_policy import P_EXPENSE_MANAGE, require_permission
+from apps.salons.entitlements import entitlements_for
 
 
 @salon_required
@@ -86,6 +87,7 @@ def _overview(request, *, form=None, open_modal=False, status=200, query=None):
         {
             "expense_form": form if form is not None else ExpenseForm(initial={"expense_date": timezone.localdate()}),
             "expense_modal_open": open_modal,
+            "solo_finance": entitlements_for(request.salon).is_solo,
             "expense_return_url": reverse("expenses:overview") + "?" + filter_query,
             "expenses": expense_page,
             "expense_page": expense_page,
