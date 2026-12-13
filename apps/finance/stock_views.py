@@ -7,6 +7,7 @@ from django.utils import timezone
 from apps.core.fields import TomanAmountField
 from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
+from django.http import Http404
 from django.views.decorators.http import require_http_methods
 
 from apps.appointments.models import Appointment
@@ -133,10 +134,15 @@ def materials(request):
         ).select_related("customer", "service").first()
         if appointment_id else None
     )
+    # A targeted URL must not silently fall back to the unrestricted form.
+    if "appointment" in request.GET and selected_appointment is None:
+        raise Http404("نوبت معتبر نیست.")
     quick = bool(selected_appointment and entitlements_for(salon).is_solo)
     from_dashboard = quick and request.GET.get("origin") == "solo"
     if quick and request.method == "POST" and action != "consume":
         return redirect("finance:materials")
+    if quick and request.method == "POST" and request.POST.get("appointment") not in (None, str(selected_appointment.pk)):
+        raise Http404("نوبت معتبر نیست.")
     cost=CostForm(request.POST if action=="cost" else None,salon=salon,auto_id="cost_%s")
     consume=ConsumeForm(request.POST if action=="consume" else None,salon=salon,
         initial={"request_key":uuid4(), "appointment": selected_appointment.pk if selected_appointment else None},
