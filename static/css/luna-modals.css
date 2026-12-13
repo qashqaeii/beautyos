@@ -1593,3 +1593,16 @@ body.theme-app .luna-modal-root .luna-modal:is(.luna-modal--payment,.luna-modal-
 body.theme-app .luna-modal-root .luna-modal:is(.luna-modal--payment,.luna-modal--expense) .inventory-create-modal__scroll{flex:1 1 auto;min-height:0;min-width:0;overflow-y:auto;overscroll-behavior:contain;}
 body.theme-app .luna-modal-root .luna-modal:is(.luna-modal--payment,.luna-modal--expense) .inventory-create-modal__foot{flex:none;}
 @media(max-width:639px){body.theme-app .luna-modal-root .luna-modal:is(.luna-modal--payment,.luna-modal--expense){max-height:92dvh;}}
+
+
+/* Solo: preserve the shared modal header/footer and keep inputs reachable on touch screens. */
+@media(max-width:639px){
+ body.theme-app:has(.solo-workspace-shell) .luna-modal-root .luna-modal{max-width:calc(100vw - 20px);max-height:calc(100dvh - 24px - env(safe-area-inset-bottom,0px))}
+ body.theme-app:has(.solo-workspace-shell) .luna-modal-root .inventory-create-modal__form{min-height:0;min-width:0}
+ body.theme-app:has(.solo-workspace-shell) .luna-modal-root .inventory-create-modal__scroll{min-width:0;min-height:0;overscroll-behavior:contain;scroll-padding-block:12px}
+ body.theme-app:has(.solo-workspace-shell) .luna-modal-root .inventory-create-modal__foot{flex-wrap:wrap;gap:8px}
+ body.theme-app:has(.solo-workspace-shell) .luna-modal-root .inventory-create-modal__foot :is(.btn-primary,.btn-secondary){min-height:44px;height:auto;white-space:normal;min-width:0}
+ body.theme-app:has(.solo-workspace-shell) .luna-modal-root .luna-modal .jalali-date__calendar-btn{min-width:44px;min-height:44px}
+ body.theme-app:has(.solo-workspace-shell) .luna-modal-root .luna-modal .jalali-date__control{min-width:0}
+ body.theme-app:has(.solo-workspace-shell) .luna-modal-root .luna-modal :is(input.input-field:not([type=hidden]):not([type=file]),textarea.input-field,select.input-field:not(.appt-choice-native)){font-size:16px;min-width:0;max-width:100%}
+}
