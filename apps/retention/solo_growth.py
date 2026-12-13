@@ -301,3 +301,95 @@ def package_review(*, salon, membership, limit=25):
     return {"candidates":candidates[:limit],"eligible_count":len(candidates),
             "profile_ready":True,"basis":"historical_booked_price_and_visit_cadence",
             "as_of":today}
+
+
+def _jalali_occurrence(original, first, last, *, anniversary=False):
+    """Exact Jalali month/day; do not invent an Esfand 30 in a non-leap year."""
+    import jdatetime
+    source = jdatetime.date.fromgregorian(date=original)
+    start = jdatetime.date.fromgregorian(date=first)
+    end = jdatetime.date.fromgregorian(date=last)
+    for year in range(start.year, end.year+1):
+        if year < source.year or (anniversary and year == source.year):
+            continue
+        try:
+            day = jdatetime.date(year,source.month,source.day).togregorian()
+        except ValueError:
+            continue
+        if first <= day <= last:
+            return day,year,year-source.year
+    return None
+
+
+def occasion_review(*, salon, membership, days=14, limit=25):
+    """Preview upcoming birthdays and first-visit anniversaries.
+
+    No award, voucher, campaign recipient or automation message is created.
+    Birthdays follow the existing exact-day automation policy.
+    """
+    from datetime import timedelta
+    from django.db.models import Min
+    from apps.customers.models import Customer
+    from apps.loyalty.models import LoyaltyAccount, LoyaltyPolicy, LoyaltyVoucher
+    from apps.retention.models import AutomationPolicy
+    from apps.salons.models import SalonSettings
+
+    if (not membership or membership.salon_id != salon.pk or not membership.is_active
+            or membership.role != SalonMembership.Role.OWNER
+            or not salon.is_active or not entitlements_for(salon).is_solo):
+        raise PermissionDenied
+    if type(days) is not int or not 1 <= days <= 31:
+        raise ValueError("Days must be between 1 and 31")
+    if type(limit) is not int or not 1 <= limit <= 100:
+        raise ValueError("Limit must be between 1 and 100")
+    now=timezone.now()
+    today=timezone.localdate(now)
+    last=today+timedelta(days=days-1)
+    recent=AutomationMessage.scoped(salon).filter(customer_id=OuterRef("pk"),
+        kind__in=["winback","campaign","birthday"]).filter(
+        Q(status__in=["pending","claimed","unknown"]) |
+        Q(status__in=["accepted","delivered"],attempted_at__gte=now-timedelta(days=30)) |
+        Q(status__in=["accepted","delivered"],attempted_at__isnull=True,created_at__gte=now-timedelta(days=30)))
+    available_voucher=LoyaltyVoucher.scoped(salon).filter(customer_id=OuterRef("pk"),
+        is_active=True,invoice__isnull=True,expires_on__gte=today)
+    customers=Customer.scoped(salon).filter(is_deleted=False,marketing_consent=True).exclude(phone="").annotate(
+        first_completed=Min("appointments__start_at",filter=Q(
+            appointments__salon=salon,appointments__staff__salon=salon,appointments__service__salon=salon,
+            appointments__status=Appointment.Status.COMPLETED,appointments__start_at__lt=now)),
+        recent_contact=Exists(recent),has_voucher=Exists(available_voucher),
+    ).filter(recent_contact=False)
+    policy=LoyaltyPolicy.scoped(salon).filter(enabled=True).first()
+    automation=AutomationPolicy.scoped(salon).first()
+    marketing_enabled=SalonSettings.objects.filter(salon=salon,sms_marketing_enabled=True).exists()
+    # The existing birthday sender uses this same customer/year identity.
+    birthday_keys=set(AutomationMessage.scoped(salon).filter(kind="birthday").values_list("source_key",flat=True))
+    accounts=dict(LoyaltyAccount.scoped(salon).filter(customer__salon=salon).values_list("customer_id","points_balance"))
+    candidates=[]
+    for c in customers.iterator(chunk_size=500):
+        options=[]
+        if c.birth_date and c.birth_date<=today:
+            occurrence=_jalali_occurrence(c.birth_date,today,last)
+            if occurrence and f"{c.pk}:{occurrence[1]}" not in birthday_keys:
+                options.append(("birthday",occurrence))
+        if c.first_completed:
+            occurrence=_jalali_occurrence(timezone.localdate(c.first_completed),today,last,anniversary=True)
+            if occurrence:
+                options.append(("first_visit_anniversary",occurrence))
+        if not options:
+            continue
+        kind,(day,year,years)=min(options,key=lambda item:(item[1][0],item[0]))
+        birthday=kind=="birthday"
+        text=(f"{c.full_name} عزیز، تولدت مبارک! با آرزوی روزهایی زیبا از طرف {salon.name}." if birthday else
+              f"{c.full_name} عزیز، از همراهی شما با {salon.name} سپاسگزاریم. خوشحالیم که بخشی از مسیر زیبایی شما بوده‌ایم.")
+        candidates.append({"customer_id":c.pk,"name":c.full_name,"kind":kind,"day":day,
+            "days_until":(day-today).days,"anniversary_years":None if birthday else years,
+            "message_preview":text if len(text)<=480 else "",
+            "loyalty_points_balance":accounts.get(c.pk,0),
+            "configured_birthday_points":policy.birthday_points if birthday and policy else 0,
+            "has_existing_voucher":c.has_voucher,
+            "suggest_review_voucher":bool(policy and not c.has_voucher),
+            "existing_birthday_automation":bool(birthday and automation and automation.birthday_enabled and marketing_enabled)})
+    candidates.sort(key=lambda r:(r["day"],r["customer_id"]))
+    return {"candidates":candidates[:limit],"eligible_count":len(candidates),
+            "first":today,"last":last,"marketing_enabled":marketing_enabled,
+            "basis":"jalali_exact_day_occasions","preview_only":True}
