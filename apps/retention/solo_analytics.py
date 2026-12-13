@@ -56,6 +56,14 @@ def marketing_analytics(salon, *, days=30, now=None, include_loyalty=False):
         "post_campaign_rate": percent(returned,audience),
         "campaign_count": Campaign.scoped(salon).filter(scheduled_at__gte=start,scheduled_at__lt=now).count(),
     }
+    result["visit_chart"] = [
+        {"label": "مشتریان بازگشتی", "count": repeated, "share": percent(repeated, visited) or 0, "tone": "rose"},
+        {"label": "اولین مراجعه", "count": visited-repeated, "share": percent(visited-repeated, visited) or 0, "tone": "sand"},
+    ]
+    result["delivery_chart"] = [
+        {"label": label, "count": delivery[key], "share": percent(delivery[key],delivery["attempted"]) or 0, "tone": tone}
+        for key,label,tone in (("delivered","تحویل تأییدشده","sage"),("accepted","پذیرفته‌شده","sand"),("failed","ناموفق","rose"),("unknown","نامشخص","neutral"))
+    ]
     if include_loyalty:
         vouchers = LoyaltyVoucher.scoped(salon).filter(customer__salon=salon,
             created_at__gte=start,created_at__lt=now)

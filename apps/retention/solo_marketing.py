@@ -51,7 +51,9 @@ def segment_customers(salon, segment, *, query="", consent="", now=None):
         return customers.none()
     customers = customers.filter(filters[segment])
     if query:
-        customers = customers.filter(Q(full_name__icontains=query) | Q(phone__icontains=query))
+        from apps.customers.search import picker_match
+        match, _ = picker_match(query)
+        customers = customers.filter(match)
     if consent == "yes":
         customers = customers.filter(marketing_consent=True)
     elif consent == "no":

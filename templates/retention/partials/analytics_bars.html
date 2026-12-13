@@ -1,0 +1,5 @@
+{% load format_tags l10n %}
+<div class="rt-chart" role="group" aria-label="{{ chart_title }}">
+<h3>{{ chart_title }}</h3>
+{% for bar in bars %}<div class="rt-chart-row"><div class="rt-chart-label"><span>{{ bar.label }}</span><strong>{{ bar.count|fa_num }}</strong></div><progress class="rt-chart-bar rt-chart-bar--{{ bar.tone }}" max="100" value="{{ bar.share|unlocalize }}" aria-label="{{ bar.label }}: {{ bar.share|fa_num }} درصد">{{ bar.share|fa_num }}٪</progress></div>{% endfor %}
+</div>

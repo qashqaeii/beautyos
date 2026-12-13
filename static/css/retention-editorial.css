@@ -129,3 +129,30 @@ body.theme-app .rt-shell .rt-toolbar form>button.btn-secondary{
 .rt-solo-marketing__grid>a{color:inherit;text-decoration:none}.rt-solo-marketing__grid>a:hover,.rt-solo-marketing__grid>a[aria-current=true]{border-color:currentColor}.rt-solo-marketing__grid>a:focus-visible{outline:2px solid currentColor;outline-offset:3px}#marketing-customers{scroll-margin-top:90px}
 
 .rt-revisit-hint{display:grid;gap:.25rem;line-height:1.75;overflow-wrap:anywhere}.rt-revisit-hint strong{font-size:.83rem}.rt-revisit-hint small{font-size:.73rem;opacity:.85}
+
+/* Solo marketing: same editorial rails, responsive filters and native accessible charts. */
+.rt-shell .rt-solo-marketing{background:var(--rt-paper);border:1px solid var(--rt-line);border-radius:16px;color:var(--rt-ink)}
+.rt-shell .rt-solo-marketing__head+.rt-solo-marketing__head{border-top:1px solid var(--rt-line);padding-top:12px}
+.rt-shell .rt-solo-marketing__grid>a{background:#fffaf7;min-height:112px;align-content:start;transition:background .15s,border-color .15s}
+.rt-shell .rt-solo-marketing__grid>a[aria-current=true]{background:#f6e5df;border-color:#985f59}
+.rt-shell .rt-segment-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:center;gap:8px;padding:12px 0}
+.rt-shell .rt-segment-filters .input-field,.rt-shell .rt-segment-filters button{width:100%;min-width:0;min-height:44px;box-sizing:border-box}
+.rt-shell #marketing-customers .rt-table th{width:auto}
+.rt-shell #marketing-customers .rt-table th:first-child{width:24%}
+.rt-shell #marketing-customers .rt-table th:last-child{width:25%}
+.rt-shell #marketing-customers .rt-table td{overflow-wrap:anywhere}
+.rt-shell #marketing-customers .rt-actions a{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.rt-shell #marketing-analytics{scroll-margin-top:90px}
+.rt-shell #marketing-analytics .rt-kpis{padding:10px 0;grid-template-columns:repeat(4,minmax(0,1fr))}
+.rt-shell #marketing-analytics .rt-kpi{min-width:0;overflow-wrap:anywhere}
+.rt-chart{display:grid;gap:12px;padding:16px;margin:12px 0;background:#fffaf7;border:1px solid var(--rt-line);border-radius:14px}
+.rt-chart h3{font-size:14px;font-weight:700}
+.rt-chart-row{display:grid;gap:6px}
+.rt-chart-label{display:flex;justify-content:space-between;gap:12px;font-size:12px}
+.rt-chart-bar{appearance:none;-webkit-appearance:none;width:100%;height:8px;border:0;border-radius:99px;background:#efe3dc;overflow:hidden;--chart-color:#a27c70}
+.rt-chart-bar::-webkit-progress-bar{background:#efe3dc;border-radius:99px}
+.rt-chart-bar::-webkit-progress-value{background:var(--chart-color);border-radius:99px}
+.rt-chart-bar::-moz-progress-bar{background:var(--chart-color);border-radius:99px}
+.rt-chart-bar--sage{--chart-color:#718b77}.rt-chart-bar--sand{--chart-color:#bd9b72}.rt-chart-bar--neutral{--chart-color:#8f8582}
+@media(max-width:760px){.rt-shell #marketing-analytics .rt-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.rt-shell .rt-segment-filters{grid-template-columns:minmax(0,1fr) auto}.rt-shell .rt-segment-filters input:not([type=hidden]){grid-column:1/-1;font-size:16px}.rt-shell #marketing-customers .rt-actions{flex-wrap:wrap;justify-content:flex-start}.rt-shell #marketing-customers .rt-actions a{flex:1 1 108px}.rt-shell .rt-solo-marketing__head{align-items:flex-start}.rt-shell .rt-solo-marketing__head>a{min-height:44px}}
+@media(max-width:340px){.rt-shell #marketing-analytics .rt-kpis,.rt-shell .rt-segment-filters{grid-template-columns:1fr}}
