@@ -1,0 +1,11 @@
+{% load format_tags %}
+{% with forecast=item.stock_forecast %}
+<div class="text-xs text-ink-secondary" style="font-weight:400;white-space:normal;overflow-wrap:anywhere;margin-block:4px">
+{% if forecast.state == 'check_stock' %}ابتدا موجودی منفی را بررسی کنید.
+{% elif forecast.state == 'out' %}موجودی تمام شده است.
+{% elif forecast.state == 'insufficient' %}سابقه کافی برای پیش‌بینی اتمام موجودی وجود ندارد.
+{% elif forecast.state == 'soon' %}<span class="inventory-stock-badge inventory-stock-badge--low">احتمال کمبود تا ۷ روز</span> · {% if forecast.days == 0 %}کمتر از یک روز{% else %}حدود {{ forecast.days|fa_num }} روز{% endif %}
+{% else %}پوشش تقریبی موجودی: {{ forecast.days|fa_num }} روز
+{% endif %}
+</div>
+{% endwith %}
