@@ -1,0 +1,7 @@
+{% load format_tags %}
+<div class="rt-revisit-hint">
+  <strong>{{ revisit.service }}</strong>
+  <small>موعد پیشنهادی: {{ revisit.due_date|fa_jalali }}</small>
+  <small>{% if revisit.status == "overdue" %}{{ revisit.overdue_days|fa_num }} روز از موعد گذشته{% elif revisit.status == "today" %}موعد پیشنهادی امروز{% elif revisit.status == "soon" %}{{ revisit.remaining|fa_num }} روز تا موعد{% else %}هنوز زود است{% endif %}</small>
+  <small>هر {{ revisit.cadence|fa_num }} روز · {% if revisit.basis == "service" %}دوره تنظیم‌شده خدمت{% else %}براساس فاصله مراجعات قبلی{% endif %}</small>
+</div>

@@ -108,6 +108,12 @@ def follow_up_queue(request):
             if segment_consent not in ("yes", "no"):
                 segment_consent = ""
             segment_page = Paginator(segment_customers(request.salon, segment, query=segment_query, consent=segment_consent, now=now), 12).get_page(request.GET.get("marketing_page"))
+            from apps.retention.revisit import revisit_recommendations
+            segment_rows = list(segment_page.object_list)
+            recommendations = revisit_recommendations(request.salon, segment_rows, now=now)
+            for customer in segment_rows:
+                customer.revisit = recommendations.get(customer.pk)
+            segment_page.object_list = segment_rows
         else:
             segment = ""
     return render(request, "retention/queue.html", {
