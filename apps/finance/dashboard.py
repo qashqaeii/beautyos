@@ -71,9 +71,10 @@ def finance_dashboard(salon, range_ctx, *, include_current_balances=True):
         reversed_at__isnull=True,
     ).select_related("customer_package")}
     earned = 0
-    service_rows = defaultdict(lambda: {"revenue": 0, "commission": 0, "count": 0})
+    service_rows = defaultdict(lambda: {"revenue": 0, "commission": 0, "count": 0, "scheduled_seconds": 0, "timed_count": 0, "timed_revenue": 0, "timed_contribution": 0})
     completed_ids = []
     by_service = {}
+    timed_ids = set()
     for appt in completed:
         completed_ids.append(appt.pk)
         by_service[appt.pk] = appt.service_id
@@ -90,6 +91,13 @@ def finance_dashboard(salon, range_ctx, *, include_current_balances=True):
                            if p.salon_id == salon.pk and p.customer_id == appt.customer_id
                            and p.status != Payment.Status.REFUNDED)
             value = max(0, int(appt.price_toman) - discount)
+        seconds = int((appt.end_at - appt.start_at).total_seconds())
+        if seconds > 0:
+            timed_ids.add(appt.pk)
+            row["scheduled_seconds"] += seconds
+            row["timed_count"] += 1
+            row["timed_revenue"] += value
+            row["timed_contribution"] += value
         row["revenue"] += value
         earned += value
     commission = 0
@@ -99,12 +107,21 @@ def finance_dashboard(salon, range_ctx, *, include_current_balances=True):
         amount = int(entry.commission_amount_toman)
         commission += amount
         service_rows[by_service[entry.appointment_id]]["commission"] += amount
+        if entry.appointment_id in timed_ids:
+            service_rows[by_service[entry.appointment_id]]["timed_contribution"] -= amount
     from apps.finance.models import MaterialCost, ProductSale, ProductReturn
     for row in service_rows.values(): row["materials"]=0
     for cost in MaterialCost.scoped(salon).filter(appointment_id__in=completed_ids):
         service_rows[by_service[cost.appointment_id]]["materials"]+=cost.cost_toman
+        if cost.appointment_id in timed_ids:
+            service_rows[by_service[cost.appointment_id]]["timed_contribution"] -= cost.cost_toman
     for row in service_rows.values():
         row["contribution"] = row["revenue"] - row["commission"] - row["materials"]
+        row["average_revenue"] = row["revenue"] // row["count"]
+        row["contribution_margin"] = round(row["contribution"] * 100 / row["revenue"], 1) if row["revenue"] > 0 else None
+        seconds = row["scheduled_seconds"]
+        row["revenue_per_hour"] = round(row["timed_revenue"] * 3600 / seconds) if seconds else None
+        row["contribution_per_hour"] = round(row["timed_contribution"] * 3600 / seconds) if seconds else None
     material_total=_total(MaterialCost.scoped(salon).filter(created_at__gte=start,created_at__lt=end),"cost_toman")
     product_sales=ProductSale.scoped(salon).filter(created_at__gte=start,created_at__lt=end)
     product_returns=ProductReturn.scoped(salon).filter(created_at__gte=start,created_at__lt=end)
