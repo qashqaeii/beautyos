@@ -30,7 +30,7 @@
           {% include "partials/appointment_card_compact.html" %}
           {% if solo_today and solo_can_complete %}
             {% if appointment.status == "confirmed" or appointment.status == "checked_in" %}
-              <div class="flex justify-end mt-1">
+              <div class="solo-appointment-actions flex flex-wrap justify-end gap-2 mt-1">
                 <button type="button" class="btn-secondary" aria-haspopup="dialog" onclick="this.closest('.solo-schedule-item').querySelector('dialog').showModal()"><i data-lucide="check-check" aria-hidden="true"></i>تکمیل خدمت</button>
               </div>
               <dialog class="bo-action-dialog" aria-labelledby="solo-complete-{{ appointment.pk|unlocalize }}">
@@ -50,10 +50,10 @@
             {% endif %}
           {% endif %}
           {% if solo_can_record_material %}{% if appointment.status == "checked_in" or appointment.status == "completed" %}
-          <div class="flex justify-end mt-1"><a class="btn-secondary" href="{% url 'finance:materials' %}?appointment={{ appointment.pk|unlocalize }}&amp;origin=solo"><i data-lucide="package-check" aria-hidden="true"></i>ثبت مصرف مواد</a></div>
+          <div class="solo-appointment-actions flex flex-wrap justify-end gap-2 mt-1"><a class="btn-secondary" href="{% url 'finance:materials' %}?appointment={{ appointment.pk|unlocalize }}&amp;origin=solo"><i data-lucide="package-check" aria-hidden="true"></i>ثبت مصرف مواد</a></div>
           {% endif %}{% endif %}
           {% if appointment.status == "completed" %}
-          <div class="flex flex-wrap items-center justify-end gap-2 mt-1">
+          <div class="solo-appointment-actions flex flex-wrap items-center justify-end gap-2 mt-1">
             {% if appointment.solo_invoice_id %}
               {% if solo_can_view_invoice %}<a class="btn-secondary" href="{% url 'finance:invoice_detail' invoice_id=appointment.solo_invoice_id %}"><i data-lucide="receipt-text" aria-hidden="true"></i>مشاهده فاکتور</a>{% endif %}
             {% elif appointment.solo_package_used %}
@@ -99,8 +99,8 @@
   {% if solo_can_manage_booking %}
   <section class="overview-panel" aria-labelledby="solo-public-booking-title">
     <div class="overview-panel-head"><div><h2 id="solo-public-booking-title"><i data-lucide="link" aria-hidden="true"></i>رزرو آنلاین من</h2><p>{% if solo_public_ready %}پیش‌نیازهای پذیرش تکمیل شده‌اند{% else %}پیش از اشتراک‌گذاری لینک، موارد زیر را بررسی کنید{% endif %} · {{ solo_pending_online|fa_num }} درخواست آنلاین در انتظار در روز انتخابی</p></div><a class="btn-secondary" href="{% url 'salons_settings:home' %}">تنظیمات</a></div>
-    <div class="flex flex-wrap gap-2 items-center"><input class="input-field" id="solo-public-booking-url" aria-label="لینک اختصاصی رزرو" dir="ltr" readonly value="{{ solo_public_url }}" style="flex:1 1 220px;min-width:0" onclick="this.select()"><button class="btn-secondary" type="button" onclick="const input=document.getElementById('solo-public-booking-url'); input.select(); if(navigator.clipboard){navigator.clipboard.writeText(input.value).then(()=>{this.textContent='کپی شد'}).catch(()=>{input.focus();input.select()})}">کپی لینک</button><a class="btn-secondary" href="{{ solo_public_url }}" target="_blank" rel="noopener">مشاهده رزرو</a><button class="btn-secondary" type="button" onclick="if(navigator.share){navigator.share({title:'رزرو نوبت',url:document.getElementById('solo-public-booking-url').value}).catch(()=>{})}else{document.getElementById('solo-public-booking-url').select()}">اشتراک‌گذاری</button></div>
-    <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">{% for label, ok in solo_public_checks %}<li class="text-sm"><i data-lucide="{% if ok %}check-circle{% else %}alert-circle{% endif %}" aria-hidden="true"></i> {{ label }} — {% if ok %}تکمیل{% else %}نیاز به بررسی{% endif %}</li>{% endfor %}</ul>
+    <div class="solo-public-link-actions flex flex-wrap gap-2 items-center"><input class="input-field" id="solo-public-booking-url" aria-label="لینک اختصاصی رزرو" dir="ltr" readonly value="{{ solo_public_url }}" style="flex:1 1 220px;min-width:0" onclick="this.select()"><button class="btn-secondary" type="button" onclick="const input=document.getElementById('solo-public-booking-url'); input.select(); if(navigator.clipboard){navigator.clipboard.writeText(input.value).then(()=>{this.textContent='کپی شد'}).catch(()=>{input.focus();input.select()})}">کپی لینک</button><a class="btn-secondary" href="{{ solo_public_url }}" target="_blank" rel="noopener">مشاهده رزرو</a><button class="btn-secondary" type="button" onclick="if(navigator.share){navigator.share({title:'رزرو نوبت',url:document.getElementById('solo-public-booking-url').value}).catch(()=>{})}else{document.getElementById('solo-public-booking-url').select()}">اشتراک‌گذاری</button></div>
+    <ul class="solo-public-checklist grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">{% for label, ok in solo_public_checks %}<li class="text-sm"><i data-lucide="{% if ok %}check-circle{% else %}alert-circle{% endif %}" aria-hidden="true"></i> {{ label }} — {% if ok %}تکمیل{% else %}نیاز به بررسی{% endif %}</li>{% endfor %}</ul>
     <p class="text-xs text-ink-secondary mt-2">این وضعیت پیش‌نیازها را نشان می‌دهد، نه تضمین وجود زمان آزاد.</p>
   </section>
   {% endif %}
