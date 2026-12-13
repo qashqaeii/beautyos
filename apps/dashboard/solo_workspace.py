@@ -52,9 +52,29 @@ def render_solo_workspace(request, ctx):
     from apps.appointments.booking import appointment_booking_context, appointment_booking_form
     override = getattr(request, "booking_form_override", None)
     if ready or override is not None:
-        form = override if override is not None else appointment_booking_form(request, initial={"appointment_date": day})
+        initial = {"appointment_date": day}
+        if override is None and request.GET.get("book") == "1":
+            from apps.customers.models import Customer
+            from apps.salons.permissions_policy import P_APPOINTMENT_CREATE
+            if has_permission(request.membership, P_APPOINTMENT_CREATE):
+                def preset_id(key):
+                    raw = request.GET.get(key, "")
+                    return int(raw) if raw.isascii() and raw.isdecimal() and len(raw) <= 18 else None
+                customer = Customer.scoped(salon).filter(pk=preset_id("rebook_customer"), is_deleted=False).first()
+                service = profile.services.filter(pk=preset_id("rebook_service"), salon=salon, is_active=True, is_deleted=False).first() if ready else None
+                if customer:
+                    initial["customer"] = customer
+                    if service:
+                        initial["service"] = service.pk
+        form = override if override is not None else appointment_booking_form(request, initial=initial)
         ctx.update(appointment_booking_context(request, form=form, book_modal_open=override is not None or request.GET.get("book") == "1"))
         ctx["solo_booking_available"] = True
+        # Do not persist preselection parameters after submitting the shared form.
+        params = request.GET.copy()
+        for key in ("book", "rebook_customer", "rebook_service"):
+            params.pop(key, None)
+        params["day"] = day.isoformat()
+        ctx["booking_return_path"] = reverse("dashboard:home") + "?" + params.urlencode()
     # Team rankings add no value for a single permanent provider.
     ctx["analytics"]["staff_visible"] = False
     return render(request, "dashboard/solo_workspace.html", ctx)
