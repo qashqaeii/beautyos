@@ -54,10 +54,11 @@
 .editorial-calendar-shell .appt-month-day-list__empty{font-size:12px;margin:0;padding:0}
 .cs-empty-book{font-size:12px;color:#986f68;font-weight:650;padding:5px}
 @media(min-width:1180px) and (min-height:560px){
-body.beautyos-main-bg .maison-app.editorial-calendar-shell,.maison-app.editorial-calendar-shell>.maison-main{height:100dvh;min-height:0;max-height:100dvh;overflow:hidden}
-.editorial-calendar-shell #workspace-content{height:100%;min-height:0;box-sizing:border-box;overflow:hidden!important}
-.editorial-calendar-shell .appt-month-page{height:100%;min-height:0}
-.editorial-calendar-shell .appt-month-body{flex:1 1 0}
+body.beautyos-main-bg .maison-app.editorial-calendar-shell{height:auto;min-height:100dvh;max-height:none;overflow:visible}
+body.theme-app .maison-app.editorial-calendar-shell>.maison-main{height:auto;min-height:0;max-height:none;overflow-x:clip;overflow-y:visible}
+.editorial-calendar-shell #workspace-content{height:auto;min-height:0;box-sizing:border-box;overflow:visible!important}
+.editorial-calendar-shell .appt-month-page{height:auto;min-height:0}
+.editorial-calendar-shell .appt-month-body{flex:1 1 auto}
 }
 @media(max-width:1179px),(max-height:559px){.editorial-calendar-shell .appt-month-card__grid{grid-auto-rows:minmax(45px,1fr)}.editorial-calendar-shell .appt-month-day-list__items{max-height:350px}}
 @media(max-width:850px){.editorial-calendar-shell .appt-month-body{grid-template-columns:1fr}.editorial-calendar-shell .appt-month-page-head{height:auto;flex-wrap:wrap;min-height:88px}.editorial-calendar-shell .appt-month-page-head:before{display:none}.cs-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.editorial-calendar-shell .appt-month-card__head{flex-wrap:wrap}.editorial-calendar-shell .editorial-calendar-filter{max-width:100%}}
@@ -103,7 +104,7 @@ body.beautyos-main-bg .maison-app.editorial-calendar-shell,.maison-app.editorial
 
 /* Reception calendar: natural month height, shared editorial rail. */
 body.theme-app .maison-app.rh-receptionist.editorial-calendar-shell #workspace-content{box-sizing:border-box;padding:12px 40px 24px!important;height:auto!important;max-height:none!important;overflow:visible!important}
-body.theme-app .maison-app.rh-receptionist.editorial-calendar-shell .maison-main{overflow-y:auto!important;min-height:0}
+body.theme-app .maison-app.rh-receptionist.editorial-calendar-shell .maison-main{height:auto;max-height:none;overflow-x:clip!important;overflow-y:visible!important;min-height:0}
 body.theme-app .maison-app.rh-receptionist.editorial-calendar-shell .appt-month-page{height:auto!important;min-height:0;gap:12px;--cs-rose:#985f59;--cs-line:#eadbd4}
 body.theme-app .maison-app.rh-receptionist.editorial-calendar-shell .appt-month-page-head{width:100%!important;box-sizing:border-box;margin:0!important;min-height:124px}
 .rh-receptionist.editorial-calendar-shell .cs-kpis{gap:8px}
