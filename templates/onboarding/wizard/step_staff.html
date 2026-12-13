@@ -1,15 +1,17 @@
 {% extends "onboarding/wizard/base.html" %}
 {% block title %}متخصصان · {{ BEAUTYOS_PRODUCT_NAME }}{% endblock %}
-{% block wizard_heading %}متخصصان و رزروپذیری{% endblock %}
-{% block wizard_subtitle %}مالک سالن لازم نیست متخصص باشد. فقط اگر خودتان خدمات ارائه می‌دهید، این گزینه را فعال کنید. سایر متخصصان از بخش «کارکنان» اضافه می‌شوند.{% endblock %}
+{% block wizard_heading %}{% if solo_setup %}پروفایل کاری من{% else %}متخصصان و رزروپذیری{% endif %}{% endblock %}
+{% block wizard_subtitle %}{% if solo_setup %}نام کاری، تخصص و خدماتی که شخصاً ارائه می‌دهید را مشخص کنید. حساب مدیریتی شما بدون تغییر باقی می‌ماند.{% else %}مالک سالن لازم نیست متخصص باشد. فقط اگر خودتان خدمات ارائه می‌دهید، این گزینه را فعال کنید. سایر متخصصان از بخش «کارکنان» اضافه می‌شوند.{% endif %}{% endblock %}
 {% block wizard_form %}
 <form method="post" class="space-y-5">
   {% csrf_token %}
+  {% if solo_setup %}{{ form.is_bookable }}{% else %}
   <p class="text-sm text-charcoal/70">این مرحله کاملاً اختیاری است و با رد کردن آن هیچ متخصصی برای مالک ایجاد نمی‌شود.</p>
   <div class="flex items-center gap-2 rounded-xl border border-line bg-surface-elevated p-3 text-sm">
     {{ form.is_bookable }}
     <label for="id_is_bookable">من شخصاً خدمات ارائه می‌دهم و می‌خواهم در رزرو آنلاین نمایش داده شوم.</label>
   </div>
+  {% endif %}
   <div class="public-auth-field">
     <label for="id_display_name">{{ form.display_name.label }}</label>
     {{ form.display_name }}
@@ -23,16 +25,17 @@
   {% if form.services.field.queryset.exists %}
   <fieldset class="space-y-2">
     <legend class="text-sm font-medium text-aubergine">{{ form.services.label }}</legend>
+    {{ form.services.errors }}
   <ul class="space-y-2">
     {% for choice in form.services %}
     <li class="flex items-center gap-2 rounded-xl border border-line px-3 py-2">{{ choice.tag }} <span class="text-sm">{{ choice.choice_label }}</span></li>
     {% endfor %}
   </ul>
   </fieldset>
-  {% endif %}
+  {% elif solo_setup %}<p class="text-sm text-coral">ابتدا از مرحله قبل حداقل یک خدمت تعریف کنید.</p>{{ form.services.errors }}{% endif %}
   <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
     <button type="submit" class="btn-primary min-h-[48px] flex-1">ادامه</button>
-    <button type="submit" name="action" value="skip" class="btn-secondary min-h-[48px] px-4 text-sm">فعلاً متخصص اضافه نمی‌کنم</button>
+    {% if not solo_setup %}<button type="submit" name="action" value="skip" class="btn-secondary min-h-[48px] px-4 text-sm">فعلاً متخصص اضافه نمی‌کنم</button>{% endif %}
   </div>
 </form>
 {% endblock %}

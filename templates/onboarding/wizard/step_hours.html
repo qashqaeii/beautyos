@@ -1,7 +1,7 @@
 {% extends "onboarding/wizard/base.html" %}
 {% block title %}ساعات کاری · {{ BEAUTYOS_PRODUCT_NAME }}{% endblock %}
-{% block wizard_heading %}ساعات فعالیت سالن{% endblock %}
-{% block wizard_subtitle %}روزها و ساعات باز بودن خود سالن را تنظیم کنید؛ برنامه متخصصان به‌صورت جداگانه در بخش کارکنان مدیریت می‌شود. فرمت ساعت: ۰۹:۰۰{% endblock %}
+{% block wizard_heading %}{% if solo_setup %}ساعات کاری من{% else %}ساعات فعالیت سالن{% endif %}{% endblock %}
+{% block wizard_subtitle %}{% if solo_setup %}روزها و ساعات ارائه خدمات خود را تنظیم کنید. این برنامه در راه‌اندازی اولیه هم برای رزروهای شخصی و هم برای ساعات فعالیت کسب‌وکار ثبت می‌شود.{% else %}روزها و ساعات باز بودن خود سالن را تنظیم کنید؛ برنامه متخصصان به‌صورت جداگانه در بخش کارکنان مدیریت می‌شود.{% endif %} فرمت ساعت: ۰۹:۰۰{% endblock %}
 {% block wizard_form %}
 {% if hours_errors %}
 <div class="mb-4 space-y-1">

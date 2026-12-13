@@ -1,6 +1,6 @@
 {% extends "onboarding/wizard/base.html" %}
 {% block title %}خدمات · {{ BEAUTYOS_PRODUCT_NAME }}{% endblock %}
-{% block wizard_heading %}خدمات سالن{% endblock %}
+{% block wizard_heading %}{% if solo_setup %}خدمات من{% else %}خدمات سالن{% endif %}{% endblock %}
 {% block wizard_subtitle %}خدمات پیشنهادی را انتخاب کنید یا یک مورد سفارشی اضافه کنید. فقط موارد انتخاب‌شده ایجاد می‌شوند.{% endblock %}
 {% block wizard_form %}
 <form method="post" class="space-y-5">
