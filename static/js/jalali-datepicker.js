@@ -306,7 +306,7 @@
           const height = Math.min(naturalHeight, available);
           const targetTop = useAbove ? r.top - gap - height : r.bottom + gap;
           const top = Math.max(topEdge, Math.min(targetTop, bottomEdge - height));
-          const left = Math.max(leftEdge, Math.min(r.left, rightEdge - width));
+          const left = Math.max(leftEdge, Math.min(r.left + (r.width - width) / 2, rightEdge - width));
           this.popoverPlacement = useAbove ? "above" : "below";
           this.popoverStyle = {
             position: "absolute", right: "auto", bottom: "auto", margin: "0px",
@@ -322,18 +322,19 @@
         const width = Math.min(window.innerWidth < 640 ? 320 : 300, window.innerWidth - edge * 2);
         const available = Math.max(1, window.innerHeight - edge * 2);
         // Give the actual month's grid room first, instead of clipping it to a fixed estimate.
-        Object.assign(pop.style, {width: `${width}px`, maxHeight: "none", overflowY: "visible"});
+        Object.assign(pop.style, {position: "fixed", inset: "auto", margin: "0px", width: `${width}px`, maxHeight: "none", overflowY: "visible", boxSizing: "border-box"});
         const naturalHeight = Math.ceil(pop.getBoundingClientRect().height);
         const below = window.innerHeight - r.bottom - gap - edge;
         const above = r.top - gap - edge;
         const useAbove = above >= naturalHeight || (below < naturalHeight && above >= below);
-        const height = Math.min(naturalHeight, available, Math.max(1, useAbove ? above : below));
+        // If neither side fits, overlap the field instead of clipping the month.
+        const height = Math.min(naturalHeight, available);
         const targetTop = useAbove ? r.top - gap - height : r.bottom + gap;
         const top = Math.max(edge, Math.min(targetTop, window.innerHeight - edge - height));
         const left = Math.max(edge, Math.min(r.left, window.innerWidth - edge - width));
         this.popoverPlacement = useAbove ? "above" : "below";
         this.popoverStyle = {
-          position: "fixed", top: `${top}px`, left: `${left}px`,
+          position: "fixed", right: "auto", bottom: "auto", margin: "0px", boxSizing: "border-box", top: `${top}px`, left: `${left}px`,
           width: `${width}px`, maxWidth: `calc(100vw - ${edge * 2}px)`,
           // Only exceptionally short viewports need an accessible scrolling fallback.
           maxHeight: naturalHeight > height ? `${height}px` : "none",
