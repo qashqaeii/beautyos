@@ -469,3 +469,80 @@ def revenue_forecast(*, salon, as_of=None):
             "recent_net_receipts":recent,"previous_net_receipts":previous,
             "trend_percent":round(100*(recent-previous)/previous,1) if sufficient and previous>0 else None,
             "horizons":horizons,"basis":"recorded_customer_net_receipts"}
+
+
+def business_advice(*, customers, financial, capacity, guests, forecast, limit=8):
+    """Pure deterministic recommendations from same-salon projections.
+
+    Callers must build all inputs for the authenticated owner's salon.
+    No messages, bookings, price changes or other mutations are performed.
+    Thresholds are conservative product heuristics, not causal findings.
+    """
+    if not isinstance(limit, int) or not 1 <= limit <= 20:
+        raise ValueError("Limit must be between 1 and 20")
+    actions = []
+
+    def add(code, priority, title, description, destination, evidence):
+        actions.append(dict(code=code, priority=priority, title=title,
+                            description=description, destination=destination, evidence=evidence))
+
+    candidates = customers["follow_up_candidates"]
+    consented = [row for row in candidates if row["marketing_consent"] and not row["has_upcoming_booking"]]
+    if consented:
+        add("customer_followup", 2, "پیگیری مشتریان دیرکرده",
+            "سوابق مشتریان دارای رضایت بازاریابی را مرور کنید و در صورت مناسب بودن پیام شخصی ارسال کنید.",
+            "customers", {"eligible_in_sample": len(consented), "customer_ids": [r["customer_id"] for r in consented[:5]]})
+
+    metrics = financial["metrics"]
+    net = metrics["net_received"]
+    cost = metrics["general_expenses"]
+    # Compare completed periods only; partial today can distort comparisons.
+    if not financial.get("includes_partial_today", True):
+        if net["previous"] > 0 and net["change_percent"] is not None and net["change_percent"] <= -15:
+            add("receipt_decline", 1, "بررسی کاهش دریافتی",
+                "دریافتی خالص نسبت به بازه هم‌طول قبل کاهش یافته است؛ ابتدا رزروها، استردادها و مطالبات را بررسی کنید.",
+                "finance", {"change_percent": net["change_percent"], "difference": net["difference"]})
+        if cost["previous"] > 0 and cost["change_percent"] is not None and cost["change_percent"] >= 20:
+            add("expense_increase", 2, "بررسی افزایش هزینه‌های جاری",
+                "اقلام هزینه را مرور کنید؛ افزایش هزینه لزوماً به معنی کاهش بهره‌وری نیست.",
+                "finance", {"change_percent": cost["change_percent"], "difference": cost["difference"]})
+    if financial["current_receivables"] > 0:
+        add("receivables", 2, "مرور مطالبات مشتریان",
+            "مانده خدمات انجام‌شده را بررسی و موارد قابل وصول را پیگیری کنید.",
+            "finance", {"amount_toman": financial["current_receivables"]})
+    weak = [r for r in financial["service_contribution"] if r["count"] >= 3 and r["contribution"] < 0]
+    if weak:
+        add("service_cost_review", 1, "بازبینی هزینه و قیمت خدمات",
+            "برخی خدمات با هزینه مستقیم ثبت‌شده بیشتر از درآمد شناسایی‌شده ارائه شده‌اند؛ قیمت و ثبت هزینه را بررسی کنید.",
+            "services", {"services": [{"name": r["name"], "contribution": r["contribution"]} for r in sorted(weak,key=lambda r:r["contribution"])[:3]]})
+
+    dense = [r for r in capacity["busiest_days"] if r["utilization_percent"] >= 85]
+    if len(dense) >= 3:
+        add("capacity_review", 3, "بررسی ظرفیت روزهای پرتراکم",
+            "چند روز تاریخی ظرفیت بالایی داشته‌اند؛ قبل از افزایش ساعت کاری، تقاضای واقعی و زمان استراحت را بررسی کنید.",
+            "calendar", {"days": [r["day"] for r in dense], "schedule_basis": capacity["schedule_basis"]})
+    gaps = [r for r in capacity["future_capacity_days"] if r["future_free_minutes"] >= 120]
+    if gaps:
+        add("fill_capacity", 3, "استفاده از ظرفیت آزاد آینده",
+            "بازه‌های آزاد را با مدت خدمات تطبیق دهید؛ این بازه‌ها تضمین رزرو نیستند.",
+            "calendar", {"days": [{"day":r["day"],"minutes":r["future_free_minutes"]} for r in gaps[:3]]})
+
+    pending = sum(r["unconfirmed_fixed_or_rent"] for r in guests["guests"])
+    if pending:
+        add("guest_obligation_review", 1, "بررسی تعهدات همکاری مهمان",
+            "حضورهای ثبت‌شده بدون تعهد تأییدشده را مرور کنید؛ فقط پس از پایان حضور و تأیید انجام همکاری سند مالی ثبت شود.",
+            "guest_finance", {"count":pending})
+    recurring = [r for r in guests["guests"] if r["active"] and r["presence_count"] >= 3
+                 and r["completed_services"] >= 3 and not r["missing_commission_count"]
+                 and not r["unconfirmed_fixed_or_rent"]]
+    if recurring:
+        add("guest_review", 3, "ارزیابی همکاری مجدد",
+            "سوابق همکاران دارای چند حضور را بررسی کنید؛ ارزش خدمات به تنهایی اثبات سودآوری نیست.",
+            "guests", {"guest_ids":[r["guest_id"] for r in recurring[:5]]})
+    if not forecast["sufficient_history"]:
+        add("forecast_data", 4, "تکمیل سابقه مالی",
+            "ثبت منظم دریافتی و استرداد به قابل استفاده شدن پیش‌بینی کمک می‌کند.",
+            "finance", {"receipt_days":forecast["receipt_days"], "observed_weeks":forecast["observed_weeks"]})
+
+    actions.sort(key=lambda r:(r["priority"],r["code"]))
+    return {"actions":actions[:limit], "total_actions":len(actions), "basis":"rule_based_review"}
