@@ -1,0 +1,23 @@
+{% extends "layouts/app_shell.html" %}
+{% load static format_tags l10n %}
+{% block title %}ارتقای پلن{% endblock %}
+{% block page_title %}ارتقای پلن{% endblock %}
+{% block workspace_header %}{% endblock %}
+{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/salon-settings-luxe.css' %}?v=4"><link rel="stylesheet" href="{% static 'css/solo-upgrade.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">{% endblock %}
+{% block content %}
+<div class="suite-settings salon-settings-board su-board">
+<header class="ss-hero"><div class="ss-heading"><i data-lucide="arrow-up-right" aria-hidden="true"></i><div><h1>ارتقای پلن</h1><p>از متخصص مستقل به مدیریت تیم، بدون ساخت حساب جدید</p></div></div><div class="ss-header-actions"><a class="btn-secondary" href="{% url 'salons_settings:home' %}">بازگشت به تنظیمات</a></div></header>
+<section class="premium-card su-current" aria-labelledby="su-current-title"><div><h2 id="su-current-title">اشتراک فعلی شما</h2><strong>{{ upgrade.subscription.plan.name }}</strong><p>پایان اعتبار: {{ upgrade.subscription.ends_at|fa_jalali }}</p></div><div><span>{% if upgrade.currently_valid %}روزهای باقی‌مانده{% else %}وضعیت اشتراک{% endif %}</span><strong>{% if upgrade.currently_valid %}{{ upgrade.remaining_days|fa_num }} روز{% else %}{{ upgrade.subscription.get_status_display }}{% endif %}</strong></div></section>
+<section class="premium-card su-section" aria-labelledby="su-compare"><h2 id="su-compare">با ارتقا چه امکاناتی اضافه می‌شود؟</h2><div class="su-compare" role="table" aria-label="مقایسه امکانات"><div class="su-row su-head" role="row"><span role="columnheader">امکانات</span><strong role="columnheader">مستقل</strong><strong role="columnheader">سالن</strong></div>
+<div class="su-row" role="row"><span role="cell">نوبت‌دهی و پرونده مشتری</span><span role="cell">دارد</span><span role="cell">دارد</span></div>
+<div class="su-row" role="row"><span role="cell">مالی، خدمات و وفاداری</span><span role="cell">دارد</span><span role="cell">دارد</span></div>
+<div class="su-row" role="row"><span role="cell">رزرو آنلاین و نمونه‌کار</span><span role="cell">دارد</span><span role="cell">دارد</span></div>
+<div class="su-row" role="row"><span role="cell">اعضای دائمی تیم</span><span role="cell">فقط مالک</span><span role="cell" class="su-added">مدیریت تیم</span></div>
+<div class="su-row" role="row"><span role="cell">دسترسی منشی و متخصص</span><span role="cell">ندارد</span><span role="cell" class="su-added">دارد</span></div>
+<div class="su-row" role="row"><span role="cell">محاسبه پورسانت تیم</span><span role="cell">ندارد</span><span role="cell" class="su-added">دارد</span></div>
+</div><p class="su-note">پرونده‌ها، نوبت‌ها و سوابق مالی در همان کسب‌وکار باقی می‌مانند. این صفحه فقط برای بررسی ارتقاست.</p></section>
+<section class="premium-card su-section" aria-labelledby="su-plans"><h2 id="su-plans">پلن‌های سالن قابل بررسی</h2><div class="su-plans">{% for plan in upgrade.plans %}<article class="su-plan{% if selected_plan.pk == plan.pk %} su-plan--selected{% endif %}"><h3>{{ plan.name }}</h3><strong>{{ plan.price_toman|fa_money }} <small>تومان</small></strong><p>{{ plan.period_days|fa_num }} روز اعتبار</p>{% if plan.description %}<p>{{ plan.description }}</p>{% endif %}<a class="btn-secondary" href="?plan={{ plan.pk|unlocalize }}#su-quote" {% if selected_plan.pk == plan.pk %}aria-current="true"{% endif %}>بررسی هزینه ارتقا</a></article>{% empty %}<p class="su-note">هنوز پلن سالن قابل خرید تعریف نشده است.</p>{% endfor %}</div></section>
+{% if quote %}<section class="premium-card su-section" id="su-quote" aria-labelledby="su-quote-title"><h2 id="su-quote-title">برآورد ارتقا به {{ quote.target.name }}</h2><dl class="su-cost"><div><dt>قیمت پلن مقصد</dt><dd>{{ quote.list_price_toman|fa_money }} تومان</dd></div><div><dt>اعتبار پیشنهادی</dt><dd>{% if quote.credit_toman is not None %}{{ quote.credit_toman|fa_money }} تومان{% else %}نیازمند بررسی سوابق{% endif %}</dd></div><div class="su-total"><dt>مبلغ پیشنهادی پرداخت</dt><dd>{% if quote.payable_toman is not None %}{{ quote.payable_toman|fa_money }} تومان{% else %}هنوز مشخص نیست{% endif %}</dd></div>{% if quote.unallocated_credit_toman %}<div><dt>اعتبار مازاد تعیین‌تکلیف‌نشده</dt><dd>{{ quote.unallocated_credit_toman|fa_money }} تومان</dd></div>{% endif %}</dl><p class="su-note">{{ quote.reason }}</p><p class="su-note">این مبلغ قطعی نیست و هیچ خرید یا تغییر اشتراکی انجام نمی‌شود.</p></section>{% endif %}
+<section class="premium-card su-section" aria-labelledby="su-status"><h2 id="su-status">وضعیت امکان ارتقا</h2>{% for blocker in upgrade.blockers %}<p class="su-note">{{ blocker }}</p>{% endfor %}<button class="btn-primary" disabled type="button">خرید ارتقا هنوز فعال نیست</button></section>
+</div>
+{% endblock %}

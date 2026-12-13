@@ -816,3 +816,43 @@ class SEOSearchQuery(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["property_key", "day", "phrase"], name="plat_seo_query_unique")]
+
+
+class SubscriptionUpgradeDraft(TimeStampedModel):
+    """Non-payable, immutable-by-service pricing snapshot; never a payment order."""
+    subscription = models.ForeignKey(SalonSubscription, on_delete=models.PROTECT, related_name="upgrade_drafts")
+    source_plan = models.ForeignKey(SubscriptionPlan, on_delete=models.PROTECT, related_name="+")
+    target_plan = models.ForeignKey(SubscriptionPlan, on_delete=models.PROTECT, related_name="+")
+    request_key = models.UUIDField(unique=True)
+    source_updated_at = models.DateTimeField()
+    source_ends_at = models.DateTimeField()
+    target_period_days = models.PositiveSmallIntegerField()
+    list_price_toman = models.PositiveBigIntegerField()
+    credit_toman = models.PositiveBigIntegerField()
+    applied_credit_toman = models.PositiveBigIntegerField()
+    payable_toman = models.PositiveBigIntegerField()
+    expires_at = models.DateTimeField()
+    canceled_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=~models.Q(source_plan=models.F("target_plan")), name="upgrade_different_plans"),
+            models.CheckConstraint(condition=models.Q(target_period_days__gt=0, list_price_toman__gt=0), name="upgrade_positive_period_price"),
+            models.CheckConstraint(condition=models.Q(credit_toman__gte=models.F("applied_credit_toman")), name="upgrade_credit_cap"),
+            models.CheckConstraint(condition=models.Q(list_price_toman=models.F("applied_credit_toman")+models.F("payable_toman")), name="upgrade_price_balance"),
+        ]
+
+
+class SubscriptionPaidPeriod(TimeStampedModel):
+    """Auditable allocation of a verified purchase; not a spendable wallet."""
+    subscription = models.ForeignKey(SalonSubscription, on_delete=models.PROTECT, related_name="paid_periods")
+    order = models.OneToOneField(PlatformSubscriptionOrder, on_delete=models.PROTECT, related_name="paid_period")
+    starts_at = models.DateTimeField()
+    ends_at = models.DateTimeField()
+    paid_toman = models.PositiveBigIntegerField()
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=models.Q(ends_at__gt=models.F("starts_at")), name="paid_period_positive_duration"),
+        ]
+        indexes = [models.Index(fields=["subscription", "starts_at"], name="paid_period_sub_start_idx")]

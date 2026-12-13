@@ -74,6 +74,8 @@
 </div></dialog><script defer src="{% static 'js/platform-subscriptions.js' %}?v=2"></script><noscript><style>#sub-plan-dialog{display:block;position:static}</style></noscript>{% endif %}
 {% elif tab == 'orders' %}
 {% include "platform_admin/_subscription_orders.html" %}
+{% elif tab == 'credit' %}
+{% include "platform_admin/_subscription_credit.html" %}
 {% elif tab == 'history' %}
 {% include "platform_admin/_subscription_audit.html" %}
 {% endif %}
