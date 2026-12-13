@@ -2,7 +2,7 @@
 from datetime import timedelta
 from uuid import UUID
 from django.core.exceptions import ValidationError
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.utils import timezone
 from apps.platform_admin.models import SubscriptionUpgradeDraft, SalonSubscription, SubscriptionPlan, PlatformSubscriptionOrder
 from apps.platform_admin.upgrade_pricing import simulate_upgrade
@@ -43,11 +43,18 @@ def create_upgrade_draft(*, salon, membership, target_plan_id, request_key):
         raise ValidationError("اعتبار اشتراک نیازمند تطبیق سوابق است.")
     # Supersede all prior drafts, including an unused valid draft.
     SubscriptionUpgradeDraft.objects.filter(subscription=sub,canceled_at__isnull=True).update(canceled_at=now,updated_at=now)
-    draft = SubscriptionUpgradeDraft.objects.create(subscription=sub,source_plan_id=sub.plan_id,target_plan=target,
-        request_key=key,source_updated_at=sub.updated_at,source_ends_at=sub.ends_at,
-        target_period_days=target.period_days,list_price_toman=quote["list_price_toman"],
-        credit_toman=quote["credit_toman"],applied_credit_toman=quote["applied_credit_toman"],
-        payable_toman=quote["payable_toman"],expires_at=now+DRAFT_LIFETIME)
+    try:
+        with transaction.atomic():
+            draft = SubscriptionUpgradeDraft.objects.create(subscription=sub,source_plan_id=sub.plan_id,target_plan=target,
+                request_key=key,source_updated_at=sub.updated_at,source_ends_at=sub.ends_at,
+                target_period_days=target.period_days,list_price_toman=quote["list_price_toman"],
+                credit_toman=quote["credit_toman"],applied_credit_toman=quote["applied_credit_toman"],
+                payable_toman=quote["payable_toman"],expires_at=now+DRAFT_LIFETIME)
+    except IntegrityError as exc:
+        # Roll back the outer transaction, including superseded drafts.
+        if SubscriptionUpgradeDraft.objects.filter(request_key=key).exists():
+            raise ValidationError("شناسه درخواست قبلاً استفاده شده است.") from exc
+        raise
     return draft, True
 
 

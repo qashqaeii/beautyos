@@ -9,7 +9,7 @@ class Migration(migrations.Migration):
             name="SubscriptionUpgradeDraft",
             fields=[
                 ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
-                ("created_at", models.DateTimeField(auto_now_add=True)),
+                ("created_at", models.DateTimeField(auto_now_add=True, db_index=True)),
                 ("updated_at", models.DateTimeField(auto_now=True)),
                 ("request_key", models.UUIDField(unique=True)),
                 ("source_updated_at", models.DateTimeField()),
