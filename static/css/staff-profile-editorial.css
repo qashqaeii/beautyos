@@ -27,3 +27,44 @@
 .staff-editorial-bio{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;margin:0}
 .staff-editorial :is(a,button):focus-visible{outline:2px solid var(--color-primary);outline-offset:3px}
 @media(max-width:760px){.staff-editorial-columns{grid-template-columns:minmax(0,1fr)}.staff-editorial-actions{width:100%}.staff-editorial-actions :is(a,button){flex:1 1 auto;min-height:44px;white-space:normal}.staff-editorial .staff-editorial-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.staff-editorial-kpis>div:last-child:nth-child(odd){grid-column:1/-1}.staff-editorial-appointment{grid-template-columns:minmax(0,1fr) auto}.staff-editorial-appointment>bdi{grid-column:1/-1}.staff-editorial-day{grid-template-columns:minmax(0,1fr) auto minmax(0,auto)}}
+
+/* Team profile v2 — shared rhythm, equal tracks, content-driven rows. */
+.staff-profile-page.staff-editorial{gap:12px}
+.staff-profile-page.staff-editorial .maison-panel{padding:12px 14px!important;border-radius:14px!important;min-width:0}
+.staff-profile-page.staff-editorial .staff-editorial-head{padding:14px 18px!important;background:linear-gradient(120deg,#f8f2ec,#eee1d8)!important}
+.staff-editorial .staff-editorial-avatar{width:64px;height:64px;border-radius:14px}
+.staff-editorial .staff-editorial-copy h1{line-height:1.45}
+.staff-editorial .staff-editorial-phone{display:inline-flex;align-items:center;gap:5px;margin-top:4px;font-size:12px;color:var(--color-text-secondary)}
+.staff-editorial .staff-editorial-phone svg{width:14px;height:14px}
+.staff-profile-page.staff-editorial .staff-editorial-kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.staff-profile-page.staff-editorial .staff-editorial-kpis .sw-kpi{background:var(--color-surface,#fffaf6)!important;color:var(--color-text-primary)!important;min-height:72px;box-shadow:none}
+.staff-editorial .sw-kpi small{font-size:12px;color:var(--color-text-secondary)}
+.staff-editorial .sw-kpi strong{font-size:23px}
+.staff-editorial .sw-kpi .sw-hours{font-size:15px}
+.staff-profile-page.staff-editorial .staff-editorial-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"hours leaves" "hours info" "appointments appointments";grid-template-rows:auto 1fr;gap:12px;align-items:stretch}
+.staff-editorial-hours{grid-area:hours}.staff-editorial-leaves{grid-area:leaves}.staff-editorial-info{grid-area:info}.staff-editorial-appointments{grid-area:appointments}
+.staff-editorial .sw-heading{min-height:32px;margin:0 0 6px;gap:8px}
+.staff-editorial .sw-heading h2{font-size:14px;line-height:1.5}
+.staff-editorial .sw-heading h2 svg{width:18px;height:18px}
+.staff-editorial .staff-editorial-link{font-size:12px;font-weight:600;min-height:32px;padding:3px 8px;border:1px solid var(--color-divider);border-radius:9px}
+.staff-editorial .staff-editorial-week .staff-editorial-day{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(66px,auto);min-height:38px;padding:5px 0!important;line-height:1.5;gap:8px}
+.staff-editorial .staff-editorial-day>span{font-size:12px}
+.staff-editorial .staff-editorial-day bdi{font-size:12px}
+.staff-editorial .staff-editorial-facts{margin:0;padding:0}
+.staff-editorial-facts>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center;gap:8px;min-height:38px;padding:6px 0;border-bottom:1px solid var(--color-divider);font-size:12px}
+.staff-editorial-facts>div:last-child{border:0}
+.staff-editorial-facts dt{color:var(--color-text-secondary)}
+.staff-editorial-facts dd{margin:0;text-align:end;font-weight:600;overflow-wrap:anywhere}
+.staff-editorial-facts .staff-editorial-about{grid-template-columns:minmax(0,1fr)}
+.staff-editorial-facts .staff-editorial-about dd{text-align:start;white-space:pre-wrap;font-weight:400}
+.staff-editorial-leaves .sw-empty{min-height:60px;justify-content:center;padding:10px 4px}
+.staff-editorial .staff-editorial-appointment{grid-template-columns:minmax(100px,1fr) minmax(0,2fr) auto;min-height:40px;padding:6px 0}
+@media(max-width:760px){
+.staff-profile-page.staff-editorial .staff-editorial-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+.staff-profile-page.staff-editorial .staff-editorial-columns{grid-template-columns:minmax(0,1fr);grid-template-areas:"hours" "leaves" "info" "appointments";grid-template-rows:auto}
+.staff-profile-page.staff-editorial .staff-editorial-head{padding:12px!important}
+.staff-editorial .staff-editorial-appointment{grid-template-columns:minmax(0,1fr) auto}
+.staff-editorial .staff-editorial-week .staff-editorial-day{grid-template-columns:minmax(0,1fr) auto minmax(0,auto)}
+.staff-editorial .staff-editorial-actions{gap:8px}
+.staff-editorial .staff-editorial-link{min-height:40px}
+}
