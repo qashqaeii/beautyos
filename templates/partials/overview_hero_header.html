@@ -3,8 +3,9 @@
   <div class="overview-hero-art" aria-hidden="true"></div>
   <div class="dash-page-header__copy">
     <h1 class="dash-page-header__title">{% if solo_workspace %}میز کار من{% else %}نمای کلی سالن{% endif %}</h1>
-    <p class="dash-page-header__subtitle">{{ active_salon.name }} · {% if solo_workspace %}برنامه روزانه و مدیریت کسب‌وکار من{% else %}خلاصه عملکرد و وضعیت سالن{% endif %}</p>
+    <p class="dash-page-header__subtitle">{{ active_salon.name }} · {% if solo_workspace %}برنامه روزانه سالن زیبایی شخصی{% else %}خلاصه عملکرد و وضعیت سالن{% endif %}</p>
   </div>
+  {% if solo_workspace %}<div class="solo-hero-actions">{% if solo_booking_available and can_book_appointment %}<a class="btn-primary solo-hero-book" x-ref="soloBookTrigger" href="{{ solo_booking_url }}" @click.prevent="bookOpen=true; $nextTick(()=>window.dispatchEvent(new CustomEvent('beautyos-modal-opened')))"><i data-lucide="calendar-plus" aria-hidden="true"></i>ثبت نوبت جدید</a>{% elif not solo_ready %}<a class="btn-secondary solo-hero-book" href="{% url 'staff:list' %}"><i data-lucide="user-round-check" aria-hidden="true"></i>آماده‌سازی نوبت‌دهی</a>{% endif %}</div>{% endif %}
   <div class="dash-page-header__dates">
     <a href="?day={{ prev_day }}&amp;range={{ range_key }}&amp;trend={{ trend_days }}" class="dash-page-header__nav" aria-label="روز قبل"><i data-lucide="chevron-right" aria-hidden="true"></i></a>
     <form method="get" class="dash-page-header__jalali-form">

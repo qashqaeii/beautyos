@@ -1,5 +1,5 @@
 """Solo daily operations, using the existing owner and tenant authorization."""
-from django.db.models import Exists, OuterRef, Subquery
+from django.db.models import Count, Exists, F, OuterRef, Q, Subquery
 from django.shortcuts import render
 from django.urls import reverse
 from django.utils import timezone
@@ -21,11 +21,20 @@ def render_solo_workspace(request, ctx):
     # Include the entire business schedule, including historical/guest records.
     next_appt = active.filter(start_at__gte=timezone.now()).select_related("customer", "service", "staff").order_by("start_at", "pk").first()
     tasks = SpecialistTask.scoped(salon).filter(staff=profile, completed=False, due_date__lte=day).order_by("due_date", "pk")[:5] if profile else []
-    ready = bool(profile and profile.is_active and profile.is_bookable and profile.services.filter(salon=salon, is_active=True, is_deleted=False).exists()
-                 and profile.work_hours.filter(is_closed=False).exists())
+    profile_ready = bool(profile and profile.is_active and profile.is_bookable)
+    services_ready = bool(profile_ready and profile.services.filter(salon=salon, is_active=True, is_deleted=False, duration_minutes__gt=0).exists())
+    hours_ready = bool(profile_ready and profile.work_hours.filter(is_closed=False, end_time__gt=F("start_time")).exists())
+    ready = profile_ready and services_ready and hours_ready
+    setup_checks = [
+        ("اطلاعات سالن", bool(salon.public_phone.strip()), reverse("salons_settings:home")),
+        ("پروفایل کاری", profile_ready, reverse("staff:list")),
+        ("خدمات قابل رزرو", services_ready, reverse("services:list")),
+        ("ساعات کاری", hours_ready, reverse("staff:hours", args=[profile.pk]) if profile else reverse("staff:list")),
+    ]
+    setup_done = sum(ok for _, ok, _ in setup_checks)
     from apps.finance.models import InvoiceLine
     from apps.packages.models import PackageSessionUse
-    from apps.salons.permissions_policy import P_APPOINTMENT_COMPLETE, P_INVENTORY_MANAGE, P_PAYMENT_CREATE, P_PAYMENT_VIEW, has_permission
+    from apps.salons.permissions_policy import P_APPOINTMENT_COMPLETE, P_APPOINTMENT_CREATE, P_CUSTOMER_CREATE, P_EXPENSE_MANAGE, P_INVENTORY_MANAGE, P_PAYMENT_CREATE, P_PAYMENT_VIEW, P_SALON_SETTINGS, has_permission
     invoice_lines = InvoiceLine.scoped(salon).filter(appointment_id=OuterRef("pk"), invoice__salon=salon)
     schedule = appointments.exclude(status__in=[Appointment.Status.CANCELLED, Appointment.Status.NO_SHOW]).select_related("customer", "service", "staff").annotate(
         solo_invoice_id=Subquery(invoice_lines.values("invoice_id")[:1]),
@@ -35,6 +44,14 @@ def render_solo_workspace(request, ctx):
         "solo_workspace": True,
         "solo_profile": profile,
         "solo_ready": ready,
+        "solo_setup_checks": setup_checks,
+        "solo_setup_done": setup_done,
+        "solo_setup_percent": setup_done * 25,
+        "solo_setup_complete": setup_done == len(setup_checks),
+        "solo_can_book": has_permission(request.membership, P_APPOINTMENT_CREATE),
+        "solo_can_create_customer": has_permission(request.membership, P_CUSTOMER_CREATE),
+        "solo_can_create_expense": has_permission(request.membership, P_EXPENSE_MANAGE),
+        "solo_can_manage_inventory": has_permission(request.membership, P_INVENTORY_MANAGE),
         "solo_remaining": active.count(),
         "solo_next": next_appt,
         "solo_schedule": schedule,
@@ -46,6 +63,12 @@ def render_solo_workspace(request, ctx):
         "solo_tasks": tasks,
         "solo_booking_url": reverse("appointments:create") + "?day=" + day.isoformat(),
     })
+    if ctx["solo_can_manage_inventory"]:
+        from apps.inventory.models import InventoryItem
+        ctx["solo_stock"] = InventoryItem.scoped(salon).aggregate(
+            total=Count("pk"), out=Count("pk", filter=Q(quantity__lte=0)),
+            low=Count("pk", filter=Q(quantity__gt=0, quantity__lte=F("minimum_quantity"))),
+        )
     from apps.appointments.public_booking import public_booking_profiles
     from apps.salons.models import SalonWorkHours
     from apps.salons.permissions_policy import P_SALON_SETTINGS
