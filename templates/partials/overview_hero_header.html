@@ -1,17 +1,9 @@
 {% load static format_tags %}
-<header class="dash-page-header dash-page-header--overview dashboard-enter salon-editorial-header salon-editorial-header--overview">
+<header class="dash-page-header dash-page-header--overview dashboard-enter salon-editorial-header salon-editorial-header--overview{% if not solo_workspace %} salon-editorial-header--team-overview{% endif %}">
   {% include "partials/salon_header_art.html" with art="images/HEADER/BeautyOS-Dashboard-Headers/salon-overview-art.webp" %}
   <div class="dash-page-header__copy">
     <h1 class="dash-page-header__title"><i data-lucide="layout-dashboard" aria-hidden="true"></i>{% if solo_workspace %}میز کار من{% else %}نمای کلی سالن{% endif %}</h1>
-    <p class="dash-page-header__subtitle">{{ active_salon.name }} · {% if solo_workspace %}برنامه روزانه و مدیریت کسب‌وکار من{% else %}خلاصه عملکرد و وضعیت سالن{% endif %}</p>
+    <p class="dash-page-header__subtitle">{% if solo_workspace %}{{ active_salon.name }} · برنامه روزانه و مدیریت کسب‌وکار من{% else %}<bdi>{{ day_jalali|persian_digits }}</bdi> · خلاصه عملکرد و وضعیت سالن{% endif %}</p>
   </div>
-  <div class="dash-page-header__dates">
-    <a href="?day={{ prev_day }}&amp;range={{ range_key }}&amp;trend={{ trend_days }}" class="dash-page-header__nav" aria-label="روز قبل"><i data-lucide="chevron-right" aria-hidden="true"></i></a>
-    <form method="get" class="dash-page-header__jalali-form">
-      <input type="hidden" name="range" value="{{ range_key }}">
-      <input type="hidden" name="trend" value="{{ trend_days }}">
-      {% include "partials/jalali_day_field.html" with iso_day=selected_day|date:'Y-m-d' fallback_jalali=day_jalali %}
-    </form>
-    <a href="?day={{ next_day }}&amp;range={{ range_key }}&amp;trend={{ trend_days }}" class="dash-page-header__nav" aria-label="روز بعد"><i data-lucide="chevron-left" aria-hidden="true"></i></a>
-  </div>
+  {% if solo_workspace %}{% include "partials/overview_day_navigation.html" %}{% endif %}
 </header>

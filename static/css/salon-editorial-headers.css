@@ -105,3 +105,38 @@ body.theme-app .maison-app header.salon-editorial-header--overview :is(.dash-pag
  body.theme-app .maison-app header.salon-editorial-header--overview .dash-page-header__jalali-form .jalali-date__inline-trigger {min-height:44px;font-size:15px!important}
 }
 }
+
+/* Team overview: match the specialist workspace's plain date in the subtitle.
+   Keep report date navigation outside the hero, in the KPI section. */
+@media screen {
+body.theme-app .maison-app header.salon-editorial-header--team-overview .dash-page-header__subtitle {
+ color:#79564a!important;font-size:12px!important;line-height:1.5!important;margin:5px 0 0!important;font-weight:400!important;
+}
+body.theme-app .maison-app .overview-team-heading {align-items:center;gap:8px;margin-bottom:8px}
+body.theme-app .maison-app .overview-team-period {font-size:11px;color:#79564a;line-height:1.5}
+body.theme-app .maison-app .overview-team-day-filter {min-width:0;max-width:100%;position:relative;z-index:5}
+body.theme-app .maison-app .overview-team-day-filter .dash-page-header__dates {
+ display:flex!important;align-items:center;justify-content:center!important;flex-wrap:nowrap!important;
+ width:max-content!important;max-width:100%;margin:0!important;padding:0!important;gap:5px!important;
+ border:0!important;background:none!important;box-shadow:none!important;
+}
+body.theme-app .maison-app .overview-team-day-filter .dash-page-header__nav {
+ display:grid!important;place-items:center;flex:none!important;width:32px!important;height:32px!important;
+ min-width:32px!important;min-height:32px!important;padding:0!important;border-radius:50%!important;
+ border:1px solid #ead4cb!important;background:#fff9f6!important;color:#65413f!important;box-shadow:none!important;
+}
+body.theme-app .maison-app .overview-team-day-filter .dash-page-header__jalali-form {flex:0 1 auto!important;margin:0!important;width:auto!important;min-width:0}
+body.theme-app .maison-app .overview-team-day-filter .jalali-date--inline {width:auto!important}
+body.theme-app .maison-app .overview-team-day-filter .jalali-date__inline-trigger {
+ display:flex!important;align-items:center;justify-content:center;gap:5px!important;width:auto!important;
+ min-height:34px!important;padding:4px 8px!important;border:1px solid #ead4cb!important;border-radius:9px!important;
+ background:#fffaf7!important;color:#65413f!important;box-shadow:none!important;white-space:nowrap;
+}
+body.theme-app .maison-app .overview-team-day-filter .jalali-date__inline-trigger-label {color:#65413f!important;font-size:12px!important;font-weight:650!important}
+body.theme-app .maison-app .overview-team-day-filter :is(.dash-page-header__nav,.jalali-date__inline-trigger):focus-visible {outline:2px solid #986f68;outline-offset:2px}
+@media(max-width:599px){
+ body.theme-app .maison-app header.salon-editorial-header--team-overview .dash-page-header__subtitle {font-size:11px!important}
+ body.theme-app .maison-app .overview-team-day-filter .dash-page-header__nav {width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}
+ body.theme-app .maison-app .overview-team-day-filter .jalali-date__inline-trigger {min-height:44px!important}
+}
+}

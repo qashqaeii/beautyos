@@ -1,0 +1,10 @@
+{% load format_tags %}
+<div class="dash-page-header__dates">
+    <a href="?day={{ prev_day }}&amp;range={{ range_key }}&amp;trend={{ trend_days }}" class="dash-page-header__nav" aria-label="روز قبل"><i data-lucide="chevron-right" aria-hidden="true"></i></a>
+    <form method="get" class="dash-page-header__jalali-form">
+      <input type="hidden" name="range" value="{{ range_key }}">
+      <input type="hidden" name="trend" value="{{ trend_days }}">
+      {% include "partials/jalali_day_field.html" with iso_day=selected_day|date:'Y-m-d' fallback_jalali=day_jalali %}
+    </form>
+    <a href="?day={{ next_day }}&amp;range={{ range_key }}&amp;trend={{ trend_days }}" class="dash-page-header__nav" aria-label="روز بعد"><i data-lucide="chevron-left" aria-hidden="true"></i></a>
+  </div>

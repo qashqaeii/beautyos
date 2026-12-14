@@ -15,7 +15,7 @@
 {% include "partials/overview_hero_header.html" %}
 
 <section class="overview-kpis" aria-labelledby="overview-kpi-title">
-<div class="overview-section-heading"><h2 id="overview-kpi-title">خلاصه عملکرد</h2><span>{% if show_finance and range_key != "day" %}دریافتی: {{ finance_period_label }} · سایر شاخص‌ها: روز انتخابی{% else %}{{ day_jalali|fa_num }}{% endif %}</span></div>
+<div class="overview-section-heading overview-team-heading"><div><h2 id="overview-kpi-title">خلاصه عملکرد</h2>{% if show_finance and range_key != "day" %}<p class="overview-team-period">دریافتی: {{ finance_period_label }} · سایر شاخص‌ها: روز انتخابی</p>{% endif %}</div><div class="overview-team-day-filter" aria-label="انتخاب روز گزارش">{% include "partials/overview_day_navigation.html" %}</div></div>
 <div class="dashboard-stat-grid dashboard-stat-grid--adaptive" data-overview-stat-grid data-salon-id="{{ active_salon.id }}" data-overview-day="{{ selected_day|date:'Y-m-d' }}">
   {% if show_finance and finance %}
   {% include "partials/dashboard_stat_mini.html" with icon="wallet" label="دریافتی کل" stat_key="total_received" anim_value=finance.total_received animate_money=True suffix="تومان" stat_index=1 featured=True %}
