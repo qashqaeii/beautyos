@@ -1110,6 +1110,7 @@ def test_womens_onboarding_advances_in_real_browser(live_server, client, width, 
         assert page.locator('input[name="business_type"]').count() == 0
         assert page.get_by_role("heading", name="اطلاعات اولیه سالن").is_visible()
         page.get_by_label("نام سالن").fill("سالن زیبایی نورا")
+        page.locator('input[name="workspace_tier"][value="salon"]').check()
         page.get_by_role("button", name="ادامه").click()
         page.wait_for_url("**/onboarding/wizard/2/")
         assert page.get_by_role("heading", name="هویت سالن").is_visible()
@@ -1531,3 +1532,42 @@ def test_owner_onboarding_modal_later_resume_in_browser(
         assert not errors, errors
         context.close()
         browser.close()
+
+
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.parametrize("tier,width", [("solo", 390), ("salon", 1366)])
+def test_registration_selects_workspace_before_dashboard(live_server, client, settings, tier, width):
+    from apps.accounts.models import User
+    from apps.salons.models import SalonMembership
+    from apps.salons.entitlements import entitlements_for
+
+    settings.DEBUG = True
+    phone = "09121115549"
+    client.post(reverse("accounts:register"), {"phone": phone})
+    code = client.session["dev_otp_code"]
+    cookie = client.cookies[settings.SESSION_COOKIE_NAME].value
+    with pw.sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        context = browser.new_context(viewport={"width": width, "height": 800}, locale="fa-IR")
+        context.add_cookies([{"name": settings.SESSION_COOKIE_NAME, "value": cookie, "url": live_server.url}])
+        page = context.new_page()
+        page.goto(live_server.url + reverse("accounts:verify"))
+        page.locator("#id_code").fill(code)
+        page.get_by_role("button", name="تأیید و ادامه").click()
+        page.wait_for_url("**/auth/register/workspace/")
+        pw.expect(page.get_by_text("سالن زیبایی شخصی", exact=True)).to_be_visible()
+        pw.expect(page.get_by_text("سالن زیبایی تیمی", exact=True)).to_be_visible()
+        assert not User.objects.filter(phone="+989121115549").exists()
+        page.goto(live_server.url + reverse("accounts:register_profile"))
+        page.wait_for_url("**/auth/register/workspace/")
+        page.locator(f'input[name="workspace_tier"][value="{tier}"]').check()
+        page.get_by_role("button", name="ادامه", exact=True).click()
+        page.wait_for_url("**/auth/register/profile/")
+        page.locator("#id_full_name").fill("مالک آزمایشی")
+        page.get_by_role("button", name="ادامه", exact=True).click()
+        page.wait_for_url("**/app/")
+        context.close()
+        browser.close()
+    salon = SalonMembership.objects.get(user=User.objects.get(phone="+989121115549")).salon
+    assert salon.workspace_tier == tier
+    assert entitlements_for(salon).is_solo == (tier == "solo")
