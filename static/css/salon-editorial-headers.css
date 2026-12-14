@@ -2,11 +2,11 @@
 @media screen {
 body.theme-app .maison-app header.salon-editorial-header.salon-editorial-header {
  position:relative!important; inset:auto!important; isolation:isolate; box-sizing:border-box;
- display:grid!important; direction:rtl; grid-template-columns:minmax(0,1fr) minmax(0,30%) minmax(0,36%);
+ display:grid!important; direction:rtl; grid-template-columns:minmax(0,1fr) minmax(0,35%) minmax(0,30%);
  align-items:center!important; justify-content:normal!important; gap:10px!important;
- height:auto!important; min-height:124px!important; max-height:none!important; padding:10px 18px!important;
+ height:auto!important; min-height:124px!important; max-height:none!important; padding:6px 18px!important;
  border:1px solid #efd8cf!important; border-radius:16px!important;
- background:linear-gradient(270deg,#fff8f3d9, #fff5ef36 53%,#fff5ef70),url('../images/HEADER/BeautyOS-Dashboard-Headers/salon-header-background.webp') center/cover no-repeat,#f8e5df!important;
+ background:linear-gradient(270deg,#fff8f3e6, #fff5ef80 53%,#fff5efb3),url('../images/HEADER/BeautyOS-Dashboard-Headers/salon-header-background.webp') center/cover no-repeat,#f8e5df!important;
  box-shadow:inset 0 1px 0 #ffffffb0,0 4px 14px #9d64530d!important; overflow:visible!important;
 }
 body.theme-app .maison-app header.salon-editorial-header.salon-editorial-header::before,
@@ -16,8 +16,8 @@ body.theme-app .maison-app header.salon-editorial-header :is(.dash-page-header__
  text-align:start; align-self:center; padding:0!important;
 }
 body.theme-app .maison-app header.salon-editorial-header .salon-editorial-art {
- display:block!important; grid-column:2;grid-row:1; width:100%;min-width:0; height:102px; align-self:center;
- position:relative;pointer-events:none; background:var(--salon-editorial-art) center/contain no-repeat;
+ display:block!important; grid-column:2;grid-row:1; width:100%;min-width:0; height:110px; align-self:center;
+ position:relative;pointer-events:none; background:var(--salon-editorial-art) center/contain no-repeat; background-size:auto 125%;
 }
 body.theme-app .maison-app header.salon-editorial-header :is(.dash-page-header__dates,.rc-header-actions,.maison-unified-header__actions,.editorial-calendar-heading__actions) {
  grid-column:3;grid-row:1; display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;
@@ -42,15 +42,30 @@ body.theme-app .maison-app header.salon-editorial-header :is(.management-hero-em
 body.theme-app .maison-app header.salon-editorial-header .management-hero-content {display:flex;align-items:center;gap:9px}
 body.theme-app .maison-app header.salon-editorial-header .dash-page-header__jalali-form {min-width:0;max-width:100%}
 body.theme-app .maison-app header.salon-editorial-header .reception-desk-header__date {max-width:100%;min-width:0}
-body.theme-app .maison-app header.salon-editorial-header:is(.salon-editorial-header--management,.salon-editorial-header--specialists) {grid-template-columns:minmax(0,1fr) minmax(0,45%)}
+body.theme-app .maison-app header.salon-editorial-header:is(.salon-editorial-header--management,.salon-editorial-header--specialists) {grid-template-columns:minmax(0,1fr) minmax(0,38%)}
+/* Fit the date rail to its controls, not the entire grid track. */
+body.theme-app .maison-app header.salon-editorial-header .dash-page-header__dates {
+ justify-self:end; justify-content:center!important; width:max-content!important; max-width:100%!important;
+ padding:4px!important; gap:4px!important; flex-wrap:wrap;
+}
+body.theme-app .maison-app header.salon-editorial-header .dash-page-header__jalali-form {flex:0 1 auto!important;width:auto!important;margin:0!important}
+body.theme-app .maison-app header.salon-editorial-header .dash-page-header__jalali-form .jalali-date--inline {width:auto!important}
+body.theme-app .maison-app header.salon-editorial-header .dash-page-header__jalali-form .jalali-date__inline-trigger {width:auto!important;min-height:40px;white-space:nowrap}
+body.theme-app .maison-app header.salon-editorial-header :is(.dash-page-header__nav,.overview-today) {flex:0 0 auto!important;min-height:40px}
+body.theme-app .maison-app header.salon-editorial-header :is(.dash-page-header__copy,.management-hero-copy,.reception-desk-header__copy,.maison-unified-header__copy,.editorial-calendar-heading__copy){overflow-wrap:anywhere}
+@media(min-width:1200px){
+ body.theme-app .maison-app .dashboard-overview:has(>.salon-editorial-header--overview){gap:9px}
+ body.theme-app .maison-app header.salon-editorial-header.salon-editorial-header {min-height:124px!important}
+}
 @media(max-width:1199px){
  body.theme-app .maison-app header.salon-editorial-header.salon-editorial-header {grid-template-columns:minmax(0,1fr) minmax(0,38%);min-height:104px!important;padding:10px 12px!important}
- body.theme-app .maison-app header.salon-editorial-header .salon-editorial-art {height:88px}
+ body.theme-app .maison-app header.salon-editorial-header .salon-editorial-art {height:88px;background-size:auto 110%}
  body.theme-app .maison-app header.salon-editorial-header :is(.dash-page-header__dates,.rc-header-actions,.maison-unified-header__actions,.editorial-calendar-heading__actions) {grid-column:1/-1;grid-row:2;justify-content:flex-start}
+ body.theme-app .maison-app header.salon-editorial-header .dash-page-header__dates {justify-self:start}
 }
 @media(max-width:599px){
  body.theme-app .maison-app header.salon-editorial-header.salon-editorial-header {gap:6px!important;padding:10px!important}
- body.theme-app .maison-app header.salon-editorial-header .salon-editorial-art {height:64px}
+ body.theme-app .maison-app header.salon-editorial-header .salon-editorial-art {height:64px;background-size:contain}
  body.theme-app .maison-app header.salon-editorial-header :is(.dash-page-header__title,.reception-desk-header__title,.maison-page-title,.appt-month-page-head__title){font-size:18px!important}
  body.theme-app .maison-app header.salon-editorial-header :is(.dash-page-header__subtitle,.management-hero-copy p,.reception-desk-header__copy p,.maison-page-subtitle,.editorial-calendar-heading__copy p){font-size:11px!important}
 }
