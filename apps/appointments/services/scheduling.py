@@ -2,6 +2,7 @@ from datetime import date, datetime, timedelta
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 
 from apps.appointments.models import Appointment
@@ -46,10 +47,8 @@ def staff_is_available(staff: StaffProfile, start: datetime, end: datetime) -> N
         raise SchedulingError("خارج از ساعات فعالیت سالن است.")
 
     if StaffTimeOff.objects.filter(
-        staff=staff,
-        start_date__lte=local_start.date(),
-        end_date__gte=local_start.date(),
-    ).exists():
+        staff=staff, start_date__lte=local_start.date(), end_date__gte=local_start.date(),
+    ).filter(Q(start_time__isnull=True) | Q(start_time__lt=local_end.time(), end_time__gt=local_start.time())).exists():
         raise SchedulingError("متخصص در مرخصی است.")
 
 
@@ -166,9 +165,10 @@ def iter_day_slots(staff: StaffProfile, day: date, service_duration: int, step_m
     if (opening is None and salon_hours_qs.exists()) or (opening and opening.is_closed):
         return
 
-    if StaffTimeOff.objects.filter(
+    leaves = list(StaffTimeOff.objects.filter(
         staff=staff, start_date__lte=day, end_date__gte=day
-    ).exists():
+    ).values_list("start_time", "end_time"))
+    if any(a is None for a, b in leaves):
         return
 
     tz = timezone.get_current_timezone()
@@ -180,7 +180,7 @@ def iter_day_slots(staff: StaffProfile, day: date, service_duration: int, step_m
 
     while cursor + duration <= day_end:
         slot_end = cursor + duration
-        if cursor >= timezone.now():
+        if cursor >= timezone.now() and not any(a < timezone.localtime(slot_end).time() and b > timezone.localtime(cursor).time() for a, b in leaves):
             if not has_overlap(staff.salon, staff.pk, cursor, slot_end):
                 yield cursor
         cursor += timedelta(minutes=step_minutes)

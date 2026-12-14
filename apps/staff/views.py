@@ -386,12 +386,22 @@ def staff_time_off(request, pk):
 
     form = StaffTimeOffForm(request.POST)
     if form.is_valid():
-        off = form.save(commit=False)
-        off.salon = request.salon
-        off.staff = profile
-        off.save()
-        messages.success(request, "مرخصی ثبت شد.")
-        return redirect("staff:detail", pk=pk)
+        from datetime import datetime, time
+        with transaction.atomic():
+            profile = StaffProfile.scoped(request.salon).select_for_update().get(pk=profile.pk)
+            off = form.save(commit=False)
+            off.salon = request.salon
+            off.staff = profile
+            tz = timezone.get_current_timezone()
+            start = timezone.make_aware(datetime.combine(off.start_date, off.start_time or time.min), tz)
+            end = timezone.make_aware(datetime.combine(off.end_date if off.is_hourly else off.end_date + timedelta(days=1), off.end_time if off.is_hourly else time.min), tz)
+            from apps.appointments.services.scheduling import has_overlap
+            if has_overlap(request.salon, profile.pk, start, end):
+                form.add_error(None, "در این بازه نوبت فعال وجود دارد؛ ابتدا نوبت را جابه‌جا کنید.")
+            else:
+                off.save()
+                messages.success(request, "مرخصی ثبت شد.")
+                return redirect("staff:detail", pk=pk)
 
     ctx = _staff_detail_context(request, profile, time_off_form=form, timeoff_modal_open=True)
     return render(request, "staff/detail.html", ctx)

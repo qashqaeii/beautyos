@@ -86,9 +86,16 @@ class StaffTimeOff(TenantModelMixin, TimeStampedModel):
     start_date = models.DateField()
     end_date = models.DateField()
     reason = models.CharField(max_length=200, blank=True)
+    start_time = models.TimeField(null=True, blank=True)
+    end_time = models.TimeField(null=True, blank=True)
+
+    @property
+    def is_hourly(self):
+        return self.start_time is not None and self.end_time is not None
 
     class Meta:
         indexes = [models.Index(fields=["staff", "start_date", "end_date"])]
+        constraints = [models.CheckConstraint(condition=(models.Q(start_time__isnull=True, end_time__isnull=True) | models.Q(start_time__isnull=False, end_time__isnull=False, start_date=models.F("end_date"), end_time__gt=models.F("start_time"))), name="staff_timeoff_valid_hours")]
 
 
 class SpecialistTask(TenantModelMixin, TimeStampedModel):

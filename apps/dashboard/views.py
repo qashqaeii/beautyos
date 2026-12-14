@@ -355,7 +355,7 @@ def _render_specialist_workspace(request, profile, *, team_profiles=None):
     weekday = (today.weekday() + 2) % 7
     hours = StaffWorkHours.scoped(request.salon).filter(staff=profile, weekday=weekday).first()
 
-    leave_today = StaffTimeOff.scoped(request.salon).filter(staff=profile, start_date__lte=today, end_date__gte=today).exists()
+    leave_today = StaffTimeOff.scoped(request.salon).filter(staff=profile, start_date__lte=today, end_date__gte=today, start_time__isnull=True).exists()
     finance_visible = team_profiles is None or has_permission(membership, P_FINANCE_REPORTS)
     entries = CommissionEntry.scoped(request.salon).filter(
         staff=profile, created_at__gte=month_start_dt, created_at__lt=month_end_dt
