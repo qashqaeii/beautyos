@@ -70,3 +70,38 @@ body.theme-app .maison-app header.salon-editorial-header :is(.dash-page-header__
  body.theme-app .maison-app header.salon-editorial-header :is(.dash-page-header__subtitle,.management-hero-copy p,.reception-desk-header__copy p,.maison-page-subtitle,.editorial-calendar-heading__copy p){font-size:11px!important}
 }
 }
+
+/* Overview date navigation follows the specialist calendar's petal controls.
+   Keep the existing day picker and GET parameters; only the presentation changes. */
+@media screen {
+body.theme-app .maison-app header.salon-editorial-header--overview .dash-page-header__dates {
+ background:transparent!important;border:0!important;box-shadow:none!important;
+ padding:0!important;border-radius:0!important;gap:7px!important;flex-wrap:nowrap!important;
+}
+body.theme-app .maison-app header.salon-editorial-header--overview .overview-today {display:none!important}
+body.theme-app .maison-app header.salon-editorial-header--overview .dash-page-header__nav {
+ display:grid!important;place-items:center;width:36px!important;height:36px!important;
+ min-width:36px!important;min-height:36px!important;padding:0!important;flex:none!important;
+ border-radius:50%!important;background:#fff9f6!important;border:1px solid #ead4cb!important;
+ color:#65413f!important;box-shadow:0 2px 5px #79534c0a!important;
+}
+body.theme-app .maison-app header.salon-editorial-header--overview .dash-page-header__nav:hover {background:#f3e4e0!important;border-color:#d6bcb5!important}
+body.theme-app .maison-app header.salon-editorial-header--overview .dash-page-header__jalali-form .jalali-date__inline-trigger {
+ display:flex!important;align-items:center;justify-content:center;gap:4px!important;
+ background:transparent!important;border:0!important;box-shadow:none!important;
+ padding:4px 0!important;color:#65413f!important;font-size:16px!important;font-weight:800!important;
+}
+body.theme-app .maison-app header.salon-editorial-header--overview .jalali-date__inline-trigger-icon {display:none!important}
+body.theme-app .maison-app header.salon-editorial-header--overview .jalali-date__inline-trigger::before,
+body.theme-app .maison-app header.salon-editorial-header--overview .jalali-date__inline-trigger::after {
+ content:"";display:block;width:16px;height:23px;flex:none;
+ background:url('../icons/calendar-petal.svg') center/contain no-repeat;opacity:.85;
+}
+body.theme-app .maison-app header.salon-editorial-header--overview .jalali-date__inline-trigger::before {transform:scaleX(-1)}
+body.theme-app .maison-app header.salon-editorial-header--overview :is(.dash-page-header__nav,.jalali-date__inline-trigger):focus-visible {outline:2px solid #986f68;outline-offset:3px}
+@media(max-width:599px){
+ body.theme-app .maison-app header.salon-editorial-header--overview .dash-page-header__dates {justify-self:center;gap:5px!important}
+ body.theme-app .maison-app header.salon-editorial-header--overview .dash-page-header__nav {width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}
+ body.theme-app .maison-app header.salon-editorial-header--overview .dash-page-header__jalali-form .jalali-date__inline-trigger {min-height:44px;font-size:15px!important}
+}
+}
