@@ -193,9 +193,13 @@ class WorkHoursForm(PersianModelForm):
 
 
 class StaffTimeOffForm(PersianModelForm):
+    mode = forms.ChoiceField(choices=[("daily", "روزانه"), ("hourly", "ساعتی")], required=False, initial="daily")
+    start_time = HHmmTimeField(label="از ساعت", required=False)
+    end_time = HHmmTimeField(label="تا ساعت", required=False)
+
     class Meta:
         model = StaffTimeOff
-        fields = ["start_date", "end_date", "reason"]
+        fields = ["start_date", "end_date", "start_time", "end_time", "reason"]
         widgets = {
             "reason": forms.Textarea(
                 attrs={
@@ -225,11 +229,23 @@ class StaffTimeOffForm(PersianModelForm):
             show_calendar_icon=False,
         )
         self.fields["reason"].label = "علت مرخصی"
+        self.fields["end_date"].required = False
 
     def clean(self):
         cleaned = super().clean()
         start = cleaned.get("start_date")
         end = cleaned.get("end_date")
-        if start and end and end < start:
-            self.add_error("end_date", "تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد.")
+        if cleaned.get("mode") == "hourly":
+            cleaned["end_date"] = start
+            for name in ("start_time", "end_time"):
+                if cleaned.get(name) is None:
+                    self.add_error(name, "ساعت را وارد کنید.")
+            if cleaned.get("start_time") is not None and cleaned.get("end_time") is not None and cleaned["end_time"] <= cleaned["start_time"]:
+                self.add_error("end_time", "ساعت پایان باید بعد از ساعت شروع باشد.")
+        else:
+            cleaned.update(start_time=None, end_time=None)
+            if not end:
+                self.add_error("end_date", "تاریخ پایان را وارد کنید.")
+            elif start and end < start:
+                self.add_error("end_date", "تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد.")
         return cleaned

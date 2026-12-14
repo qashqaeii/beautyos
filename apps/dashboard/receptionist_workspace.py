@@ -199,9 +199,10 @@ def specialist_status_rows(salon, today, now):
     ).select_related("membership__user").order_by("display_name", "pk"))
     weekday = (today.weekday() + 2) % 7
     hours = {h.staff_id: h for h in StaffWorkHours.scoped(salon).filter(weekday=weekday)}
+    local_time = timezone.localtime(now).time()
     leaves = set(StaffTimeOff.scoped(salon).filter(
         start_date__lte=today, end_date__gte=today,
-    ).values_list("staff_id", flat=True))
+    ).filter(Q(start_time__isnull=True) | Q(start_time__lte=local_time, end_time__gt=local_time)).values_list("staff_id", flat=True))
     opening_qs = SalonWorkHours.objects.filter(salon=salon)
     opening = opening_qs.filter(weekday=weekday).first()
     salon_closed = (opening is None and opening_qs.exists()) or (opening is not None and opening.is_closed)
