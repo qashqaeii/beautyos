@@ -103,7 +103,7 @@ def _staff_list_context(
         "owner_work_profile": owner_profile,
         "solo_plan": solo,
         "staff_list": page.object_list,
-        "staff_page": page, "directory_stats": directory_stats, "q": q,
+        "staff_page": page, "staff_page_numbers": list(page.paginator.get_elided_page_range(page.number, on_each_side=1, on_ends=1)), "directory_stats": directory_stats, "q": q,
         "status": status, "specialty": specialty, "specialties": specialties,
         "view_mode": view_mode,
         "can_add_staff": has_permission(membership, P_STAFF_MANAGE) and not solo,

@@ -1,0 +1,71 @@
+/* Team directory only. Shared header artwork; preserve permission-aware actions. */
+@media screen {
+body.theme-app .maison-app.management-suite .staff-editorial-team {gap:10px;height:auto;min-height:0;grid-template-rows:none;align-content:start}
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-editorial-hero {
+ display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,28%) minmax(0,36%);align-items:center;gap:9px;
+ height:auto!important;min-height:124px!important;max-height:none!important;padding:8px 16px!important;border-radius:16px!important;overflow:visible;
+}
+body.theme-app .maison-app.management-suite .staff-editorial-hero .staff-team-page__headline {grid-column:1;min-width:0;gap:8px}
+body.theme-app .maison-app.management-suite .staff-editorial-hero .staff-team-page__head-icon,
+body.theme-app .maison-app.management-suite .staff-editorial-hero .staff-team-page__head-icon svg {width:24px!important;height:24px!important}
+body.theme-app .maison-app.management-suite .staff-editorial-hero .staff-team-page__title {font-size:clamp(18px,1.8vw,24px)!important;color:#65413f;font-weight:750}
+body.theme-app .maison-app.management-suite .staff-editorial-hero .editorial-directory-copy p {font-size:12px;color:#79564a}
+body.theme-app .maison-app.management-suite .staff-editorial-hero .editorial-directory-copy::after {content:"";display:block;width:100px;max-width:65%;height:5px;border-bottom:1px solid #c4917099;border-radius:50%;margin-top:5px}
+body.theme-app .maison-app.management-suite .staff-editorial-hero .salon-editorial-art {grid-column:2;display:block;width:100%;height:106px;pointer-events:none;background:var(--salon-editorial-art) center/contain no-repeat}
+body.theme-app .maison-app.management-suite .staff-editorial-hero__actions {grid-column:3;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
+body.theme-app .maison-app.management-suite .staff-editorial-hero__actions :is(.btn-secondary,.btn-primary) {min-height:38px!important;padding:7px 10px!important;font-size:11px!important;gap:5px;border-radius:9px}
+body.theme-app .maison-app.management-suite .staff-editorial-hero__actions svg {width:18px!important;height:18px!important}
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-kpis .suite-kpi {min-height:68px;padding:8px 12px;gap:8px;border-radius:14px}
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-kpis .suite-icon,
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-kpis .suite-icon svg {width:32px;height:32px}
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-kpis .suite-kpi strong {font-size:21px;line-height:1.25}
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-kpis .staff-kpi-featured {background:#986f68!important;border-color:#986f68}
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-kpi-featured :is(small,strong) {color:#fff!important}
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-filters .staff-board-search {flex:1 1 240px;max-width:440px;min-width:120px;background:#fffaf7}
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-filter-field {display:flex;align-items:center;position:relative;flex:1 1 138px;max-width:180px;min-width:0}
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-filter-field>svg {position:absolute;inset-inline-start:9px;width:15px;height:15px;pointer-events:none;color:#986f68;z-index:1}
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-filter-field select.input-field {width:100%;max-width:none;min-width:0;flex:1;padding-inline-start:29px;background-color:#fffaf7}
+body.theme-app .maison-app.management-suite .staff-editorial-team .suite-clear {display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:11px;color:#79564a}
+body.theme-app .maison-app.management-suite .staff-editorial-team .suite-clear svg {width:15px;height:15px}
+body.theme-app .maison-app.management-suite .staff-editorial-team .list-view-switch {background:#f3e5df;border-radius:10px;padding:3px}
+body.theme-app .maison-app.management-suite .staff-editorial-team .list-view-switch__btn.is-active {background:#986f68;color:#fff}
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-grid {height:auto;grid-template-rows:none;grid-auto-rows:max-content;gap:10px;align-content:start}
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-card {height:auto;min-height:0;padding:12px;gap:8px;border-radius:15px;background:#fffaf7;border-color:#e7d5cc}
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-card .staff-team-card__identity {min-height:54px;gap:7px;align-items:start}
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-card .staff-team-avatar {width:48px;height:48px;flex:none}
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-team-avatar--placeholder {background:linear-gradient(145deg,#f7e7df,#e6c6bf);color:#754b45;border:1px solid #fffaf7;box-shadow:0 0 0 1px #ecd8ce}
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-card .staff-team-card__name {font-size:14px;font-weight:750}
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-card .staff-team-card__role {font-size:11px;line-height:1.55}
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-role-label {display:inline-block;padding:1px 5px;border-radius:5px;background:#f1e4de;color:#79564a;font-weight:650;margin-inline-end:4px}
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-specialty-label {color:#795f55}
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-card .staff-team-card__stats {padding:6px 0;border:0!important;background:#f9f1ec;border-radius:9px}
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-card .staff-team-card__stat {border:0!important}
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-card .staff-team-card__stat dd {font-size:17px}
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-card .suite-card-actions {display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.75fr) minmax(0,1fr);gap:4px;min-width:0}
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-card .suite-card-actions :is(a,.suite-icon-action--label) {display:flex;align-items:center;justify-content:center;gap:4px;min-width:0!important;width:100%!important;min-height:38px!important;height:auto!important;padding:5px 3px!important;font-size:10px!important;white-space:normal;text-align:center}
+body.theme-app .maison-app.management-suite .staff-editorial-team .suite-card-actions svg {width:15px;height:15px;flex:none}
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-directory-pager {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;padding:6px 0}
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-directory-pager__summary {color:#795f55;font-size:12px}
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-directory-pager__controls {display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-directory-pager__controls>* {display:grid;place-items:center;min-width:34px;min-height:34px;padding:4px 7px;border:1px solid #ead4cb;border-radius:9px;background:#fffaf7;color:#65413f;font-size:12px}
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-directory-pager__controls .is-current {background:#986f68;color:#fff;border-color:#986f68;font-weight:700}
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-directory-pager__controls [aria-disabled=true] {opacity:.45}
+body.theme-app .maison-app.management-suite .staff-editorial-team .staff-directory-pager__controls svg {width:16px;height:16px}
+@media(hover:hover) and (pointer:fine){body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-card:hover {border-color:#cfaea3;box-shadow:0 5px 16px #79534c12}}
+@media(max-width:1199px){
+ body.theme-app .maison-app.management-suite .staff-editorial-team .staff-editorial-hero {grid-template-columns:minmax(0,1fr) minmax(0,38%);min-height:104px!important}
+ body.theme-app .maison-app.management-suite .staff-editorial-hero .salon-editorial-art {height:82px}
+ body.theme-app .maison-app.management-suite .staff-editorial-hero__actions {grid-column:1/-1;justify-content:flex-start}
+}
+@media(max-width:800px){
+ body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-filters .staff-board-search {flex-basis:100%;max-width:none}
+ body.theme-app .maison-app.management-suite .staff-editorial-team .staff-filter-field {max-width:none;flex-basis:calc(50% - 8px)}
+}
+@media(max-width:599px){
+ body.theme-app .maison-app.management-suite .staff-editorial-team .staff-editorial-hero {padding:10px!important;gap:7px}
+ body.theme-app .maison-app.management-suite .staff-editorial-hero .salon-editorial-art {height:65px}
+ body.theme-app .maison-app.management-suite .staff-editorial-hero__actions :is(.btn-primary,.btn-secondary) {min-height:44px!important}
+ body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-card .suite-card-actions a {min-height:44px!important}
+ body.theme-app .maison-app.management-suite .staff-editorial-team .staff-directory-pager__controls>* {min-width:44px;min-height:44px}
+}
+}

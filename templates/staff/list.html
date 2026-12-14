@@ -38,13 +38,15 @@
   </div>
   {% endif %}
 
-  <header class="staff-team-page__header">
+  <header class="staff-team-page__header staff-editorial-hero">
     <div class="staff-team-page__headline">
       <span class="staff-team-page__head-icon" aria-hidden="true">
         <i data-lucide="users-round" class="staff-team-page__lucide"></i>
       </span>
       <div class="editorial-directory-copy"><h1 class="staff-team-page__title">تیم سالن</h1><p>مدیریت متخصصان، خدمات و وضعیت رزروها</p></div>
     </div>
+    {% include "partials/salon_header_art.html" with art="images/HEADER/BeautyOS-HEADER-WebP/specialists-art.webp" %}
+    <div class="staff-editorial-hero__actions">
     {% if can_activate_owner %}<form method="post" action="{% url 'staff:activate_owner' %}">{% csrf_token %}<button type="submit" class="btn-secondary"><i data-lucide="user-round-check" aria-hidden="true"></i>فعال‌سازی پروفایل کاری من</button></form>{% elif owner_work_profile %}<a class="btn-secondary" href="{% url 'staff:detail' pk=owner_work_profile.pk %}"><i data-lucide="user-round" aria-hidden="true"></i>پروفایل کاری من</a>{% endif %}
     {% if solo_navigation %}<a href="{% url 'staff:guests' %}" class="btn-secondary"><i data-lucide="handshake" aria-hidden="true"></i>همکاران مهمان</a>{% endif %}
     {% if can_add_staff %}
@@ -53,12 +55,13 @@
       <span>افزودن متخصص</span>
     </button>
     {% endif %}
+    </div>
   </header>
 
 
   <section class="suite-kpis staff-board-kpis" aria-label="خلاصه تیم سالن">
-    <article class="suite-kpi"><span class="suite-icon"><i data-lucide="users-round" aria-hidden="true"></i></span><div><small>کل متخصصان</small><strong>{{ directory_stats.total|fa_num }}</strong></div></article>
-    <article class="suite-kpi"><span class="suite-icon suite-icon--sage"><i data-lucide="user-round-check" aria-hidden="true"></i></span><div><small>متخصصان فعال</small><strong>{{ directory_stats.active|fa_num }}</strong></div></article>
+    <article class="suite-kpi staff-kpi-featured"><span class="suite-icon"><i data-lucide="users-round" aria-hidden="true"></i></span><div><small>کل اعضای تیم</small><strong>{{ directory_stats.total|fa_num }}</strong></div></article>
+    <article class="suite-kpi"><span class="suite-icon suite-icon--sage"><i data-lucide="user-round-check" aria-hidden="true"></i></span><div><small>اعضای فعال</small><strong>{{ directory_stats.active|fa_num }}</strong></div></article>
     <article class="suite-kpi"><span class="suite-icon"><i data-lucide="calendar-check" aria-hidden="true"></i></span><div><small>تعداد نوبت امروز</small><strong>{{ directory_stats.today|fa_num }}</strong></div></article>
     <article class="suite-kpi"><span class="suite-icon suite-icon--sage"><i data-lucide="calendar-check-2" aria-hidden="true"></i></span><div><small>متخصصان قابل رزرو</small><strong>{{ directory_stats.bookable|fa_num }}</strong></div></article>
   </section>
@@ -71,10 +74,10 @@
         <button type="submit" class="staff-board-search__submit" aria-label="جست‌وجو" title="جست‌وجو"><i data-lucide="search" aria-hidden="true"></i></button>
       </div>
       <label class="sr-only" for="staff-status">وضعیت متخصص</label>
-      <select id="staff-status" class="input-field" name="status" aria-label="وضعیت متخصص" onchange="this.form.submit()"><option value="">همه وضعیت‌ها</option><option value="bookable" {% if status == 'bookable' %}selected{% endif %}>قابل رزرو</option><option value="unbookable" {% if status == 'unbookable' %}selected{% endif %}>غیرقابل رزرو</option><option value="inactive" {% if status == 'inactive' %}selected{% endif %}>غیرفعال</option></select>
+      <div class="staff-filter-field"><i data-lucide="list-filter" aria-hidden="true"></i><select id="staff-status" class="input-field" name="status" aria-label="وضعیت متخصص" onchange="this.form.submit()"><option value="">همه وضعیت‌ها</option><option value="bookable" {% if status == 'bookable' %}selected{% endif %}>قابل رزرو</option><option value="unbookable" {% if status == 'unbookable' %}selected{% endif %}>غیرقابل رزرو</option><option value="inactive" {% if status == 'inactive' %}selected{% endif %}>غیرفعال</option></select></div>
       <label class="sr-only" for="staff-specialty">تخصص</label>
-      <select id="staff-specialty" class="input-field" name="specialty" aria-label="تخصص" onchange="this.form.submit()"><option value="">همه تخصص‌ها</option>{% for title in specialties %}<option value="{{ title }}" {% if specialty == title %}selected{% endif %}>{{ title }}</option>{% endfor %}</select>
-      {% if q or status or specialty %}<a class="suite-clear" href="{% url 'staff:list' %}?view={{ view_mode }}">پاک کردن فیلتر</a>{% endif %}
+      <div class="staff-filter-field"><i data-lucide="scissors" aria-hidden="true"></i><select id="staff-specialty" class="input-field" name="specialty" aria-label="تخصص" onchange="this.form.submit()"><option value="">همه تخصص‌ها</option>{% for title in specialties %}<option value="{{ title }}" {% if specialty == title %}selected{% endif %}>{{ title }}</option>{% endfor %}</select></div>
+      {% if q or status or specialty %}<a class="suite-clear" href="{% url 'staff:list' %}?view={{ view_mode }}" title="پاک کردن فیلترها"><i data-lucide="x" aria-hidden="true"></i><span>پاک‌سازی</span></a>{% endif %}
     </form>
     {% include "partials/list_view_toggle.html" %}
   </div>
@@ -105,7 +108,7 @@
                   <div class="min-w-0"><span class="font-medium text-ink break-words">{{ s.full_display_name }}</span><div>{% if s.user.phone %}<a href="tel:{{ s.user.phone }}" class="text-xs text-ink-secondary tabular-nums" aria-label="شماره تماس {{ s.full_display_name }}"><bdi dir="ltr">{{ s.user.display_phone }}</bdi></a>{% endif %}</div></div>
                 </div>
               </td>
-              <td class="staff-team-table__hide-sm p-3 text-sm text-ink-secondary">{% if s.membership.role == "owner" %}مالک · ارائه‌دهنده خدمات{% if s.title %} · {{ s.title }}{% endif %}{% else %}{{ s.title|default:s.membership.get_role_display }}{% endif %}</td>
+              <td class="staff-team-table__hide-sm p-3 text-sm text-ink-secondary">{% if s.membership.role == "owner" %}مالک · ارائه‌دهنده خدمات{% if s.title %} · {{ s.title }}{% endif %}{% else %}{{ s.membership.get_role_display }}{% if s.title %} · {{ s.title }}{% endif %}{% endif %}</td>
               <td class="staff-team-table__hide-sm p-3 text-sm text-ink-secondary">{{ s.service_count|fa_num }}</td>
               <td class="p-3 text-sm">
                 {% if s.directory_bookable %}
@@ -134,7 +137,7 @@
       <article class="staff-team-card suite-staff-card staff-board-card" style="--staff-card-index: {{ forloop.counter0 }};">
         <header class="staff-team-card__identity">
           {% if s.avatar %}<img src="{{ s.avatar.url }}" alt="" class="staff-team-avatar" width="54" height="54" loading="lazy">{% else %}<span class="staff-team-avatar staff-team-avatar--placeholder" aria-hidden="true">{{ s.initials }}</span>{% endif %}
-          <div class="staff-team-card__copy"><h2 class="staff-team-card__name">{{ s.full_display_name }}</h2><p class="staff-team-card__role">{{ s.title|default:s.membership.get_role_display }}</p>{% if s.user.phone %}<a href="tel:{{ s.user.phone }}" class="staff-team-card__role tabular-nums" aria-label="شماره تماس {{ s.full_display_name }}"><bdi dir="ltr">{{ s.user.display_phone }}</bdi></a>{% endif %}</div>
+          <div class="staff-team-card__copy"><h2 class="staff-team-card__name">{{ s.full_display_name }}</h2><p class="staff-team-card__role"><span class="staff-role-label">{{ s.membership.get_role_display }}</span>{% if s.title %}<span class="staff-specialty-label">{{ s.title }}</span>{% endif %}</p>{% if s.user.phone %}<a href="tel:{{ s.user.phone }}" class="staff-team-card__role tabular-nums" aria-label="شماره تماس {{ s.full_display_name }}"><bdi dir="ltr">{{ s.user.display_phone }}</bdi></a>{% endif %}</div>
           {% if s.directory_bookable %}<span class="staff-team-badge staff-team-badge--ok">قابل رزرو</span>{% elif not s.directory_active %}<span class="staff-team-badge staff-team-badge--muted">غیرفعال</span>{% else %}<span class="staff-team-badge staff-team-badge--muted">غیرقابل رزرو</span>{% endif %}
         </header>
         <dl class="staff-team-card__stats">
@@ -144,7 +147,7 @@
         <div class="suite-card-actions">
           <a href="{% url 'staff:detail' pk=s.pk %}" class="staff-team-card__profile-link"><i data-lucide="contact-round" aria-hidden="true"></i>مشاهده پروفایل</a>
           <a class="suite-icon-action suite-icon-action--label" href="{% url 'staff:detail' pk=s.pk %}?edit=1" aria-label="ویرایش {{ s.full_display_name }}"><i data-lucide="pencil" aria-hidden="true"></i><span>ویرایش</span></a>
-          <a class="suite-icon-action" href="{% url 'staff:hours' pk=s.pk %}" title="ساعات کاری" aria-label="ساعات کاری {{ s.full_display_name }}"><i data-lucide="clock" aria-hidden="true"></i></a>
+          <a class="suite-icon-action suite-icon-action--label staff-hours-action" href="{% url 'staff:hours' pk=s.pk %}" title="ساعات کاری" aria-label="ساعات کاری {{ s.full_display_name }}"><i data-lucide="clock" aria-hidden="true"></i><span>ساعات کاری</span></a>
         </div>
       </article>
       {% endfor %}
@@ -164,7 +167,7 @@
   </div>
   {% endif %}
 
-  <div class="staff-board-pagination">{% include "partials/suite_pagination.html" with pager=staff_page %}</div>
+  <div class="staff-board-pagination">{% include "staff/partials/directory_pagination.html" with pager=staff_page %}</div>
   {% if can_add_staff %}
   {% include "staff/partials/staff_create_modal.html" %}
   {% endif %}
