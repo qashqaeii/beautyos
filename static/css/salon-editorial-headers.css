@@ -140,3 +140,37 @@ body.theme-app .maison-app .overview-team-day-filter :is(.dash-page-header__nav,
  body.theme-app .maison-app .overview-team-day-filter .jalali-date__inline-trigger {min-height:44px!important}
 }
 }
+
+/* Management hero: use the same centered artwork track as the team overview. */
+@media screen {
+body.theme-app .maison-app.luna-management-shell header.salon-editorial-header--management.salon-editorial-header {
+ grid-template-columns:minmax(0,1fr) minmax(0,35%) minmax(0,30%)!important;
+}
+body.theme-app .maison-app.luna-management-shell header.salon-editorial-header--management .management-hero-content {
+ display:flex!important;align-items:center!important;gap:8px!important;width:auto!important;min-width:0;
+}
+body.theme-app .maison-app.luna-management-shell header.salon-editorial-header--management .management-hero-copy {
+ border:0!important;padding:0!important;max-width:none!important;min-width:0;
+}
+body.theme-app .maison-app.luna-management-shell header.salon-editorial-header--management .management-hero-emblem {
+ display:grid!important;place-items:center;flex:none;width:24px!important;height:24px!important;
+ border:0!important;background:none!important;box-shadow:none!important;
+}
+body.theme-app .maison-app.luna-management-shell header.salon-editorial-header--management .management-hero-emblem svg {
+ width:24px!important;height:24px!important;
+}
+body.theme-app .maison-app.luna-management-shell header.salon-editorial-header--management .salon-editorial-art {
+ grid-column:2;justify-self:center;background-size:auto 110%;height:110px;
+}
+body.theme-app .maison-app.luna-management-shell .dashboard-mgmt-page {gap:12px}
+@media(max-width:1199px){
+ body.theme-app .maison-app.luna-management-shell header.salon-editorial-header--management.salon-editorial-header {
+ grid-template-columns:minmax(0,1fr) minmax(0,40%)!important;
+ }
+ body.theme-app .maison-app.luna-management-shell header.salon-editorial-header--management .salon-editorial-art {height:88px;background-size:contain}
+}
+@media(max-width:599px){
+ body.theme-app .maison-app.luna-management-shell header.salon-editorial-header--management .salon-editorial-art {height:64px}
+ body.theme-app .maison-app.luna-management-shell header.salon-editorial-header--management .management-hero-content {gap:6px!important}
+}
+}
