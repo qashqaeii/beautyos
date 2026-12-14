@@ -57,3 +57,22 @@ def test_personal_workspace_setup_and_quick_actions(client, salon, owner_members
     assert reverse("customers:create") in html
     assert reverse("expenses:create") in html
     assert reverse("inventory:list") in html
+
+
+@pytest.mark.django_db
+def test_personal_dashboard_uses_operational_partitions_without_empty_charts(client, salon, owner_membership):
+    salon.workspace_tier = "solo"
+    salon.is_accepting_bookings = False
+    salon.save(update_fields=["workspace_tier", "is_accepting_bookings"])
+    client.force_login(owner_membership.user)
+    session = client.session
+    session["active_salon_id"] = str(salon.pk)
+    session.save()
+    html = client.get(reverse("dashboard:home")).content.decode()
+    assert 'class="overview-analytics-grid solo-day-grid"' in html
+    assert 'class="overview-analytics-grid solo-business-grid"' in html
+    assert 'class="overview-panel solo-action-panel"' in html
+    assert 'id="solo-public-booking-url"' not in html
+    assert 'id="overview-revenue-title"' not in html
+    assert 'id="overview-status-title"' not in html
+    assert reverse("dashboard:solo_insights") in html

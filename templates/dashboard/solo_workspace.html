@@ -8,7 +8,7 @@
 <div class="dashboard-overview solo-overview" {% if solo_booking_available %}x-data="{ bookOpen: {{ book_modal_open|yesno:'true,false' }}, closeBooking(){ this.bookOpen=false; const url=new URL(window.location.href); if(url.searchParams.has('book')){url.searchParams.delete('book');url.searchParams.delete('rebook_customer');url.searchParams.delete('rebook_service');history.replaceState({},'',url.pathname+url.search+url.hash);} this.$nextTick(()=>this.$refs.soloBookTrigger?.focus()); } }" x-effect="document.documentElement.classList.toggle('app-modal-open',bookOpen)" @beautyos-close-modal.window="closeBooking()" @keydown.escape.window="bookOpen && !window.__beautyosJalaliCalendarOpen && closeBooking()"{% endif %}>
   {% include "partials/overview_hero_header.html" %}
   <section class="overview-kpis" aria-labelledby="solo-kpi-title">
-    <div class="overview-section-heading"><h2 id="solo-kpi-title">خلاصه عملکرد من</h2><span>{% if range_key != "day" %}دریافتی: {{ finance_period_label }} · سایر شاخص‌ها: روز انتخابی{% else %}روز انتخابی{% endif %}</span></div>
+    <div class="overview-section-heading"><h2 id="solo-kpi-title">خلاصه عملکرد من</h2>{% if range_key != "day" %}<span>دریافتی: {{ finance_period_label }} · سایر شاخص‌ها: روز انتخابی</span>{% endif %}</div>
     <div class="dashboard-stat-grid dashboard-stat-grid--adaptive">
       {% if show_finance and finance %}{% include "partials/dashboard_stat_mini.html" with icon="wallet" label="دریافتی" stat_key="solo_received" anim_value=finance.total_received animate_money=True suffix="تومان" stat_index=1 %}{% endif %}
       {% include "partials/dashboard_stat_mini.html" with icon="calendar-check" label="کل نوبت‌ها" stat_key="solo_appointments" anim_value=overview.appointments_count stat_index=2 %}
@@ -16,12 +16,12 @@
       {% if show_finance and finance %}{% include "partials/dashboard_stat_mini.html" with icon="hand-coins" label="مطالبات مشتریان" stat_key="solo_receivable" anim_value=finance.receivable_amount animate_money=True suffix="تومان" stat_index=4 %}{% endif %}
     </div>
   </section>
-  <section class="solo-quick-actions" aria-label="عملیات سریع">
-    {% if solo_booking_available and can_book_appointment %}<a href="{{ solo_booking_url }}" @click.prevent="bookOpen=true; $nextTick(()=>window.dispatchEvent(new CustomEvent('beautyos-modal-opened')))"><i data-lucide="calendar-plus" aria-hidden="true"></i><span>ثبت نوبت</span></a>{% endif %}
-    {% if solo_can_create_customer %}<a href="{% url 'customers:create' %}"><i data-lucide="user-plus" aria-hidden="true"></i><span>ثبت مشتری</span></a>{% endif %}
-    {% if solo_can_checkout %}<a href="{% url 'finance:payment_create' %}?next={% url 'dashboard:home' %}"><i data-lucide="wallet" aria-hidden="true"></i><span>ثبت دریافتی</span></a>{% endif %}
-    {% if solo_can_create_expense %}<a href="{% url 'expenses:create' %}"><i data-lucide="receipt" aria-hidden="true"></i><span>ثبت هزینه</span></a>{% endif %}
-  </section>
+  <section class="overview-panel solo-action-panel" aria-labelledby="solo-actions-title"><div class="overview-panel-head"><div><h2 id="solo-actions-title">عملیات سریع</h2></div></div><div class="solo-quick-actions">
+    {% if solo_booking_available and can_book_appointment %}<a class="btn-primary" x-ref="soloBookTrigger" href="{{ solo_booking_url }}" @click.prevent="bookOpen=true; $nextTick(()=>window.dispatchEvent(new CustomEvent('beautyos-modal-opened')))"><i data-lucide="calendar-plus" aria-hidden="true"></i><span>ثبت نوبت</span></a>{% elif not solo_ready %}<a class="btn-secondary" href="{% url 'staff:list' %}"><i data-lucide="calendar-plus" aria-hidden="true"></i><span>آماده‌سازی نوبت‌دهی</span></a>{% endif %}
+    {% if solo_can_create_customer %}<a class="btn-secondary" href="{% url 'customers:create' %}"><i data-lucide="user-plus" aria-hidden="true"></i><span>ثبت مشتری</span></a>{% endif %}
+    {% if solo_can_checkout %}<a class="btn-secondary" href="{% url 'finance:payment_create' %}?next={% url 'dashboard:home' %}"><i data-lucide="wallet" aria-hidden="true"></i><span>ثبت دریافتی</span></a>{% endif %}
+    {% if solo_can_create_expense %}<a class="btn-secondary" href="{% url 'expenses:create' %}"><i data-lucide="receipt" aria-hidden="true"></i><span>ثبت هزینه</span></a>{% endif %}
+  </div></section>
   {% if not solo_setup_complete %}
   <section class="overview-panel solo-setup-panel" aria-labelledby="solo-setup-title">
     <div class="overview-panel-head"><div><h2 id="solo-setup-title"><i data-lucide="user-round-check" aria-hidden="true"></i>راه‌اندازی سالن من</h2><p>برای شروع نوبت‌دهی، موارد باقی‌مانده را تکمیل کنید.</p></div><span class="solo-setup-count">{{ solo_setup_done|fa_num }} از ۴ مرحله</span></div>
@@ -29,7 +29,7 @@
     <div class="solo-setup-checks">{% for label, ok, url in solo_setup_checks %}<a href="{{ url }}" class="{% if ok %}is-done{% endif %}"><i data-lucide="{% if ok %}check-circle{% else %}circle{% endif %}" aria-hidden="true"></i>{{ label }}<span class="sr-only">{% if ok %}تکمیل شده{% else %}نیاز به تکمیل{% endif %}</span></a>{% endfor %}</div>
   </section>
   {% endif %}
-  <div class="overview-analytics-grid">
+  <div class="overview-analytics-grid solo-day-grid">
     <section class="overview-panel" aria-labelledby="solo-schedule-title">
       <div class="overview-panel-head"><div><h2 id="solo-schedule-title"><i data-lucide="calendar-days" aria-hidden="true"></i>برنامه روز انتخابی</h2><p>نوبت‌های کسب‌وکار من</p></div>{% if solo_booking_available and can_book_appointment %}<a class="btn-secondary" href="{{ solo_booking_url }}" @click.prevent="bookOpen=true; $nextTick(()=>window.dispatchEvent(new CustomEvent('beautyos-modal-opened')))">ثبت نوبت</a>{% endif %}</div>
       <div class="space-y-2">{% for appointment in solo_schedule %}
@@ -72,7 +72,7 @@
           {% endif %}
         </div>
       {% empty %}<div class="overview-empty solo-empty"><i data-lucide="calendar-check" aria-hidden="true"></i><p>نوبتی در این روز ثبت نشده است.</p>{% if solo_booking_available and can_book_appointment %}<a class="btn-secondary" href="{{ solo_booking_url }}" @click.prevent="bookOpen=true; $nextTick(()=>window.dispatchEvent(new CustomEvent('beautyos-modal-opened')))">ثبت اولین نوبت این روز</a>{% endif %}</div>{% endfor %}</div>
-      <a class="btn-secondary mt-3" href="{% url 'appointments:calendar' %}?day={{ selected_day|date:'Y-m-d' }}">مشاهده تقویم</a>
+      <a class="btn-secondary solo-panel-footer" href="{% url 'appointments:calendar' %}?day={{ selected_day|date:'Y-m-d' }}">مشاهده تقویم</a>
     </section>
     <section class="overview-panel" aria-labelledby="solo-next-title">
       <div class="overview-panel-head"><div><h2 id="solo-next-title"><i data-lucide="clock" aria-hidden="true"></i>نوبت بعدی</h2><p>در روز انتخابی</p></div></div>
@@ -108,15 +108,19 @@
   <div class="overview-analytics-grid solo-business-grid">
   {% if solo_can_manage_booking %}
   <section class="overview-panel" aria-labelledby="solo-public-booking-title">
-    <div class="overview-panel-head"><div><h2 id="solo-public-booking-title"><i data-lucide="link" aria-hidden="true"></i>رزرو آنلاین من</h2><p>{% if solo_public_ready %}پیش‌نیازهای پذیرش تکمیل شده‌اند{% else %}پیش از اشتراک‌گذاری لینک، موارد زیر را بررسی کنید{% endif %} · {{ solo_pending_online|fa_num }} درخواست آنلاین در انتظار در روز انتخابی</p></div><a class="btn-secondary" href="{% url 'salons_settings:home' %}">تنظیمات</a></div>
-    <div class="solo-public-link-actions flex flex-wrap gap-2 items-center"><input class="input-field" id="solo-public-booking-url" aria-label="لینک اختصاصی رزرو" dir="ltr" readonly value="{{ solo_public_url }}" style="flex:1 1 220px;min-width:0" onclick="this.select()"><button class="btn-secondary" type="button" onclick="const input=document.getElementById('solo-public-booking-url'); input.select(); if(navigator.clipboard){navigator.clipboard.writeText(input.value).then(()=>{this.textContent='کپی شد'}).catch(()=>{input.focus();input.select()})}">کپی لینک</button><a class="btn-secondary" href="{{ solo_public_url }}" target="_blank" rel="noopener">مشاهده رزرو</a><button class="btn-secondary" type="button" onclick="if(navigator.share){navigator.share({title:'رزرو نوبت',url:document.getElementById('solo-public-booking-url').value}).catch(()=>{})}else{document.getElementById('solo-public-booking-url').select()}">اشتراک‌گذاری</button></div>
-    <ul class="solo-public-checklist grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">{% for label, ok in solo_public_checks %}<li class="text-sm"><i data-lucide="{% if ok %}check-circle{% else %}alert-circle{% endif %}" aria-hidden="true"></i> {{ label }} — {% if ok %}تکمیل{% else %}نیاز به بررسی{% endif %}</li>{% endfor %}</ul>
-    <p class="text-xs text-ink-secondary mt-2">این وضعیت پیش‌نیازها را نشان می‌دهد، نه تضمین وجود زمان آزاد.</p>
+    <div class="overview-panel-head"><div><h2 id="solo-public-booking-title"><i data-lucide="link" aria-hidden="true"></i>رزرو آنلاین من</h2><p>{{ solo_pending_online|fa_num }} درخواست در انتظار در روز انتخابی</p></div><span class="solo-booking-state {% if solo_public_ready %}is-ready{% endif %}">{% if solo_public_ready %}آماده پذیرش{% else %}آماده نیست{% endif %}</span></div>
+    {% if solo_public_ready %}
+    <div class="solo-public-link-actions"><input class="input-field" id="solo-public-booking-url" aria-label="لینک اختصاصی رزرو" dir="ltr" readonly value="{{ solo_public_url }}" onclick="this.select()"><div class="solo-link-buttons"><button class="btn-secondary" type="button" onclick="const input=document.getElementById('solo-public-booking-url');const status=document.getElementById('solo-copy-status');input.select();if(navigator.clipboard){navigator.clipboard.writeText(input.value).then(()=>status.textContent='لینک کپی شد').catch(()=>status.textContent='لینک انتخاب شد؛ آن را کپی کنید.')}else{status.textContent='لینک انتخاب شد؛ آن را کپی کنید.'}">کپی لینک</button><a class="btn-secondary" href="{{ solo_public_url }}" target="_blank" rel="noopener">مشاهده رزرو</a></div><span id="solo-copy-status" role="status" class="text-xs"></span></div>
+    {% else %}
+    <p class="solo-booking-note">پیش از ارسال لینک به مشتریان، پیش‌نیازهای پذیرش آنلاین را تکمیل کنید.</p>
+    <details class="solo-booking-checks"><summary>بررسی پیش‌نیازها</summary><ul class="solo-public-checklist">{% for label, ok in solo_public_checks %}<li><i data-lucide="{% if ok %}check-circle{% else %}alert-circle{% endif %}" aria-hidden="true"></i>{{ label }} — {% if ok %}تکمیل{% else %}نیاز به بررسی{% endif %}</li>{% endfor %}</ul></details>
+    {% endif %}
+    <a class="btn-secondary solo-panel-footer" href="{% url 'salons_settings:home' %}">تنظیمات رزرو آنلاین</a>
   </section>
   {% endif %}
   {% if solo_can_manage_inventory %}<section class="overview-panel" aria-labelledby="solo-stock-title"><div class="overview-panel-head"><div><h2 id="solo-stock-title"><i data-lucide="package" aria-hidden="true"></i>وضعیت مواد مصرفی</h2><p>موجودی و نیاز به خرید</p></div><a class="btn-secondary" href="{% url 'inventory:list' %}">مدیریت موجودی</a></div>{% if solo_stock.total %}<div class="solo-stock-summary"><div><strong>{{ solo_stock.total|fa_num }}</strong><span>اقلام ثبت‌شده</span></div><div><strong>{{ solo_stock.low|fa_num }}</strong><span>رو به اتمام</span></div><div><strong>{{ solo_stock.out|fa_num }}</strong><span>ناموجود</span></div></div>{% else %}<div class="overview-empty solo-empty"><i data-lucide="package" aria-hidden="true"></i><p>هنوز ماده مصرفی ثبت نشده است.</p><a href="{% url 'inventory:create' %}" class="btn-secondary">افزودن ماده مصرفی</a></div>{% endif %}</section>{% endif %}
   </div>
-  {% include "dashboard/partials/overview_analytics.html" %}
+  <section class="overview-panel solo-analysis-link" aria-labelledby="solo-analysis-title"><div class="overview-panel-head"><div><h2 id="solo-analysis-title"><i data-lucide="chart-no-axes-combined" aria-hidden="true"></i>گزارش عملکرد سالن</h2><p>روند دریافتی، آمار مشتریان و تحلیل نوبت‌ها در بخش تحلیل کسب‌وکار</p></div><a class="btn-secondary" href="{% url 'dashboard:solo_insights' %}">مشاهده گزارش‌ها</a></div></section>
   {% if solo_booking_available %}{% include "appointments/partials/appointment_booking_modal.html" %}{% endif %}
 </div>
 <script src="{% static 'js/overview-stat-anim.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>

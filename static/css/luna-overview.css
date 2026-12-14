@@ -386,3 +386,40 @@
 @media(max-width:980px){.luna-overview-shell .solo-overview .dash-page-header--overview{height:auto;min-height:88px;flex-wrap:wrap}.solo-setup-checks{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:639px){.solo-quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.solo-quick-actions>a,.solo-setup-checks>a,.luna-overview-shell .solo-overview .solo-hero-book{min-height:44px}.luna-overview-shell .solo-overview .solo-hero-actions{width:100%}.luna-overview-shell .solo-overview .solo-hero-book{width:100%;justify-content:center}.luna-overview-shell .solo-overview .dash-page-header__dates{max-width:100%}.solo-stock-summary>div{padding:9px 4px}}
 @media(max-width:359px){.solo-setup-checks>a{font-size:.73rem;padding:6px;gap:4px}.solo-quick-actions>a{padding:8px 5px;gap:5px}}
+
+
+/* Solo composition: use the shared panels and controls; only layout is specialized. */
+.luna-overview-shell .solo-overview{gap:10px}
+.luna-overview-shell .solo-overview .dash-page-header--overview{height:var(--bo-page-header-height,88px);min-height:var(--bo-page-header-height,88px);flex-wrap:nowrap}
+.luna-overview-shell .solo-overview .dash-page-header__title{font-size:var(--bo-page-header-title-size,20px)}
+.luna-overview-shell .solo-overview .overview-hero-art{opacity:.28}
+.luna-overview-shell .solo-overview .overview-analytics-grid{align-items:stretch;gap:10px}
+.luna-overview-shell .solo-overview .overview-panel{padding:12px 14px}
+.luna-overview-shell .solo-overview .overview-panel-head{margin-bottom:10px}
+.luna-overview-shell .solo-overview .dashboard-stat-mini__surface{min-height:88px;padding:12px}
+.luna-overview-shell .solo-overview .dashboard-stat-mini__stack{display:flex;flex-direction:row;align-items:flex-start;gap:10px}
+.luna-overview-shell .solo-overview .dashboard-stat-mini__icon{position:static;width:30px;height:30px;flex:none;background:transparent}
+.luna-overview-shell .solo-overview .dashboard-stat-mini__label{display:block;padding:0;min-height:0;font-size:.76rem}
+.luna-overview-shell .solo-overview .dashboard-stat-mini__value{font-size:clamp(1.3rem,2.2vw,1.8rem);font-weight:700;margin-top:6px}
+.luna-overview-shell .solo-overview .dashboard-stat-mini__digits{font-size:inherit;font-weight:inherit;line-height:1.25}
+.luna-overview-shell .solo-overview .dashboard-stat-mini__unit{font-size:.72rem}
+.solo-action-panel .solo-quick-actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.solo-action-panel .solo-quick-actions>a{min-height:40px;padding:8px 10px;border-radius:10px;font-size:.8rem}
+.solo-action-panel .solo-quick-actions>a.btn-primary{background:#79504e;color:#fff;border-color:#79504e}
+.solo-action-panel .solo-quick-actions>a.btn-primary:hover{background:#694541}
+.solo-overview .solo-panel-footer{margin-top:auto;align-self:flex-start;min-height:38px}
+.solo-overview .solo-empty{flex:1;min-height:72px;padding:8px;gap:6px}
+.solo-overview .solo-stock-summary{margin-bottom:10px}
+.solo-booking-state{font-size:.73rem;color:#79504e;background:#f1e3dd;padding:5px 9px;border-radius:7px;white-space:nowrap}
+.solo-booking-state.is-ready{color:#416b4d;background:#e5ecde}
+.solo-booking-note{font-size:.78rem;color:#756761;line-height:1.8;margin:0 0 8px}
+.solo-booking-checks{font-size:.76rem;color:#79504e;margin-bottom:10px}
+.solo-booking-checks summary{cursor:pointer;padding:5px 0}
+.solo-booking-checks .solo-public-checklist{display:grid;gap:5px;padding:6px 0}
+.luna-overview-shell .solo-overview .solo-public-link-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;margin-bottom:8px}
+.solo-public-link-actions input{width:100%;min-height:40px}
+.solo-link-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.solo-link-buttons>a,.solo-link-buttons>button{justify-content:center}
+.solo-analysis-link .overview-panel-head{margin-bottom:0!important}
+@container overview (min-width:760px){.luna-overview-shell .solo-overview .solo-day-grid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.luna-overview-shell .solo-overview .solo-business-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:639px){.luna-overview-shell .solo-overview .dash-page-header--overview{height:auto;min-height:0;flex-wrap:wrap}.solo-action-panel .solo-quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.luna-overview-shell .solo-overview .dashboard-stat-mini__surface{padding:9px;min-height:82px}.luna-overview-shell .solo-overview .dashboard-stat-mini__stack{gap:5px}.luna-overview-shell .solo-overview .dashboard-stat-mini__icon{width:22px;height:22px}.luna-overview-shell .solo-overview .dashboard-stat-mini__value{font-size:1.25rem}.solo-overview .solo-panel-footer,.solo-action-panel .solo-quick-actions>a{min-height:44px}.luna-overview-shell .solo-overview .overview-panel{padding:11px}}
