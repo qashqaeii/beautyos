@@ -1,0 +1,36 @@
+/* One floral background for salon workspaces, regardless of role or plan.
+   Decorative foreground artwork, controls, typography and layout stay independent.
+   Only page headers are targeted: cards, dialogs, navigation and public marketing are excluded. */
+@media screen {
+body.theme-app .maison-app {
+ --bo-salon-header-image:url('../images/HEADER/header-background.webp');
+ --bo-salon-header-surface:linear-gradient(270deg,rgba(255,248,243,.65),rgba(255,245,239,.22)),var(--bo-salon-header-image);
+}
+body.theme-app .maison-app.maison-app :is(.maison-unified-header,.dash-page-header,.appt-month-page-head,.reception-desk-header,.customers-list-page__header,.staff-team-page__header,.inventory-page__header,.finance-page__header--premium,.retention-page__hero,.waitlist-page__hero,.customer-detail-header,.pf-hero,.ss-hero,.sl-hero,.members-hero,.cr-dir-header,.club-hero,.expenses-hero,.cash-close-hero,.rw-editorial-header,.ld-header,.wl-header,.rt-header,.sp-directory-header,.ro-header),
+body.theme-app .maison-app.specialist-shell[data-specialist-editorial] :is(.maison-unified-header,.appt-month-page-head),
+body.theme-app .maison-app.rh-receptionist :is(.rw-editorial-header,.ld-header,.wl-header,.rt-header,.sp-directory-header,.ro-header,.appt-month-page-head,.reception-desk-header),
+body.theme-app .maison-app.luna-reception-shell .reception-desk-page>.reception-desk-header,
+body.theme-app .maison-app header.salon-editorial-header.salon-editorial-header {
+ background:var(--bo-salon-header-surface) center/100% 100% no-repeat,#f8e5df!important;
+}
+body.theme-app .maison-app.maison-app :is(.maison-unified-header,.dash-page-header,.appt-month-page-head,.reception-desk-header,.customers-list-page__header,.staff-team-page__header,.inventory-page__header,.finance-page__header--premium,.retention-page__hero,.waitlist-page__hero,.customer-detail-header,.pf-hero,.ss-hero,.sl-hero,.members-hero,.cr-dir-header,.club-hero,.expenses-hero,.cash-close-hero,.rw-editorial-header,.ld-header,.wl-header,.rt-header,.sp-directory-header,.ro-header)::before,
+body.theme-app .maison-app.maison-app :is(.maison-unified-header,.dash-page-header,.appt-month-page-head,.reception-desk-header,.customers-list-page__header,.staff-team-page__header,.inventory-page__header,.finance-page__header--premium,.retention-page__hero,.waitlist-page__hero,.customer-detail-header,.pf-hero,.ss-hero,.sl-hero,.members-hero,.cr-dir-header,.club-hero,.expenses-hero,.cash-close-hero,.rw-editorial-header,.ld-header,.wl-header,.rt-header,.sp-directory-header,.ro-header)::after,
+body.theme-app .maison-app.specialist-shell[data-specialist-editorial] :is(.maison-unified-header,.appt-month-page-head)::before,
+body.theme-app .maison-app.specialist-shell[data-specialist-editorial] :is(.maison-unified-header,.appt-month-page-head)::after,
+body.theme-app .maison-app.specialist-shell:is([data-specialist-editorial="appointments"],[data-specialist-editorial="services"],[data-specialist-editorial="hours"],[data-specialist-editorial="tasks"],[data-specialist-editorial="finance"]) .maison-unified-header:has(.maison-page-actions > a)::before,
+body.theme-app .maison-app:not(.editorial-calendar-shell) .maison-unified-header.sm-header-frame::before,
+body.theme-app .maison-app:not(.editorial-calendar-shell) .maison-unified-header.sm-header-frame::after,
+body.theme-app .maison-app.management-suite .staff-board-v2 .staff-team-page__header::before {
+ content:none!important;display:none!important;
+}
+body.theme-app .maison-app .dash-page-header--overview .overview-hero-art {display:none!important}
+body.theme-app .maison-app .reception-desk-header .reception-desk-header__bar {background:none!important}
+@media(max-width:599px){
+ body.theme-app .maison-app.maison-app :is(.maison-unified-header,.dash-page-header,.appt-month-page-head,.reception-desk-header,.customers-list-page__header,.staff-team-page__header,.inventory-page__header,.finance-page__header--premium,.retention-page__hero,.waitlist-page__hero,.customer-detail-header,.pf-hero,.ss-hero,.sl-hero,.members-hero,.cr-dir-header,.club-hero,.expenses-hero,.cash-close-hero,.rw-editorial-header,.ld-header,.wl-header,.rt-header,.sp-directory-header,.ro-header),
+ body.theme-app .maison-app header.salon-editorial-header.salon-editorial-header,
+ body.theme-app .maison-app.specialist-shell[data-specialist-editorial] :is(.maison-unified-header,.appt-month-page-head),
+ body.theme-app .maison-app.rh-receptionist :is(.rw-editorial-header,.ld-header,.wl-header,.rt-header,.sp-directory-header,.ro-header,.appt-month-page-head,.reception-desk-header) {
+  background-size:cover!important;background-position:right center!important;
+ }
+}
+}
