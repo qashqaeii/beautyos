@@ -179,7 +179,7 @@ def management(request):
     return render(
         request,
         "dashboard/management.html",
-        {"links": links, "management_groups": groups, "membership": membership},
+        {"links": links, "management_groups": groups, "management_columns": [column for column in (groups[::2], groups[1::2]) if column], "membership": membership},
     )
 
 

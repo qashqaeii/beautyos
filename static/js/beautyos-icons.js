@@ -48,6 +48,7 @@
       if (svg.closest(".management-hub-emblem") && name === "briefcase-business") key = "services";
       if (svg.closest(".management-hub-link-icon") && name === "clipboard-check") key = "document-art";
       if (svg.closest(".management-hub-link-icon") && name === "clipboard-list") key = "task-art";
+      if (svg.closest(".management-hub-link-icon") && name === "inbox") key = "customers";
       if (!key || !cache[key]) return;
       svg.classList.add("beautyos-art-icon");
       svg.style.setProperty("--beautyos-art", 'url("' + cache[key] + '")');
