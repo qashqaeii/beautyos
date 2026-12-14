@@ -6,7 +6,7 @@ body.theme-app .maison-app header.salon-editorial-header.salon-editorial-header 
  align-items:center!important; justify-content:normal!important; gap:10px!important;
  height:auto!important; min-height:124px!important; max-height:none!important; padding:6px 18px!important;
  border:1px solid #efd8cf!important; border-radius:16px!important;
- background:linear-gradient(270deg,#fff8f3e6, #fff5ef80 53%,#fff5efb3),url('../images/HEADER/BeautyOS-Dashboard-Headers/salon-header-background.webp') center/cover no-repeat,#f8e5df!important;
+ background:linear-gradient(270deg,#fff8f3e6, #fff5ef80 53%,#fff5efb3),url('../images/HEADER/header-background.webp') center/cover no-repeat,#f8e5df!important;
  box-shadow:inset 0 1px 0 #ffffffb0,0 4px 14px #9d64530d!important; overflow:visible!important;
 }
 body.theme-app .maison-app header.salon-editorial-header.salon-editorial-header::before,
