@@ -55,3 +55,10 @@ class RegisterProfileForm(forms.Form):
         max_length=120,
         widget=forms.TextInput(attrs={"class": "input-field", "autocomplete": "name"}),
     )
+
+
+class RegisterWorkspaceForm(forms.Form):
+    from apps.salons.models import Salon
+    workspace_tier = forms.ChoiceField(
+        label="نوع سالن", choices=Salon.WorkspaceTier.choices, widget=forms.RadioSelect,
+    )

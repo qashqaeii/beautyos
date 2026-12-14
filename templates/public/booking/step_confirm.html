@@ -5,13 +5,21 @@
   <h1 class="display-editorial text-lg font-semibold text-espresso">تأیید نهایی</h1>
   <ul class="mt-4 space-y-2 text-sm text-ink-secondary">
     <li><span class="text-ink-muted">خدمت:</span> {{ service.name }}</li>
-    <li><span class="text-ink-muted">متخصص:</span> {{ staff.display_name }}</li>
+    {% if not solo_booking %}<li><span class="text-ink-muted">متخصص:</span> {{ staff.display_name }}</li>{% endif %}
+    <li><span class="text-ink-muted">بهای خدمت:</span> {{ service.price_toman|fa_money }} تومان</li>
     <li><span class="text-ink-muted">زمان:</span> {{ start|fa_jalali_datetime }}</li>
     <li><span class="text-ink-muted">مشتری:</span> {{ customer_name }}</li>
   </ul>
   <form method="post" class="mt-8">
     {% csrf_token %}
-    <button type="submit" class="btn-primary w-full">ثبت نوبت</button>
+    {% if solo_booking %}
+    <div class="rounded-xl border border-line p-3 mb-4 text-sm text-ink-secondary space-y-2">
+      <p>درخواست شما پس از ثبت، در انتظار تأیید کسب‌وکار خواهد بود. هیچ وجهی در این مرحله دریافت نمی‌شود.</p>
+      <p>لغو یا تغییر نوبت بدون پرداخت، حداقل {{ cancellation_hours|fa_num }} ساعت پیش از مراجعه امکان‌پذیر است. برای نوبت دارای بیعانه با کسب‌وکار تماس بگیرید.</p>
+      <label class="flex items-start gap-2"><input type="checkbox" name="accept_rules" value="yes" required> قوانین رزرو را خوانده‌ام و می‌پذیرم.</label>
+    </div>
+    {% endif %}
+    <button type="submit" class="btn-primary w-full">{% if solo_booking %}ثبت درخواست رزرو{% else %}ثبت نوبت{% endif %}</button>
   </form>
 </div>
 {% endblock %}

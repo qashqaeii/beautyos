@@ -1,0 +1,9 @@
+{% load format_tags inventory_tags %}
+<div class="text-xs text-ink-secondary" style="font-weight:400;white-space:normal;overflow-wrap:anywhere;margin-block:4px">
+{% with suggestion=item.purchase_suggestion %}
+  {% if suggestion.reason == 'set_minimum' %}برای پیشنهاد خرید، حداقل موجودی را تعیین کنید.
+  {% elif suggestion.reason == 'check_stock' %}ابتدا موجودی منفی را بررسی کنید.
+  {% else %}خرید پیشنهادی: {{ suggestion.quantity|fa_qty }} {{ item.unit }} · {% if suggestion.estimated_cost != None %}{{ suggestion.estimated_cost|fa_money }} تومان{% else %}قیمت خرید نامشخص{% endif %}
+  {% endif %}
+{% endwith %}
+</div>

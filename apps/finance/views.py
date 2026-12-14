@@ -182,6 +182,10 @@ def _finance_overview_context(
     from django.utils import timezone
     cash_close_record = CashClose.scoped(request.salon).filter(day=range_ctx["selected_day"]).first() if tab == "cash" else None
     dashboard = finance_dashboard(request.salon, range_ctx) if tab in ("income", "cash", "debts", "reports") else None
+    monthly_comparison = None
+    if tab == "reports" and range_ctx["range_key"] == "month" and dashboard["solo_finance"]:
+        from apps.finance.solo_monthly import monthly_review
+        monthly_comparison = monthly_review(request.salon, range_ctx["selected_day"])
     debt_directory = {}
     if tab == "debts":
         today = timezone.localdate()
@@ -205,7 +209,14 @@ def _finance_overview_context(
                 row["amount"] += balance
         claims = sorted(staff_claims.values(), key=lambda row: (-row["amount"], row["staff_id"]))
         claim_rows = [row for row in claims if not q or q.casefold() in row["name"].casefold()]
+        receivable_rows = []
+        receivable_page = None
+        if dashboard["solo_finance"]:
+            receivable_rows = [row for row in dashboard["all_receivables"]
+                if not q or q.casefold() in (row["appointment"].customer.full_name + " " + row["appointment"].customer.phone).casefold()]
+            receivable_page = Paginator(receivable_rows, 10).get_page(get_query.get("receivable_page", 1))
         debt_directory = {"debt_q": q, "debt_state": state, "debt_today": today,
+            "receivable_page": receivable_page,
             "debt_overdue": sum(x.balance_toman for x in overdue),
             "debt_upcoming": sum(x.balance_toman for x in upcoming),
             "debt_rows": rows, "staff_claim_rows": claim_rows, "staff_claim_total": sum(row["amount"] for row in claims), "staff_claim_count": len(claims)}
@@ -219,6 +230,7 @@ def _finance_overview_context(
         "tab": tab,
         "income": income,
         "dashboard": dashboard,
+        "monthly_comparison": monthly_comparison,
         "payments": payments,
         "cash_query": cash_query,
         "receipt_query": receipt_query,

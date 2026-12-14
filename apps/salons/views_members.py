@@ -1,4 +1,6 @@
 from django.contrib import messages
+from django.core.exceptions import PermissionDenied
+from apps.salons.entitlements import entitlements_for
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.db.models import Q
@@ -39,6 +41,8 @@ def members_home(request):
 @require_permission(P_MEMBERS_MANAGE)
 @require_POST
 def invite_create(request):
+    if entitlements_for(request.salon).is_solo:
+        raise PermissionDenied("افزودن عضو دائمی در پلن متخصص مستقل ممکن نیست.")
     form = InviteMemberForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         try:
@@ -71,6 +75,8 @@ def invite_cancel(request, pk):
 @require_permission(P_MEMBERS_MANAGE)
 @require_POST
 def toggle_staff_manage(request, pk):
+    if entitlements_for(request.salon).is_solo:
+        raise PermissionDenied("تغییر اختیارات تیم در این پلن ممکن نیست.")
     membership = get_object_or_404(SalonMembership, pk=pk, salon=request.salon, is_active=True)
     if membership.role != SalonMembership.Role.RECEPTIONIST:
         messages.error(request, "فقط برای منشی قابل تنظیم است.")

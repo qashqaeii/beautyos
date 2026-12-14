@@ -938,7 +938,7 @@ body.theme-app .luna-modal-root .luna-modal .inventory-create-modal__foot {
 /* Payment dialog is not a service editor: prevent service-only paired field
    rules from affecting the finance workflow. */
 body.theme-app .luna-modal-root .luna-modal--payment {
-  --modal-max-width:560px;
+  --modal-max-width:520px;
 }
 body.theme-app .luna-modal-root .luna-modal--payment .finance-payment-form--modal {
   min-width:0;
@@ -1315,9 +1315,9 @@ body.theme-app .luna-modal--payment #finance-payment-create-form .finance-paymen
 /* Payment dialog: give its content the same visual grammar as shared dialogs.
    Previous payment overrides only changed widths and left service-card visuals unset. */
 body.theme-app .luna-modal-root .luna-modal--payment {
-  --modal-max-width:600px;
-  width:min(600px,calc(100vw - 32px));
-  max-width:calc(100vw - 32px);
+  --modal-max-width:520px;
+  width:min(520px,calc(100vw - 32px));
+  max-width:min(520px,calc(100vw - 32px));
 }
 body.theme-app .luna-modal-root .luna-modal--payment .inventory-create-modal__scroll {
   padding:14px 16px;
@@ -1392,9 +1392,9 @@ body.theme-app .luna-modal-root .luna-modal--payment #finance-payment-create-for
 
 /* Expense dialog: match the shared service/payment modal visual system. */
 body.theme-app .luna-modal-root .luna-modal--expense {
-  --modal-max-width:600px;
-  width:min(600px,calc(100vw - 32px));
-  max-width:calc(100vw - 32px);
+  --modal-max-width:520px;
+  width:min(520px,calc(100vw - 32px));
+  max-width:min(520px,calc(100vw - 32px));
 }
 body.theme-app .luna-modal-root .luna-modal--expense .inventory-create-modal__scroll {
   min-width:0;
@@ -1459,9 +1459,9 @@ body.theme-app .luna-modal-root .luna-modal--expense #expense-create-form :is(.s
 
 /* Shared booking modal: compact two-column editorial form, one control per field. */
 body.theme-app .luna-modal-root .luna-modal.appointment-booking-modal {
-  --modal-max-width:740px;
-  width:min(740px,calc(100vw - 32px));
-  max-width:calc(100vw - 32px);
+  --modal-max-width:620px;
+  width:min(620px,calc(100vw - 32px));
+  max-width:min(620px,calc(100vw - 32px));
   max-height:min(90dvh,780px);
 }
 body.theme-app .luna-modal.appointment-booking-modal .appt-booking-modal__primary-pair {
@@ -1510,6 +1510,8 @@ body.theme-app .luna-modal-root .luna-modal.appointment-booking-modal .appt-book
 body.theme-app .luna-modal-root .luna-modal.appointment-booking-modal {
   --booking-control-height:40px;
   --modal-max-width:620px!important;
+  width:min(620px,calc(100vw - 20px));
+  max-width:min(620px,calc(100vw - 20px));
   max-height:min(84dvh,560px);
 }
 body.theme-app .luna-modal-root .appointment-booking-modal .inventory-create-modal__scroll {
@@ -1581,3 +1583,26 @@ body.theme-app .luna-modal-root .appointment-booking-modal .inventory-create-mod
 body.theme-app .luna-modal-root .appointment-booking-modal .inventory-create-modal__form {min-height:0;min-width:0;display:flex;flex-direction:column;flex:1 1 auto;}
 body.theme-app .luna-modal-root .appointment-booking-modal .inventory-create-modal__scroll {min-height:0;min-width:0;flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;}
 @media(max-width:639px){body.theme-app .luna-modal-root .luna-modal.appointment-booking-modal {max-height:92dvh;}}
+
+/* Preserve the localized label as the touch target, not its hidden file input. */
+body.theme-app .luna-modal-root .luna-modal :is(.customer-form-file__btn,.service-form-file__btn)>input[type=file]{min-width:0!important;min-height:0!important;width:1px!important;height:1px!important;inline-size:1px!important;block-size:1px!important;max-width:1px!important;max-height:1px!important;}
+
+/* Shared financial dialog limits: keep the footer outside the scrollable form body. */
+body.theme-app .luna-modal-root .luna-modal:is(.luna-modal--payment,.luna-modal--expense){width:min(520px,calc(100vw - 20px));max-width:min(520px,calc(100vw - 20px));max-height:min(84dvh,560px);}
+body.theme-app .luna-modal-root .luna-modal:is(.luna-modal--payment,.luna-modal--expense) .inventory-create-modal__form{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;min-width:0;}
+body.theme-app .luna-modal-root .luna-modal:is(.luna-modal--payment,.luna-modal--expense) .inventory-create-modal__scroll{flex:1 1 auto;min-height:0;min-width:0;overflow-y:auto;overscroll-behavior:contain;}
+body.theme-app .luna-modal-root .luna-modal:is(.luna-modal--payment,.luna-modal--expense) .inventory-create-modal__foot{flex:none;}
+@media(max-width:639px){body.theme-app .luna-modal-root .luna-modal:is(.luna-modal--payment,.luna-modal--expense){max-height:92dvh;}}
+
+
+/* Solo: preserve the shared modal header/footer and keep inputs reachable on touch screens. */
+@media(max-width:639px){
+ body.theme-app:has(.solo-workspace-shell) .luna-modal-root .luna-modal{max-width:calc(100vw - 20px);max-height:calc(100dvh - 24px - env(safe-area-inset-bottom,0px))}
+ body.theme-app:has(.solo-workspace-shell) .luna-modal-root .inventory-create-modal__form{min-height:0;min-width:0}
+ body.theme-app:has(.solo-workspace-shell) .luna-modal-root .inventory-create-modal__scroll{min-width:0;min-height:0;overscroll-behavior:contain;scroll-padding-block:12px}
+ body.theme-app:has(.solo-workspace-shell) .luna-modal-root .inventory-create-modal__foot{flex-wrap:wrap;gap:8px}
+ body.theme-app:has(.solo-workspace-shell) .luna-modal-root .inventory-create-modal__foot :is(.btn-primary,.btn-secondary){min-height:44px;height:auto;white-space:normal;min-width:0}
+ body.theme-app:has(.solo-workspace-shell) .luna-modal-root .luna-modal .jalali-date__calendar-btn{min-width:44px;min-height:44px}
+ body.theme-app:has(.solo-workspace-shell) .luna-modal-root .luna-modal .jalali-date__control{min-width:0}
+ body.theme-app:has(.solo-workspace-shell) .luna-modal-root .luna-modal :is(input.input-field:not([type=hidden]):not([type=file]),textarea.input-field,select.input-field:not(.appt-choice-native)){font-size:16px;min-width:0;max-width:100%}
+}

@@ -1,33 +1,42 @@
 {% load format_tags l10n %}
 {% if tab != 'cash' %}
 <section class="fin-summary-grid" aria-label="خلاصه مالی">
-  <article class="fin-kpi fin-kpi--primary"><div><span>درآمد کل</span><i data-lucide="trending-up" aria-hidden="true"></i></div><strong><bdi>{{ dashboard.total_earned|fa_money }}</bdi></strong><small>تومان · خدمات، کالا و اجاره</small></article>
+  {% if dashboard.solo_finance %}
+  <article class="fin-kpi fin-kpi--primary"><div><span>درآمد تحقق‌یافته</span><i data-lucide="trending-up" aria-hidden="true"></i></div><strong><bdi>{{ dashboard.total_earned|fa_money }}</bdi></strong><small>تومان · ارزش درآمد ثبت‌شده در بازه</small></article>
+  <article class="fin-kpi"><div><span>خالص دریافتی مشتریان</span><i data-lucide="wallet" aria-hidden="true"></i></div><strong><bdi>{{ dashboard.net_received|fa_money }}</bdi></strong><small>تومان · دریافتی پس از استرداد</small></article>
+  <article class="fin-kpi"><div><span>هزینه عملیاتی</span><i data-lucide="layers" aria-hidden="true"></i></div><strong><bdi>{{ dashboard.other_cost|add:dashboard.specialist_cost|fa_money }}</bdi></strong><small>تومان · هزینه عمومی، بهای مستقیم و همکاری</small></article>
+  <article class="fin-kpi"><div><span>سود عملیاتی برآوردی</span><i data-lucide="sprout" class="{% if dashboard.operating_estimate >= 0 %}fin-success{% endif %}" aria-hidden="true"></i></div><strong><bdi>{{ dashboard.operating_estimate|fa_money }}</bdi></strong><small>تومان · درآمد منهای هزینه عملیاتی</small></article>
+  {% else %}
+  <article class="fin-kpi fin-kpi--primary"><div><span>درآمد کل</span><i data-lucide="trending-up" aria-hidden="true"></i></div><strong><bdi>{{ dashboard.total_earned|fa_money }}</bdi></strong><small>تومان · خدمات، کالا{% if not dashboard.solo_finance or dashboard.rent_total %} و اجاره{% endif %}</small></article>
   <article class="fin-kpi"><div><span>هزینه‌ها</span><i data-lucide="layers" aria-hidden="true"></i></div><strong><bdi>{{ dashboard.other_cost|fa_money }}</bdi></strong><small>تومان · هزینه عمومی و بهای مستقیم</small></article>
-  {% if dashboard.show_staff_cost %}<article class="fin-kpi"><div><span>سهم متخصصان</span><i data-lucide="users-round" aria-hidden="true"></i></div><strong><bdi>{{ dashboard.specialist_cost|fa_money }}</bdi></strong><small>تومان · پورسانت و حقوق</small></article>{% endif %}
+  {% if dashboard.show_staff_cost %}<article class="fin-kpi"><div><span>{% if dashboard.solo_finance %}هزینه همکاری{% else %}سهم متخصصان{% endif %}</span><i data-lucide="users-round" aria-hidden="true"></i></div><strong><bdi>{{ dashboard.specialist_cost|fa_money }}</bdi></strong><small>تومان · {% if dashboard.solo_finance %}هزینه همکاری ثبت‌شده{% else %}پورسانت و حقوق{% endif %}</small></article>{% endif %}
   <article class="fin-kpi"><div><span>سود عملیاتی برآوردی</span><i data-lucide="sprout" class="fin-success" aria-hidden="true"></i></div><strong><bdi>{{ dashboard.operating_estimate|fa_money }}</bdi></strong><small>تومان · {% if dashboard.solo_finance and not dashboard.show_staff_cost %}پس از هزینه‌های عمومی و بهای مستقیم{% else %}پس از هزینه، حقوق و بهای مستقیم{% endif %}</small></article>
+  {% endif %}
 </section>
 {% endif %}
 {% if tab != 'cash' %}
 <section class="fin-insights-grid fin-insights-grid--minimal" aria-label="روند و ترکیب دریافتی">
   <article class="fin-panel fin-insight-panel--trend">
-    <header class="fin-panel-head"><h2><i data-lucide="chart-no-axes-combined" aria-hidden="true"></i>روند دریافتی و هزینه</h2><span class="fin-legend"><span><i></i>دریافتی</span><span><i></i>هزینه</span></span></header>
+    <header class="fin-panel-head"><h2><i data-lucide="chart-no-axes-combined" aria-hidden="true"></i>روند دریافتی و هزینه</h2><span class="fin-legend"><span><i></i>{% if dashboard.solo_finance %}دریافتی ناخالص{% else %}دریافتی{% endif %}</span><span><i></i>هزینه</span>{% if dashboard.solo_finance %}<span><i style="background:#805849"></i>استرداد</span>{% endif %}</span></header>
     {% if dashboard.chart.has_data %}
-    <div class="fin-trend" role="img" aria-label="نمودار دریافتی و هزینه ثبت‌شده در بازه انتخابی">
+    <div class="fin-trend" role="img" aria-label="نمودار دریافتی، هزینه ثبت‌شده{% if dashboard.solo_finance %} و استرداد{% endif %} در بازه انتخابی">
       <svg viewBox="0 0 400 132" aria-hidden="true" preserveAspectRatio="none">
         <g stroke="#eadfd8" stroke-width="1" stroke-dasharray="3 3"><path d="M15 18H385 M15 52H385 M15 86H385 M15 120H385"/></g>
         <polygon points="{{ dashboard.chart.received_area }}" fill="#9d726e" opacity=".11"/>
         <polyline points="{{ dashboard.chart.expense_points }}" fill="none" stroke="#d4a697" stroke-width="2.2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
         <polyline points="{{ dashboard.chart.received_points }}" fill="none" stroke="#91615d" stroke-width="2.2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+        {% if dashboard.solo_finance %}<polyline points="{{ dashboard.chart.refund_points }}" fill="none" stroke="#805849" stroke-dasharray="5 3" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>{% endif %}
         {% for row in dashboard.chart.rows %}
         <circle cx="{{ row.x|unlocalize }}" cy="{{ row.received_y|unlocalize }}" r="3" fill="#91615d"><title>{{ row.day|fa_jalali }}: {{ row.received|fa_money }} تومان</title></circle>
         <circle cx="{{ row.x|unlocalize }}" cy="{{ row.expense_y|unlocalize }}" r="3" fill="#d4a697"><title>{{ row.day|fa_jalali }}: {{ row.expense|fa_money }} تومان</title></circle>
+        {% if dashboard.solo_finance %}<circle cx="{{ row.x|unlocalize }}" cy="{{ row.refund_y|unlocalize }}" r="3" fill="#805849"><title>{{ row.day|fa_jalali }} تا {{ row.end|fa_jalali }} · استرداد {{ row.refunded|fa_money }} تومان</title></circle>{% endif %}
         {% endfor %}
       </svg>
       <div class="fin-trend-labels" dir="ltr">{% for row in dashboard.chart.rows %}<small title="{{ row.day|fa_jalali }} تا {{ row.end|fa_jalali }}">{{ row.day|fa_jalali }}</small>{% endfor %}</div>
     </div>
-    <details class="fin-chart-details"><summary>مقادیر نمودار</summary>{% for row in dashboard.chart.rows %}<div class="fin-line"><span>{{ row.day|fa_jalali }} تا {{ row.end|fa_jalali }}</span><bdi>{{ row.received|fa_money }} / {{ row.expense|fa_money }}</bdi></div>{% endfor %}</details>
+    <details class="fin-chart-details"><summary>مقادیر نمودار</summary>{% for row in dashboard.chart.rows %}<div class="fin-line"><span>{{ row.day|fa_jalali }} تا {{ row.end|fa_jalali }}</span>{% if dashboard.solo_finance %}<div class="text-sm"><div>دریافتی: <bdi>{{ row.received|fa_money }}</bdi></div><div>استرداد: <bdi>{{ row.refunded|fa_money }}</bdi></div><div>خالص دریافتی: <bdi>{{ row.net_received|fa_money }}</bdi></div><div>هزینه ثبت‌شده: <bdi>{{ row.expense|fa_money }}</bdi></div></div>{% else %}<bdi>{{ row.received|fa_money }} / {{ row.expense|fa_money }}</bdi>{% endif %}</div>{% endfor %}</details>
     {% else %}<div class="fin-empty"><i data-lucide="chart-no-axes-combined" aria-hidden="true"></i><span>هنوز گردش مالی ثبت نشده است.</span></div>{% endif %}
-    <details class="fin-insight-caveat"><summary>درباره نمودار</summary><p class="fin-muted">مقایسه دریافتی‌های مشتریان با هزینه‌های ثبت‌شده؛ نه سود حسابداری.</p></details>
+    <details class="fin-insight-caveat"><summary>درباره نمودار</summary><p class="fin-muted">{% if dashboard.solo_finance %}دریافتی و استرداد بر اساس تاریخ ثبت سند و هزینه بر اساس تاریخ هزینه است. این نمودار تمام گردش حساب‌های بانکی، فروش پکیج و پرداخت تعهدات را پوشش نمی‌دهد و معادل سود یا مانده نقدی نیست.{% else %}مقایسه دریافتی‌های مشتریان با هزینه‌های ثبت‌شده؛ نه سود حسابداری.{% endif %}</p></details>
   </article>
   <article class="fin-panel fin-insight-panel--mix">
     {% if tab != 'cash' %}
@@ -38,6 +47,7 @@
       </div>
       <div class="fin-method-list">{% for item in dashboard.revenue_mix %}<div class="fin-line"><span><i class="fin-dot fin-method-{{ forloop.counter }}"></i>{{ item.name }}</span><bdi>{{ item.amount|fa_money }}</bdi></div>{% endfor %}</div>
     </div>
+    {% if dashboard.solo_finance %}<div class="fin-line"><span>دریافتی ناخالص مشتریان</span><bdi>{{ dashboard.received|fa_money }} تومان</bdi></div><div class="fin-line"><span>استرداد در بازه</span><bdi>{{ dashboard.refunded|fa_money }} تومان</bdi></div>{% endif %}
     <div class="fin-line"><span>خالص دریافتی مشتریان</span><bdi>{{ dashboard.net_received|fa_money }} تومان</bdi></div>
     <details class="fin-insight-caveat"><summary>توضیح محاسبه</summary><p class="fin-muted">درآمد تحقق‌یافته با دریافتی یکسان نیست. در صورت خالص درآمد منفی نمودار حلقه‌ای بدون سهم نمایش داده می‌شود.</p></details>
     {% else %}
@@ -66,8 +76,8 @@
       <div class="fin-line fin-balance-item"><span>مطالبات خدمات انجام‌شده</span><bdi>{{ dashboard.receivable_total|fa_money }} تومان</bdi></div>
       <div class="fin-line fin-balance-item"><span>بدهی باز سالن</span><bdi>{{ dashboard.debt_total|fa_money }} تومان</bdi></div>
       {% if dashboard.show_staff_cost %}<div class="fin-line fin-balance-item">{% if can_settle_commission %}<a href="{% url 'finance:overview' %}?tab=commissions">مانده سهم متخصصان</a>{% else %}<span>مانده سهم متخصصان</span>{% endif %}<bdi>{{ dashboard.staff_due_total|fa_money }} تومان</bdi></div>{% endif %}
-      <div class="fin-line fin-balance-item"><span>حقوق ثبت‌شده در بازه</span><bdi>{{ dashboard.salary_total|fa_money }} تومان</bdi></div>
-      <div class="fin-line fin-balance-item"><span>اجاره جایگاه ثبت‌شده</span><bdi>{{ dashboard.rent_total|fa_money }} تومان</bdi></div>
+      {% if not dashboard.solo_finance or dashboard.salary_total %}<div class="fin-line fin-balance-item"><span>حقوق ثبت‌شده در بازه</span><bdi>{{ dashboard.salary_total|fa_money }} تومان</bdi></div>{% endif %}
+      {% if not dashboard.solo_finance or dashboard.rent_total %}<div class="fin-line fin-balance-item"><span>اجاره جایگاه ثبت‌شده</span><bdi>{{ dashboard.rent_total|fa_money }} تومان</bdi></div>{% endif %}
       {% if can_manage_expenses %}<div class="fin-line fin-balance-item fin-balance-item--link"><a href="{% url 'finance:recurring' %}">هزینه‌های دوره‌ای سررسیدشده</a><bdi>{{ dashboard.recurring_due|fa_num }}</bdi></div>{% endif %}
       <div class="fin-line fin-balance-item"><span>خالص فروش محصولات</span><bdi>{{ dashboard.product_revenue|fa_money }} تومان</bdi></div>
       <div class="fin-line fin-balance-item"><span>فروش پکیج ثبت‌شده در بازه</span><bdi>{{ dashboard.package_sales|fa_money }} تومان</bdi></div>
@@ -76,22 +86,77 @@
 </section>
 {% endif %}
 {% if tab == 'reports' %}
+{% if dashboard.solo_finance and range_key == 'month' %}
+<section class="fin-panel" aria-labelledby="solo-monthly-review-title">
+  <header class="fin-panel-head"><h2 id="solo-monthly-review-title"><i data-lucide="calendar-range" aria-hidden="true"></i>مقایسه مالی ماهانه</h2></header>
+  {% if monthly_comparison %}
+    <p class="fin-muted">بازه انتخابی: {{ monthly_comparison.current_label|persian_digits }} · بازه مقایسه: {{ monthly_comparison.previous_label|persian_digits }}</p>
+    {% if monthly_comparison.partial %}<p class="fin-muted">فقط روزهای کامل و هم‌تعداد دو ماه مقایسه شده‌اند؛ امروز در محاسبه نیست.</p>{% endif %}
+    <div class="fin-balance-grid">
+    {% for metric in monthly_comparison.rows %}
+      <article class="fin-panel">
+        <h3>{{ metric.label }}</h3>
+        <div class="fin-line"><span>بازه انتخابی</span><bdi>{{ metric.current|fa_money }} تومان</bdi></div>
+        <div class="fin-line"><span>بازه قبل</span><bdi>{{ metric.previous|fa_money }} تومان</bdi></div>
+        <div class="fin-line"><span>اختلاف</span><bdi>{{ metric.difference|fa_money }} تومان</bdi></div>
+        {% if metric.percent != None %}<div class="fin-line"><span>تغییر نسبت به قبل</span><bdi>{{ metric.percent|fa_num }}٪</bdi></div>{% endif %}
+      </article>
+    {% endfor %}
+    </div>
+    <p class="fin-muted">درصد تغییر فقط برای مبنای مثبت نمایش داده می‌شود. افزایش هزینه لزوماً مطلوب نیست. این گزارش بر اساس اسناد فعلی است، نه صورت مالی قطعی پایان ماه.</p>
+  {% else %}
+    <div class="fin-empty">هنوز روز کامل قابل مقایسه‌ای در این ماه وجود ندارد.</div>
+  {% endif %}
+</section>
+{% endif %}
 <section class="fin-panel">
   <header class="fin-panel-head"><h2><i data-lucide="scissors" aria-hidden="true"></i>عملکرد خدمات</h2><a href="{% url 'finance:export_report' %}?range={{ range_key }}&amp;day={{ selected_day|date:'Y-m-d' }}">خروجی اکسل (CSV)</a></header>
-  <p class="fin-muted">سهم باقی‌مانده هر خدمت پس از پورسانت و مواد مصرف ثبت‌شده، پیش از هزینه عمومی. فروش پکیج در لحظه فروش درآمد خدمات محسوب نمی‌شود.</p>
-  <div class="fin-report-table">
+  <p class="fin-muted">سهم باقی‌مانده هر خدمت پس از {% if dashboard.show_staff_cost %}پورسانت و {% endif %}مواد مصرف ثبت‌شده، پیش از هزینه عمومی. فروش پکیج در لحظه فروش درآمد خدمات محسوب نمی‌شود.</p>
+  {% if dashboard.solo_finance %}<p class="fin-muted">شاخص ساعتی از فاصله شروع و پایان برنامه‌ریزی‌شده نوبت محاسبه می‌شود، نه زمان واقعی کار. مانده مستقیم شامل اجاره، مالیات، هزینه عمومی و مواد ثبت‌نشده نیست.</p>{% endif %}
+  {% if dashboard.solo_finance and dashboard.service_completed_count %}
+  <div class="fin-balance-grid" aria-label="خلاصه ثبت مواد خدمات">
+    <div class="fin-line"><span>بهای مواد نوبت‌های تکمیل‌شده این بازه</span><bdi>{{ dashboard.service_material_total|fa_money }} تومان</bdi></div>
+    <div class="fin-line"><span>مراجعات دارای ثبت معتبر مواد</span><bdi>{{ dashboard.service_material_recorded_count|fa_num }} از {{ dashboard.service_completed_count|fa_num }}</bdi></div>
+    {% if dashboard.service_negative_contribution_count %}<div class="fin-line"><span>خدمات با مانده مستقیم منفی</span><bdi>{{ dashboard.service_negative_contribution_count|fa_num }}</bdi></div>{% endif %}
+  </div>
+  <p class="fin-muted">پوشش ثبت مواد، تعداد مراجعات دارای حداقل یک ثبت با بهای معتبر است؛ تضمین کامل بودن هزینه‌ها نیست. برخی خدمات ممکن است اصلاً ماده مصرفی نداشته باشند. بهای مواد نوبت‌های تکمیل‌شده بر اساس نوبت گزارش می‌شود و ممکن است با بهای مصرف ثبت‌شده در تاریخ بازه متفاوت باشد.</p>
+  {% endif %}
+  <div class="{% if dashboard.solo_finance %}space-y-3{% else %}fin-report-table{% endif %}">
   {% for row in dashboard.service_rows %}
+    {% if dashboard.solo_finance %}
+    <article class="fin-panel" aria-label="{{ row.name }}">
+      <header class="fin-panel-head"><h3>{{ row.name }}</h3><span class="fin-muted">{{ row.count|fa_num }} خدمت</span></header>
+      <div class="fin-balance-grid">
+        <div class="fin-line"><span>درآمد</span><bdi>{{ row.revenue|fa_money }} تومان</bdi></div>
+        <div class="fin-line"><span>میانگین درآمد هر مراجعه</span><bdi>{{ row.average_revenue|fa_money }} تومان</bdi></div>
+        <div class="fin-line"><span>مواد ثبت‌شده</span><bdi>{{ row.materials|fa_money }} تومان</bdi></div>
+        <div class="fin-line"><span>درآمد پس از مواد ثبت‌شده</span><bdi>{{ row.after_materials|fa_money }} تومان</bdi></div>
+        <div class="fin-line"><span>نسبت بهای مواد به درآمد</span><bdi>{% if row.material_cost_share != None %}{{ row.material_cost_share|fa_num }}٪{% else %}—{% endif %}</bdi></div>
+        <div class="fin-line"><span>میانگین بهای مواد در مراجعات دارای ثبت معتبر</span><bdi>{% if row.average_recorded_material_cost != None %}{{ row.average_recorded_material_cost|fa_money }} تومان{% else %}—{% endif %}</bdi></div>
+        <div class="fin-line"><span>مراجعات دارای ثبت معتبر مواد</span><bdi>{{ row.material_recorded_count|fa_num }} از {{ row.count|fa_num }} ({{ row.material_coverage_percent|fa_num }}٪)</bdi></div>
+        {% if row.commission %}<div class="fin-line"><span>سهم همکاری</span><bdi>{{ row.commission|fa_money }} تومان</bdi></div>{% endif %}
+        <div class="fin-line"><span>مانده مستقیم</span><bdi>{{ row.contribution|fa_money }} تومان</bdi></div>
+        <div class="fin-line"><span>حاشیه مانده مستقیم</span><bdi>{% if row.contribution_margin != None %}{{ row.contribution_margin|fa_num }}٪{% else %}—{% endif %}</bdi></div>
+        <div class="fin-line"><span>درآمد هر ساعت برنامه‌ریزی‌شده</span><bdi>{% if row.revenue_per_hour != None %}{{ row.revenue_per_hour|fa_money }} تومان{% else %}—{% endif %}</bdi></div>
+        <div class="fin-line"><span>مانده مستقیم هر ساعت</span><bdi>{% if row.contribution_per_hour != None %}{{ row.contribution_per_hour|fa_money }} تومان{% else %}—{% endif %}</bdi></div>
+      </div>
+      {% if row.contribution < 0 %}<p class="fin-muted">هزینه مستقیم ثبت‌شده از درآمد این خدمت بیشتر است؛ قیمت و مصرف مواد را بررسی کنید.</p>{% endif %}
+      {% if row.material_unrecorded_count %}<p class="fin-muted">{{ row.material_unrecorded_count|fa_num }} مراجعه بدون ثبت معتبر مواد؛ مانده مستقیم سود قطعی نیست.</p>{% endif %}
+      {% if row.timed_count != row.count %}<p class="fin-muted">شاخص ساعتی بر اساس {{ row.timed_count|fa_num }} مراجعه دارای مدت معتبر محاسبه شده است.</p>{% endif %}
+    </article>
+    {% else %}
     <div class="fin-report-row"><strong>{{ row.name }}</strong><span>{{ row.count|fa_num }} خدمت</span><span>درآمد <bdi>{{ row.revenue|fa_money }}</bdi></span>{% if dashboard.show_staff_cost %}<span>سهم متخصص <bdi>{{ row.commission|fa_money }}</bdi></span>{% endif %}<span>مواد <bdi>{{ row.materials|fa_money }}</bdi></span><span>مانده <bdi>{{ row.contribution|fa_money }}</bdi> تومان</span></div>
+    {% endif %}
   {% empty %}<div class="fin-empty">خدمت انجام‌شده‌ای در این بازه ثبت نشده است.</div>{% endfor %}
   </div>
   <div class="fin-line"><span>خالص فروش محصولات</span><bdi>{{ dashboard.product_revenue|fa_money }} تومان</bdi></div>
-  <div class="fin-line"><span>حقوق ماهانه (در آغاز ماه)</span><bdi>{{ dashboard.salary_total|fa_money }} تومان</bdi></div>
-  <div class="fin-line"><span>اجاره جایگاه (در آغاز ماه)</span><bdi>{{ dashboard.rent_total|fa_money }} تومان</bdi></div>
+  {% if not dashboard.solo_finance or dashboard.salary_total %}<div class="fin-line"><span>حقوق ماهانه (در آغاز ماه)</span><bdi>{{ dashboard.salary_total|fa_money }} تومان</bdi></div>{% endif %}
+  {% if not dashboard.solo_finance or dashboard.rent_total %}<div class="fin-line"><span>اجاره جایگاه ثبت‌شده در بازه</span><bdi>{{ dashboard.rent_total|fa_money }} تومان</bdi></div>{% endif %}
   <div class="fin-line"><span>هزینه عمومی</span><bdi>{{ dashboard.general_expenses|fa_money }} تومان</bdi></div>
   <div class="fin-line"><span>بهای خالص کالای فروش‌رفته</span><bdi>{{ dashboard.product_cost|fa_money }} تومان</bdi></div>
   <div class="fin-line"><span>بهای مواد مصرف‌شده در بازه</span><bdi>{{ dashboard.material_total|fa_money }} تومان</bdi></div>
   <div class="fin-line"><span>خرید موجودی (خارج از هزینه عملیاتی)</span><bdi>{{ dashboard.inventory_purchases|fa_money }} تومان</bdi></div>
   {% if can_manage_expenses %}<div class="fin-line"><a href="{% url 'finance:materials' %}">ثبت بهای مواد و مصرف خدمات</a></div>{% endif %}
-  <p class="fin-muted">خرید موجودی را در دسته خرید موجودی انبار ثبت کنید، نه مواد مصرفی؛ هزینه مواد هنگام مصرف محاسبه می‌شود. حقوق تعریف‌شده در قرارداد را دوباره در هزینه عمومی وارد نکنید. برآورد مالیات، استهلاک و مواد ثبت‌نشده را پوشش نمی‌دهد.</p>
+  <p class="fin-muted">خرید موجودی را در دسته خرید موجودی انبار ثبت کنید، نه مواد مصرفی؛ هزینه مواد هنگام مصرف محاسبه می‌شود. {% if not dashboard.solo_finance or dashboard.salary_total %}حقوق تعریف‌شده در قرارداد را دوباره در هزینه عمومی وارد نکنید. {% endif %} برآورد مالیات، استهلاک و مواد ثبت‌نشده را پوشش نمی‌دهد.</p>
 </section>
 {% endif %}

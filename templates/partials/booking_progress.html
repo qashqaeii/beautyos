@@ -1,3 +1,15 @@
+{% if solo_booking %}
+<div class="editorial-booking-progress">
+  <p class="editorial-booking-progress__caption">مرحله {% if step == 1 %}۱{% elif step == 3 %}۲{% elif step == 4 %}۳{% elif step == 5 %}۴{% else %}۵{% endif %} از ۵</p>
+  <ol class="booking-stepper solo-booking-stepper" aria-label="مراحل رزرو نوبت" style="grid-template-columns:repeat(5,minmax(0,1fr))">
+    <li class="{% if step >= 1 %}is-active{% endif %}{% if step == 1 %} is-current{% endif %}" {% if step == 1 %}aria-current="step"{% endif %}><span class="editorial-step-index" aria-hidden="true">۱</span><span>خدمت</span></li>
+    <li class="{% if step >= 3 %}is-active{% endif %}{% if step == 3 %} is-current{% endif %}" {% if step == 3 %}aria-current="step"{% endif %}><span class="editorial-step-index" aria-hidden="true">۲</span><span>زمان</span></li>
+    <li class="{% if step >= 4 %}is-active{% endif %}{% if step == 4 %} is-current{% endif %}" {% if step == 4 %}aria-current="step"{% endif %}><span class="editorial-step-index" aria-hidden="true">۳</span><span>اطلاعات</span></li>
+    <li class="{% if step >= 5 %}is-active{% endif %}{% if step == 5 %} is-current{% endif %}" {% if step == 5 %}aria-current="step"{% endif %}><span class="editorial-step-index" aria-hidden="true">۴</span><span>موبایل</span></li>
+    <li class="{% if step >= 6 %}is-active{% endif %}{% if step == 6 %} is-current{% endif %}" {% if step == 6 %}aria-current="step"{% endif %}><span class="editorial-step-index" aria-hidden="true">۵</span><span>تأیید</span></li>
+  </ol>
+</div>
+{% else %}
 {% with step=step|default:1 %}
 <div class="editorial-booking-progress">
   <p class="editorial-booking-progress__caption">مرحله {{ step }} از ۶</p>
@@ -11,3 +23,5 @@
   </ol>
 </div>
 {% endwith %}
+
+{% endif %}

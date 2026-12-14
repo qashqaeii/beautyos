@@ -22,6 +22,7 @@ def test_wizard_step1_renders_public_shell(client):
     assert "آرایشگاه مردانه" not in html
     assert "سالن ترکیبی" not in html
     assert 'name="name"' in html
+    assert "سالن زیبایی شخصی" in html and "سالن زیبایی تیمی" in html
 
 
 @pytest.mark.django_db
@@ -33,7 +34,7 @@ def test_wizard_full_flow_creates_salon_and_completes(client):
 
     r1 = client.post(
         reverse("salons_onboarding:wizard", kwargs={"step": 1}),
-        {"name": "سالن تست"},
+        {"name": "سالن تست", "workspace_tier": "salon"},
     )
     assert r1.status_code == 302
     assert r1.url.endswith("/onboarding/wizard/2/")
@@ -116,12 +117,12 @@ def test_wizard_step_one_accepts_name_only_and_rejects_legacy_type(client):
     user = User.objects.create_user(phone="+989121000131", full_name="مدیر سالن")
     client.force_login(user)
     first = reverse("salons_onboarding:wizard", kwargs={"step": 1})
-    response = client.post(first, {"name": "  سالن زیبایی نورا  "})
+    response = client.post(first, {"name": "  سالن زیبایی نورا  ", "workspace_tier": "salon"})
     assert response.status_code == 302
     assert response.url == reverse("salons_onboarding:wizard", kwargs={"step": 2})
     assert client.session[ow.SESSION_SALON_NAME] == "سالن زیبایی نورا"
     assert client.session[ow.SESSION_BUSINESS_TYPE] == Salon.BusinessType.BEAUTY_WOMEN
-    response = client.post(first, {"name": "سالن نورا",
+    response = client.post(first, {"name": "سالن نورا", "workspace_tier": "salon",
                                    "business_type": Salon.BusinessType.BARBER_MEN})
     assert response.status_code == 302
     assert client.session[ow.SESSION_BUSINESS_TYPE] == Salon.BusinessType.BEAUTY_WOMEN
@@ -134,7 +135,7 @@ def test_wizard_persian_name_has_valid_public_slug_even_if_cleared(client):
     user = User.objects.create_user(phone="+989121000132", full_name="مدیر سالن")
     client.force_login(user)
     client.post(reverse("salons_onboarding:wizard", kwargs={"step": 1}),
-                {"name": "آرایشگاه زیبایی نورا"})
+                {"name": "آرایشگاه زیبایی نورا", "workspace_tier": "salon"})
     second = reverse("salons_onboarding:wizard", kwargs={"step": 2})
     initial = client.get(second)
     assert initial.status_code == 200
@@ -203,7 +204,7 @@ def test_wizard_step_two_requires_completed_first_step_not_created_salon(client)
     assert direct.status_code == 302
     assert direct.url == step_one
 
-    advance = client.post(step_one, {"name": "سالن نورا"})
+    advance = client.post(step_one, {"name": "سالن نورا", "workspace_tier": "salon"})
     assert advance.status_code == 302
     assert advance.url == step_two
     ready = client.get(step_two)

@@ -1,4 +1,4 @@
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -55,12 +55,18 @@ def apply_movement(
     note: str = "",
     appointment=None,
 ) -> StockMovement:
-    if quantity <= 0:
-        raise ValidationError("مقدار باید مثبت باشد.")
+    try:
+        quantity = Decimal(str(quantity))
+        if not quantity.is_finite() or not Decimal("0.01") <= quantity <= Decimal("9999999999.99") or quantity != quantity.quantize(Decimal("0.01")):
+            raise ValueError
+    except (ValueError, InvalidOperation, TypeError):
+        raise ValidationError("مقدار معتبر نیست.") from None
 
     if kind not in StockMovement.Kind.values or (appointment and appointment.salon_id != salon.pk):
         raise ValidationError("نوع گردش یا نوبت معتبر نیست.")
-    locked = InventoryItem.objects.select_for_update().get(pk=item.pk, salon=salon)
+    locked = InventoryItem.objects.select_for_update().filter(pk=item.pk, salon=salon).first()
+    if locked is None:
+        raise ValidationError("کالا متعلق به این سالن نیست.")
 
     if kind == StockMovement.Kind.OUT:
         if appointment and StockMovement.objects.filter(
@@ -72,6 +78,8 @@ def apply_movement(
         locked.quantity = locked.quantity - quantity
         locked.save(update_fields=["quantity", "updated_at"])
     elif kind == StockMovement.Kind.IN:
+        if locked.quantity + quantity > Decimal("9999999999.99"):
+            raise ValidationError("موجودی از محدوده مجاز بیشتر می‌شود.")
         locked.quantity = locked.quantity + quantity
         locked.save(update_fields=["quantity", "updated_at"])
     else:
@@ -90,29 +98,23 @@ def apply_movement(
 
 def audit_inventory_consistency(*, salon=None) -> dict:
     """Read-only audit for negative stock and movement drift (informational)."""
-    from django.db.models import Sum
-
     qs = InventoryItem.objects.all() if salon is None else InventoryItem.scoped(salon)
-    negative = list(qs.filter(quantity__lt=0).values_list("pk", "name", "quantity"))
+    negative = []
     drift = []
+    # Replay in chronological order; an adjustment replaces the running balance.
     for item in qs.iterator():
-        ins = (
-            StockMovement.objects.filter(item=item, kind=StockMovement.Kind.IN).aggregate(t=Sum("quantity"))["t"]
-            or Decimal(0)
-        )
-        outs = (
-            StockMovement.objects.filter(item=item, kind=StockMovement.Kind.OUT).aggregate(t=Sum("quantity"))["t"]
-            or Decimal(0)
-        )
-        expected = ins - outs
+        if item.quantity < 0:
+            negative.append((item.pk, item.name, item.quantity))
+        expected = Decimal(0)
+        for kind, quantity in StockMovement.objects.filter(item=item, salon_id=item.salon_id).order_by("created_at", "pk").values_list("kind", "quantity").iterator():
+            if kind == StockMovement.Kind.IN:
+                expected += quantity
+            elif kind == StockMovement.Kind.OUT:
+                expected -= quantity
+            elif kind == StockMovement.Kind.ADJUST:
+                expected = quantity
         if item.quantity != expected:
-            drift.append(
-                {
-                    "item_id": item.pk,
-                    "stored": item.quantity,
-                    "from_movements": expected,
-                }
-            )
+            drift.append({"item_id": item.pk, "stored": item.quantity, "from_movements": expected})
     return {"negative_stock": negative, "quantity_drift": drift}
 
 def _validate_prices(*prices):

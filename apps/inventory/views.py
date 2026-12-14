@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.core.paginator import Paginator
+from django.db.models import F, Q
 from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -14,9 +15,13 @@ from apps.inventory.forms import (
     inventory_category_queryset,
 )
 from apps.inventory.models import InventoryCategory, InventoryItem, StockMovement
+from apps.inventory.solo_purchase import purchase_suggestion
+from apps.inventory.solo_consumption import consumption_review
+from apps.inventory.solo_forecast import stock_forecast
 from apps.inventory.services import apply_movement, create_inventory_item, update_inventory_prices
 from django.views.decorators.http import require_http_methods
 from apps.salons.decorators import salon_required
+from apps.salons.entitlements import entitlements_for
 from apps.salons.permissions_policy import P_INVENTORY_MANAGE, require_permission
 
 
@@ -43,13 +48,53 @@ def _inventory_list_context(
     query = (request.GET.get("q") or "").strip()
     category_key = request.GET.get("category", "")
     categories = inventory_category_queryset(request.salon)
-    items = list(_inventory_list_queryset(request.salon, query=query, category_key=category_key))
+    solo_inventory = entitlements_for(request.salon).is_solo
+    stock_filter = request.GET.get("stock", "") if solo_inventory else ""
+    if stock_filter not in ("", "reorder", "out", "low"):
+        stock_filter = ""
+    base = _inventory_list_queryset(request.salon, query=query, category_key=category_key)
+    out_count = base.filter(quantity__lte=0).count() if solo_inventory else 0
+    low_only_count = base.filter(quantity__gt=0, quantity__lte=F("minimum_quantity")).count() if solo_inventory else 0
+    if stock_filter == "reorder":
+        base = base.filter(Q(quantity__lte=0) | Q(quantity__gt=0, quantity__lte=F("minimum_quantity")))
+    elif stock_filter == "out":
+        base = base.filter(quantity__lte=0)
+    elif stock_filter == "low":
+        base = base.filter(quantity__gt=0, quantity__lte=F("minimum_quantity"))
+    items = list(base)
     low_count = sum(1 for i in items if i.is_low_stock or i.is_out_of_stock)
+    purchase_summary = None
+    if solo_inventory:
+        suggestions = []
+        for item in items:
+            item.purchase_suggestion = purchase_suggestion(item)
+            if item.purchase_suggestion is not None:
+                suggestions.append(item.purchase_suggestion)
+        purchase_summary = {
+            "count": len(suggestions),
+            "known_cost_count": sum(row["estimated_cost"] is not None for row in suggestions),
+            "estimated_cost": sum(row["estimated_cost"] for row in suggestions if row["estimated_cost"] is not None),
+            "missing_cost_count": sum(row["estimated_cost"] is None for row in suggestions),
+        }
+    consumption = consumption_review(request.salon, items=items) if solo_inventory else None
+    if consumption is not None:
+        for item in items:
+            item.consumption_summary = consumption["rows"].get(item.pk)
+    forecast = stock_forecast(request.salon, items=items) if solo_inventory else None
+    if forecast is not None:
+        for item in items:
+            item.stock_forecast = forecast["rows"].get(item.pk)
     pager = Paginator(items, 12).get_page(request.GET.get("page"))
     if item_form is None:
         item_form = InventoryItemCreateForm(salon=request.salon)
     return {
         "items": pager.object_list, "inventory_page": pager,
+        "solo_inventory": solo_inventory, "stock_filter": stock_filter,
+        "purchase_summary": purchase_summary,
+        "consumption": consumption,
+        "forecast": forecast,
+        "out_count": out_count, "low_only_count": low_only_count,
+        "reorder_count": out_count + low_only_count,
         "categories": categories,
         "query": query,
         "category_key": category_key,

@@ -99,6 +99,9 @@ def create_appointment(
     service = Service.scoped(salon).filter(pk=service.pk, is_active=True, is_deleted=False).first()
     if staff is None or customer is None or service is None:
         raise SchedulingError("اطلاعات رزرو دیگر معتبر نیست.")
+    if source == Appointment.Source.PUBLIC:
+        from apps.appointments.public_booking import validate_public_booking_prerequisites
+        validate_public_booking_prerequisites(salon=salon, staff=staff, service=service, start=start)
     if not staff.services.filter(pk=service.pk).exists():
         raise SchedulingError("این متخصص این خدمت را ارائه نمی‌دهد.")
     if service.duration_minutes <= 0:
@@ -178,9 +181,14 @@ def iter_day_slots(staff: StaffProfile, day: date, service_duration: int, step_m
     day_end = timezone.make_aware(datetime.combine(day, end_time), tz)
     duration = timedelta(minutes=service_duration)
 
+    busy = list(Appointment.objects.filter(
+        salon_id=staff.salon_id, staff_id=staff.pk,
+        status__in=[Appointment.Status.PENDING, Appointment.Status.CONFIRMED, Appointment.Status.CHECKED_IN],
+        start_at__lt=day_end, end_at__gt=cursor,
+    ).order_by("start_at").values_list("start_at", "end_at"))
+    now = timezone.now()
     while cursor + duration <= day_end:
         slot_end = cursor + duration
-        if cursor >= timezone.now():
-            if not has_overlap(staff.salon, staff.pk, cursor, slot_end):
-                yield cursor
+        if cursor >= now and not any(a < slot_end and b > cursor for a, b in busy):
+            yield cursor
         cursor += timedelta(minutes=step_minutes)

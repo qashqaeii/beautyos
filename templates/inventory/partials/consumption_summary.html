@@ -1,0 +1,9 @@
+{% load format_tags inventory_tags %}
+{% with usage=item.consumption_summary %}
+<div class="text-xs text-ink-secondary" style="font-weight:400;white-space:normal;overflow-wrap:anywhere;margin-block:4px">
+  مصرف ۳۰ روز: {{ usage.quantity|fa_qty }} {{ item.unit }}<br>
+  میانگین روزانه: {{ usage.daily_average|floatformat:"2u"|fa_qty }} {{ item.unit }} · {{ usage.events|fa_num }} گردش
+  {% if usage.priced_events %}<br>بهای ثبت‌شده: {{ usage.recorded_cost|fa_money }} تومان{% endif %}
+  {% if usage.unpriced_events %}<br>{{ usage.unpriced_events|fa_num }} گردش بدون بهای معتبر{% endif %}
+</div>
+{% endwith %}

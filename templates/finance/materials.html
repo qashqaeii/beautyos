@@ -1,9 +1,23 @@
-{% extends "layouts/app_shell.html" %}{% load static format_tags %}
+{% extends "layouts/app_shell.html" %}{% load static format_tags inventory_tags %}
 {% block page_title %}بهای مواد و مصرف خدمات{% endblock %}{% block page_subtitle %}اتصال انبار به گزارش سودآوری{% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="{% static 'css/luna-finance.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">{% endblock %}
 {% block content %}<div class="fin-tools-grid">
-<section class="fin-panel"><header class="fin-panel-head"><h2>بهای خرید واحد</h2><a href="{% url 'inventory:list' %}">انبار</a></header><p class="fin-muted">قیمت هر عدد، گرم یا میلی‌لیتر را متناسب با واحد کالا وارد کنید. فقط مبالغ مصرف و فروش بعدی با قیمت جدید محاسبه می‌شوند.</p><form method="post" class="fin-tools-form"><input type="hidden" name="action" value="cost">{% include "finance/partials/tool_form.html" with form=cost_form %}<button class="btn-primary">ثبت بهای واحد</button></form></section>
-<section class="fin-panel"><header class="fin-panel-head"><h2>ثبت مصرف خدمت</h2>{% if selected_appointment %}<a href="{% url 'appointments:detail' pk=selected_appointment.pk %}">بازگشت به نوبت</a>{% endif %}</header>{% if selected_appointment %}<p class="fin-muted">نوبت انتخاب‌شده: {{ selected_appointment.customer.full_name }} · {{ selected_appointment.service.name }}</p>{% endif %}<p class="fin-muted">برای نوبت پذیرش‌شده یا انجام‌شده؛ مقدار از موجودی کسر و بهای همان لحظه ثبت می‌شود.</p><form method="post" class="fin-tools-form"><input type="hidden" name="action" value="consume">{% include "finance/partials/tool_form.html" with form=consume_form %}<button class="btn-primary">ثبت مصرف</button></form></section>
-<section class="fin-panel"><header class="fin-panel-head"><h2>بهای واحد کالاها</h2></header>{% for row in items %}<div class="fin-line"><span>{{ row.name }} · {{ row.unit }}</span><bdi>{{ row.purchase_price_toman|fa_money }} تومان</bdi></div>{% empty %}<p class="fin-muted">کالایی ثبت نشده است.</p>{% endfor %}</section>
+{% if not quick_material %}<section class="fin-panel"><header class="fin-panel-head"><h2>بهای خرید واحد</h2><a href="{% url 'inventory:list' %}">انبار</a></header><p class="fin-muted">قیمت هر عدد، گرم یا میلی‌لیتر را متناسب با واحد کالا وارد کنید. فقط مبالغ مصرف و فروش بعدی با قیمت جدید محاسبه می‌شوند.</p><form method="post" class="fin-tools-form"><input type="hidden" name="action" value="cost">{% include "finance/partials/tool_form.html" with form=cost_form %}<button class="btn-primary">ثبت بهای واحد</button></form></section>{% endif %}
+<section class="fin-panel"><header class="fin-panel-head"><h2>ثبت مصرف خدمت</h2>{% if from_dashboard %}<a href="{% url 'dashboard:home' %}?day={{ selected_appointment.start_at|date:'Y-m-d' }}">بازگشت به میز کار</a>{% elif selected_appointment %}<a href="{% url 'appointments:detail' pk=selected_appointment.pk %}">بازگشت به نوبت</a>{% endif %}</header>{% if selected_appointment %}<p class="fin-muted">نوبت انتخاب‌شده: {{ selected_appointment.customer.full_name }} · {{ selected_appointment.service.name }}</p>{% endif %}<p class="fin-muted">برای نوبت پذیرش‌شده یا انجام‌شده؛ مقدار از موجودی کسر و بهای همان لحظه ثبت می‌شود.</p><form method="post" class="fin-tools-form"><input type="hidden" name="action" value="consume">{% include "finance/partials/tool_form.html" with form=consume_form %}<button class="btn-primary">ثبت مصرف</button></form></section>
+{% if quick_material %}
+<section class="fin-panel" aria-labelledby="suggested-material-title">
+<header class="fin-panel-head"><h2 id="suggested-material-title">مواد پیشنهادی این خدمت</h2><i data-lucide="package-check" aria-hidden="true"></i></header>
+<p class="fin-muted">بر اساس مصرف ثبت‌شده در خدمات مشابه طی ۹۰ روز گذشته. مقدار پیشنهادی را متناسب با مراجعه فعلی بررسی کنید؛ هیچ مصرفی خودکار ثبت نمی‌شود.</p>
+{% for row in material_suggestions %}
+<div class="fin-line" style="flex-wrap:wrap;gap:8px">
+<div style="min-width:0;flex:1 1 130px;overflow-wrap:anywhere"><strong>{{ row.item.name }}</strong><p class="fin-muted">{{ row.quantity|fa_qty }} {{ row.item.unit }} · سابقه {{ row.visit_count|fa_num }} از {{ row.sample_count|fa_num }} مراجعه</p></div>
+{% if row.available %}<a class="btn-secondary" href="{% querystring suggested_item=row.item.pk %}">انتخاب مقدار پیشنهادی</a>
+{% elif row.item.purchase_price_toman <= 0 %}<span class="fin-muted">بهای خرید ثبت نشده</span>
+{% else %}<span class="fin-muted">موجودی ناکافی برای مقدار پیشنهادی</span>{% endif %}
+</div>
+{% empty %}<p class="fin-muted">هنوز سابقه کافی برای پیشنهاد مواد این خدمت وجود ندارد یا مواد پیشنهادی قبلاً ثبت شده‌اند. ثبت دستی همچنان در دسترس است.</p>{% endfor %}
+</section>
+{% endif %}
+{% if not quick_material %}<section class="fin-panel"><header class="fin-panel-head"><h2>بهای واحد کالاها</h2></header>{% for row in items %}<div class="fin-line"><span>{{ row.name }} · {{ row.unit }}</span><bdi>{{ row.purchase_price_toman|fa_money }} تومان</bdi></div>{% empty %}<p class="fin-muted">کالایی ثبت نشده است.</p>{% endfor %}</section>
 <section class="fin-panel"><header class="fin-panel-head"><h2>مصرف‌های اخیر</h2></header>{% for row in costs %}<div class="fin-line"><span>{{ row.item_name }} · {{ row.appointment.service.name }} · {{ row.movement.quantity|fa_num }}</span><bdi>{{ row.cost_toman|fa_money }} تومان</bdi></div>{% empty %}<p class="fin-muted">مصرفی ثبت نشده است.</p>{% endfor %}</section>
-</div>{% endblock %}
+{% endif %}</div>{% endblock %}

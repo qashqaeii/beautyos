@@ -19,7 +19,7 @@ def _total(qs, field):
     return int(qs.aggregate(value=Sum(field))["value"] or 0)
 
 
-def _chart(receipts, expenses, first, last):
+def _chart(receipts, expenses, first, last, *, refunds=None):
     """Actual daily/weekly buckets on a shared zero-based scale."""
     days = max(1, (last - first).days + 1)
     period = max(1, (days + 6) // 7)
@@ -28,6 +28,9 @@ def _chart(receipts, expenses, first, last):
     ).values("day").annotate(value=Sum("paid_amount_toman")).values_list("day", "value"))
     outgoing = dict(expenses.order_by().values("expense_date").annotate(
         value=Sum("amount_toman")).values_list("expense_date", "value"))
+    returned = {} if refunds is None else dict(refunds.order_by().annotate(
+        day=TruncDate("created_at", tzinfo=timezone.get_current_timezone())
+    ).values("day").annotate(value=Sum("amount_toman")).values_list("day", "value"))
     rows = []
     for offset in range(0, days, period):
         day = first + timedelta(days=offset)
@@ -35,20 +38,24 @@ def _chart(receipts, expenses, first, last):
         rows.append({"day": day, "end": end,
             "received": sum(incoming.get(day + timedelta(days=i), 0) for i in range((end-day).days+1)),
             "expense": sum(outgoing.get(day + timedelta(days=i), 0) for i in range((end-day).days+1))})
-    peak = max([1] + [max(r["received"], r["expense"]) for r in rows])
+    for row in rows:
+        row["refunded"] = sum(returned.get(row["day"] + timedelta(days=i), 0) for i in range((row["end"] - row["day"]).days + 1))
+        row["net_received"] = row["received"] - row["refunded"]
+    peak = max([1] + [max(r["received"], r["expense"], r["refunded"]) for r in rows])
     for index, row in enumerate(rows):
         row["x"] = round(200 if len(rows) == 1 else 15 + index * 370 / (len(rows)-1), 2)
         row["received_y"] = round(120 - max(0, row["received"]) * 102 / peak, 2)
+        row["refund_y"] = round(120 - row["refunded"] * 102 / peak, 2)
         row["expense_y"] = round(120 - max(0, row["expense"]) * 102 / peak, 2)
     def points(key):
         return " ".join(f"{row['x']},{row[key]}" for row in rows)
     return {"rows": rows, "peak": peak, "received_points": points("received_y"),
-            "expense_points": points("expense_y"),
+            "expense_points": points("expense_y"), "refund_points": points("refund_y"),
             "received_area": f"{rows[0]['x']},120 {points('received_y')} {rows[-1]['x']},120",
-            "has_data": any(r["received"] or r["expense"] for r in rows)}
+            "has_data": any(r["received"] or r["expense"] or r["refunded"] for r in rows)}
 
 
-def finance_dashboard(salon, range_ctx):
+def finance_dashboard(salon, range_ctx, *, include_current_balances=True):
     start, end = range_ctx["start_dt"], range_ctx["end_dt"]
     first, last = range_ctx["start_date"], range_ctx["end_date"]
     receipts = Payment.scoped(salon).filter(
@@ -64,9 +71,10 @@ def finance_dashboard(salon, range_ctx):
         reversed_at__isnull=True,
     ).select_related("customer_package")}
     earned = 0
-    service_rows = defaultdict(lambda: {"revenue": 0, "commission": 0, "count": 0})
+    service_rows = defaultdict(lambda: {"revenue": 0, "commission": 0, "count": 0, "scheduled_seconds": 0, "timed_count": 0, "timed_revenue": 0, "timed_contribution": 0})
     completed_ids = []
     by_service = {}
+    timed_ids = set()
     for appt in completed:
         completed_ids.append(appt.pk)
         by_service[appt.pk] = appt.service_id
@@ -83,6 +91,13 @@ def finance_dashboard(salon, range_ctx):
                            if p.salon_id == salon.pk and p.customer_id == appt.customer_id
                            and p.status != Payment.Status.REFUNDED)
             value = max(0, int(appt.price_toman) - discount)
+        seconds = int((appt.end_at - appt.start_at).total_seconds())
+        if seconds > 0:
+            timed_ids.add(appt.pk)
+            row["scheduled_seconds"] += seconds
+            row["timed_count"] += 1
+            row["timed_revenue"] += value
+            row["timed_contribution"] += value
         row["revenue"] += value
         earned += value
     commission = 0
@@ -92,12 +107,32 @@ def finance_dashboard(salon, range_ctx):
         amount = int(entry.commission_amount_toman)
         commission += amount
         service_rows[by_service[entry.appointment_id]]["commission"] += amount
+        if entry.appointment_id in timed_ids:
+            service_rows[by_service[entry.appointment_id]]["timed_contribution"] -= amount
     from apps.finance.models import MaterialCost, ProductSale, ProductReturn
+    material_visits = defaultdict(set)
+    priced_material_totals = defaultdict(int)
     for row in service_rows.values(): row["materials"]=0
-    for cost in MaterialCost.scoped(salon).filter(appointment_id__in=completed_ids):
+    for cost in MaterialCost.scoped(salon).filter(appointment_id__in=completed_ids, movement__salon=salon, movement__item__salon=salon):
+        if cost.unit_cost_toman > 0:
+            material_visits[by_service[cost.appointment_id]].add(cost.appointment_id)
+            priced_material_totals[by_service[cost.appointment_id]] += cost.cost_toman
         service_rows[by_service[cost.appointment_id]]["materials"]+=cost.cost_toman
-    for row in service_rows.values():
+        if cost.appointment_id in timed_ids:
+            service_rows[by_service[cost.appointment_id]]["timed_contribution"] -= cost.cost_toman
+    for service_id, row in service_rows.items():
+        row["material_recorded_count"] = len(material_visits[service_id])
+        row["material_unrecorded_count"] = row["count"] - row["material_recorded_count"]
+        row["material_coverage_percent"] = round(row["material_recorded_count"] * 100 / row["count"], 1)
+        row["after_materials"] = row["revenue"] - row["materials"]
+        row["material_cost_share"] = round(row["materials"] * 100 / row["revenue"], 1) if row["revenue"] > 0 else None
+        row["average_recorded_material_cost"] = round(priced_material_totals[service_id] / row["material_recorded_count"]) if row["material_recorded_count"] else None
         row["contribution"] = row["revenue"] - row["commission"] - row["materials"]
+        row["average_revenue"] = row["revenue"] // row["count"]
+        row["contribution_margin"] = round(row["contribution"] * 100 / row["revenue"], 1) if row["revenue"] > 0 else None
+        seconds = row["scheduled_seconds"]
+        row["revenue_per_hour"] = round(row["timed_revenue"] * 3600 / seconds) if seconds else None
+        row["contribution_per_hour"] = round(row["timed_contribution"] * 3600 / seconds) if seconds else None
     material_total=_total(MaterialCost.scoped(salon).filter(created_at__gte=start,created_at__lt=end),"cost_toman")
     product_sales=ProductSale.scoped(salon).filter(created_at__gte=start,created_at__lt=end)
     product_returns=ProductReturn.scoped(salon).filter(created_at__gte=start,created_at__lt=end)
@@ -116,21 +151,24 @@ def finance_dashboard(salon, range_ctx):
     # Open receivables are current balances of completed non-package appointments.
     # Future bookings and unused prepaid sessions are not debts.
     receivables = []
-    owing = Appointment.scoped(salon).filter(status=Appointment.Status.COMPLETED,
-        package_use__isnull=True).select_related("customer", "service").prefetch_related("payments__refunds")
-    for appt in owing:
-        balance = appointment_payment_summary(appt)["owed_toman"]
-        if balance:
-            receivables.append({"appointment": appt, "amount": balance})
-    receivables.sort(key=lambda row: row["appointment"].start_at)
-    debt = open_debts_summary(salon)
-    staff_due = defaultdict(int)
-    staff_names = {}
-    for entry in CommissionEntry.scoped(salon).filter(status=CommissionEntry.Status.RECOGNIZED).select_related("staff"):
-        staff_due[entry.staff_id] += int(entry.commission_amount_toman) - int(entry.settled_amount_toman)
-        staff_names[entry.staff_id] = entry.staff.full_display_name
-    staff_rows = sorted([{"name": staff_names[key], "amount": amount, "staff_id": key}
-                         for key, amount in staff_due.items() if amount > 0], key=lambda row: -row["amount"])
+    staff_rows = []
+    debt = {"total_balance": 0, "open_debts": []}
+    if include_current_balances:
+        owing = Appointment.scoped(salon).filter(status=Appointment.Status.COMPLETED,
+            package_use__isnull=True).select_related("customer", "service").prefetch_related("payments__refunds")
+        for appt in owing:
+            balance = appointment_payment_summary(appt)["owed_toman"]
+            if balance:
+                receivables.append({"appointment": appt, "amount": balance})
+        receivables.sort(key=lambda row: row["appointment"].start_at)
+        debt = open_debts_summary(salon)
+        staff_due = defaultdict(int)
+        staff_names = {}
+        for entry in CommissionEntry.scoped(salon).filter(status=CommissionEntry.Status.RECOGNIZED).select_related("staff"):
+            staff_due[entry.staff_id] += int(entry.commission_amount_toman) - int(entry.settled_amount_toman)
+            staff_names[entry.staff_id] = entry.staff.full_display_name
+        staff_rows = sorted([{"name": staff_names[key], "amount": amount, "staff_id": key}
+                             for key, amount in staff_due.items() if amount > 0], key=lambda row: -row["amount"])
     package_sales = _total(CustomerPackage.scoped(salon).filter(
         purchased_at__gte=start, purchased_at__lt=end), "price_paid_toman")
     paid_commissions = _total(CommissionSettlement.scoped(salon).filter(
@@ -156,8 +194,14 @@ def finance_dashboard(salon, range_ctx):
         row["percent"]=round(row["amount"]*100/total_earned,1) if mix_valid else 0
     from apps.salons.entitlements import entitlements_for
     solo = entitlements_for(salon).is_solo
+    from apps.finance.models import Refund
+    chart_refunds = Refund.scoped(salon).filter(created_at__gte=start, created_at__lt=end) if solo else None
     return {
         "solo_finance": solo,
+        "service_material_total": sum(row["materials"] for row in service_rows.values()),
+        "service_material_recorded_count": sum(row["material_recorded_count"] for row in service_rows.values()),
+        "service_completed_count": len(completed_ids),
+        "service_negative_contribution_count": sum(row["contribution"] < 0 for row in service_rows.values()),
         "show_staff_cost": not solo or bool(specialist_cost or staff_rows or paid_commissions),
         "total_earned":total_earned,"general_expenses":general_expenses,"specialist_cost":specialist_cost,"other_cost":other_cost,
         "revenue_mix":mix,"revenue_mix_valid":mix_valid,
@@ -179,5 +223,5 @@ def finance_dashboard(salon, range_ctx):
         "staff_due_total": sum(row["amount"] for row in staff_rows), "staff_due": staff_rows[:5], "all_staff_due": staff_rows,
         "recent_expenses": expenses.order_by("-expense_date", "-pk")[:4],
         "service_rows": sorted(service_rows.values(), key=lambda row: -row["revenue"]),
-        "chart": _chart(receipts, expenses, first, last),
+        "chart": _chart(receipts, expenses, first, last, refunds=chart_refunds),
     }

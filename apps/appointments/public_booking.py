@@ -15,19 +15,38 @@ class BookingVerificationError(Exception):
     pass
 
 
+def public_booking_profiles(salon):
+    from apps.staff.models import StaffProfile
+    from apps.salons.entitlements import entitlements_for
+    from apps.salons.models import SalonMembership
+    profiles = StaffProfile.scoped(salon).filter(
+        is_active=True, is_bookable=True, is_deleted=False,
+        membership__salon=salon, membership__is_active=True,
+        guest__isnull=True,
+    )
+    if entitlements_for(salon).is_solo:
+        profiles = profiles.filter(membership__role=SalonMembership.Role.OWNER)
+    return profiles
+
+
 def validate_public_booking_prerequisites(*, salon, staff, service, start) -> None:
     from apps.services.models import Service
     from apps.staff.models import StaffProfile
 
+    from apps.salons.models import Salon
+    if not Salon.objects.filter(pk=salon.pk, is_active=True, is_accepting_bookings=True).exists():
+        raise SchedulingError("پذیرش آنلاین غیرفعال است.")
+    if timezone.is_naive(start) or service.duration_minutes <= 0:
+        raise SchedulingError("زمان یا مدت خدمت معتبر نیست.")
+    if not timezone.localdate() <= timezone.localtime(start).date() <= timezone.localdate() + timedelta(days=365):
+        raise SchedulingError("تاریخ رزرو معتبر نیست.")
     if staff.salon_id != salon.pk or service.salon_id != salon.pk:
         raise SchedulingError("داده‌ها متعلق به این سالن نیستند.")
     if not Service.scoped(salon).filter(
         pk=service.pk, is_active=True, is_public=True, is_deleted=False
     ).exists():
         raise SchedulingError("خدمت انتخاب‌شده دیگر قابل رزرو نیست.")
-    if not StaffProfile.scoped(salon).filter(
-        pk=staff.pk, is_active=True, is_bookable=True, is_deleted=False
-    ).exists():
+    if not public_booking_profiles(salon).filter(pk=staff.pk).exists():
         raise SchedulingError("متخصص انتخاب‌شده دیگر قابل رزرو نیست.")
     staff = StaffProfile.scoped(salon).filter(pk=staff.pk).first()
     if staff is None or not staff.services.filter(pk=service.pk).exists():
@@ -151,6 +170,8 @@ def finalize_public_booking(
 ):
     session_key = _session_key(request)
     phone = normalize_iran_mobile(booking["phone"])
+    if customer.salon_id != salon.pk or customer.phone != phone or customer.is_deleted:
+        raise BookingVerificationError("مشتری با شماره تأییدشده مطابقت ندارد.")
 
     locked = (
         PublicBookingPhoneVerification.objects.select_for_update()
@@ -177,6 +198,10 @@ def finalize_public_booking(
 
     from apps.appointments.models import Appointment
 
+    validate_public_booking_prerequisites(salon=salon, staff=staff, service=service, start=start)
+    from apps.appointments.services.scheduling import iter_day_slots
+    if start not in iter_day_slots(staff, timezone.localtime(start).date(), service.duration_minutes):
+        raise SchedulingError("این زمان دیگر قابل رزرو نیست.")
     appt = create_appointment(
         salon=salon,
         customer=customer,

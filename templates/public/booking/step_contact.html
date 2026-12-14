@@ -7,12 +7,12 @@
   <form method="post" class="mt-6 space-y-4">
     {% csrf_token %}
     <div>
-      <label class="mb-1 block text-xs font-medium text-ink-secondary">نام کامل</label>
-      <input name="full_name" class="input-field" placeholder="مثلاً سارا محمدی" required autocomplete="name" value="{{ full_name|default:'' }}">
+      <label for="booking-full-name" class="mb-1 block text-xs font-medium text-ink-secondary">نام کامل</label>
+      <input id="booking-full-name" maxlength="120" name="full_name" class="input-field" placeholder="مثلاً سارا محمدی" required autocomplete="name" value="{{ full_name|default:'' }}">
     </div>
     <div>
-      <label class="mb-1 block text-xs font-medium text-ink-secondary">موبایل</label>
-      <input name="phone" class="input-field" placeholder="0912…" required inputmode="tel" autocomplete="tel" value="{{ phone|default:'' }}">
+      <label for="booking-phone" class="mb-1 block text-xs font-medium text-ink-secondary">موبایل</label>
+      <input id="booking-phone" type="tel" dir="ltr" name="phone" class="input-field" placeholder="0912…" required inputmode="tel" autocomplete="tel" value="{{ phone|default:'' }}">
     </div>
     <button type="submit" class="btn-primary w-full">دریافت کد تأیید</button>
   </form>

@@ -145,7 +145,7 @@ def test_real_browser_layout_and_controls(live_server, client, owner_membership,
                 if workspace:
                     assert page.locator("#workspace-content").is_visible()
                     assert page.locator("h1:visible").count()==1, "missing/duplicate page heading"
-                    if name == "reception" and width >= 1180 and height >= 560:
+                    if name == "reception" and width >= 1180 and height >= 761:
                         assert page.evaluate(
                             "getComputedStyle(document.querySelector('.maison-main')).overflowY === 'hidden'"
                         ), "viewport-fit reception must not create a nested workspace scrollbar"
@@ -531,12 +531,15 @@ def test_real_browser_layout_and_controls(live_server, client, owner_membership,
         try:
             external.clear(); js_errors.clear(); broken.clear()
             page.goto(live_server.url+reverse("finance:product_sales"),wait_until="load")
-            page.locator("select[name='customer']").select_option(str(customer.pk))
-            page.locator("select[name='item']").select_option(str(item.pk))
+            page.locator(".retail-create[data-retail-open]").click()
+            sale_dialog = page.get_by_role("dialog", name="ثبت فروش محصول")
+            pw.expect(sale_dialog).to_be_visible()
+            sale_dialog.locator("select[name='customer']").select_option(str(customer.pk))
+            sale_dialog.locator("select[name='item']").select_option(str(item.pk))
             page.locator("input[name='quantity']").fill("1")
             page.locator("#id_unit_price").fill("250000")
             page.locator("select[name='method']").select_option("card")
-            page.get_by_role("button",name="ثبت فروش و رسید").click()
+            sale_dialog.get_by_role("button",name="ثبت فروش و صدور رسید",exact=True).click()
             pw.expect(page.get_by_role("heading",name="رسید پرداخت",exact=True).first).to_be_visible()
             assert "/receipt/" in page.url
             page.get_by_role("link",name="برگشت کالا و وجه").click()
@@ -988,8 +991,17 @@ def test_staff_directory_viewport_fit_and_pagination(live_server, client, owner_
             pager = board.locator(".staff-board-pagination").bounding_box()
             assert first and last and pager
             assert last["y"] + last["height"] <= pager["y"] + 3, "last staff row overlaps pagination"
-            assert pager["y"] + pager["height"] <= height + 2, "staff pagination off viewport"
-            assert 0 <= height - pager["y"] - pager["height"] <= 52, "excessive blank space below staff pagination"
+            if height >= 760:
+                assert pager["y"] + pager["height"] <= height + 2, "staff pagination off viewport"
+                assert 0 <= height - pager["y"] - pager["height"] <= 52, "excessive blank space below staff pagination"
+            else:
+                # Short laptops intentionally use document scrolling rather than
+                # compressing cards below their readable minimum height.
+                pager_control = board.locator(".staff-board-pagination")
+                pager_control.scroll_into_view_if_needed()
+                pw.expect(pager_control).to_be_in_viewport(ratio=0.95)
+                assert page.evaluate("getComputedStyle(document.querySelector('.maison-main')).overflowY === 'visible'")
+
             assert cards.first.bounding_box()["height"] >= 150, "staff rows too short"
         else:
             assert cards.first.bounding_box()["height"] >= 150
@@ -1003,8 +1015,14 @@ def test_staff_directory_viewport_fit_and_pagination(live_server, client, owner_
         if width >= 1200:
             assert page.locator(".staff-board-v2--table-balanced").count() == 1
             pw.expect(page.locator(".staff-team-table .maison-table tbody tr")).to_have_count(6)
-            pager = page.locator(".staff-board-pagination").bounding_box()
-            assert pager and pager["y"] + pager["height"] <= height + 2
+            pager_control = page.locator(".staff-board-pagination")
+            if height >= 760:
+                pager = pager_control.bounding_box()
+                assert pager and pager["y"] + pager["height"] <= height + 2
+            else:
+                pager_control.scroll_into_view_if_needed()
+                pw.expect(pager_control).to_be_in_viewport(ratio=0.95)
+                assert page.evaluate("getComputedStyle(document.querySelector('.maison-main')).overflowY === 'visible'")
         context.close()
         browser.close()
 
@@ -1092,6 +1110,7 @@ def test_womens_onboarding_advances_in_real_browser(live_server, client, width, 
         assert page.locator('input[name="business_type"]').count() == 0
         assert page.get_by_role("heading", name="اطلاعات اولیه سالن").is_visible()
         page.get_by_label("نام سالن").fill("سالن زیبایی نورا")
+        page.locator('input[name="workspace_tier"][value="salon"]').check()
         page.get_by_role("button", name="ادامه").click()
         page.wait_for_url("**/onboarding/wizard/2/")
         assert page.get_by_role("heading", name="هویت سالن").is_visible()
@@ -1513,3 +1532,42 @@ def test_owner_onboarding_modal_later_resume_in_browser(
         assert not errors, errors
         context.close()
         browser.close()
+
+
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.parametrize("tier,width", [("solo", 390), ("salon", 1366)])
+def test_registration_selects_workspace_before_dashboard(live_server, client, settings, tier, width):
+    from apps.accounts.models import User
+    from apps.salons.models import SalonMembership
+    from apps.salons.entitlements import entitlements_for
+
+    settings.DEBUG = True
+    phone = "09121115549"
+    client.post(reverse("accounts:register"), {"phone": phone})
+    code = client.session["dev_otp_code"]
+    cookie = client.cookies[settings.SESSION_COOKIE_NAME].value
+    with pw.sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        context = browser.new_context(viewport={"width": width, "height": 800}, locale="fa-IR")
+        context.add_cookies([{"name": settings.SESSION_COOKIE_NAME, "value": cookie, "url": live_server.url}])
+        page = context.new_page()
+        page.goto(live_server.url + reverse("accounts:verify"))
+        page.locator("#id_code").fill(code)
+        page.get_by_role("button", name="تأیید و ادامه").click()
+        page.wait_for_url("**/auth/register/workspace/")
+        pw.expect(page.get_by_text("سالن زیبایی شخصی", exact=True)).to_be_visible()
+        pw.expect(page.get_by_text("سالن زیبایی تیمی", exact=True)).to_be_visible()
+        assert not User.objects.filter(phone="+989121115549").exists()
+        page.goto(live_server.url + reverse("accounts:register_profile"))
+        page.wait_for_url("**/auth/register/workspace/")
+        page.locator(f'input[name="workspace_tier"][value="{tier}"]').check()
+        page.get_by_role("button", name="ادامه", exact=True).click()
+        page.wait_for_url("**/auth/register/profile/")
+        page.locator("#id_full_name").fill("مالک آزمایشی")
+        page.get_by_role("button", name="ادامه", exact=True).click()
+        page.wait_for_url("**/app/")
+        context.close()
+        browser.close()
+    salon = SalonMembership.objects.get(user=User.objects.get(phone="+989121115549")).salon
+    assert salon.workspace_tier == tier
+    assert entitlements_for(salon).is_solo == (tier == "solo")

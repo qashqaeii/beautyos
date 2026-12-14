@@ -27,6 +27,11 @@ class Salon(TimeStampedModel):
         MODERN_BARBER = "modern_barber", "مردانه — Gentleman (عمومی)"
         MINIMAL_STUDIO = "minimal_studio", "خنثی — Neutral (عمومی)"
 
+    class WorkspaceTier(models.TextChoices):
+        SALON = "salon", "سالن زیبایی تیمی"
+        SOLO = "solo", "سالن زیبایی شخصی"
+
+    workspace_tier = models.CharField(max_length=10, choices=WorkspaceTier.choices, default=WorkspaceTier.SALON)
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     name = models.CharField(max_length=120)
     slug = models.SlugField(max_length=140, unique=True, db_index=True)

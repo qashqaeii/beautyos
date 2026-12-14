@@ -1,0 +1,38 @@
+{% extends "layouts/public_auth.html" %}
+{% block title %}انتخاب نوع سالن · {{ BEAUTYOS_PRODUCT_NAME }}{% endblock %}
+{% block auth_variant %}public-auth--profile{% endblock %}
+{% block auth_steps %}
+<div class="register-progress">
+  <ol class="public-auth-steps" aria-label="مراحل ثبت‌نام">
+    <li class="is-done"><span class="register-step-number"><i data-lucide="check" aria-hidden="true"></i></span><span>شماره موبایل</span></li>
+    <li class="is-done"><span class="register-step-number"><i data-lucide="check" aria-hidden="true"></i></span><span>کد پیامکی</span></li>
+    <li class="is-current" aria-current="step"><span class="register-step-number">۳</span><span>نوع سالن</span></li>
+  </ol>
+</div>
+{% endblock %}
+{% block auth_heading %}چطور فعالیت می‌کنید؟{% endblock %}
+{% block auth_subtitle %}شماره شما تأیید شد. فضای کاری متناسب با فعالیت خود را انتخاب کنید.{% endblock %}
+{% block auth_content %}
+<form method="post" action="{% url 'accounts:register_workspace' %}" class="luna-auth-phone-form auth-profile-form">
+  {% csrf_token %}
+  <fieldset class="register-tier">
+    <legend class="sr-only">نوع سالن زیبایی</legend>
+    <label class="register-tier__card">
+      <input type="radio" name="workspace_tier" value="solo" required {% if workspace_form.workspace_tier.value == "solo" %}checked{% endif %}>
+      <span class="register-tier__icon"><i data-lucide="user-round" aria-hidden="true"></i></span>
+      <span class="register-tier__copy"><strong>سالن زیبایی شخصی</strong><small>خودم خدمات زیبایی ارائه می‌دهم؛ مدیریت نوبت‌ها، مشتریان، درآمد و مواد مصرفی.</small></span>
+    </label>
+    <label class="register-tier__card">
+      <input type="radio" name="workspace_tier" value="salon" required {% if workspace_form.workspace_tier.value == "salon" %}checked{% endif %}>
+      <span class="register-tier__icon"><i data-lucide="users-round" aria-hidden="true"></i></span>
+      <span class="register-tier__copy"><strong>سالن زیبایی تیمی</strong><small>با متخصصان یا منشی فعالیت می‌کنم؛ مدیریت تیم، پذیرش و پورسانت.</small></span>
+    </label>
+    {% if workspace_form.workspace_tier.errors %}<p class="text-xs text-coral" role="alert">{{ workspace_form.workspace_tier.errors.0 }}</p>{% endif %}
+  </fieldset>
+  <p class="field-hint">در آینده امکان ارتقا به سالن تیمی وجود دارد.</p>
+  <button type="submit" class="btn-primary register-submit"><span>ادامه</span><i data-lucide="arrow-left" aria-hidden="true"></i></button>
+</form>
+<style>
+.register-tier{display:grid;gap:10px;border:0;padding:0;min-width:0;margin:0}.register-tier__card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"icon copy radio";align-items:center;gap:12px;padding:14px;border:1px solid #e4d5ce;border-radius:15px;background:#fffaf7;cursor:pointer;min-width:0;color:#65463d}.register-tier__card input{grid-area:radio;accent-color:#93675d;width:18px;height:18px}.register-tier__icon{grid-area:icon;display:grid;place-items:center;width:40px;height:40px;background:#f0dfd6;border-radius:12px;color:#93675d}.register-tier__copy{grid-area:copy;display:grid;gap:5px;min-width:0}.register-tier__copy strong{font-size:.95rem}.register-tier__copy small{font-size:.78rem;line-height:1.8;color:#79665e}.register-tier__card:has(input:checked){border-color:#93675d;background:#f6e8df;box-shadow:0 0 0 1px #93675d}.register-tier__card:has(input:focus-visible){outline:2px solid #93675d;outline-offset:3px}
+</style>
+{% endblock %}

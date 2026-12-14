@@ -27,6 +27,7 @@ def test_register_new_user_otp_to_profile(client, settings, monkeypatch):
     assert dev
     client.post(reverse("accounts:verify"), {"code": dev})
     assert client.session.get("register_verification_id")
+    assert client.post(reverse("accounts:register_workspace"), {"workspace_tier": "salon"}).status_code == 302
     completed = client.post(reverse("accounts:register_profile"), {"full_name": "مالک تست"})
     assert completed.status_code == 302
     assert completed.url == reverse("dashboard:home")
