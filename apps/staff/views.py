@@ -189,7 +189,10 @@ def _staff_detail_context(
     booking_form=None,
     book_modal_open: bool = False,
 ):
-    hours = profile.work_hours.order_by("weekday")
+    role = profile.membership.role
+    provides_services = role in (SalonMembership.Role.SPECIALIST, SalonMembership.Role.OWNER)
+    active = profile.is_active and profile.membership.is_active
+    hours = list(profile.work_hours.order_by("weekday"))
     week_start = week_start_saturday(timezone.localdate())
     hours_week = _staff_week_schedule(hours, week_start)
     time_off = profile.time_off.filter(end_date__gte=timezone.localdate()).order_by("start_date")
@@ -201,7 +204,7 @@ def _staff_detail_context(
         )
         .select_related("customer", "service")
         .order_by("start_at")[:10]
-    )
+    ) if provides_services else []
     if edit_form is None:
         edit_form = StaffProfileForm(instance=profile, salon=request.salon)
     if time_off_form is None:
@@ -210,6 +213,12 @@ def _staff_detail_context(
     can_book = has_permission(membership, P_APPOINTMENT_CREATE)
     ctx = {
         "profile": profile,
+        "profile_role": profile.membership.get_role_display(),
+        "profile_active": active,
+        "provides_services": provides_services,
+        "work_days": sum(not h.is_closed for h in hours),
+        "closed_days": sum(h.is_closed for h in hours),
+        "unconfigured_days": 7 - len(hours),
         "hours": hours,
         "hours_week": hours_week,
         "time_off": time_off,
@@ -218,14 +227,14 @@ def _staff_detail_context(
         "edit_modal_open": edit_modal_open,
         "time_off_form": time_off_form,
         "timeoff_modal_open": timeoff_modal_open,
-        "can_book_appointment": can_book and profile.is_active and profile.is_bookable,
-        "booking_unavailable": can_book and not (profile.is_active and profile.is_bookable),
+        "can_book_appointment": can_book and provides_services and active and profile.is_bookable,
+        "booking_unavailable": can_book and provides_services and not (active and profile.is_bookable),
         "book_modal_open": False,
         "staff_detail_url": reverse("staff:detail", kwargs={"pk": profile.pk}),
     }
     # Always render the dialog for eligible specialists, including ordinary GET
     # and failed profile/time-off edits. The profile, never ?staff=, owns the lock.
-    if ctx["can_book_appointment"] or (can_book and booking_form is not None):
+    if ctx["can_book_appointment"]:
         if booking_form is None:
             initial = parse_appointment_initial_from_request(request)
             initial["staff"] = profile.pk
