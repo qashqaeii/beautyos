@@ -13,6 +13,5 @@
       {% include "partials/jalali_day_field.html" with iso_day=selected_day|date:'Y-m-d' fallback_jalali=day_jalali %}
     </form>
     <a href="?day={{ next_day }}&amp;range={{ range_key }}&amp;trend={{ trend_days }}" class="dash-page-header__nav" aria-label="روز بعد"><i data-lucide="chevron-left" aria-hidden="true"></i></a>
-    <a class="overview-today" href="?day={{ today_iso }}&amp;range={{ range_key }}&amp;trend={{ trend_days }}">امروز</a>
   </div>
 </header>
