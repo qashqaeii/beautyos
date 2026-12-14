@@ -8,7 +8,7 @@
 <div class="staff-hours-page hours-workspace hours-workspace--editorial">
   <header class="hours-head">
     <div class="hours-head__identity"><span class="hours-emblem"><i data-lucide="clock" aria-hidden="true"></i></span><div><h1>ساعات کاری</h1><p>{{ profile.full_display_name }}{% if profile.title %} · {{ profile.title }}{% endif %}</p></div></div>
-    <a class="btn-secondary hours-back" href="{% url 'staff:detail' pk=profile.pk %}"><i data-lucide="arrow-right" aria-hidden="true"></i>پروفایل متخصص</a>
+    <a class="btn-secondary hours-back" href="{% url 'staff:detail' pk=profile.pk %}"><i data-lucide="arrow-right" aria-hidden="true"></i>پروفایل کارکنان</a>
   </header>
   {% if messages %}<div class="hours-messages">{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}</div>{% endif %}
   <section class="hours-summary" aria-label="خلاصه برنامه هفتگی">
@@ -46,7 +46,7 @@
         {{ form.reference_date.as_hidden }}
         {% if form.non_field_errors %}<div role="alert" class="hours-errors">{{ form.non_field_errors }}</div>{% endif %}
         {{ form.weekday.errors }}{{ form.reference_date.errors }}
-        <label class="hours-closed-switch"><span><strong>این روز تعطیل است</strong><small>عدم پذیرش نوبت در این روز هفته</small></span>{{ form.is_closed }}<i aria-hidden="true"></i></label>
+        <label class="hours-closed-switch"><span><strong>این روز تعطیل است</strong><small>عدم حضور در این روز هفته</small></span>{{ form.is_closed }}<i aria-hidden="true"></i></label>
         {{ form.is_closed.errors }}
         <div class="staff-hours-form__grid staff-hours-time-stack" data-time-stack>
           <div class="staff-hours-field"><label class="field-label" for="{{ form.start_time.id_for_label }}">{{ form.start_time.label }}</label>{{ form.start_time }}{{ form.start_time.errors }}</div>

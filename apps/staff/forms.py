@@ -8,6 +8,7 @@ from apps.core.modal_widgets import ProfileImageWidget
 from apps.core.widgets import JalaliDateWidget
 from apps.core.utils.phone import normalize_iran_mobile
 from apps.services.models import Service
+from apps.salons.models import SalonMembership
 from apps.staff.fields import HHmmTimeField
 from apps.staff.calendar_colors import CALENDAR_COLOR_CHOICES, normalize_calendar_color
 from apps.staff.models import StaffProfile, StaffTimeOff, StaffWorkHours
@@ -111,6 +112,10 @@ class StaffProfileForm(PersianModelForm):
         self.fields["calendar_color"].choices = CALENDAR_COLOR_CHOICES
         if salon:
             self.fields["services"].queryset = Service.scoped(salon).filter(is_active=True, is_deleted=False)
+        if self.instance.membership_id and self.instance.membership.role not in (SalonMembership.Role.SPECIALIST, SalonMembership.Role.OWNER):
+            self.fields["title"].label = "عنوان شغلی"
+            for field in ("services", "is_bookable", "calendar_color"):
+                self.fields.pop(field)
 
     def clean_calendar_color(self):
         raw = self.cleaned_data.get("calendar_color") or ""

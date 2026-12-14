@@ -1,0 +1,29 @@
+/* Scoped extension of specialist-workspace.css for the staff detail page. */
+.staff-editorial{direction:rtl;min-width:0}
+.staff-editorial .staff-editorial-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:linear-gradient(120deg,#f8f2ec,#e9dcd0)}
+.staff-editorial-identity{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 260px}
+.staff-editorial-avatar{width:56px;height:56px;border-radius:15px;object-fit:cover;display:grid;place-items:center;flex-shrink:0;background:var(--color-surface);color:var(--color-primary);font-weight:700;font-size:18px}
+.staff-editorial-copy{min-width:0;overflow-wrap:anywhere}
+.staff-editorial-copy h1{font-size:clamp(18px,2vw,24px);font-weight:750;margin:2px 0}
+.staff-editorial-copy p{font-size:12px;color:var(--color-text-secondary);margin:0}
+.staff-editorial-copy a{color:inherit;text-decoration:none}
+.staff-editorial-status{font-weight:650;color:var(--color-text-primary)}
+.staff-editorial-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.staff-editorial-actions :is(a,button){display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;font-size:12px;white-space:nowrap}
+.staff-editorial .staff-editorial-kpis{grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr))}
+.staff-editorial-columns{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px;align-items:start}
+.staff-editorial-column{display:grid;gap:10px;min-width:0}
+.staff-editorial-list{list-style:none;margin:0;padding:0}
+.staff-editorial-day,.staff-editorial-appointment,.staff-editorial-leave{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--color-divider);font-size:12px;color:inherit;text-decoration:none;min-width:0}
+.staff-editorial-leave{grid-template-columns:minmax(0,1fr) auto}
+.staff-editorial-day:last-child,.staff-editorial-leave:last-child,.staff-editorial-appointment:last-child{border-bottom:0}
+.staff-editorial :is(.staff-editorial-day,.staff-editorial-leave,.staff-editorial-appointment) strong{display:block;font-weight:650;overflow-wrap:anywhere}
+.staff-editorial :is(.staff-editorial-day,.staff-editorial-leave,.staff-editorial-appointment) small{display:block;color:var(--color-text-secondary);font-size:11px;margin-top:3px;overflow-wrap:anywhere}
+.staff-editorial :is(.staff-editorial-day,.staff-editorial-leave,.staff-editorial-appointment)>span{font-size:11px;color:var(--color-text-secondary);text-align:end;overflow-wrap:anywhere}
+.staff-editorial-day bdi{white-space:nowrap;text-align:center;font-variant-numeric:tabular-nums}
+.staff-editorial-appointment bdi{font-size:11px;color:var(--color-text-secondary);overflow-wrap:anywhere}
+.staff-editorial-link{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--color-primary);border:0;background:none;cursor:pointer;min-height:36px;text-decoration:none}
+.staff-editorial .staff-editorial-link svg{width:15px;height:15px}
+.staff-editorial-bio{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;margin:0}
+.staff-editorial :is(a,button):focus-visible{outline:2px solid var(--color-primary);outline-offset:3px}
+@media(max-width:760px){.staff-editorial-columns{grid-template-columns:minmax(0,1fr)}.staff-editorial-actions{width:100%}.staff-editorial-actions :is(a,button){flex:1 1 auto;min-height:44px;white-space:normal}.staff-editorial .staff-editorial-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.staff-editorial-kpis>div:last-child:nth-child(odd){grid-column:1/-1}.staff-editorial-appointment{grid-template-columns:minmax(0,1fr) auto}.staff-editorial-appointment>bdi{grid-column:1/-1}.staff-editorial-day{grid-template-columns:minmax(0,1fr) auto minmax(0,auto)}}
