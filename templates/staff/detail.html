@@ -6,7 +6,7 @@
 {% block page_subtitle %}{% endblock %}
 {% block page_styles_after_suite %}
 <link rel="stylesheet" href="{% static 'css/specialist-workspace.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-editorial3">
-<link rel="stylesheet" href="{% static 'css/staff-profile-editorial.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-1">
+<link rel="stylesheet" href="{% static 'css/staff-profile-editorial.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-2">
 {% endblock %}
 {% block extra_head %}
 {% if can_book_appointment and appointment_form %}
@@ -45,48 +45,53 @@
 >
   <header class="maison-panel staff-editorial-head">
     <div class="staff-editorial-identity">
-      {% if profile.avatar %}<img src="{{ profile.avatar.url }}" alt="" width="56" height="56" class="staff-editorial-avatar">{% else %}<span class="staff-editorial-avatar" aria-hidden="true">{{ profile.initials }}</span>{% endif %}
+      {% if profile.avatar %}<img src="{{ profile.avatar.url }}" alt="" width="64" height="64" class="staff-editorial-avatar">{% else %}<span class="staff-editorial-avatar" aria-hidden="true">{{ profile.initials }}</span>{% endif %}
       <div class="staff-editorial-copy">
         <p class="staff-editorial-eyebrow">کارکنان سالن · {{ profile_role }}</p>
         <h1>{{ profile.full_display_name }}</h1>
-        <p>{% if profile.title %}{{ profile.title }} · {% endif %}<span class="staff-editorial-status">{% if profile_active %}فعال{% else %}غیرفعال{% endif %}</span>{% if profile.user.phone %} · <a href="tel:{{ profile.user.phone }}"><bdi dir="ltr">{{ profile.user.display_phone }}</bdi></a>{% endif %}</p>
+        <p>{% if profile.title %}{{ profile.title }} · {% endif %}<span class="staff-editorial-status">{% if profile_active %}فعال{% else %}غیرفعال{% endif %}</span></p>{% if profile.user.phone %}<a class="staff-editorial-phone" href="tel:{{ profile.user.phone }}"><i data-lucide="phone" aria-hidden="true"></i><bdi dir="ltr">{{ profile.user.display_phone }}</bdi></a>{% endif %}
       </div>
     </div>
     <div class="staff-editorial-actions">
-      <a class="btn-secondary" href="{% url 'staff:list' %}"><i data-lucide="arrow-right" aria-hidden="true"></i>کارکنان</a>
-      <button type="button" class="btn-secondary" @click="bookOpen = false; timeoffOpen = false; editOpen = true"><i data-lucide="pencil" aria-hidden="true"></i>ویرایش پروفایل</button>
+      <a class="btn-secondary" href="{% url 'staff:list' %}"><i data-lucide="arrow-right" aria-hidden="true"></i>بازگشت به کارکنان</a>
+      <button type="button" class="{% if can_book_appointment %}btn-secondary{% else %}btn-primary{% endif %}" @click="bookOpen = false; timeoffOpen = false; editOpen = true"><i data-lucide="pencil" aria-hidden="true"></i>ویرایش پروفایل</button>
       {% if can_book_appointment %}<a href="{{ staff_detail_url }}?book=1&amp;staff={{ profile.pk }}" class="btn-primary" @click.prevent="editOpen = false; timeoffOpen = false; bookOpen = true; $nextTick(() => { window.dispatchEvent(new CustomEvent('beautyos-modal-opened')); }); window.history.replaceState({}, '', $el.href);"><i data-lucide="calendar-plus" aria-hidden="true"></i>ثبت نوبت</a>{% endif %}
     </div>
   </header>
   {% if booking_unavailable %}<p class="sw-note">در حال حاضر امکان ثبت نوبت برای این فرد وجود ندارد.</p>{% endif %}
   <section class="sw-kpis staff-editorial-kpis" aria-label="خلاصه برنامه کاری">
-    <div class="maison-panel sw-kpi sw-kpi--hero"><div><small>روزهای کاری هفته</small><strong>{{ work_days|fa_num }}</strong></div><i data-lucide="calendar-check" aria-hidden="true"></i></div>
+    <div class="maison-panel sw-kpi"><div><small>روزهای کاری هفته</small><strong>{{ work_days|fa_num }}</strong></div><i data-lucide="calendar-check" aria-hidden="true"></i></div>
     <div class="maison-panel sw-kpi"><div><small>روزهای تعطیل هفته</small><strong>{{ closed_days|fa_num }}</strong></div><i data-lucide="calendar-off" aria-hidden="true"></i></div>
     <div class="maison-panel sw-kpi"><div><small>روزهای تنظیم‌نشده</small><strong>{{ unconfigured_days|fa_num }}</strong></div><i data-lucide="clock" aria-hidden="true"></i></div>
-    {% if provides_services %}<div class="maison-panel sw-kpi"><div><small>رزروپذیری</small><strong class="sw-hours">{% if profile_active and profile.is_bookable %}قابل رزرو{% else %}غیرقابل رزرو{% endif %}</strong></div><i data-lucide="calendar-clock" aria-hidden="true"></i></div>{% endif %}
+    {% if provides_services %}<div class="maison-panel sw-kpi"><div><small>رزروپذیری</small><strong class="sw-hours">{% if profile_active and profile.is_bookable %}قابل رزرو{% else %}غیرقابل رزرو{% endif %}</strong></div><i data-lucide="calendar-clock" aria-hidden="true"></i></div>{% else %}<div class="maison-panel sw-kpi"><div><small>وضعیت همکاری</small><strong class="sw-hours">{% if profile_active %}فعال{% else %}غیرفعال{% endif %}</strong></div><i data-lucide="user-round-check" aria-hidden="true"></i></div>{% endif %}
   </section>
   <div class="staff-editorial-columns">
-    <div class="staff-editorial-column">
-      <section class="maison-panel" aria-labelledby="staff-hours-heading">
+      <section class="maison-panel staff-editorial-hours" aria-labelledby="staff-hours-heading">
         <div class="sw-heading"><h2 id="staff-hours-heading"><i data-lucide="clock" aria-hidden="true"></i>ساعات کاری</h2><a class="staff-editorial-link" href="{% url 'staff:hours' pk=profile.pk %}"><i data-lucide="pencil" aria-hidden="true"></i>تنظیم ساعات</a></div>
-        <ul class="staff-editorial-list">
-          {% for row in hours_week %}<li class="staff-editorial-day"><div><strong>{{ row.label }}</strong><small>{{ row.jalali|persian_digits }}</small></div><bdi>{% if row.record and not row.record.is_closed %}{{ row.record.start_time|time:"H:i"|persian_digits }} – {{ row.record.end_time|time:"H:i"|persian_digits }}{% else %}—{% endif %}</bdi><span>{% if not row.record %}تنظیم نشده{% elif row.record.is_closed %}تعطیل{% else %}کاری{% endif %}</span></li>{% endfor %}
+        <ul class="staff-editorial-list staff-editorial-week">
+          {% for row in hours_week %}<li class="staff-editorial-day"><strong>{{ row.label }}</strong><bdi>{% if row.record and not row.record.is_closed %}{{ row.record.start_time|time:"H:i"|persian_digits }} – {{ row.record.end_time|time:"H:i"|persian_digits }}{% else %}—{% endif %}</bdi><span>{% if not row.record %}تنظیم نشده{% elif row.record.is_closed %}تعطیل{% else %}کاری{% endif %}</span></li>{% endfor %}
         </ul>
       </section>
-      {% if profile.bio %}<section class="maison-panel"><div class="sw-heading"><h2><i data-lucide="user-round" aria-hidden="true"></i>درباره {{ profile_role }}</h2></div><p class="staff-editorial-bio">{{ profile.bio }}</p></section>{% endif %}
-    </div>
-    <div class="staff-editorial-column">
-      <section class="maison-panel" aria-labelledby="staff-leave-heading">
+
+      <section class="maison-panel staff-editorial-leaves" aria-labelledby="staff-leave-heading">
         <div class="sw-heading"><h2 id="staff-leave-heading"><i data-lucide="calendar-off" aria-hidden="true"></i>مرخصی‌های پیش‌رو</h2><button type="button" class="staff-editorial-link" @click="bookOpen = false; editOpen = false; timeoffOpen = true; $nextTick(() => { window.dispatchEvent(new CustomEvent('beautyos-modal-opened')); })"><i data-lucide="plus" aria-hidden="true"></i>ثبت مرخصی</button></div>
         <ul class="staff-editorial-list">{% for off in time_off %}<li class="staff-editorial-leave"><div><strong>{{ off.start_date|fa_jalali }}{% if off.end_date != off.start_date %} تا {{ off.end_date|fa_jalali }}{% endif %}</strong>{% if off.reason %}<small>{{ off.reason }}</small>{% endif %}</div><span>ثبت‌شده</span></li>{% empty %}<li class="sw-empty"><i data-lucide="calendar-check" aria-hidden="true"></i><div><strong>مرخصی ثبت نشده</strong><small>مرخصی‌های جاری و آینده در این بخش نمایش داده می‌شوند.</small></div></li>{% endfor %}</ul>
       </section>
+      <section class="maison-panel staff-editorial-info" aria-labelledby="staff-info-heading">
+        <div class="sw-heading"><h2 id="staff-info-heading"><i data-lucide="contact-round" aria-hidden="true"></i>اطلاعات کاری</h2></div>
+        <dl class="staff-editorial-facts">
+          <div><dt>نقش سازمانی</dt><dd>{{ profile_role }}</dd></div>
+          <div><dt>عنوان شغلی</dt><dd>{{ profile.title|default:"ثبت نشده" }}</dd></div>
+          <div><dt>وضعیت همکاری</dt><dd>{% if profile_active %}فعال{% else %}غیرفعال{% endif %}</dd></div>
+          {% if profile.bio and profile.bio != "qa-owner-salon-v1" %}<div class="staff-editorial-about"><dt>درباره {{ profile_role }}</dt><dd>{{ profile.bio }}</dd></div>{% endif %}
+        </dl>
+      </section>
       {% if provides_services %}
-      <section class="maison-panel" aria-labelledby="staff-appointments-heading">
+      <section class="maison-panel staff-editorial-appointments" aria-labelledby="staff-appointments-heading">
         <div class="sw-heading"><h2 id="staff-appointments-heading"><i data-lucide="calendar-clock" aria-hidden="true"></i>نوبت‌های پیش‌رو</h2></div>
         {% for a in upcoming %}<a class="staff-editorial-appointment" href="{% url 'appointments:detail' pk=a.pk %}"><bdi>{{ a.start_at|fa_jalali_datetime }}</bdi><div><strong>{{ a.customer.full_name }}</strong><small>{{ a.service.name }}</small></div><span>{{ a.get_status_display }}</span></a>{% empty %}<div class="sw-empty"><i data-lucide="calendar-check" aria-hidden="true"></i><div><strong>نوبت آینده‌ای ثبت نشده</strong><small>رزروهای پیش‌رو در این بخش نمایش داده می‌شوند.</small></div></div>{% endfor %}
       </section>
       {% endif %}
-    </div>
   </div>
 
   {% include "staff/partials/staff_edit_modal.html" %}
