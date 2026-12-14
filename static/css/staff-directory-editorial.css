@@ -69,3 +69,56 @@ body.theme-app .maison-app.management-suite .staff-editorial-team .staff-directo
  body.theme-app .maison-app.management-suite .staff-editorial-team .staff-directory-pager__controls>* {min-width:44px;min-height:44px}
 }
 }
+
+/* Specialist workspace visual contract: compact 14px panels, rose KPI emphasis,
+   124px editorial hero and natural document flow. Scoped to the staff list. */
+@media screen {
+body.theme-app .maison-app.management-suite .staff-specialist-pattern {gap:10px!important;min-height:0!important;height:auto!important;grid-template-rows:none!important}
+body.theme-app .maison-app.management-suite .staff-specialist-pattern .staff-editorial-hero {
+ grid-template-columns:minmax(0,1fr) minmax(0,34%) minmax(0,28%);padding:7px 18px!important;
+ background:linear-gradient(270deg,#fff8f3c9,#fff5ef55),url('../images/HEADER/header-background.webp') center/cover no-repeat,#f7e2d9!important;
+ border:1px solid #efd8cf!important;box-shadow:inset 0 1px 0 #ffffffb0,0 4px 14px #9d64530d!important;
+}
+body.theme-app .maison-app.management-suite .staff-specialist-pattern .staff-editorial-hero .staff-team-page__headline {grid-row:1;display:flex;align-items:center;position:relative;z-index:1}
+body.theme-app .maison-app.management-suite .staff-specialist-pattern .staff-editorial-hero .editorial-directory-copy {border:0!important;padding:0!important}
+body.theme-app .maison-app.management-suite .staff-specialist-pattern .staff-editorial-hero .editorial-directory-copy::after {
+ width:min(138px,65%);height:9px;border:0;border-radius:0;margin:3px 0 0;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 12'%3E%3Cpath d='M0 7 Q30 0 60 7 T120 5 T150 6' stroke='%23c49170' stroke-width='1.5' fill='none'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+body.theme-app .maison-app.management-suite .staff-specialist-pattern .staff-editorial-hero .salon-editorial-art {grid-row:1;height:108px}
+body.theme-app .maison-app.management-suite .staff-specialist-pattern .staff-editorial-hero__actions {grid-row:1;gap:7px}
+body.theme-app .maison-app.management-suite .staff-specialist-pattern .staff-editorial-hero__actions :is(.btn-primary,.btn-secondary) {border-radius:999px!important;box-shadow:none!important;font-weight:650}
+body.theme-app .maison-app.management-suite .staff-specialist-pattern .staff-board-kpis .suite-kpi {min-height:72px!important;border-radius:14px!important;box-shadow:none!important;padding:10px 12px!important}
+body.theme-app .maison-app.management-suite .staff-specialist-pattern .staff-board-kpis .suite-kpi small {font-size:11px!important;line-height:1.5}
+body.theme-app .maison-app.management-suite .staff-specialist-pattern .staff-board-kpis .suite-kpi strong {font-size:23px!important;font-weight:750;font-variant-numeric:tabular-nums}
+body.theme-app .maison-app.management-suite .staff-specialist-pattern .staff-board-kpis .staff-kpi-bookable {background:#e7eddf!important;border-color:#d6e2d2!important}
+body.theme-app .maison-app.management-suite .staff-specialist-pattern .staff-kpi-bookable :is(small,strong) {color:#43614a!important}
+body.theme-app .maison-app.management-suite .staff-specialist-pattern .staff-board-toolbar {border-radius:14px!important;box-shadow:none!important;background:#fffaf7!important}
+body.theme-app .maison-app.management-suite .staff-specialist-pattern .staff-board-filters {justify-content:flex-start;flex-wrap:wrap}
+body.theme-app .maison-app.management-suite .staff-specialist-pattern .staff-board-filters .staff-board-search {max-width:none;flex:1 1 220px}
+body.theme-app .maison-app.management-suite .staff-specialist-pattern .staff-board-card {border-radius:14px!important;box-shadow:none!important;padding:12px!important;gap:8px!important}
+body.theme-app .maison-app.management-suite .staff-specialist-pattern .staff-board-card .staff-team-card__identity {align-items:center;min-height:0}
+body.theme-app .maison-app.management-suite .staff-specialist-pattern .staff-card-status {margin-top:3px;display:flex;align-items:center}
+body.theme-app .maison-app.management-suite .staff-specialist-pattern .staff-card-status .staff-team-badge {padding:0!important;background:none!important;font-size:10px;color:#79564a}
+body.theme-app .maison-app.management-suite .staff-specialist-pattern .staff-card-status .staff-team-badge--ok {color:#52745a!important}
+body.theme-app .maison-app.management-suite .staff-specialist-pattern .staff-board-card .staff-team-card__stats {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;background:transparent!important;padding:0!important}
+body.theme-app .maison-app.management-suite .staff-specialist-pattern .staff-board-card .staff-team-card__stat {background:#f6ece6;border-radius:9px;padding:6px 4px!important;display:flex;flex-direction:column;align-items:center;gap:3px}
+body.theme-app .maison-app.management-suite .staff-specialist-pattern .staff-board-card .staff-team-card__stat dt {display:flex;align-items:center;justify-content:center;gap:4px;font-size:10px}
+body.theme-app .maison-app.management-suite .staff-specialist-pattern .staff-board-card .staff-team-card__stat dt svg {width:18px;height:18px}
+body.theme-app .maison-app.management-suite .staff-specialist-pattern .staff-board-card .staff-team-card__stat dd {font-size:17px;line-height:1.2}
+body.theme-app .maison-app.management-suite .staff-specialist-pattern .staff-board-card .suite-card-actions {grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr) minmax(0,1fr)}
+body.theme-app .maison-app.management-suite .staff-specialist-pattern .staff-board-card .suite-card-actions a {border-radius:9px!important;box-shadow:none!important}
+body.theme-app .maison-app.management-suite .staff-specialist-pattern .staff-board-card .staff-team-card__profile-link {background:#986f68!important;color:#fff!important}
+@media(min-width:1024px){body.theme-app .maison-app.management-suite .staff-specialist-pattern {margin-inline:clamp(0px,1.8vw,24px);width:auto!important}}
+@media(max-width:1199px){
+ body.theme-app .maison-app.management-suite .staff-specialist-pattern .staff-editorial-hero {grid-template-columns:minmax(0,1fr) minmax(0,38%);padding:10px 12px!important}
+ body.theme-app .maison-app.management-suite .staff-specialist-pattern .staff-editorial-hero .salon-editorial-art {height:82px}
+ body.theme-app .maison-app.management-suite .staff-specialist-pattern .staff-editorial-hero__actions {grid-row:2;grid-column:1/-1;justify-content:flex-start}
+}
+@media(max-width:599px){
+ body.theme-app .maison-app.management-suite .staff-specialist-pattern .staff-editorial-hero .salon-editorial-art {height:58px}
+ body.theme-app .maison-app.management-suite .staff-specialist-pattern .staff-board-kpis .suite-kpi {min-height:62px!important;padding:9px!important}
+ body.theme-app .maison-app.management-suite .staff-specialist-pattern .staff-board-kpis .suite-kpi strong {font-size:20px!important}
+ body.theme-app .maison-app.management-suite .staff-specialist-pattern .staff-board-card {padding:10px!important}
+}
+}
