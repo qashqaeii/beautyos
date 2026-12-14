@@ -1,5 +1,5 @@
 {% load format_tags %}
-<header class="appt-month-page-head dashboard-enter">
+<header class="appt-month-page-head dashboard-enter{% if active_membership.role != 'receptionist' and active_membership.role != 'specialist' %} salon-editorial-header salon-editorial-header--calendar{% endif %}">
   <div class="editorial-calendar-heading">
     <span class="editorial-calendar-heading__icon" aria-hidden="true">{% if active_membership.role == 'specialist' %}<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h.01m4 0h.01m4 0h.01m-8 3h.01m4 0h.01"/></svg>{% else %}<i data-lucide="calendar-days"></i>{% endif %}</span>
     <div class="editorial-calendar-heading__copy">
@@ -9,6 +9,7 @@
   </div>
   {% if active_membership.role == 'specialist' %}<span class="sp-editorial-art" aria-hidden="true"></span>{% endif %}
   {% if active_membership.role == 'receptionist' %}{% include "partials/reception_editorial_art.html" with art="images/HEADER/BeautyOS-HEADER-WebP/calendar-art.webp" fallback="images/HEADER/calendar.webp" %}{% endif %}
+  {% if active_membership.role != 'receptionist' and active_membership.role != 'specialist' %}{% include "partials/salon_header_art.html" with art="images/HEADER/BeautyOS-Dashboard-Headers/salon-calendar-art.webp" %}{% endif %}
   <div class="editorial-calendar-heading__actions">
     {% if active_membership.role != "receptionist" and active_membership.role != "specialist" %}<a class="editorial-calendar-today" href="{{ calendar_today_href }}" title="رفتن به امروز"><i data-lucide="calendar" aria-hidden="true"></i><span>امروز</span></a>{% endif %}
 {% if can_book_appointment and active_membership.role != "specialist" %}<a class="btn-primary cs-book appt-month-day-list__book" {% if appointment_form %}@click.prevent="bookOpen=true; $nextTick(() => window.dispatchEvent(new CustomEvent('beautyos-modal-opened')))"{% endif %} href="?{{ month_query }}&amp;book=1"><i data-lucide="calendar-plus"></i>ثبت نوبت جدید</a>{% endif %}
