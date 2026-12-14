@@ -51,6 +51,7 @@
       </div>
       {% if active_membership.role == 'specialist' and request.resolver_match.url_name != 'specialist_workspace' %}<span class="sp-editorial-art" aria-hidden="true"></span>{% endif %}
       {% if active_membership.role == 'receptionist' %}{% block receptionist_header_art %}{% endblock %}{% endif %}
+      {% block salon_header_art %}{% endblock %}
       <div class="maison-unified-header__actions sm-header-actions">
         <div class="maison-page-actions sm-header-action-rail">
           {% block page_actions %}{% endblock %}

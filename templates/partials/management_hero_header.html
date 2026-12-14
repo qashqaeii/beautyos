@@ -1,8 +1,6 @@
 {% load static %}
-<header class="dash-page-header dash-page-header--mgmt dashboard-enter">
-  <div class="management-hero-art" aria-hidden="true">
-    <img src="{% static 'images/photos/beautyos-management-floral.webp' %}?v={{ BEAUTYOS_ASSET_VERSION }}" width="668" height="126" alt="" decoding="async">
-  </div>
+<header class="dash-page-header dash-page-header--mgmt dashboard-enter salon-editorial-header salon-editorial-header--management">
+  {% include "partials/salon_header_art.html" with art="images/HEADER/BeautyOS-Dashboard-Headers/salon-management-art.webp" %}
   <div class="management-hero-content">
     <span class="management-hero-emblem" aria-hidden="true"><i data-lucide="store"></i></span>
     <div class="management-hero-copy">

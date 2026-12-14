@@ -2,7 +2,8 @@
 {% load format_tags static l10n %}
 {% block shell_modifier %}sp-directory-shell{% endblock %}
 {% block receptionist_header_art %}{% include "partials/reception_editorial_art.html" with art="images/HEADER/BeautyOS-HEADER-WebP/specialists-art.webp" fallback="images/HEADER/services.webp" %}{% endblock %}
-{% block header_modifier %}sp-directory-header{% endblock %}
+{% block header_modifier %}sp-directory-header{% if active_membership.role != 'receptionist' and active_membership.role != 'specialist' %} salon-editorial-header salon-editorial-header--specialists{% endif %}{% endblock %}
+{% block salon_header_art %}{% if active_membership.role != 'receptionist' and active_membership.role != 'specialist' %}{% include "partials/salon_header_art.html" with art="images/HEADER/BeautyOS-Dashboard-Headers/salon-specialists-art.webp" %}{% endif %}{% endblock %}
 {% block title %}متخصص‌ها · {{ active_salon.name }}{% endblock %}
 {% block page_title %}<span class="inline-flex items-center gap-3"><i data-lucide="users-round" class="h-7 w-7 shrink-0" style="color:var(--color-primary);" aria-hidden="true"></i><span>متخصص‌ها</span></span>{% endblock %}
 {% block page_subtitle %}برنامه کاری، خدمات و رزرو متخصصان سالن{% endblock %}
