@@ -113,17 +113,8 @@ body.beautyos-main-bg .luna-management-shell .maison-unified-header.dashboard-li
   .luna-management-shell .maison-unified-header.dashboard-lite-app-header .maison-unified-header__primary { display:flex; flex:0 0 auto; }
   .luna-management-shell .maison-sidebar-toggle { display:inline-flex; min-width:44px; min-height:44px; }
   .luna-management-shell .maison-unified-header.dashboard-lite-app-header .maison-unified-header__copy { display:none; }
-  .luna-management-shell .maison-sidebar--premium { --color-sidebar:#f9eee8; }
-  .maison-app.luna-management-shell .maison-sidebar--premium:not(.is-collapsed) { width:clamp(210px,18vw,284px); border-color:#fffaf7; box-shadow:0 8px 30px rgba(105,72,57,.055); }
-  .maison-app.luna-management-shell .maison-sidebar--premium:not(.is-collapsed) .maison-sidebar__brand { padding:16px 12px 19px; border-bottom:1px solid #e8d6cd!important; }
-  .maison-app.luna-management-shell .maison-sidebar--premium:not(.is-collapsed) .maison-sidebar__product-logo { min-height:65px;max-height:78px; margin-bottom:4px; padding:0; }
-  .maison-app.luna-management-shell .maison-sidebar--premium:not(.is-collapsed) .maison-sidebar__product-logo-img { max-height:70px; border-radius:12px; }
-  .maison-app.luna-management-shell .maison-sidebar--premium:not(.is-collapsed) .management-sidebar-brand { display:grid; justify-items:center; gap:2px; }
   .management-sidebar-brand strong { font:600 1.6rem/1.25 Georgia,serif; color:#754b40; }
   .management-sidebar-brand span { color:#74635c; font-size:.71rem; }
-  .luna-management-shell .maison-sidebar .nav-link { min-height:46px; }
-  .maison-app.luna-management-shell .maison-sidebar .nav-link-active { background:linear-gradient(110deg,#e6c8bc,#ecd9d1); color:#5e3c33; }
-  .maison-app.luna-management-shell .maison-sidebar .nav-link-active::before { display:none; }
 }
 @media (min-width:1280px) {
   .luna-management-shell .dashboard-mgmt-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(12px,1.25vw,20px); }

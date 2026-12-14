@@ -89,3 +89,47 @@ body.theme-app .maison-app.luna-management-shell .management-hub-arrow {color:#9
  body.theme-app .maison-app.luna-management-shell :is(.management-hub-link,.management-hub-arrow){transition:none!important;transform:none!important}
 }
 }
+
+/* Independent RTL columns: no equal-row gaps between groups of different heights. */
+@media screen {
+body.theme-app .maison-app.luna-management-shell .dashboard-mgmt-page {gap:10px!important}
+body.theme-app .maison-app.luna-management-shell .management-hub-grid {
+ display:grid;grid-template-columns:minmax(0,1fr);align-items:start!important;gap:10px!important;grid-auto-rows:auto!important;
+}
+body.theme-app .maison-app.luna-management-shell .management-hub-column {display:flex;flex-direction:column;align-items:stretch;gap:10px;min-width:0}
+body.theme-app .maison-app.luna-management-shell .management-hub-column .management-hub-panel {
+ align-self:stretch;min-width:0;padding:10px 12px!important;gap:5px;border-radius:14px;box-shadow:none;
+}
+body.theme-app .maison-app.luna-management-shell .management-hub-heading {padding-bottom:6px;gap:7px}
+body.theme-app .maison-app.luna-management-shell .management-hub-heading h2 {font-size:15px;font-weight:750;color:#65413f}
+body.theme-app .maison-app.luna-management-shell .management-hub-links {gap:2px}
+body.theme-app .maison-app.luna-management-shell .management-hub-link {
+ min-height:44px;padding:4px 7px;gap:8px;border:1px solid transparent;background:transparent;border-radius:9px;box-shadow:none;
+}
+body.theme-app .maison-app.luna-management-shell .management-hub-link+.management-hub-link {border-top-color:#f0e4dd}
+body.theme-app .maison-app.luna-management-shell .management-hub-copy strong {font-size:13px;font-weight:700;line-height:1.5}
+body.theme-app .maison-app.luna-management-shell .management-hub-copy small {font-size:11px;color:#70564e;line-height:1.5}
+body.theme-app .maison-app.luna-management-shell .management-hub-arrow {width:17px;height:17px;color:#986f68}
+body.theme-app .maison-app.luna-management-shell header.salon-editorial-header--management.salon-editorial-header {
+ background:linear-gradient(270deg,#fff8f3e8,#fff5efaa),url('../images/HEADER/header-background.webp') center/cover no-repeat,#f7e2d9!important;
+}
+body.theme-app .maison-app.luna-management-shell header.salon-editorial-header--management .salon-editorial-art {background-size:auto 94%}
+body.theme-app .maison-app.luna-management-shell header.salon-editorial-header--management .dash-page-header__title {display:flex;align-items:center;gap:8px}
+body.theme-app .maison-app.luna-management-shell header.salon-editorial-header--management .management-hero-copy::after {
+ width:min(138px,65%);height:9px;margin-top:3px;border:0;border-radius:0;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 12'%3E%3Cpath d='M0 7 Q30 0 60 7 T120 5 T150 6' stroke='%23c49170' stroke-width='1.5' fill='none'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+@media(min-width:768px){
+ body.theme-app .maison-app.luna-management-shell .management-hub-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:1024px){
+ body.theme-app .maison-app.luna-management-shell .dashboard-mgmt-page {margin-inline:clamp(0px,1.8vw,24px)}
+}
+@media(max-width:599px){
+ body.theme-app .maison-app.luna-management-shell header.salon-editorial-header--management .salon-editorial-art {background-size:contain}
+ body.theme-app .maison-app.luna-management-shell .management-hub-column .management-hub-panel {padding:9px!important}
+}
+@media(hover:hover) and (pointer:fine){
+ body.theme-app .maison-app.luna-management-shell .management-hub-link:hover {background:#f5e8e1;border-color:#ead5cc;box-shadow:none}
+}
+}

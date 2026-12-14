@@ -1,6 +1,6 @@
 {% extends "layouts/app_shell.html" %}
 {% load static %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'css/luna-management.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/luna-management.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-sidebar2">{% endblock %}
 {% block shell_modifier %}luna-management-shell management-suite{% endblock %}
 {% block title %}مدیریت · {{ active_salon.name }}{% endblock %}
 {% block header_modifier %}dashboard-lite-app-header{% endblock %}
@@ -14,11 +14,13 @@
 <div class="dashboard-mgmt-page">
   {% include "partials/management_hero_header.html" %}
   <div class="management-hub-grid" aria-label="بخش‌های مدیریتی">
-    {% for group in management_groups %}
-    <section class="management-hub-panel" style="--hub-index:{{ forloop.counter0 }}" aria-labelledby="management-group-{{ forloop.counter }}">
+    {% for column in management_columns %}
+    <div class="management-hub-column">
+      {% for group in column %}
+    <section class="management-hub-panel" style="--hub-index:{{ forloop.counter0 }}" aria-labelledby="management-group-{{ forloop.parentloop.counter }}-{{ forloop.counter }}">
       <div class="management-hub-heading">
         <span class="management-hub-emblem" aria-hidden="true"><i data-lucide="{{ group.icon }}"></i></span>
-        <h2 id="management-group-{{ forloop.counter }}">{{ group.title }}</h2>
+        <h2 id="management-group-{{ forloop.parentloop.counter }}-{{ forloop.counter }}">{{ group.title }}</h2>
       </div>
       <div class="management-hub-links">
         {% for link in group.items %}
@@ -30,6 +32,8 @@
         {% endfor %}
       </div>
     </section>
+      {% endfor %}
+    </div>
     {% empty %}
     <p class="management-empty">در حال حاضر بخش مدیریتی قابل دسترسی برای شما وجود ندارد.</p>
     {% endfor %}
