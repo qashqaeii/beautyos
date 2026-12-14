@@ -6,7 +6,7 @@
 {% block page_subtitle %}{% endblock %}
 {% block page_styles_after_suite %}
 <link rel="stylesheet" href="{% static 'css/specialist-workspace.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-editorial3">
-<link rel="stylesheet" href="{% static 'css/staff-profile-editorial.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-2">
+<link rel="stylesheet" href="{% static 'css/staff-profile-editorial.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-3">
 {% endblock %}
 {% block extra_head %}
 {% if can_book_appointment and appointment_form %}
@@ -43,13 +43,13 @@
   @beautyos-close-modal.window="closeModals()"
   @keydown.escape.window="(editOpen || timeoffOpen || bookOpen) && !window.__beautyosJalaliCalendarOpen && closeModals()"
 >
-  <header class="maison-panel staff-editorial-head">
+  <header class="salon-editorial-header salon-editorial-header--staff-profile staff-editorial-head">
     <div class="staff-editorial-identity">
-      {% if profile.avatar %}<img src="{{ profile.avatar.url }}" alt="" width="64" height="64" class="staff-editorial-avatar">{% else %}<span class="staff-editorial-avatar" aria-hidden="true">{{ profile.initials }}</span>{% endif %}
-      <div class="staff-editorial-copy">
+      
+      <div class="staff-editorial-copy maison-unified-header__copy">
         <p class="staff-editorial-eyebrow">کارکنان سالن · {{ profile_role }}</p>
-        <h1>{{ profile.full_display_name }}</h1>
-        <p>{% if profile.title %}{{ profile.title }} · {% endif %}<span class="staff-editorial-status">{% if profile_active %}فعال{% else %}غیرفعال{% endif %}</span></p>{% if profile.user.phone %}<a class="staff-editorial-phone" href="tel:{{ profile.user.phone }}"><i data-lucide="phone" aria-hidden="true"></i><bdi dir="ltr">{{ profile.user.display_phone }}</bdi></a>{% endif %}
+        <h1 class="maison-page-title">{{ profile.full_display_name }}</h1>
+        <p class="maison-page-subtitle">{% if profile.title %}{{ profile.title }} · {% endif %}<span class="staff-editorial-status">{% if profile_active %}فعال{% else %}غیرفعال{% endif %}</span></p>{% if profile.user.phone %}<a class="staff-editorial-phone" href="tel:{{ profile.user.phone }}"><i data-lucide="phone" aria-hidden="true"></i><bdi dir="ltr">{{ profile.user.display_phone }}</bdi></a>{% endif %}
       </div>
     </div>
     <div class="staff-editorial-actions">
