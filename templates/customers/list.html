@@ -16,6 +16,77 @@
   class="customers-list-page luxury-customer-directory{% if view_mode == 'card' and page.object_list|length >= 5 %} customers-list-page--balanced{% endif %}" dir="rtl"
   x-data="{
     createOpen: {{ create_modal_open|yesno:'true,false' }},
+    searchTimer: null,
+    searchController: null,
+    searchBusy: false,
+    searchError: false,
+    destroy() {
+      clearTimeout(this.searchTimer);
+      if (this.searchController) this.searchController.abort();
+    },
+    queueSearch(form, immediate = false) {
+      clearTimeout(this.searchTimer);
+      if (this.searchController) this.searchController.abort();
+      this.searchBusy = true;
+      this.searchError = false;
+      const url = new URL(form.action, location.href);
+      url.search = new URLSearchParams(new FormData(form)).toString();
+      if (immediate) this.loadResults(url);
+      else this.searchTimer = setTimeout(() => this.loadResults(url), 300);
+    },
+    followFilter(event) {
+      const link = event.target.closest('a[href]');
+      if (!link || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      if (!link.closest('.customers-filter-bar__segments, .list-view-switch, .customers-list-page__pagination, .customers-list-page__empty-filter')) return;
+      const url = new URL(link.href, location.href);
+      if (url.origin !== location.origin || url.pathname !== location.pathname) return;
+      event.preventDefault();
+      clearTimeout(this.searchTimer);
+      if (this.searchController) this.searchController.abort();
+      const input = this.$root.querySelector('#customers-search-input');
+      if (input && !link.closest('.customers-list-page__empty-filter')) {
+        if (url.searchParams.get('q') !== input.value.trim()) url.searchParams.delete('page');
+        if (input.value.trim()) url.searchParams.set('q', input.value.trim());
+        else url.searchParams.delete('q');
+      }
+      this.loadResults(url);
+    },
+    async loadResults(url) {
+      const controller = new AbortController();
+      this.searchController = controller;
+      this.searchBusy = true;
+      this.searchError = false;
+      try {
+        const response = await fetch(url, {signal: controller.signal, credentials: 'same-origin', cache: 'no-store'});
+        if (!response.ok || response.redirected) throw new Error('search');
+        const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+        if (controller.signal.aborted || !this.$root.isConnected) return;
+        const current = this.$root;
+        const next = doc.querySelector('.customers-list-page');
+        if (!next) throw new Error('search');
+        const selectors = ['.customers-list-page__results', '.customers-list-page__controls-top', '.customers-list-page__segments'];
+        if (selectors.some(s => !current.querySelector(s) || !next.querySelector(s))) throw new Error('search');
+        for (const selector of selectors) {
+          current.querySelector(selector).replaceWith(document.importNode(next.querySelector(selector), true));
+        }
+        const form = current.querySelector('.customers-list-page__search-form');
+        const nextForm = next.querySelector('.customers-list-page__search-form');
+        form.querySelectorAll('input[type=hidden]').forEach(node => node.remove());
+        nextForm.querySelectorAll('input[type=hidden]').forEach(node => form.prepend(document.importNode(node, true)));
+        form.querySelector('[name=q]').value = nextForm.querySelector('[name=q]').value;
+        current.classList.toggle('customers-list-page--balanced', next.classList.contains('customers-list-page--balanced'));
+        history.replaceState(history.state, '', url.href);
+        window.lucide?.createIcons();
+        window.beautyosInitIcons?.();
+      } catch (error) {
+        if (!controller.signal.aborted) this.searchError = true;
+      } finally {
+        if (this.searchController === controller && !controller.signal.aborted) {
+          this.searchBusy = false;
+          this.searchController = null;
+        }
+      }
+    },
     closeCreate() {
       this.createOpen = false;
       const params = new URLSearchParams(window.location.search);
@@ -58,15 +129,15 @@
     </button>
   </header>
 
-  <section class="customers-list-page__workspace" aria-label="فهرست مشتریان">
+  <section class="customers-list-page__workspace" aria-label="فهرست مشتریان" @click="followFilter($event)">
     <div class="customers-list-page__controls suite-customer-filters suite-filter-bar customers-filter-bar">
       <div class="customers-filter-bar__primary">
-        <form method="get" class="customers-list-page__search-form suite-filter-form" role="search">
+        <form method="get" action="{% url 'customers:list' %}" class="customers-list-page__search-form suite-filter-form" role="search" @submit.prevent="queueSearch($el, true)">
           <input type="hidden" name="view" value="{{ view_mode }}">
           {% if segment %}<input type="hidden" name="segment" value="{{ segment }}">{% endif %}
           {% if ordering %}<input type="hidden" name="sort" value="{{ ordering }}">{% endif %}
           {% if tag_id %}<input type="hidden" name="tag" value="{{ tag_id }}">{% endif %}
-          <label class="sr-only" for="customers-search-input">جست‌وجوی نام یا بخشی از موبایل</label>
+          <label class="sr-only" for="customers-search-input">نام، نام خانوادگی یا شماره موبایل</label>
           <div class="customers-list-page__search-wrap">
             <i data-lucide="search" class="customers-list-page__search-icon" aria-hidden="true"></i>
             <input
@@ -75,13 +146,16 @@
               name="q"
               value="{{ q }}"
               class="input-field customers-list-page__search"
-              placeholder="جست‌وجوی نام یا بخشی از موبایل"
+              placeholder="نام، نام خانوادگی یا شماره موبایل"
               autocomplete="off"
+              maxlength="160"
+              @input="!$event.isComposing && queueSearch($el.form)"
+              @compositionend="queueSearch($el.form)"
             />
           </div>
         </form>
         <div class="suite-filter-bar__meta customers-list-page__controls-top">
-          <p class="customers-list-page__summary suite-filter-bar__count">
+          <p class="customers-list-page__summary suite-filter-bar__count" aria-live="polite">
             <span class="customers-list-page__count-num">{{ result_count|fa_num }}</span>
             <span>مشتری</span>
             {% if q %}
@@ -120,7 +194,9 @@
       </nav>
     </div>
 
-    <div class="customers-list-page__results">
+    <p x-cloak x-show="searchBusy" role="status" class="text-sm text-ink-secondary">در حال جست‌وجو…</p>
+    <p x-cloak x-show="searchError" role="alert" class="text-sm text-ink-secondary">جست‌وجو انجام نشد. دوباره تلاش کنید.</p>
+    <div class="customers-list-page__results" :aria-busy="searchBusy.toString()">
       {% if page.object_list %}
         {% if view_mode == 'table' %}
         <div class="customers-list-table-wrap dashboard-enter" tabindex="0" role="region" aria-label="جدول مشتریان">
