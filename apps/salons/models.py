@@ -255,6 +255,7 @@ class SupportSalary(TimeStampedModel):
         return self.amount_toman - self.paid
 
 class SupportSalaryPayment(TimeStampedModel):
+    expense = models.OneToOneField("expenses.Expense", on_delete=models.PROTECT, related_name="support_salary_payment")
     salary = models.ForeignKey("salons.SupportSalary", on_delete=models.PROTECT, related_name="payments")
     amount_toman = models.PositiveBigIntegerField()
     request_key = models.UUIDField(unique=True)

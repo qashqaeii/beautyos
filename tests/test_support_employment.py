@@ -3,6 +3,8 @@ from uuid import uuid4
 from django.urls import reverse
 from django.utils import timezone
 from apps.accounts.models import User
+from apps.expenses.models import Expense
+from django.db.models import Sum
 from apps.salons.models import SalonMembership, SupportSalary, SupportSalaryPayment, SupportLeave, SupportShift
 
 @pytest.mark.django_db
@@ -24,11 +26,25 @@ def test_support_employment(client, salon, owner_membership):
     assert leave.status=="approved"
     client.post(manage,{"action":"salary","period":day,"amount_toman":1000})
     salary=SupportSalary.objects.get(member=member)
+    assert not Expense.scoped(salon).filter(category=Expense.Category.PAYROLL).exists()
     key=str(uuid4())
     data={"action":"payment","item":salary.pk,"amount_toman":400,"request_key":key}
     client.post(manage,data);client.post(manage,data)
     assert SupportSalaryPayment.objects.filter(salary=salary).count()==1
     client.post(manage,{**data,"amount_toman":700,"request_key":str(uuid4())})
     assert salary.balance==600
+    expenses=Expense.scoped(salon).filter(category=Expense.Category.PAYROLL)
+    assert expenses.count()==1
+    payment=SupportSalaryPayment.objects.get(salary=salary)
+    assert payment.expense_id==expenses.get().pk
+    assert payment.expense.amount_toman==400
+    assert payment.expense.expense_date==timezone.localdate()
+    client.post(manage,{**data,"amount_toman":600,"request_key":str(uuid4())})
+    assert expenses.count()==2
+    assert expenses.aggregate(total=Sum("amount_toman"))["total"]==1000
+    assert salary.balance==0
+    report=client.get(reverse("expenses:overview"),{"category":"payroll","day":day})
+    assert report.status_code==200
+    assert report.context["expense_total"]==1000
     client.force_login(worker)
     assert client.get(home).status_code==200

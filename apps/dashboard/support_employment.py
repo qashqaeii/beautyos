@@ -8,6 +8,8 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 from apps.core.widgets import JalaliDateWidget, GroupedTomanInput
+from apps.expenses.models import Expense
+from apps.audit.models import AuditLog
 from apps.salons.decorators import salon_required
 from apps.salons.models import SalonMembership, SupportShift, SupportLeave, SupportSalary, SupportSalaryPayment
 
@@ -115,7 +117,21 @@ def manage_support(request,pk):
                 if d["amount_toman"]>salary.balance:
                     messages.error(request,"مبلغ بیشتر از مانده حقوق است.")
                     return redirect(url)
-                SupportSalaryPayment.objects.create(salary=salary,**d)
+                # The existing outer transaction and membership/salary locks make
+                # the payment, its corresponding expense and audit entry atomic.
+                expense = Expense.objects.create(
+                    salon=request.salon, category=Expense.Category.PAYROLL,
+                    amount_toman=d["amount_toman"], expense_date=timezone.localdate(),
+                    description=("حقوق نیروی خدماتی: " + (member.user.full_name or str(member.user.phone)) +
+                                 (" — " + d["note"] if d["note"] else ""))[:255],
+                )
+                payment = SupportSalaryPayment.objects.create(salary=salary, expense=expense, **d)
+                AuditLog.objects.create(
+                    salon=request.salon, actor=request.user, action=AuditLog.Action.CREATE,
+                    entity_type="expense", entity_id=str(expense.pk),
+                    message="ثبت خودکار هزینه پرداخت حقوق نیروی خدماتی",
+                    metadata={"amount_toman":expense.amount_toman,"category":expense.category,"support_payment_id":payment.pk},
+                )
         messages.success(request,"تغییرات ثبت شد.")
         return redirect(url)
     ctx=context_for(member)
