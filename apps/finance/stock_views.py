@@ -2,7 +2,8 @@ from uuid import uuid4
 
 from django import forms
 from django.core.paginator import Paginator
-from django.db.models import Q, Sum, Count
+from django.db.models import Q, Sum, Count, F, Value
+from django.db.models.functions import Replace
 from django.utils import timezone
 from apps.core.fields import TomanAmountField
 from django.core.exceptions import ValidationError
@@ -81,7 +82,18 @@ def product_sales(request):
         if range_key != "all":
             sales = sales.filter(created_at__gte=span["start_dt"], created_at__lt=span["end_dt"])
         if q:
-            sales = sales.filter(Q(item_name__icontains=q) | Q(payment__customer__full_name__icontains=q) | Q(payment__customer__phone__icontains=q))
+            replacements = (("ي","ی"),("ى","ی"),("ك","ک"),("‌",""),("ـ",""),(" ","")) + tuple(zip("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩","01234567890123456789"))
+            def normalized(field):
+                expr = F(field)
+                for old,new in replacements:
+                    expr = Replace(expr,Value(old),Value(new))
+                return expr
+            sales = sales.alias(search_item=normalized("item_name"), search_customer=normalized("payment__customer__full_name"), search_phone=normalized("payment__customer__phone"))
+            for word in q.replace("‌"," ").split():
+                for old,new in replacements:
+                    word=word.replace(old,new)
+                if word:
+                    sales=sales.filter(Q(search_item__icontains=word)|Q(search_customer__icontains=word)|Q(search_phone__icontains=word))
         # Cohort summary: exclude returned sales regardless of return date.
         active = sales.filter(return_record__isnull=True)
         agg = active.aggregate(revenue=Sum("revenue_toman"), cost=Sum("cost_toman"), count=Count("pk"), products=Count("item_id", distinct=True))
