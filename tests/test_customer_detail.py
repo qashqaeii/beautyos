@@ -287,3 +287,13 @@ def test_customer_edit_preserves_existing_tags_and_email(salon):
     customer.refresh_from_db()
     assert customer.email == "customer@example.com"
     assert list(customer.tags.all()) == [tag]
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("query", ["احمدی مهسا", "مهسا احمدي", "مهسااحمدی", "۰۹۱۲ ۵۵۵ ۵۵۶۵", "0098912555565", "۵۵۵۵۶۵"])
+def test_directory_smart_search(salon, query):
+    from apps.customers.queries import filter_customers
+
+    wanted = Customer.objects.create(salon=salon, full_name="مهسا احمدي", phone="+989125555565")
+    Customer.objects.create(salon=salon, full_name="مریم رضایی", phone="+989121234567")
+    assert list(filter_customers(salon, q=query)) == [wanted]
