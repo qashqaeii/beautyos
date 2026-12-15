@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.core.paginator import Paginator
-from django.db.models import F, Q
+from django.db.models import F, Q, Value
+from django.db.models.functions import Replace
 from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -28,10 +29,19 @@ from apps.salons.permissions_policy import P_INVENTORY_MANAGE, require_permissio
 def _inventory_list_queryset(salon, *, query: str, category_key: str):
     qs = InventoryItem.scoped(salon).select_related("category").order_by("name")
     if query:
-        qs = qs.filter(name__icontains=query)
+        replacements = (("ي","ی"),("ى","ی"),("ك","ک"),("‌",""),("ـ",""),(" ",""))
+        name, cat = F("name"), F("category__name")
+        for old,new in replacements:
+            name,cat = Replace(name,Value(old),Value(new)),Replace(cat,Value(old),Value(new))
+        qs = qs.alias(search_name=name,search_category=cat)
+        for word in query.replace("‌"," ").split()[:8]:
+            for old,new in replacements:
+                word=word.replace(old,new)
+            if word:
+                qs=qs.filter(Q(search_name__icontains=word)|Q(search_category__icontains=word))
     if category_key == "none":
         qs = qs.filter(category__isnull=True)
-    elif category_key.isdigit():
+    elif category_key.isascii() and category_key.isdigit() and len(category_key)<=18:
         qs = qs.filter(category_id=int(category_key))
     return qs
 
@@ -45,23 +55,33 @@ def _inventory_list_context(
     category_error: str = "",
     new_category_name: str = "",
 ):
-    query = (request.GET.get("q") or "").strip()
+    query = (request.GET.get("q") or "").strip()[:120]
     category_key = request.GET.get("category", "")
     categories = inventory_category_queryset(request.salon)
     solo_inventory = entitlements_for(request.salon).is_solo
-    stock_filter = request.GET.get("stock", "") if solo_inventory else ""
-    if stock_filter not in ("", "reorder", "out", "low"):
+    stock_filter = request.GET.get("stock", "")
+    if stock_filter not in ("", "reorder", "out", "low", "ok"):
         stock_filter = ""
     base = _inventory_list_queryset(request.salon, query=query, category_key=category_key)
-    out_count = base.filter(quantity__lte=0).count() if solo_inventory else 0
-    low_only_count = base.filter(quantity__gt=0, quantity__lte=F("minimum_quantity")).count() if solo_inventory else 0
+    all_items = list(InventoryItem.scoped(request.salon))
+    out_count = sum(i.is_out_of_stock for i in all_items)
+    low_only_count = sum(i.is_low_stock for i in all_items)
+    totals = {"count":len(all_items),"out":out_count,"reorder":out_count+low_only_count,
+              "value":sum(i.stock_value_toman for i in all_items),
+              "unpriced":sum(i.quantity>0 and not i.purchase_price_toman for i in all_items)}
+    sort = request.GET.get("sort","name")
+    sorts = {"name":("name","pk"),"quantity":("quantity","name","pk"),"quantity_desc":("-quantity","name","pk"),"purchase":("purchase_price_toman","pk"),"sale":("sale_price_toman","pk")}
+    if sort not in sorts: sort="name"
+    view = "card" if request.GET.get("view")=="card" else "table"
     if stock_filter == "reorder":
         base = base.filter(Q(quantity__lte=0) | Q(quantity__gt=0, quantity__lte=F("minimum_quantity")))
     elif stock_filter == "out":
         base = base.filter(quantity__lte=0)
     elif stock_filter == "low":
         base = base.filter(quantity__gt=0, quantity__lte=F("minimum_quantity"))
-    items = list(base)
+    if stock_filter == "ok":
+        base=base.filter(quantity__gt=0).filter(quantity__gt=F("minimum_quantity"))
+    items = list(base.order_by(*sorts[sort]))
     low_count = sum(1 for i in items if i.is_low_stock or i.is_out_of_stock)
     purchase_summary = None
     if solo_inventory:
@@ -85,10 +105,12 @@ def _inventory_list_context(
         for item in items:
             item.stock_forecast = forecast["rows"].get(item.pk)
     pager = Paginator(items, 12).get_page(request.GET.get("page"))
+    page_numbers=list(pager.paginator.get_elided_page_range(pager.number,on_each_side=1,on_ends=1))
     if item_form is None:
         item_form = InventoryItemCreateForm(salon=request.salon)
     return {
         "items": pager.object_list, "inventory_page": pager,
+        "totals":totals,"view":view,"sort":sort,"page_numbers":page_numbers,
         "solo_inventory": solo_inventory, "stock_filter": stock_filter,
         "purchase_summary": purchase_summary,
         "consumption": consumption,
@@ -289,3 +311,13 @@ def item_prices(request, pk):
     history = AuditLog.objects.filter(salon=request.salon, entity_type="inventory_price",
         entity_id=str(item.pk)).order_by("-pk")[:20]
     return render(request, "inventory/list.html", {**_inventory_list_context(request), "operation": {"item": item, "form": form, "history": history, "kind": "prices", "page_title": "قیمت‌گذاری محصول", "submit_label": "ذخیره قیمت‌ها"}})
+
+
+@salon_required
+@require_permission(P_INVENTORY_MANAGE)
+@require_http_methods(["GET"])
+def item_history(request, pk):
+    item=get_object_or_404(InventoryItem.scoped(request.salon),pk=pk)
+    movements=StockMovement.scoped(request.salon).filter(item=item).order_by("-created_at","-pk")
+    return render(request,"inventory/list.html",{**_inventory_list_context(request),
+        "movement_item":item,"movement_page":Paginator(movements,20).get_page(request.GET.get("movement_page"))})

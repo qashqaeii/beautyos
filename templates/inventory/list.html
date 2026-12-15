@@ -1,39 +1,21 @@
 {% extends "layouts/app_shell.html" %}
-{% load format_tags inventory_tags %}
+{% load format_tags inventory_tags static %}
 {% block title %}محصولات و موجودی{% endblock %}
 {% block workspace_header %}{% endblock %}
 {% block page_title %}{% endblock %}
 {% block page_subtitle %}{% endblock %}
 
+{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/inventory-directory.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-1">{% endblock %}
 {% block content %}
-<style>
-#workspace-content .inventory-page{display:flex!important;flex-direction:column!important;align-items:stretch;justify-content:flex-start!important;gap:10px!important;height:auto!important;min-height:0!important}
-#workspace-content .inventory-page > :is(header,section,form){flex:0 0 auto!important;margin:0!important}
-#workspace-content .inventory-page__filters.suite-filter-bar{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;min-height:0!important;height:auto!important;padding:8px 12px!important;flex-wrap:wrap}
-#workspace-content .inventory-page__search{flex:1 1 250px;width:auto!important;max-width:420px;min-height:0!important;margin:0!important}
-#workspace-content .inventory-page__filter-row{display:flex!important;align-items:center;justify-content:flex-end;gap:8px;flex:0 1 auto;width:auto!important;min-height:0!important;margin:0!important;flex-wrap:wrap}
-#workspace-content .inventory-page__filters .input-field{height:38px!important;min-height:38px!important;line-height:normal!important;font-size:13px}
-#workspace-content .inventory-page__category-select{padding-block:0!important;min-width:150px}
-#workspace-content .inventory-page .suite-kpi{min-height:64px!important;padding:9px 14px!important;display:flex;align-items:center;gap:12px}
-#workspace-content .inventory-page .suite-kpi:first-child{background:linear-gradient(110deg,#ead5cb,#fff8f4)}
-#workspace-content .inventory-page .suite-kpi strong{font-size:23px;line-height:1.3;font-weight:700}
-#workspace-content .inventory-page .suite-kpi small{font-size:12px}
-#workspace-content .inventory-page :is(.suite-icon,.editorial-directory-icon){background:transparent!important;border:0!important;box-shadow:none!important}
-#workspace-content .inventory-table-wrap{flex:0 1 auto;min-height:0;overflow:auto;max-height:clamp(160px,calc(100dvh - 300px),650px);border:1px solid #e6d6ce;border-radius:14px}
-#workspace-content .inventory-table th{position:sticky;top:0;background:#f1e5de;z-index:1;font-size:12px}
-#workspace-content .inventory-table td{padding-block:9px;font-size:13px}
-#workspace-content .inventory-table tr:hover td{background:#f8eee8}
-#workspace-content .inventory-table__name{font-weight:700}
-#workspace-content .inventory-action-link{display:inline-flex;align-items:center;gap:5px;border:1px solid #ddc9bf;border-radius:8px;padding:5px 9px;font-size:12px;color:#78554d;white-space:nowrap}
-#workspace-content .inventory-action-link svg{width:14px;height:14px}
-#workspace-content .inventory-action-link:first-child{background:#eaf1e7;color:#416b49;border-color:#d4e3d1}
-#workspace-content .inventory-stock-badge--ok{display:inline-flex;color:#416b49;background:#eaf1e7;border-radius:6px;padding:3px 7px;font-size:11px;margin-inline-start:5px}
-@media(max-width:767px){#workspace-content .inventory-page__search{max-width:none;flex-basis:100%}#workspace-content .inventory-page__filter-row{flex:1 1 100%;justify-content:flex-start}#workspace-content .inventory-table-wrap{max-height:none}}
-</style>
+
 <div
-  class="inventory-page"
+  class="inventory-page members-directory inventory-directory"
   x-data="{
     createOpen: {{ create_modal_open|yesno:'true,false' }},
+    timer:null,controller:null,busy:false,failed:false,
+    destroy(){clearTimeout(this.timer);this.controller?.abort()},
+    search(form,immediate=false){clearTimeout(this.timer);this.controller?.abort();this.busy=true;const url=new URL(form.action,location.href);url.search=new URLSearchParams(new FormData(form)).toString();if(immediate)this.load(url);else this.timer=setTimeout(()=>this.load(url),300)},
+    async load(url){clearTimeout(this.timer);this.controller?.abort();const ctrl=new AbortController();this.controller=ctrl;this.busy=true;this.failed=false;try{const response=await fetch(url,{signal:ctrl.signal,credentials:'same-origin',cache:'no-store'});if(!response.ok||response.redirected)throw Error('inventory');const doc=new DOMParser().parseFromString(await response.text(),'text/html');const next=doc.querySelector('.inventory-directory-results');if(ctrl.signal.aborted||!this.$root.isConnected)return;if(!next)throw Error('inventory');this.$root.querySelector('.inventory-directory-results').replaceWith(document.importNode(next,true));history.replaceState(history.state,'',url.href);window.lucide?.createIcons();window.beautyosInitIcons?.()}catch(e){if(!ctrl.signal.aborted)this.failed=true}finally{if(this.controller===ctrl){this.busy=false;this.controller=null}}},
     closeCreate() {
       this.createOpen = false;
       const params = new URLSearchParams(window.location.search);
@@ -46,58 +28,29 @@
   }"
   x-effect="document.documentElement.classList.toggle('app-modal-open', createOpen)"
   @beautyos-close-create-modal.window="closeCreate()"
+  @click="const a=$event.target.closest('.inventory-directory-pagination a');if(a && !$event.ctrlKey && !$event.metaKey && !$event.shiftKey && !$event.altKey && $event.button===0){$event.preventDefault();load(new URL(a.href))}"
   @keydown.escape.window="createOpen && closeCreate()"
 >
-  <header class="inventory-page__header">
-    <div class="inventory-page__headline">
-      <span class="editorial-directory-icon" aria-hidden="true"><i data-lucide="boxes"></i></span><div class="editorial-directory-copy"><h1 class="inventory-page__title">محصولات و موجودی</h1>
-      <p class="inventory-page__hint">موجودی، دسته‌بندی و گردش کالا</p></div>
-    </div>
-    <button type="button" class="btn-primary inventory-page__add" @click="createOpen = true">
-      + افزودن محصول
-    </button>
-  </header>
-
-  <section class="suite-kpis suite-kpis--two"><article class="suite-kpi"><span class="suite-icon"><i data-lucide="boxes" aria-hidden="true"></i></span><div><small>اقلام در فهرست فعلی</small><strong>{{ inventory_page.paginator.count|fa_num }}</strong></div></article><article class="suite-kpi"><span class="suite-icon"><i data-lucide="alert-circle" aria-hidden="true"></i></span><div><small>نیازمند تأمین در فهرست فعلی</small><strong>{{ low_count|fa_num }}</strong></div></article></section><p class="text-sm text-ink-secondary">ارزش موجودی فهرست فعلی بر اساس قیمت خرید: {{ stock_value|fa_money }} تومان (اقلام بدون قیمت خرید، صفر لحاظ شده‌اند)</p>
-  {% if solo_inventory %}
-  <nav class="flex flex-wrap items-center gap-2" aria-label="فیلتر وضعیت موجودی">
-    <a class="{% if not stock_filter %}btn-primary{% else %}btn-secondary{% endif %}" href="{% querystring stock=None page=None create=None %}" {% if not stock_filter %}aria-current="true"{% endif %}>همه اقلام</a>
-    <a class="{% if stock_filter == 'reorder' %}btn-primary{% else %}btn-secondary{% endif %}" href="{% querystring stock='reorder' page=None create=None %}" {% if stock_filter == 'reorder' %}aria-current="true"{% endif %}>نیازمند خرید · {{ reorder_count|fa_num }}</a>
-    <a class="{% if stock_filter == 'out' %}btn-primary{% else %}btn-secondary{% endif %}" href="{% querystring stock='out' page=None create=None %}" {% if stock_filter == 'out' %}aria-current="true"{% endif %}>ناموجود · {{ out_count|fa_num }}</a>
-    <a class="{% if stock_filter == 'low' %}btn-primary{% else %}btn-secondary{% endif %}" href="{% querystring stock='low' page=None create=None %}" {% if stock_filter == 'low' %}aria-current="true"{% endif %}>رو به اتمام · {{ low_only_count|fa_num }}</a>
-  </nav>
-  {% endif %}
-  <form method="get" class="inventory-page__filters suite-filter-bar" role="search">
-    {% if stock_filter %}<input type="hidden" name="stock" value="{{ stock_filter }}">{% endif %}
-    <label class="sr-only" for="inventory-search-input">جست‌وجوی محصول</label>
-    <div class="inventory-page__search">
-      <i data-lucide="search" class="inventory-page__search-icon" aria-hidden="true"></i>
-      <input
-        id="inventory-search-input"
-        type="search"
-        name="q"
-        value="{{ query }}"
-        class="input-field inventory-page__search-input"
-        placeholder="جست‌وجوی نام محصول"
-        autocomplete="off"
-      />
-    </div>
-    <div class="inventory-page__filter-row">
-      <label class="sr-only" for="inventory-category-filter">دسته‌بندی</label>
-      <select id="inventory-category-filter" name="category" class="input-field inventory-page__category-select" onchange="this.form.submit()">
-        <option value="" {% if not category_key %}selected{% endif %}>همه دسته‌ها</option>
-        <option value="none" {% if category_key == 'none' %}selected{% endif %}>بدون دسته‌بندی</option>
-        {% for c in categories %}
-        <option value="{{ c.pk }}" {% if category_key == c.pk|stringformat:'s' %}selected{% endif %}>{{ c.name }}</option>
-        {% endfor %}
-      </select>
-      <button type="submit" class="btn-secondary">جستجو</button><a href="{% url 'inventory:categories' %}" class="btn-secondary">مدیریت دسته‌ها</a>
-      {% if query or category_key or stock_filter %}
-      <a href="{% url 'inventory:list' %}" class="inventory-page__clear-filter">پاک کردن فیلتر</a>
-      {% endif %}
-    </div>
-  </form>
-
+<header class="members-hero inventory-directory-hero"><div class="members-heading"><i data-lucide="boxes" aria-hidden="true"></i><div><h1>محصولات و موجودی</h1><p>مدیریت محصولات، موجودی و گردش کالا</p></div></div><button type="button" class="btn-primary" @click="createOpen=true"><i data-lucide="plus" aria-hidden="true"></i>افزودن محصول</button></header>
+<section class="members-kpis" aria-label="آمار کل موجودی">
+<article><i data-lucide="boxes"></i><div><small>کل محصولات</small><strong>{{ totals.count|fa_num }}</strong></div></article>
+<article><i data-lucide="alert-circle"></i><div><small>نیازمند تأمین</small><strong>{{ totals.reorder|fa_num }}</strong></div></article>
+<article><i data-lucide="package-x"></i><div><small>ناموجود</small><strong>{{ totals.out|fa_num }}</strong></div></article>
+<article title="بر اساس قیمت خرید؛ اقلام فاقد قیمت خرید صفر محاسبه شده‌اند"><i data-lucide="wallet"></i><div><small>ارزش موجودی (تومان)</small><strong>{{ totals.value|fa_money }}</strong></div></article>
+</section>
+{% if totals.unpriced %}<p class="members-result-meta">{{ totals.unpriced|fa_num }} محصول دارای موجودی، فاقد قیمت خرید است؛ ارزش آن‌ها محاسبه نشده است.</p>{% endif %}
+<section class="members-panel members-directory-panel">
+<form method="get" action="{% url 'inventory:list' %}" class="members-filter inventory-directory-filters" role="search" autocomplete="off" @submit.prevent="search($el,true)">
+<div class="members-search bo-search-control"><i data-lucide="search" aria-hidden="true"></i><input type="search" name="q" value="{{ query }}" placeholder="نام محصول یا دسته‌بندی" aria-label="جست‌وجوی محصول" autocomplete="off" maxlength="120" @input="!$event.isComposing && search($el.form)" @compositionend="search($el.form)"><button type="button" class="bo-search-clear" aria-label="پاک کردن جست‌وجو" @click="const input=$el.previousElementSibling;input.value='';input.focus();search(input.form,true)"><i data-lucide="x"></i></button></div>
+<div class="inventory-directory-filter-controls">
+<select name="category" class="input-field" aria-label="دسته‌بندی" @change="search($el.form,true)"><option value="">همه دسته‌ها</option><option value="none" {% if category_key == 'none' %}selected{% endif %}>بدون دسته‌بندی</option>{% for c in categories %}<option value="{{ c.pk|stringformat:'d' }}" {% if category_key == c.pk|stringformat:'d' %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select>
+<select name="stock" class="input-field" aria-label="وضعیت موجودی" @change="search($el.form,true)"><option value="">همه وضعیت‌ها</option><option value="reorder" {% if stock_filter == 'reorder' %}selected{% endif %}>نیازمند تأمین</option><option value="low" {% if stock_filter == 'low' %}selected{% endif %}>رو به اتمام</option><option value="out" {% if stock_filter == 'out' %}selected{% endif %}>ناموجود</option><option value="ok" {% if stock_filter == 'ok' %}selected{% endif %}>موجود</option></select>
+<select name="sort" class="input-field" aria-label="مرتب‌سازی" @change="search($el.form,true)"><option value="name">نام محصول</option><option value="quantity" {% if sort == 'quantity' %}selected{% endif %}>کمترین موجودی</option><option value="quantity_desc" {% if sort == 'quantity_desc' %}selected{% endif %}>بیشترین موجودی</option><option value="purchase" {% if sort == 'purchase' %}selected{% endif %}>قیمت خرید</option><option value="sale" {% if sort == 'sale' %}selected{% endif %}>قیمت فروش</option></select>
+<a class="members-reset" href="{% url 'inventory:list' %}?view={{ view }}">پاک کردن</a></div>
+<div class="inventory-view-switch" role="group" aria-label="نمای محصولات"><label title="جدولی"><input type="radio" name="view" value="table" {% if view == 'table' %}checked{% endif %} @change="search($el.form,true)"><i data-lucide="list"></i><span class="sr-only">جدولی</span></label><label title="کارتی"><input type="radio" name="view" value="card" {% if view == 'card' %}checked{% endif %} @change="search($el.form,true)"><i data-lucide="layout-grid"></i><span class="sr-only">کارتی</span></label></div>
+<a class="members-action" href="{% url 'inventory:categories' %}"><i data-lucide="layers"></i>مدیریت دسته‌ها</a><noscript><button type="submit">جست‌وجو</button></noscript></form>
+<p x-cloak x-show="busy" role="status" class="members-feedback">در حال دریافت نتایج…</p><p x-cloak x-show="failed" role="alert" class="members-feedback">دریافت نتایج ناموفق بود.</p>
+<div class="inventory-directory-results" :aria-busy="busy.toString()">
   {% if solo_inventory and purchase_summary.count %}
   <section class="suite-kpis suite-kpis--two" aria-label="برآورد خرید فهرست فعلی">
     <article class="suite-kpi"><span class="suite-icon"><i data-lucide="shopping-cart" aria-hidden="true"></i></span><div><small>اقلام نیازمند بررسی خرید</small><strong>{{ purchase_summary.count|fa_num }}</strong></div></article>
@@ -134,81 +87,10 @@
   </div>
   {% endif %}
 
-  {% if items %}
-  <div class="inventory-table-wrap hidden md:block">
-    <table class="inventory-table">
-      <thead>
-        <tr>
-          <th scope="col">محصول</th>
-          <th scope="col">دسته‌بندی</th>
-          <th scope="col">موجودی</th>
-          <th scope="col">حداقل موجودی</th><th scope="col">خرید (تومان)</th><th scope="col">فروش (تومان)</th>
-          <th scope="col" class="inventory-table__actions-head">عملیات</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for item in items %}
-        <tr class="inventory-table__row">
-          <td class="inventory-table__name">{{ item.name }}{% if solo_inventory and item.purchase_suggestion %}{% include "inventory/partials/purchase_suggestion.html" %}{% endif %}{% if solo_inventory and item.consumption_summary %}{% include "inventory/partials/consumption_summary.html" %}{% endif %}{% if solo_inventory and item.stock_forecast %}{% include "inventory/partials/stock_forecast.html" %}{% endif %}</td>
-          <td class="inventory-table__category">
-            {% if item.category %}{{ item.category.name }}{% else %}<span class="text-ink-muted">بدون دسته‌بندی</span>{% endif %}
-          </td>
-          <td class="inventory-table__qty">
-            {% if item.stock_status == 'out' %}
-            <span class="inventory-stock-badge inventory-stock-badge--out">ناموجود</span>
-            {% elif item.stock_status == 'low' %}
-            <span class="inventory-stock-badge inventory-stock-badge--low">رو به اتمام</span>
-            <span class="inventory-table__qty-detail tabular-nums">{{ item.quantity|fa_qty }} {{ item.unit }}</span>
-            {% else %}
-            <span class="tabular-nums">{{ item.quantity|fa_qty }} {{ item.unit }}</span><span class="inventory-stock-badge--ok">موجود</span>
-            {% endif %}
-          </td>
-          <td class="inventory-table__min tabular-nums">{{ item.minimum_quantity|fa_qty }} {{ item.unit }}</td>
-          <td>{% if item.purchase_price_toman %}{{ item.purchase_price_toman|fa_money }}{% else %}—{% endif %}</td><td>{% if item.sale_price_toman %}{{ item.sale_price_toman|fa_money }}{% else %}—{% endif %}</td><td class="inventory-table__actions"><a href="{% url 'inventory:prices' pk=item.pk %}" class="inventory-action-link">قیمت‌گذاری</a>
-            <a href="{% url 'inventory:stock_in' pk=item.pk %}" class="inventory-action-link"><i data-lucide="arrow-down-to-line" aria-hidden="true"></i>ثبت ورود</a>
-            <a href="{% url 'inventory:stock_out' pk=item.pk %}" class="inventory-action-link"><i data-lucide="arrow-up-from-line" aria-hidden="true"></i>ثبت مصرف</a>
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-
-  <ul class="inventory-cards md:hidden">
-    {% for item in items %}
-    <li class="inventory-card">
-      <div class="inventory-card__main">
-        <p class="inventory-card__name">{{ item.name }}</p>{% if solo_inventory and item.purchase_suggestion %}{% include "inventory/partials/purchase_suggestion.html" %}{% endif %}{% if solo_inventory and item.consumption_summary %}{% include "inventory/partials/consumption_summary.html" %}{% endif %}{% if solo_inventory and item.stock_forecast %}{% include "inventory/partials/stock_forecast.html" %}{% endif %}
-        <p class="inventory-card__meta">
-          {% if item.category %}{{ item.category.name }}{% else %}بدون دسته‌بندی{% endif %}
-          <span class="inventory-card__dot">·</span>
-          حداقل {{ item.minimum_quantity|fa_qty }} {{ item.unit }}
-        </p>
-      </div>
-      <div class="inventory-card__qty">
-        {% if item.stock_status == 'out' %}
-        <span class="inventory-stock-badge inventory-stock-badge--out">ناموجود</span>
-        {% elif item.stock_status == 'low' %}
-        <span class="inventory-stock-badge inventory-stock-badge--low">رو به اتمام</span>
-        <span class="tabular-nums">{{ item.quantity|fa_qty }} {{ item.unit }}</span>
-        {% else %}
-        <span class="tabular-nums">{{ item.quantity|fa_qty }} {{ item.unit }}</span>
-        {% endif %}
-      </div>
-      <div class="inventory-card__actions"><a href="{% url 'inventory:prices' pk=item.pk %}" class="btn-secondary btn-secondary--compact">قیمت‌گذاری</a>
-        <a href="{% url 'inventory:stock_in' pk=item.pk %}" class="btn-secondary btn-secondary--compact">ثبت ورود</a>
-        <a href="{% url 'inventory:stock_out' pk=item.pk %}" class="btn-secondary btn-secondary--compact">ثبت مصرف</a>
-      </div>
-    </li>
-    {% endfor %}
-  </ul>
-  {% else %}
-  {% url 'inventory:list' as list_url %}
-  {% include "partials/empty_state.html" with icon="boxes" title="محصولی ثبت نشده" description="اولین محصول را اضافه کنید یا فیلترها را تغییر دهید." cta_url=list_url|add:"?create=1" cta_label="افزودن محصول" %}
-  {% endif %}
-
-  {% include "partials/suite_pagination.html" with pager=inventory_page %}
+{% include "inventory/partials/directory_results.html" %}
+</div></section>
   {% include "inventory/partials/item_create_modal.html" %}
+  {% if movement_item %}{% include "inventory/partials/movement_dialog.html" %}{% endif %}
   {% if operation %}{% include "inventory/partials/operation_dialog.html" %}{% endif %}
   {% if category_dialog_open %}{% include "inventory/partials/categories_dialog.html" %}{% endif %}
 </div>
