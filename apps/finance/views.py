@@ -133,6 +133,10 @@ def _finance_overview_context(
     payment_page_size = 50 if get_query.get("rows") == "50" else 5
     presentation = None
     cash_query = get_query.get("q", "").strip()[:100] if tab == "cash" else ""
+    payment_query = get_query.get("payment_q", "").strip()[:100] if tab == "income" else ""
+    payment_method = get_query.get("payment_method", "") if tab == "income" else ""
+    if payment_method not in Payment.Method.values:
+        payment_method = ""
     cash_partial_total = cash_paid_total = cash_invoice_total = 0
     if tab in ("income", "cash", "receipts", "reports"):
         queryset = customer_payment_queryset(request.salon, range_ctx["start_dt"], range_ctx["end_dt"])
@@ -142,6 +146,22 @@ def _finance_overview_context(
             cash_invoice_total = Invoice.scoped(request.salon).filter(created_at__gte=range_ctx["start_dt"], created_at__lt=range_ctx["end_dt"]).aggregate(total=Sum("gross_toman"))["total"] or 0
             if cash_query:
                 queryset = queryset.filter(customer__full_name__icontains=cash_query)
+        if tab == "income":
+            from django.db.models import F, Value
+            from django.db.models.functions import Replace
+            if payment_query:
+                name = F("customer__full_name")
+                replacements = (("ي","ی"),("ى","ی"),("ك","ک"),("‌",""),(" ",""))
+                for old,new in replacements:
+                    name=Replace(name,Value(old),Value(new))
+                queryset=queryset.alias(payment_search_name=name)
+                for word in payment_query.replace("‌"," ").split()[:8]:
+                    for old,new in replacements:
+                        word=word.replace(old,new)
+                    if word:
+                        queryset=queryset.filter(payment_search_name__icontains=word)
+            if payment_method:
+                queryset=queryset.filter(method=payment_method)
         payment_page = Paginator(queryset, payment_page_size).get_page(get_query.get("page", 1))
         payments = payment_page.object_list
         presentation = income_presentation(request.salon, range_ctx, income)
@@ -233,6 +253,9 @@ def _finance_overview_context(
         "monthly_comparison": monthly_comparison,
         "payments": payments,
         "cash_query": cash_query,
+        "payment_query": payment_query,
+        "payment_method": payment_method,
+        "payment_methods": Payment.Method.choices,
         "receipt_query": receipt_query,
         "invoice_page": invoice_page,
         "invoice_totals": invoice_totals,

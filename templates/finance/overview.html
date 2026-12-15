@@ -3,7 +3,7 @@
 {% block workspace_header %}{% endblock %}
 {% block shell_modifier %}luna-finance-shell{% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="{% static 'css/luna-finance.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">{% endblock %}
-{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/finance-premium-header.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">{% endblock %}
+{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/finance-premium-header.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}"><link rel="stylesheet" href="{% static 'css/finance-overview-polish.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-1">{% endblock %}
 {% block title %}مدیریت مالی{% endblock %}
 {% block page_title %}{% endblock %}
 {% block page_subtitle %}{% endblock %}
@@ -50,6 +50,10 @@ body.theme-app .maison-app.luna-finance-shell .finance-page--debts .debt-filter>
     expenseOpen: {{ expense_modal_open|default:False|yesno:'true,false' }},
     showDebtForm: {{ debt_form_open|default:False|yesno:'true,false' }},
     paymentOpen: {{ payment_modal_open|default:False|yesno:'true,false' }},
+    paymentTimer:null, paymentController:null, paymentBusy:false, paymentFailed:false,
+    destroy(){clearTimeout(this.paymentTimer);this.paymentController?.abort()},
+    searchPayments(form,immediate=false){clearTimeout(this.paymentTimer);this.paymentController?.abort();this.paymentBusy=true;const url=new URL(form.action,location.href);url.search=new URLSearchParams(new FormData(form)).toString();if(immediate)this.loadPayments(url);else this.paymentTimer=setTimeout(()=>this.loadPayments(url),300)},
+    async loadPayments(url){clearTimeout(this.paymentTimer);this.paymentController?.abort();const ctrl=new AbortController();this.paymentController=ctrl;this.paymentBusy=true;this.paymentFailed=false;try{const response=await fetch(url,{signal:ctrl.signal,credentials:'same-origin',cache:'no-store'});if(!response.ok||response.redirected)throw Error('payments');const doc=new DOMParser().parseFromString(await response.text(),'text/html');const next=doc.querySelector('.fin-payment-results');if(ctrl.signal.aborted||!this.$root.isConnected)return;if(!next)throw Error('payments');this.$root.querySelector('.fin-payment-results').replaceWith(document.importNode(next,true));history.replaceState(history.state,'',url.href);window.lucide?.createIcons()}catch(e){if(!ctrl.signal.aborted)this.paymentFailed=true}finally{if(this.paymentController===ctrl){this.paymentBusy=false;this.paymentController=null}}},
     closePayment() {
       this.paymentOpen = false;
       if (window.location.pathname !== '{% url "finance:overview" %}') { window.location.replace('{{ payment_return_url|escapejs }}'); return; }
@@ -67,14 +71,11 @@ body.theme-app .maison-app.luna-finance-shell .finance-page--debts .debt-filter>
   @keydown.escape.window="if (!window.__beautyosJalaliCalendarOpen) { if (expenseOpen) expenseOpen=false; else if (paymentOpen) closePayment() }"
 >
   <header class="finance-page__header finance-page__header--premium">
-    <div class="luna-finance-hero-art" aria-hidden="true">
-      <img src="{% static 'images/finance-hero-approved.webp' %}?v={{ BEAUTYOS_ASSET_VERSION }}" alt="" width="360" height="179" decoding="async">
-    </div>
     <div class="finance-page__headline">
       <span class="finance-page__head-icon" aria-hidden="true"><i data-lucide="wallet"></i></span>
       <div class="finance-page__heading-copy">
         <h1 class="finance-page__title">مدیریت مالی</h1>
-        <p class="luna-finance-subtitle">{% if solo_navigation %}درآمد، هزینه‌ها، مطالبات و عملکرد مالی کسب‌وکار من{% else %}درآمد، هزینه‌ها، تسویه متخصصان و سود سالن{% endif %}</p>
+        <p class="luna-finance-subtitle">{% if solo_navigation %}درآمد، هزینه‌ها، مطالبات و عملکرد مالی کسب‌وکار من{% else %}مدیریت درآمد، هزینه‌ها، حقوق و سود سالن{% endif %}</p>
       </div>
     </div>
   </header>
@@ -190,26 +191,34 @@ body.theme-app .maison-app.luna-finance-shell .finance-page--debts .debt-filter>
       {% endif %}
     </div>
 
+    {% if tab == 'income' %}
+    <form class="members-filter fin-payment-filter" action="{% url 'finance:overview' %}" method="get" role="search" autocomplete="off" @submit.prevent="searchPayments($el,true)">
+      <input type="hidden" name="tab" value="income"><input type="hidden" name="range" value="{{ range_key }}"><input type="hidden" name="day" value="{{ selected_day|date:'Y-m-d' }}"><input type="hidden" name="rows" value="{{ payment_page_size|unlocalize }}">
+      <div class="members-search bo-search-control"><i data-lucide="search"></i><input type="search" name="payment_q" value="{{ payment_query }}" placeholder="جست‌وجوی نام مشتری" aria-label="جست‌وجوی پرداخت مشتری" autocomplete="off" @input="!$event.isComposing && searchPayments($el.form)" @compositionend="searchPayments($el.form)"><button type="button" class="bo-search-clear" aria-label="پاک کردن جست‌وجو" @click="const input=$el.previousElementSibling;input.value='';input.focus();searchPayments(input.form,true)"><i data-lucide="x"></i></button></div>
+      <select name="payment_method" class="input-field" aria-label="روش پرداخت" @change="searchPayments($el.form,true)"><option value="">همه روش‌های پرداخت</option>{% for key,label in payment_methods %}<option value="{{ key }}" {% if payment_method == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><a class="members-reset" href="{% querystring payment_q=None payment_method=None page=None %}">پاک کردن</a><noscript><button type="submit">جست‌وجو</button></noscript>
+    </form><p x-cloak x-show="paymentBusy" role="status">در حال دریافت نتایج…</p><p x-cloak x-show="paymentFailed" role="alert">دریافت نتایج ناموفق بود.</p>
+    {% endif %}
+    <div class="fin-payment-results" @click="const a=$event.target.closest('.luna-finance-pagination a');if(a && '{{ tab }}'==='income' && !$event.ctrlKey && !$event.metaKey && !$event.shiftKey && !$event.altKey && $event.button===0){$event.preventDefault();loadPayments(new URL(a.href))}">
     <div class="finance-table-wrap">
       <table class="finance-table">
         <thead>
           <tr>
-            <th>نام مشتری</th>
+            <th>نام مشتری</th><th>شناسه پرداخت</th>
             <th>مبلغ</th>
             <th>نوع پرداخت</th>
-            <th>تاریخ</th>
+            <th>تاریخ</th><th>عملیات</th>
           </tr>
         </thead>
         <tbody>
           {% for p in payments %}
           <tr>
-            <td class="finance-table__name" data-label="نام"><span class="luna-finance-customer"><span class="luna-finance-customer-icon" aria-hidden="true"><i data-lucide="user-round"></i></span><bdi dir="auto">{{ p.customer.full_name }}</bdi></span><a class="fin-receipt-link" href="{% url 'finance:receipt' p.pk %}">رسید <i data-lucide="chevron-left" aria-hidden="true"></i></a></td>
+            <td class="finance-table__name" data-label="نام"><span class="luna-finance-customer"><span class="luna-finance-customer-icon" aria-hidden="true"><i data-lucide="user-round"></i></span><bdi dir="auto">{{ p.customer.full_name }}</bdi></span></td><td data-label="شناسه پرداخت">{{ p.pk|fa_num }}</td>
             <td class="finance-table__money" data-label="مبلغ"><bdi>{{ p.paid_amount_toman|fa_money }}</bdi> <span class="luna-finance-table-unit">تومان</span></td>
             <td class="finance-table__meta" data-label="نوع"><span class="luna-finance-status luna-finance-status--{{ p.status }}"><i data-lucide="{% if p.status == 'paid' %}circle-check{% elif p.status == 'partial' %}coins{% else %}clock{% endif %}" aria-hidden="true"></i>{% if p.status == 'paid' %}پرداخت کامل{% elif p.status == 'partial' %}پرداخت بخشی{% else %}{{ p.get_status_display }}{% endif %}</span><span class="luna-finance-method">{{ p.get_method_display }}</span></td>
-            <td class="finance-table__date tabular-nums" data-label="تاریخ"><span class="luna-finance-table-date"><i data-lucide="calendar-days" aria-hidden="true"></i><bdi>{{ p.created_at|jalali_date|persian_digits }}</bdi></span></td>
+            <td class="finance-table__date tabular-nums" data-label="تاریخ"><span class="luna-finance-table-date"><i data-lucide="calendar-days" aria-hidden="true"></i><bdi>{{ p.created_at|jalali_date|persian_digits }}</bdi></span></td><td data-label="عملیات"><a class="members-action" href="{% url 'finance:receipt' p.pk %}">مشاهده رسید</a></td>
           </tr>
           {% empty %}
-          <tr class="luna-finance-table-empty"><td colspan="4"><div class="luna-finance-empty"><span class="luna-finance-empty-icon" aria-hidden="true"><i data-lucide="wallet"></i></span><strong>هنوز پرداختی ثبت نشده است</strong><p>در بازه انتخاب‌شده هیچ پرداختی وجود ندارد.</p></div></td></tr>
+          <tr class="luna-finance-table-empty"><td colspan="6"><div class="luna-finance-empty"><span class="luna-finance-empty-icon" aria-hidden="true"><i data-lucide="wallet"></i></span><strong>{% if payment_query or payment_method %}پرداختی یافت نشد{% else %}هنوز پرداختی ثبت نشده است{% endif %}</strong><p>بازه زمانی یا فیلترها را بررسی کنید.</p></div></td></tr>
           {% endfor %}
         </tbody>
       </table>
@@ -217,11 +226,12 @@ body.theme-app .maison-app.luna-finance-shell .finance-page--debts .debt-filter>
     <div class="luna-finance-table-footer">
       <span><i data-lucide="list" aria-hidden="true"></i> {% if payment_page.paginator.count %}نمایش {{ payment_page.start_index|fa_num }} تا {{ payment_page.end_index|fa_num }} از {{ payment_page.paginator.count|fa_num }} پرداخت{% else %}۰ پرداخت در این بازه{% endif %}</span>
       <div class="luna-finance-pagination">
-        {% if payment_page.has_previous %}<a href="{% url 'finance:overview' %}?tab={{ tab }}&amp;range={{ range_key }}&amp;day={{ selected_day|date:'Y-m-d' }}{% if tab == 'cash' %}&amp;q={{ cash_query|urlencode }}{% endif %}&amp;rows={{ payment_page_size|unlocalize }}&amp;page={{ payment_page.previous_page_number|unlocalize }}" aria-label="صفحه قبل"><i data-lucide="chevron-right" aria-hidden="true"></i></a>{% endif %}
-        {% if payment_page.has_next %}<a href="{% url 'finance:overview' %}?tab={{ tab }}&amp;range={{ range_key }}&amp;day={{ selected_day|date:'Y-m-d' }}{% if tab == 'cash' %}&amp;q={{ cash_query|urlencode }}{% endif %}&amp;rows={{ payment_page_size|unlocalize }}&amp;page={{ payment_page.next_page_number|unlocalize }}" aria-label="صفحه بعد"><i data-lucide="chevron-left" aria-hidden="true"></i></a>{% endif %}
-        {% if payment_page_size == 5 and payment_page.paginator.count > 5 %}<a class="luna-finance-view-all" href="{% url 'finance:overview' %}?tab={{ tab }}&amp;range={{ range_key }}&amp;day={{ selected_day|date:'Y-m-d' }}{% if tab == 'cash' %}&amp;q={{ cash_query|urlencode }}{% endif %}&amp;rows=50">مشاهده همه پرداخت‌ها<i data-lucide="chevron-left" aria-hidden="true"></i></a>
-        {% elif payment_page_size == 50 %}<a class="luna-finance-view-all" href="{% url 'finance:overview' %}?tab={{ tab }}&amp;range={{ range_key }}&amp;day={{ selected_day|date:'Y-m-d' }}{% if tab == 'cash' %}&amp;q={{ cash_query|urlencode }}{% endif %}&amp;rows=5">نمایش خلاصه<i data-lucide="chevron-left" aria-hidden="true"></i></a>{% endif %}
+        {% if payment_page.has_previous %}<a href="{% url 'finance:overview' %}?tab={{ tab }}&amp;range={{ range_key }}&amp;day={{ selected_day|date:'Y-m-d' }}{% if tab == 'cash' %}&amp;q={{ cash_query|urlencode }}{% endif %}{% if tab == 'income' %}&amp;payment_q={{ payment_query|urlencode }}&amp;payment_method={{ payment_method|urlencode }}{% endif %}&amp;rows={{ payment_page_size|unlocalize }}&amp;page={{ payment_page.previous_page_number|unlocalize }}" aria-label="صفحه قبل"><i data-lucide="chevron-right" aria-hidden="true"></i></a>{% endif %}
+        {% if payment_page.has_next %}<a href="{% url 'finance:overview' %}?tab={{ tab }}&amp;range={{ range_key }}&amp;day={{ selected_day|date:'Y-m-d' }}{% if tab == 'cash' %}&amp;q={{ cash_query|urlencode }}{% endif %}{% if tab == 'income' %}&amp;payment_q={{ payment_query|urlencode }}&amp;payment_method={{ payment_method|urlencode }}{% endif %}&amp;rows={{ payment_page_size|unlocalize }}&amp;page={{ payment_page.next_page_number|unlocalize }}" aria-label="صفحه بعد"><i data-lucide="chevron-left" aria-hidden="true"></i></a>{% endif %}
+        {% if payment_page_size == 5 and payment_page.paginator.count > 5 %}<a class="luna-finance-view-all" href="{% url 'finance:overview' %}?tab={{ tab }}&amp;range={{ range_key }}&amp;day={{ selected_day|date:'Y-m-d' }}{% if tab == 'cash' %}&amp;q={{ cash_query|urlencode }}{% endif %}{% if tab == 'income' %}&amp;payment_q={{ payment_query|urlencode }}&amp;payment_method={{ payment_method|urlencode }}{% endif %}&amp;rows=50">مشاهده همه پرداخت‌ها<i data-lucide="chevron-left" aria-hidden="true"></i></a>
+        {% elif payment_page_size == 50 %}<a class="luna-finance-view-all" href="{% url 'finance:overview' %}?tab={{ tab }}&amp;range={{ range_key }}&amp;day={{ selected_day|date:'Y-m-d' }}{% if tab == 'cash' %}&amp;q={{ cash_query|urlencode }}{% endif %}{% if tab == 'income' %}&amp;payment_q={{ payment_query|urlencode }}&amp;payment_method={{ payment_method|urlencode }}{% endif %}&amp;rows=5">نمایش خلاصه<i data-lucide="chevron-left" aria-hidden="true"></i></a>{% endif %}
       </div>
+    </div>
     </div>
     </div>
   </section>

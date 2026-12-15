@@ -2,15 +2,15 @@
 {% if tab != 'cash' %}
 <section class="fin-summary-grid" aria-label="خلاصه مالی">
   {% if dashboard.solo_finance %}
-  <article class="fin-kpi fin-kpi--primary"><div><span>درآمد تحقق‌یافته</span><i data-lucide="trending-up" aria-hidden="true"></i></div><strong><bdi>{{ dashboard.total_earned|fa_money }}</bdi></strong><small>تومان · ارزش درآمد ثبت‌شده در بازه</small></article>
+  <article class="fin-kpi"><div><span>درآمد تحقق‌یافته</span><i data-lucide="trending-up" aria-hidden="true"></i></div><strong><bdi>{{ dashboard.total_earned|fa_money }}</bdi></strong><small>تومان · ارزش درآمد ثبت‌شده در بازه</small></article>
   <article class="fin-kpi"><div><span>خالص دریافتی مشتریان</span><i data-lucide="wallet" aria-hidden="true"></i></div><strong><bdi>{{ dashboard.net_received|fa_money }}</bdi></strong><small>تومان · دریافتی پس از استرداد</small></article>
   <article class="fin-kpi"><div><span>هزینه عملیاتی</span><i data-lucide="layers" aria-hidden="true"></i></div><strong><bdi>{{ dashboard.other_cost|add:dashboard.specialist_cost|fa_money }}</bdi></strong><small>تومان · هزینه عمومی، بهای مستقیم و همکاری</small></article>
   <article class="fin-kpi"><div><span>سود عملیاتی برآوردی</span><i data-lucide="sprout" class="{% if dashboard.operating_estimate >= 0 %}fin-success{% endif %}" aria-hidden="true"></i></div><strong><bdi>{{ dashboard.operating_estimate|fa_money }}</bdi></strong><small>تومان · درآمد منهای هزینه عملیاتی</small></article>
   {% else %}
-  <article class="fin-kpi fin-kpi--primary"><div><span>درآمد کل</span><i data-lucide="trending-up" aria-hidden="true"></i></div><strong><bdi>{{ dashboard.total_earned|fa_money }}</bdi></strong><small>تومان · خدمات، کالا{% if not dashboard.solo_finance or dashboard.rent_total %} و اجاره{% endif %}</small></article>
+  <article class="fin-kpi"><div><span>درآمد تحقق‌یافته</span><i data-lucide="trending-up" aria-hidden="true"></i></div><strong><bdi>{{ dashboard.total_earned|fa_money }}</bdi></strong><small>تومان · درآمد ثبت‌شده؛ خدمات، کالا{% if not dashboard.solo_finance or dashboard.rent_total %} و اجاره{% endif %}</small></article>
   <article class="fin-kpi"><div><span>هزینه‌ها</span><i data-lucide="layers" aria-hidden="true"></i></div><strong><bdi>{{ dashboard.other_cost|fa_money }}</bdi></strong><small>تومان · هزینه عمومی و بهای مستقیم</small></article>
   {% if dashboard.show_staff_cost %}<article class="fin-kpi"><div><span>{% if dashboard.solo_finance %}هزینه همکاری{% else %}سهم متخصصان{% endif %}</span><i data-lucide="users-round" aria-hidden="true"></i></div><strong><bdi>{{ dashboard.specialist_cost|fa_money }}</bdi></strong><small>تومان · {% if dashboard.solo_finance %}هزینه همکاری ثبت‌شده{% else %}پورسانت و حقوق{% endif %}</small></article>{% endif %}
-  <article class="fin-kpi"><div><span>سود عملیاتی برآوردی</span><i data-lucide="sprout" class="fin-success" aria-hidden="true"></i></div><strong><bdi>{{ dashboard.operating_estimate|fa_money }}</bdi></strong><small>تومان · {% if dashboard.solo_finance and not dashboard.show_staff_cost %}پس از هزینه‌های عمومی و بهای مستقیم{% else %}پس از هزینه، حقوق و بهای مستقیم{% endif %}</small></article>
+  <article class="fin-kpi"><div><span>سود عملیاتی برآوردی</span><i data-lucide="sprout" class="{% if dashboard.operating_estimate >= 0 %}fin-success{% else %}fin-negative{% endif %}" aria-hidden="true"></i></div><strong><bdi>{{ dashboard.operating_estimate|fa_money }}</bdi></strong><small>تومان · {% if dashboard.solo_finance and not dashboard.show_staff_cost %}پس از هزینه‌های عمومی و بهای مستقیم{% else %}پس از هزینه، حقوق و بهای مستقیم{% endif %}</small></article>
   {% endif %}
 </section>
 {% endif %}
@@ -35,7 +35,7 @@
       <div class="fin-trend-labels" dir="ltr">{% for row in dashboard.chart.rows %}<small title="{{ row.day|fa_jalali }} تا {{ row.end|fa_jalali }}">{{ row.day|fa_jalali }}</small>{% endfor %}</div>
     </div>
     <details class="fin-chart-details"><summary>مقادیر نمودار</summary>{% for row in dashboard.chart.rows %}<div class="fin-line"><span>{{ row.day|fa_jalali }} تا {{ row.end|fa_jalali }}</span>{% if dashboard.solo_finance %}<div class="text-sm"><div>دریافتی: <bdi>{{ row.received|fa_money }}</bdi></div><div>استرداد: <bdi>{{ row.refunded|fa_money }}</bdi></div><div>خالص دریافتی: <bdi>{{ row.net_received|fa_money }}</bdi></div><div>هزینه ثبت‌شده: <bdi>{{ row.expense|fa_money }}</bdi></div></div>{% else %}<bdi>{{ row.received|fa_money }} / {{ row.expense|fa_money }}</bdi>{% endif %}</div>{% endfor %}</details>
-    {% else %}<div class="fin-empty"><i data-lucide="chart-no-axes-combined" aria-hidden="true"></i><span>هنوز گردش مالی ثبت نشده است.</span></div>{% endif %}
+    {% else %}<div class="fin-empty"><i data-lucide="chart-no-axes-combined" aria-hidden="true"></i><strong>هنوز دریافتی یا هزینه‌ای ثبت نشده است</strong><small>پس از ثبت اسناد مالی، نمودار این بازه نمایش داده می‌شود.</small></div>{% endif %}
     <details class="fin-insight-caveat"><summary>درباره نمودار</summary><p class="fin-muted">{% if dashboard.solo_finance %}دریافتی و استرداد بر اساس تاریخ ثبت سند و هزینه بر اساس تاریخ هزینه است. این نمودار تمام گردش حساب‌های بانکی، فروش پکیج و پرداخت تعهدات را پوشش نمی‌دهد و معادل سود یا مانده نقدی نیست.{% else %}مقایسه دریافتی‌های مشتریان با هزینه‌های ثبت‌شده؛ نه سود حسابداری.{% endif %}</p></details>
   </article>
   <article class="fin-panel fin-insight-panel--mix">
@@ -72,15 +72,25 @@
       <h2><i data-lucide="arrow-left-right" aria-hidden="true"></i>مانده‌ها و گردش ثبت‌شده</h2>
       <a href="{% url 'finance:overview' %}?tab=debts">مشاهده جزئیات</a>
     </header>
-    <div class="fin-balance-grid">
-      <div class="fin-line fin-balance-item"><span>مطالبات خدمات انجام‌شده</span><bdi>{{ dashboard.receivable_total|fa_money }} تومان</bdi></div>
-      <div class="fin-line fin-balance-item"><span>بدهی باز سالن</span><bdi>{{ dashboard.debt_total|fa_money }} تومان</bdi></div>
-      {% if dashboard.show_staff_cost %}<div class="fin-line fin-balance-item">{% if can_settle_commission %}<a href="{% url 'finance:overview' %}?tab=commissions">مانده سهم متخصصان</a>{% else %}<span>مانده سهم متخصصان</span>{% endif %}<bdi>{{ dashboard.staff_due_total|fa_money }} تومان</bdi></div>{% endif %}
-      {% if not dashboard.solo_finance or dashboard.salary_total %}<div class="fin-line fin-balance-item"><span>حقوق ثبت‌شده در بازه</span><bdi>{{ dashboard.salary_total|fa_money }} تومان</bdi></div>{% endif %}
-      {% if not dashboard.solo_finance or dashboard.rent_total %}<div class="fin-line fin-balance-item"><span>اجاره جایگاه ثبت‌شده</span><bdi>{{ dashboard.rent_total|fa_money }} تومان</bdi></div>{% endif %}
-      {% if can_manage_expenses %}<div class="fin-line fin-balance-item fin-balance-item--link"><a href="{% url 'finance:recurring' %}">هزینه‌های دوره‌ای سررسیدشده</a><bdi>{{ dashboard.recurring_due|fa_num }}</bdi></div>{% endif %}
-      <div class="fin-line fin-balance-item"><span>خالص فروش محصولات</span><bdi>{{ dashboard.product_revenue|fa_money }} تومان</bdi></div>
-      <div class="fin-line fin-balance-item"><span>فروش پکیج ثبت‌شده در بازه</span><bdi>{{ dashboard.package_sales|fa_money }} تومان</bdi></div>
+    <div class="fin-balance-groups">
+      <section class="fin-balance-group"><h3><i data-lucide="arrow-down-left"></i>مطالبات و درآمدها</h3><small>مانده فعلی و درآمدهای بازه، به تفکیک</small>
+      <div class="fin-line"><span>مطالبات باز خدمات (مانده فعلی)</span><bdi>{{ dashboard.receivable_total|fa_money }} تومان</bdi></div>
+      <div class="fin-line"><span>اجاره جایگاه در بازه</span><bdi>{{ dashboard.rent_total|fa_money }} تومان</bdi></div>
+      <div class="fin-line"><span>خالص فروش محصولات در بازه</span><bdi>{{ dashboard.product_revenue|fa_money }} تومان</bdi></div>
+      <div class="fin-line"><span>فروش پکیج در بازه</span><bdi>{{ dashboard.package_sales|fa_money }} تومان</bdi></div>
+      </section>
+      <section class="fin-balance-group"><h3><i data-lucide="arrow-up-right"></i>بدهی‌ها و تعهدات</h3><small>مانده فعلی؛ مستقل از بازه گزارش</small>
+      <div class="fin-line"><span>بدهی باز سالن</span><bdi>{{ dashboard.debt_total|fa_money }} تومان</bdi></div>
+      {% if dashboard.show_staff_cost %}<div class="fin-line">{% if can_settle_commission %}<a href="{% url 'finance:overview' %}?tab=commissions">مانده سهم متخصصان</a>{% else %}<span>مانده سهم متخصصان</span>{% endif %}<bdi>{{ dashboard.staff_due_total|fa_money }} تومان</bdi></div>{% endif %}
+      {% if not dashboard.solo_finance %}<div class="fin-line"><span>مانده حقوق نیروهای خدماتی (دوره‌های شروع‌شده)</span><bdi>{{ dashboard.support_due|fa_money }} تومان</bdi></div>{% endif %}
+      {% if can_manage_expenses %}<div class="fin-line"><a href="{% url 'finance:recurring' %}">هزینه‌های دوره‌ای سررسیدشده</a><bdi>{{ dashboard.recurring_due|fa_num }} مورد</bdi></div>{% endif %}
+      </section>
+      <section class="fin-balance-group fin-period-summary"><h3>دریافت‌ها و پرداخت‌های ثبت‌شده در بازه</h3>
+      <div class="fin-line"><span>خالص دریافتی مشتریان</span><bdi>{{ dashboard.net_received|fa_money }} تومان</bdi></div>
+      <div class="fin-line"><span>هزینه‌های ثبت‌شده (شامل خرید موجودی)</span><bdi>{{ dashboard.expenses|fa_money }} تومان</bdi></div>
+      <div class="fin-line"><span>حقوق قراردادی متخصصان در بازه</span><bdi>{{ dashboard.salary_total|fa_money }} تومان</bdi></div>
+      {% if not dashboard.solo_finance %}<div class="fin-line"><span>حقوق پرداخت‌شده نیروهای خدماتی (در هزینه‌ها لحاظ شده)</span><bdi>{{ dashboard.support_paid|fa_money }} تومان</bdi></div>{% endif %}
+      <p class="fin-muted">این ارقام معادل مانده صندوق یا جریان نقدی کامل نیستند. سود عملیاتی برآوردی از درآمد تحقق‌یافته و هزینه‌های ثبت‌شده محاسبه می‌شود.</p></section>
     </div>
   </article>{% endif %}
 </section>

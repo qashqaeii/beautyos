@@ -169,6 +169,12 @@ def finance_dashboard(salon, range_ctx, *, include_current_balances=True):
             staff_names[entry.staff_id] = entry.staff.full_display_name
         staff_rows = sorted([{"name": staff_names[key], "amount": amount, "staff_id": key}
                              for key, amount in staff_due.items() if amount > 0], key=lambda row: -row["amount"])
+    from apps.salons.models import SupportSalary, SupportSalaryPayment
+    support_due = 0
+    if include_current_balances:
+        support_periods = SupportSalary.objects.filter(member__salon=salon, period__lte=timezone.localdate()).prefetch_related("payments")
+        support_due = sum(max(0, p.amount_toman - sum(x.amount_toman for x in p.payments.all())) for p in support_periods)
+    support_paid = _total(SupportSalaryPayment.objects.filter(salary__member__salon=salon,created_at__gte=start,created_at__lt=end),"amount_toman")
     package_sales = _total(CustomerPackage.scoped(salon).filter(
         purchased_at__gte=start, purchased_at__lt=end), "price_paid_toman")
     paid_commissions = _total(CommissionSettlement.scoped(salon).filter(
@@ -207,7 +213,7 @@ def finance_dashboard(salon, range_ctx, *, include_current_balances=True):
         "revenue_mix":mix,"revenue_mix_valid":mix_valid,
         "revenue_cut1":round(earned*100/total_earned,2) if mix_valid else 0,
         "revenue_cut2":round((earned+product_revenue)*100/total_earned,2) if mix_valid else 0,
-        "salary_total":salary_total,"rent_total":rent_total,"guest_fixed":guest_fixed,"guest_rent":guest_rent,
+        "support_due":support_due,"support_paid":support_paid,"salary_total":salary_total,"rent_total":rent_total,"guest_fixed":guest_fixed,"guest_rent":guest_rent,
         "product_revenue":product_revenue,"product_cost":product_cost,"material_total":material_total,"inventory_purchases":inventory_purchases,
         "recurring_due":RecurringExpense.scoped(salon).filter(is_active=True,next_due__lte=timezone.localdate()).count(),
         "received": received, "refunded": refunded, "net_received": received-refunded, "earned": earned, "expenses": expenses_total, "commission": commission,
