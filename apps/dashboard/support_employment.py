@@ -66,8 +66,76 @@ def _managers(request):
     return SalonMembership.objects.filter(salon=request.salon,role=SalonMembership.Role.SUPPORT,is_active=True).select_related("user")
 
 @salon_required
+@require_http_methods(["GET","POST"])
 def directory(request):
-    return render(request,"dashboard/support_directory.html",{"workers":_managers(request)})
+    from django.core.paginator import Paginator
+    from django.db.models import Count, Sum
+    from apps.dashboard.models import ReceptionTask
+    from apps.salons.forms_members import InviteMemberForm
+    from apps.salons.invitations import create_invitation
+    from apps.salons.entitlements import entitlements_for
+    from apps.salons.models import SalonInvitation
+    members = _managers(request).order_by("user__full_name","pk")
+    if entitlements_for(request.salon).is_solo:
+        raise PermissionDenied
+    invite_form = InviteMemberForm()
+    invite_open = False
+    if request.method == "POST":
+        # Never accept the requested role from the browser.
+        data = request.POST.copy()
+        data["role"] = SalonMembership.Role.SUPPORT
+        invite_form = InviteMemberForm(data)
+        if invite_form.is_valid():
+            try:
+                create_invitation(salon=request.salon, inviter=request.user,
+                    phone=invite_form.cleaned_data["phone"], role=SalonMembership.Role.SUPPORT)
+            except ValueError as exc:
+                invite_form.add_error("phone", str(exc))
+            else:
+                messages.success(request,"دعوت نیروی خدماتی ثبت شد.")
+                return redirect(reverse("dashboard:support_directory")+"?tab=invites")
+        invite_open = True
+    now = timezone.localtime()
+    today = now.date()
+    workers = list(members)
+    ids = [m.pk for m in workers]
+    shifts = {s.member_id:s for s in SupportShift.objects.filter(member_id__in=ids,day=today)}
+    on_leave = set(SupportLeave.objects.filter(member_id__in=ids,status="approved",start_date__lte=today,end_date__gte=today).values_list("member_id",flat=True))
+    open_tasks = dict(ReceptionTask.scoped(request.salon).filter(assignee_id__in=[m.user_id for m in workers],completed_at__isnull=True).values("assignee_id").annotate(n=Count("pk")).values_list("assignee_id","n"))
+    amounts = {x["member_id"]:x["total"] for x in SupportSalary.objects.filter(member_id__in=ids).values("member_id").annotate(total=Sum("amount_toman"))}
+    paid = {x["salary__member_id"]:x["total"] for x in SupportSalaryPayment.objects.filter(salary__member_id__in=ids).values("salary__member_id").annotate(total=Sum("amount_toman"))}
+    rows = []
+    for member in workers:
+        shift = shifts.get(member.pk)
+        status = "leave" if member.pk in on_leave else "shift" if shift and shift.start_time <= now.time() < shift.end_time else "off"
+        total = amounts.get(member.pk,0)
+        received = paid.get(member.pk,0)
+        rows.append(dict(member=member,shift=shift,status=status,tasks=open_tasks.get(member.user_id,0),
+            balance=total-received,salary_status="ثبت نشده" if not total else "تسویه شده" if received==total else "پرداخت ناقص" if received else "پرداخت نشده"))
+    counts = dict(active=len(rows),shift=sum(x["status"]=="shift" for x in rows),leave=len(on_leave),balance=sum(x["balance"] for x in rows))
+    q = request.GET.get("q","").strip()[:160]
+    state = request.GET.get("state","")
+    def norm(value):
+        return str(value or "").translate(str.maketrans("يىك۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩","ییک01234567890123456789")).replace("‌","").replace("ـ","").replace(" ","").casefold()
+    digits = norm(q).replace("-","").replace("+","").replace("(","").replace(")","")
+    if digits.isascii() and digits.isdigit():
+        for prefix in ("0098","98","0"):
+            if digits.startswith(prefix+"9"):
+                digits=digits[len(prefix):]
+                break
+        rows = [x for x in rows if digits in norm(x["member"].user.phone)]
+    elif q:
+        rows = [x for x in rows if all(norm(w) in norm(x["member"].user.full_name) for w in q.split()[:8])]
+    if state in ("shift","leave","off"):
+        rows=[x for x in rows if x["status"]==state]
+    elif state=="unpaid":
+        rows=[x for x in rows if x["balance"]>0]
+    invites=SalonInvitation.objects.filter(salon=request.salon,role=SalonMembership.Role.SUPPORT,status=SalonInvitation.Status.PENDING).order_by("-created_at")
+    tab="invites" if request.GET.get("tab")=="invites" else "workers"
+    page=Paginator(invites if tab=="invites" else rows,10).get_page(request.GET.get("page"))
+    return render(request,"dashboard/support_directory.html",dict(counts=counts,page=page,q=q,state=state,tab=tab,
+        invite_form=invite_form,invite_open=invite_open,invite_count=invites.filter(expires_at__gte=now).count(),now=now))
+
 
 @salon_required
 @require_http_methods(["GET","POST"])
