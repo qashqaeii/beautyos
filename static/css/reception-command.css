@@ -218,3 +218,13 @@ body.theme-app .maison-app.rh-receptionist.luna-reception-shell .rc-focused-kpis
   body.theme-app .maison-app.luna-reception-shell .reception-calendar-layout{flex:1 1 auto;min-height:0;}
   body.theme-app .maison-app.luna-reception-shell .reception-flow{overflow:visible;}
 }
+
+/* Shared appointment actions: links and submit buttons use the same geometry. */
+.luna-reception-shell .reception-flow__actions .reception-flow__button,
+.luna-reception-shell .reception-flow__actions .reception-flow__details{box-sizing:border-box;gap:5px;line-height:1.4;text-align:center;text-decoration:none;min-height:35px}
+.luna-reception-shell .reception-flow__actions .reception-flow__button{min-width:104px}
+.luna-reception-shell .reception-flow__actions .reception-flow__button svg{width:14px;height:14px;flex:none}
+.luna-reception-shell .reception-flow__actions .reception-flow__button--primary{background:var(--rc-rose);border-color:var(--rc-rose);color:#fff!important}
+.luna-reception-shell .reception-flow__actions .reception-flow__button--primary:hover{filter:brightness(.94)}
+.luna-reception-shell .reception-flow__actions :is(.reception-flow__button,.reception-flow__details):focus-visible{outline:2px solid var(--rc-rose);outline-offset:2px}
+@media(max-width:700px){.luna-reception-shell .reception-flow__actions .reception-flow__button,.luna-reception-shell .reception-flow__actions .reception-flow__details{min-height:44px}}
