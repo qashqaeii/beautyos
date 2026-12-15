@@ -24,7 +24,7 @@
       @keydown.enter.prevent="commitTyped()"
       @blur="commitOnBlur($event)"
       @paste="onDisplayPaste($event)"
-      @click.stop="openCalendar()"
+      @click.stop="openCalendar($event.currentTarget)"
       inputmode="numeric"
       dir="ltr"
       autocomplete="off"
@@ -39,7 +39,7 @@
       data-jalali-calendar-trigger
       x-ref="calendarBtn"
       @pointerdown.stop
-      @click.stop.prevent="toggleCalendar()"
+      @click.stop.prevent="toggleCalendar($event.currentTarget)"
       :aria-expanded="open"
       aria-label="باز کردن تقویم شمسی"
     >
