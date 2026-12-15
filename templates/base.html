@@ -38,6 +38,7 @@
   <script defer src="{% static 'js/fa-money.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
   <script defer src="{% static 'js/vendor/lucide.min.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
   <script defer src="{% static 'js/beautyos-icons.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}-art6" data-icon-sheet="{% static 'icons/BeautyOS Luxury Persian Icon Grid.png' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
+  <script defer src="{% static 'js/appointment-customer-picker.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}-autocomplete3"></script>
   {% block extra_head %}{% endblock %}
   <link rel="stylesheet" href="{% static 'css/luna-management-suite.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">
   {% block page_styles_after_suite %}{% endblock %}
@@ -106,7 +107,7 @@
   <link rel="stylesheet" href="{% static 'css/shared-salon-header-background.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-1">
   {% if request.resolver_match.namespace == "staff" and request.resolver_match.url_name == "list" %}<link rel="stylesheet" href="{% static 'css/staff-directory-editorial.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-2">{% endif %}
   <link rel="stylesheet" href="{% static 'css/jalali-control-unified.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-1">
-  <link rel="stylesheet" href="{% static 'css/booking-flat-unified.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-1">
+  <link rel="stylesheet" href="{% static 'css/booking-flat-unified.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-3">
 </head>
 <body
   class="min-h-screen theme-app beautyos-main-bg"
