@@ -3,7 +3,9 @@ from django.core.exceptions import PermissionDenied
 from apps.salons.entitlements import entitlements_for
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
-from django.db.models import Q
+from django.db.models import Q, F, Value
+from django.db.models.functions import Replace
+from django.core.paginator import Paginator
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
@@ -19,15 +21,40 @@ from apps.salons.permissions_policy import require_permission, P_MEMBERS_MANAGE
 def members_home(request):
     all_members = SalonMembership.objects.filter(salon=request.salon, is_active=True).select_related("user")
     pending = SalonInvitation.objects.filter(salon=request.salon, status=SalonInvitation.Status.PENDING).order_by("-created_at")
-    q = request.GET.get("q", "").strip()
+    q = request.GET.get("q", "").strip()[:160]
+    tab = "invites" if request.GET.get("tab") == "invites" else "members"
     role = request.GET.get("role", "")
     members = all_members.order_by("role", "user__full_name", "pk")
     if q:
-        members = members.filter(Q(user__full_name__icontains=q) | Q(user__phone__icontains=q))
+        replacements = (("ي", "ی"), ("ى", "ی"), ("ك", "ک"), ("‌", ""), ("ـ", ""), (" ", ""))
+        name = F("user__full_name")
+        for old, new in replacements:
+            name = Replace(name, Value(old), Value(new))
+        match = Q()
+        for word in q.replace("‌", " ").split()[:8]:
+            for old, new in replacements:
+                word = word.replace(old, new)
+            if word:
+                match &= Q(directory_name__icontains=word)
+        digits = q.translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789"))
+        if all(ch in "0123456789+ -()" for ch in digits):
+            compact = "".join(ch for ch in digits if ch.isdigit())
+            for prefix in ("0098", "98", "0"):
+                if compact.startswith(prefix + "9"):
+                    compact = compact[len(prefix):]
+                    break
+            match = Q(user__phone__contains=compact) if compact else Q(pk__in=[])
+        else:
+            match = match | Q(user__phone__icontains=q) if match else Q(user__phone__icontains=q)
+        members = members.alias(directory_name=name).filter(match)
     if role in SalonMembership.Role.values:
         members = members.filter(role=role)
+    member_page = Paginator(members, 10).get_page(request.GET.get("page") if tab == "members" else 1)
+    invite_page = Paginator(pending, 10).get_page(request.GET.get("page") if tab == "invites" else 1)
     return render(request, "salons/members.html", {
-        "pending_invites": pending, "members": members, "invite_form": InviteMemberForm(),
+        "pending_invites": invite_page, "members": member_page, "invite_form": InviteMemberForm(),
+        "member_page": member_page, "invite_page": invite_page, "tab": tab,
+        "is_solo": entitlements_for(request.salon).is_solo,
         "member_total": all_members.count(),
         "specialist_total": all_members.filter(role=SalonMembership.Role.SPECIALIST).count(),
         "role_total": all_members.order_by().values("role").distinct().count(),
