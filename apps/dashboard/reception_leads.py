@@ -5,7 +5,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.core.paginator import Paginator
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
-from django.db.models import Q, Count, Exists, OuterRef
+from django.db.models import Q, Count, Exists, OuterRef, F, Value
+from django.db.models.functions import Replace
 from apps.core.widgets import JalaliDateWidget
 from apps.salons.models import Salon, SalonMembership
 from apps.dashboard.models import ReceptionLead
@@ -20,12 +21,23 @@ from apps.salons.permissions_policy import P_CUSTOMER_VIEW, P_CUSTOMER_CREATE, P
 class LeadForm(forms.ModelForm):
     class Meta:
         model = ReceptionLead
-        fields = ["name", "phone", "contact_handle", "source", "requested_service", "notes", "follow_up_on", "follow_up_time"]
+        fields = ["name", "phone", "contact_handle", "source", "requested_service", "notes", "follow_up_on", "follow_up_time", "event_date", "budget_toman", "quoted_price_toman", "responsible_member", "close_reason"]
         labels = {"name":"نام متقاضی","phone":"موبایل","contact_handle":"شناسه ارتباطی","source":"کانال جذب","requested_service":"خدمت درخواستی","notes":"یادداشت و استعلام","follow_up_on":"تاریخ پیگیری","follow_up_time":"ساعت پیگیری"}
         widgets = {"follow_up_on": JalaliDateWidget(attrs={"portal_target": "#lead-form"}), "notes": forms.Textarea(attrs={"rows":2, "placeholder":"توضیح کوتاه درخواست"}), "follow_up_time": forms.TimeInput(format="%H:%M", attrs={"type":"time", "step":"60"})}
 
     def __init__(self, *args, salon=None, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["event_date"].label = "تاریخ مراسم (در صورت نیاز)"
+        self.fields["event_date"].widget = JalaliDateWidget(attrs={"portal_target": "#lead-form"})
+        self.fields["budget_toman"].label = "بودجه مشتری (تومان)"
+        self.fields["quoted_price_toman"].label = "قیمت پیشنهادی (تومان)"
+        self.fields["responsible_member"].label = "مسئول پیگیری"
+        self.fields["responsible_member"].queryset = SalonMembership.objects.filter(salon=salon, is_active=True, role__in=[SalonMembership.Role.OWNER, SalonMembership.Role.MANAGER, SalonMembership.Role.RECEPTIONIST]).select_related("user") if salon else SalonMembership.objects.none()
+        self.fields["responsible_member"].label_from_instance = lambda m: str(m.user)
+        self.fields["close_reason"].label = "دلیل مختومه شدن"
+        self.fields["close_reason"].widget = forms.HiddenInput()
+        for key in ("budget_toman", "quoted_price_toman"):
+            self.fields[key].widget.attrs.update({"inputmode": "numeric", "min": 0, "step": 1})
         self.fields["source"].choices = [("", "انتخاب کانال جذب")] + list(ReceptionLead.Source.choices)
         self.fields["requested_service"].widget.attrs.update({"list":"lead-service-options", "placeholder":"انتخاب خدمت یا ورود درخواست متفرقه", "autocomplete":"off"})
         self.fields["phone"].widget.attrs.update({"placeholder":"09xxxxxxxxx", "inputmode":"tel", "dir":"ltr"})
@@ -33,6 +45,7 @@ class LeadForm(forms.ModelForm):
         self.service_names = list(Service.scoped(salon).filter(is_active=True).order_by("name").values_list("name", flat=True).distinct()) if salon else []
         for field in self.fields.values():
             field.widget.attrs["class"] = "input-field"
+            field.widget.attrs["autocomplete"] = "off"
 
     def clean_phone(self):
         value = self.cleaned_data["phone"]
@@ -67,10 +80,12 @@ def leads(request):
             if form.is_valid():
                 lead = form.save(commit=False)
                 lead.salon = request.salon
+                if not lead.responsible_member_id:
+                    lead.responsible_member = request.membership
                 lead.save()
                 messages.success(request, "متقاضی ثبت شد.")
                 return redirect("dashboard:reception_leads")
-        elif action in ("stage", "edit", "link"):
+        elif action in ("stage", "edit", "link", "followup"):
             raw = request.POST.get("lead_id", "")
             pk = int(raw) if raw.isascii() and raw.isdigit() and len(raw) <= 18 else 0
             with transaction.atomic():
@@ -86,6 +101,14 @@ def leads(request):
                         messages.success(request, "اطلاعات متقاضی به‌روز شد.")
                     else:
                         return _render(request, scoped, form, editing=lead)
+                elif action == "followup":
+                    note = request.POST.get("followup_note", "").strip()
+                    if not note or len(note) > 1000:
+                        messages.error(request, "متن پیگیری را بین ۱ تا ۱۰۰۰ نویسه وارد کنید.")
+                    else:
+                        lead.followup_history = [*lead.followup_history, {"at": timezone.now().isoformat(), "actor": str(request.user), "note": note}]
+                        lead.save(update_fields=["followup_history", "updated_at"])
+                        messages.success(request, "پیگیری ثبت شد.")
                 elif action == "link":
                     raw_appt = request.POST.get("appointment_id", "")
                     appt_pk = int(raw_appt) if raw_appt.isascii() and raw_appt.isdigit() and len(raw_appt) <= 18 else 0
@@ -100,8 +123,13 @@ def leads(request):
                 else:
                     stage = request.POST.get("stage")
                     if stage in [ReceptionLead.Status.NEW, ReceptionLead.Status.CONSULTED, ReceptionLead.Status.QUOTED, ReceptionLead.Status.CLOSED] and lead.status != ReceptionLead.Status.BOOKED:
-                        lead.status = stage
-                        lead.save(update_fields=["status", "updated_at"])
+                        reason = request.POST.get("close_reason", "").strip()[:500]
+                        if stage == ReceptionLead.Status.CLOSED and not reason:
+                            messages.error(request, "دلیل مختومه شدن را وارد کنید.")
+                        else:
+                            lead.status = stage
+                            lead.close_reason = reason if stage == ReceptionLead.Status.CLOSED else ""
+                            lead.save(update_fields=["status", "close_reason", "updated_at"])
                     else:
                         messages.error(request, "برای ثبت وضعیت رزروشده، نوبت مشخص را انتخاب کنید.")
             return redirect("dashboard:reception_leads")
@@ -130,7 +158,18 @@ def _render(request, scoped, form, editing=None):
     stage = request.GET.get("stage", "")
     rows = scoped
     if q:
-        rows = rows.filter(Q(name__icontains=q) | Q(phone__icontains=q) | Q(contact_handle__icontains=q))
+        replacements = (("ي","ی"),("ى","ی"),("ك","ک"),("‌",""),(" ","")) + tuple(zip("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩","01234567890123456789"))
+        def normalized(field):
+            expr = F(field)
+            for old, new in replacements:
+                expr = Replace(expr, Value(old), Value(new))
+            return expr
+        rows = rows.alias(search_name=normalized("name"), search_phone=normalized("phone"), search_handle=normalized("contact_handle"), search_service=normalized("requested_service"))
+        for word in q.replace("‌"," ").split()[:8]:
+            for old, new in replacements:
+                word = word.replace(old, new)
+            if word:
+                rows = rows.filter(Q(search_name__icontains=word)|Q(search_phone__icontains=word)|Q(search_handle__icontains=word)|Q(search_service__icontains=word))
     if stage in ReceptionLead.Status.values:
         rows = rows.filter(status=stage)
     source = request.GET.get("source", "")
@@ -138,7 +177,13 @@ def _render(request, scoped, form, editing=None):
         rows = rows.filter(source=source)
     else:
         source = ""
-    page = Paginator(rows.order_by("-created_at","-pk"), 20).get_page(request.GET.get("page"))
+    active = scoped.exclude(status__in=[ReceptionLead.Status.BOOKED, ReceptionLead.Status.CLOSED])
+    due = active.filter(follow_up_on__lte=timezone.localdate())
+    due_only = request.GET.get("due") == "1"
+    if due_only:
+        rows = rows.filter(pk__in=due.values("pk"))
+    view = "board" if request.GET.get("view") == "board" else "table"
+    page = Paginator(rows.select_related("responsible_member__user").order_by("-created_at","-pk"), 20).get_page(request.GET.get("page"))
     counts = dict(scoped.values("status").annotate(n=Count("pk")).values_list("status","n"))
     can_view = has_permission(request.membership, P_APPOINTMENT_VIEW)
     rows = [{"lead": lead, "appointments": list(eligible_appointments(request.salon, lead)[:5]) if can_view and lead.status != ReceptionLead.Status.BOOKED else []} for lead in page]
@@ -155,4 +200,5 @@ def _render(request, scoped, form, editing=None):
         labels = dict(ReceptionLead.Source.choices)
         analytics = [{"source": labels.get(row["source"], row["source"]), "total": row["total"],
             "converted": row["converted"], "rate": round(100 * row["converted"] / row["total"], 1)} for row in grouped]
-    return render(request,"dashboard/reception_leads.html",{"form":form,"editing":editing,"page":page,"rows":rows,"analytics":analytics,"q":q,"stage":stage,"stages":ReceptionLead.Status.choices,"source":source,"sources":ReceptionLead.Source.choices,"conversion":conversion,"summary":[{"key":key,"label":label,"count":counts.get(key,0)} for key,label in ReceptionLead.Status.choices]})
+    columns = [{"key": key, "label": label, "rows": [row for row in rows if row["lead"].status == key]} for key, label in ReceptionLead.Status.choices]
+    return render(request,"dashboard/reception_leads.html",{"form":form,"editing":editing,"columns":columns,"view":view,"due_only":due_only,"due_count":due.count(),"active_count":active.count(),"today":timezone.localdate(),"page":page,"rows":rows,"analytics":analytics,"q":q,"stage":stage,"stages":ReceptionLead.Status.choices,"source":source,"sources":ReceptionLead.Source.choices,"conversion":conversion,"summary":[{"key":key,"label":label,"count":counts.get(key,0)} for key,label in ReceptionLead.Status.choices]})

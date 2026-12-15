@@ -106,3 +106,38 @@ document.addEventListener("change",e=>{
  const field=document.querySelector("#lead-form input[name=contact_handle]");
  if(field)field.placeholder=({instagram:"شناسه اینستاگرام",whatsapp:"شماره واتساپ",website:"ایمیل یا شناسه ارتباطی"})[e.target.value]||"شناسه یا راه ارتباطی دیگر";
 });
+
+(() => {
+ function init(){
+  const page=document.querySelector(".ld-page"), form=page?.querySelector(".ld-filter");
+  if(!form||form.dataset.liveBound)return;form.dataset.liveBound="1";
+  const signal=window.beautyosPageScope?.signal;
+  let timer,controller;
+  const formatDates=()=>page.querySelectorAll("[data-ld-history-time]").forEach(el=>{const d=new Date(el.dateTime);if(!Number.isNaN(+d))el.textContent=new Intl.DateTimeFormat("fa-IR-u-ca-persian",{dateStyle:"medium",timeStyle:"short"}).format(d);});
+  formatDates();
+  async function load(url,updateForm=false){
+   clearTimeout(timer);controller?.abort();const active=new AbortController();controller=active;
+   const feedback=page.querySelector("[data-ld-feedback]");feedback.hidden=false;feedback.textContent="در حال دریافت نتایج…";
+   try{
+    const res=await fetch(url,{credentials:"same-origin",cache:"no-store",signal:active.signal});
+    if(!res.ok||res.redirected)throw Error("response");
+    const doc=new DOMParser().parseFromString(await res.text(),"text/html");
+    if(active.signal.aborted||!page.isConnected)return;
+    const selectors=["[data-ld-results]","[data-ld-details]",".ld-toolbar",".ld-kpis"];
+    if(selectors.some(s=>!doc.querySelector(s)||!page.querySelector(s)))throw Error("fragment");
+    for(const s of selectors)page.querySelector(s).replaceWith(document.importNode(doc.querySelector(s),true));
+    if(updateForm){const params=new URL(url).searchParams;for(const el of form.elements){if(el.name)el.value=params.get(el.name)|| (el.name==="view"?"table":"");}}
+    history.replaceState(history.state,"",url);window.lucide?.createIcons();window.beautyosInitIcons?.();formatDates();feedback.hidden=true;
+   }catch(e){if(!active.signal.aborted)feedback.textContent="دریافت نتایج ناموفق بود.";}
+  }
+  function submit(immediate){clearTimeout(timer);controller?.abort();const url=new URL(form.action,location.href);url.search=new URLSearchParams(new FormData(form));if(immediate)load(url);else timer=setTimeout(()=>load(url),300);}
+  form.addEventListener("submit",e=>{e.preventDefault();submit(true);});
+  form.addEventListener("input",e=>{if(e.target.name==="q"&&!e.isComposing)submit(false);});
+  form.addEventListener("compositionend",()=>submit(false));
+  form.addEventListener("change",e=>{if(e.target.tagName==="SELECT")submit(true);});
+  page.addEventListener("click",e=>{const a=e.target.closest("[data-ld-filter-link],.ld-kpis a,.rp-pagination a");if(!a||e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();load(new URL(a.href),true);});
+  signal?.addEventListener("abort",()=>{clearTimeout(timer);controller?.abort();},{once:true});
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+ document.addEventListener("beautyos:page-ready",init);
+})();

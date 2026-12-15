@@ -117,7 +117,7 @@ def management(request):
     if has_permission(membership, P_APPOINTMENT_VIEW):
         links.append({"title": "وظایف و تحویل شیفت", "url": reverse("dashboard:reception_operations"), "icon": "clipboard-list"})
     if all(has_permission(membership, p) for p in (P_CUSTOMER_VIEW, P_CUSTOMER_CREATE, P_CUSTOMER_UPDATE)):
-        links.append({"title": "درخواست‌های مشتریان", "url": reverse("dashboard:reception_leads"), "icon": "inbox"})
+        links.append({"title": "جذب و پیگیری مشتریان", "url": reverse("dashboard:reception_leads"), "icon": "inbox"})
     can_manage_catalog = role_at_least(membership, SalonMembership.Role.MANAGER)
     if can_manage_catalog:
         links.append({"title": "خدمات", "url": reverse("services:list"), "icon": "scissors"})

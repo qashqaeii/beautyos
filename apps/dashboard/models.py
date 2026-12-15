@@ -30,6 +30,12 @@ class ReceptionLead(TenantModelMixin, TimeStampedModel):
     follow_up_on = models.DateField(null=True, blank=True)
     follow_up_time = models.TimeField(null=True, blank=True)
     appointment_id_ref = models.PositiveBigIntegerField(null=True, blank=True)
+    event_date = models.DateField(null=True, blank=True)
+    budget_toman = models.PositiveBigIntegerField(null=True, blank=True)
+    quoted_price_toman = models.PositiveBigIntegerField(null=True, blank=True)
+    close_reason = models.CharField(max_length=500, blank=True, default="")
+    followup_history = models.JSONField(default=list, blank=True)
+    responsible_member = models.ForeignKey("salons.SalonMembership", null=True, blank=True, on_delete=models.SET_NULL, related_name="assigned_reception_leads")
 
     class Meta:
         indexes = [models.Index(fields=["salon", "status", "follow_up_on"], name="dash_lead_due_idx")]
