@@ -10,6 +10,7 @@ def _post_has_new_customer_fields(data) -> bool:
         return False
     return any(
         (
+            (data.get("new_customer_full_name") or "").strip(),
             (data.get("new_customer_first_name") or "").strip(),
             (data.get("new_customer_last_name") or "").strip(),
             (data.get("new_customer_phone") or "").strip(),
@@ -97,6 +98,7 @@ def resolve_customer_picker_context(*, form, membership, salon) -> dict:
             "initialMode": mode,
             "selectedName": (selected_display or {}).get("full_name", ""),
             "selectedPhone": (selected_display or {}).get("phone_display", ""),
+            "fullName": (form["new_customer_full_name"].value() if "new_customer_full_name" in form.fields else "") or "",
             "firstName": (form["new_customer_first_name"].value() if "new_customer_first_name" in form.fields else "")
             or "",
             "lastName": (form["new_customer_last_name"].value() if "new_customer_last_name" in form.fields else "")
