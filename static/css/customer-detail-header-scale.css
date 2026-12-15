@@ -197,3 +197,9 @@ body.theme-app .maison-app.rh-receptionist.customer-profile-shell #workspace-con
 .customer-note-dialog footer{border-top:1px solid #e7d5cc}
 .customer-note-dialog footer button{min-height:44px;flex:1}
 @media(max-width:640px){.customer-note-dialog__body textarea{font-size:16px}}
+
+/* Frameless decorative icons on the customer profile; retain actual avatars and action buttons. */
+body.theme-app .maison-app.management-suite .customer-detail-page :is(.customer-detail-summary__icon,.customer-detail-appt-row__icon,.customer-detail-header__avatar--icon:not(:has(img))){background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important}
+body.theme-app .maison-app.management-suite .customer-detail-page .customer-detail-header__avatar--icon:not(:has(img)){width:36px;height:36px;overflow:visible}
+body.theme-app .maison-app.management-suite .customer-detail-page .customer-detail-summary__icon{width:30px;height:30px}
+body.theme-app .maison-app.management-suite .customer-detail-page .customer-detail-summary__icon svg{width:22px;height:22px}
