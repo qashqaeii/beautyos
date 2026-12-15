@@ -182,7 +182,7 @@
   const POPOVER_Z_INDEX = 280;
 
   function popoverAnchorEl(root, refs) {
-    const bookingControl = root?.closest(".booking-flat-form, .staff-timeoff-form") && root.querySelector(".jalali-date__control");
+    const bookingControl = root?.closest(".booking-flat-form, .staff-timeoff-form, .inventory-create-modal, .luna-modal, [role=dialog]") && root.querySelector(".jalali-date__control");
     if (bookingControl) return bookingControl;
     if (refs) {
       if (refs.calendarBtn) return refs.calendarBtn;
@@ -329,7 +329,7 @@
         const naturalHeight = Math.ceil(pop.getBoundingClientRect().height);
         const below = window.innerHeight - r.bottom - gap - edge;
         const above = r.top - gap - edge;
-        const bookingModal = (this._fieldRoot || this.$el).closest(".booking-flat-form, .staff-timeoff-form");
+        const bookingModal = (this._fieldRoot || this.$el).closest(".booking-flat-form, .staff-timeoff-form, .inventory-create-modal, .luna-modal, [role=dialog]");
         const useAbove = Boolean(bookingModal) || above >= naturalHeight || (below < naturalHeight && above >= below);
         // If neither side fits, overlap the field instead of clipping the month.
         const height = Math.min(naturalHeight, bookingModal && above >= 160 ? above : available);
@@ -378,7 +378,7 @@
           }
         }
         const anchor = popoverAnchorEl(this._fieldRoot || this.$el, this.$refs);
-        if (anchor && !anchor.closest(".staff-timeoff-form") && typeof anchor.scrollIntoView === "function") {
+        if (anchor && !anchor.closest(".staff-timeoff-form, .inventory-create-modal, .luna-modal") && typeof anchor.scrollIntoView === "function") {
           try {
             anchor.scrollIntoView({ block: "nearest", inline: "nearest" });
           } catch (_e) {
