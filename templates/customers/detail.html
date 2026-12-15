@@ -87,7 +87,7 @@
       </div>
       <div class="customer-detail-header__actions">
         {% if can_book_appointment %}
-        <a href="{% url 'customers:detail' pk=customer.pk %}?book=1" @click.prevent="if (!editOpen) { bookOpen = true; $nextTick(() => window.dispatchEvent(new CustomEvent('beautyos-modal-opened'))); }"
+        <a href="{% url 'customers:detail' pk=customer.pk %}?book=1" @click="if (!editOpen && $root.querySelector('[data-customer-booking-host]')) { $event.preventDefault(); bookOpen = true; $nextTick(() => window.dispatchEvent(new CustomEvent('beautyos-modal-opened'))); }"
           class="customer-detail-header__btn customer-detail-header__btn--primary"
           aria-haspopup="dialog">
           <i data-lucide="calendar-plus" class="customer-detail-header__icon" aria-hidden="true"></i>
@@ -172,7 +172,7 @@
       {% endif %}
       {% else %}
       <div class="customer-detail-empty customer-detail-empty--illustrated"><i data-lucide="calendar-x-2" aria-hidden="true"></i><p>هنوز نوبتی برای روزهای آینده ثبت نشده است.</p>
-        {% if can_book_appointment %}<a href="{% url 'customers:detail' pk=customer.pk %}?book=1" @click.prevent="if (!editOpen) { bookOpen = true; $nextTick(() => window.dispatchEvent(new CustomEvent('beautyos-modal-opened'))); }" aria-haspopup="dialog"><i data-lucide="plus" aria-hidden="true"></i>ثبت اولین نوبت</a>{% endif %}
+        {% if can_book_appointment %}<a href="{% url 'customers:detail' pk=customer.pk %}?book=1" @click="if (!editOpen && $root.querySelector('[data-customer-booking-host]')) { $event.preventDefault(); bookOpen = true; $nextTick(() => window.dispatchEvent(new CustomEvent('beautyos-modal-opened'))); }" aria-haspopup="dialog"><i data-lucide="plus" aria-hidden="true"></i>ثبت اولین نوبت</a>{% endif %}
       </div>
       {% endif %}
     </section>
@@ -299,7 +299,7 @@
 
   {% include "customers/partials/customer_edit_modal.html" %}
   {% if can_book_appointment and appointment_form %}
-  {% include "appointments/partials/appointment_booking_modal.html" with booking_form_id="customer" %}
+  <div data-customer-booking-host>{% include "appointments/partials/appointment_booking_modal.html" with booking_form_id="customer" %}</div>
   {% endif %}
 </div>
 <script>

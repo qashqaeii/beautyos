@@ -205,7 +205,8 @@ def test_customer_detail_frequent_services_excludes_other_customers(client, salo
     response = client.get(reverse("customers:detail", kwargs={"pk": customer.pk}))
     assert response.status_code == 200
     body = response.content.decode()
-    assert "خدمت مخصوص مشتری دیگر" not in body
+    preferences = body.split('aria-label="علایق و برچسب‌های مشتری"', 1)[1].split("</section>", 1)[0]
+    assert "خدمت مخصوص مشتری دیگر" not in preferences
     assert "پس از ثبت خدمات انجام‌شده نمایش داده می‌شود." in body
 
 
@@ -238,7 +239,7 @@ def test_customer_detail_compact_notes_keep_all_records_accessible(client, salon
 
 @pytest.mark.django_db
 def test_customer_detail_booking_cta_loads_modal_with_customer_locked(client, salon, owner_membership):
-    """The initial profile is lightweight, but its booking link must render a real modal."""
+    """Both booking CTAs must have a real modal on the initial profile."""
     customer = Customer.objects.create(
         salon=salon, full_name="مشتری جهت رزرو", phone="+989121555563"
     )
@@ -253,8 +254,12 @@ def test_customer_detail_booking_cta_loads_modal_with_customer_locked(client, sa
     initial_html = initial.content.decode()
     assert f'href="{path}?book=1"' in initial_html
     assert "appointments/partials/appointment_booking_modal.html" not in initial_html
+    assert initial.context['appointment_form'] is not None
+    assert initial.context['customer_locked'] == customer
+    assert 'bookOpen: false' in initial_html
+    assert initial_html.count('data-customer-booking-host]') == 2
     # Match the rendered form attribute, not the JavaScript selector string.
-    assert '\n  data-appt-booking-form\n' not in initial_html
+    assert '\n  data-appt-booking-form\n' in initial_html
 
     opened = client.get(path + "?book=1")
     assert opened.status_code == 200
