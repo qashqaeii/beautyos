@@ -332,8 +332,9 @@
         const bookingModal = (this._fieldRoot || this.$el).closest(".booking-flat-form, .staff-timeoff-form, .inventory-create-modal, .luna-modal, [role=dialog]");
         const useAbove = Boolean(bookingModal) || above >= naturalHeight || (below < naturalHeight && above >= below);
         // If neither side fits, overlap the field instead of clipping the month.
-        const height = Math.min(naturalHeight, bookingModal && above >= 160 ? above : available);
+        const height = Math.min(naturalHeight, available);
         const targetTop = useAbove ? r.top - gap - height : r.bottom + gap;
+        // Never shrink the calendar just to fit above its anchor; keep all dates visible.
         const top = Math.max(edge, Math.min(targetTop, window.innerHeight - edge - height));
         const anchorLeft = bookingModal ? r.left + (r.width - width) / 2 : r.left;
         const left = Math.max(edge, Math.min(anchorLeft, window.innerWidth - edge - width));
