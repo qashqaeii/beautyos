@@ -218,7 +218,7 @@ class StaffTimeOffForm(PersianModelForm):
                 "aria-label": "تاریخ شروع",
                 "placeholder": "۱۴۰۵/۰۸/۲۱",
             },
-            show_calendar_icon=False,
+            show_calendar_icon=True,
         )
         self.fields["end_date"].widget = JalaliDateWidget(
             attrs={
@@ -226,10 +226,12 @@ class StaffTimeOffForm(PersianModelForm):
                 "aria-label": "تاریخ پایان",
                 "placeholder": "۱۴۰۵/۰۸/۲۱",
             },
-            show_calendar_icon=False,
+            show_calendar_icon=True,
         )
         self.fields["reason"].label = "علت مرخصی"
         self.fields["end_date"].required = False
+        self.fields["start_time"].widget.attrs["placeholder"] = "۰۹:۰۰"
+        self.fields["end_time"].widget.attrs["placeholder"] = "۱۸:۰۰"
 
     def clean(self):
         cleaned = super().clean()
