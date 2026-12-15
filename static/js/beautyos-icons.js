@@ -44,6 +44,33 @@
 };
   var cache = Object.create(null);
   Object.keys(artwork).forEach(function(key){ cache[key]="data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'+artwork[key]+'</svg>'); });
+  // Exact raster artwork cut from the approved BeautyOS luxury icon sheet.
+  // Keep the original vector as a fallback until a local image is decoded.
+  var script = document.currentScript;
+  var root = script && script.src ? new URL("../images/icons/luxury/", script.src) : null;
+  var luxuryNames = ["bookable","calendar","care","commission","customers","document-art","dryer","growth","hair-color","heart","inventory","loyalty","management","mirror","nails","notifications","overview","payments","portfolio","products","reception","salon","services","spa","specialist","staff","support-task","support","task-art","team"];
+  var luxuryCache = Object.create(null);
+  var luxuryMap = {
+    overview:"overview",management:"management",reception:"reception",calendar:"calendar",
+    staff:"staff",customers:"customers",members:"team",services:"services",salon:"salon",
+    inventory:"inventory",loyalty:"loyalty",commission:"commission",payments:"payments",
+    expenses:"document-art",portfolio:"portfolio",specialist:"specialist",support:"support",
+    "task-art":"task-art","document-art":"document-art",heart:"heart",bookable:"bookable",
+    "cash-art":"payments",leads:"care"
+  };
+  var repaintQueued = false;
+  function queueRepaint() {
+    if (repaintQueued) return;
+    repaintQueued = true;
+    requestAnimationFrame(function(){ repaintQueued = false; paintBrandIcons(); });
+  }
+  if(root) luxuryNames.forEach(function(key){
+    var img = new Image();
+    var url = new URL(key+".webp",root);
+    url.searchParams.set("v","luxury-approved-1");
+    img.onload = function(){ luxuryCache[key] = url.href; queueRepaint(); };
+    img.src = url.href;
+  });
   function paintBrandIcons() {
     document.querySelectorAll("svg[data-lucide], svg.lucide").forEach(function (svg) {
       var name = svg.getAttribute("data-lucide");
@@ -58,9 +85,16 @@
       if (svg.closest(".management-hub-link-icon") && name === "clipboard-check") key = "document-art";
       if (svg.closest(".management-hub-link-icon") && name === "clipboard-list") key = "task-art";
       if (svg.closest(".management-hub-link-icon") && name === "inbox") key = "leads";
-      if (!key || !cache[key]) return;
+      var chosen = luxuryMap[key] || key;
+      if (svg.closest(".management-hub-link-icon") && name === "clipboard-list") chosen = "support-task";
+      if (svg.closest(".management-hub-emblem") && name === "briefcase-business") chosen = "care";
+      if (svg.closest(".management-hub-emblem") && name === "sparkles") chosen = "growth";
+      if (name === "bell" || name === "bell-ring") chosen = "notifications";
+      var url = luxuryCache[chosen] || cache[key];
+      if (!url) return;
       svg.classList.add("beautyos-art-icon");
-      svg.style.setProperty("--beautyos-art", 'url("' + cache[key] + '")');
+      svg.classList.toggle("beautyos-luxury-icon", Boolean(luxuryCache[chosen]));
+      svg.style.setProperty("--beautyos-art", 'url("' + url + '")');
     });
   }
   function initLucideIcons() {

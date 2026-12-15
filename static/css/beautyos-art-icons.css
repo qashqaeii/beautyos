@@ -91,3 +91,15 @@ body.theme-app .maison-app.management-suite .staff-editorial-team .staff-board-k
 
 /* Supplemental artwork shares the frameless KPI footprint. */
 .members-kpis svg.beautyos-art-icon,.staff-board-kpis svg.beautyos-art-icon{background-color:transparent;box-shadow:none;border:0;}
+
+/* Approved transparent WebP artwork: no washed-out tint or extra frame. */
+body.theme-app svg.beautyos-luxury-icon {
+  filter:none!important;opacity:1!important;background-color:transparent!important;
+  background-position:center!important;background-repeat:no-repeat!important;background-size:contain!important;
+}
+body.theme-app .maison-app .management-hub-link-icon:has(.beautyos-luxury-icon){width:34px;height:34px;flex-shrink:0}
+body.theme-app .maison-app .management-hub-link-icon svg.beautyos-luxury-icon{width:32px;height:32px}
+body.theme-app .maison-app .management-hub-emblem svg.beautyos-luxury-icon{width:36px;height:36px}
+body.theme-app .maison-app .bridal-hero .members-heading svg.beautyos-luxury-icon{width:34px;height:34px;flex:0 0 34px}
+@media(min-width:1024px){body.theme-app .maison-app > .executive-sidebar .nav-link svg.beautyos-luxury-icon{width:30px;height:30px}}
+@media(max-width:650px){body.theme-app .maison-app .management-hub-link-icon svg.beautyos-luxury-icon{width:28px;height:28px}}
