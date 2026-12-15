@@ -90,6 +90,24 @@ def accept_invitation(token: str, user: User) -> SalonMembership:
     if invite.role == SalonMembership.Role.SPECIALIST:
         _ensure_specialist_profile_from_invite(invite, membership)
 
+    if invite.role == SalonMembership.Role.SUPPORT:
+        from apps.salons.models import SupportEmploymentProfile
+        profile = SupportEmploymentProfile.objects.filter(invitation=invite).first()
+        if profile:
+            existing = SupportEmploymentProfile.objects.filter(member=membership).exclude(pk=profile.pk).first()
+            if existing:
+                # Rehire: keep the original member profile, update employment terms.
+                for field in ("first_name","last_name","job_title","employment_type","start_date","agreed_salary_toman","notes"):
+                    setattr(existing, field, getattr(profile, field))
+                existing.invitation = None
+                existing.save()
+                profile.delete()
+                profile = existing
+                profile.invitation = invite
+            profile.member = membership
+            profile.save()
+            membership.title = profile.job_title
+            membership.save(update_fields=["title","updated_at"])
     return membership
 
 

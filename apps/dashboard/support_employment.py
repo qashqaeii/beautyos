@@ -19,6 +19,24 @@ class StyledForm(forms.Form):
         for f in self.fields.values():
             f.widget.attrs.setdefault("class","input-field")
 
+class EmploymentForm(StyledForm):
+    first_name = forms.CharField(label="نام", max_length=60)
+    last_name = forms.CharField(label="نام خانوادگی", max_length=60)
+    job_title = forms.CharField(label="عنوان شغلی", max_length=80, widget=forms.TextInput(attrs={"placeholder":"مثلاً آبدارچی یا مسئول نظافت"}))
+    employment_type = forms.ChoiceField(label="نوع همکاری", choices=[("full_time","تمام‌وقت"),("part_time","پاره‌وقت"),("temporary","موقت")])
+    start_date = forms.DateField(label="تاریخ شروع همکاری", required=False, widget=JalaliDateWidget(attrs={"portal_target":"#support-invite"}))
+    agreed_salary_toman = forms.IntegerField(label="حقوق توافقی ماهانه (تومان)", required=False, min_value=1, max_value=10**12, widget=GroupedTomanInput())
+    notes = forms.CharField(label="شرح وظایف و توضیحات", required=False, max_length=1000, widget=forms.Textarea(attrs={"rows":3}))
+
+class SupportInviteForm(EmploymentForm):
+    phone = forms.CharField(label="شماره موبایل", max_length=24, widget=forms.TextInput(attrs={"inputmode":"tel","autocomplete":"tel"}))
+    def clean_phone(self):
+        from apps.core.utils.phone import normalize_iran_mobile
+        try:
+            return normalize_iran_mobile(self.cleaned_data["phone"])
+        except ValueError as exc:
+            raise forms.ValidationError(str(exc))
+
 class ShiftForm(StyledForm):
     day=forms.DateField(label="روز",widget=JalaliDateWidget())
     start_time=forms.TimeField(label="شروع",widget=forms.TimeInput(attrs={"type":"time"}))
@@ -71,24 +89,26 @@ def directory(request):
     from django.core.paginator import Paginator
     from django.db.models import Count, Sum
     from apps.dashboard.models import ReceptionTask
-    from apps.salons.forms_members import InviteMemberForm
     from apps.salons.invitations import create_invitation
     from apps.salons.entitlements import entitlements_for
-    from apps.salons.models import SalonInvitation
+    from apps.salons.models import SalonInvitation, SupportEmploymentProfile
     members = _managers(request).order_by("user__full_name","pk")
     if entitlements_for(request.salon).is_solo:
         raise PermissionDenied
-    invite_form = InviteMemberForm()
+    invite_form = SupportInviteForm()
     invite_open = False
     if request.method == "POST":
         # Never accept the requested role from the browser.
-        data = request.POST.copy()
-        data["role"] = SalonMembership.Role.SUPPORT
-        invite_form = InviteMemberForm(data)
+        invite_form = SupportInviteForm(request.POST)
         if invite_form.is_valid():
             try:
-                create_invitation(salon=request.salon, inviter=request.user,
-                    phone=invite_form.cleaned_data["phone"], role=SalonMembership.Role.SUPPORT)
+                with transaction.atomic():
+                    d = invite_form.cleaned_data
+                    invitation = create_invitation(salon=request.salon, inviter=request.user,
+                        phone=d["phone"], role=SalonMembership.Role.SUPPORT,
+                        invitee_first_name=d["first_name"], invitee_last_name=d["last_name"])
+                    SupportEmploymentProfile.objects.create(invitation=invitation,
+                        **{k:v for k,v in d.items() if k != "phone"})
             except ValueError as exc:
                 invite_form.add_error("phone", str(exc))
             else:
@@ -142,7 +162,8 @@ def directory(request):
 def manage_support(request,pk):
     member=get_object_or_404(_managers(request),pk=pk)
     url=reverse("dashboard:support_manage",args=[member.pk])
-    forms_map={"shift":ShiftForm,"salary":SalaryForm,"review":ReviewForm,"payment":PaymentForm}
+    from apps.salons.models import SupportEmploymentProfile
+    forms_map={"shift":ShiftForm,"salary":SalaryForm,"review":ReviewForm,"payment":PaymentForm,"employment":EmploymentForm}
     if request.method=="POST":
         action=request.POST.get("action")
         if action not in forms_map and action!="remove_shift":
@@ -156,7 +177,11 @@ def manage_support(request,pk):
         item=int(raw) if raw.isascii() and raw.isdigit() and len(raw)<=18 else 0
         with transaction.atomic():
             member=get_object_or_404(_managers(request).select_for_update(),pk=member.pk)
-            if action=="shift":
+            if action=="employment":
+                SupportEmploymentProfile.objects.update_or_create(member=member,defaults=d)
+                member.title=d["job_title"]
+                member.save(update_fields=["title","updated_at"])
+            elif action=="shift":
                 if SupportLeave.objects.filter(member=member,status="approved",start_date__lte=d["day"],end_date__gte=d["day"]).exists():
                     messages.error(request,"این روز در مرخصی تأییدشده است.")
                     return redirect(url)
@@ -199,6 +224,10 @@ def manage_support(request,pk):
         messages.success(request,"تغییرات ثبت شد.")
         return redirect(url)
     ctx=context_for(member)
+    profile=SupportEmploymentProfile.objects.filter(member=member).first()
+    initial={k:getattr(profile,k) for k in EmploymentForm.base_fields} if profile else {"job_title":member.title}
+    ctx["employment_form"]=EmploymentForm(initial=initial)
+    ctx["employment_profile"]=profile
     ctx.update(worker=member,shift_form=ShiftForm(initial={"day":timezone.localdate()}),salary_form=SalaryForm(initial={"period":timezone.localdate()}),review_form=ReviewForm(),payment_forms=[(s,PaymentForm(initial={"request_key":uuid4()},prefix=None)) for s in ctx["salaries"] if s.balance>0])
     return render(request,"dashboard/support_manage.html",ctx)
 

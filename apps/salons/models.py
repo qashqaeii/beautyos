@@ -262,3 +262,15 @@ class SupportSalaryPayment(TimeStampedModel):
     note = models.CharField(max_length=250, blank=True)
     class Meta:
         constraints = [models.CheckConstraint(condition=models.Q(amount_toman__gt=0), name="support_pay_positive")]
+
+
+class SupportEmploymentProfile(TimeStampedModel):
+    invitation = models.OneToOneField(SalonInvitation, null=True, blank=True, on_delete=models.SET_NULL, related_name="support_employment")
+    member = models.OneToOneField(SalonMembership, null=True, blank=True, on_delete=models.PROTECT, related_name="support_employment")
+    first_name = models.CharField(max_length=60, blank=True)
+    last_name = models.CharField(max_length=60, blank=True)
+    job_title = models.CharField(max_length=80, blank=True)
+    employment_type = models.CharField(max_length=20, choices=[("full_time","تمام‌وقت"),("part_time","پاره‌وقت"),("temporary","موقت")], blank=True)
+    start_date = models.DateField(null=True, blank=True)
+    agreed_salary_toman = models.PositiveBigIntegerField(null=True, blank=True)
+    notes = models.TextField(max_length=1000, blank=True)
