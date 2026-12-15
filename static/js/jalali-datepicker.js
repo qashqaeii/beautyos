@@ -246,6 +246,20 @@
         const style = this.popoverStyle;
         if (!pop || !style || !style.position) return;
         Object.assign(pop.style, style);
+        if (this._calendarTrigger?.closest(".reception-desk-header__picker-form")) {
+          // Explicit physical coordinates override RTL logical inset rules.
+          for (const key of ["position", "top", "left", "right", "bottom", "margin", "width", "maxWidth", "maxHeight", "overflowY", "boxSizing", "zIndex"]) {
+            if (style[key] != null) pop.style.setProperty(key.replace(/[A-Z]/g, m => "-" + m.toLowerCase()), style[key], "important");
+          }
+          pop.style.setProperty("inset-inline-start", "auto", "important");
+          pop.style.setProperty("inset-inline-end", style.left, "important");
+          pop.style.setProperty("inset-block-start", style.top, "important");
+          pop.style.setProperty("inset-block-end", "auto", "important");
+          // Logical insets depend on direction; physical coordinates win last.
+          pop.style.setProperty("left", style.left, "important");
+          pop.style.setProperty("right", "auto", "important");
+          pop.style.setProperty("transform", "none", "important");
+        }
         pop.style.opacity = "1";
         pop.style.visibility = "visible";
       },
@@ -275,7 +289,7 @@
         this._jalaliFollowBound = false;
       },
       positionPopover() {
-        const anchor = popoverAnchorEl(this._fieldRoot || this.$el, this.$refs);
+        const anchor = this._calendarTrigger?.isConnected ? this._calendarTrigger : popoverAnchorEl(this._fieldRoot || this.$el, this.$refs);
         if (!anchor) return;
         const r = anchor.getBoundingClientRect();
         if (!r.width || !r.height) return;
@@ -363,7 +377,7 @@
       _finishPopoverPosition() {
         this.positionPopover();
         const pop = this.$refs.popover;
-        const anchor = popoverAnchorEl(this._fieldRoot || this.$el, this.$refs);
+        const anchor = this._calendarTrigger?.isConnected ? this._calendarTrigger : popoverAnchorEl(this._fieldRoot || this.$el, this.$refs);
         if (pop && anchor && !pop.closest("dialog")?.open) {
           const pr = pop.getBoundingClientRect();
           const r = anchor.getBoundingClientRect();
@@ -385,6 +399,7 @@
         // Resolve the actual visible field from the click, including teleported edit forms.
         const liveRoot = trigger?.closest?.("[data-jalali-date]");
         if (liveRoot) this._fieldRoot = liveRoot;
+        this._calendarTrigger = trigger?.closest?.(".reception-desk-header__picker-form .jalali-date__inline-trigger") || null;
         if (this.iso) {
           const j = jalaliFromIso(this.iso);
           if (j) {
