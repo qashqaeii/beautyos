@@ -37,9 +37,25 @@
 {% endif %}
 {% if page.has_other_pages %}<nav class="members-pagination">{% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}">قبلی</a>{% endif %}<span>{{ page.number|fa_num }} از {{ page.paginator.num_pages|fa_num }}</span>{% if page.has_next %}<a href="{% querystring page=page.next_page_number %}">بعدی</a>{% endif %}</nav>{% endif %}
 </div></section>
-<dialog id="support-invite" class="members-dialog support-employment-dialog" aria-labelledby="support-invite-title" {% if invite_open %}x-init="$el.showModal()"{% endif %}><header class="members-dialog-head"><h2 id="support-invite-title">دعوت نیروی خدماتی</h2><button type="button" class="support-dialog-close" aria-label="بستن" onclick="this.closest('dialog').close()"><i data-lucide="x"></i></button></header><p>اطلاعات اولیه همکاری را ثبت کنید. حساب نیرو پس از پذیرش دعوت فعال می‌شود.</p><form method="post" action="{% url 'dashboard:support_directory' %}">{% csrf_token %}{{ invite_form.non_field_errors }}
-<section class="support-form-section"><h3>اطلاعات فردی</h3><div class="support-field-grid"><div>{{ invite_form.first_name.label_tag }}{{ invite_form.first_name }}{{ invite_form.first_name.errors }}</div><div>{{ invite_form.last_name.label_tag }}{{ invite_form.last_name }}{{ invite_form.last_name.errors }}</div><div class="support-field-wide">{{ invite_form.phone.label_tag }}{{ invite_form.phone }}{{ invite_form.phone.errors }}</div></div></section>
-<section class="support-form-section"><h3>اطلاعات استخدامی</h3><div class="support-field-grid">{% for field in invite_form %}{% if field.name != 'first_name' and field.name != 'last_name' and field.name != 'phone' %}<div {% if field.name == 'notes' %}class="support-field-wide"{% endif %}>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endif %}{% endfor %}</div><small>حقوق نیرو پس از پذیرش دعوت در پرونده استخدامی و بخش حقوق تعیین می‌شود.</small></section>
-<div class="members-dialog-actions"><button class="btn-primary" type="submit">ایجاد دعوت</button><button class="btn-secondary" type="button" onclick="this.closest('dialog').close()">انصراف</button></div></form></dialog>
+<dialog id="support-invite" class="support-invite-native" aria-labelledby="support-invite-title" {% if invite_open %}x-init="$nextTick(() => $el.showModal())"{% endif %}>
+<div class="luna-modal-root support-invite-shell">
+<div class="inventory-create-modal inventory-create-modal--wide luna-modal luna-modal--extended luna-modal--profile support-invite-panel">
+<header class="inventory-create-modal__head">
+<div class="luna-modal-heading"><span class="luna-modal-emblem" aria-hidden="true"><i data-lucide="user-plus"></i></span><div class="luna-modal-heading__copy"><h2 id="support-invite-title" class="inventory-create-modal__title">دعوت نیروی خدماتی</h2><p class="luna-modal-subtitle">اطلاعات فردی و شرایط همکاری نیروی جدید را ثبت کنید.</p></div></div>
+<button type="button" class="inventory-create-modal__close" aria-label="بستن" onclick="this.closest('dialog').close()"><i data-lucide="x" aria-hidden="true"></i></button>
+</header>
+<form method="post" action="{% url 'dashboard:support_directory' %}" class="inventory-create-modal__form customer-form luna-profile-form" id="support-invite-form">{% csrf_token %}
+<div class="inventory-create-modal__scroll maison-scroll-themed luna-profile-body">
+{% if invite_form.non_field_errors %}<div class="luna-modal-errors" role="alert">{{ invite_form.non_field_errors }}</div>{% endif %}
+<section class="luna-form-section"><div class="luna-section-title"><i data-lucide="user-round" aria-hidden="true"></i><h3>اطلاعات فردی</h3></div><div class="luna-form-grid support-invite-grid">
+<div class="luna-field">{{ invite_form.first_name.label_tag }}{{ invite_form.first_name }}{{ invite_form.first_name.errors }}</div><div class="luna-field">{{ invite_form.last_name.label_tag }}{{ invite_form.last_name }}{{ invite_form.last_name.errors }}</div><div class="luna-field luna-field--full">{{ invite_form.phone.label_tag }}{{ invite_form.phone }}{{ invite_form.phone.errors }}</div>
+</div></section>
+<section class="luna-form-section"><div class="luna-section-title"><i data-lucide="briefcase" aria-hidden="true"></i><h3>اطلاعات استخدامی</h3></div><div class="luna-form-grid support-invite-grid">
+<div class="luna-field">{{ invite_form.job_title.label_tag }}{{ invite_form.job_title }}{{ invite_form.job_title.errors }}</div><div class="luna-field">{{ invite_form.employment_type.label_tag }}{{ invite_form.employment_type }}{{ invite_form.employment_type.errors }}</div>
+<div class="luna-field">{{ invite_form.start_date.label_tag }}{{ invite_form.start_date }}{{ invite_form.start_date.errors }}</div>
+<div class="luna-field"><label for="{{ invite_form.agreed_salary_toman.id_for_label }}">حقوق توافقی ماهانه (تومان) <small>اختیاری</small></label>{{ invite_form.agreed_salary_toman }}{{ invite_form.agreed_salary_toman.errors }}</div>
+<div class="luna-field luna-field--full">{{ invite_form.notes.label_tag }}{{ invite_form.notes }}{{ invite_form.notes.errors }}</div></div><p class="luna-section-hint">حقوق توافقی صرفاً اطلاعات همکاری است؛ هزینه فقط هنگام ثبت پرداخت ایجاد می‌شود.</p></section>
+</div><footer class="inventory-create-modal__foot"><button class="btn-primary" type="submit"><i data-lucide="check" aria-hidden="true"></i>ایجاد دعوت</button><button class="btn-secondary inventory-create-modal__cancel" type="button" onclick="this.closest('dialog').close()">انصراف</button></footer>
+</form></div></div></dialog>
 </div>
 {% endblock %}
