@@ -304,7 +304,7 @@
   <div data-customer-booking-host>{% include "appointments/partials/appointment_booking_modal.html" with booking_form_id="customer" %}</div>
   {% endif %}
 </div>
-<script>
+<script data-bo-booking-init>
   function initCustomerDetailModalFields() {
     const form = document.querySelector("[data-appt-booking-form]");
     if (form && window.initTime24Fields) window.initTime24Fields(form);

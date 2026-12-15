@@ -26,7 +26,10 @@
     }
   });
   function init() {
+    if (!document.querySelector(".club-dialog")) return;
     document.querySelectorAll(".club-dialog__form").forEach(form=>{
+      if(form.dataset.clubBound)return;
+      form.dataset.clubBound="1";
       form.addEventListener("submit",event=>{
         if(form.dataset.submitting){event.preventDefault();return;}
         if(event.defaultPrevented)return;
@@ -37,6 +40,8 @@
     });
     window.addEventListener("pageshow",()=>document.querySelectorAll(".club-dialog__form").forEach(form=>{delete form.dataset.submitting;const button=form.querySelector("button[type=submit]");if(button)button.disabled=false;}));
     document.querySelectorAll(".club-dialog").forEach(dialog => {
+      if(dialog.dataset.clubBound)return;
+      dialog.dataset.clubBound="1";
       dialog.addEventListener("close", () => {
         if (active!==dialog) return;
         if (window.__beautyosJalaliCalendarOpen) {
@@ -52,5 +57,6 @@
     const invalid=document.querySelector(".club-dialog[data-club-autopen]");
     if (invalid) openDialog(invalid,document.querySelector('[data-club-open="'+invalid.id+'"]'));
   }
+  document.addEventListener("beautyos:page-ready",init);
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();

@@ -97,14 +97,17 @@
     </form>
   </section>
 </div>
-<script>
-document.addEventListener("DOMContentLoaded", function () {
+<script data-bo-page-init>
+(function initSalonSettings() {
   const form=document.getElementById("ss-profile-form"), logo=document.getElementById("id_logo"), preview=document.getElementById("ss-logo-preview"), empty=document.getElementById("ss-logo-empty"), clear=document.getElementById("id_clear_logo");
   let dirty=false, objectUrl=null;
   form.addEventListener("change",()=>{dirty=true;});
   form.addEventListener("input",()=>{dirty=true;});
   form.addEventListener("submit",event=>{if(form.dataset.sending){event.preventDefault();return;}if({% if salon.is_active %}true{% else %}false{% endif %} && !document.getElementById("id_is_active").checked && !confirm("آیا از غیرفعال کردن سالن مطمئن هستید؟")){event.preventDefault();return;}dirty=false;form.dataset.sending="1";});
-  window.addEventListener("beforeunload",event=>{if(dirty){event.preventDefault();event.returnValue="";}});
+  const scope=window.beautyosPageScope || (window.beautyosPageScope=new AbortController());
+  window.beautyosCanLeavePage=()=>!dirty || confirm("تغییرات ذخیره نشده‌اند. از صفحه خارج شوید؟");
+  window.addEventListener("beforeunload",event=>{if(dirty){event.preventDefault();event.returnValue="";}},{signal:scope.signal});
+  scope.signal.addEventListener("abort",()=>{if(objectUrl)URL.revokeObjectURL(objectUrl);if(coverUrl)URL.revokeObjectURL(coverUrl);},{once:true});
   logo.addEventListener("change",()=>{if(objectUrl)URL.revokeObjectURL(objectUrl);if(logo.files[0]){objectUrl=URL.createObjectURL(logo.files[0]);preview.src=objectUrl;preview.hidden=false;empty.hidden=true;clear.value="";document.getElementById("ss-logo-filename").textContent=logo.files[0].name;}});
   document.getElementById("ss-clear-logo")?.addEventListener("click",()=>{if(!confirm("لوگو پس از ذخیره حذف شود؟"))return;clear.value="True";logo.value="";preview.hidden=true;empty.hidden=false;dirty=true;document.getElementById("ss-logo-filename").textContent="لوگو پس از ذخیره حذف می‌شود.";});
   document.getElementById("ss-copy").addEventListener("click",async function(){try{await navigator.clipboard.writeText(this.dataset.url);this.textContent="لینک کپی شد";}catch(e){window.prompt("لینک سالن",this.dataset.url);}});
@@ -127,6 +130,6 @@ document.addEventListener("DOMContentLoaded", function () {
     cb.addEventListener("change", sync);
     sync();
   });
-});
+})();
 </script>
 {% endblock %}

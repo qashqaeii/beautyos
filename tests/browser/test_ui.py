@@ -1513,3 +1513,29 @@ def test_owner_onboarding_modal_later_resume_in_browser(
         assert not errors, errors
         context.close()
         browser.close()
+
+
+@pytest.mark.django_db(transaction=True)
+def test_management_navigation_preserves_document(live_server, client, owner_membership, browser_data):
+    salon, staff, customer, appt, account = browser_data
+    client.force_login(owner_membership.user)
+    session = client.session
+    session["active_salon_id"] = str(salon.pk)
+    session.save()
+    with pw.sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        context = browser.new_context(viewport={"width": 1366, "height": 768})
+        context.add_cookies([{"name": settings.SESSION_COOKIE_NAME, "value": client.cookies[settings.SESSION_COOKIE_NAME].value, "url": live_server.url}])
+        page = context.new_page()
+        page.goto(live_server.url + "/app/management/")
+        page.wait_for_function("window.Alpine && window.htmx")
+        page.evaluate("window.__managementDocumentProbe = 123")
+        for path in ("/customers/", "/staff/", "/services/"):
+            page.locator(f'.management-hub-link[href="{path}"]').click()
+            page.wait_for_url("**" + path)
+            assert page.evaluate("window.__managementDocumentProbe") == 123
+            page.go_back()
+            page.wait_for_url("**/app/management/")
+            page.locator(".management-hub-link").first.wait_for()
+            assert page.evaluate("window.__managementDocumentProbe") == 123
+        browser.close()
