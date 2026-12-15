@@ -21,7 +21,7 @@ def test_support_directory_invitation_and_scope(client,salon,salon_b,owner_membe
     assert client.post(url,{"phone":"09121234563","role":"manager","first_name":"مریم","last_name":"رضایی","job_title":"نظافت","employment_type":"part_time","agreed_salary_toman":5000000}).status_code==302
     invitation=SalonInvitation.objects.get(salon=salon)
     assert invitation.role==SalonMembership.Role.SUPPORT
-    assert invitation.support_employment.agreed_salary_toman==5000000
+    assert invitation.support_employment.agreed_salary_toman is None
     from apps.salons.invitations import accept_invitation
     invitee=User.objects.create_user(phone=invitation.phone,full_name="مریم رضایی")
     joined=accept_invitation(invitation.token,invitee)

@@ -29,6 +29,7 @@ class EmploymentForm(StyledForm):
     notes = forms.CharField(label="شرح وظایف و توضیحات", required=False, max_length=1000, widget=forms.Textarea(attrs={"rows":3}))
 
 class SupportInviteForm(EmploymentForm):
+    agreed_salary_toman = None
     phone = forms.CharField(label="شماره موبایل", max_length=24, widget=forms.TextInput(attrs={"inputmode":"tel","autocomplete":"tel"}))
     def clean_phone(self):
         from apps.core.utils.phone import normalize_iran_mobile
