@@ -1,0 +1,40 @@
+{% load format_tags l10n %}
+<dialog id="bridal-editor" class="bo-action-dialog bridal-editor luna-modal luna-modal--extended" data-bo-auto-dialog aria-labelledby="bridal-editor-title" aria-describedby="bridal-editor-description">
+<header class="inventory-create-modal__head">
+  <div class="luna-modal-heading"><span class="luna-modal-emblem" aria-hidden="true"><i data-lucide="{% if editor == 'package' %}gift{% else %}heart{% endif %}"></i></span><div class="luna-modal-heading__copy">
+  <h2 id="bridal-editor-title" class="inventory-create-modal__title" tabindex="-1" autofocus>{% if obj %}ویرایش{% else %}ثبت{% endif %} {% if editor == 'package' %}پکیج عروس{% else %}پرونده عروس{% endif %}</h2>
+  <p id="bridal-editor-description" class="luna-modal-subtitle">{% if editor == 'package' %}خدمات و تعرفه پکیج اختصاصی سالن را تعیین کنید.{% else %}اطلاعات مراسم و خدمات توافق‌شده را وارد کنید.{% endif %}</p></div></div>
+  <a class="inventory-create-modal__close" data-bo-close href="?tab={{ tab }}&amp;view={{ display }}" aria-label="بستن"><i data-lucide="x" aria-hidden="true"></i></a>
+</header>
+<form method="post" autocomplete="off" class="inventory-create-modal__form">
+{% csrf_token %}
+<div class="inventory-create-modal__scroll maison-scroll-themed bridal-editor-body">
+{{ form.non_field_errors }}
+{% if editor == 'package' %}
+<section class="luna-form-section">
+<div class="luna-section-title"><i data-lucide="gift"></i><h3>مشخصات پکیج</h3></div>
+<div class="bridal-field"><label class="field-label" for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>{{ form.name }}{{ form.name.errors }}</div>
+</section>
+<section class="luna-form-section">
+<div class="luna-section-title"><i data-lucide="list-checks"></i><h3 id="bridal-services-label">انتخاب خدمات پکیج</h3></div>
+<p class="bridal-help">خدمات موردنظر را از فهرست خدمات سالن انتخاب کنید.</p>
+<div class="bridal-service-options" role="group" aria-labelledby="bridal-services-label">{{ form.services }}</div>{{ form.services.errors }}
+</section>
+<section class="luna-form-section">
+<div class="luna-section-title"><i data-lucide="wallet"></i><h3>تعرفه و شرایط</h3></div>
+<div class="bridal-field"><label class="field-label" for="{{ form.price_toman.id_for_label }}">{{ form.price_toman.label }}</label>{{ form.price_toman }}{{ form.price_toman.errors }}</div>
+<div class="bridal-field"><label class="field-label" for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>{{ form.description }}{{ form.description.errors }}</div>
+<label class="bridal-active"><span>پکیج فعال باشد</span>{{ form.is_active }}</label>{{ form.is_active.errors }}
+</section>
+{% else %}
+<section class="luna-form-section"><div class="luna-section-title"><i data-lucide="users-round"></i><h3>اطلاعات عروس و پکیج</h3></div><div class="bridal-fields">
+{% for field in form %}{% if field.name == 'customer' or field.name == 'lead' or field.name == 'package' %}<div class="bridal-field wide"><label class="field-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endif %}{% endfor %}
+</div></section>
+<section class="luna-form-section"><div class="luna-section-title"><i data-lucide="calendar-days"></i><h3>مراسم و توافق</h3></div><div class="bridal-fields">
+{% for field in form %}{% if field.name != 'customer' and field.name != 'lead' and field.name != 'package' %}<div class="bridal-field {% if field.name == 'notes' %}wide{% endif %}"><label class="field-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endif %}{% endfor %}
+</div><p class="bridal-help">مبلغ توافقی به معنی پرداخت نیست.</p></section>
+{% endif %}
+</div>
+<footer class="inventory-create-modal__foot"><button class="btn-primary" type="submit"><i data-lucide="check" aria-hidden="true"></i>{% if editor == 'package' %}ذخیره پکیج{% else %}ذخیره پرونده{% endif %}</button><a class="btn-secondary" data-bo-close href="?tab={{ tab }}&amp;view={{ display }}">انصراف</a></footer>
+</form>
+</dialog>

@@ -3,7 +3,7 @@
 {% block title %}مدیریت عروس{% endblock %}
 {% block shell_modifier %}management-suite{% endblock %}
 {% block workspace_header %}{% endblock %}
-{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/bridal-workspace.css' %}?v=2">{% endblock %}
+{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/bridal-workspace.css' %}?v=3">{% endblock %}
 {% block content %}
 <div class="members-directory bridal-workspace" dir="rtl" x-data="{
  timer:null,controller:null,busy:false,failed:false,
@@ -25,6 +25,6 @@
 {% endif %}
 {% if page.has_other_pages %}<nav class="members-pagination" aria-label="صفحه‌بندی">{% if page.has_previous %}<a href="{% querystring page=page.previous_page_number edit=None id=None %}">قبلی</a>{% endif %}<span>{{ page.number|fa_num }} از {{ page.paginator.num_pages|fa_num }}</span>{% if page.has_next %}<a href="{% querystring page=page.next_page_number edit=None id=None %}">بعدی</a>{% endif %}</nav>{% endif %}
 </div></section>
-{% if form %}<dialog id="bridal-editor" class="bo-action-dialog bridal-editor" data-bo-auto-dialog open aria-labelledby="bridal-editor-title"><header><div><h2 id="bridal-editor-title">{% if obj %}ویرایش{% else %}ثبت{% endif %} {% if editor == 'package' %}پکیج عروس{% else %}پرونده عروس{% endif %}</h2><p>{% if editor == 'package' %}خدمات موجود سالن را انتخاب کنید.{% else %}مبلغ توافقی به معنی پرداخت نیست.{% endif %}</p></div><a href="?tab={{ tab }}" aria-label="بستن"><i data-lucide="x"></i></a></header><form method="post" autocomplete="off">{% csrf_token %}<div class="bridal-fields">{{ form.non_field_errors }}{% for field in form %}<div class="bridal-field {% if field.name == 'services' or field.name == 'notes' or field.name == 'description' %}wide{% endif %}"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}</div><footer><button class="btn-primary" type="submit">ذخیره</button><a class="btn-secondary" href="?tab={{ tab }}">انصراف</a></footer></form></dialog>{% endif %}
+{% if form %}{% include "dashboard/partials/bridal_editor.html" %}{% endif %}
 </div>
 {% endblock %}
