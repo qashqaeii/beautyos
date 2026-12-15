@@ -1043,7 +1043,7 @@
         if (!form) return;
         const hidden = form.elements.namedItem ? form.elements.namedItem(fieldName) : form.querySelector('[name="' + fieldName + '"]');
         if (hidden) hidden.value = this.iso;
-        if (form.matches(".reception-desk-header__picker-form,.finance-page__day-picker,.retail-live-filter") && typeof form.requestSubmit === "function") {
+        if (form.matches(".reception-desk-header__picker-form,.finance-page__day-picker,.retail-live-filter,.commission-filter") && typeof form.requestSubmit === "function") {
           form.requestSubmit();
         } else {
           form.submit();
