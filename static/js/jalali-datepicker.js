@@ -182,6 +182,10 @@
   const POPOVER_Z_INDEX = 280;
 
   function popoverAnchorEl(root, refs) {
+    // Resolve the inline date button from its own field, not a nested Alpine
+    // scope's calendar ref (the reception page also contains booking fields).
+    const inline = root?.querySelector(":scope > .jalali-date__inline-trigger");
+    if (inline && inline.getBoundingClientRect().width > 0 && inline.getBoundingClientRect().height > 0) return inline;
     const control = root?.querySelector(".jalali-date__control");
     if (control && control.getBoundingClientRect().width > 0 && control.getBoundingClientRect().height > 0) return control;
     if (refs?.displayInput?.getBoundingClientRect().width > 0) return refs.displayInput;
@@ -334,13 +338,16 @@
         const below = window.innerHeight - r.bottom - gap - edge;
         const above = r.top - gap - edge;
         const bookingModal = (this._fieldRoot || this.$el).closest(".booking-flat-form, .staff-timeoff-form, .inventory-create-modal, .luna-modal, [role=dialog]");
-        const useAbove = Boolean(bookingModal || this.birthPicker) || above >= naturalHeight || (below < naturalHeight && above >= below);
+        const receptionHeader = (this._fieldRoot || this.$el).closest(".reception-desk-header__picker-form");
+        const useAbove = receptionHeader
+          ? below < naturalHeight && above >= naturalHeight
+          : Boolean(bookingModal || this.birthPicker) || above >= naturalHeight || (below < naturalHeight && above >= below);
         // If neither side fits, overlap the field instead of clipping the month.
         const height = Math.min(naturalHeight, available);
         const targetTop = useAbove ? r.top - gap - height : r.bottom + gap;
         // Never shrink the calendar just to fit above its anchor; keep all dates visible.
         const top = Math.max(edge, Math.min(targetTop, window.innerHeight - edge - height));
-        const anchorLeft = bookingModal || this.birthPicker ? r.left + (r.width - width) / 2 : r.left;
+        const anchorLeft = receptionHeader || bookingModal || this.birthPicker ? r.left + (r.width - width) / 2 : r.left;
         const left = Math.max(edge, Math.min(anchorLeft, window.innerWidth - edge - width));
         this.popoverPlacement = useAbove ? "above" : "below";
         this.popoverStyle = {
@@ -386,7 +393,7 @@
           }
         }
         const anchor = popoverAnchorEl(this._fieldRoot || this.$el, this.$refs);
-        if (anchor && !anchor.closest(".staff-timeoff-form, .inventory-create-modal, .luna-modal") && typeof anchor.scrollIntoView === "function") {
+        if (anchor && !anchor.closest(".reception-desk-header__picker-form, .staff-timeoff-form, .inventory-create-modal, .luna-modal") && typeof anchor.scrollIntoView === "function") {
           try {
             anchor.scrollIntoView({ block: "nearest", inline: "nearest" });
           } catch (_e) {
