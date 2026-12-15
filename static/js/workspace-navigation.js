@@ -26,7 +26,7 @@
     });
   }
   async function navigate(url,push=true) {
-    if(pending) return;
+    if(pending) { pending.abort(); }
     if (window.beautyosCanLeavePage && !window.beautyosCanLeavePage()) return;
     const controller=new AbortController();pending=controller;
     const old=shell();
@@ -39,6 +39,28 @@
       if(!old || !next || next.dataset.boNavigationContext!==old.dataset.boNavigationContext || !(next.classList.contains("rh-receptionist") || (managementRole(old) && managementRole(next) && managementPath(url.pathname)) || (next.classList.contains("specialist-shell") && old.classList.contains("specialist-shell") && specialistRoutes.has(url.pathname) && specialistRoutes.has(new URL(currentUrl).pathname))) ||
           next.querySelector("[data-salon-onboarding],#sc-history,#sr-dialog[data-sr-auto],#st-dialog") || next.querySelector('dialog[data-ld-auto],dialog[data-wl-auto],dialog[data-ro-auto],dialog[data-rt-auto]') ||
           [...next.querySelectorAll('script:not([type="application/json"])')].some(s=>!safeInline(s))) throw Error("native");
+      // For finance range changes the shell and global navigation stay mounted.
+      if (url.pathname === "/finance/" && new URL(currentUrl).pathname === "/finance/" &&
+          (url.searchParams.get("tab") || "income") === (new URL(currentUrl).searchParams.get("tab") || "income")) {
+        const current = old.querySelector(".finance-page");
+        const incoming = next.querySelector(".finance-page");
+        if (current && incoming) {
+          if(controller.signal.aborted)return;
+          const content = document.importNode(incoming,true);
+          content.querySelectorAll('script:not([type="application/json"])').forEach(n=>n.remove());
+          current.replaceWith(content);
+          if(push)history.pushState({boPartial:true},"",url.href);
+          currentUrl=url.href;
+          document.title=doc.title;
+          window.htmx?.process(content);
+          document.dispatchEvent(new Event("beautyos:page-ready"));
+          await new Promise(resolve=>requestAnimationFrame(resolve));
+          window.lucide?.createIcons();
+          window.beautyosInitIcons?.();
+          document.body.dispatchEvent(new CustomEvent("htmx:afterSwap",{bubbles:true,detail:{target:content}}));
+          return;
+        }
+      }
       // Keep global assets and swap only the page-specific styles in their original head order.
       const oldLinks=[...document.head.querySelectorAll('link[rel="stylesheet"]')];
       const newLinks=[...doc.head.querySelectorAll('link[rel="stylesheet"]')];
@@ -96,7 +118,14 @@
       document.querySelector("#workspace-content")?.focus({preventScroll:true});
       imported.removeAttribute("aria-busy");
     } catch(err) {
-      if(!controller.signal.aborted)location.assign(url.href);
+      if(!controller.signal.aborted) {
+        if(url.pathname === "/finance/" && new URL(currentUrl).pathname === "/finance/" &&
+          (url.searchParams.get("tab") || "income") === (new URL(currentUrl).searchParams.get("tab") || "income")) {
+          const area=shell()?.querySelector(".finance-page__range-bar");
+          if(area){let msg=area.querySelector("[data-finance-range-error]");if(!msg){msg=document.createElement("span");msg.dataset.financeRangeError="";msg.setAttribute("role","alert");area.append(msg);}msg.textContent="دریافت گزارش ناموفق بود؛ دوباره تلاش کنید.";}
+          if(!push)history.replaceState({boPartial:true},"",currentUrl);
+        } else location.assign(url.href);
+      }
     } finally {
       if(pending===controller){pending=null;old?.removeAttribute("aria-busy");}
     }
@@ -112,10 +141,10 @@
     const url=new URL(a.href,location.href);
     const bookingLink = url.searchParams.get("book")==="1" && eligible(url) && (url.pathname===new URL(location.href).pathname || ["/app/","/app/specialists/","/appointments/","/reception/"].includes(url.pathname) || /^\/(?:staff|customers)\/\d+\/$/.test(url.pathname));
     if(dialog && !bookingLink && (!workspaceLink || !dialog.classList.contains("rw-dialog")))return;
-    if(!managementLink && !bookingLink && !workspaceLink && !specialistLink && !a.closest("#workspace-sidebar-nav,.maison-mobile-bar,.ld-filter,.rt-tabs,.rt-kpis,.rt-toolbar,.rt-pagination,.rp-pagination,.ro-tabs,.wl-tabs,.ld-kpis,.sp-kpis,.sp-switch,.sp-filter-form,.sp-empty,.appt-month-card,.editorial-calendar-today,.reception-week,.rc-filter"))return;
+    if(!managementLink && !bookingLink && !workspaceLink && !specialistLink && !a.closest("#workspace-sidebar-nav,.maison-mobile-bar,.ld-filter,.rt-tabs,.rt-kpis,.rt-toolbar,.rt-pagination,.rp-pagination,.ro-tabs,.wl-tabs,.ld-kpis,.sp-kpis,.sp-switch,.sp-filter-form,.sp-empty,.appt-month-card,.editorial-calendar-today,.reception-week,.rc-filter,.finance-page__range-bar"))return;
     if(!eligible(new URL(location.href))||!eligible(url) )return;
     if(url.href===location.href && a.closest(".appt-month-card,.editorial-calendar-today")){event.preventDefault();return;}
-    if(url.href===location.href){if(specialistLink)event.preventDefault();return;}
+    if(url.href===location.href){if(specialistLink || a.closest(".finance-page__range-bar"))event.preventDefault();return;}
     const presetBooking = bookingLink || (workspaceLink && url.pathname === "/app/" && url.searchParams.get("book") === "1");
     if(["new","open","edit","create","modal","kind","detail"].some(k=>url.searchParams.has(k)) || (url.searchParams.has("book") && !presetBooking))return;
     if(hasOverlay() && !dialog)return;
@@ -127,7 +156,7 @@
   document.addEventListener("submit",event=>{
     const form=event.target;
     if(event.defaultPrevented||!(form instanceof HTMLFormElement)||form.method.toLowerCase()!=="get"||form.target||form.closest("dialog")||hasOverlay())return;
-    if(!form.matches(".ld-filter,.rt-toolbar form,.ro-toolbar form,.wl-toolbar form,.sp-filter-form,.sp-sheet-form,.rc-filter,.reception-desk-header__picker-form"))return;
+    if(!form.matches(".ld-filter,.rt-toolbar form,.ro-toolbar form,.wl-toolbar form,.sp-filter-form,.sp-sheet-form,.rc-filter,.reception-desk-header__picker-form,.finance-page__day-picker"))return;
     const url=new URL(form.action||location.href,location.href);
     if(!eligible(new URL(location.href))||!eligible(url))return;
     url.search=new URLSearchParams(new FormData(form)).toString();
