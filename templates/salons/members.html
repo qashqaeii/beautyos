@@ -3,10 +3,39 @@
 {% block title %}اعضا و دسترسی‌ها{% endblock %}
 {% block workspace_header %}{% endblock %}
 {% block content %}
-<div class="members-directory" dir="rtl">
+<div class="members-directory" dir="rtl"
+  x-data="{
+    timer: null, controller: null, busy: false, failed: false,
+    destroy() { clearTimeout(this.timer); this.controller?.abort(); },
+    search(form, immediate = false) {
+      clearTimeout(this.timer); this.controller?.abort();
+      this.busy = true; this.failed = false;
+      const url = new URL(form.action, location.href);
+      url.search = new URLSearchParams(new FormData(form)).toString();
+      if (immediate) this.load(url); else this.timer = setTimeout(() => this.load(url), 300);
+    },
+    async load(url) {
+      const controller = new AbortController();
+      this.controller = controller; this.busy = true; this.failed = false;
+      try {
+        const response = await fetch(url, {signal: controller.signal, credentials: 'same-origin', cache: 'no-store'});
+        if (!response.ok || response.redirected) throw Error('directory');
+        const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const next = doc.querySelector('.members-results');
+        if (controller.signal.aborted || !this.$root.isConnected) return;
+        if (!next) throw Error('directory');
+        this.$root.querySelector('.members-results').replaceWith(document.importNode(next, true));
+        history.replaceState(history.state, '', url.href);
+        window.lucide?.createIcons(); window.beautyosInitIcons?.();
+      } catch (error) { if (!controller.signal.aborted) this.failed = true; }
+      finally { if (this.controller === controller && !controller.signal.aborted) { this.busy = false; this.controller = null; } }
+    }
+  }"
+  @click="const link = $event.target.closest('.members-pagination a, .members-reset'); if (link && !$event.ctrlKey && !$event.metaKey && !$event.shiftKey && !$event.altKey && $event.button === 0) { $event.preventDefault(); clearTimeout(timer); controller?.abort(); if (link.classList.contains('members-reset')) { const form = $root.querySelector('.members-filter'); form.reset(); form.elements.q.value = ''; form.elements.role.value = ''; search(form, true); } else { load(new URL(link.href)); } }"
+>
   <header class="members-hero">
     <div class="members-heading"><i data-lucide="users-round" aria-hidden="true"></i><div><h1>اعضا و دسترسی‌ها</h1><p>مدیریت اعضا، دعوت‌ها و نقش‌های سالن</p></div></div>
-    <button type="button" class="btn-primary" onclick="document.getElementById('member-invite-dialog').showModal()"><i data-lucide="user-plus" aria-hidden="true"></i>دعوت عضو جدید</button>
+    {% if not is_solo %}<button type="button" class="btn-primary" onclick="document.getElementById('member-invite-dialog').showModal()"><i data-lucide="user-plus" aria-hidden="true"></i>دعوت عضو جدید</button>{% endif %}
   </header>
   <section class="members-kpis" aria-label="خلاصه اعضای سالن">
     <article><i data-lucide="users-round" aria-hidden="true"></i><div><small>اعضای فعال</small><strong>{{ member_total|fa_num }}</strong></div></article>
@@ -14,44 +43,66 @@
     <article><i data-lucide="user-plus" aria-hidden="true"></i><div><small>دعوت‌های معتبر</small><strong>{{ pending_total|fa_num }}</strong></div></article>
     <article><i data-lucide="shield-check" aria-hidden="true"></i><div><small>نقش‌های فعال</small><strong>{{ role_total|fa_num }}</strong></div></article>
   </section>
-  <form method="get" class="members-filter" role="search">
-    <label class="members-search"><i data-lucide="search" aria-hidden="true"></i><input type="search" name="q" value="{{ q }}" placeholder="جست‌وجوی نام یا موبایل" aria-label="جست‌وجوی اعضا"></label>
-    <select class="input-field" name="role" aria-label="فیلتر نقش" onchange="this.form.submit()"><option value="">همه نقش‌ها</option>{% for key,label in role_choices %}<option value="{{ key }}" {% if role == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
-    <button class="btn-secondary" type="submit">جست‌وجو</button>
-    {% if q or role %}<a href="{% url 'salons_members:home' %}">پاک کردن فیلتر</a>{% endif %}
-  </form>
-  <div class="members-panels">
-    <section class="members-panel">
-      <h2><i data-lucide="users" aria-hidden="true"></i>اعضای سالن</h2>
-      <div class="members-rows">
-      {% for m in members %}
-        <article class="members-row">
-          <span class="members-avatar" aria-hidden="true">{{ m.user.full_name|default:m.user.phone|slice:":1" }}</span>
-          <div class="members-person"><strong>{{ m.user.full_name|default:m.user.phone }}</strong><small><bdi dir="ltr">{{ m.user.display_phone }}</bdi></small></div>
-          <span class="members-role members-role--{{ m.role }}">{{ m.get_role_display }}</span>
-          {% if m.role == 'receptionist' %}
-          <form method="post" action="{% url 'salons_members:toggle_staff_manage' pk=m.pk %}">{% csrf_token %}<button type="submit" class="members-access" aria-pressed="{{ m.can_manage_staff|yesno:'true,false' }}">{% if m.can_manage_staff %}مدیریت متخصص ✓{% else %}فعال‌سازی مدیریت متخصص{% endif %}</button></form>
-          {% endif %}
-        </article>
-      {% empty %}<p class="members-empty">عضوی با این فیلتر یافت نشد.</p>{% endfor %}
-      </div>
-    </section>
-    <section class="members-panel">
-      <h2><i data-lucide="user-plus" aria-hidden="true"></i>دعوت‌های در انتظار پذیرش</h2>
-      <div class="members-rows">
-      {% for inv in pending_invites %}
-        <article class="members-row members-invite">
-          <div class="members-person"><strong><bdi dir="ltr">{{ inv.phone }}</bdi></strong><small>{% if inv.expires_at < now %}منقضی شده{% else %}در انتظار پذیرش{% endif %}</small></div>
-          <span class="members-role members-role--{{ inv.role }}">{{ inv.get_role_display }}</span>
-          {% if inv.expires_at >= now %}<a class="members-access" href="{% url 'salons_members:accept' token=inv.token %}" data-invite-link onclick="event.preventDefault(); var el=this; if(navigator.clipboard){navigator.clipboard.writeText(el.href).then(function(){el.textContent='کپی شد';}).catch(function(){window.prompt('لینک دعوت',el.href);});}else{window.prompt('لینک دعوت',el.href);}">کپی لینک</a>{% endif %}
+  <section class="members-panel members-directory-panel" aria-label="مدیریت اعضا">
+    <nav class="members-tabs" aria-label="بخش‌های مدیریت اعضا">
+      <a href="{% url 'salons_members:home' %}?tab=members" {% if tab == 'members' %}aria-current="page"{% endif %}><i data-lucide="users" aria-hidden="true"></i>اعضای سالن <span>{{ member_total|fa_num }}</span></a>
+      <a href="{% url 'salons_members:home' %}?tab=invites" {% if tab == 'invites' %}aria-current="page"{% endif %}><i data-lucide="mail-plus" aria-hidden="true"></i>دعوت‌ها <span>{{ pending_total|fa_num }}</span></a>
+    </nav>
+    {% if tab == 'members' %}
+    <form method="get" action="{% url 'salons_members:home' %}" class="members-filter" role="search" @submit.prevent="search($el, true)">
+      <input type="hidden" name="tab" value="members">
+      <label class="members-search"><i data-lucide="search" aria-hidden="true"></i><input type="search" name="q" value="{{ q }}" maxlength="160" autocomplete="off" placeholder="جست‌وجوی نام یا موبایل" aria-label="جست‌وجوی اعضا" @input="!$event.isComposing && search($el.form)" @compositionend="search($el.form)"></label>
+      <select class="input-field" name="role" aria-label="فیلتر نقش" @change="search($el.form, true)"><option value="">همه نقش‌ها</option>{% for key,label in role_choices %}<option value="{{ key }}" {% if role == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+      <noscript><button class="btn-secondary" type="submit">جست‌وجو</button></noscript>
+      <a href="{% url 'salons_members:home' %}?tab=members" class="members-reset" aria-label="پاک کردن فیلترها"><i data-lucide="rotate-ccw" aria-hidden="true"></i>پاک کردن</a>
+    </form>
+    {% endif %}
+    <p x-cloak x-show="busy" role="status" class="members-feedback">در حال دریافت نتایج…</p>
+    <p x-cloak x-show="failed" role="alert" class="members-feedback">دریافت نتایج انجام نشد؛ دوباره تلاش کنید.</p>
+    <div class="members-results" :aria-busy="busy.toString()">
+      {% if tab == 'members' %}
+      <div class="members-result-meta" aria-live="polite">{{ member_page.paginator.count|fa_num }} عضو</div>
+      {% if members.object_list %}
+      <div class="members-table-wrap"><table class="members-table">
+        <thead><tr><th scope="col">عضو سالن</th><th scope="col">شماره موبایل</th><th scope="col">نقش</th><th scope="col">وضعیت</th><th scope="col">عملیات</th></tr></thead>
+        <tbody>{% for m in members %}
+        <tr>
+          <td data-label="عضو سالن"><div class="members-identity"><span class="members-avatar" aria-hidden="true">{{ m.user.full_name|default:m.user.phone|slice:":1" }}</span><strong>{{ m.user.full_name|default:m.user.phone }}</strong></div></td>
+          <td data-label="شماره موبایل"><bdi dir="ltr">{{ m.user.display_phone }}</bdi></td>
+          <td data-label="نقش"><span class="members-role members-role--{{ m.role }}">{{ m.get_role_display }}</span></td>
+          <td data-label="وضعیت"><span class="members-status">فعال</span></td>
+          <td data-label="عملیات">{% if m.role == 'receptionist' and not is_solo %}
+            <button type="button" class="members-action" aria-label="مدیریت دسترسی {{ m.user.full_name }}" onclick="document.getElementById('member-access-{{ m.pk }}').showModal()"><i data-lucide="settings-2" aria-hidden="true"></i>دسترسی‌ها</button>
+            <dialog id="member-access-{{ m.pk }}" class="members-dialog" aria-labelledby="member-access-title-{{ m.pk }}">
+              <div class="members-dialog-head"><h2 id="member-access-title-{{ m.pk }}">مدیریت دسترسی</h2><button type="button" aria-label="بستن" onclick="this.closest('dialog').close()"><i data-lucide="x" aria-hidden="true"></i></button></div>
+              <p>{{ m.user.full_name }} · {{ m.get_role_display }}</p>
+              <form method="post" action="{% url 'salons_members:toggle_staff_manage' pk=m.pk %}">{% csrf_token %}
+                <div class="members-permission"><div><strong>مدیریت متخصصان</strong><small>دسترسی به مدیریت متخصصان سالن</small></div><span class="members-status{% if not m.can_manage_staff %} members-status--off{% endif %}">{{ m.can_manage_staff|yesno:'فعال,غیرفعال' }}</span></div>
+                <div class="members-dialog-actions"><button type="submit" class="btn-primary">{% if m.can_manage_staff %}غیرفعال‌سازی{% else %}فعال‌سازی{% endif %}</button><button type="button" class="btn-secondary" onclick="this.closest('dialog').close()">انصراف</button></div>
+              </form>
+            </dialog>
+          {% else %}<span class="members-no-action">—</span>{% endif %}</td>
+        </tr>{% endfor %}</tbody>
+      </table></div>
+      {% else %}<div class="members-empty"><i data-lucide="search-x" aria-hidden="true"></i><strong>عضوی یافت نشد</strong><small>عبارت جست‌وجو یا نقش را تغییر دهید.</small></div>{% endif %}
+      {% with page=member_page %}{% if page.has_other_pages %}<nav class="members-pagination" aria-label="صفحه‌بندی">{% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}">قبلی</a>{% endif %}<span>صفحه {{ page.number|fa_num }} از {{ page.paginator.num_pages|fa_num }}</span>{% if page.has_next %}<a href="{% querystring page=page.next_page_number %}">بعدی</a>{% endif %}</nav>{% endif %}{% endwith %}
+      {% else %}
+      {% if pending_invites.object_list %}
+      <div class="members-table-wrap"><table class="members-table"><thead><tr><th scope="col">شماره موبایل</th><th scope="col">نقش</th><th scope="col">وضعیت</th><th scope="col">عملیات</th></tr></thead><tbody>
+      {% for inv in pending_invites %}<tr>
+        <td data-label="شماره موبایل"><bdi dir="ltr">{{ inv.phone }}</bdi></td>
+        <td data-label="نقش"><span class="members-role members-role--{{ inv.role }}">{{ inv.get_role_display }}</span></td>
+        <td data-label="وضعیت"><span class="members-status members-status--off">{% if inv.expires_at < now %}منقضی شده{% else %}در انتظار پذیرش{% endif %}</span></td>
+        <td data-label="عملیات"><div class="members-invite-actions">
+          {% if inv.expires_at >= now %}<a class="members-action" href="{% url 'salons_members:accept' token=inv.token %}" data-invite-link onclick="event.preventDefault(); var el=this; if(navigator.clipboard){navigator.clipboard.writeText(el.href).then(function(){el.textContent='کپی شد';}).catch(function(){window.prompt('لینک دعوت',el.href);});}else{window.prompt('لینک دعوت',el.href);}">کپی لینک</a>{% endif %}
           <form method="post" action="{% url 'salons_members:invite_cancel' pk=inv.pk %}" onsubmit="return confirm('این دعوت لغو شود؟')">{% csrf_token %}<button class="members-cancel" type="submit">لغو</button></form>
-        </article>
-      {% empty %}
-        <div class="members-empty"><i data-lucide="mail-check" aria-hidden="true"></i><strong>دعوت بازی وجود ندارد</strong><small>دعوت‌های جدید تا زمان پذیرش در این بخش نمایش داده می‌شوند.</small></div>
-      {% endfor %}
-      </div>
-    </section>
-  </div>
+        </div></td>
+      </tr>{% endfor %}</tbody></table></div>
+      {% else %}<div class="members-empty"><i data-lucide="mail-check" aria-hidden="true"></i><strong>دعوت بازی وجود ندارد</strong><small>دعوت‌های جدید تا زمان پذیرش در این بخش نمایش داده می‌شوند.</small></div>{% endif %}
+      {% with page=invite_page %}{% if page.has_other_pages %}<nav class="members-pagination" aria-label="صفحه‌بندی">{% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}">قبلی</a>{% endif %}<span>صفحه {{ page.number|fa_num }} از {{ page.paginator.num_pages|fa_num }}</span>{% if page.has_next %}<a href="{% querystring page=page.next_page_number %}">بعدی</a>{% endif %}</nav>{% endif %}{% endwith %}
+      {% endif %}
+    </div>
+  </section>
   <dialog id="member-invite-dialog" class="members-dialog" aria-labelledby="member-invite-title">
     <div class="members-dialog-head"><h2 id="member-invite-title">دعوت عضو جدید</h2><button type="button" aria-label="بستن" onclick="this.closest('dialog').close()"><i data-lucide="x" aria-hidden="true"></i></button></div>
     <p>شماره موبایل و نقش عضو جدید را مشخص کنید.</p>
