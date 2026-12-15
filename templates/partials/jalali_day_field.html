@@ -12,7 +12,7 @@
     data-jalali-calendar-trigger
     x-ref="calendarBtn"
     @pointerdown.stop
-    @click.stop.prevent="toggleCalendar()"
+    @click.stop.prevent="toggleCalendar($event.currentTarget)"
     :aria-expanded="open"
     aria-haspopup="dialog"
     aria-label="باز کردن تقویم شمسی"
