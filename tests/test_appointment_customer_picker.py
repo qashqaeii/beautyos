@@ -51,7 +51,7 @@ def test_appointment_form_prefills_customer_from_profile_link(client, salon, own
     html = resp.content.decode()
     assert customer.full_name in html
     assert "appointment_date" in html
-    assert "رزرو نوبت" in html
+    assert "ثبت نوبت" in html
     assert "customer-detail-booking-lock" in html
 
 
@@ -64,21 +64,21 @@ def test_appointment_customer_fields_visible_with_day_query(client, salon, owner
     html = client.get("/appointments/new/?day=2026-11-13").content.decode()
     assert '"initialMode": "search"' in html
     assert 'class="appt-customer-picker__new-fields hidden"' in html
-    assert 'id="id_new_customer_first_name"' in html
-    assert "انتخاب مشتری موجود" in html
+    assert 'id="id_new_customer_full_name"' in html
+    assert "مشتری موجود" in html
 
 
 @pytest.mark.django_db
-def test_appointment_form_shows_three_customer_fields_by_default(client, salon, owner_membership):
+def test_appointment_form_shows_two_customer_fields(client, salon, owner_membership):
     client.force_login(owner_membership.user)
     session = client.session
     session["active_salon_id"] = str(salon.id)
     session.save()
     html = client.get("/appointments/new/").content.decode()
-    assert 'id="id_new_customer_first_name"' in html
-    assert 'id="id_new_customer_last_name"' in html
+    assert 'id="id_new_customer_full_name"' in html
+    assert 'id="id_new_customer_last_name"' not in html
     assert 'id="id_new_customer_phone"' in html
-    assert "انتخاب مشتری موجود" in html
+    assert "مشتری موجود" in html
 
 
 @pytest.mark.django_db
@@ -260,8 +260,7 @@ def test_appointment_new_customer_three_fields_create(client, salon, owner_membe
         staff,
         service,
         new_customer_mode="on",
-        new_customer_first_name="مینا",
-        new_customer_last_name="احمدی",
+        new_customer_full_name="مینا احمدی",
         new_customer_phone="09121111088",
     )
     resp = client.post("/appointments/new/", fields, follow=True)

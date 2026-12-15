@@ -7,6 +7,7 @@
       customerId: config.customerId ? String(config.customerId) : "",
       query: config.initialQuery || "",
       mode: config.initialMode || "new",
+      fullName: config.fullName || [config.firstName, config.lastName].filter(Boolean).join(" "),
       firstName: config.firstName || "",
       lastName: config.lastName || "",
       newPhone: config.newPhone || "",
@@ -14,6 +15,7 @@
       selectedPhone: config.selectedPhone || "",
       duplicateMatch: null,
       results: [],
+      visibleLimit: 3,
       open: false,
       activeIndex: -1,
       loading: false,
@@ -52,7 +54,7 @@
       },
 
       hasNewCustomerInput() {
-        return [this.firstName, this.lastName, this.newPhone].some((v) => (v || "").trim());
+        return [this.fullName, this.newPhone].some((v) => (v || "").trim());
       },
 
       prepareSubmit() {
@@ -73,6 +75,8 @@
       openSearch() {
         this.searchGeneration += 1;
         this.duplicateGeneration += 1;
+        this.customerId = "";
+        this.syncHiddenCustomer();
         this.mode = "search";
         this.open = true;
         this.results = [];
@@ -102,12 +106,12 @@
       },
 
       openNew() {
-        const q = this.query.trim();
+        const q = this.mode === "search" ? this.query.trim() : "";
         if (/^[+\d۰-۹٠-٩\s()-]+$/.test(q)) this.newPhone = q;
-        else if (q) {const parts=q.split(/\s+/);this.firstName=parts.shift();this.lastName=parts.join(" ");}
+        else if (q) {this.fullName=q;}
         clearTimeout(this.debounceTimer); this.loading=false;
         this.searchGeneration++; this.open=false; this.customerId=""; this.query=""; this.duplicateMatch=null; this.mode="new";
-        this.$nextTick(()=>this.$refs.firstName?.focus());
+        this.$nextTick(()=>this.$refs.fullName?.focus());
       },
 
       onInput() {
@@ -146,6 +150,7 @@
         if (generation !== this.searchGeneration || this.mode !== "search" || this.query.trim() !== q) return;
         this.loading = false;
         const rows = data.results || [];
+        if (!append) this.visibleLimit = 3;
         this.results = append ? [...this.results,...rows.filter(r=>!this.results.some(old=>old.id===r.id))] : rows;
         this.hasMore = Boolean(data.has_more);
         this.nextOffset = data.next_offset || 0;
@@ -153,6 +158,8 @@
         this.open = true;
         this.activeIndex = -1;
       },
+
+      showMore() { if (this.results.length > this.visibleLimit) this.visibleLimit += 3; else if (this.hasMore) {this.visibleLimit += 3; this.loadMore();} },
 
       loadMore() { if(!this.loading && this.hasMore) this.runSearch(this.query.trim(),true); },
 
@@ -216,7 +223,7 @@
         if (!this.results.length) return;
         if (event.key === "ArrowDown") {
           event.preventDefault();
-          this.activeIndex = Math.min(this.activeIndex + 1, this.results.length - 1);
+          this.activeIndex = Math.min(this.activeIndex + 1, Math.min(this.visibleLimit, this.results.length) - 1);
         } else if (event.key === "ArrowUp") {
           event.preventDefault();
           this.activeIndex = Math.max(this.activeIndex - 1, 0);

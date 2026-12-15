@@ -70,6 +70,8 @@ class AppointmentForm(PersianModelForm):
         ),
     )
     new_customer_mode = forms.BooleanField(required=False, widget=forms.HiddenInput)
+    new_customer_full_name = forms.CharField(label="نام و نام خانوادگی", required=False, max_length=121)
+    # Legacy clients can continue submitting separate name fields.
     new_customer_first_name = forms.CharField(
         label="نام",
         required=False,
@@ -285,6 +287,7 @@ class AppointmentForm(PersianModelForm):
         new_mode = cleaned.get("new_customer_mode")
         first = (cleaned.get("new_customer_first_name") or "").strip()
         last = (cleaned.get("new_customer_last_name") or "").strip()
+        full_name_input = (cleaned.get("new_customer_full_name") or "").strip()
         phone_raw = (cleaned.get("new_customer_phone") or "").strip()
         appt_date = cleaned.get("appointment_date")
         appt_time = cleaned.get("appointment_time")
@@ -308,21 +311,24 @@ class AppointmentForm(PersianModelForm):
             self._clean_deposit(cleaned)
             return cleaned
 
-        wants_new = bool(new_mode or first or last or phone_raw)
+        wants_new = bool(new_mode or full_name_input or first or last or phone_raw)
         if wants_new:
             if not can_create_booking_customer(self.membership):
                 raise ValidationError("مجوز ثبت مشتری جدید را ندارید.")
-            if not first:
-                self.add_error("new_customer_first_name", "نام الزامی است.")
-            if not last:
-                self.add_error("new_customer_last_name", "نام خانوادگی الزامی است.")
+            if not full_name_input:
+                if not first and not last:
+                    self.add_error("new_customer_full_name", "نام و نام خانوادگی را وارد کنید.")
+                elif not first:
+                    self.add_error("new_customer_first_name", "نام الزامی است.")
+                elif not last:
+                    self.add_error("new_customer_last_name", "نام خانوادگی الزامی است.")
             if not phone_raw:
                 self.add_error("new_customer_phone", "شماره تماس الزامی است.")
             if self.errors:
                 self._clean_deposit(cleaned)
                 return cleaned
 
-            full_name = _combine_full_name(first, last)
+            full_name = full_name_input or _combine_full_name(first, last)
             create_form = CustomerCreateForm(
                 data={
                     "full_name": full_name,
@@ -336,7 +342,7 @@ class AppointmentForm(PersianModelForm):
                     if field == "phone_input":
                         target = "new_customer_phone"
                     elif field == "full_name":
-                        target = "new_customer_first_name"
+                        target = "new_customer_full_name" if full_name_input else "new_customer_first_name"
                     else:
                         target = "new_customer_phone"
                     for err in errs:
