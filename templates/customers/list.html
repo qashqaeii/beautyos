@@ -140,7 +140,7 @@
           {% if ordering %}<input type="hidden" name="sort" value="{{ ordering }}">{% endif %}
           {% if tag_id %}<input type="hidden" name="tag" value="{{ tag_id }}">{% endif %}
           <label class="sr-only" for="customers-search-input">نام، نام خانوادگی یا شماره موبایل</label>
-          <div class="customers-list-page__search-wrap">
+          <div class="customers-list-page__search-wrap bo-search-control">
             <i data-lucide="search" class="customers-list-page__search-icon" aria-hidden="true"></i>
             <input
               id="customers-search-input"
@@ -154,6 +154,7 @@
               @input="!$event.isComposing && queueSearch($el.form)"
               @compositionend="queueSearch($el.form)"
             />
+            <button type="button" class="bo-search-clear" aria-label="پاک کردن عبارت جست‌وجو" title="پاک کردن جست‌وجو" @click="const input = $el.previousElementSibling; input.value = ''; input.focus(); queueSearch(input.form, true)"><i data-lucide="x" aria-hidden="true"></i></button>
           </div>
         </form>
         <div class="suite-filter-bar__meta customers-list-page__controls-top">
