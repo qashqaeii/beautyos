@@ -26,6 +26,13 @@ from apps.staff.models import StaffProfile
 def overview(request):
     from apps.core.utils.dates import jalali_month_bounds, to_jalali
     from django.utils import timezone
+    panel = request.GET.get("panel", "entries" if request.GET.get("export") == "csv" or "status" in request.GET and request.GET.get("status") else "balances")
+    if panel not in ("entries", "balances", "payments"):
+        panel = "balances"
+    from apps.services.models import Service
+    from apps.finance.models import AccountMovement, FinancialAccount
+    service_list = Service.scoped(request.salon).order_by("name")
+    account_list = FinancialAccount.scoped(request.salon).order_by("name")
     staff_list = StaffProfile.scoped(request.salon).order_by("display_name")
     staff_id = request.GET.get("staff", "")
     selected = staff_list.filter(pk=staff_id).first() if staff_id.isascii() and staff_id.isdigit() and len(staff_id) < 19 else None
@@ -48,16 +55,16 @@ def overview(request):
     except ValueError:
         day = None
     entries = base.select_related("staff", "appointment__service").order_by("-created_at", "-pk")
-    if day:
+    if day and panel == "entries":
         first, last = jalali_month_bounds(day)
         entries = entries.filter(created_at__date__range=(first, last))
     status = request.GET.get("status", "")
-    if status in CommissionEntry.Status.values:
+    if panel == "entries" and status in CommissionEntry.Status.values:
         entries = entries.filter(status=status)
     else:
         status = ""
     q = request.GET.get("q", "").strip()[:100]
-    if q:
+    if q and panel == "entries":
         replacements=(("ي","ی"),("ى","ی"),("ك","ک"),("‌",""),("ـ",""),(" ",""))
         def normalized(field):
             expr=F(field)
@@ -70,7 +77,28 @@ def overview(request):
                 word=word.replace(old,new)
             if word:
                 entries=entries.filter(Q(search_staff__icontains=word)|Q(search_service__icontains=word))
-    filter_query = urlencode({"staff": selected.pk if selected else "", "status": status, "day": day.isoformat() if day else "", "q": q})
+    service_key = request.GET.get("service", "")
+    service = service_list.filter(pk=service_key).first() if panel == "entries" and service_key.isascii() and service_key.isdigit() and len(service_key) < 19 else None
+    if service:
+        entries = entries.filter(appointment__service=service)
+    account_key = request.GET.get("account", "")
+    account = account_list.filter(pk=account_key).first() if panel == "payments" and account_key.isascii() and account_key.isdigit() and len(account_key) < 19 else None
+    sort = request.GET.get("sort", "highest")
+    if sort not in ("highest", "lowest", "name"):
+        sort = "highest"
+    balance_count = len(balances)
+    def normalize(value):
+        return value.translate(str.maketrans({"ي":"ی","ى":"ی","ك":"ک","‌":None,"ـ":None," ":None})).casefold()
+    if panel == "balances" and q:
+        balances = [row for row in balances if all(normalize(word) in normalize(row["staff__display_name"]) for word in q.replace("‌"," ").split()[:8])]
+    if panel == "balances":
+        if sort == "lowest":
+            balances.sort(key=lambda row: (row["total"], row["staff_id"]))
+        elif sort == "name":
+            balances.sort(key=lambda row: (normalize(row["staff__display_name"]), row["staff_id"]))
+        else:
+            balances.sort(key=lambda row: (-row["total"], row["staff_id"]))
+    filter_query = urlencode({"staff": selected.pk if selected else "", "status": status, "day": day.isoformat() if day and panel != "balances" else "", "q": q if panel != "payments" else "", "service": service.pk if service else "", "account": account.pk if account else "", "sort": sort})
     if request.GET.get("export") == "csv":
         response = HttpResponse(content_type="text/csv; charset=utf-8")
         response["Content-Disposition"] = 'attachment; filename="commissions.csv"'
@@ -83,9 +111,6 @@ def overview(request):
         for entry in entries.iterator():
             writer.writerow([safe(entry.staff.display_name), safe(entry.appointment.service.name if entry.appointment_id else ""), to_jalali(timezone.localdate(entry.created_at)), entry.base_amount_toman, entry.commission_amount_toman, entry.settled_amount_toman, entry.get_status_display()])
         return response
-    panel=request.GET.get("panel","entries")
-    if panel not in ("entries","balances","payments"):
-        panel="entries"
     page = Paginator(entries, 10).get_page(request.GET.get("page"))
     balance_page=Paginator(balances,10).get_page(request.GET.get("balance_page"))
     paid_by_staff={row["staff_id"]:row for row in payments.values("staff_id").annotate(paid=Sum("amount_toman"),last_paid=Max("settled_at"))}
@@ -94,8 +119,13 @@ def overview(request):
         row["paid"]=info.get("paid") or 0
         row["last_paid"]=info.get("last_paid")
         row["total_commission"]=row["paid"]+row["total"]
-    from apps.finance.models import AccountMovement
-    history_page=Paginator(payments.select_related("staff").order_by("-settled_at","-pk"),10).get_page(request.GET.get("history_page"))
+    history_payments = payments
+    if panel == "payments" and day:
+        first, last = jalali_month_bounds(day)
+        history_payments = history_payments.filter(settled_at__date__range=(first,last))
+    if account:
+        history_payments = history_payments.filter(pk__in=AccountMovement.scoped(request.salon).filter(source_kind="commission",from_account=account).values("source_id"))
+    history_page=Paginator(history_payments.select_related("staff").order_by("-settled_at","-pk"),10).get_page(request.GET.get("history_page"))
     history=list(history_page)
     posted = dict(AccountMovement.scoped(request.salon).filter(source_kind="commission", source_id__in=[row.pk for row in history]).values_list("source_id", "from_account__name"))
     for row in history:
@@ -105,6 +135,7 @@ def overview(request):
     return render(request, "commissions/overview.html", {
         "entries": page, "by_staff": balance_page, "staff_list": staff_list,
         "panel":panel,"balance_page":balance_page,"history_page":history_page,
+        "service_list":service_list,"selected_service":service,"account_list":account_list,"selected_account":account,"sort":sort,
         "entry_numbers":list(page.paginator.get_elided_page_range(page.number,on_each_side=1,on_ends=1)),
         "balance_numbers":list(balance_page.paginator.get_elided_page_range(balance_page.number,on_each_side=1,on_ends=1)),
         "history_numbers":list(history_page.paginator.get_elided_page_range(history_page.number,on_each_side=1,on_ends=1)),
@@ -113,7 +144,7 @@ def overview(request):
         "day_jalali": to_jalali(day) if day else "",
         "paid": paid, "outstanding": outstanding,
         "total": paid + outstanding, "q": q, "filter_query": filter_query,
-        "balance_count": len(balances), "payment_history": history, "debt_today": timezone.localdate(),
+        "balance_count": balance_count, "payment_history": history, "debt_today": timezone.localdate(),
     })
 
 
