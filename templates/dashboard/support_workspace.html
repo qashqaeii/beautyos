@@ -25,5 +25,6 @@
     </div>
     {% if tasks.has_other_pages %}<nav class="members-pagination">{% if tasks.has_previous %}<a href="?page={{ tasks.previous_page_number }}">قبلی</a>{% endif %}<span>{{ tasks.number|fa_num }} از {{ tasks.paginator.num_pages|fa_num }}</span>{% if tasks.has_next %}<a href="?page={{ tasks.next_page_number }}">بعدی</a>{% endif %}</nav>{% endif %}
   </section>
+  {% include "dashboard/partials/support_employment.html" %}
 </div>
 {% endblock %}

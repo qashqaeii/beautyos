@@ -146,6 +146,8 @@ def management(request):
                 link["title"] = "پروفایل و ساعات کاری من"
             elif link["icon"] == "building-2":
                 link["title"] = "اطلاعات کسب‌وکار"
+    if not solo and membership.role in (SalonMembership.Role.OWNER, SalonMembership.Role.MANAGER):
+        links.append({"title":"نیروهای خدماتی","url":reverse("dashboard:support_directory"),"icon":"clipboard-list"})
     descriptions = {
         "clipboard-check": "بررسی درخواست‌های مرخصی، شیفت و تسویه",
         "clipboard-list": "وظایف تیم و گزارش تحویل شیفت",

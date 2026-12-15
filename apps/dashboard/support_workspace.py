@@ -13,7 +13,21 @@ def support_workspace(request):
     if request.membership.role != SalonMembership.Role.SUPPORT:
         raise PermissionDenied
     tasks = ReceptionTask.scoped(request.salon).filter(assignee=request.user)
+    from apps.dashboard.support_employment import context_for, employee_leave
+    from apps.salons.models import SupportLeave
     if request.method == "POST":
+        if request.POST.get("action") == "leave":
+            employee_leave(request)
+            return redirect("dashboard:home")
+        if request.POST.get("action") == "withdraw":
+            raw=request.POST.get("item","")
+            if not raw.isascii() or not raw.isdigit() or len(raw)>18:
+                raise PermissionDenied
+            from django.db import transaction
+            with transaction.atomic():
+                SalonMembership.objects.select_for_update().get(pk=request.membership.pk)
+                SupportLeave.objects.filter(member=request.membership,pk=int(raw),status="pending").update(status="withdrawn",updated_at=timezone.now())
+            return redirect("dashboard:home")
         raw = request.POST.get("task", "")
         if request.POST.get("action") != "complete" or not raw.isascii() or not raw.isdigit() or len(raw) > 18:
             raise PermissionDenied
@@ -29,4 +43,5 @@ def support_workspace(request):
         "today_count": tasks.filter(due_on=today, completed_at__isnull=True).count(),
         "done_count": tasks.filter(completed_at__date=today).count(),
         "today": today,
+        **context_for(request.membership),
     })

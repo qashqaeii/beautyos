@@ -81,7 +81,7 @@
                 <div class="members-dialog-actions"><button type="submit" class="btn-primary">{% if m.can_manage_staff %}غیرفعال‌سازی{% else %}فعال‌سازی{% endif %}</button><button type="button" class="btn-secondary" onclick="this.closest('dialog').close()">انصراف</button></div>
               </form>
             </dialog>
-          {% else %}<span class="members-no-action">—</span>{% endif %}</td>
+          {% elif m.role == 'support' %}<a class="members-action" href="{% url 'dashboard:support_manage' m.pk %}">مدیریت نیرو</a>{% else %}<span class="members-no-action">—</span>{% endif %}</td>
         </tr>{% endfor %}</tbody>
       </table></div>
       {% else %}<div class="members-empty"><i data-lucide="search-x" aria-hidden="true"></i><strong>عضوی یافت نشد</strong><small>عبارت جست‌وجو یا نقش را تغییر دهید.</small></div>{% endif %}

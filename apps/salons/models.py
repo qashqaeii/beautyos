@@ -220,3 +220,44 @@ class SalonScopedModelMixin(models.Model):
 
     class Meta:
         abstract = True
+
+
+class SupportShift(TimeStampedModel):
+    member = models.ForeignKey("salons.SalonMembership", on_delete=models.PROTECT, related_name="supportshift_rows")
+    day = models.DateField()
+    start_time = models.TimeField()
+    end_time = models.TimeField()
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["member","day"], name="support_shift_unique"), models.CheckConstraint(condition=models.Q(end_time__gt=models.F("start_time")), name="support_shift_order")]
+
+class SupportLeave(TimeStampedModel):
+    member = models.ForeignKey("salons.SalonMembership", on_delete=models.PROTECT, related_name="supportleave_rows")
+    start_date = models.DateField()
+    end_date = models.DateField()
+    reason = models.CharField(max_length=500)
+    status = models.CharField(max_length=10, choices=[("pending","در انتظار"),("approved","تأیید شده"),("rejected","رد شده"),("withdrawn","لغو شده")], default="pending")
+    review_note = models.CharField(max_length=500, blank=True)
+    class Meta:
+        constraints = [models.CheckConstraint(condition=models.Q(end_date__gte=models.F("start_date")), name="support_leave_order")]
+
+class SupportSalary(TimeStampedModel):
+    member = models.ForeignKey("salons.SalonMembership", on_delete=models.PROTECT, related_name="supportsalary_rows")
+    period = models.DateField()
+    amount_toman = models.PositiveBigIntegerField()
+    note = models.CharField(max_length=250, blank=True)
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["member","period"], name="support_salary_unique"), models.CheckConstraint(condition=models.Q(amount_toman__gt=0), name="support_salary_positive")]
+    @property
+    def paid(self):
+        return sum(p.amount_toman for p in self.payments.all())
+    @property
+    def balance(self):
+        return self.amount_toman - self.paid
+
+class SupportSalaryPayment(TimeStampedModel):
+    salary = models.ForeignKey("salons.SupportSalary", on_delete=models.PROTECT, related_name="payments")
+    amount_toman = models.PositiveBigIntegerField()
+    request_key = models.UUIDField(unique=True)
+    note = models.CharField(max_length=250, blank=True)
+    class Meta:
+        constraints = [models.CheckConstraint(condition=models.Q(amount_toman__gt=0), name="support_pay_positive")]

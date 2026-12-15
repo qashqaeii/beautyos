@@ -2,9 +2,13 @@ from django.urls import path
 
 from apps.dashboard import receptionist_workspace, views, reception_leads, reception_assistant, reception_operations, solo_insights_views
 
+from apps.dashboard.support_employment import manage_support, directory
+
 app_name = "dashboard"
 
 urlpatterns = [
+    path("management/support/", directory, name="support_directory"),
+    path("management/support/<int:pk>/", manage_support, name="support_manage"),
     path("", views.home, name="home"),
     path("business-insights/", solo_insights_views.solo_insights, name="solo_insights"),
     path("reception-customer-preview/", receptionist_workspace.customer_preview_fragment, name="reception_customer_preview"),
