@@ -2,7 +2,9 @@ from django import forms
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
-from django.db.models import Q
+from django.db.models import Q, F, Value, Count
+from django.db.models.functions import Replace
+from apps.core.utils.dates import jalali_month_bounds
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -128,10 +130,32 @@ def workspace(request):
     elif request.method=="POST":
         from django.http import HttpResponseBadRequest
         return HttpResponseBadRequest("درخواست نامعتبر")
+    active_cases = cases.exclude(status__in=[BridalCase.Status.COMPLETED, BridalCase.Status.CANCELLED])
+    first, last = jalali_month_bounds(timezone.localdate())
+    stats = {"active": active_cases.count(), "month": cases.filter(event_date__range=(first,last)).exclude(status=BridalCase.Status.CANCELLED).count(), "preparing": active_cases.filter(status=BridalCase.Status.PREPARING).count()}
+    has_packages = packages.filter(is_active=True).exists()
+    has_cases = cases.exists()
+    has_customers = Customer.scoped(salon).filter(is_deleted=False).exists()
+    display = request.GET.get("view", "card")
+    if display not in ("card","table"):
+        display = "card"
     q = request.GET.get("q","").strip()[:100]
     if q:
-        packages = packages.filter(Q(name__icontains=q)|Q(services__name__icontains=q)).distinct()
-        cases = cases.filter(Q(customer__full_name__icontains=q)|Q(customer__phone__icontains=q))
+        replacements = (("ي","ی"),("ى","ی"),("ك","ک"),("‌",""),(" ","")) + tuple(zip("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩","01234567890123456789"))
+        def normalized(field):
+            expr = F(field)
+            for old, new in replacements:
+                expr = Replace(expr, Value(old), Value(new))
+            return expr
+        packages = packages.alias(search_name=normalized("name"),search_service=normalized("services__name"))
+        cases = cases.alias(search_name=normalized("customer__full_name"),search_phone=normalized("customer__phone"))
+        for word in q.replace("‌"," ").split()[:8]:
+            for old,new in replacements:
+                word=word.replace(old,new)
+            if word:
+                packages=packages.filter(Q(search_name__icontains=word)|Q(search_service__icontains=word))
+                cases=cases.filter(Q(search_name__icontains=word)|Q(search_phone__icontains=word))
+        packages=packages.distinct()
     state = request.GET.get("state","")
     if tab=="packages" and state in ("active","inactive"):
         packages = packages.filter(is_active=state=="active")
@@ -140,4 +164,4 @@ def workspace(request):
     if tab=="calendar":
         cases = cases.filter(event_date__gte=timezone.localdate()).exclude(status=BridalCase.Status.CANCELLED)
     page = Paginator(packages if tab=="packages" else cases,12).get_page(request.GET.get("page"))
-    return render(request,"dashboard/bridal.html",{"tab":tab,"page":page,"q":q,"state":state,"statuses":BridalCase.Status.choices,"form":form,"editor":editor,"obj":obj})
+    return render(request,"dashboard/bridal.html",{"tab":tab,"page":page,"q":q,"state":state,"statuses":BridalCase.Status.choices,"form":form,"editor":editor,"obj":obj,"stats":stats,"display":display,"has_packages":has_packages,"has_cases":has_cases,"has_customers":has_customers})
