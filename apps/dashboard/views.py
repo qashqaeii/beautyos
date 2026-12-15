@@ -120,6 +120,7 @@ def management(request):
         links.append({"title": "جذب و پیگیری مشتریان", "url": reverse("dashboard:reception_leads"), "icon": "inbox"})
     can_manage_catalog = role_at_least(membership, SalonMembership.Role.MANAGER)
     if can_manage_catalog:
+        links.append({"title": "مدیریت عروس", "url": reverse("dashboard:bridal"), "icon": "heart"})
         links.append({"title": "خدمات", "url": reverse("services:list"), "icon": "scissors"})
     if has_permission(membership, P_FINANCE_REPORTS):
         links.append({"title": "درآمد و پرداخت‌ها", "url": reverse("finance:overview"), "icon": "wallet"})
@@ -155,6 +156,7 @@ def management(request):
         "user-round": "پروفایل، ساعات کاری و دسترسی تیم",
         "users": "پرونده، سوابق و ارتباط با مشتریان",
         "scissors": "تعرفه، مدت و دسته‌بندی خدمات",
+        "heart": "پرونده عروس، تقویم مراسم و پکیج‌های اختصاصی",
         "wallet": "دریافتی، بدهی و تسویه متخصصان",
         "receipt": "ثبت و مرور هزینه‌های سالن",
         "percent": "قوانین و محاسبه سهم متخصصان",
@@ -173,7 +175,7 @@ def management(request):
     group_specs = (
         ("مدیریت افراد", "users-round", ("user-round", "users", "user-plus", "clipboard-check", "clipboard-list")),
         ("مدیریت مالی", "wallet", ("wallet", "receipt", "percent")),
-        ("خدمات و عملیات", "briefcase-business", ("scissors", "boxes")),
+        ("خدمات و عملیات", "briefcase-business", ("scissors", "heart", "boxes")),
         ("توسعه و برندینگ", "sparkles", ("gem", "images", "building-2", "inbox")),
     )
     by_icon = {link["icon"]: link for link in links}

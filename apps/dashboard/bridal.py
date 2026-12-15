@@ -1,0 +1,143 @@
+from django import forms
+from django.contrib import messages
+from django.core.paginator import Paginator
+from django.db import IntegrityError, transaction
+from django.db.models import Q
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils import timezone
+from django.views.decorators.http import require_http_methods
+
+from apps.core.fields import TomanAmountField
+from apps.core.widgets import JalaliDateWidget
+from apps.customers.models import Customer
+from apps.dashboard.models import BridalCase, BridalPackage, ReceptionLead
+from apps.salons.decorators import salon_required
+from apps.salons.models import SalonMembership
+from apps.salons.permissions import require_role
+from apps.services.models import Service
+
+
+class BridalPackageForm(forms.ModelForm):
+    price_toman = TomanAmountField(label="قیمت پکیج (تومان)", min_value=1, max_value=2**63-1)
+
+    class Meta:
+        model = BridalPackage
+        fields = ["name", "services", "price_toman", "description", "is_active"]
+        labels = {"name":"نام پکیج", "services":"خدمات پکیج", "description":"توضیحات و شرایط", "is_active":"پکیج فعال باشد"}
+        widgets = {"services":forms.CheckboxSelectMultiple, "description":forms.Textarea(attrs={"rows":3})}
+
+    def __init__(self, *args, salon, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.salon = salon
+        available = Q(is_active=True, is_deleted=False)
+        if self.instance.pk:
+            available |= Q(pk__in=self.instance.services.values("pk"))
+        self.fields["services"].queryset = Service.scoped(salon).filter(available)
+        self.fields["services"].label_from_instance = lambda s: f"{s.name} — {s.price_toman:,} تومان"
+        for field in self.fields.values():
+            if not isinstance(field.widget, (forms.CheckboxInput, forms.CheckboxSelectMultiple)):
+                field.widget.attrs.update({"class":"input-field","autocomplete":"off"})
+
+    def clean_name(self):
+        name = self.cleaned_data["name"].strip()
+        if BridalPackage.scoped(self.salon).filter(name__iexact=name).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError("پکیجی با این نام وجود دارد.")
+        return name
+
+
+class BridalCaseForm(forms.ModelForm):
+    agreed_price_toman = TomanAmountField(label="مبلغ توافقی (تومان)", min_value=0, max_value=2**63-1)
+    class Meta:
+        model = BridalCase
+        fields = ["customer", "lead", "package", "event_date", "ready_time", "agreed_price_toman", "status", "notes"]
+        labels = {"customer":"مشتری", "lead":"متقاضی مرتبط (اختیاری)", "package":"پکیج عروس", "event_date":"تاریخ مراسم", "ready_time":"ساعت آماده بودن", "status":"مرحله پرونده", "notes":"یادداشت و سلیقه عروس"}
+        widgets = {"event_date":JalaliDateWidget(attrs={"portal_target":"#bridal-editor"}), "ready_time":forms.TimeInput(format="%H:%M", attrs={"type":"time"}), "notes":forms.Textarea(attrs={"rows":3})}
+
+    def __init__(self, *args, salon, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["customer"].queryset = Customer.scoped(salon).filter(Q(is_deleted=False)|Q(pk=self.instance.customer_id))
+        self.fields["customer"].label_from_instance = lambda c: f"{c.full_name} — {c.phone}"
+        self.fields["package"].queryset = BridalPackage.scoped(salon).filter(Q(is_active=True)|Q(pk=self.instance.package_id))
+        self.fields["lead"].queryset = ReceptionLead.scoped(salon).filter(Q(bridal_case__isnull=True)|Q(pk=self.instance.lead_id)).exclude(status=ReceptionLead.Status.CLOSED)
+        self.fields["lead"].label_from_instance = lambda l: f"{l.name} — {l.requested_service}"
+        if self.instance.pk:
+            self.fields["customer"].disabled = True
+            self.fields["package"].disabled = True
+            self.fields["lead"].disabled = True
+        for field in self.fields.values():
+            field.widget.attrs.update({"class":"input-field","autocomplete":"off"})
+
+    def clean(self):
+        data = super().clean()
+        lead, customer = data.get("lead"), data.get("customer")
+        if lead and customer and (not lead.phone or lead.phone != customer.phone):
+            self.add_error("lead", "شماره موبایل متقاضی باید با مشتری یکسان باشد.")
+        return data
+
+
+def _snapshot(package):
+    return {"name":package.name, "price_toman":package.price_toman,
+            "services":[{"id":s.pk,"name":s.name,"price_toman":s.price_toman,
+                         "duration_minutes":s.duration_minutes} for s in package.services.filter(salon=package.salon).order_by("pk")]}
+
+
+@salon_required
+@require_role(SalonMembership.Role.MANAGER)
+@require_http_methods(["GET","POST"])
+def workspace(request):
+    salon = request.salon
+    packages = BridalPackage.scoped(salon).prefetch_related("services")
+    cases = BridalCase.scoped(salon).select_related("customer","package","lead")
+    tab = request.GET.get("tab", "cases")
+    if tab not in ("cases","packages","calendar"):
+        tab = "cases"
+    editor = request.GET.get("edit", "")
+    obj = None
+    form = None
+    if editor in ("package","case"):
+        raw = request.GET.get("id","")
+        if raw:
+            if not raw.isascii() or not raw.isdigit() or len(raw)>18:
+                from django.http import Http404
+                raise Http404
+            obj = get_object_or_404(packages if editor=="package" else cases, pk=int(raw))
+        form_type = BridalPackageForm if editor=="package" else BridalCaseForm
+        initial = {}
+        if editor=="case" and not obj:
+            lead_id = request.GET.get("lead","")
+            if lead_id.isascii() and lead_id.isdigit() and len(lead_id)<=18:
+                lead = get_object_or_404(ReceptionLead.scoped(salon), pk=int(lead_id))
+                customer = Customer.scoped(salon).filter(phone=lead.phone,is_deleted=False).first() if lead.phone else None
+                initial = {"lead":lead,"customer":customer,"event_date":lead.event_date,"agreed_price_toman":lead.quoted_price_toman}
+        form = form_type(request.POST if request.method=="POST" else None, instance=obj, initial=initial, salon=salon)
+        if request.method=="POST" and form.is_valid():
+            try:
+                with transaction.atomic():
+                    record = form.save(commit=False)
+                    record.salon = salon
+                    if editor=="case" and not obj:
+                        record.package_snapshot = _snapshot(record.package)
+                    record.save()
+                    form.save_m2m()
+            except IntegrityError:
+                form.add_error(None,"این نام یا متقاضی قبلاً ثبت شده است.")
+            else:
+                messages.success(request,"اطلاعات ذخیره شد.")
+                return redirect(reverse("dashboard:bridal")+"?tab="+("packages" if editor=="package" else "cases"))
+    elif request.method=="POST":
+        from django.http import HttpResponseBadRequest
+        return HttpResponseBadRequest("درخواست نامعتبر")
+    q = request.GET.get("q","").strip()[:100]
+    if q:
+        packages = packages.filter(Q(name__icontains=q)|Q(services__name__icontains=q)).distinct()
+        cases = cases.filter(Q(customer__full_name__icontains=q)|Q(customer__phone__icontains=q))
+    state = request.GET.get("state","")
+    if tab=="packages" and state in ("active","inactive"):
+        packages = packages.filter(is_active=state=="active")
+    if tab!="packages" and state in BridalCase.Status.values:
+        cases = cases.filter(status=state)
+    if tab=="calendar":
+        cases = cases.filter(event_date__gte=timezone.localdate()).exclude(status=BridalCase.Status.CANCELLED)
+    page = Paginator(packages if tab=="packages" else cases,12).get_page(request.GET.get("page"))
+    return render(request,"dashboard/bridal.html",{"tab":tab,"page":page,"q":q,"state":state,"statuses":BridalCase.Status.choices,"form":form,"editor":editor,"obj":obj})

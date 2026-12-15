@@ -92,3 +92,42 @@ class ReceptionTask(TenantModelMixin, TimeStampedModel):
 
     class Meta:
         indexes = [models.Index(fields=["salon", "assignee", "due_on"], name="dash_task_due_idx")]
+
+
+
+class BridalPackage(TenantModelMixin, TimeStampedModel):
+    """A service bundle offer, not a prepaid session sale."""
+    name = models.CharField(max_length=120)
+    description = models.TextField(blank=True, max_length=2000)
+    price_toman = models.PositiveBigIntegerField()
+    services = models.ManyToManyField("services.Service", related_name="bridal_packages")
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["name", "pk"]
+        constraints = [models.UniqueConstraint(fields=["salon", "name"], name="unique_bridal_package_name")]
+
+    def __str__(self):
+        return self.name
+
+
+class BridalCase(TenantModelMixin, TimeStampedModel):
+    class Status(models.TextChoices):
+        CONSULTATION = "consultation", "مشاوره"
+        AGREED = "agreed", "توافق اولیه"
+        PREPARING = "preparing", "در حال آماده‌سازی"
+        COMPLETED = "completed", "تکمیل شده"
+        CANCELLED = "cancelled", "لغو شده"
+
+    customer = models.ForeignKey("customers.Customer", on_delete=models.PROTECT, related_name="bridal_cases")
+    lead = models.OneToOneField("dashboard.ReceptionLead", null=True, blank=True, on_delete=models.PROTECT, related_name="bridal_case")
+    package = models.ForeignKey(BridalPackage, on_delete=models.PROTECT, related_name="cases")
+    package_snapshot = models.JSONField(default=dict, blank=True)
+    event_date = models.DateField()
+    ready_time = models.TimeField(null=True, blank=True)
+    agreed_price_toman = models.PositiveBigIntegerField()
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.CONSULTATION)
+    notes = models.TextField(blank=True, max_length=3000)
+
+    class Meta:
+        ordering = ["event_date", "pk"]

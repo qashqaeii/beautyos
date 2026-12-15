@@ -1,12 +1,13 @@
 from django.urls import path
 
-from apps.dashboard import receptionist_workspace, views, reception_leads, reception_assistant, reception_operations, solo_insights_views
+from apps.dashboard import bridal, receptionist_workspace, views, reception_leads, reception_assistant, reception_operations, solo_insights_views
 
 from apps.dashboard.support_employment import manage_support, directory
 
 app_name = "dashboard"
 
 urlpatterns = [
+    path("management/bridal/", bridal.workspace, name="bridal"),
     path("management/support/", directory, name="support_directory"),
     path("management/support/<int:pk>/", manage_support, name="support_manage"),
     path("", views.home, name="home"),
