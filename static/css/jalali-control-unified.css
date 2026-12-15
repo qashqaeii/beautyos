@@ -56,3 +56,13 @@ body .jalali-date[data-jalali-date] > .jalali-date__control > .jalali-date__cale
  body .jalali-date[data-jalali-date] > .jalali-date__control:has(> .jalali-date__calendar-btn) > input.jalali-date__display {font-size:16px!important;padding-inline:4px!important}
  body .jalali-date[data-jalali-date] > .jalali-date__control:has(> .jalali-date__calendar-btn) > button.jalali-date__calendar-btn {flex-basis:44px!important;width:44px!important;min-width:44px!important;max-width:44px!important}
 }
+
+/* Compact full-month calendar: keep header, six possible weeks and footer visible. */
+body .jalali-date__popover--portal.jalali-date__popover--compact{padding:8px;gap:4px}
+body .jalali-date__popover--compact .jalali-date__grid{gap:2px}
+body .jalali-date__popover--compact .jalali-date__day{min-height:28px;height:28px;padding:0;line-height:1.2}
+body .jalali-date__popover--compact .jalali-date__weekdays{margin-block:2px}
+body .jalali-date__popover--compact .jalali-date__period-control{min-height:34px;height:34px}
+body .jalali-date__popover--compact .jalali-date__popover-foot{margin-top:4px;padding-top:5px}
+body .jalali-date__popover--compact .jalali-date__popover-foot button{min-height:32px;height:32px;padding-block:4px}
+@media(max-height:440px){body .jalali-date__popover--compact .jalali-date__day{min-height:24px;height:24px}body .jalali-date__popover--compact .jalali-date__period-control{min-height:30px;height:30px}}
