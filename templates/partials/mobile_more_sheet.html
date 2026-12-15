@@ -62,7 +62,7 @@
     {% endif %}
     {% else %}
     {% if nav_management %}<a href="{% url 'dashboard:management' %}" class="maison-sheet__link" @click="moreSheetOpen = false"><i data-lucide="briefcase" aria-hidden="true"></i><span>مدیریت</span></a>{% endif %}
-    {% if nav_specialists %}<a href="{% url 'dashboard:specialists' %}" class="maison-sheet__link" @click="moreSheetOpen = false"><i data-lucide="sparkles" aria-hidden="true"></i><span>متخصص‌ها</span></a>{% endif %}
+    {% if nav_specialists and active_membership.role != 'owner' and active_membership.role != 'manager' %}<a href="{% url 'dashboard:specialists' %}" class="maison-sheet__link" @click="moreSheetOpen = false"><i data-lucide="sparkles" aria-hidden="true"></i><span>متخصص‌ها</span></a>{% endif %}
     <a href="{% url 'reception:desk' %}" class="maison-sheet__link" @click="moreSheetOpen = false">میز پذیرش</a>
     <a href="{% url 'services:list' %}" class="maison-sheet__link" @click="moreSheetOpen = false">خدمات</a>
     <a href="{% url 'staff:list' %}" class="maison-sheet__link" @click="moreSheetOpen = false">کارکنان</a>
