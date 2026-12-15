@@ -1,6 +1,7 @@
 (function () {
   function registerAppointmentCustomerPicker() {
-    if (!window.Alpine) return;
+    if (!window.Alpine || window.__beautyosBookingAutocompleteRegistered) return;
+    window.__beautyosBookingAutocompleteRegistered = true;
 
     Alpine.data("appointmentCustomerPicker", (config) => ({
       searchUrl: config.searchUrl || "",
@@ -78,7 +79,7 @@
         this.customerId = "";
         this.syncHiddenCustomer();
         this.mode = "search";
-        this.open = true;
+        this.open = false;
         this.results = [];
         this.duplicateMatch = null;
         this.query = "";
@@ -119,6 +120,7 @@
         if (this.debounceTimer) clearTimeout(this.debounceTimer);
         this.searchGeneration += 1;
         const q = this.query.trim();
+        if (!q) {this.closeSearch();this.results=[];return;}
         this.open = true;
         this.results = [];
         this.hasMore = false;
@@ -144,6 +146,7 @@
       },
 
       async runSearch(q, append=false) {
+        if (!q.trim()) {this.closeSearch();this.results=[];return;}
         const generation = ++this.searchGeneration;
         this.loading = true;
         const data = await this.fetchResults(q, append ? this.nextOffset : 0);
@@ -151,8 +154,8 @@
         this.loading = false;
         const rows = data.results || [];
         if (!append) this.visibleLimit = 3;
-        this.results = append ? [...this.results,...rows.filter(r=>!this.results.some(old=>old.id===r.id))] : rows;
-        this.hasMore = Boolean(data.has_more);
+        this.results = rows.slice(0, 3);
+        this.hasMore = false;
         this.nextOffset = data.next_offset || 0;
         this.searchError = Boolean(data.error);
         this.open = true;
@@ -219,7 +222,7 @@
 
       onKeydown(event) {
         if (this.mode !== "search" || !this.open) return;
-        if(event.key==="Escape"){event.stopPropagation();this.open=false;return;}
+        if(event.key==="Escape"){event.stopPropagation();this.closeSearch();return;}
         if (!this.results.length) return;
         if (event.key === "ArrowDown") {
           event.preventDefault();
@@ -236,9 +239,17 @@
         }
       },
 
+      closeSearch() {
+        clearTimeout(this.debounceTimer);
+        this.searchGeneration++;
+        this.open = false;
+        this.loading = false;
+        this.activeIndex = -1;
+      },
+
       onFocusSearch() {
         const q = this.query.trim();
-        if (!this.customerId) this.runSearch(q);
+        if (!this.customerId && q && this.mode === "search") {this.open=true;this.runSearch(q);}
       },
 
       onBlurList() {

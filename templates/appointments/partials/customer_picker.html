@@ -6,6 +6,7 @@
   data-appt-customer-picker
   x-data="appointmentCustomerPicker(JSON.parse(document.getElementById('appt-customer-picker-config').textContent))"
   @keydown="onKeydown($event)"
+  @click.outside="closeSearch()"
 >
   {% if perms_customer_create and perms_customer_search %}
   <div class="booking-customer-mode" role="group" aria-label="نوع مشتری">
@@ -45,6 +46,7 @@
     data-panel="search"
   >
     <label class="mb-1 block text-sm" for="id_customer_search">{% if request.membership.role == "specialist" %}نام مشتریان من یا شماره موبایل{% else %}جست‌وجو با نام یا شماره{% endif %}</label>
+    <div class="booking-search-anchor" @focusout="if(!$el.contains($event.relatedTarget)) closeSearch()">
     <input
       type="search"
       id="id_customer_search"
@@ -57,9 +59,11 @@
       x-model="query"
       @input="onInput()"
       @focus="onFocusSearch()"
+      @click="if(!open) onFocusSearch()"
       placeholder="نام، نام خانوادگی یا شماره موبایل"
     />
-    <div class="bo-picker-hint" x-show="open" x-cloak><span x-text="query.trim() ? 'نتایج جست‌وجو' : 'مشتریان اخیر'"></span><small x-show="loading">در حال جست‌وجو…</small></div>
+    <div class="booking-search-dropdown" x-show="open && query.trim().length > 0" x-cloak>
+    <div class="bo-picker-hint"><span>نتایج جست‌وجو</span><small x-show="loading">در حال جست‌وجو…</small></div>
     <ul
       class="appt-customer-picker__list"
       role="listbox"
@@ -67,7 +71,7 @@
       x-cloak
       @mousedown.prevent
     >
-      <template x-for="(item, index) in results.slice(0, visibleLimit)" :key="item.id">
+      <template x-for="(item, index) in results.slice(0, 3)" :key="item.id">
         <li>
           <button
             type="button"
@@ -82,17 +86,9 @@
         </li>
       </template>
     </ul>
-    <p class="bo-picker-empty" x-show="open && !loading && !results.length" x-cloak x-text="searchError ? 'جست‌وجو ناموفق بود؛ دوباره تلاش کنید.' : query.trim() ? 'مشتری پیدا نشد.' : 'هنوز مشتری اخیری ندارید.'"></p>
-    <button type="button" class="bo-picker-more" x-show="open && (hasMore || results.length > visibleLimit)" x-cloak @click="showMore()" :disabled="loading">نمایش مشتریان بیشتر</button>
-    {% if perms_customer_create %}
-    <button
-      type="button"
-      class="appt-customer-picker__back mt-2 text-xs font-medium text-ink-secondary"
-      @click="openNew()"
-    >
-      + ثبت مشتری جدید
-    </button>
-    {% endif %}
+    <p class="bo-picker-empty" x-show="open && !loading && !results.length" x-cloak x-text="searchError ? 'جست‌وجو ناموفق بود؛ دوباره تلاش کنید.' : 'مشتری پیدا نشد.'"></p>
+    </div>
+    </div>
   </div>
 
   {% if perms_customer_create %}

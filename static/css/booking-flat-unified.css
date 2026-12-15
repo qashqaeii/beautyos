@@ -36,3 +36,11 @@ body .booking-flat-form .inventory-create-modal__foot button{width:100%;min-heig
  body .booking-flat-form .booking-flat-readonly{font-size:12px;padding:6px 8px}
 }
 @media(max-width:360px){body.theme-app .luna-modal.appointment-booking-modal .booking-flat-form .booking-flat-pair{grid-template-columns:minmax(0,1fr)!important}}
+
+/* Booking autocomplete: no recent customers or layout shift. */
+body .booking-flat-form .booking-search-anchor{position:relative;min-width:0}
+body .booking-flat-form .booking-search-dropdown{position:absolute;inset-inline:0;top:calc(100% + 5px);z-index:45;padding:8px 10px;background:#fffdfa;border:1px solid #e7d5cc;border-radius:10px;box-shadow:0 8px 24px #65413f20;max-height:min(220px,36dvh);overflow:auto}
+body .booking-flat-form .booking-search-dropdown .appt-customer-picker__list{margin:4px 0}
+body .booking-flat-form .booking-search-dropdown .appt-customer-picker__option{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;min-height:44px!important}
+body .booking-flat-form .booking-search-dropdown .bo-picker-copy{display:grid;gap:1px;min-width:0}
+body.theme-app .luna-modal.appointment-booking-modal .booking-flat-form .booking-search-anchor input:focus{outline:none!important;border-color:#a77f73!important;box-shadow:0 0 0 2px #a77f7320!important}
