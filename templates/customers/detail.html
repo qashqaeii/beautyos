@@ -86,14 +86,6 @@
         </div>
       </div>
       <div class="customer-detail-header__actions">
-        {% if can_book_appointment %}
-        <a href="{% url 'customers:detail' pk=customer.pk %}?book=1" @click="if (!editOpen && $root.querySelector('[data-customer-booking-host]')) { $event.preventDefault(); bookOpen = true; $nextTick(() => window.dispatchEvent(new CustomEvent('beautyos-modal-opened'))); }"
-          class="customer-detail-header__btn customer-detail-header__btn--primary"
-          aria-haspopup="dialog">
-          <i data-lucide="calendar-plus" class="customer-detail-header__icon" aria-hidden="true"></i>
-          <span>ثبت نوبت</span>
-        </a>
-        {% endif %}
         <button type="button" class="customer-detail-header__btn customer-detail-header__btn--ghost"
           @click="editOpen = true; $nextTick(() => window.dispatchEvent(new CustomEvent('beautyos-modal-opened')))">
           <i data-lucide="pencil" class="customer-detail-header__icon" aria-hidden="true"></i>
@@ -142,7 +134,17 @@
     <section class="customer-detail-card customer-detail-card--main" aria-labelledby="customer-upcoming-heading" x-data="{ showAllUpcoming: false }">
       <div class="customer-detail-card__head">
         <h2 id="customer-upcoming-heading" class="customer-detail-card__title"><i data-lucide="calendar-clock" aria-hidden="true"></i> نوبت‌های پیش‌رو</h2>
-        <span class="customer-detail-card__count">{{ upcoming|length|fa_num }} نوبت</span>
+        <div class="flex items-center gap-2">
+        {% if upcoming and can_book_appointment %}
+        <a href="{% url 'customers:detail' pk=customer.pk %}?book=1" @click="if (!editOpen && $root.querySelector('[data-customer-booking-host]')) { $event.preventDefault(); bookOpen = true; $nextTick(() => window.dispatchEvent(new CustomEvent('beautyos-modal-opened'))); }"
+          class="customer-detail-card__action"
+          aria-haspopup="dialog">
+          <i data-lucide="calendar-plus"  aria-hidden="true"></i>
+          <span>ثبت نوبت</span>
+        </a>
+        {% endif %}
+          <span class="customer-detail-card__count">{{ upcoming|length|fa_num }} نوبت</span>
+        </div>
       </div>
       {% if upcoming %}
       <ul class="customer-detail-appt-list">

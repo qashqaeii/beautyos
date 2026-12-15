@@ -156,7 +156,7 @@ def test_customer_detail_premium_profile_uses_real_customer_attributes(client, s
     header = body.split('<header class="customer-detail-header"', 1)[1].split('</header>', 1)[0]
     assert 'مشتری ویژه تست' in header
     assert 'ویرایش اطلاعات' in header
-    assert 'ثبت نوبت' in header
+    assert 'ثبت نوبت' not in header
     assert 'customer-detail-hero-title' not in header
     assert 'customer-detail-header__avatar--icon' in body
     assert 'customer-detail-header__avatar--initials' not in body
@@ -257,7 +257,7 @@ def test_customer_detail_booking_cta_loads_modal_with_customer_locked(client, sa
     assert initial.context['appointment_form'] is not None
     assert initial.context['customer_locked'] == customer
     assert 'bookOpen: false' in initial_html
-    assert initial_html.count('data-customer-booking-host]') == 2
+    assert initial_html.count('data-customer-booking-host]') == 1
     # Match the rendered form attribute, not the JavaScript selector string.
     assert '\n  data-appt-booking-form\n' in initial_html
 
