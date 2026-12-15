@@ -109,7 +109,7 @@ def management(request):
         P_STAFF_MANAGE,
     )
 
-    links = [{"title": "درخواست‌های متخصصان", "url": reverse("dashboard:specialist_requests_review"), "icon": "clipboard-check"}]
+    links = [{"title": "درخواست‌های کارکنان", "url": reverse("dashboard:specialist_requests_review"), "icon": "clipboard-check"}]
     if has_permission(membership, P_STAFF_MANAGE):
         links.append({"title": "کارکنان و متخصص‌ها", "url": reverse("staff:list"), "icon": "user-round"})
     if has_permission(membership, P_CUSTOMER_VIEW):
@@ -462,28 +462,7 @@ def specialist_requests(request):
 
 @salon_required
 def specialist_requests_review(request):
-    from apps.staff.models import SpecialistRequest
-    from apps.staff.request_forms import SpecialistReviewForm
-    from django.core.paginator import Paginator
-    from django.contrib import messages
-    from django.http import HttpResponseBadRequest, HttpResponseNotAllowed
+    from apps.dashboard.employee_requests import review_workspace
     if not can_see_management(request.membership):
         raise PermissionDenied
-    rows = SpecialistRequest.scoped(request.salon).filter(staff__salon=request.salon).select_related("staff__membership__user")
-    if request.method == "POST":
-        form = SpecialistReviewForm(request.POST)
-        if not form.is_valid():
-            return HttpResponseBadRequest("اطلاعات بررسی معتبر نیست.")
-        data = form.cleaned_data
-        changed = rows.filter(pk=data["request_id"], status=SpecialistRequest.Status.PENDING).update(
-            status=data["decision"], review_note=data["review_note"], reviewer=request.membership,
-            reviewed_at=timezone.now(), updated_at=timezone.now())
-        if not changed:
-            return HttpResponseBadRequest("درخواست قبلاً بررسی شده یا در دسترس نیست.")
-        messages.success(request, "نتیجه بررسی ثبت شد. اعمال تغییرات عملیاتی از بخش مربوطه انجام می‌شود.")
-        return redirect("dashboard:specialist_requests_review")
-    if request.method != "GET":
-        return HttpResponseNotAllowed(["GET", "POST"])
-    return render(request, "dashboard/specialist_requests.html", {
-        "page": Paginator(rows.order_by("-created_at", "-pk"), 20).get_page(request.GET.get("page")), "review_mode": True,
-    })
+    return review_workspace(request)

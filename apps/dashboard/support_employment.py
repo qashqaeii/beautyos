@@ -96,13 +96,9 @@ def manage_support(request,pk):
             elif action=="remove_shift":
                 get_object_or_404(SupportShift,member=member,pk=item).delete()
             elif action=="review":
-                leave=get_object_or_404(SupportLeave,member=member,pk=item,status="pending")
-                if d["decision"]=="approved" and SupportLeave.objects.filter(member=member,status="approved",start_date__lte=leave.end_date,end_date__gte=leave.start_date).exists():
+                if not review_support_leave(member, item, d["decision"], d["review_note"]):
                     messages.error(request,"مرخصی هم‌پوشان وجود دارد.")
                     return redirect(url)
-                leave.status=d["decision"];leave.review_note=d["review_note"]
-                leave.save(update_fields=["status","review_note","updated_at"])
-                # Preserve shift history; the workspace marks approved leave dates.
             elif action=="salary":
                 salary=SupportSalary.objects.filter(member=member,period=d["period"]).first()
                 if salary and salary.paid>d["amount_toman"]:
@@ -151,3 +147,17 @@ def employee_leave(request):
             return
         SupportLeave.objects.create(member=member,**d)
     messages.success(request,"درخواست مرخصی ثبت شد.")
+
+
+def review_support_leave(member, item, decision, note):
+    """Called with the employee membership locked in an atomic transaction."""
+    leave = get_object_or_404(SupportLeave, member=member, pk=item, status="pending")
+    if decision == "approved" and SupportLeave.objects.filter(
+        member=member, status="approved", start_date__lte=leave.end_date,
+        end_date__gte=leave.start_date,
+    ).exists():
+        return False
+    leave.status = decision
+    leave.review_note = note
+    leave.save(update_fields=["status", "review_note", "updated_at"])
+    return True
