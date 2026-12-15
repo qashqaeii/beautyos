@@ -3,7 +3,7 @@
 {% block title %}خدمات{% endblock %}
 {% block workspace_header %}{% endblock %}
 {% block page_styles_after_suite %}
-<link rel="stylesheet" href="{% static 'css/services-premium.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-directory2">
+<link rel="stylesheet" href="{% static 'css/services-premium.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-directory3">
 {% endblock %}
 {% block content %}
 <div
@@ -46,9 +46,9 @@
   @click="const a=$event.target.closest('.services-pagination a');if(a && !$event.ctrlKey && !$event.metaKey && !$event.shiftKey && !$event.altKey && $event.button===0){$event.preventDefault();load(new URL(a.href))}"
   @keydown.escape.window="editOpen ? closeEdit() : (createOpen && closeCreate())"
 >
-  <header class="members-hero salon-editorial-header" aria-labelledby="services-hero-title"><div class="members-heading"><i data-lucide="scissors" aria-hidden="true"></i><div><h1 id="services-hero-title">خدمات سالن</h1><p>مدیریت خدمات، تعرفه‌ها و زمان‌بندی</p></div></div><button type="button" class="btn-primary" @click="createOpen=true" aria-haspopup="dialog"><i data-lucide="plus" aria-hidden="true"></i>خدمت جدید</button></header>
+  <header class="members-hero service-directory-hero" aria-labelledby="services-hero-title"><div class="members-heading"><svg class="service-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.2 8.2 21 21M8.2 15.8 21 3M14 14l-2-2"/></svg><div><h1 id="services-hero-title">خدمات سالن</h1><p>مدیریت خدمات، تعرفه‌ها و زمان‌بندی</p></div></div><button type="button" class="btn-primary" @click="createOpen=true" aria-haspopup="dialog"><i data-lucide="plus" aria-hidden="true"></i>خدمت جدید</button></header>
 <section class="members-kpis" aria-label="آمار خدمات">
-<article><i data-lucide="sparkles"></i><div><small>کل خدمات</small><strong>{{ counts.total|fa_num }}</strong></div></article>
+<article><i data-lucide="list-checks"></i><div><small>کل خدمات</small><strong>{{ counts.total|fa_num }}</strong></div></article>
 <article><i data-lucide="circle-check"></i><div><small>خدمات فعال</small><strong>{{ counts.active|fa_num }}</strong></div></article>
 <article><i data-lucide="circle-pause"></i><div><small>خدمات غیرفعال</small><strong>{{ counts.inactive|fa_num }}</strong></div></article>
 <article><i data-lucide="layers"></i><div><small>دسته‌بندی‌ها</small><strong>{{ counts.categories|fa_num }}</strong></div></article>
@@ -61,7 +61,7 @@
 <select class="input-field" name="category" aria-label="دسته‌بندی" @change="search($el.form,true)"><option value="">همه دسته‌بندی‌ها</option><option value="none" {% if category == 'none' %}selected{% endif %}>بدون دسته‌بندی</option>{% for cat in categories %}<option value="{{ cat.pk|stringformat:'d' }}" {% if category == cat.pk|stringformat:'d' %}selected{% endif %}>{{ cat.name }}</option>{% endfor %}</select>
 <select class="input-field" name="state" aria-label="وضعیت" @change="search($el.form,true)"><option value="">همه وضعیت‌ها</option><option value="active" {% if state == 'active' %}selected{% endif %}>فعال</option><option value="inactive" {% if state == 'inactive' %}selected{% endif %}>غیرفعال</option></select>
 <select class="input-field" name="sort" aria-label="مرتب‌سازی" @change="search($el.form,true)"><option value="default">ترتیب پیش‌فرض</option><option value="name" {% if sort == 'name' %}selected{% endif %}>نام خدمت</option><option value="price" {% if sort == 'price' %}selected{% endif %}>کمترین تعرفه</option><option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>بیشترین تعرفه</option><option value="duration" {% if sort == 'duration' %}selected{% endif %}>کوتاه‌ترین مدت</option><option value="duration_desc" {% if sort == 'duration_desc' %}selected{% endif %}>طولانی‌ترین مدت</option></select>
-<a class="members-reset" href="{% url 'services:list' %}">پاک کردن</a><noscript><button type="submit" class="btn-secondary">جست‌وجو</button></noscript></div></form>
+<a class="members-reset" href="{% url 'services:list' %}?view={{ view }}">پاک کردن</a><noscript><button type="submit" class="btn-secondary">جست‌وجو</button></noscript></div></form>
 <p x-cloak x-show="busy" role="status" class="members-feedback">در حال دریافت نتایج…</p><p x-cloak x-show="failed" role="alert" class="members-feedback">دریافت نتایج ناموفق بود.</p>
   {% if messages %}
   <div class="services-page__messages mb-3 space-y-2">
