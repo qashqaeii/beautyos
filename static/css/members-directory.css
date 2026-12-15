@@ -127,3 +127,7 @@ body.theme-app .support-invite-panel .inventory-create-modal__scroll{flex:1 1 au
 body.theme-app .support-invite-grid input[data-grouped-toman]{direction:ltr;text-align:right;unicode-bidi:plaintext;pointer-events:auto;user-select:text;-webkit-user-select:text}
 body.theme-app .support-invite-panel .luna-field>textarea{min-height:60px;resize:vertical}
 @media(max-width:520px){.support-invite-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Match employee request reset control to the adjacent filter inputs. */
+.employee-requests .er-filters > .members-reset{box-sizing:border-box;height:42px;min-height:42px;align-self:flex-end;padding-block:0;border-radius:9px}
+@media(max-width:650px){.employee-requests .er-filters > .members-reset{height:44px;min-height:44px}}
