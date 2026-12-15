@@ -12,7 +12,7 @@
       <legend class="field-label">نوع مرخصی</legend>
       <input type="hidden" name="mode" :value="mode" value="{{ time_off_form.mode.value|default:'daily' }}">
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
-        <button type="button" :class="mode === 'daily' ? 'btn-primary' : 'btn-secondary'" :aria-pressed="mode === 'daily'" @click="mode='daily'">روزانه</button>
+        <button type="button" :class="mode === 'daily' ? 'btn-primary' : 'btn-secondary'" :aria-pressed="mode === 'daily'" @click="mode='daily'; $el.closest('form').querySelectorAll('dialog[open]').forEach(d => d.close())">روزانه</button>
         <button type="button" :class="mode === 'hourly' ? 'btn-primary' : 'btn-secondary'" :aria-pressed="mode === 'hourly'" @click="mode='hourly'">ساعتی</button>
       </div>
       {{ time_off_form.mode.errors }}
@@ -37,8 +37,8 @@
     </div>
 
     <div class="staff-timeoff-form__range-fields" x-show="mode === 'hourly'" x-cloak style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px">
-      <div class="staff-timeoff-field"><label class="field-label" for="{{ time_off_form.start_time.id_for_label }}">از ساعت</label>{{ time_off_form.start_time }}{{ time_off_form.start_time.errors }}</div>
-      <div class="staff-timeoff-field"><label class="field-label" for="{{ time_off_form.end_time.id_for_label }}">تا ساعت</label>{{ time_off_form.end_time }}{{ time_off_form.end_time.errors }}</div>
+      <div class="staff-timeoff-field"><label class="field-label" for="{{ time_off_form.start_time.id_for_label }}">از ساعت</label>{% include "partials/time24_picker.html" with time_field=time_off_form.start_time %}{{ time_off_form.start_time.errors }}</div>
+      <div class="staff-timeoff-field"><label class="field-label" for="{{ time_off_form.end_time.id_for_label }}">تا ساعت</label>{% include "partials/time24_picker.html" with time_field=time_off_form.end_time %}{{ time_off_form.end_time.errors }}</div>
     </div>
     <div class="staff-timeoff-field staff-timeoff-field--reason">
       <label class="staff-timeoff-field__label field-label" for="{{ time_off_form.reason.id_for_label }}">علت مرخصی</label>
