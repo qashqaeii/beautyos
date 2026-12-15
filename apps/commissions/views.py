@@ -146,7 +146,18 @@ def rules_list(request):
     service = request.GET.get("service", "")
     mode = "table" if request.GET.get("view") == "table" else "card"
     if q:
-        rules = rules.filter(Q(name__icontains=q)|Q(staff__display_name__icontains=q)|Q(service__name__icontains=q))
+        replacements = (("ي","ی"),("ى","ی"),("ك","ک"),("‌",""),("ـ",""),(" ",""))
+        def normalized(field):
+            expr = F(field)
+            for old, new in replacements:
+                expr = Replace(expr, Value(old), Value(new))
+            return expr
+        rules = rules.alias(search_rule=normalized("name"), search_staff=normalized("staff__display_name"), search_service=normalized("service__name"))
+        for word in q.replace("‌"," ").split()[:8]:
+            for old, new in replacements:
+                word = word.replace(old,new)
+            if word:
+                rules = rules.filter(Q(search_rule__icontains=word)|Q(search_staff__icontains=word)|Q(search_service__icontains=word))
     if status in ("active", "inactive"):
         rules = rules.filter(is_active=status=="active")
     for key, value in (("staff", staff), ("service", service)):

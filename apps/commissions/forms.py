@@ -17,11 +17,13 @@ class CommissionRuleForm(PersianModelForm):
             self.fields["staff"].queryset = StaffProfile.scoped(salon).filter(is_active=True)
             self.fields["service"].queryset = Service.scoped(salon).filter(is_active=True, is_deleted=False)
         self.fields["name"].label = "عنوان قانون"
+        self.fields["name"].widget.attrs["autocomplete"] = "off"
         self.fields["name"].widget.attrs["placeholder"] = "مثلاً پورسانت خدمات رنگ و لایت"
         self.fields["staff"].empty_label = "همه متخصصان"
         self.fields["service"].empty_label = "همه خدمات"
         self.fields["percent"].label = "درصد سهم متخصص"
         self.fields["is_active"].label = "قانون فعال باشد"
+        self.fields["is_active"].widget.attrs["role"] = "switch"
         self.fields["percent"].widget.attrs.update({"min": 0, "max": 100, "step": "0.01", "inputmode": "decimal"})
         for field in self.fields.values():
             if hasattr(field.widget, "attrs"):

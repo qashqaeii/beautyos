@@ -1,9 +1,10 @@
 {% extends "layouts/app_shell.html" %}
 {% block page_title %}قانون پورسانت{% endblock %}
+{% block page_styles_after_suite %}{% load static %}<link rel="stylesheet" href="{% static 'css/commission-rules.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-toolbar5">{% endblock %}
 {% block content %}
 <dialog class="bo-action-dialog bo-commission-rule" data-bo-auto-dialog data-bo-remote-dialog data-fa-validation aria-labelledby="bo-action-title" dir="rtl">
 <header><div class="cr-heading"><i data-lucide="percent" aria-hidden="true"></i><div><h2 id="bo-action-title">{{ editor_title }}</h2><p>تعیین نحوه محاسبه سهم متخصصان</p></div></div><a class="debt-dialog-close" href="{% url 'commissions:rules' %}" data-bo-close aria-label="بستن"><i data-lucide="x" aria-hidden="true"></i></a></header>
-<form method="post" action="{{ rule_action }}" data-rule-form>
+<form method="post" action="{{ rule_action }}" data-rule-form autocomplete="off">
 {% csrf_token %}
 <div class="cr-body">
 {{ form.non_field_errors }}
@@ -14,7 +15,7 @@
 <div class="cr-full cr-field" data-rule-percent><label for="{{ form.percent.id_for_label }}">درصد سهم متخصص</label><div class="cr-percent-row">{{ form.percent }}<div class="cr-presets">{% for value in "23456" %}<button type="button" data-rule-preset="{{ value }}0">{{ value }}۰٪</button>{% endfor %}</div></div>{{ form.percent.errors }}</div>
 <div class="cr-full cr-field" data-rule-fixed><label for="{{ form.fixed_amount_toman.id_for_label }}">مبلغ ثابت پورسانت (تومان)</label>{{ form.fixed_amount_toman }}{{ form.fixed_amount_toman.errors }}</div>
 <section class="cr-preview cr-full" aria-live="polite"><p data-rule-basis>پیش‌نمایش نمونه برای خدمت یک میلیون تومانی</p><div class="cr-preview-values"><div><small>سهم متخصص</small><strong data-rule-share>—</strong></div><div><small>سهم سالن پیش از هزینه‌ها</small><strong data-rule-salon>—</strong></div></div><div class="cr-bar"><span data-rule-bar></span></div><small data-rule-warning></small></section>
-<label class="cr-active cr-full">{{ form.is_active }}<span>قانون فعال باشد <small>فقط در محاسبات جدید اعمال می‌شود.</small></span></label>{{ form.is_active.errors }}
+<label class="cr-active cr-full cr-active-switch">{{ form.is_active }}<span>قانون فعال باشد <small>فقط در محاسبات جدید اعمال می‌شود.</small></span></label>{{ form.is_active.errors }}
 </div>
 <footer><button type="submit" class="btn-primary">ذخیره قانون</button><a class="btn-secondary" href="{% url 'commissions:rules' %}" data-bo-close>انصراف</a></footer>
 </form>

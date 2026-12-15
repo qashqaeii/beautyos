@@ -8,3 +8,32 @@ html body .cr-directory .cr-dir-filter select.input-field{appearance:none!import
 html body .cr-directory .cr-dir-filter select[name="staff"]{width:166px!important;min-width:166px!important;flex:0 0 166px}
 .cr-dir-filter input[name=q]{min-width:145px}.cr-dir-filter{flex-wrap:wrap}.cr-dir-filter select.input-field option{color:#4f3a34;background:#fffaf7}.cr-dir-filter select.input-field:focus-visible{outline:2px solid #a57b70!important;outline-offset:2px;box-shadow:none!important}
 @media(max-width:550px){html body .cr-directory .cr-dir-filter select.input-field{flex:1 1 42%;width:auto!important;min-width:0!important}}
+
+/* Settings directory: content flows naturally, without dashboard KPI blocks. */
+body.theme-app .maison-app .cr-directory{height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important}
+.cr-results{display:grid;gap:10px;min-width:0}
+body.theme-app .maison-app .cr-directory .cr-dir-grid{max-height:none!important;height:auto!important;overflow:visible!important;align-items:stretch}
+.cr-dir-card{gap:7px;padding:10px}
+.cr-dir-card footer{margin-top:auto}
+.cr-dir-card footer>*{min-height:34px}
+.cr-dir-actions a{min-height:42px;box-sizing:border-box}
+.cr-priority-note{justify-content:space-between;min-height:30px}
+.cr-priority-note>span{font-size:12px}
+.cr-dir-filter .cr-search{flex:2 1 240px;min-width:180px}
+html body .cr-directory .cr-dir-filter select.input-field{flex:1 1 130px;min-width:130px!important;width:auto!important;height:42px!important}
+html body .cr-directory .cr-dir-filter select[name=staff]{flex:1 1 166px}
+body.theme-app .maison-app .cr-dir-filter .cr-clear-filter{height:42px;width:auto;min-height:42px;padding:0 12px;white-space:nowrap}
+.cr-dir-filter .cr-view-switch a{height:42px!important}
+.cr-dir-pagination{padding:8px 0;position:static!important}
+.bo-commission-rule .cr-active-switch{display:flex!important;align-items:center;justify-content:space-between;gap:12px;padding:6px 0}
+.bo-commission-rule .cr-active-switch input[type=checkbox]{appearance:none!important;width:42px!important;height:24px!important;min-height:24px!important;flex:0 0 42px!important;border:0!important;border-radius:999px!important;background:#cbbdb6!important;position:relative;margin:0!important;padding:0!important;cursor:pointer}
+.bo-commission-rule .cr-active-switch input[type=checkbox]:checked{background:#997168!important}
+.bo-commission-rule .cr-active-switch input[type=checkbox]::before{content:"";position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:white;transform:none}
+.bo-commission-rule .cr-active-switch input[type=checkbox]:checked::before{transform:translateX(-18px)}
+.bo-commission-rule .cr-active-switch input[type=checkbox]:focus-visible{outline:2px solid #997168;outline-offset:3px}
+.bo-commission-rule input[type=number]{appearance:textfield;-moz-appearance:textfield}
+.bo-commission-rule input::-webkit-inner-spin-button,.bo-commission-rule input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.bo-commission-rule .cr-presets button{min-height:32px;min-width:36px;font-size:12px}
+.bo-commission-rule .cr-preview-values strong{font-size:20px;line-height:1.5}
+@media(min-width:700px){dialog.bo-commission-rule{width:min(680px,calc(100vw - 32px))!important}.bo-commission-rule .cr-body{gap:8px!important;padding:12px 18px!important}.bo-commission-rule .cr-field{gap:4px}.bo-commission-rule .cr-preview{padding:10px!important}}
+@media(max-width:550px){.cr-dir-filter .cr-search{flex-basis:100%}html body .cr-directory .cr-dir-filter select.input-field{flex:1 1 42%;min-width:0!important}.cr-dir-actions a{min-height:44px}.bo-commission-rule .cr-presets button{min-height:40px}}
