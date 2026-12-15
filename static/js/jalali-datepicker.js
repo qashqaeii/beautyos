@@ -182,6 +182,8 @@
   const POPOVER_Z_INDEX = 280;
 
   function popoverAnchorEl(root, refs) {
+    const bookingControl = root?.closest(".booking-flat-form") && root.querySelector(".jalali-date__control");
+    if (bookingControl) return bookingControl;
     if (refs) {
       if (refs.calendarBtn) return refs.calendarBtn;
       if (refs.anchorTrigger) return refs.anchorTrigger;
@@ -326,12 +328,14 @@
         const naturalHeight = Math.ceil(pop.getBoundingClientRect().height);
         const below = window.innerHeight - r.bottom - gap - edge;
         const above = r.top - gap - edge;
-        const useAbove = above >= naturalHeight || (below < naturalHeight && above >= below);
+        const bookingModal = (this._fieldRoot || this.$el).closest(".booking-flat-form");
+        const useAbove = Boolean(bookingModal) || above >= naturalHeight || (below < naturalHeight && above >= below);
         // If neither side fits, overlap the field instead of clipping the month.
-        const height = Math.min(naturalHeight, available);
+        const height = Math.min(naturalHeight, bookingModal && above >= 160 ? above : available);
         const targetTop = useAbove ? r.top - gap - height : r.bottom + gap;
         const top = Math.max(edge, Math.min(targetTop, window.innerHeight - edge - height));
-        const left = Math.max(edge, Math.min(r.left, window.innerWidth - edge - width));
+        const anchorLeft = bookingModal ? r.left + (r.width - width) / 2 : r.left;
+        const left = Math.max(edge, Math.min(anchorLeft, window.innerWidth - edge - width));
         this.popoverPlacement = useAbove ? "above" : "below";
         this.popoverStyle = {
           position: "fixed", right: "auto", bottom: "auto", margin: "0px", boxSizing: "border-box", top: `${top}px`, left: `${left}px`,

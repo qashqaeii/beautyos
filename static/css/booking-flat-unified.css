@@ -1,6 +1,6 @@
 /* Shared compact booking form, including customer-profile entry points. */
 body.theme-app .luna-modal-root .luna-modal.appointment-booking-modal:has(.booking-flat-form){
- --booking-control-height:44px;width:min(820px,calc(100vw - 24px))!important;max-width:min(820px,calc(100vw - 24px))!important;
+ --booking-control-height:44px;width:min(700px,calc(100vw - 24px))!important;max-width:min(700px,calc(100vw - 24px))!important;
 }
 body .booking-flat-form .booking-flat-body{padding:14px 18px!important;min-width:0;overflow-x:hidden}
 body .booking-flat-form .booking-flat-stack{display:grid;gap:12px;min-width:0}
@@ -44,3 +44,6 @@ body .booking-flat-form .booking-search-dropdown .appt-customer-picker__list{mar
 body .booking-flat-form .booking-search-dropdown .appt-customer-picker__option{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;min-height:44px!important}
 body .booking-flat-form .booking-search-dropdown .bo-picker-copy{display:grid;gap:1px;min-width:0}
 body.theme-app .luna-modal.appointment-booking-modal .booking-flat-form .booking-search-anchor input:focus{outline:none!important;border-color:#a77f73!important;box-shadow:0 0 0 2px #a77f7320!important}
+
+/* Keep the booking form compact, with a viewport-safe fallback. */
+body.theme-app .luna-modal-root .luna-modal.appointment-booking-modal:has(.booking-flat-form){max-height:min(92dvh,720px)!important}
