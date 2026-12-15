@@ -45,7 +45,7 @@
       if (this.searchController) this.searchController.abort();
       const input = this.$root.querySelector('#customers-search-input');
       if (input && !link.closest('.customers-list-page__empty-filter')) {
-        if (url.searchParams.get('q') !== input.value.trim()) url.searchParams.delete('page');
+        if ((url.searchParams.get('q') || '') !== input.value.trim()) url.searchParams.delete('page');
         if (input.value.trim()) url.searchParams.set('q', input.value.trim());
         else url.searchParams.delete('q');
       }
@@ -73,7 +73,9 @@
         const nextForm = next.querySelector('.customers-list-page__search-form');
         form.querySelectorAll('input[type=hidden]').forEach(node => node.remove());
         nextForm.querySelectorAll('input[type=hidden]').forEach(node => form.prepend(document.importNode(node, true)));
-        form.querySelector('[name=q]').value = nextForm.querySelector('[name=q]').value;
+        const input = form.querySelector('[name=q]');
+        const nextValue = nextForm.querySelector('[name=q]').value;
+        if (input.value.trim() !== nextValue) input.value = nextValue;
         current.classList.toggle('customers-list-page--balanced', next.classList.contains('customers-list-page--balanced'));
         history.replaceState(history.state, '', url.href);
         window.lucide?.createIcons();
