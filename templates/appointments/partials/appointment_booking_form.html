@@ -2,7 +2,7 @@
 <form
   method="post"
   action="{% url 'appointments:create' %}"
-  class="inventory-create-modal__form appt-booking-form appt-booking-form--modal"
+  class="inventory-create-modal__form appt-booking-form appt-booking-form--modal booking-flat-form"
   id="{% if form_id %}{{ form_id }}{% else %}appointment-booking-form{% endif %}"
   data-appt-booking-form
   autocomplete="off"
@@ -19,29 +19,25 @@
   <p class="customer-form-field__error inventory-create-modal__form-error" role="alert">{{ appointment_form.non_field_errors.0 }}</p>
   {% endif %}
 
-  <div class="inventory-create-modal__scroll maison-scroll-themed">
-    <div class="appt-booking-modal__primary-pair">
-    <section class="appt-booking-section appt-booking-section--modal">
+  <div class="inventory-create-modal__scroll maison-scroll-themed booking-flat-body">
+    <div class="booking-flat-stack">
+    <section class="booking-flat-customer" aria-label="مشتری">
       {% if customer_locked %}
-      <div class="appt-booking-section__head">
-        <h2 class="appt-booking-section__title !mb-0">مشتری</h2>
-      </div>
-      <div class="customer-detail-booking-lock">
-        <p class="customer-detail-booking-lock__name">{{ customer_locked.full_name }}</p>
-        <p class="customer-detail-booking-lock__phone tabular-nums" dir="ltr">{{ customer_locked.phone }}</p>
+      <div class="booking-flat-pair customer-detail-booking-lock">
+        <div class="customer-form-field"><label class="field-label">نام و نام خانوادگی</label><div class="booking-flat-readonly">{{ customer_locked.full_name }}</div></div>
+        <div class="customer-form-field"><label class="field-label">شماره تماس</label><div class="booking-flat-readonly" dir="ltr">{{ customer_locked.phone }}</div></div>
         {{ appointment_form.customer }}
+        {{ appointment_form.customer.errors }}
       </div>
       {% else %}
       {% include "appointments/partials/customer_picker.html" with form=appointment_form %}
       {% endif %}
     </section>
 
-    <section class="appt-booking-section appt-booking-section--modal">
-      <h2 class="appt-booking-section__title">{% if booking_staff_locked %}خدمت{% else %}خدمت و متخصص{% endif %}</h2>
-      {% if booking_staff_locked %}<p class="text-xs text-ink-secondary mb-2">متخصص: {{ booking_staff_locked.full_display_name }}</p>{% endif %}
+    <section class="booking-flat-service" aria-label="خدمت و متخصص">
       {% if booking_staff_has_no_services %}<p class="luna-modal-errors" role="alert">برای این متخصص هیچ خدمت فعالی تعریف نشده است. ابتدا خدمات را در پروفایل متخصص تنظیم کنید.</p>{% endif %}
-      <div class="appt-booking-fields{% if booking_staff_locked %} appt-booking-fields--staff-locked{% endif %}">
-        <div class="customer-form-field{% if booking_staff_locked %} customer-form-field--full{% endif %}">
+      <div class="appt-booking-fields booking-flat-pair">
+        <div class="customer-form-field">
           <label class="field-label" for="{{ appointment_form.service.id_for_label }}">{{ appointment_form.service.label }}</label>
           {{ appointment_form.service }}
           {% if appointment_form.service.errors %}<p class="customer-form-field__error">{{ appointment_form.service.errors.0 }}</p>{% endif %}
@@ -53,17 +49,15 @@
           {% if appointment_form.staff.errors %}<p class="customer-form-field__error">{{ appointment_form.staff.errors.0 }}</p>{% endif %}
         </div>
         {% else %}
+        <div class="customer-form-field"><label class="field-label">متخصص</label><div class="booking-flat-readonly">{{ booking_staff_locked.full_display_name }}</div>
         {{ appointment_form.staff }}
-        {% if appointment_form.staff.errors %}<p class="customer-form-field__error" role="alert">{{ appointment_form.staff.errors.0 }}</p>{% endif %}
+        {% if appointment_form.staff.errors %}<p class="customer-form-field__error" role="alert">{{ appointment_form.staff.errors.0 }}</p>{% endif %}</div>
         {% endif %}
       </div>
     </section>
 
-    </div>
-
-    <section class="appt-booking-section appt-booking-section--modal appt-booking-section--last">
-      <h2 class="appt-booking-section__title">زمان نوبت</h2>
-      <div class="appt-booking-datetime">
+    <section class="booking-flat-time" aria-label="زمان نوبت">
+      <div class="appt-booking-datetime booking-flat-pair">
         <div class="customer-form-field">
           <label class="field-label" for="{{ appointment_form.appointment_date.id_for_label }}">{{ appointment_form.appointment_date.label }}</label>
           {{ appointment_form.appointment_date }}
@@ -74,7 +68,7 @@
           <div class="jalali-date appt-booking-time">
             <div class="jalali-date__control" dir="rtl">
               {{ appointment_form.appointment_time }}
-              <button type="button" class="jalali-date__calendar-btn" aria-label="انتخاب ساعت شروع" aria-haspopup="dialog" aria-expanded="false" onclick="const dialog=this.closest('.appt-booking-time').querySelector('dialog'); if(dialog.open){dialog.close();return;} const field=this.closest('.appt-booking-time').querySelector('input.input-field--time24'); const parts=field.value.split(':'); dialog.querySelector('[data-time-hour]').value=parts[0] &amp;&amp; Number(parts[0])&lt;24 ? String(Number(parts[0])).padStart(2,'0') : '09'; dialog.querySelector('[data-time-minute]').value=parts[1] &amp;&amp; Number(parts[1])&lt;60 ? String(Number(parts[1])).padStart(2,'0') : '00'; const rect=this.getBoundingClientRect(); const parent=this.closest('.appointment-booking-modal') || this.closest('[role=dialog]'); const bounds=parent ? parent.getBoundingClientRect() : {left:0,right:window.innerWidth,top:0,bottom:window.innerHeight}; const left=Math.max(0,bounds.left)+10, right=Math.min(window.innerWidth,bounds.right)-10, top=Math.max(0,bounds.top)+10, bottom=Math.min(window.innerHeight,bounds.bottom)-10; dialog.style.maxWidth=Math.max(0,right-left)+'px'; dialog.style.maxHeight=Math.max(0,bottom-top)+'px'; dialog.show(); this.setAttribute('aria-expanded','true'); const width=dialog.offsetWidth, height=dialog.offsetHeight; dialog.style.left=Math.max(left,Math.min(rect.left,right-width))+'px'; const above=rect.top-height-8; dialog.style.top=Math.max(top,Math.min(above,bottom-height))+'px';">
+              <button type="button" class="jalali-date__calendar-btn" aria-label="انتخاب ساعت شروع" aria-haspopup="dialog" aria-expanded="false" onclick="const dialog=this.closest('.appt-booking-time').querySelector('dialog'); if(dialog.open){dialog.close();return;} const field=this.closest('.appt-booking-time').querySelector('input.input-field--time24'); const parts=field.value.split(':'); dialog.querySelector('[data-time-hour]').value=parts[0] &amp;&amp; Number(parts[0])&lt;24 ? String(Number(parts[0])).padStart(2,'0') : '09'; dialog.querySelector('[data-time-minute]').value=parts[1] &amp;&amp; Number(parts[1])&lt;60 ? String(Number(parts[1])).padStart(2,'0') : '00'; const rect=this.closest('.jalali-date__control').getBoundingClientRect(); const parent=this.closest('.appointment-booking-modal') || this.closest('[role=dialog]'); const bounds=parent ? parent.getBoundingClientRect() : {left:0,right:window.innerWidth,top:0,bottom:window.innerHeight}; const left=Math.max(0,bounds.left)+10, right=Math.min(window.innerWidth,bounds.right)-10, top=Math.max(0,bounds.top)+10, bottom=Math.min(window.innerHeight,bounds.bottom)-10; dialog.style.maxWidth=Math.max(0,right-left)+'px'; dialog.style.maxHeight=Math.max(0,bottom-top)+'px'; dialog.show(); this.setAttribute('aria-expanded','true'); const width=dialog.offsetWidth, height=dialog.offsetHeight; dialog.style.left=Math.max(left,Math.min(rect.left+(rect.width-width)/2,right-width))+'px'; const above=rect.top-height-8; dialog.style.top=Math.max(top,Math.min(above,bottom-height))+'px';">
                 <i data-lucide="clock" class="jalali-date__calendar-icon" aria-hidden="true"></i>
               </button>
             </div>
@@ -94,6 +88,11 @@
         </div>
       </div>
 
+          <div class="customer-form-field">
+            <label class="field-label" for="{{ appointment_form.notes.id_for_label }}">توضیحات (اختیاری)</label>
+            {{ appointment_form.notes }}
+            {% if appointment_form.notes.errors %}<p class="customer-form-field__error">{{ appointment_form.notes.errors.0 }}</p>{% endif %}
+          </div>
       <details
         class="appt-booking-advanced customer-form-advanced mt-4"
         {% if booking_advanced_open %}open{% endif %}
@@ -124,6 +123,7 @@
           </div>
           {% endif %}
 
+            {% if not appointment_form.status.is_hidden %}
             <div class="appt-booking-status-card">
           <div class="customer-form-field">
             <label class="field-label" for="{{ appointment_form.status.id_for_label }}">{{ appointment_form.status.label }}</label>
@@ -131,16 +131,14 @@
             {% if appointment_form.status.errors %}<p class="customer-form-field__error">{{ appointment_form.status.errors.0 }}</p>{% endif %}
           </div>
             </div>
+            {% else %}{{ appointment_form.status }}{{ appointment_form.status.errors }}{% endif %}
           </div>
-          <div class="customer-form-field">
-            <label class="field-label" for="{{ appointment_form.notes.id_for_label }}">{{ appointment_form.notes.label }}</label>
-            {{ appointment_form.notes }}
-            {% if appointment_form.notes.errors %}<p class="customer-form-field__error">{{ appointment_form.notes.errors.0 }}</p>{% endif %}
-          </div>
+
 
         </div>
       </details>
     </section>
+    </div>
   </div>
 
   <footer class="inventory-create-modal__foot">

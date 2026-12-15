@@ -244,33 +244,29 @@ def _customer_detail_context(
         .order_by("-total", "service__name")[:5]
     )
 
-    from apps.customers.solo_crm import solo_customer_context, is_solo_owner
+    from apps.customers.solo_crm import solo_customer_context
     solo_ctx = solo_customer_context(request, customer)
     appt_extra = {}
     if has_permission(request.membership, P_APPOINTMENT_CREATE):
-        # Keep the customer profile lightweight. The booking form contains
-        # salon service/staff options and is only needed after an explicit
-        # booking action (or when re-rendering an invalid submitted form).
-        if appointment_form is not None or book_modal_open or is_solo_owner(request):
-            if appointment_form is None:
-                appointment_form = AppointmentForm(
-                    salon=request.salon,
-                    membership=request.membership,
-                    initial={
-                        "customer": customer,
-                        "appointment_date": timezone.localdate(),
-                        "appointment_time": time(9, 0),
-                    },
-                )
-            appt_extra = appointment_booking_context(
-                request,
-                form=appointment_form,
-                book_modal_open=book_modal_open,
-                customer_locked=customer,
+        # Both profile booking CTAs open the already-rendered shared modal.
+        # Build it for authorized users even when the initial page has no ?book=1.
+        if appointment_form is None:
+            appointment_form = AppointmentForm(
+                salon=request.salon,
+                membership=request.membership,
+                initial={
+                    "customer": customer,
+                    "appointment_date": timezone.localdate(),
+                    "appointment_time": time(9, 0),
+                },
             )
-            appt_extra["from_customer_detail"] = customer.pk
-        else:
-            appt_extra["can_book_appointment"] = True
+        appt_extra = appointment_booking_context(
+            request,
+            form=appointment_form,
+            book_modal_open=book_modal_open,
+            customer_locked=customer,
+        )
+        appt_extra["from_customer_detail"] = customer.pk
 
     return {
         "customer": customer,

@@ -8,6 +8,7 @@ from apps.core.modal_widgets import ProfileImageWidget
 from apps.core.widgets import JalaliDateWidget
 from apps.core.utils.phone import normalize_iran_mobile
 from apps.services.models import Service
+from apps.salons.models import SalonMembership
 from apps.staff.fields import HHmmTimeField
 from apps.staff.calendar_colors import CALENDAR_COLOR_CHOICES, normalize_calendar_color
 from apps.staff.models import StaffProfile, StaffTimeOff, StaffWorkHours
@@ -111,6 +112,10 @@ class StaffProfileForm(PersianModelForm):
         self.fields["calendar_color"].choices = CALENDAR_COLOR_CHOICES
         if salon:
             self.fields["services"].queryset = Service.scoped(salon).filter(is_active=True, is_deleted=False)
+        if self.instance.membership_id and self.instance.membership.role not in (SalonMembership.Role.SPECIALIST, SalonMembership.Role.OWNER):
+            self.fields["title"].label = "عنوان شغلی"
+            for field in ("services", "is_bookable", "calendar_color"):
+                self.fields.pop(field)
 
     def clean_calendar_color(self):
         raw = self.cleaned_data.get("calendar_color") or ""
@@ -188,9 +193,13 @@ class WorkHoursForm(PersianModelForm):
 
 
 class StaffTimeOffForm(PersianModelForm):
+    mode = forms.ChoiceField(choices=[("daily", "روزانه"), ("hourly", "ساعتی")], required=False, initial="daily")
+    start_time = HHmmTimeField(label="از ساعت", required=False)
+    end_time = HHmmTimeField(label="تا ساعت", required=False)
+
     class Meta:
         model = StaffTimeOff
-        fields = ["start_date", "end_date", "reason"]
+        fields = ["start_date", "end_date", "start_time", "end_time", "reason"]
         widgets = {
             "reason": forms.Textarea(
                 attrs={
@@ -209,7 +218,7 @@ class StaffTimeOffForm(PersianModelForm):
                 "aria-label": "تاریخ شروع",
                 "placeholder": "۱۴۰۵/۰۸/۲۱",
             },
-            show_calendar_icon=False,
+            show_calendar_icon=True,
         )
         self.fields["end_date"].widget = JalaliDateWidget(
             attrs={
@@ -217,14 +226,28 @@ class StaffTimeOffForm(PersianModelForm):
                 "aria-label": "تاریخ پایان",
                 "placeholder": "۱۴۰۵/۰۸/۲۱",
             },
-            show_calendar_icon=False,
+            show_calendar_icon=True,
         )
         self.fields["reason"].label = "علت مرخصی"
+        self.fields["end_date"].required = False
+        self.fields["start_time"].widget.attrs["placeholder"] = "۰۹:۰۰"
+        self.fields["end_time"].widget.attrs["placeholder"] = "۱۸:۰۰"
 
     def clean(self):
         cleaned = super().clean()
         start = cleaned.get("start_date")
         end = cleaned.get("end_date")
-        if start and end and end < start:
-            self.add_error("end_date", "تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد.")
+        if cleaned.get("mode") == "hourly":
+            cleaned["end_date"] = start
+            for name in ("start_time", "end_time"):
+                if cleaned.get(name) is None:
+                    self.add_error(name, "ساعت را وارد کنید.")
+            if cleaned.get("start_time") is not None and cleaned.get("end_time") is not None and cleaned["end_time"] <= cleaned["start_time"]:
+                self.add_error("end_time", "ساعت پایان باید بعد از ساعت شروع باشد.")
+        else:
+            cleaned.update(start_time=None, end_time=None)
+            if not end:
+                self.add_error("end_date", "تاریخ پایان را وارد کنید.")
+            elif start and end < start:
+                self.add_error("end_date", "تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد.")
         return cleaned

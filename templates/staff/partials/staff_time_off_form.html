@@ -3,20 +3,30 @@
   action="{% url 'staff:time_off' pk=profile.pk %}"
   class="inventory-create-modal__form staff-timeoff-form staff-timeoff-form--modal"
   id="staff-time-off-form"
+  x-data="{ mode: '{{ time_off_form.mode.value|default:'daily'|escapejs }}' === 'hourly' ? 'hourly' : 'daily' }"
 >
   {% csrf_token %}
 
   <div class="inventory-create-modal__scroll maison-scroll-themed staff-timeoff-form__scroll">
+    <fieldset style="margin:0 0 12px;padding:0;border:0">
+      <legend class="field-label">نوع مرخصی</legend>
+      <input type="hidden" name="mode" :value="mode" value="{{ time_off_form.mode.value|default:'daily' }}">
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+        <button type="button" :class="mode === 'daily' ? 'btn-primary' : 'btn-secondary'" :aria-pressed="mode === 'daily'" @click="mode='daily'; $el.closest('form').querySelectorAll('dialog[open]').forEach(d => d.close())">روزانه</button>
+        <button type="button" :class="mode === 'hourly' ? 'btn-primary' : 'btn-secondary'" :aria-pressed="mode === 'hourly'" @click="mode='hourly'">ساعتی</button>
+      </div>
+      {{ time_off_form.mode.errors }}
+    </fieldset>
     <div class="staff-timeoff-form__range" role="group" aria-label="بازهٔ مرخصی">
-      <div class="staff-timeoff-form__range-fields">
+      <div class="staff-timeoff-form__range-fields" :style="mode === 'hourly' ? 'grid-template-columns:minmax(0,1fr)' : ''">
         <div class="staff-timeoff-field staff-timeoff-field--date">
-          <label class="staff-timeoff-field__label field-label" for="{{ time_off_form.start_date.id_for_label }}">تاریخ شروع</label>
+          <label class="staff-timeoff-field__label field-label" for="{{ time_off_form.start_date.id_for_label }}"><span x-text="mode === 'hourly' ? 'تاریخ مرخصی' : 'تاریخ شروع'">تاریخ شروع</span></label>
           <div class="staff-timeoff-field__control">
             {{ time_off_form.start_date }}
           </div>
           {% if time_off_form.start_date.errors %}<p class="staff-timeoff-field__error">{{ time_off_form.start_date.errors.0 }}</p>{% endif %}
         </div>
-        <div class="staff-timeoff-field staff-timeoff-field--date">
+        <div class="staff-timeoff-field staff-timeoff-field--date" x-show="mode === 'daily'">
           <label class="staff-timeoff-field__label field-label" for="{{ time_off_form.end_date.id_for_label }}">تاریخ پایان</label>
           <div class="staff-timeoff-field__control">
             {{ time_off_form.end_date }}
@@ -26,6 +36,10 @@
       </div>
     </div>
 
+    <div class="staff-timeoff-form__range-fields" x-show="mode === 'hourly'" x-cloak style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px">
+      <div class="staff-timeoff-field"><label class="field-label" for="{{ time_off_form.start_time.id_for_label }}">از ساعت</label>{% include "partials/time24_picker.html" with time_field=time_off_form.start_time %}{{ time_off_form.start_time.errors }}</div>
+      <div class="staff-timeoff-field"><label class="field-label" for="{{ time_off_form.end_time.id_for_label }}">تا ساعت</label>{% include "partials/time24_picker.html" with time_field=time_off_form.end_time %}{{ time_off_form.end_time.errors }}</div>
+    </div>
     <div class="staff-timeoff-field staff-timeoff-field--reason">
       <label class="staff-timeoff-field__label field-label" for="{{ time_off_form.reason.id_for_label }}">علت مرخصی</label>
       {{ time_off_form.reason }}

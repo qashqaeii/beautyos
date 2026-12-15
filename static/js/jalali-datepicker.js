@@ -182,6 +182,11 @@
   const POPOVER_Z_INDEX = 280;
 
   function popoverAnchorEl(root, refs) {
+    const control = root?.querySelector(".jalali-date__control");
+    if (control && control.getBoundingClientRect().width > 0 && control.getBoundingClientRect().height > 0) return control;
+    if (refs?.displayInput?.getBoundingClientRect().width > 0) return refs.displayInput;
+    const bookingControl = root?.closest(".booking-flat-form, .staff-timeoff-form, .inventory-create-modal, .luna-modal, [role=dialog]") && root.querySelector(".jalali-date__control");
+    if (bookingControl) return bookingControl;
     if (refs) {
       if (refs.calendarBtn) return refs.calendarBtn;
       if (refs.anchorTrigger) return refs.anchorTrigger;
@@ -269,6 +274,7 @@
         const anchor = popoverAnchorEl(this._fieldRoot || this.$el, this.$refs);
         if (!anchor) return;
         const r = anchor.getBoundingClientRect();
+        if (!r.width || !r.height) return;
         this.positionCompactPopover(r);
       },
       positionCompactPopover(r) {
@@ -323,16 +329,19 @@
         const width = Math.min(window.innerWidth < 640 ? 320 : 300, window.innerWidth - edge * 2);
         const available = Math.max(1, window.innerHeight - edge * 2);
         // Give the actual month's grid room first, instead of clipping it to a fixed estimate.
-        Object.assign(pop.style, {position: "fixed", inset: "auto", margin: "0px", width: `${width}px`, maxHeight: "none", overflowY: "visible", boxSizing: "border-box"});
+        Object.assign(pop.style, {position: "fixed", inset: "auto", left: "0px", top: "0px", margin: "0px", width: `${width}px`, maxHeight: "none", overflowY: "visible", boxSizing: "border-box"});
         const naturalHeight = Math.ceil(pop.getBoundingClientRect().height);
         const below = window.innerHeight - r.bottom - gap - edge;
         const above = r.top - gap - edge;
-        const useAbove = above >= naturalHeight || (below < naturalHeight && above >= below);
+        const bookingModal = (this._fieldRoot || this.$el).closest(".booking-flat-form, .staff-timeoff-form, .inventory-create-modal, .luna-modal, [role=dialog]");
+        const useAbove = Boolean(bookingModal || this.birthPicker) || above >= naturalHeight || (below < naturalHeight && above >= below);
         // If neither side fits, overlap the field instead of clipping the month.
         const height = Math.min(naturalHeight, available);
         const targetTop = useAbove ? r.top - gap - height : r.bottom + gap;
+        // Never shrink the calendar just to fit above its anchor; keep all dates visible.
         const top = Math.max(edge, Math.min(targetTop, window.innerHeight - edge - height));
-        const left = Math.max(edge, Math.min(r.left, window.innerWidth - edge - width));
+        const anchorLeft = bookingModal || this.birthPicker ? r.left + (r.width - width) / 2 : r.left;
+        const left = Math.max(edge, Math.min(anchorLeft, window.innerWidth - edge - width));
         this.popoverPlacement = useAbove ? "above" : "below";
         this.popoverStyle = {
           position: "fixed", right: "auto", bottom: "auto", margin: "0px", boxSizing: "border-box", top: `${top}px`, left: `${left}px`,
@@ -365,7 +374,10 @@
         const style = this.popoverStyle || {};
         return Boolean((style.position === "fixed" || style.position === "absolute") && style.top);
       },
-      openCalendar() {
+      openCalendar(trigger) {
+        // Resolve the actual visible field from the click, including teleported edit forms.
+        const liveRoot = trigger?.closest?.("[data-jalali-date]");
+        if (liveRoot) this._fieldRoot = liveRoot;
         if (this.iso) {
           const j = jalaliFromIso(this.iso);
           if (j) {
@@ -374,7 +386,7 @@
           }
         }
         const anchor = popoverAnchorEl(this._fieldRoot || this.$el, this.$refs);
-        if (anchor && typeof anchor.scrollIntoView === "function") {
+        if (anchor && !anchor.closest(".staff-timeoff-form, .inventory-create-modal, .luna-modal") && typeof anchor.scrollIntoView === "function") {
           try {
             anchor.scrollIntoView({ block: "nearest", inline: "nearest" });
           } catch (_e) {
@@ -429,9 +441,9 @@
           pop.style.visibility = "";
         }
       },
-      toggleCalendar() {
+      toggleCalendar(trigger) {
         if (this.open) this.closeCalendar();
-        else this.openCalendar();
+        else this.openCalendar(trigger);
       },
     };
   }

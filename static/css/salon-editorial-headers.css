@@ -1,0 +1,176 @@
+/* Salon dashboard only: same layered editorial rhythm as the staff workspaces. */
+@media screen {
+body.theme-app .maison-app header.salon-editorial-header.salon-editorial-header {
+ position:relative!important; inset:auto!important; isolation:isolate; box-sizing:border-box;
+ display:grid!important; direction:rtl; grid-template-columns:minmax(0,1fr) minmax(0,35%) minmax(0,30%);
+ align-items:center!important; justify-content:normal!important; gap:10px!important;
+ height:auto!important; min-height:124px!important; max-height:none!important; padding:6px 18px!important;
+ border:1px solid #efd8cf!important; border-radius:16px!important;
+ background:linear-gradient(270deg,#fff8f3e6, #fff5ef80 53%,#fff5efb3),url('../images/HEADER/header-background.webp') center/cover no-repeat,#f8e5df!important;
+ box-shadow:inset 0 1px 0 #ffffffb0,0 4px 14px #9d64530d!important; overflow:visible!important;
+}
+body.theme-app .maison-app header.salon-editorial-header.salon-editorial-header::before,
+body.theme-app .maison-app header.salon-editorial-header.salon-editorial-header::after {content:none!important;display:none!important}
+body.theme-app .maison-app header.salon-editorial-header :is(.dash-page-header__copy,.management-hero-content,.reception-desk-header__brand,.maison-unified-header__primary,.editorial-calendar-heading) {
+ grid-column:1;grid-row:1; position:relative; z-index:1; min-width:0; max-width:none!important; width:auto!important;
+ text-align:start; align-self:center; padding:0!important;
+}
+body.theme-app .maison-app header.salon-editorial-header .salon-editorial-art {
+ display:block!important; grid-column:2;grid-row:1; width:100%;min-width:0; height:110px; align-self:center;
+ position:relative;pointer-events:none; background:var(--salon-editorial-art) center/contain no-repeat; background-size:auto 125%;
+}
+body.theme-app .maison-app header.salon-editorial-header :is(.dash-page-header__dates,.rc-header-actions,.maison-unified-header__actions,.editorial-calendar-heading__actions) {
+ grid-column:3;grid-row:1; display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;
+ position:relative;z-index:3;min-width:0;max-width:100%!important;width:auto!important;margin:0!important;gap:6px;
+}
+body.theme-app .maison-app header.salon-editorial-header .maison-unified-header__actions:not(:has(.maison-page-actions > *)),
+body.theme-app .maison-app header.salon-editorial-header .editorial-calendar-heading__actions:empty {display:none!important}
+body.theme-app .maison-app header.salon-editorial-header .reception-desk-header__bar {display:contents!important;background:none!important}
+body.theme-app .maison-app header.salon-editorial-header :is(.dash-page-header__title,.reception-desk-header__title,.maison-page-title,.appt-month-page-head__title) {
+ color:#65413f!important;font-size:clamp(18px,1.8vw,24px)!important;font-weight:750;line-height:1.4!important;margin:0!important;
+ display:flex;align-items:center;gap:8px;
+}
+body.theme-app .maison-app header.salon-editorial-header :is(.dash-page-header__subtitle,.management-hero-copy p,.reception-desk-header__copy p,.maison-page-subtitle,.editorial-calendar-heading__copy p) {
+ color:#79564a!important;font-size:12px!important;line-height:1.6!important;white-space:normal!important;margin:4px 0 0!important;
+}
+body.theme-app .maison-app header.salon-editorial-header :is(.dash-page-header__copy,.management-hero-copy,.reception-desk-header__copy,.maison-unified-header__copy,.editorial-calendar-heading__copy)::after {
+ content:"";display:block;width:100px;max-width:65%;height:5px;border-bottom:1px solid #c4917099;border-radius:50%;margin-top:5px;pointer-events:none;
+}
+body.theme-app .maison-app header.salon-editorial-header :is(.management-hero-emblem,.editorial-calendar-heading__icon,.rc-header-icon,.dash-page-header__title > svg,.maison-page-title svg) {
+ width:24px!important;height:24px!important;flex:none;color:#986f68!important;background:none!important;border:0!important;box-shadow:none!important;
+}
+body.theme-app .maison-app header.salon-editorial-header .management-hero-content {display:flex;align-items:center;gap:9px}
+body.theme-app .maison-app header.salon-editorial-header .dash-page-header__jalali-form {min-width:0;max-width:100%}
+body.theme-app .maison-app header.salon-editorial-header .reception-desk-header__date {max-width:100%;min-width:0}
+body.theme-app .maison-app header.salon-editorial-header:is(.salon-editorial-header--management,.salon-editorial-header--specialists) {grid-template-columns:minmax(0,1fr) minmax(0,38%)}
+/* Fit the date rail to its controls, not the entire grid track. */
+body.theme-app .maison-app header.salon-editorial-header .dash-page-header__dates {
+ justify-self:end; justify-content:center!important; width:max-content!important; max-width:100%!important;
+ padding:4px!important; gap:4px!important; flex-wrap:wrap;
+}
+body.theme-app .maison-app header.salon-editorial-header .dash-page-header__jalali-form {flex:0 1 auto!important;width:auto!important;margin:0!important}
+body.theme-app .maison-app header.salon-editorial-header .dash-page-header__jalali-form .jalali-date--inline {width:auto!important}
+body.theme-app .maison-app header.salon-editorial-header .dash-page-header__jalali-form .jalali-date__inline-trigger {width:auto!important;min-height:40px;white-space:nowrap}
+body.theme-app .maison-app header.salon-editorial-header :is(.dash-page-header__nav,.overview-today) {flex:0 0 auto!important;min-height:40px}
+body.theme-app .maison-app header.salon-editorial-header :is(.dash-page-header__copy,.management-hero-copy,.reception-desk-header__copy,.maison-unified-header__copy,.editorial-calendar-heading__copy){overflow-wrap:anywhere}
+@media(min-width:1200px){
+ body.theme-app .maison-app .dashboard-overview:has(>.salon-editorial-header--overview){gap:9px}
+ body.theme-app .maison-app header.salon-editorial-header.salon-editorial-header {min-height:124px!important}
+}
+@media(max-width:1199px){
+ body.theme-app .maison-app header.salon-editorial-header.salon-editorial-header {grid-template-columns:minmax(0,1fr) minmax(0,38%);min-height:104px!important;padding:10px 12px!important}
+ body.theme-app .maison-app header.salon-editorial-header .salon-editorial-art {height:88px;background-size:auto 110%}
+ body.theme-app .maison-app header.salon-editorial-header :is(.dash-page-header__dates,.rc-header-actions,.maison-unified-header__actions,.editorial-calendar-heading__actions) {grid-column:1/-1;grid-row:2;justify-content:flex-start}
+ body.theme-app .maison-app header.salon-editorial-header .dash-page-header__dates {justify-self:start}
+}
+@media(max-width:599px){
+ body.theme-app .maison-app header.salon-editorial-header.salon-editorial-header {gap:6px!important;padding:10px!important}
+ body.theme-app .maison-app header.salon-editorial-header .salon-editorial-art {height:64px;background-size:contain}
+ body.theme-app .maison-app header.salon-editorial-header :is(.dash-page-header__title,.reception-desk-header__title,.maison-page-title,.appt-month-page-head__title){font-size:18px!important}
+ body.theme-app .maison-app header.salon-editorial-header :is(.dash-page-header__subtitle,.management-hero-copy p,.reception-desk-header__copy p,.maison-page-subtitle,.editorial-calendar-heading__copy p){font-size:11px!important}
+}
+}
+
+/* Overview date navigation follows the specialist calendar's petal controls.
+   Keep the existing day picker and GET parameters; only the presentation changes. */
+@media screen {
+body.theme-app .maison-app header.salon-editorial-header--overview .dash-page-header__dates {
+ background:transparent!important;border:0!important;box-shadow:none!important;
+ padding:0!important;border-radius:0!important;gap:7px!important;flex-wrap:nowrap!important;
+}
+body.theme-app .maison-app header.salon-editorial-header--overview .overview-today {display:none!important}
+body.theme-app .maison-app header.salon-editorial-header--overview .dash-page-header__nav {
+ display:grid!important;place-items:center;width:36px!important;height:36px!important;
+ min-width:36px!important;min-height:36px!important;padding:0!important;flex:none!important;
+ border-radius:50%!important;background:#fff9f6!important;border:1px solid #ead4cb!important;
+ color:#65413f!important;box-shadow:0 2px 5px #79534c0a!important;
+}
+body.theme-app .maison-app header.salon-editorial-header--overview .dash-page-header__nav:hover {background:#f3e4e0!important;border-color:#d6bcb5!important}
+body.theme-app .maison-app header.salon-editorial-header--overview .dash-page-header__jalali-form .jalali-date__inline-trigger {
+ display:flex!important;align-items:center;justify-content:center;gap:4px!important;
+ background:transparent!important;border:0!important;box-shadow:none!important;
+ padding:4px 0!important;color:#65413f!important;font-size:16px!important;font-weight:800!important;
+}
+body.theme-app .maison-app header.salon-editorial-header--overview .jalali-date__inline-trigger-icon {display:none!important}
+body.theme-app .maison-app header.salon-editorial-header--overview .jalali-date__inline-trigger::before,
+body.theme-app .maison-app header.salon-editorial-header--overview .jalali-date__inline-trigger::after {
+ content:"";display:block;width:16px;height:23px;flex:none;
+ background:url('../icons/calendar-petal.svg') center/contain no-repeat;opacity:.85;
+}
+body.theme-app .maison-app header.salon-editorial-header--overview .jalali-date__inline-trigger::before {transform:scaleX(-1)}
+body.theme-app .maison-app header.salon-editorial-header--overview :is(.dash-page-header__nav,.jalali-date__inline-trigger):focus-visible {outline:2px solid #986f68;outline-offset:3px}
+@media(max-width:599px){
+ body.theme-app .maison-app header.salon-editorial-header--overview .dash-page-header__dates {justify-self:center;gap:5px!important}
+ body.theme-app .maison-app header.salon-editorial-header--overview .dash-page-header__nav {width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}
+ body.theme-app .maison-app header.salon-editorial-header--overview .dash-page-header__jalali-form .jalali-date__inline-trigger {min-height:44px;font-size:15px!important}
+}
+}
+
+/* Team overview: match the specialist workspace's plain date in the subtitle.
+   Keep report date navigation outside the hero, in the KPI section. */
+@media screen {
+body.theme-app .maison-app header.salon-editorial-header--team-overview .dash-page-header__subtitle {
+ color:#79564a!important;font-size:12px!important;line-height:1.5!important;margin:5px 0 0!important;font-weight:400!important;
+}
+body.theme-app .maison-app .overview-team-heading {align-items:center;gap:8px;margin-bottom:8px}
+body.theme-app .maison-app .overview-team-period {font-size:11px;color:#79564a;line-height:1.5}
+body.theme-app .maison-app .overview-team-day-filter {min-width:0;max-width:100%;position:relative;z-index:5}
+body.theme-app .maison-app .overview-team-day-filter .dash-page-header__dates {
+ display:flex!important;align-items:center;justify-content:center!important;flex-wrap:nowrap!important;
+ width:max-content!important;max-width:100%;margin:0!important;padding:0!important;gap:5px!important;
+ border:0!important;background:none!important;box-shadow:none!important;
+}
+body.theme-app .maison-app .overview-team-day-filter .dash-page-header__nav {
+ display:grid!important;place-items:center;flex:none!important;width:32px!important;height:32px!important;
+ min-width:32px!important;min-height:32px!important;padding:0!important;border-radius:50%!important;
+ border:1px solid #ead4cb!important;background:#fff9f6!important;color:#65413f!important;box-shadow:none!important;
+}
+body.theme-app .maison-app .overview-team-day-filter .dash-page-header__jalali-form {flex:0 1 auto!important;margin:0!important;width:auto!important;min-width:0}
+body.theme-app .maison-app .overview-team-day-filter .jalali-date--inline {width:auto!important}
+body.theme-app .maison-app .overview-team-day-filter .jalali-date__inline-trigger {
+ display:flex!important;align-items:center;justify-content:center;gap:5px!important;width:auto!important;
+ min-height:34px!important;padding:4px 8px!important;border:1px solid #ead4cb!important;border-radius:9px!important;
+ background:#fffaf7!important;color:#65413f!important;box-shadow:none!important;white-space:nowrap;
+}
+body.theme-app .maison-app .overview-team-day-filter .jalali-date__inline-trigger-label {color:#65413f!important;font-size:12px!important;font-weight:650!important}
+body.theme-app .maison-app .overview-team-day-filter :is(.dash-page-header__nav,.jalali-date__inline-trigger):focus-visible {outline:2px solid #986f68;outline-offset:2px}
+@media(max-width:599px){
+ body.theme-app .maison-app header.salon-editorial-header--team-overview .dash-page-header__subtitle {font-size:11px!important}
+ body.theme-app .maison-app .overview-team-day-filter .dash-page-header__nav {width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}
+ body.theme-app .maison-app .overview-team-day-filter .jalali-date__inline-trigger {min-height:44px!important}
+}
+}
+
+/* Management hero: use the same centered artwork track as the team overview. */
+@media screen {
+body.theme-app .maison-app.luna-management-shell header.salon-editorial-header--management.salon-editorial-header {
+ grid-template-columns:minmax(0,1fr) minmax(0,35%) minmax(0,30%)!important;
+}
+body.theme-app .maison-app.luna-management-shell header.salon-editorial-header--management .management-hero-content {
+ display:flex!important;align-items:center!important;gap:8px!important;width:auto!important;min-width:0;
+}
+body.theme-app .maison-app.luna-management-shell header.salon-editorial-header--management .management-hero-copy {
+ border:0!important;padding:0!important;max-width:none!important;min-width:0;
+}
+body.theme-app .maison-app.luna-management-shell header.salon-editorial-header--management .management-hero-emblem {
+ display:grid!important;place-items:center;flex:none;width:24px!important;height:24px!important;
+ border:0!important;background:none!important;box-shadow:none!important;
+}
+body.theme-app .maison-app.luna-management-shell header.salon-editorial-header--management .management-hero-emblem svg {
+ width:24px!important;height:24px!important;
+}
+body.theme-app .maison-app.luna-management-shell header.salon-editorial-header--management .salon-editorial-art {
+ grid-column:2;justify-self:center;background-size:auto 110%;height:110px;
+}
+body.theme-app .maison-app.luna-management-shell .dashboard-mgmt-page {gap:12px}
+@media(max-width:1199px){
+ body.theme-app .maison-app.luna-management-shell header.salon-editorial-header--management.salon-editorial-header {
+ grid-template-columns:minmax(0,1fr) minmax(0,40%)!important;
+ }
+ body.theme-app .maison-app.luna-management-shell header.salon-editorial-header--management .salon-editorial-art {height:88px;background-size:contain}
+}
+@media(max-width:599px){
+ body.theme-app .maison-app.luna-management-shell header.salon-editorial-header--management .salon-editorial-art {height:64px}
+ body.theme-app .maison-app.luna-management-shell header.salon-editorial-header--management .management-hero-content {gap:6px!important}
+}
+}

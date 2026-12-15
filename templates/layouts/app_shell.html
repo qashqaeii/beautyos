@@ -51,6 +51,7 @@
       </div>
       {% if active_membership.role == 'specialist' and request.resolver_match.url_name != 'specialist_workspace' %}<span class="sp-editorial-art" aria-hidden="true"></span>{% endif %}
       {% if active_membership.role == 'receptionist' %}{% block receptionist_header_art %}{% endblock %}{% endif %}
+      {% block salon_header_art %}{% endblock %}
       <div class="maison-unified-header__actions sm-header-actions">
         <div class="maison-page-actions sm-header-action-rail">
           {% block page_actions %}{% endblock %}
@@ -78,7 +79,7 @@
   {% block app_overlays %}{% endblock %}
 </div>
 <style>[x-cloak]{display:none!important}</style>
-<script defer src="{% static 'js/workspace-navigation.js' %}?v=10"></script>
+<script defer src="{% static 'js/workspace-navigation.js' %}?v=11"></script>
 <script>
   document.addEventListener("DOMContentLoaded", function () {
     if (window.beautyosInitIcons) window.beautyosInitIcons();

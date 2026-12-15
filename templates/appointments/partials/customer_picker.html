@@ -6,21 +6,14 @@
   data-appt-customer-picker
   x-data="appointmentCustomerPicker(JSON.parse(document.getElementById('appt-customer-picker-config').textContent))"
   @keydown="onKeydown($event)"
+  @click.outside="closeSearch()"
 >
-  <div class="appt-booking-section__head">
-    <h2 class="appt-booking-section__title !mb-0">مشتری</h2>
-    {% if perms_customer_create %}
-    <button
-      type="button"
-      class="appt-customer-picker__pick-existing{% if picker_initial_mode == 'search' %} hidden{% endif %}"
-      :class="{ hidden: !canCreateCustomer || mode === 'search' }"
-      @click="openSearch()"
-    >
-      انتخاب مشتری موجود
-    </button>
-    {% endif %}
+  {% if perms_customer_create and perms_customer_search %}
+  <div class="booking-customer-mode" role="group" aria-label="نوع مشتری">
+    <button type="button" :class="mode !== 'new' ? 'btn-primary' : 'btn-secondary'" :aria-pressed="mode !== 'new'" @click="if(mode === 'new') openSearch()"><i data-lucide="users" aria-hidden="true"></i>مشتری موجود</button>
+    <button type="button" :class="mode === 'new' ? 'btn-primary' : 'btn-secondary'" :aria-pressed="mode === 'new'" @click="if(mode !== 'new') openNew()"><i data-lucide="user-plus" aria-hidden="true"></i>مشتری جدید</button>
   </div>
-
+  {% endif %}
   <input type="hidden" name="customer" x-ref="customerHidden" :value="customerId" />
   <input type="hidden" name="new_customer_mode" :value="isNewCustomerSubmit() ? 'on' : ''" />
   <input type="hidden" name="customer_search" :value="query" />
@@ -53,6 +46,7 @@
     data-panel="search"
   >
     <label class="mb-1 block text-sm" for="id_customer_search">{% if request.membership.role == "specialist" %}نام مشتریان من یا شماره موبایل{% else %}جست‌وجو با نام یا شماره{% endif %}</label>
+    <div class="booking-search-anchor" @focusout="if(!$el.contains($event.relatedTarget)) closeSearch()">
     <input
       type="search"
       id="id_customer_search"
@@ -65,9 +59,11 @@
       x-model="query"
       @input="onInput()"
       @focus="onFocusSearch()"
+      @click="if(!open) onFocusSearch()"
       placeholder="نام، نام خانوادگی یا شماره موبایل"
     />
-    <div class="bo-picker-hint" x-show="open" x-cloak><span x-text="query.trim() ? 'نتایج جست‌وجو' : 'مشتریان اخیر'"></span><small x-show="loading">در حال جست‌وجو…</small></div>
+    <div class="booking-search-dropdown" x-show="open && query.trim().length > 0" x-cloak>
+    <div class="bo-picker-hint"><span>نتایج جست‌وجو</span><small x-show="loading">در حال جست‌وجو…</small></div>
     <ul
       class="appt-customer-picker__list"
       role="listbox"
@@ -75,7 +71,7 @@
       x-cloak
       @mousedown.prevent
     >
-      <template x-for="(item, index) in results" :key="item.id">
+      <template x-for="(item, index) in results.slice(0, 3)" :key="item.id">
         <li>
           <button
             type="button"
@@ -90,17 +86,9 @@
         </li>
       </template>
     </ul>
-    <p class="bo-picker-empty" x-show="open && !loading && !results.length" x-cloak x-text="searchError ? 'جست‌وجو ناموفق بود؛ دوباره تلاش کنید.' : query.trim() ? 'مشتری پیدا نشد.' : 'هنوز مشتری اخیری ندارید.'"></p>
-    <button type="button" class="bo-picker-more" x-show="open && hasMore" x-cloak @click="loadMore()" :disabled="loading">نمایش مشتریان بیشتر</button>
-    {% if perms_customer_create %}
-    <button
-      type="button"
-      class="appt-customer-picker__back mt-2 text-xs font-medium text-ink-secondary"
-      @click="openNew()"
-    >
-      + ثبت مشتری جدید
-    </button>
-    {% endif %}
+    <p class="bo-picker-empty" x-show="open && !loading && !results.length" x-cloak x-text="searchError ? 'جست‌وجو ناموفق بود؛ دوباره تلاش کنید.' : 'مشتری پیدا نشد.'"></p>
+    </div>
+    </div>
   </div>
 
   {% if perms_customer_create %}
@@ -109,61 +97,19 @@
     :class="{ hidden: mode !== 'new' }"
     data-panel="new"
   >
-    <p class="bo-picker-hint">مشتری همراه با ثبت موفق نوبت ذخیره می‌شود.</p>
-    <div class="appt-customer-picker__name-grid">
-      <div>
-        <label class="mb-1 block text-sm" for="id_new_customer_first_name">نام</label>
-        <input
-          type="text"
-          name="new_customer_first_name"
-          id="id_new_customer_first_name"
-          x-ref="firstName"
-          class="input-field"
-          autocomplete="off"
-          value="{{ form.new_customer_first_name.value|default:'' }}"
-          x-model="firstName"
-          :disabled="mode !== 'new'"
-        />
-        {% if form.new_customer_first_name.errors %}
-        <p class="mt-1 text-xs text-coral">{{ form.new_customer_first_name.errors.0 }}</p>
-        {% endif %}
+    <div class="booking-flat-pair">
+      <div class="customer-form-field">
+        <label class="field-label" for="id_new_customer_full_name">نام و نام خانوادگی</label>
+        <input type="text" name="new_customer_full_name" id="id_new_customer_full_name" x-ref="fullName" class="input-field" autocomplete="name" maxlength="121" placeholder="نام کامل مشتری" value="{{ form.new_customer_full_name.value|default:'' }}" x-model="fullName" :disabled="mode !== 'new'">
+        {{ form.new_customer_full_name.errors }}{{ form.new_customer_first_name.errors }}{{ form.new_customer_last_name.errors }}
       </div>
-      <div>
-        <label class="mb-1 block text-sm" for="id_new_customer_last_name">نام خانوادگی</label>
-        <input
-          type="text"
-          name="new_customer_last_name"
-          id="id_new_customer_last_name"
-          class="input-field"
-          autocomplete="off"
-          value="{{ form.new_customer_last_name.value|default:'' }}"
-          x-model="lastName"
-          :disabled="mode !== 'new'"
-        />
-        {% if form.new_customer_last_name.errors %}
-        <p class="mt-1 text-xs text-coral">{{ form.new_customer_last_name.errors.0 }}</p>
-        {% endif %}
+      <div class="customer-form-field">
+        <label class="field-label" for="id_new_customer_phone">شماره تماس</label>
+        <input type="tel" name="new_customer_phone" id="id_new_customer_phone" class="input-field input-field--tel" dir="ltr" inputmode="tel" autocomplete="tel" placeholder="۰۹۱۲۱۲۳۴۵۶۷" value="{{ form.new_customer_phone.value|default:'' }}" x-model="newPhone" :disabled="mode !== 'new'" @blur="checkPhoneDuplicate()">
+        {{ form.new_customer_phone.errors }}
       </div>
     </div>
-    <div class="mt-3">
-      <label class="mb-1 block text-sm" for="id_new_customer_phone">شماره تماس</label>
-      <input
-        type="tel"
-        name="new_customer_phone"
-        id="id_new_customer_phone"
-        class="input-field input-field--tel"
-        dir="ltr"
-        inputmode="tel"
-        autocomplete="tel"
-        value="{{ form.new_customer_phone.value|default:'' }}"
-        x-model="newPhone"
-          :disabled="mode !== 'new'"
-        @blur="checkPhoneDuplicate()"
-      />
-      {% if form.new_customer_phone.errors %}
-      <p class="mt-1 text-xs text-coral">{{ form.new_customer_phone.errors.0 }}</p>
-      {% endif %}
-    </div>
+    <p class="booking-customer-hint">مشتری همراه با ثبت موفق نوبت ذخیره می‌شود.</p>
     <div class="appt-customer-picker__duplicate hidden" :class="{ hidden: !duplicateMatch }" data-panel="duplicate">
       <p class="text-xs text-ink-secondary">
         این شماره قبلاً ثبت شده:

@@ -51,6 +51,7 @@ def _on_leave(staff: StaffProfile, day: date) -> bool:
         staff=staff,
         start_date__lte=day,
         end_date__gte=day,
+        start_time__isnull=True,
     ).exists()
 
 
@@ -158,6 +159,10 @@ def _column_segments(
         if a.staff_id == staff.pk and a.status in OCCUPYING_STATUSES
     ]
     staff_appts.sort(key=lambda a: a.start_at)
+    hourly = StaffTimeOff.objects.filter(staff=staff, start_date=day, end_date=day, start_time__isnull=False)
+    events = [(max(work_start, _minutes_since_midnight(timezone.localtime(a.start_at).time())), min(work_end, _minutes_since_midnight(timezone.localtime(a.end_at).time())), a) for a in staff_appts]
+    events.extend((max(work_start, _minutes_since_midnight(off.start_time)), min(work_end, _minutes_since_midnight(off.end_time)), None) for off in hourly)
+    events.sort(key=lambda event: (event[0], event[2] is None))
 
     tz = timezone.get_current_timezone()
     cursor_min = work_start
@@ -189,21 +194,17 @@ def _column_segments(
             )
         )
 
-    for appt in staff_appts:
-        local_start = timezone.localtime(appt.start_at)
-        local_end = timezone.localtime(appt.end_at)
-        appt_start = local_start.hour * 60 + local_start.minute
-        appt_end = local_end.hour * 60 + local_end.minute
-        appt_start = max(appt_start, work_start)
-        appt_end = min(appt_end, work_end)
+    for appt_start, appt_end, appt in events:
         if appt_end <= appt_start:
             continue
-
         if appt_start > cursor_min:
             add_free(cursor_min, appt_start)
-
         row_start = _row_for_local_minutes(appt_start, grid_start_min)
         row_span = _row_span(appt_start, appt_end)
+        if appt is None:
+            segments.append(GridSegment(type="leave", row_start=row_start, row_span=row_span, label="مرخصی ساعتی"))
+            cursor_min = max(cursor_min, appt_end)
+            continue
         is_match = selected_service_id is None or appt.service_id == selected_service_id
 
         if selected_service_id and not is_match:

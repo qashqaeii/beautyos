@@ -4,17 +4,21 @@
 {% block workspace_header %}{% endblock %}
 {% block mobile_header %}{% endblock %}
 {% block extra_head %}<script defer src="{% static 'js/time24-input.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>{% endblock %}
+{% block page_styles_after_suite %}
+<link rel="stylesheet" href="{% static 'css/specialist-workspace.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-editorial3">
+<link rel="stylesheet" href="{% static 'css/staff-hours-editorial.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-1">
+{% endblock %}
 {% block content %}
-<div class="staff-hours-page hours-workspace hours-workspace--editorial">
-  <header class="hours-head">
-    <div class="hours-head__identity"><span class="hours-emblem"><i data-lucide="clock" aria-hidden="true"></i></span><div><h1>ساعات کاری</h1><p>{{ profile.full_display_name }}{% if profile.title %} · {{ profile.title }}{% endif %}</p></div></div>
-    <a class="btn-secondary hours-back" href="{% url 'staff:detail' pk=profile.pk %}"><i data-lucide="arrow-right" aria-hidden="true"></i>پروفایل متخصص</a>
+<div class="staff-hours-page hours-workspace hours-workspace--editorial hours-workspace--unified">
+  <header class="hours-head salon-editorial-header salon-editorial-header--staff-hours">
+    <div class="hours-head__identity"><div class="maison-unified-header__copy"><h1 class="maison-page-title">ساعات کاری</h1><p class="maison-page-subtitle">{{ profile.full_display_name }}{% if profile.title %} · {{ profile.title }}{% endif %}</p></div></div>
+    <a class="btn-secondary hours-back" href="{% url 'staff:detail' pk=profile.pk %}"><i data-lucide="arrow-right" aria-hidden="true"></i>بازگشت به پروفایل</a>
   </header>
   {% if messages %}<div class="hours-messages">{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}</div>{% endif %}
-  <section class="hours-summary" aria-label="خلاصه برنامه هفتگی">
-    <div><span class="hours-summary-icon is-work"><i data-lucide="calendar-check" aria-hidden="true"></i></span><span>روز کاری</span><strong>{{ work_days|fa_num }}</strong></div>
-    <div><span class="hours-summary-icon"><i data-lucide="calendar-off" aria-hidden="true"></i></span><span>روز تعطیل</span><strong>{{ closed_days|fa_num }}</strong></div>
-    <div><span class="hours-summary-icon is-neutral"><i data-lucide="calendar-clock" aria-hidden="true"></i></span><span>تنظیم نشده</span><strong>{{ unconfigured_days|fa_num }}</strong></div>
+  <section class="hours-summary sw-kpis" aria-label="خلاصه برنامه هفتگی">
+    <div class="maison-panel sw-kpi"><div><small>روز کاری</small><strong>{{ work_days|fa_num }}</strong></div><i data-lucide="calendar-check" aria-hidden="true"></i></div>
+    <div class="maison-panel sw-kpi"><div><small>روز تعطیل</small><strong>{{ closed_days|fa_num }}</strong></div><i data-lucide="calendar-off" aria-hidden="true"></i></div>
+    <div class="maison-panel sw-kpi"><div><small>تنظیم نشده</small><strong>{{ unconfigured_days|fa_num }}</strong></div><i data-lucide="calendar-clock" aria-hidden="true"></i></div>
   </section>
   <div class="hours-layout">
     <section class="staff-hours-surface" aria-labelledby="hours-schedule-title">
@@ -46,7 +50,7 @@
         {{ form.reference_date.as_hidden }}
         {% if form.non_field_errors %}<div role="alert" class="hours-errors">{{ form.non_field_errors }}</div>{% endif %}
         {{ form.weekday.errors }}{{ form.reference_date.errors }}
-        <label class="hours-closed-switch"><span><strong>این روز تعطیل است</strong><small>عدم پذیرش نوبت در این روز هفته</small></span>{{ form.is_closed }}<i aria-hidden="true"></i></label>
+        <label class="hours-closed-switch"><span><strong>این روز تعطیل است</strong><small>عدم حضور در این روز هفته</small></span>{{ form.is_closed }}<i aria-hidden="true"></i></label>
         {{ form.is_closed.errors }}
         <div class="staff-hours-form__grid staff-hours-time-stack" data-time-stack>
           <div class="staff-hours-field"><label class="field-label" for="{{ form.start_time.id_for_label }}">{{ form.start_time.label }}</label>{{ form.start_time }}{{ form.start_time.errors }}</div>
@@ -63,6 +67,8 @@ document.addEventListener("DOMContentLoaded", function () {
   const form = document.querySelector("[data-staff-hours-form]");
   if (!form) return;
   const closed = form.querySelector('[name="is_closed"]');
+  form.querySelector('[name="start_time"]').placeholder = "۰۹:۰۰";
+  form.querySelector('[name="end_time"]').placeholder = "۱۸:۰۰";
   function sync() {
     form.querySelectorAll(".input-field--time24").forEach(el => { el.disabled = closed.checked; });
     form.querySelector("[data-time-stack]").classList.toggle("staff-hours-time-stack--disabled", closed.checked);

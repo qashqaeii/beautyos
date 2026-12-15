@@ -1,0 +1,68 @@
+/* Shared editable Jalali control. Loaded after page and role styles.
+   Only paired input/calendar controls: preserve minimal fields, inline day
+   triggers, the calendar popover, and the existing Alpine date behavior. */
+body .jalali-date[data-jalali-date] > .jalali-date__control:has(> .jalali-date__calendar-btn) {
+  --jd-control-height:44px;
+  --jd-control-border:var(--color-border,#dcc7bd);
+  --jd-control-ink:var(--color-text-primary,#65413f);
+  --jd-control-surface:var(--color-surface,#fffaf7);
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  direction:rtl;gap:0!important;box-sizing:border-box;
+  width:100%;min-width:0;max-width:100%;height:auto!important;min-height:var(--jd-control-height)!important;
+  padding:0!important;border:1px solid var(--jd-control-border)!important;
+  border-radius:10px!important;background:var(--jd-control-surface)!important;box-shadow:none!important;
+  overflow:visible!important;
+}
+body .jalali-date[data-jalali-date].jalali-date--compact > .jalali-date__control:has(> .jalali-date__calendar-btn) {
+  --jd-control-height:36px;
+}
+body .jalali-date[data-jalali-date] > .jalali-date__control:has(> .jalali-date__calendar-btn) > input.jalali-date__display {
+  order:2;display:block!important;flex:1 1 0%!important;box-sizing:border-box;
+  width:100%!important;min-width:0!important;max-width:none!important;
+  height:calc(var(--jd-control-height) - 2px)!important;min-height:0!important;
+  padding:0 8px!important;margin:0!important;
+  border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+  outline:none!important;color:var(--jd-control-ink)!important;
+  font-family:inherit!important;font-size:13px!important;font-weight:500!important;
+  font-variant-numeric:tabular-nums;letter-spacing:normal!important;
+  text-align:center!important;line-height:normal!important;
+}
+body .jalali-date[data-jalali-date] > .jalali-date__control:has(> .jalali-date__calendar-btn) > button.jalali-date__calendar-btn {
+  order:1;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 36px!important;width:36px!important;min-width:36px!important;max-width:36px!important;
+  height:calc(var(--jd-control-height) - 2px)!important;min-height:0!important;
+  padding:0!important;margin:0!important;border:0!important;border-radius:9px!important;
+  background:transparent!important;box-shadow:none!important;
+  color:var(--color-primary,#987369)!important;cursor:pointer;
+}
+body .jalali-date[data-jalali-date] > .jalali-date__control > .jalali-date__calendar-btn :is(svg,i,.jalali-date__calendar-icon) {
+  width:18px!important;height:18px!important;flex:none;pointer-events:none;
+}
+body .jalali-date[data-jalali-date] > .jalali-date__control:has(> .jalali-date__calendar-btn):focus-within {
+  border-color:var(--color-primary,#987369)!important;
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--color-primary,#987369) 18%,transparent)!important;
+}
+body .jalali-date[data-jalali-date] > .jalali-date__control > .jalali-date__calendar-btn:hover:not(:disabled) {
+  background:color-mix(in srgb,var(--color-primary,#987369) 8%,transparent)!important;
+}
+body .jalali-date[data-jalali-date] > .jalali-date__control > .jalali-date__calendar-btn:focus-visible {
+  outline:2px solid var(--color-primary,#987369)!important;outline-offset:-3px;
+}
+body .jalali-date[data-jalali-date] > .jalali-date__control:has(> input:disabled) {opacity:.65}
+body .jalali-date[data-jalali-date] > .jalali-date__control > .jalali-date__calendar-btn:disabled {cursor:default}
+@media(max-width:760px){
+ body .jalali-date[data-jalali-date] > .jalali-date__control:has(> .jalali-date__calendar-btn),
+ body .jalali-date[data-jalali-date].jalali-date--compact > .jalali-date__control:has(> .jalali-date__calendar-btn) {--jd-control-height:46px}
+ body .jalali-date[data-jalali-date] > .jalali-date__control:has(> .jalali-date__calendar-btn) > input.jalali-date__display {font-size:16px!important;padding-inline:4px!important}
+ body .jalali-date[data-jalali-date] > .jalali-date__control:has(> .jalali-date__calendar-btn) > button.jalali-date__calendar-btn {flex-basis:44px!important;width:44px!important;min-width:44px!important;max-width:44px!important}
+}
+
+/* Compact full-month calendar: keep header, six possible weeks and footer visible. */
+body .jalali-date__popover--portal.jalali-date__popover--compact{padding:8px;gap:4px}
+body .jalali-date__popover--compact .jalali-date__grid{gap:2px}
+body .jalali-date__popover--compact .jalali-date__day{min-height:28px;height:28px;padding:0;line-height:1.2}
+body .jalali-date__popover--compact .jalali-date__weekdays{margin-block:2px}
+body .jalali-date__popover--compact .jalali-date__period-control{min-height:34px;height:34px}
+body .jalali-date__popover--compact .jalali-date__popover-foot{margin-top:4px;padding-top:5px}
+body .jalali-date__popover--compact .jalali-date__popover-foot button{min-height:32px;height:32px;padding-block:4px}
+@media(max-height:440px){body .jalali-date__popover--compact .jalali-date__day{min-height:24px;height:24px}body .jalali-date__popover--compact .jalali-date__period-control{min-height:30px;height:30px}}

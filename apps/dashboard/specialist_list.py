@@ -23,6 +23,7 @@ def _on_leave(staff: StaffProfile, day: date) -> bool:
         staff=staff,
         start_date__lte=day,
         end_date__gte=day,
+        start_time__isnull=True,
     ).exists()
 
 
