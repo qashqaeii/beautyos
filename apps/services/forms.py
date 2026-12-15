@@ -46,7 +46,7 @@ class ServiceCategoryForm(PersianModelForm):
         model = ServiceCategory
         fields = ["name", "sort_order", "is_active"]
         widgets = {
-            "name": forms.TextInput(attrs={"class": "input-field"}),
+            "name": forms.TextInput(attrs={"class": "input-field", "autocomplete": "off"}),
             "sort_order": forms.NumberInput(attrs={"class": "input-field"}),
         }
 
@@ -65,7 +65,7 @@ class ServiceCreateForm(PersianModelForm):
             "image",
         ]
         widgets = {
-            "name": forms.TextInput(attrs={"class": "input-field"}),
+            "name": forms.TextInput(attrs={"class": "input-field", "autocomplete": "off"}),
             "description": forms.Textarea(attrs={"class": "input-field", "rows": 3}),
             "revisit_days": forms.NumberInput(attrs={"class":"input-field","min":1,"max":365}),
             "price_toman": TomanAmountWidget(attrs={"data-show-zero": "true"}),
@@ -106,7 +106,7 @@ class ServiceForm(PersianModelForm):
             "image",
         ]
         widgets = {
-            "name": forms.TextInput(attrs={"class": "input-field"}),
+            "name": forms.TextInput(attrs={"class": "input-field", "autocomplete": "off"}),
             "description": forms.Textarea(attrs={"class": "input-field", "rows": 3}),
             "duration_minutes": forms.NumberInput(attrs={"class": "input-field"}),
             "revisit_days": forms.NumberInput(attrs={"class":"input-field","min":1,"max":365}),
