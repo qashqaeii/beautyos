@@ -1,6 +1,7 @@
 from datetime import timedelta
 
-from django.db.models import Q
+from django.db.models import Q, Value, F
+from django.db.models.functions import Replace
 from django.utils import timezone
 
 from apps.appointments.models import Appointment
@@ -13,6 +14,32 @@ def filter_customers(salon, *, q="", segment="", tag_id=None, ordering="-created
     if q:
         from apps.customers.search import picker_match
         match, _ = picker_match(q)
+        # Normalize both stored names and input; avoid changing booking-picker semantics.
+        replacements = (("ي", "ی"), ("ى", "ی"), ("ك", "ک"), ("‌", ""), ("ـ", ""), (" ", ""))
+        name = F("full_name")
+        normalized = q
+        for old, new in replacements:
+            name = Replace(name, Value(old), Value(new))
+            normalized = normalized.replace(old, new)
+        words = q.replace("‌", " ").split()[:8]
+        name_match = Q()
+        for word in words:
+            for old, new in replacements:
+                word = word.replace(old, new)
+            if word:
+                name_match &= Q(directory_name__icontains=word)
+        qs = qs.alias(directory_name=name)
+        if normalized and name_match:
+            match |= name_match
+        digits = q.translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789"))
+        compact = "".join(ch for ch in digits if ch.isascii() and ch.isdigit())
+        if len(compact) >= 3 and all(ch in "0123456789+ -()" for ch in digits):
+            for prefix in ("0098", "98", "0"):
+                if compact.startswith(prefix + "9"):
+                    compact = compact[len(prefix):]
+                    break
+            if len(compact) >= 3:
+                match |= Q(phone__contains=compact)
         qs = qs.filter(match | Q(email__icontains=q))
 
     if tag_id:
