@@ -24,6 +24,12 @@ def eligible_members(salon):
         role__in=[SalonMembership.Role.RECEPTIONIST, SalonMembership.Role.MANAGER, SalonMembership.Role.OWNER])
 
 
+def task_members(salon):
+    return SalonMembership.objects.filter(salon=salon, is_active=True, user__is_active=True,
+        role__in=[SalonMembership.Role.RECEPTIONIST, SalonMembership.Role.MANAGER,
+                  SalonMembership.Role.OWNER, SalonMembership.Role.SUPPORT])
+
+
 def member_label(member):
     return member.user.full_name or member.user.display_phone
 
@@ -55,7 +61,7 @@ class TaskForm(forms.Form):
     def __init__(self, *args, request, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["title"].widget.attrs["placeholder"] = "مثلاً پیگیری نوبت‌های فردا"
-        self.fields["assignee"].queryset = eligible_members(request.salon).select_related("user")
+        self.fields["assignee"].queryset = task_members(request.salon).select_related("user")
         self.fields["assignee"].empty_label = "انتخاب مسئول"
         self.fields["assignee"].initial = request.membership.pk
         for field in self.fields.values():
@@ -106,7 +112,7 @@ def operations(request):
             task_form = TaskForm(request.POST, request=request)
             if task_form.is_valid():
                 with transaction.atomic():
-                    assignee = eligible_members(salon).select_for_update().filter(pk=task_form.cleaned_data["assignee"].pk).first()
+                    assignee = task_members(salon).select_for_update().filter(pk=task_form.cleaned_data["assignee"].pk).first()
                     if not assignee:
                         raise PermissionDenied
                     ReceptionTask.objects.create(salon=salon, creator=user, assignee=assignee.user,
@@ -156,7 +162,7 @@ def operations(request):
         visible_tasks = visible_tasks.filter(ReceptionTask.due_filter())
     else:
         task_status = "all"
-    assignees = eligible_members(salon).select_related("user").order_by("user__full_name", "pk")
+    assignees = task_members(salon).select_related("user").order_by("user__full_name", "pk")
     assignee = request.GET.get("assignee", "")
     if assignee.isascii() and assignee.isdigit() and len(assignee) <= 18:
         visible_tasks = visible_tasks.filter(assignee_id=int(assignee))

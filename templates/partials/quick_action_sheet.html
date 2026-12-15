@@ -38,7 +38,9 @@
       <span>ثبت دریافت</span>
     </a>
     {% endif %}
-    {% if not active_membership or active_membership.role != 'specialist' %}
+    {% if active_membership.role == 'support' %}
+<a href="{% url 'dashboard:home' %}" class="maison-sheet__action">میز کار</a>
+{% elif not active_membership or active_membership.role != 'specialist' %}
     <a href="{% url 'retention:queue' %}" class="maison-sheet__action" @click="quickSheetOpen = false">
       <i data-lucide="heart-handshake" class="h-5 w-5"></i>
       <span>صف پیگیری</span>

@@ -1,4 +1,6 @@
-{% if solo_navigation %}
+{% if active_membership.role == 'support' %}
+<a href="{% url 'dashboard:home' %}" class="nav-link nav-link-active" aria-current="page"><i data-lucide="layout-dashboard" class="beautyos-lucide beautyos-lucide--nav"></i><span class="nav-label">میز کار</span></a>
+{% elif solo_navigation %}
 {% include "partials/solo_nav.html" %}
 {% else %}
 {% if nav_overview %}

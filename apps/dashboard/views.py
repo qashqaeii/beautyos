@@ -39,6 +39,10 @@ def home(request):
     if not membership:
         return redirect("salons_onboarding:create")
 
+    if membership.role == SalonMembership.Role.SUPPORT:
+        from apps.dashboard.support_workspace import support_workspace
+        return support_workspace(request)
+
     if membership.role == SalonMembership.Role.RECEPTIONIST:
         from apps.dashboard.receptionist_workspace import render_receptionist_workspace
         return render_receptionist_workspace(request)

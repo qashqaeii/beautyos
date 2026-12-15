@@ -23,6 +23,12 @@ def salon_required(view_func):
         from apps.salons.entitlements import entitlements_for
         if membership.role != SalonMembership.Role.OWNER and entitlements_for(request.salon).is_solo:
             raise PermissionDenied("این پلن فقط برای مالک کسب‌وکار در دسترس است.")
+        # Support workers have a deliberately narrow workspace. Deny other
+        # tenant endpoints even if a legacy view lacks its own role check.
+        if membership.role == SalonMembership.Role.SUPPORT:
+            route = getattr(getattr(request, "resolver_match", None), "view_name", "")
+            if route != "dashboard:home":
+                raise PermissionDenied
         return view_func(request, *args, **kwargs)
 
     return _wrapped

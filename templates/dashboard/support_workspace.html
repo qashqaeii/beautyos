@@ -1,0 +1,29 @@
+{% extends "layouts/app_shell.html" %}
+{% load static format_tags %}
+{% block title %}میز کار نیروی خدماتی{% endblock %}
+{% block workspace_header %}{% endblock %}
+{% block content %}
+<div class="members-directory" dir="rtl">
+  <header class="members-hero salon-editorial-header">
+    <div class="members-heading"><i data-lucide="clipboard-check" aria-hidden="true"></i><div><h1>میز کار من</h1><p>{{ user.full_name }} · نیروی خدماتی · {{ today|fa_jalali }}</p></div></div>
+  </header>
+  <section class="members-kpis" aria-label="خلاصه وظایف">
+    <article><i data-lucide="list-todo" aria-hidden="true"></i><div><small>وظایف باز</small><strong>{{ open_count|fa_num }}</strong></div></article>
+    <article><i data-lucide="calendar-days" aria-hidden="true"></i><div><small>وظایف امروز</small><strong>{{ today_count|fa_num }}</strong></div></article>
+    <article><i data-lucide="circle-check" aria-hidden="true"></i><div><small>انجام‌شده امروز</small><strong>{{ done_count|fa_num }}</strong></div></article>
+  </section>
+  <section class="members-panel members-directory-panel">
+    <h2><i data-lucide="clipboard-list" aria-hidden="true"></i>وظایف من</h2>
+    <div class="members-rows">
+      {% for task in tasks %}
+      <article class="members-row">
+        <div class="members-person"><strong>{{ task.title }}</strong><small>{{ task.due_on|fa_jalali }} · {{ task.get_priority_display }}</small><small>{{ task.description }}</small></div>
+        {% if task.completed_at %}<span class="members-status">انجام شد</span>{% else %}
+        <form method="post" action="{% url 'dashboard:home' %}">{% csrf_token %}<input type="hidden" name="action" value="complete"><input type="hidden" name="task" value="{{ task.pk|stringformat:'d' }}"><button type="submit" class="members-action">ثبت انجام</button></form>{% endif %}
+      </article>
+      {% empty %}<div class="members-empty"><i data-lucide="clipboard-check" aria-hidden="true"></i><strong>وظیفه‌ای ثبت نشده است</strong><small>وظایف واگذارشده توسط مسئول سالن در این بخش نمایش داده می‌شوند.</small></div>{% endfor %}
+    </div>
+    {% if tasks.has_other_pages %}<nav class="members-pagination">{% if tasks.has_previous %}<a href="?page={{ tasks.previous_page_number }}">قبلی</a>{% endif %}<span>{{ tasks.number|fa_num }} از {{ tasks.paginator.num_pages|fa_num }}</span>{% if tasks.has_next %}<a href="?page={{ tasks.next_page_number }}">بعدی</a>{% endif %}</nav>{% endif %}
+  </section>
+</div>
+{% endblock %}

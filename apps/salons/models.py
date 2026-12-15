@@ -144,8 +144,10 @@ class SalonMembership(TimeStampedModel):
         MANAGER = "manager", "مدیر"
         RECEPTIONIST = "receptionist", "منشی"
         SPECIALIST = "specialist", "متخصص"
+        SUPPORT = "support", "نیروی خدماتی"
 
     ROLE_RANK = {
+        Role.SUPPORT: 5,
         Role.SPECIALIST: 10,
         Role.RECEPTIONIST: 20,
         Role.MANAGER: 30,

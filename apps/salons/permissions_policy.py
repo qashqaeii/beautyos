@@ -95,6 +95,7 @@ ROLE_PERMISSIONS: dict[str, set[str]] = {
         P_WAITLIST_MANAGE,
         P_PACKAGE_MANAGE,
     },
+    SalonMembership.Role.SUPPORT: set(),
     SalonMembership.Role.SPECIALIST: {
         P_APPOINTMENT_VIEW,
         P_APPOINTMENT_CREATE,
