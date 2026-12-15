@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.core.paginator import Paginator
-from django.db.models import Q
+from django.db.models import Q, F, Value, Count
+from django.db.models.functions import Replace
 from django.db.models import Max
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -9,7 +10,7 @@ from apps.salons.decorators import salon_required
 from apps.salons.models import SalonMembership
 from apps.salons.permissions import require_role
 from apps.services.forms import ServiceCategoryQuickForm, ServiceCreateForm, ServiceForm
-from apps.services.models import Service
+from apps.services.models import Service, ServiceCategory
 
 _ADVANCED_SERVICE_FIELDS = ("is_active", "is_public", "image", "duration_minutes", "sort_order", "revisit_days")
 
@@ -42,15 +43,44 @@ def _service_list_context(
     edit_new_category_name: str = "",
     edit_advanced_open: bool = False,
 ):
-    services = Service.scoped(request.salon).filter(is_deleted=False).select_related("category").order_by("sort_order","pk")
+    services = Service.scoped(request.salon).filter(is_deleted=False).select_related("category")
+    counts = services.aggregate(total=Count("pk"), active=Count("pk", filter=Q(is_active=True)), inactive=Count("pk", filter=Q(is_active=False)))
+    categories = ServiceCategory.objects.filter(salon=request.salon,is_deleted=False).order_by("sort_order","name")
+    counts["categories"] = categories.count()
     q = (request.GET.get("q") or "").strip()[:120]
+    state = request.GET.get("state","")
+    category = request.GET.get("category","")
+    view = "table" if request.GET.get("view") == "table" else "card"
+    sorts = {"default":("sort_order","pk"),"name":("name","pk"),"price":("price_toman","pk"),"price_desc":("-price_toman","pk"),"duration":("duration_minutes","pk"),"duration_desc":("-duration_minutes","pk")}
+    sort = request.GET.get("sort","default")
+    if sort not in sorts:
+        sort = "default"
     if q:
-        services = services.filter(Q(name__icontains=q)|Q(category__name__icontains=q))
-    pager = Paginator(services, 9).get_page(request.GET.get("page"))
+        replacements = (("ي","ی"),("ى","ی"),("ك","ک"),("‌",""),("ـ",""),(" ",""))
+        name, cat = F("name"), F("category__name")
+        for old,new in replacements:
+            name,cat = Replace(name,Value(old),Value(new)),Replace(cat,Value(old),Value(new))
+        services = services.alias(search_name=name,search_category=cat)
+        for word in q.replace("‌"," ").split()[:8]:
+            for old,new in replacements:
+                word=word.replace(old,new)
+            if word:
+                services=services.filter(Q(search_name__icontains=word)|Q(search_category__icontains=word))
+    if state in ("active","inactive"):
+        services=services.filter(is_active=state=="active")
+    if category=="none":
+        services=services.filter(category__isnull=True)
+    elif category.isascii() and category.isdigit() and len(category)<=18:
+        services=services.filter(category_id=int(category),category__salon=request.salon,category__is_deleted=False)
+    services=services.order_by(*sorts[sort])
+    paginator=Paginator(services,9 if view=="card" else 10)
+    pager=paginator.get_page(request.GET.get("page"))
+    page_numbers=list(paginator.get_elided_page_range(pager.number,on_each_side=1,on_ends=1))
     if form is None:
         form = ServiceCreateForm(salon=request.salon)
     return {
         "services": pager.object_list, "service_page": pager, "q": q,
+        "counts":counts,"categories":categories,"state":state,"category":category,"view":view,"sort":sort,"page_numbers":page_numbers,
         "form": form,
         "create_modal_open": create_modal_open,
         "category_panel_open": category_panel_open,

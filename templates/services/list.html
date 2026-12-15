@@ -3,11 +3,11 @@
 {% block title %}خدمات{% endblock %}
 {% block workspace_header %}{% endblock %}
 {% block page_styles_after_suite %}
-<link rel="stylesheet" href="{% static 'css/services-premium.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">
+<link rel="stylesheet" href="{% static 'css/services-premium.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-directory2">
 {% endblock %}
 {% block content %}
 <div
-  class="services-page{% if services|length >= 7 %} services-page--full-grid{% endif %}"
+  class="services-page members-directory services-directory"
   x-data="{
     createOpen: {{ create_modal_open|yesno:'true,false' }},
     editOpen: {{ edit_modal_open|default:False|yesno:'true,false' }},
@@ -15,6 +15,10 @@
     showAdvanced: {{ advanced_open|default:False|yesno:'true,false' }},
     showEditCategory: {{ edit_category_panel_open|default:False|yesno:'true,false' }},
     showEditAdvanced: {{ edit_advanced_open|default:False|yesno:'true,false' }},
+    timer:null, controller:null, busy:false, failed:false,
+    destroy(){clearTimeout(this.timer);this.controller?.abort()},
+    search(form,immediate=false){clearTimeout(this.timer);this.controller?.abort();this.busy=true;const url=new URL(form.action,location.href);url.search=new URLSearchParams(new FormData(form)).toString();if(immediate)this.load(url);else this.timer=setTimeout(()=>this.load(url),300)},
+    async load(url){clearTimeout(this.timer);this.controller?.abort();const ctrl=new AbortController();this.controller=ctrl;this.busy=true;this.failed=false;try{const response=await fetch(url,{signal:ctrl.signal,credentials:'same-origin',cache:'no-store'});if(!response.ok||response.redirected)throw Error('services');const doc=new DOMParser().parseFromString(await response.text(),'text/html');const next=doc.querySelector('.services-results');if(ctrl.signal.aborted||!this.$root.isConnected)return;if(!next)throw Error('services');this.$root.querySelector('.services-results').replaceWith(document.importNode(next,true));history.replaceState(history.state,'',url.href);window.lucide?.createIcons();window.beautyosInitIcons?.()}catch(e){if(!ctrl.signal.aborted)this.failed=true}finally{if(this.controller===ctrl){this.busy=false;this.controller=null}}},
     imageName: '',
     editImageName: '',
     closeCreate() {
@@ -39,37 +43,26 @@
   x-effect="document.documentElement.classList.toggle('app-modal-open', createOpen || editOpen)"
   @beautyos-close-create-modal.window="closeCreate()"
   @beautyos-close-edit-modal.window="closeEdit()"
+  @click="const a=$event.target.closest('.services-pagination a');if(a && !$event.ctrlKey && !$event.metaKey && !$event.shiftKey && !$event.altKey && $event.button===0){$event.preventDefault();load(new URL(a.href))}"
   @keydown.escape.window="editOpen ? closeEdit() : (createOpen && closeCreate())"
 >
-  <header class="services-hero" aria-labelledby="services-hero-title">
-    <div class="services-hero__identity">
-      <span class="services-hero__icon" aria-hidden="true"><i data-lucide="scissors"></i></span>
-      <div class="services-hero__text">
-        <h1 id="services-hero-title">خدمات سالن</h1>
-        <p>مدیریت خدمات، مدت، تعرفه و وضعیت رزرو</p>
-      </div>
-    </div>
-    <div class="services-hero__art" aria-hidden="true">
-      <img src="{% static 'images/services-catalog-hero.svg' %}?v={{ BEAUTYOS_ASSET_VERSION }}" alt="" width="820" height="300" decoding="async" fetchpriority="high">
-    </div>
-    <button type="button" class="services-hero__add" @click="createOpen = true" aria-haspopup="dialog" aria-controls="service-create-modal-title">
-      <i data-lucide="plus" aria-hidden="true"></i>
-      <span>خدمت جدید</span>
-    </button>
-  </header>
-
-  <div class="page-toolbar editorial-module-toolbar suite-filter-bar suite-filter-bar--row suite-filter-bar--split services-toolbar">
-    <form method="get" class="suite-filter-form" role="search">
-      <label class="suite-search"><i data-lucide="search" aria-hidden="true"></i><input type="search" name="q" class="input-field" value="{{ q }}" aria-label="جست‌وجوی خدمت" placeholder="نام خدمت یا دسته‌بندی"></label>
-      <button type="submit" class="btn-secondary">جست‌وجو</button>
-      {% if q %}<a class="suite-clear" href="{% url 'services:list' %}">پاک کردن</a>{% endif %}
-    </form>
-    <div class="suite-filter-bar__meta">
-      <p class="suite-filter-bar__count">{{ service_page.paginator.count|fa_num }} خدمت</p>
-
-    </div>
-  </div>
-
+  <header class="members-hero salon-editorial-header" aria-labelledby="services-hero-title"><div class="members-heading"><i data-lucide="scissors" aria-hidden="true"></i><div><h1 id="services-hero-title">خدمات سالن</h1><p>مدیریت خدمات، تعرفه‌ها و زمان‌بندی</p></div></div><button type="button" class="btn-primary" @click="createOpen=true" aria-haspopup="dialog"><i data-lucide="plus" aria-hidden="true"></i>خدمت جدید</button></header>
+<section class="members-kpis" aria-label="آمار خدمات">
+<article><i data-lucide="sparkles"></i><div><small>کل خدمات</small><strong>{{ counts.total|fa_num }}</strong></div></article>
+<article><i data-lucide="circle-check"></i><div><small>خدمات فعال</small><strong>{{ counts.active|fa_num }}</strong></div></article>
+<article><i data-lucide="circle-pause"></i><div><small>خدمات غیرفعال</small><strong>{{ counts.inactive|fa_num }}</strong></div></article>
+<article><i data-lucide="layers"></i><div><small>دسته‌بندی‌ها</small><strong>{{ counts.categories|fa_num }}</strong></div></article>
+</section>
+<section class="members-panel members-directory-panel">
+<form method="get" action="{% url 'services:list' %}" class="members-filter service-directory-filters" role="search" @submit.prevent="search($el,true)">
+<div class="members-search bo-search-control"><i data-lucide="search" aria-hidden="true"></i><input type="search" name="q" value="{{ q }}" aria-label="جست‌وجوی خدمت" placeholder="نام خدمت یا دسته‌بندی" maxlength="120" @input="!$event.isComposing && search($el.form)" @compositionend="search($el.form)"><button type="button" class="bo-search-clear" aria-label="پاک کردن جست‌وجو" @click="const input=$el.previousElementSibling;input.value='';input.focus();search(input.form,true)"><i data-lucide="x"></i></button></div>
+<div class="service-view-switch" role="group" aria-label="نوع نمایش"><label><input type="radio" name="view" value="card" {% if view == 'card' %}checked{% endif %} @change="search($el.form,true)"><i data-lucide="layout-grid"></i><span class="sr-only">کارتی</span></label><label><input type="radio" name="view" value="table" {% if view == 'table' %}checked{% endif %} @change="search($el.form,true)"><i data-lucide="list"></i><span class="sr-only">جدولی</span></label></div>
+<div class="service-filter-row">
+<select class="input-field" name="category" aria-label="دسته‌بندی" @change="search($el.form,true)"><option value="">همه دسته‌بندی‌ها</option><option value="none" {% if category == 'none' %}selected{% endif %}>بدون دسته‌بندی</option>{% for cat in categories %}<option value="{{ cat.pk|stringformat:'d' }}" {% if category == cat.pk|stringformat:'d' %}selected{% endif %}>{{ cat.name }}</option>{% endfor %}</select>
+<select class="input-field" name="state" aria-label="وضعیت" @change="search($el.form,true)"><option value="">همه وضعیت‌ها</option><option value="active" {% if state == 'active' %}selected{% endif %}>فعال</option><option value="inactive" {% if state == 'inactive' %}selected{% endif %}>غیرفعال</option></select>
+<select class="input-field" name="sort" aria-label="مرتب‌سازی" @change="search($el.form,true)"><option value="default">ترتیب پیش‌فرض</option><option value="name" {% if sort == 'name' %}selected{% endif %}>نام خدمت</option><option value="price" {% if sort == 'price' %}selected{% endif %}>کمترین تعرفه</option><option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>بیشترین تعرفه</option><option value="duration" {% if sort == 'duration' %}selected{% endif %}>کوتاه‌ترین مدت</option><option value="duration_desc" {% if sort == 'duration_desc' %}selected{% endif %}>طولانی‌ترین مدت</option></select>
+<a class="members-reset" href="{% url 'services:list' %}">پاک کردن</a><noscript><button type="submit" class="btn-secondary">جست‌وجو</button></noscript></div></form>
+<p x-cloak x-show="busy" role="status" class="members-feedback">در حال دریافت نتایج…</p><p x-cloak x-show="failed" role="alert" class="members-feedback">دریافت نتایج ناموفق بود.</p>
   {% if messages %}
   <div class="services-page__messages mb-3 space-y-2">
     {% for message in messages %}
@@ -78,33 +71,9 @@
   </div>
   {% endif %}
 
-  {% if services %}
-  <div class="suite-catalog-grid services-catalog">
-    {% for s in services %}
-    <article class="maison-service-card suite-service-card services-card">
-      <span class="services-card__icon" aria-hidden="true"><i data-lucide="sparkles"></i></span>
-      <div class="services-card__body">
-        <h3 class="services-card__name">{{ s.name }}</h3>
-        <p class="services-card__description">
-          {% if s.category %}<span>{{ s.category.name }}</span><span aria-hidden="true">·</span>{% endif %}
-          <span>{{ s.duration_minutes|fa_num }} دقیقه</span>
-          <span aria-hidden="true">·</span>
-          <span>{{ s.price_toman|fa_money }} تومان</span>
-        </p>
-        {% if s.is_active %}<span class="staff-team-badge staff-team-badge--ok">فعال</span>{% else %}<span class="staff-team-badge staff-team-badge--muted">غیرفعال</span>{% endif %}
-      </div>
-      <a href="{% url 'services:list' %}?edit={{ s.pk }}" class="btn-secondary services-card__edit">ویرایش</a>
-    </article>
-    {% endfor %}
-  </div>
-  {% else %}
-  {% if q %}<div class="suite-empty"><p>خدمتی با این عبارت یافت نشد.</p><a class="btn-secondary" href="{% url 'services:list' %}">پاک کردن جست‌وجو</a></div>{% else %}
-  {% url 'services:list' as list_url %}
-  {% include "partials/empty_state.html" with icon="scissors" title="خدمات سالن هنوز تعریف نشده‌اند" description="خدمات را اضافه کنید تا در رزرو و صفحه عمومی نمایش داده شوند." cta_url=list_url|add:"?create=1" cta_label="افزودن خدمت" %}
-  {% endif %}
-  {% endif %}
-  <div class="services-pagination">{% include "partials/suite_pagination.html" with pager=service_page %}</div>
-
+<div class="services-results" :aria-busy="busy.toString()">
+{% include "services/partials/directory_results.html" %}
+</div></section>
   {% include "services/partials/service_create_modal.html" %}
   {% include "services/partials/service_edit_modal.html" %}
 </div>
