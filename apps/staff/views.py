@@ -97,7 +97,7 @@ def _staff_list_context(
     has_salon_services = form.fields["specialty"].queryset.exists()
     from apps.salons.entitlements import entitlements_for
     solo = entitlements_for(salon).is_solo
-    owner_profile = StaffProfile.scoped(salon).filter(membership=membership, is_deleted=False).first() if membership and membership.role == SalonMembership.Role.OWNER else None
+    owner_profile = next((s for s in staff if s.membership_id == membership.pk), None) if membership and membership.role == SalonMembership.Role.OWNER else None
     return {
         "can_activate_owner": bool(membership and membership.role == SalonMembership.Role.OWNER and membership.is_active and (not owner_profile or not owner_profile.is_active)),
         "owner_work_profile": owner_profile,
