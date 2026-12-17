@@ -68,7 +68,7 @@ def solo_insights_context(request):
     finance_rows = [{"label":label,"metric":financial["metrics"][key]} for key,label in finance_labels.items()]
     periods = [("7","۷ روز اخیر"),("30","۳۰ روز اخیر"),("month","ماه شمسی تا دیروز")]
     return {
-        "periods":periods,"finance_rows":finance_rows,
+        "periods":periods,"finance_rows":finance_rows,"has_customer_segments":segment_total > 0,
         "period":period,"first":first,"last":last,"performance":performance,
         "financial":financial,"customers":customers,"segments":segments,
         "capacity":capacity,"capacity_ready":bool(profile),"guests":guests,
