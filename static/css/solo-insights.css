@@ -117,3 +117,9 @@
 .luna-overview-shell .solo-insights .bi-hero{direction:rtl;justify-content:space-between}
 .luna-overview-shell .solo-insights .bi-hero .bi-hero-back{flex:0 0 auto!important;width:max-content!important;min-width:0!important;max-width:100%;margin-inline-start:auto;margin-inline-end:0;align-self:center;padding:8px 14px;white-space:nowrap}
 @media(max-width:640px){.luna-overview-shell .solo-insights .bi-hero .bi-hero-back{align-self:flex-end;margin-inline-start:auto}}
+
+/* Override shared editorial header columns: copy right, action at far left. */
+.luna-overview-shell .solo-insights header.bi-hero{display:grid!important;grid-template-columns:minmax(0,1fr) max-content!important;grid-template-areas:"copy back"!important;direction:rtl;align-items:center!important;justify-content:stretch!important}
+.luna-overview-shell .solo-insights header.bi-hero>.dash-page-header__copy{grid-area:copy!important;width:auto!important;min-width:0}
+.luna-overview-shell .solo-insights header.bi-hero>a.bi-hero-back{grid-area:back!important;justify-self:end!important;position:static!important;transform:none!important;margin:0!important;width:max-content!important}
+@media(max-width:640px){.luna-overview-shell .solo-insights header.bi-hero{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"copy" "back"!important}}
