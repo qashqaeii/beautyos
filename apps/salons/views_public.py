@@ -1,6 +1,7 @@
 """Salon storefronts: one branded editorial layout with tenant-safe public data."""
 import re
 from urllib.parse import urlparse
+from collections import OrderedDict
 
 from django.shortcuts import get_object_or_404, render
 
@@ -57,7 +58,16 @@ def public_landing(request, slug):
     ).order_by("display_name")[:30])
     portfolio = list(PortfolioItem.scoped(salon).filter(
         is_published=True, is_deleted=False,
-    ).order_by("-created_at")[:12])
+    ).exclude(image="").select_related("service").order_by("sort_order", "-created_at")[:120])
+    folders = OrderedDict()
+    for item in portfolio:
+        # Service identity is used as the folder key, not the editable label.
+        key = f"service-{item.service_id}" if item.service_id else f"category-{item.category.strip() or 'other'}"
+        title = item.service.name if item.service_id else (item.category.strip() or "سایر نمونه‌کارها")
+        if key not in folders:
+            folders[key] = {"key": key, "title": title, "cover": item, "items": []}
+        folders[key]["items"].append(item)
+    portfolio_folders = list(folders.values())
     hours = list(SalonWorkHours.objects.filter(salon=salon).order_by("weekday"))
     onboarding_done = SalonSettings.objects.filter(
         salon=salon, onboarding_completed_at__isnull=False,
@@ -74,6 +84,7 @@ def public_landing(request, slug):
         "services": services,
         "staff_list": staff,
         "portfolio": portfolio,
+        "portfolio_folders": portfolio_folders,
         "salon_hours": hours,
         "salon_phone_href": _telephone_href(salon.public_phone),
         "salon_instagram_url": _instagram_url(salon.instagram),
