@@ -37,14 +37,14 @@ def resolve_booking_locked_staff(request, salon) -> StaffProfile | None:
     if request.membership.role == SalonMembership.Role.OWNER and entitlements_for(salon).is_solo:
         from apps.staff.guest_booking import solo_booking_profiles
         profiles = solo_booking_profiles(salon, request.membership)
-        if profiles.filter(guest__isnull=False).exists():
-            raw = request.POST.get("booking_staff_locked") if request.method == "POST" else request.GET.get("staff")
-            try:
-                pk = int(raw)
-            except (TypeError, ValueError):
-                return None
-            return profiles.filter(pk=pk).first() if 0 < pk <= 2**63-1 else None
-        return profiles.filter(membership=request.membership).first()
+        # A solo owner is not locked to their own profile in the general booking
+        # modal. Only an explicit, authorized specialist deep link locks it.
+        raw = request.POST.get("booking_staff_locked") if request.method == "POST" else request.GET.get("staff")
+        try:
+            pk = int(raw)
+        except (TypeError, ValueError):
+            return None
+        return profiles.filter(pk=pk).first() if 0 < pk <= 2**63-1 else None
     raw = None
     if request.method == "POST":
         raw = (request.POST.get("booking_staff_locked") or "").strip()
