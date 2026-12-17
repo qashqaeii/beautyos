@@ -103,7 +103,7 @@
     </section>
     {% endif %}
 
-    {% if portfolio %}
+    {% if portfolio_folders %}
     <section id="portfolio" class="pub3-salon__section pub3-salon__section--alternate" aria-labelledby="salon-portfolio-title">
       <div class="pub3-salon__container">
         <header class="pub3-salon__section-head">
@@ -112,9 +112,9 @@
         <div class="pub3-folders" aria-label="دسته‌بندی نمونه‌کارها">
           {% for folder in portfolio_folders %}
           <button type="button" class="pub3-folder" data-folder="{{ forloop.counter }}" aria-controls="pub3-folder-gallery" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">
-            <img src="{{ folder.cover.image.url }}" alt="" loading="lazy" decoding="async" width="560" height="420">
+            {% if folder.cover %}<img src="{{ folder.cover.image.url }}" alt="" loading="lazy" decoding="async" width="560" height="420">{% else %}<span class="pub3-folder__empty-art" aria-hidden="true"><i data-lucide="sparkles"></i><span>BEAUTYOS</span></span>{% endif %}
             <span class="pub3-folder__shade"></span>
-            <span class="pub3-folder__meta"><strong>{{ folder.title }}</strong><small>{{ folder.items|length }} نمونه‌کار</small></span>
+            <span class="pub3-folder__meta"><strong>{{ folder.title }}</strong><small>{% if folder.items %}{{ folder.items|length }} نمونه‌کار{% else %}به‌زودی نمونه‌کارها{% endif %}</small></span>
             <span class="pub3-folder__arrow" aria-hidden="true"><i data-lucide="arrow-up-left"></i></span>
           </button>
           {% endfor %}
@@ -123,11 +123,11 @@
           {% for folder in portfolio_folders %}
           <div class="pub3-folder-gallery__group" data-folder-panel="{{ forloop.counter }}" {% if not forloop.first %}hidden{% endif %}>
             <h3>{{ folder.title }} <small>({{ folder.items|length }})</small></h3>
-            <div class="pub3-salon__portfolio">
+            {% if folder.items %}<div class="pub3-salon__portfolio">
               {% for item in folder.items %}
               <figure><a href="{{ item.image.url }}" target="_blank" rel="noopener" aria-label="مشاهده تصویر {{ item.title }}"><img src="{{ item.image.url }}" alt="{{ item.title|default:'نمونه‌کار سالن' }}" width="400" height="500" loading="lazy" decoding="async"></a>{% if item.title %}<figcaption>{{ item.title }}</figcaption>{% endif %}</figure>
               {% endfor %}
-            </div>
+            </div>{% else %}<p class="pub3-folder-gallery__empty">نمونه‌کارهای این خدمت هنوز منتشر نشده‌اند.</p>{% endif %}
           </div>
           {% endfor %}
         </div>
