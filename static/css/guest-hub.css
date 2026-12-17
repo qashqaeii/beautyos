@@ -175,3 +175,81 @@ body > .guest-hub-modal-root .guest-hub-modal{
 body > .guest-hub-modal-root .guest-hub-modal form{display:flex;flex-direction:column;min-height:0;overflow:hidden}
 body > .guest-hub-modal-root .guest-hub-modal-body{overflow-y:auto;min-height:0;max-height:calc(100dvh - 190px)}
 @media(max-width:600px){body > .guest-hub-modal-root .guest-hub-modal{width:100%!important;max-height:calc(100dvh - 24px)}}
+
+/* Guest visit dialog: desktop field pairs and shared BeautyOS form rhythm. */
+body > .guest-hub-modal-root--visit{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  overflow-y:auto;
+}
+body > .guest-hub-modal-root--visit > .guest-hub-modal--visit{
+  width:min(620px,calc(100vw - 32px))!important;
+  min-width:0!important;
+  max-width:620px!important;
+  flex:0 1 620px!important;
+  max-height:calc(100dvh - 32px)!important;
+  margin:auto!important;
+  border-radius:18px;
+}
+body > .guest-hub-modal-root--visit .guest-hub-modal--visit form{
+  width:100%;
+  min-width:0;
+  flex:1 1 auto;
+}
+body > .guest-hub-modal-root--visit .guest-hub-modal--visit .guest-hub-modal-body{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:14px 16px!important;
+  padding:20px 22px!important;
+  overflow-y:auto;
+  max-height:calc(100dvh - 210px);
+  align-content:start;
+}
+body > .guest-hub-modal-root--visit .guest-hub-field{
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+  min-width:0;
+  margin:0;
+}
+body > .guest-hub-modal-root--visit .guest-hub-field .field-label{
+  display:block;
+  margin:0;
+  line-height:1.5;
+  font-size:12px;
+  font-weight:600;
+}
+body > .guest-hub-modal-root--visit .guest-hub-field .input-field,
+body > .guest-hub-modal-root--visit .guest-hub-field input,
+body > .guest-hub-modal-root--visit .guest-hub-field select{
+  width:100%;
+  min-width:0;
+  box-sizing:border-box;
+  min-height:42px;
+  border-radius:10px;
+}
+body > .guest-hub-modal-root--visit .guest-hub-modal-footer{
+  display:flex!important;
+  gap:10px!important;
+  padding:14px 22px!important;
+  flex:0 0 auto;
+}
+body > .guest-hub-modal-root--visit .guest-hub-modal-footer button{
+  flex:1 1 0;
+  min-height:42px;
+  border-radius:10px;
+}
+@media(max-width:600px){
+  body > .guest-hub-modal-root--visit > .guest-hub-modal--visit{
+    width:min(100%,440px)!important;
+    max-width:440px!important;
+    flex-basis:440px!important;
+  }
+  body > .guest-hub-modal-root--visit .guest-hub-modal--visit .guest-hub-modal-body{
+    grid-template-columns:1fr!important;
+    gap:12px!important;
+    padding:16px!important;
+  }
+  body > .guest-hub-modal-root--visit .guest-hub-modal-footer{padding:12px 16px!important}
+}
