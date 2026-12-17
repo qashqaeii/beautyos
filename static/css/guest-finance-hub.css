@@ -13,3 +13,20 @@
 @media(max-width:1100px){.guest-finance-hub .guest-finance-summary{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.guest-finance-hub .guest-finance-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.guest-finance-hub .guest-finance-primary,.guest-finance-hub .guest-finance-metrics article{min-height:78px;padding:11px 12px;gap:4px}.guest-finance-hub .guest-finance-primary strong,.guest-finance-hub .guest-finance-metrics article strong{font-size:17px}.guest-finance-hub .guest-finance-primary p{display:none}}
 @media(max-width:380px){.guest-finance-hub .guest-finance-summary{grid-template-columns:1fr 1fr}.guest-finance-hub .guest-finance-primary strong,.guest-finance-hub .guest-finance-metrics article strong{font-size:15px}}
+
+
+/* Keep the shared editorial header, equal KPI scale and compact content rhythm. */
+.guest-finance-hub .staff-team-page__headline{flex:1;min-width:0}
+.guest-finance-header-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.guest-finance-hub .guest-finance-summary{grid-template-columns:repeat(5,minmax(0,1fr))}
+.guest-finance-hub .guest-finance-primary{background:var(--color-surface-muted,#f6eeea);border-color:var(--color-border,#e8d9d3)}
+.guest-finance-hub .guest-finance-primary strong,.guest-finance-hub .guest-finance-metrics article strong{white-space:normal;overflow-wrap:anywhere}
+.guest-finance-hub .guest-finance-tabs{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.guest-finance-hub .guest-finance-panel{border-radius:16px;min-width:0}
+.guest-finance-paid{color:var(--color-text-secondary,#8b7772);font-size:12px}
+.guest-finance-pagination{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:12px}
+.guest-finance-feedback:not([hidden]){padding:12px 16px;border:1px solid #c9dfcd;border-radius:12px;background:#f1f8f2;color:#315b3c;font-size:13px}
+.guest-finance-hub dialog.bo-payment-dialog{margin:auto;max-height:min(92dvh,720px);overflow:auto;scrollbar-width:none}
+.guest-finance-hub dialog.bo-payment-dialog::-webkit-scrollbar{display:none}
+@media(max-width:1100px){.guest-finance-hub .guest-finance-summary{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.guest-finance-hub .guest-finance-summary,.guest-finance-hub .guest-finance-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.guest-finance-header-actions{width:100%}.guest-finance-hub .overview-panel-head{flex-wrap:wrap}}

@@ -168,21 +168,32 @@ def staff_outstanding_commission(*, salon, staff) -> int:
 
 
 @transaction.atomic
-def create_settlement(salon, staff, amount_toman: int, note: str = ""):
+def create_settlement(salon, staff, amount_toman: int, note: str = "", *, request_key=None, actor=None):
     from apps.commissions.models import CommissionSettlement
     from apps.staff.models import StaffProfile
 
     if staff.salon_id != salon.pk:
         raise ValidationError("متخصص متعلق به این سالن نیست.")
+    from apps.finance.ledger import _audit, _key, _positive
+    _positive(amount_toman)
+    note = (note or "").strip()
+    if request_key is not None:
+        from apps.salons.models import Salon
+        request_key = _key(request_key)
+        # Serialize the idempotency key across specialists in the same salon.
+        Salon.objects.select_for_update().get(pk=salon.pk)
+        previous = CommissionSettlement.scoped(salon).filter(request_key=request_key).first()
+        if previous:
+            if (previous.staff_id, previous.amount_toman, previous.note) != (staff.pk, amount_toman, note):
+                raise ValidationError("درخواست قبلاً با اطلاعات متفاوت ثبت شده است.")
+            return previous
     StaffProfile.scoped(salon).select_for_update().get(pk=staff.pk)
-    if amount_toman <= 0:
-        raise ValidationError("مبلغ تسویه باید بزرگ‌تر از صفر باشد.")
 
     outstanding = list(
         CommissionEntry.scoped(salon)
         .select_for_update()
         .filter(staff=staff, status=CommissionEntry.Status.RECOGNIZED)
-        .order_by("created_at")
+        .order_by("created_at", "pk")
     )
     due_total = max(0, sum(int(e.commission_amount_toman) - int(e.settled_amount_toman) for e in outstanding))
     if amount_toman > due_total:
@@ -194,6 +205,7 @@ def create_settlement(salon, staff, amount_toman: int, note: str = ""):
         amount_toman=amount_toman,
         note=note,
         settled_at=timezone.now(),
+        request_key=request_key,
     )
     # Existing reversal credits offset future entitlement before additional cash.
     remaining = amount_toman
@@ -222,4 +234,7 @@ def create_settlement(salon, staff, amount_toman: int, note: str = ""):
         remaining -= apply
     if remaining:
         raise ValidationError("مانده پورسانت تغییر کرده است؛ دوباره تلاش کنید.")
+    if actor is not None:
+        _audit(salon, actor, settlement, "commission_settlement", "ثبت تسویه پورسانت",
+               {"staff_id": staff.pk, "amount_toman": amount_toman})
     return settlement

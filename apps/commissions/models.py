@@ -98,6 +98,9 @@ class CommissionSettlement(TenantModelMixin, TimeStampedModel):
     amount_toman = models.BigIntegerField()
     note = models.TextField(blank=True)
     settled_at = models.DateTimeField()
+    request_key = models.UUIDField(null=True, blank=True, editable=False)
 
     class Meta:
         indexes = [models.Index(fields=["salon", "staff", "-settled_at"])]
+        constraints = [models.UniqueConstraint(fields=["salon", "request_key"], name="commission_settlement_request_unique")]
+
