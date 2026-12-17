@@ -5,3 +5,13 @@
 
 /* Approved minimal beauty collage, independent of live header text and controls. */
 .pf-hero{background:linear-gradient(105deg,#ecd3c5 0%,#f4e3d9 42%,#fff8f3 75%)}.pf-hero .pf-hero-art{inset:0 auto 0 19%;width:clamp(180px,28%,320px);background-image:url('../images/photos/portfolio-header.webp');background-size:contain;background-repeat:no-repeat;background-position:center bottom;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 87%,transparent);opacity:1;pointer-events:none}.pf-hero .pf-heading{position:relative;z-index:1}.pf-hero .pf-heading .pf-kpi-icon{width:44px;height:44px}.pf-hero>a{z-index:1}.pf-hero .pf-heading h1{font-weight:750}@media(max-width:760px){.pf-hero .pf-hero-art{display:none}}
+
+/* Multi-image preview: matches BeautyOS portfolio editor. */
+.pf-editor .pf-batch{display:flex;flex-direction:column;gap:8px;min-width:0}
+.pf-editor .pf-batch>label{font-size:13px;font-weight:700;color:#644c45}
+.pf-editor .pf-batch>small{font-size:11px;color:#8b746a}
+.pf-batch__previews{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.pf-batch__previews:empty{display:none}
+.pf-batch__previews figure{margin:0;min-width:0;border:1px solid #eadbd4;background:#fffaf7;border-radius:11px;padding:5px;overflow:hidden}
+.pf-batch__previews img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:7px}
+.pf-batch__previews figcaption{font-size:10px;color:#796c67;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:5px;direction:ltr;text-align:left}
