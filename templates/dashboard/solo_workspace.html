@@ -5,6 +5,28 @@
 {% if solo_booking_available %}<script defer src="{% static 'js/appointment-customer-picker.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script><script defer src="{% static 'js/time24-input.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script><script defer src="{% static 'js/appointment-deposit-preview.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>{% endif %}
 {% endblock %}
 {% block overview_extra %}
+{% if solo_guest_summary %}
+<section class="overview-panel solo-guest-panel" aria-labelledby="solo-guest-title">
+  <div class="overview-panel-head">
+    <div><h2 id="solo-guest-title"><i data-lucide="users-round" aria-hidden="true"></i>متخصصان مهمان</h2><p>مدیریت همکاری‌های موقت و برنامه حضور در سالن شخصی</p></div>
+    <a class="btn-primary" href="{% url 'staff:guests' %}?add=1"><i data-lucide="plus" aria-hidden="true"></i>افزودن متخصص</a>
+  </div>
+  <div class="solo-guest-metrics">
+    <div><span>متخصص فعال</span><strong>{{ solo_guest_summary.active|fa_num }}</strong></div>
+    <div><span>حاضر امروز</span><strong>{{ solo_guest_summary.today|fa_num }}</strong></div>
+    <div><span>حضورهای پیش رو</span><strong>{{ solo_guest_summary.upcoming|fa_num }}</strong></div>
+  </div>
+  {% if solo_guest_summary.recent %}
+  <div class="solo-guest-people">
+    {% for guest in solo_guest_summary.recent %}<span><i data-lucide="user-round" aria-hidden="true"></i>{{ guest.name }}{% if guest.specialty %}<small>{{ guest.specialty }}</small>{% endif %}</span>{% endfor %}
+  </div>
+  {% else %}
+  <p class="solo-guest-empty">هنوز متخصص مهمانی ثبت نشده است. برای شروع، یک همکار مهمان اضافه کنید.</p>
+  {% endif %}
+  <a class="solo-guest-manage" href="{% url 'staff:guests' %}">مدیریت متخصصان و برنامه حضور <i data-lucide="arrow-left" aria-hidden="true"></i></a>
+</section>
+{% endif %}
+
 {% if solo_insights_summary %}
 {% with insight=solo_insights_summary %}
 <section class="overview-panel" aria-labelledby="solo-growth-heading">
