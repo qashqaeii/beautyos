@@ -296,3 +296,15 @@
 .pub3-folder__empty-art svg{width:54px;height:54px;stroke-width:1;filter:drop-shadow(0 3px 9px #78514a44)}
 .pub3-folder__empty-art>span{font-size:11px;letter-spacing:.3em;font-weight:650}
 .pub3-folder-gallery__empty{padding:30px 16px;text-align:center;color:#8c756c;font-size:.9rem;background:#fff9f5;border:1px dashed #e4d1c6;border-radius:13px}
+
+/* Responsive, keyboard-accessible public salon photo viewer. */
+.pub3-lightbox{position:fixed;inset:0;margin:auto;width:min(96vw,1080px);max-width:1080px;max-height:94dvh;padding:12px;border:1px solid #d7bcb0;border-radius:20px;background:#201b1b;color:#fff8f3;box-shadow:0 25px 80px #0008;overflow:auto}
+.pub3-lightbox::backdrop{background:rgba(25,17,18,.88);backdrop-filter:blur(7px)}
+.pub3-lightbox__toolbar{display:flex;align-items:center;justify-content:space-between;padding:2px 8px 12px;color:#ead4c9;font-size:.85rem}
+.pub3-lightbox__toolbar button{width:40px;height:40px;border:1px solid #ffffff40;border-radius:50%;background:#ffffff13;color:#fff;font-size:28px;cursor:pointer}
+.pub3-lightbox__stage{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px}
+.pub3-lightbox__stage img{display:block;max-width:100%;width:auto;max-height:calc(94dvh - 145px);margin:auto;object-fit:contain;border-radius:10px}
+.pub3-lightbox__stage button{width:42px;height:52px;border:1px solid #ffffff38;border-radius:12px;background:#ffffff12;color:#fff;font-size:34px;cursor:pointer}
+.pub3-lightbox__stage button[hidden]{visibility:hidden}
+.pub3-lightbox>p{text-align:center;padding:12px 8px 2px;font-size:.9rem;color:#f2ddd3}
+@media(max-width:540px){.pub3-lightbox{width:100vw;max-height:100dvh;border-radius:0;padding:9px}.pub3-lightbox__stage{grid-template-columns:32px minmax(0,1fr) 32px;gap:3px}.pub3-lightbox__stage button{width:31px;height:48px;font-size:27px}.pub3-lightbox__stage img{max-height:calc(100dvh - 145px)}}
