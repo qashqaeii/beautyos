@@ -17,6 +17,7 @@ class PortfolioItem(TenantModelMixin, SoftDeleteModel, TimeStampedModel):
         related_name="portfolio_items",
     )
     sort_order = models.PositiveIntegerField(default=0)
+    is_folder_cover = models.BooleanField(default=False, verbose_name="کاور پوشه خدمت")
     is_published = models.BooleanField(default=True)
 
     class Meta:
