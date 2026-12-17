@@ -451,3 +451,18 @@
    justify-content:center;
  }
 }
+
+/* Compact guest management on the personal-salon workspace. */
+.luna-overview-shell .solo-workspace-overview .solo-guest-panel{display:grid;gap:14px}
+.luna-overview-shell .solo-guest-panel .overview-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.luna-overview-shell .solo-guest-panel .btn-primary{display:inline-flex;align-items:center;gap:6px;text-decoration:none;white-space:nowrap}
+.luna-overview-shell .solo-guest-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.luna-overview-shell .solo-guest-metrics>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;background:#faf5f2;border:1px solid #ecded8;border-radius:12px}
+.luna-overview-shell .solo-guest-metrics span{font-size:12px;color:#806c65}
+.luna-overview-shell .solo-guest-metrics strong{font-size:19px;color:#674740;font-variant-numeric:tabular-nums}
+.luna-overview-shell .solo-guest-people{display:flex;flex-wrap:wrap;gap:8px}
+.luna-overview-shell .solo-guest-people>span{display:inline-flex;align-items:center;gap:6px;padding:8px 11px;background:#faf5f2;border-radius:10px;font-size:12px}
+.luna-overview-shell .solo-guest-people small{color:#927c74}
+.luna-overview-shell .solo-guest-empty{font-size:12px;color:#806c65;margin:0}
+.luna-overview-shell .solo-guest-manage{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#805c52;text-decoration:none;justify-self:start}
+@media(max-width:550px){.luna-overview-shell .solo-guest-metrics{grid-template-columns:1fr}.luna-overview-shell .solo-guest-panel .overview-panel-head{align-items:flex-start}}
