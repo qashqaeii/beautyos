@@ -19,6 +19,27 @@
     destroy(){clearTimeout(this.timer);this.controller?.abort()},
     search(form,immediate=false){clearTimeout(this.timer);this.controller?.abort();this.busy=true;const url=new URL(form.action,location.href);url.search=new URLSearchParams(new FormData(form)).toString();if(immediate)this.load(url);else this.timer=setTimeout(()=>this.load(url),300)},
     async load(url){clearTimeout(this.timer);this.controller?.abort();const ctrl=new AbortController();this.controller=ctrl;this.busy=true;this.failed=false;try{const response=await fetch(url,{signal:ctrl.signal,credentials:'same-origin',cache:'no-store'});if(!response.ok||response.redirected)throw Error('services');const doc=new DOMParser().parseFromString(await response.text(),'text/html');const next=doc.querySelector('.services-results');if(ctrl.signal.aborted||!this.$root.isConnected)return;if(!next)throw Error('services');this.$root.querySelector('.services-results').replaceWith(document.importNode(next,true));history.replaceState(history.state,'',url.href);window.lucide?.createIcons();window.beautyosInitIcons?.()}catch(e){if(!ctrl.signal.aborted)this.failed=true}finally{if(this.controller===ctrl){this.busy=false;this.controller=null}}},
+    categoryOpen:false, categoryRows:[], categoryName:'', categoryBusy:false, categoryError:'',
+    async categoryRequest(data=null, field=null){
+      if(this.categoryBusy)return;this.categoryBusy=true;this.categoryError='';
+      try{
+        const token=this.$root.querySelector('[name=csrfmiddlewaretoken]')?.value || document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+        const res=await fetch('{% url "services:categories" %}',data?{method:'POST',headers:{'X-CSRFToken':token},body:new URLSearchParams(data)}:{cache:'no-store'});
+        const json=await res.json();if(!res.ok)throw Error(json.error || 'عملیات ناموفق بود');
+        this.categoryRows=json.categories;
+        if(data){
+          document.querySelectorAll('#service-create-form select[name=category],#service-edit-form select[name=category],.service-directory-filters select[name=category]').forEach(s=>{
+            const filter=s.closest('.service-directory-filters');const old=s.value;
+            Array.from(s.options).filter(o=>o.value!=='' && o.value!=='none').forEach(o=>o.remove());
+            json.categories.filter(o=>filter || o.is_active || String(o.id)===old).forEach(o=>s.add(new Option(o.name,o.id)));
+            s.value=(field && field.contains(s) && json.selected)?String(json.selected):old;
+            if(s.selectedIndex<0)s.selectedIndex=0;
+            s.dispatchEvent(new Event('change',{bubbles:true}));
+          });
+          this.categoryName='';if(field){this.showCategory=false;this.showEditCategory=false;}
+        }
+      }catch(e){this.categoryError=e.message || 'ارتباط ناموفق بود'}finally{this.categoryBusy=false}
+    },
     imageName: '',
     editImageName: '',
     closeCreate() {
@@ -40,13 +61,13 @@
       }
     }
   }"
-  x-effect="document.documentElement.classList.toggle('app-modal-open', createOpen || editOpen)"
+  x-effect="document.documentElement.classList.toggle('app-modal-open', createOpen || editOpen || categoryOpen)"
   @beautyos-close-create-modal.window="closeCreate()"
   @beautyos-close-edit-modal.window="closeEdit()"
   @click="const a=$event.target.closest('.services-pagination a');if(a && !$event.ctrlKey && !$event.metaKey && !$event.shiftKey && !$event.altKey && $event.button===0){$event.preventDefault();load(new URL(a.href))}"
-  @keydown.escape.window="editOpen ? closeEdit() : (createOpen && closeCreate())"
+  @keydown.escape.window="categoryOpen ? categoryOpen=false : (editOpen ? closeEdit() : (createOpen && closeCreate()))"
 >
-  <header class="members-hero service-directory-hero" aria-labelledby="services-hero-title"><div class="members-heading"><svg class="service-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.2 8.2 21 21M8.2 15.8 21 3M14 14l-2-2"/></svg><div><h1 id="services-hero-title">خدمات سالن</h1><p>مدیریت خدمات، تعرفه‌ها و زمان‌بندی</p></div></div><button type="button" class="btn-primary" @click="createOpen=true" aria-haspopup="dialog"><i data-lucide="plus" aria-hidden="true"></i>خدمت جدید</button></header>
+  <header class="members-hero service-directory-hero" aria-labelledby="services-hero-title"><div class="members-heading"><svg class="service-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.2 8.2 21 21M8.2 15.8 21 3M14 14l-2-2"/></svg><div><h1 id="services-hero-title">خدمات سالن</h1><p>مدیریت خدمات، تعرفه‌ها و زمان‌بندی</p></div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn-secondary" @click="categoryOpen=true;categoryRequest()" aria-haspopup="dialog"><i data-lucide="folders"></i>دسته‌بندی‌ها</button><button type="button" class="btn-primary" @click="createOpen=true" aria-haspopup="dialog"><i data-lucide="plus" aria-hidden="true"></i>خدمت جدید</button></div></header>
 <section class="members-kpis" aria-label="آمار خدمات">
 <article><i data-lucide="list-checks"></i><div><small>کل خدمات</small><strong>{{ counts.total|fa_num }}</strong></div></article>
 <article><i data-lucide="circle-check"></i><div><small>خدمات فعال</small><strong>{{ counts.active|fa_num }}</strong></div></article>
@@ -74,6 +95,27 @@
 <div class="services-results" :aria-busy="busy.toString()">
 {% include "services/partials/directory_results.html" %}
 </div></section>
+  <template x-teleport="body">
+  <div class="inventory-create-modal-root luna-modal-root" x-show="categoryOpen" x-cloak>
+    <button class="inventory-create-modal__backdrop" type="button" aria-label="بستن" @click="categoryOpen=false"></button>
+    <div class="inventory-create-modal luna-modal luna-modal--service" role="dialog" aria-modal="true" aria-labelledby="category-title">
+      <header class="inventory-create-modal__head"><h2 id="category-title">مدیریت دسته‌بندی‌ها</h2><button type="button" class="inventory-create-modal__close" @click="categoryOpen=false" aria-label="بستن">×</button></header>
+      <div class="inventory-create-modal__scroll maison-scroll-themed" style="padding:16px;display:grid;gap:12px">
+        <form @submit.prevent="categoryRequest({action:'create',name:categoryName})" style="display:flex;gap:8px"><input class="input-field" x-model="categoryName" required maxlength="80" placeholder="نام دسته‌بندی جدید" aria-label="نام دسته‌بندی"><button class="btn-primary" :disabled="categoryBusy">افزودن</button></form>
+        <p role="alert" x-show="categoryError" x-text="categoryError"></p>
+        <p x-show="!categoryRows.length && !categoryBusy">هنوز دسته‌بندی ثبت نشده است.</p>
+        <template x-for="row in categoryRows" :key="row.id">
+          <div class="luna-service-field-card" style="display:grid;gap:8px">
+            <input class="input-field" x-model="row.name" maxlength="80" aria-label="نام دسته‌بندی">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span x-text="row.service_count+' خدمت'"></span><label>ترتیب <input class="input-field" style="width:80px" type="number" min="0" max="999999" x-model="row.sort_order"></label><label><input type="checkbox" x-model="row.is_active"> فعال</label></div>
+            <div style="display:flex;gap:8px"><button type="button" class="btn-secondary" :disabled="categoryBusy" @click="categoryRequest({action:'update',id:row.id,name:row.name,sort_order:row.sort_order,is_active:row.is_active})">ذخیره</button><button type="button" class="btn-secondary" :disabled="categoryBusy || row.service_count>0" @click="if(confirm('دسته‌بندی حذف شود؟'))categoryRequest({action:'delete',id:row.id})">حذف</button></div>
+          </div>
+        </template>
+      </div>
+      <footer class="inventory-create-modal__foot"><button type="button" class="btn-secondary" @click="categoryOpen=false">بستن</button></footer>
+    </div>
+  </div>
+  </template>
   {% include "services/partials/service_create_modal.html" %}
   {% include "services/partials/service_edit_modal.html" %}
 </div>
