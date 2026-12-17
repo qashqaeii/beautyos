@@ -137,6 +137,17 @@ def render_solo_workspace(request, ctx):
     if day == timezone.localdate():
         from apps.dashboard.solo_insights_views import solo_insights_context
         ctx["solo_insights_summary"] = solo_insights_context(request)
+    # Compact guest-provider access on the solo owner's main workspace.
+    from apps.staff.models import GuestProvider, GuestVisit
+    today = timezone.localdate()
+    guests = GuestProvider.scoped(salon).filter(is_active=True)
+    visits = GuestVisit.scoped(salon).filter(cancelled=False, guest__is_active=True)
+    ctx["solo_guest_summary"] = {
+        "active": guests.count(),
+        "today": visits.filter(day=today, guest__in=guests).values("guest_id").distinct().count(),
+        "upcoming": visits.filter(day__gte=today, guest__in=guests).count(),
+        "recent": list(guests.order_by("-created_at")[:3]),
+    }
     # Team rankings add no value for a single permanent provider.
     ctx["analytics"]["staff_visible"] = False
     return render(request, "dashboard/solo_workspace.html", ctx)
