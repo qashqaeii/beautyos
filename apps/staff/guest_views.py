@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
+from django.db.models import Q
 from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
@@ -69,10 +70,37 @@ def guests(request):
                     from apps.staff.models import StaffProfile
                     StaffProfile.scoped(salon).filter(guest=guest).update(is_active=False, is_bookable=False)
                 return redirect("staff:guests")
+    today = timezone.localdate()
+    guests_qs = GuestProvider.scoped(salon).prefetch_related("services").order_by("-created_at")
+    visits_qs = GuestVisit.scoped(salon).select_related("guest").order_by("-day", "-start_time")
+    search = request.GET.get("q", "").strip()[:80]
+    if search:
+        guests_qs = guests_qs.filter(Q(name__icontains=search) | Q(specialty__icontains=search))
+    guest_status = request.GET.get("status", "all")
+    if guest_status == "active":
+        guests_qs = guests_qs.filter(is_active=True)
+    elif guest_status == "archived":
+        guests_qs = guests_qs.filter(is_active=False)
+    else:
+        guest_status = "all"
+    visit_status = request.GET.get("period", "upcoming")
+    if visit_status == "today":
+        visits_qs = visits_qs.filter(day=today, cancelled=False)
+    elif visit_status == "upcoming":
+        visits_qs = visits_qs.filter(day__gte=today, cancelled=False)
+    elif visit_status == "past":
+        visits_qs = visits_qs.filter(day__lt=today)
+    elif visit_status == "cancelled":
+        visits_qs = visits_qs.filter(cancelled=True)
+    else:
+        visit_status = "all"
     return render(request, "staff/guests.html", {
         "guest_form": guest_form, "visit_form": visit_form,
-        "guest_page": Paginator(GuestProvider.scoped(salon).prefetch_related("services"), 12).get_page(request.GET.get("page")),
-        "visit_page": Paginator(GuestVisit.scoped(salon).select_related("guest"), 12).get_page(request.GET.get("visits")),
-        "today": timezone.localdate(),
+        "guest_page": Paginator(guests_qs, 12).get_page(request.GET.get("page")),
+        "visit_page": Paginator(visits_qs, 12).get_page(request.GET.get("visits")),
+        "today": today, "search": search, "guest_status": guest_status, "visit_status": visit_status,
+        "guest_total": GuestProvider.scoped(salon).filter(is_active=True).count(),
+        "guest_today": GuestVisit.scoped(salon).filter(day=today, cancelled=False, guest__is_active=True).count(),
+        "guest_upcoming": GuestVisit.scoped(salon).filter(day__gt=today, cancelled=False, guest__is_active=True).count(),
         "guest_open": guest_form.is_bound or request.GET.get("add") == "1", "visit_open": visit_form.is_bound,
     })
