@@ -113,7 +113,8 @@ def portfolio_action(request, pk):
         item.is_deleted = True
         item.deleted_at = timezone.now()
         item.is_published = False
-        item.save(update_fields=["is_deleted", "deleted_at", "is_published", "updated_at"])
+        item.is_folder_cover = False
+        item.save(update_fields=["is_deleted", "deleted_at", "is_published", "is_folder_cover", "updated_at"])
         messages.success(request, "نمونه‌کار حذف شد.")
     elif action == "unpublish":
         item.is_published = False
