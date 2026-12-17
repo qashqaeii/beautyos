@@ -113,19 +113,23 @@ class SalonProfileForm(PersianModelForm):
             open_days = set(SalonWorkHours.objects.filter(
                 salon=salon, is_closed=False
             ).values_list("weekday", flat=True))
-            ready = (
-                bool((cleaned.get("public_phone") or "").strip())
-                and active_services.exists()
-                and bool(open_days)
-                and StaffWorkHours.objects.filter(
-                    staff__in=eligible_staff, is_closed=False,
-                    weekday__in=open_days,
-                ).exists()
-            )
-            if not ready:
+            missing = []
+            if not (cleaned.get("public_phone") or "").strip():
+                missing.append("شماره تماس عمومی سالن")
+            if not active_services.exists():
+                missing.append("حداقل یک خدمت فعال و عمومی")
+            if not eligible_staff.exists():
+                missing.append("متخصص فعال و قابل رزرو برای آن خدمت")
+            if not open_days:
+                missing.append("ساعات کاری سالن")
+            if not StaffWorkHours.objects.filter(
+                staff__in=eligible_staff, is_closed=False, weekday__in=open_days,
+            ).exists():
+                missing.append("ساعات کاری متخصص هماهنگ با ساعات سالن")
+            if missing:
                 self.add_error(
                     "is_accepting_bookings",
-                    "برای فعال‌سازی رزرو آنلاین، شماره تماس سالن، خدمات عمومی، متخصص قابل رزرو و ساعات کاری هماهنگ سالن و متخصص را تکمیل کنید.",
+                    "رزرو آنلاین فعال نشد. ابتدا این موارد را تکمیل کنید: " + "، ".join(missing) + ".",
                 )
         return cleaned
 
