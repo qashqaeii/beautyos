@@ -36,16 +36,16 @@
           <label class="field-label" for="id_new_category_name">نام دسته‌بندی</label>
           <input
             type="text"
-            name="new_category_name"
+            name="new_category_name" maxlength="80"
             id="id_new_category_name"
             class="input-field"
             value="{{ new_category_name|default:'' }}"
             autocomplete="off"
           />
           {% if category_error %}<p class="service-form-field__error">{{ category_error }}</p>{% endif %}
-          <div class="service-form-category-panel__actions">
-            <button type="submit" name="intent" value="add_category" class="btn-secondary text-sm px-4 py-2">
-              افزودن
+          <p role="alert" x-show="categoryError" x-text="categoryError"></p><div class="service-form-category-panel__actions">
+            <button type="button" :disabled="categoryBusy" @click="const field=$el.closest('.service-form-field--category');categoryRequest({action:'create',name:field.querySelector('[name=new_category_name]').value},field)" class="btn-secondary text-sm px-4 py-2">
+              ذخیره و انتخاب
             </button>
             <button type="button" class="service-form-category-panel__cancel" @click="showCategory = false">
               انصراف
