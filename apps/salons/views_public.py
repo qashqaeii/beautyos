@@ -66,6 +66,8 @@ def public_landing(request, slug):
         title = item.service.name if item.service_id else (item.category.strip() or "سایر نمونه‌کارها")
         if key not in folders:
             folders[key] = {"key": key, "title": title, "cover": item, "items": []}
+        if item.is_folder_cover:
+            folders[key]["cover"] = item
         folders[key]["items"].append(item)
     portfolio_folders = list(folders.values())
     hours = list(SalonWorkHours.objects.filter(salon=salon).order_by("weekday"))
