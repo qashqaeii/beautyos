@@ -311,3 +311,31 @@ def test_salon_hours_and_staff_hours_are_independent(client, owner_membership):
     business = SalonWorkHours.objects.get(salon=salon, weekday=0)
     assert personal.start_time.strftime("%H:%M") == "08:00"
     assert business.start_time.strftime("%H:%M") == "11:00"
+
+
+@pytest.mark.django_db
+def test_online_booking_tab_exposes_real_booking_url(client, owner_membership):
+    client.force_login(owner_membership.user)
+    session = client.session
+    session["active_salon_id"] = str(owner_membership.salon_id)
+    session.save()
+    response = client.get(reverse("salons_settings:home") + "?tab=booking")
+    assert response.status_code == 200
+    assert response.context["active_tab"] == "booking"
+    assert reverse("salons_public:booking_start", kwargs={"slug": owner_membership.salon.slug}) in response.content.decode()
+    assert reverse("salons_settings:booking_qr") in response.content.decode()
+
+
+@pytest.mark.django_db
+def test_online_booking_qr_is_png_and_owner_only(client, owner_membership):
+    url = reverse("salons_settings:booking_qr")
+    assert client.get(url).status_code in (302, 403)
+    client.force_login(owner_membership.user)
+    session = client.session
+    session["active_salon_id"] = str(owner_membership.salon_id)
+    session.save()
+    response = client.get(url)
+    assert response.status_code == 200
+    assert response["Content-Type"] == "image/png"
+    assert response.content.startswith(b"\\x89PNG\\r\\n\\x1a\\n")
+    assert response["Cache-Control"] == "private, no-store"
