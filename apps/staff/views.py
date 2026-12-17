@@ -122,6 +122,8 @@ def staff_list(request):
         raise PermissionDenied
     create_modal_open = request.GET.get("create") == "1"
     ctx = _staff_list_context(request, create_modal_open=create_modal_open)
+    if ctx["solo_plan"] and membership.role == SalonMembership.Role.OWNER:
+        return redirect(reverse("staff:guests") + "?tab=profile")
     return render(request, "staff/list.html", ctx)
 
 
