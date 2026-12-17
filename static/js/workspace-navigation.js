@@ -255,7 +255,11 @@
     const url=new URL(location.href);
     if(url.href===currentUrl)return;
     if(url.hash && url.pathname===new URL(currentUrl).pathname && url.search===new URL(currentUrl).search)return;
-    if(url.pathname==="/app/business-insights/" && new URL(currentUrl).pathname===url.pathname && shell() && !hasOverlay()){\n      const link=document.querySelector(`.solo-insights .bi-period-link[href="?period=${CSS.escape(url.searchParams.get("period")||"")}"]`);\n      if(link){link.click();return;}\n    }\n    if(!event.state?.boPartial||!eligible(url)||!shell()||hasOverlay()){location.reload();return;}
+    if(url.pathname==="/app/business-insights/" && new URL(currentUrl).pathname===url.pathname && shell() && !hasOverlay()){
+      const link=document.querySelector(`.solo-insights .bi-period-link[href="?period=${CSS.escape(url.searchParams.get("period")||"")}"]`);
+      if(link){link.click();return;}
+    }
+    if(!event.state?.boPartial||!eligible(url)||!shell()||hasOverlay()){location.reload();return;}
     navigate(url,false);
   });
 })();
