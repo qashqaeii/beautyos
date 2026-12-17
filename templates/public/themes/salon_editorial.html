@@ -147,7 +147,7 @@
             const preview = lightbox?.querySelector('[data-pub3-image]');
             const caption = lightbox?.querySelector('[data-pub3-caption]');
             const counter = lightbox?.querySelector('[data-pub3-photo-count]');
-            let photos = [], current = 0;
+            let photos = [], current = 0, opener = null;
             const showPhoto = index => {
               if (!photos.length) return;
               current = (index + photos.length) % photos.length;
@@ -163,6 +163,7 @@
               if (!lightbox?.showModal) return;
               event.preventDefault();
               const group = link.closest('[data-folder-panel]');
+              opener = link;
               photos = Array.from(group.querySelectorAll('[data-pub3-photo]'));
               showPhoto(photos.indexOf(link));
               lightbox.showModal();
@@ -193,11 +194,13 @@
             stage?.addEventListener('touchcancel', () => { touchStart = null; }, { passive: true });
             lightbox?.addEventListener('close', () => {
               preview.removeAttribute('src'); photos = []; touchStart = null;
+              opener?.focus({ preventScroll: true }); opener = null;
             });
             buttons.forEach(button => button.addEventListener('click', () => {
               const id = button.dataset.folder;
               buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
               panels.forEach(panel => { panel.hidden = panel.dataset.folderPanel !== id; });
+              root.querySelector('.pub3-folder-gallery')?.setAttribute('aria-label', button.querySelector('.pub3-folder__meta strong')?.textContent || 'گالری نمونه‌کارها');
             }));
           })();
         </script>
