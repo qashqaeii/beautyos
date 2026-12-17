@@ -113,3 +113,36 @@
   .guest-hub .guest-hub-workspace{align-items:stretch}
   .guest-hub .guest-hub-workspace>.guest-hub-panel{height:auto!important;min-height:0!important}
 }
+
+/* v5: fill the visible desktop workspace, not an arbitrary fixed card height.
+   The shell starts below the browser viewport top; leave breathing room at bottom. */
+@media (min-width:981px) and (min-height:620px){
+  .guest-hub.staff-team-page{
+    min-height:max(520px,calc(100dvh - 156px));
+    grid-template-rows:auto auto minmax(242px,1fr);
+    align-content:stretch;
+    box-sizing:border-box;
+  }
+  .guest-hub .guest-hub-workspace{
+    min-height:0;
+    height:100%;
+    align-items:stretch;
+  }
+  .guest-hub .guest-hub-workspace>.guest-hub-panel{
+    min-height:242px!important;
+    height:100%!important;
+    display:flex;
+    flex-direction:column;
+  }
+  .guest-hub .guest-hub-workspace .guest-hub-empty{
+    flex:1 1 auto;
+    display:flex;
+    justify-content:center;
+    min-height:130px!important;
+  }
+}
+@media (max-width:980px), (max-height:619px){
+  .guest-hub.staff-team-page{min-height:0;grid-template-rows:none;align-content:start}
+  .guest-hub .guest-hub-workspace{height:auto}
+  .guest-hub .guest-hub-workspace>.guest-hub-panel{height:auto!important}
+}
