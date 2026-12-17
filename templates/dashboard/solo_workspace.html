@@ -25,21 +25,30 @@
   {% endif %}
   <a class="solo-guest-manage" href="{% url 'staff:guests' %}">مدیریت متخصصان و برنامه حضور <i data-lucide="arrow-left" aria-hidden="true"></i></a>
   <template x-teleport="body">
-    <div class="solo-guest-modal-layer" x-show="guestOpen" x-cloak @keydown.escape.window="if(!window.__beautyosJalaliCalendarOpen) guestOpen=false">
-      <div class="solo-guest-modal-backdrop" @click="guestOpen=false"></div>
-      <div class="solo-guest-modal" role="dialog" aria-modal="true" aria-labelledby="solo-guest-modal-title" @click.stop>
-        <header class="solo-guest-modal-header">
-          <div><h2 id="solo-guest-modal-title">افزودن متخصص مهمان</h2><p>اطلاعات و خدمات همکار را ثبت کنید.</p></div>
-          <button type="button" aria-label="بستن" @click="guestOpen=false"><i data-lucide="x" aria-hidden="true"></i></button>
-        </header>
-        <form method="post" action="{% url 'staff:guests' %}" class="solo-guest-modal-form">
-          {% csrf_token %}<input type="hidden" name="action" value="guest">
-          {% for field in solo_guest_form %}
-          <div class="customer-form-field">
-            <label class="field-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
-            {{ field }}{{ field.errors }}
+    <div class="inventory-create-modal-root luna-modal-root solo-guest-modal-root" x-show="guestOpen" x-cloak x-transition.opacity @keydown.escape.window="guestOpen=false">
+      <button type="button" class="inventory-create-modal__backdrop" aria-label="بستن" tabindex="-1" @click="guestOpen=false"></button>
+      <div class="inventory-create-modal inventory-create-modal--wide luna-modal solo-guest-modal" role="dialog" aria-modal="true" aria-labelledby="solo-guest-modal-title" aria-describedby="solo-guest-modal-description" @click.stop>
+        <header class="inventory-create-modal__head inventory-create-modal__head--lavender">
+          <div class="luna-modal-heading">
+            <span class="luna-modal-emblem" aria-hidden="true"><i data-lucide="user-round-plus"></i></span>
+            <div class="luna-modal-heading__copy">
+              <h2 class="inventory-create-modal__title" id="solo-guest-modal-title">افزودن متخصص مهمان</h2>
+              <p class="luna-modal-subtitle" id="solo-guest-modal-description">اطلاعات و خدمات همکار را ثبت کنید.</p>
+            </div>
           </div>
-          {% endfor %}
+          <button type="button" class="inventory-create-modal__close" aria-label="بستن" @click="guestOpen=false"><i data-lucide="x" aria-hidden="true"></i></button>
+        </header>
+        <form method="post" action="{% url 'staff:guests' %}" class="solo-guest-modal-form" id="solo-guest-create-form">
+          {% csrf_token %}<input type="hidden" name="action" value="guest">
+          <div class="solo-guest-modal-body">
+            {{ solo_guest_form.non_field_errors }}
+            {% for field in solo_guest_form %}
+            <div class="customer-form-field{% if field.name == 'services' %} solo-guest-services-field{% endif %}">
+              <label class="field-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}{{ field.errors }}
+            </div>
+            {% endfor %}
+          </div>
           <footer class="solo-guest-modal-footer">
             <button class="btn-secondary" type="button" @click="guestOpen=false">انصراف</button>
             <button class="btn-primary" type="submit">ثبت متخصص</button>
