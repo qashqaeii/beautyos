@@ -100,6 +100,7 @@ def guests(request):
         "visit_page": Paginator(visits_qs, 12).get_page(request.GET.get("visits")),
         "today": today, "search": search, "guest_status": guest_status, "visit_status": visit_status,
         "guest_total": GuestProvider.scoped(salon).filter(is_active=True).count(),
+        "guest_visits_total": GuestVisit.scoped(salon).count(),
         "guest_today": GuestVisit.scoped(salon).filter(day=today, cancelled=False, guest__is_active=True).count(),
         "guest_upcoming": GuestVisit.scoped(salon).filter(day__gt=today, cancelled=False, guest__is_active=True).count(),
         "guest_open": guest_form.is_bound or request.GET.get("add") == "1", "visit_open": visit_form.is_bound,
