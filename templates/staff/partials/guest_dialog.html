@@ -1,6 +1,16 @@
-<div class="maison-sheet-backdrop" x-show="{{ open_var }}" x-cloak @click="{{ open_var }}=false"></div>
-<div class="maison-sheet" x-show="{{ open_var }}" x-cloak role="dialog" aria-modal="true" aria-label="{{ dialog_title }}">
-<header class="sp-more-head"><h2>{{ dialog_title }}</h2><button type="button" aria-label="بستن" @click="{{ open_var }}=false"><i data-lucide="x" aria-hidden="true"></i></button></header>
-<form method="post" class="space-y-3">{% csrf_token %}<input type="hidden" name="action" value="{{ guest_action }}">{{ dialog_form.non_field_errors }}
-{% for field in dialog_form %}<div class="customer-form-field"><label class="field-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}
-<div class="flex gap-2"><button class="btn-primary" type="submit">ثبت</button><button class="btn-secondary" type="button" @click="{{ open_var }}=false">انصراف</button></div></form></div>
+<div class="guest-hub-modal-root inventory-create-modal-root luna-modal-root" x-show="{{ open_var }}" x-cloak @keydown.escape.window="if(!window.__beautyosJalaliCalendarOpen){{ open_var }}=false">
+  <button type="button" class="inventory-create-modal__backdrop" aria-label="بستن" tabindex="-1" @click="{{ open_var }}=false"></button>
+  <div class="inventory-create-modal luna-modal guest-hub-modal" role="dialog" aria-modal="true" aria-label="{{ dialog_title }}" @click.stop>
+    <header class="inventory-create-modal__head inventory-create-modal__head--lavender">
+      <div class="luna-modal-heading"><span class="luna-modal-emblem"><i data-lucide="{% if guest_action == 'visit' %}calendar-plus{% else %}user-round-plus{% endif %}" aria-hidden="true"></i></span><div class="luna-modal-heading__copy"><h2 class="inventory-create-modal__title">{{ dialog_title }}</h2><p class="luna-modal-subtitle">{% if guest_action == 'visit' %}تاریخ، ساعت و شرایط همکاری را مشخص کنید.{% else %}اطلاعات و خدمات قابل ارائه متخصص را وارد کنید.{% endif %}</p></div></div>
+      <button type="button" class="inventory-create-modal__close" aria-label="بستن" @click="{{ open_var }}=false"><i data-lucide="x" aria-hidden="true"></i></button>
+    </header>
+    <form method="post" autocomplete="off">{% csrf_token %}<input type="hidden" name="action" value="{{ guest_action }}">
+      {% if dialog_form.non_field_errors %}<div class="luna-modal-errors" role="alert">{{ dialog_form.non_field_errors }}</div>{% endif %}
+      <div class="guest-hub-modal-body">
+        {% for field in dialog_form %}<div class="customer-form-field{% if field.name == 'services' %} guest-hub-services-field{% endif %}"><label class="field-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="customer-form-field__error" role="alert">{{ field.errors }}</div>{% endif %}</div>{% endfor %}
+      </div>
+      <footer class="guest-hub-modal-footer"><button class="btn-primary" type="submit">{% if guest_action == 'visit' %}ثبت حضور{% else %}ثبت متخصص{% endif %}</button><button class="btn-secondary" type="button" @click="{{ open_var }}=false">انصراف</button></footer>
+    </form>
+  </div>
+</div>
