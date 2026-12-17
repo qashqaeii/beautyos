@@ -151,16 +151,12 @@ class AppointmentForm(PersianModelForm):
                 from apps.staff.guest_booking import solo_booking_profiles
                 staff_qs = solo_booking_profiles(salon, membership)
                 owner_profile = staff_qs.filter(membership=membership).first()
-                guest_available = staff_qs.filter(guest__isnull=False).exists()
-                if guest_available:
-                    if self.locked_staff and not staff_qs.filter(pk=self.locked_staff.pk).exists():
-                        self.locked_staff = None
-                    if not self.is_bound and not self.locked_staff and owner_profile:
-                        self.initial.setdefault("staff", owner_profile.pk)
-                else:
-                    self.locked_staff = owner_profile
-                    if not self.is_bound and owner_profile:
-                        self.initial["staff"] = owner_profile.pk
+                # Keep the general solo booking form selectable, even before
+                # the first guest is added. A specific staff deep link may lock.
+                if self.locked_staff and not staff_qs.filter(pk=self.locked_staff.pk).exists():
+                    self.locked_staff = None
+                if not self.is_bound and not self.locked_staff and owner_profile:
+                    self.initial.setdefault("staff", owner_profile.pk)
                 if not staff_qs.exists():
                     service_qs = service_qs.none()
             if self.locked_staff:
