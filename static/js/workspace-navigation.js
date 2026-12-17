@@ -130,6 +130,47 @@
       if(pending===controller){pending=null;old?.removeAttribute("aria-busy");}
     }
   }
+  // Trend filters update their own card only: no shell replacement or document reload.
+  let trendRequest=null;
+  document.addEventListener("click",async event=>{
+    if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+    const link=event.target.closest("[data-bo-trend-range] a[href]");
+    if(!link)return;
+    const url=new URL(link.href,location.href);
+    if(url.origin!==location.origin||url.pathname!==location.pathname)return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const card=link.closest(".overview-revenue");
+    if(!card)return;
+    if(url.href===location.href)return;
+    trendRequest?.abort();
+    const controller=new AbortController();trendRequest=controller;
+    const nav=link.closest("[data-bo-trend-range]");
+    nav?.setAttribute("aria-busy","true");
+    try{
+      const response=await fetch(url.href,{credentials:"same-origin",cache:"no-store",signal:controller.signal,headers:{"Accept":"text/html"}});
+      if(!response.ok||response.redirected||!response.headers.get("content-type")?.includes("text/html"))throw Error("trend-fetch");
+      const doc=new DOMParser().parseFromString(await response.text(),"text/html");
+      const next=doc.querySelector(".overview-revenue");
+      if(!next)throw Error("trend-card-missing");
+      if(controller.signal.aborted)return;
+      const replacement=document.importNode(next,true);
+      card.replaceWith(replacement);
+      history.replaceState({...history.state,boPartial:true},"",url.href);
+      currentUrl=url.href;
+      window.lucide?.createIcons();
+      window.beautyosInitIcons?.();
+      document.dispatchEvent(new CustomEvent("beautyos:trend-updated",{detail:{days:Number(url.searchParams.get("trend"))||7}}));
+    }catch(err){
+      if(!controller.signal.aborted){
+        const note=document.createElement("p");note.setAttribute("role","alert");note.className="overview-chart-note";
+        note.textContent="به‌روزرسانی نمودار انجام نشد؛ دوباره تلاش کنید.";
+        card.querySelector("[data-trend-error]")?.remove();
+        note.dataset.trendError="";
+        card.append(note);
+      }
+    }finally{if(trendRequest===controller){trendRequest=null;nav?.removeAttribute("aria-busy");}}
+  },true);
   const urlForSolo = href => new URL(href,location.href).pathname === "/app/" && new URL(location.href).pathname === "/app/";
   document.addEventListener("click",event=>{
     if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
