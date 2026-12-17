@@ -83,3 +83,16 @@ class PortfolioImageOptimizationTests(SimpleTestCase):
         source = SimpleUploadedFile("bad.png", b"not an image", content_type="image/png")
         with self.assertRaises(ValueError):
             optimize_portfolio_image(source)
+
+    def test_public_services_without_photos_get_empty_folders(self):
+        services = [SimpleNamespace(pk=7, name="میکاپ"), SimpleNamespace(pk=8, name="پاکسازی پوست")]
+        folders = build_portfolio_folders([], services=services)
+        self.assertEqual([folder["title"] for folder in folders], ["میکاپ", "پاکسازی پوست"])
+        self.assertTrue(all(folder["cover"] is None and folder["items"] == [] for folder in folders))
+
+    def test_existing_service_folder_is_not_duplicated(self):
+        service = SimpleNamespace(pk=7, name="میکاپ")
+        item = SimpleNamespace(service_id=7, service=service, category="", is_folder_cover=False)
+        folders = build_portfolio_folders([item], services=[service])
+        self.assertEqual(len(folders), 1)
+        self.assertIs(folders[0]["cover"], item)
