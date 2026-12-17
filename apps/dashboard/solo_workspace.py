@@ -1,4 +1,6 @@
 """Solo daily operations, using the existing owner and tenant authorization."""
+from datetime import timedelta
+
 from django.db.models import Exists, OuterRef, Subquery
 from django.shortcuts import render
 from django.urls import reverse
@@ -31,7 +33,22 @@ def render_solo_workspace(request, ctx):
         solo_invoice_id=Subquery(invoice_lines.values("invoice_id")[:1]),
         solo_package_used=Exists(PackageSessionUse.objects.filter(appointment_id=OuterRef("pk"))),
     ).order_by("start_at", "pk")[:8]
+    week_start = day - timedelta(days=(day.weekday() + 2) % 7)
+    week_begin, _ = day_bounds(week_start)
+    _, week_end = day_bounds(week_start + timedelta(days=6))
+    from django.db.models.functions import TruncDate
+    from django.db.models import Count
+    counts = dict(Appointment.scoped(salon).filter(start_at__gte=week_begin, start_at__lt=week_end)
+                  .exclude(status__in=[Appointment.Status.CANCELLED, Appointment.Status.NO_SHOW])
+                  .annotate(local_day=TruncDate("start_at", tzinfo=timezone.get_current_timezone()))
+                  .values("local_day").annotate(total=Count("pk")).values_list("local_day", "total"))
+    week_days = []
+    for offset, label in enumerate(("شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه")):
+        date = week_start + timedelta(days=offset)
+        week_days.append({"date": date, "label": label, "count": counts.get(date, 0), "selected": date == day})
     ctx.update({
+        "solo_week_days": week_days,
+        "solo_completed": appointments.filter(status=Appointment.Status.COMPLETED).count(),
         "solo_workspace": True,
         "solo_profile": profile,
         "solo_ready": ready,
