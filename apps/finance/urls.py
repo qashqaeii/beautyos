@@ -5,6 +5,7 @@ from apps.finance import views, checkout_views, cash_close, ledger_views, period
 app_name = "finance"
 
 urlpatterns = [
+    path("receipt/share/<str:token>/", checkout_views.public_receipt, name="public_receipt"),
     path("", views.finance_overview, name="overview"),
     path("reports/export/", views.export_report, name="export_report"),
     path("accounts/", ledger_views.accounts_view, name="accounts"),
