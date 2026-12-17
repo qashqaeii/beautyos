@@ -36,20 +36,6 @@
     </div>
     {% else %}<div class="overview-empty"><i data-lucide="calendar-check" aria-hidden="true"></i><p>هنوز نوبتی ثبت نشده است.</p></div>{% endif %}
   </section>
-  {% if solo_workspace %}
-  <section class="overview-panel solo-upcoming-panel" aria-labelledby="solo-upcoming-title">
-    <div class="overview-panel-head"><div><h2 id="solo-upcoming-title"><i data-lucide="clock-3" aria-hidden="true"></i>نوبت‌های پیش رو</h2><p>سه نوبت نزدیک آینده، مستقل از روز انتخاب‌شده</p></div><a class="solo-upcoming-all" href="{% url 'appointments:calendar' %}">تقویم</a></div>
-    {% if solo_upcoming_appointments %}
-    <ul class="solo-upcoming-list">
-      {% for appointment in solo_upcoming_appointments %}
-      <li><div class="solo-upcoming-time"><strong>{{ appointment.start_at|date:"H:i"|fa_num }}</strong><span>{{ appointment.start_at|fa_jalali }}</span></div><div class="solo-upcoming-info"><strong>{{ appointment.customer.full_name|default:"مشتری" }}</strong><span>{{ appointment.service.name|default:"خدمت ثبت‌شده" }}</span></div><span class="solo-upcoming-status">{{ appointment.get_status_display }}</span></li>
-      {% endfor %}
-    </ul>
-    {% else %}
-    <div class="overview-empty solo-upcoming-empty"><i data-lucide="calendar-clock" aria-hidden="true"></i><p>نوبت پیش رویی ثبت نشده است.</p>{% if solo_booking_available %}<a class="btn-secondary" href="{% url 'dashboard:home' %}?book=1">ثبت نوبت</a>{% else %}<a class="btn-secondary" href="{% url 'appointments:calendar' %}">مشاهده تقویم</a>{% endif %}</div>
-    {% endif %}
-  </section>
-  {% endif %}
   {% if analytics.staff_visible %}
   <section class="overview-panel overview-staff" aria-labelledby="overview-staff-title">
     <div class="overview-panel-head"><div><h2 id="overview-staff-title"><i data-lucide="users-round" aria-hidden="true"></i>عملکرد متخصصان</h2><p>۵ متخصص با بیشترین نوبت انجام‌شده{% if analytics.staff_receipts_visible %} · دریافتی ثبت‌شده روز{% endif %}</p></div></div>
@@ -59,7 +45,7 @@
   </section>
   {% endif %}
   {% if analytics.customers %}
-  <section class="overview-panel overview-customers" aria-labelledby="overview-customer-title">
+  <section class="overview-panel overview-customers"{% if solo_workspace and not analytics.staff_visible %} style="grid-column: 1 / -1"{% endif %} aria-labelledby="overview-customer-title">
     <div class="overview-panel-head"><div><h2 id="overview-customer-title"><i data-lucide="heart-handshake" aria-hidden="true"></i>آمار مشتریان</h2><p>مشتریان ثبت‌شده و مراجعه‌کننده در این روز</p></div></div>
     <div class="overview-customer-grid">
       <div><i data-lucide="user-plus" aria-hidden="true"></i><span>مشتریان جدید</span><strong>{{ analytics.customers.new|fa_num }}</strong></div>
