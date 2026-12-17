@@ -22,6 +22,11 @@ SECRET_KEY = env(
 
 DEBUG = env.bool("DEBUG", default=False)
 
+# Allow the solo salon owner to book registered guest specialists during
+# confirmed presence windows. The scheduling service enforces visit, service,
+# ownership and overlap checks; operators may disable this via .env.
+BEAUTYOS_GUEST_BOOKING_ENABLED = env.bool("BEAUTYOS_GUEST_BOOKING_ENABLED", default=True)
+
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1"])
 
 INSTALLED_APPS = [
