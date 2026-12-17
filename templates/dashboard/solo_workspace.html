@@ -2,6 +2,7 @@
 {% load static format_tags l10n %}
 {% block title %}میز کار من · {{ active_salon.name }}{% endblock %}
 {% block extra_head %}{{ block.super }}
+<script defer src="{% static 'js/overview-stat-anim.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
 {% if solo_booking_available %}<script defer src="{% static 'js/appointment-customer-picker.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script><script defer src="{% static 'js/time24-input.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script><script defer src="{% static 'js/appointment-deposit-preview.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>{% endif %}
 {% endblock %}
 {% block content %}
@@ -12,7 +13,7 @@
     {% if solo_booking_available and solo_ready %}<a class="btn-primary" x-ref="soloBookTrigger" href="{{ solo_booking_url }}" @click.prevent="bookOpen=true; $nextTick(()=>window.dispatchEvent(new CustomEvent('beautyos-modal-opened')))"><i data-lucide="calendar-plus" aria-hidden="true"></i>ثبت نوبت</a>{% endif %}
   </header>
   <section class="overview-kpis" aria-labelledby="solo-kpi-title">
-    <div class="overview-section-heading overview-team-heading"><div><h2 id="solo-kpi-title">خلاصه عملکرد من</h2>{% if range_key != "day" %}<p class="overview-team-period">دریافتی: {{ finance_period_label }} · سایر شاخص‌ها: روز انتخابی</p>{% endif %}</div><div class="overview-team-day-filter" aria-label="انتخاب روز گزارش">{% include "partials/overview_day_navigation.html" %}</div></div>
+    <div class="overview-section-heading overview-team-heading"><div><h2 id="solo-kpi-title">خلاصه عملکرد من</h2>{% if range_key != "day" %}<p class="overview-team-period">دریافتی: {{ finance_period_label }} · سایر شاخص‌ها: روز انتخابی</p>{% endif %}</div></div>
     <div class="dashboard-stat-grid dashboard-stat-grid--adaptive">
       {% if show_finance and finance %}{% include "partials/dashboard_stat_mini.html" with icon="wallet" label="دریافتی کل" stat_key="solo_received" anim_value=finance.total_received animate_money=True suffix="تومان" stat_index=1 featured=True %}{% endif %}
       {% include "partials/dashboard_stat_mini.html" with icon="calendar-check" label="کل نوبت‌ها" stat_key="solo_appointments" anim_value=overview.appointments_count stat_index=2 %}
@@ -28,8 +29,8 @@
   {% endif %}
   <div class="solo-daily-stack">
     <section class="overview-panel" aria-labelledby="solo-schedule-title">
-      <div class="overview-panel-head"><div><h2 id="solo-schedule-title"><i data-lucide="calendar-days" aria-hidden="true"></i>برنامه روز انتخابی</h2><p>نوبت‌های کسب‌وکار من</p></div><a class="btn-secondary" href="{% url 'appointments:calendar' %}?day={{ selected_day|date:'Y-m-d' }}">مشاهده تقویم</a></div>
-      <nav class="solo-week-strip" aria-label="تقویم هفتگی">{% for item in solo_week_days %}<a class="solo-week-day" href="?day={{ item.date|date:'Y-m-d' }}&amp;range={{ range_key }}&amp;trend={{ trend_days }}" {% if item.selected %}aria-current="date"{% endif %}><span>{{ item.label }}</span><strong>{{ item.date|fa_jalali }}</strong><small>{{ item.count|fa_num }} نوبت</small></a>{% endfor %}</nav>
+      <div class="overview-panel-head"><div><h2 id="solo-schedule-title"><i data-lucide="calendar-days" aria-hidden="true"></i>برنامه نوبت‌ها</h2><p>{{ selected_day|fa_weekday }} · {{ selected_day|fa_jalali }}</p></div><a class="btn-secondary" href="{% url 'appointments:calendar' %}?day={{ selected_day|date:'Y-m-d' }}">مشاهده تقویم</a></div>
+      <div class="solo-agenda-navigation">{% include "partials/overview_day_navigation.html" %}</div><nav class="solo-week-strip" aria-label="تقویم هفتگی">{% for item in solo_week_days %}<a class="solo-week-day" href="?day={{ item.date|date:'Y-m-d' }}&amp;range={{ range_key }}&amp;trend={{ trend_days }}" aria-label="{{ item.label }} {{ item.date|fa_jalali }}{% if item.today %}، امروز{% endif %}" {% if item.selected %}aria-current="date"{% endif %}><span>{{ item.label }}{% if item.today %} <span class="solo-today-dot" aria-label="امروز">•</span>{% endif %}</span><strong>{{ item.jalali_day|fa_num }}</strong><small>{{ item.count|fa_num }} نوبت</small></a>{% endfor %}</nav>
       <div class="space-y-2">{% for appointment in solo_schedule %}
         <div class="solo-schedule-item">
           {% include "partials/appointment_card_compact.html" %}
@@ -69,7 +70,7 @@
           </div>
           {% endif %}
         </div>
-      {% empty %}<div class="overview-empty"><i data-lucide="calendar-check" aria-hidden="true"></i><p>نوبتی در این روز ثبت نشده است.</p></div>{% endfor %}</div>
+      {% empty %}<div class="overview-empty"><i data-lucide="calendar-check" aria-hidden="true"></i><p>برای این روز نوبتی ثبت نشده است.</p>{% if solo_booking_available and solo_ready and can_book_appointment %}<a class="btn-primary solo-empty-book" href="{{ solo_booking_url }}" @click.prevent="bookOpen=true; $nextTick(()=>window.dispatchEvent(new CustomEvent('beautyos-modal-opened')))">ثبت اولین نوبت</a>{% endif %}</div>{% endfor %}</div>
 
     </section>
     {% if solo_tasks %}<section class="overview-panel" aria-label="یادآوری‌ها">
@@ -105,8 +106,6 @@
     <div class="solo-booking-actions"><a class="btn-secondary" href="{% url 'salons_settings:home' %}">تنظیمات رزرو</a><input type="hidden" id="solo-public-booking-url" value="{{ solo_public_url }}"><button class="btn-secondary" type="button" onclick="const url=document.getElementById('solo-public-booking-url').value; if(navigator.clipboard){navigator.clipboard.writeText(url).then(()=>{this.textContent='کپی شد'}).catch(()=>window.prompt('لینک رزرو',url))}else{window.prompt('لینک رزرو',url)}">کپی لینک</button><a class="btn-secondary" href="{{ solo_public_url }}" target="_blank" rel="noopener">مشاهده رزرو</a></div>
   </section>
   {% endif %}
-  <a class="overview-panel solo-summary-link" href="{% url 'dashboard:solo_insights' %}"><div><h2><i data-lucide="chart-no-axes-combined" aria-hidden="true"></i>تحلیل کسب‌وکار</h2><p>گزارش‌های مالی و عملکرد سالن</p></div><i data-lucide="chevron-left" aria-hidden="true"></i></a>
   {% if solo_booking_available %}{% include "appointments/partials/appointment_booking_modal.html" %}{% endif %}
 </div>
-<script src="{% static 'js/overview-stat-anim.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
 {% endblock %}
