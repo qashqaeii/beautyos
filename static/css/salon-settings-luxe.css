@@ -39,3 +39,30 @@
 }
 @media(max-width:850px){#workspace-content .salon-settings-board .ss-profile{grid-template-columns:1fr;grid-template-areas:"general" "brand" "public" "status";grid-template-rows:auto}#workspace-content .salon-settings-board .ss-profile:has(.ss-errors){grid-template-areas:"errors" "general" "brand" "public" "status";grid-template-rows:auto}.ss-hero{height:auto}}
 @media(max-width:480px){.ss-public-grid{grid-template-columns:1fr}}
+
+
+/* Online booking: shared BeautyOS salon-settings design language. */
+.salon-settings-board .ss-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+#workspace-content .salon-settings-board .ss-booking-panel{padding:18px!important;gap:16px;max-width:100%}
+.ss-booking-panel>h3{font-size:17px;display:flex;align-items:center;gap:9px}
+.ss-booking-panel>h3 svg{width:21px;height:21px;color:#986f68}
+.ss-booking-panel>p{margin:0;color:#79645b;font-size:13px;line-height:1.9}
+.ss-booking-status{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;background:#f6ece6;border:1px solid #e6d3ca;border-radius:10px}
+.ss-booking-status strong{color:#51443f;font-size:13px}
+.ss-booking-status span{border-radius:999px;padding:3px 11px;font-weight:700;font-size:12px}
+.ss-booking-status .is-active{background:#e3f3e6;color:#25663d}
+.ss-booking-status .is-inactive{background:#f4e6e1;color:#965348}
+.ss-booking-panel .public-auth-field{display:flex;flex-direction:column;gap:7px;max-width:100%}
+.ss-booking-panel .public-auth-field label{font-size:12px;font-weight:700}
+.ss-booking-panel #ss-booking-url{direction:ltr;text-align:left;min-height:44px!important;height:44px!important;background:#fff;border:1px solid #e6d3ca;border-radius:9px}
+.ss-booking-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.ss-booking-actions :is(a,button){display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:8px 12px;border-radius:9px;font-size:12px;white-space:normal;text-align:center}
+.ss-booking-actions svg{width:16px;height:16px;flex:none}
+.ss-booking-actions :is(a,button):focus-visible{outline:2px solid #986f68;outline-offset:3px}
+.ss-booking-qr{align-items:center;gap:16px;flex-wrap:wrap;padding:15px;border:1px solid #e6d3ca;border-radius:12px;background:#fff}
+.ss-booking-qr:not([hidden]){display:flex}
+.ss-booking-qr img{width:180px;height:180px;object-fit:contain;border-radius:8px}
+.ss-booking-qr p{margin:0}.ss-booking-qr small{font-size:11px;color:#79645b}
+.ss-booking-note{border-top:1px solid #e6d3ca;padding-top:12px}
+@media(max-width:850px){.ss-booking-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.salon-settings-board .ss-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.ss-booking-actions{grid-template-columns:1fr}#workspace-content .salon-settings-board .ss-booking-panel{padding:12px!important}}
