@@ -96,7 +96,12 @@ def guests(request):
         visit_status = "all"
     from apps.staff.views import _staff_list_context
     profile_context = _staff_list_context(request)
+    from apps.staff.models import StaffWorkHours
+    owner = profile_context["owner_work_profile"]
+    hours = {h.weekday: h for h in owner.work_hours.filter(salon=salon)} if owner else {}
+    owner_week = [{"label": label, "hours": hours.get(day)} for day, label in StaffWorkHours.Weekday.choices]
     return render(request, "staff/guests.html", {
+        "owner_week": owner_week,
         "owner_work_profile": profile_context["owner_work_profile"],
         "can_activate_owner": profile_context["can_activate_owner"],
         "owner_directory": profile_context["directory_stats"],
