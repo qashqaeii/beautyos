@@ -74,5 +74,5 @@ def guests(request):
         "guest_page": Paginator(GuestProvider.scoped(salon).prefetch_related("services"), 12).get_page(request.GET.get("page")),
         "visit_page": Paginator(GuestVisit.scoped(salon).select_related("guest"), 12).get_page(request.GET.get("visits")),
         "today": timezone.localdate(),
-        "guest_open": guest_form.is_bound, "visit_open": visit_form.is_bound,
+        "guest_open": guest_form.is_bound or request.GET.get("add") == "1", "visit_open": visit_form.is_bound,
     })
