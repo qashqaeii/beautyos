@@ -247,3 +247,44 @@ def service_edit(request, pk):
         edit_advanced_open=advanced_open,
     )
     return render(request, "services/list.html", ctx)
+
+
+@salon_required
+@require_role(SalonMembership.Role.MANAGER)
+def category_manage(request):
+    from django.http import JsonResponse
+    from django.db import IntegrityError, transaction
+    qs = ServiceCategory.objects.filter(salon=request.salon, is_deleted=False)
+    if request.method == "POST":
+        action = request.POST.get("action", "create")
+        try:
+            with transaction.atomic():
+                if action == "create":
+                    form = ServiceCategoryQuickForm(request.POST, salon=request.salon)
+                    if not form.is_valid():
+                        return JsonResponse({"error": str(form.errors["name"][0])}, status=400)
+                    obj = form.save()
+                else:
+                    obj = get_object_or_404(qs.select_for_update(), pk=request.POST.get("id"))
+                    if action == "delete":
+                        if Service.scoped(request.salon).filter(category=obj, is_deleted=False).exists():
+                            return JsonResponse({"error": "ابتدا خدمات این دسته را منتقل کنید."}, status=400)
+                        obj.is_deleted = True
+                        obj.save(update_fields=["is_deleted"])
+                    elif action == "update":
+                        name = (request.POST.get("name") or "").strip()
+                        order = request.POST.get("sort_order", "0")
+                        if not name or len(name)>80 or not order.isascii() or not order.isdigit() or len(order)>6:
+                            return JsonResponse({"error": "نام یا ترتیب نامعتبر است."}, status=400)
+                        obj.name = name
+                        obj.sort_order = int(order)
+                        obj.is_active = request.POST.get("is_active") == "true"
+                        obj.save(update_fields=["name","sort_order","is_active"])
+                    else:
+                        return JsonResponse({"error": "عملیات نامعتبر است."}, status=400)
+        except IntegrityError:
+            return JsonResponse({"error": "این نام قبلاً ثبت شده است."}, status=400)
+    elif request.method != "GET":
+        return JsonResponse({"error": "روش نامعتبر است."}, status=405)
+    rows = list(qs.annotate(service_count=Count("services", filter=Q(services__is_deleted=False, services__salon=request.salon))).order_by("sort_order","name").values("id","name","sort_order","is_active","service_count"))
+    return JsonResponse({"categories": rows, "selected": obj.pk if request.method == "POST" and action == "create" else None})
