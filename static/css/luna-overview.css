@@ -351,3 +351,19 @@
   .luna-overview-shell .solo-overview .solo-public-link-actions :is(a,button){flex-basis:100%}
   .luna-overview-shell .solo-overview .overview-panel{padding:10px}
 }
+
+/* Solo workspace: one daily agenda, shared team-dashboard visual language. */
+.luna-overview-shell .solo-overview .solo-daily-stack{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+.luna-overview-shell .solo-overview .solo-week-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:12px 0;direction:rtl}
+.luna-overview-shell .solo-overview .solo-week-day{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:76px;padding:8px 3px;border:1px solid #e7d8d1;border-radius:10px;background:#f5eee8;color:#65443d;text-decoration:none}
+.luna-overview-shell .solo-overview .solo-week-day span,.luna-overview-shell .solo-overview .solo-week-day small{font-size:11px}
+.luna-overview-shell .solo-overview .solo-week-day strong{font-size:12px;white-space:nowrap}
+.luna-overview-shell .solo-overview .solo-week-day[aria-current="date"]{background:#986e65;border-color:#986e65;color:#fff}
+.luna-overview-shell .solo-overview .solo-week-day:focus-visible{outline:2px solid #79594c;outline-offset:2px}
+.luna-overview-shell .solo-overview .solo-booking-strip,.luna-overview-shell .solo-overview .solo-summary-link{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.luna-overview-shell .solo-overview .solo-booking-strip .overview-panel-head{margin:0;flex:1;min-width:180px}
+.luna-overview-shell .solo-overview .solo-booking-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.luna-overview-shell .solo-overview .solo-summary-link{text-decoration:none;color:inherit}
+.luna-overview-shell .solo-overview .solo-summary-link h2{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;margin:0}
+.luna-overview-shell .solo-overview .solo-summary-link p{font-size:12px;margin:4px 0 0}
+@media(max-width:600px){.luna-overview-shell .solo-overview .solo-week-strip{gap:3px}.luna-overview-shell .solo-overview .solo-week-day{min-height:65px;padding:5px 1px}.luna-overview-shell .solo-overview .solo-week-day strong{font-size:10px}.luna-overview-shell .solo-overview .solo-week-day span,.luna-overview-shell .solo-overview .solo-week-day small{font-size:9px}.luna-overview-shell .solo-overview .solo-booking-actions{width:100%}}
