@@ -87,7 +87,7 @@ class ServiceCreateForm(PersianModelForm):
         self.fields["name"].label = "نام خدمت"
         if salon:
             self.fields["category"].queryset = service_category_queryset(salon)
-            self.fields["category"].empty_label = "—"
+            self.fields["category"].empty_label = "بدون دسته‌بندی"
 
 
 class ServiceForm(PersianModelForm):
@@ -130,3 +130,4 @@ class ServiceForm(PersianModelForm):
         self.fields["name"].label = "نام خدمت"
         if salon:
             self.fields["category"].queryset = service_category_queryset(salon, instance=self.instance)
+            self.fields["category"].empty_label = "بدون دسته‌بندی"
