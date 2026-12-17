@@ -26,6 +26,12 @@ def solo_insights(request):
     salon = request.salon
     if not membership or not membership.is_active or membership.salon_id != salon.pk or membership.role != SalonMembership.Role.OWNER or not entitlements_for(salon).is_solo:
         raise PermissionDenied
+    return render(request, "dashboard/solo_insights.html", solo_insights_context(request))
+
+
+def solo_insights_context(request):
+    membership = request.membership
+    salon = request.salon
     today = timezone.localdate()
     last = today - timedelta(days=1)
     period = request.GET.get("period", "30")
@@ -61,10 +67,10 @@ def solo_insights(request):
         "guest_rent":"اجاره شناسایی‌شده مهمان","operating_estimate":"سود عملیاتی تخمینی"}
     finance_rows = [{"label":label,"metric":financial["metrics"][key]} for key,label in finance_labels.items()]
     periods = [("7","۷ روز اخیر"),("30","۳۰ روز اخیر"),("month","ماه شمسی تا دیروز")]
-    return render(request,"dashboard/solo_insights.html",{
+    return {
         "periods":periods,"finance_rows":finance_rows,
         "period":period,"first":first,"last":last,"performance":performance,
         "financial":financial,"customers":customers,"segments":segments,
         "capacity":capacity,"capacity_ready":bool(profile),"guests":guests,
         "forecast":forecast,"advice":advice,
-    })
+    }
