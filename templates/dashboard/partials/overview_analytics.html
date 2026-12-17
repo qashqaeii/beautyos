@@ -4,7 +4,7 @@
   <section class="overview-panel overview-revenue" aria-labelledby="overview-revenue-title">
     <div class="overview-panel-head">
       <div><h2 id="overview-revenue-title"><i data-lucide="chart-no-axes-combined" aria-hidden="true"></i>روند دریافتی سالن</h2><p>پرداخت‌های ثبت‌شده تا روز انتخابی</p></div>
-      <nav class="overview-range" aria-label="بازه روند دریافتی">
+      <nav class="overview-range" aria-label="بازه روند دریافتی" data-bo-trend-range>
         <a href="?day={{ selected_day|date:'Y-m-d' }}&amp;range={{ range_key }}&amp;trend=7" {% if trend_days == 7 %}aria-current="true"{% endif %}>۷ روز</a>
         <a href="?day={{ selected_day|date:'Y-m-d' }}&amp;range={{ range_key }}&amp;trend=30" {% if trend_days == 30 %}aria-current="true"{% endif %}>۳۰ روز</a>
       </nav>
