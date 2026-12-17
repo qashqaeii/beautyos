@@ -4,7 +4,31 @@ from apps.core.forms import PersianModelForm
 from apps.portfolio.models import PortfolioItem
 
 
+class MultipleImageInput(forms.ClearableFileInput):
+    allow_multiple_selected = True
+
+
+class MultipleImageField(forms.ImageField):
+    def clean(self, data, initial=None):
+        if not data:
+            return []
+        files = data if isinstance(data, (list, tuple)) else [data]
+        if len(files) > 12:
+            raise forms.ValidationError("در هر نوبت حداکثر ۱۲ تصویر انتخاب کنید.")
+        cleaned = [super(MultipleImageField, self).clean(file) for file in files]
+        for image in cleaned:
+            if image.size > 10 * 1024 * 1024:
+                raise forms.ValidationError("حجم هر تصویر نباید بیشتر از ۱۰ مگابایت باشد.")
+            if image.image.format not in ("JPEG", "PNG", "WEBP"):
+                raise forms.ValidationError("فقط تصاویر JPG، PNG و WebP مجاز هستند.")
+            if image.image.width * image.image.height > 25000000:
+                raise forms.ValidationError("ابعاد یکی از تصاویر بیش از حد بزرگ است.")
+        return cleaned
+
+
 class PortfolioItemForm(PersianModelForm):
+    additional_images = MultipleImageField(label="تصاویر بیشتر برای همین خدمت", required=False,
+        widget=MultipleImageInput(attrs={"accept": "image/jpeg,image/png,image/webp", "class": "input-field"}))
     image = forms.ImageField(label="تصویر نمونه‌کار", required=False, widget=forms.FileInput(attrs={"accept":"image/jpeg,image/png,image/webp", "class":"input-field"}))
 
     class Meta:
