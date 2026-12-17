@@ -395,3 +395,49 @@ body > .guest-hub-modal-root--provider .guest-hub-modal-footer button{
   body > .guest-hub-modal-root--provider .guest-hub-modal-footer{padding:10px 20px!important}
 }
 /* Never conceal content on compact displays: retain native scrolling only if needed. */
+
+/* Final provider-only scrollbar fix: the prior min-height:690px media queries
+   never matched a typical laptop browser's ~600px content viewport. */
+body > .guest-hub-modal-root--provider > .guest-hub-modal{
+  height:auto!important;
+  max-height:calc(100dvh - 20px)!important;
+  overflow:visible!important;
+}
+body > .guest-hub-modal-root--provider .guest-hub-modal form{
+  height:auto!important;
+  min-height:0!important;
+  flex:0 0 auto!important;
+  overflow:visible!important;
+}
+body > .guest-hub-modal-root--provider .guest-hub-modal-body{
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  flex:0 0 auto!important;
+  overflow:visible!important;
+  overflow-y:visible!important;
+  gap:8px 14px!important;
+  padding:10px 20px!important;
+}
+body > .guest-hub-modal-root--provider .guest-hub-field{gap:4px!important}
+body > .guest-hub-modal-root--provider .guest-hub-field input:not([type="checkbox"]):not([type="radio"]),
+body > .guest-hub-modal-root--provider .guest-hub-field select{
+  height:36px!important;
+  min-height:36px!important;
+}
+body > .guest-hub-modal-root--provider .guest-hub-services-field .luna-service-choices{
+  gap:4px 8px!important;
+}
+body > .guest-hub-modal-root--provider .guest-hub-modal-footer{
+  padding:10px 20px!important;
+}
+@media(max-width:600px){
+  body > .guest-hub-modal-root--provider .guest-hub-modal-body{
+    grid-template-columns:1fr!important;
+  }
+}
+/* For exceptionally short screens, scroll the backdrop, never a narrow
+   scrollbar inside the form; no inputs are clipped. */
+body > .guest-hub-modal-root--provider{
+  overflow-y:auto!important;
+}
