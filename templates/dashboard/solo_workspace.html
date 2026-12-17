@@ -6,10 +6,10 @@
 {% endblock %}
 {% block overview_extra %}
 {% if solo_guest_summary %}
-<section class="overview-panel solo-guest-panel" aria-labelledby="solo-guest-title">
+<section class="overview-panel solo-guest-panel" x-data="{guestOpen:false}" @keydown.escape.window="if(!window.__beautyosJalaliCalendarOpen) guestOpen=false" aria-labelledby="solo-guest-title">
   <div class="overview-panel-head">
     <div><h2 id="solo-guest-title"><i data-lucide="users-round" aria-hidden="true"></i>متخصصان مهمان</h2><p>مدیریت همکاری‌های موقت و برنامه حضور در سالن شخصی</p></div>
-    <a class="btn-primary" href="{% url 'staff:guests' %}?add=1"><i data-lucide="plus" aria-hidden="true"></i>افزودن متخصص</a>
+    <button class="btn-primary" type="button" @click="guestOpen=true"><i data-lucide="plus" aria-hidden="true"></i>افزودن متخصص</button>
   </div>
   <div class="solo-guest-metrics">
     <div><span>متخصص فعال</span><strong>{{ solo_guest_summary.active|fa_num }}</strong></div>
@@ -24,6 +24,30 @@
   <p class="solo-guest-empty">هنوز متخصص مهمانی ثبت نشده است. برای شروع، یک همکار مهمان اضافه کنید.</p>
   {% endif %}
   <a class="solo-guest-manage" href="{% url 'staff:guests' %}">مدیریت متخصصان و برنامه حضور <i data-lucide="arrow-left" aria-hidden="true"></i></a>
+  <template x-teleport="body">
+    <div class="solo-guest-modal-layer" x-show="guestOpen" x-cloak @keydown.escape.window="if(!window.__beautyosJalaliCalendarOpen) guestOpen=false">
+      <div class="solo-guest-modal-backdrop" @click="guestOpen=false"></div>
+      <div class="solo-guest-modal" role="dialog" aria-modal="true" aria-labelledby="solo-guest-modal-title" @click.stop>
+        <header class="solo-guest-modal-header">
+          <div><h2 id="solo-guest-modal-title">افزودن متخصص مهمان</h2><p>اطلاعات و خدمات همکار را ثبت کنید.</p></div>
+          <button type="button" aria-label="بستن" @click="guestOpen=false"><i data-lucide="x" aria-hidden="true"></i></button>
+        </header>
+        <form method="post" action="{% url 'staff:guests' %}" class="solo-guest-modal-form">
+          {% csrf_token %}<input type="hidden" name="action" value="guest">
+          {% for field in solo_guest_form %}
+          <div class="customer-form-field">
+            <label class="field-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}{{ field.errors }}
+          </div>
+          {% endfor %}
+          <footer class="solo-guest-modal-footer">
+            <button class="btn-secondary" type="button" @click="guestOpen=false">انصراف</button>
+            <button class="btn-primary" type="submit">ثبت متخصص</button>
+          </footer>
+        </form>
+      </div>
+    </div>
+  </template>
 </section>
 {% endif %}
 
