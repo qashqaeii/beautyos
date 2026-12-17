@@ -367,3 +367,24 @@
 .luna-overview-shell .solo-overview .solo-summary-link h2{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;margin:0}
 .luna-overview-shell .solo-overview .solo-summary-link p{font-size:12px;margin:4px 0 0}
 @media(max-width:600px){.luna-overview-shell .solo-overview .solo-week-strip{gap:3px}.luna-overview-shell .solo-overview .solo-week-day{min-height:65px;padding:5px 1px}.luna-overview-shell .solo-overview .solo-week-day strong{font-size:10px}.luna-overview-shell .solo-overview .solo-week-day span,.luna-overview-shell .solo-overview .solo-week-day small{font-size:9px}.luna-overview-shell .solo-overview .solo-booking-actions{width:100%}}
+
+/* Solo agenda refinement: keep shared team surfaces, remove centered utility cards. */
+.luna-overview-shell .solo-overview .dashboard-stat-mini__value{font-size:clamp(1.25rem,2vw,1.8rem);font-weight:700;line-height:1.35}
+.luna-overview-shell .solo-overview .dashboard-stat-mini__unit{font-size:.7rem;font-weight:400}
+.luna-overview-shell .solo-overview .solo-agenda-navigation{display:flex;justify-content:flex-start;margin-block:8px}
+.luna-overview-shell .solo-overview .solo-week-day strong{font-size:1.45rem;line-height:1.2;font-weight:700}
+.luna-overview-shell .solo-overview .solo-week-day{min-height:82px}
+.luna-overview-shell .solo-overview .solo-today-dot{color:inherit;font-weight:900}
+.luna-overview-shell .solo-overview .solo-week-day:hover:not([aria-current]){border-color:#986e65;background:#efe0d8}
+.luna-overview-shell .solo-overview .solo-booking-strip.overview-panel{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;justify-items:stretch;text-align:start;gap:12px;direction:rtl}
+.luna-overview-shell .solo-overview .solo-booking-strip .overview-panel-head{display:flex;justify-content:flex-start;align-items:center;text-align:start;min-width:0;width:100%;margin:0}
+.luna-overview-shell .solo-overview .solo-booking-strip .overview-panel-head>div{flex:1;text-align:start}
+.luna-overview-shell .solo-overview .solo-booking-actions{justify-content:flex-end;width:auto}
+.luna-overview-shell .solo-overview .solo-empty-book{margin-block-start:10px;display:inline-flex;align-items:center;justify-content:center;min-height:40px}
+@media(max-width:700px){
+ .luna-overview-shell .solo-overview .solo-booking-strip.overview-panel{grid-template-columns:minmax(0,1fr)}
+ .luna-overview-shell .solo-overview .solo-booking-actions{justify-content:flex-start;width:100%}
+ .luna-overview-shell .solo-overview .solo-week-day strong{font-size:1.15rem}
+ .luna-overview-shell .solo-overview .solo-week-day{min-height:72px}
+ .luna-overview-shell .solo-overview .dashboard-stat-mini__value{font-size:1.2rem}
+}
