@@ -7,6 +7,7 @@ from django.test import SimpleTestCase
 from PIL import Image
 
 from apps.portfolio.forms import MultipleImageField, MultipleImageInput
+from apps.portfolio.images import optimize_portfolio_image, MAX_SIDE
 from apps.salons.views_public import build_portfolio_folders
 
 
@@ -56,3 +57,29 @@ class PortfolioFolderTests(SimpleTestCase):
         folders = build_portfolio_folders(items)
         self.assertEqual(folders[0]["title"], "سایر نمونه‌کارها")
         self.assertIs(folders[0]["cover"], items[0])
+
+
+class PortfolioImageOptimizationTests(SimpleTestCase):
+    def test_png_becomes_webp_without_mutating_source(self):
+        source = sample_image()
+        original = source.read()
+        output = optimize_portfolio_image(source)
+        self.assertTrue(output.name.endswith(".webp"))
+        self.assertEqual(output.content_type, "image/webp")
+        self.assertEqual(source.read(), original)
+        with Image.open(output) as optimized:
+            self.assertEqual(optimized.format, "WEBP")
+            self.assertEqual(optimized.size, (24, 24))
+
+    def test_large_image_is_resized(self):
+        stream = BytesIO()
+        Image.new("RGB", (2200, 500), "white").save(stream, format="JPEG")
+        source = SimpleUploadedFile("wide.jpg", stream.getvalue(), content_type="image/jpeg")
+        output = optimize_portfolio_image(source)
+        with Image.open(output) as optimized:
+            self.assertLessEqual(max(optimized.size), MAX_SIDE)
+
+    def test_rejects_invalid_image(self):
+        source = SimpleUploadedFile("bad.png", b"not an image", content_type="image/png")
+        with self.assertRaises(ValueError):
+            optimize_portfolio_image(source)
