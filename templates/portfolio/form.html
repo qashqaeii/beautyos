@@ -1,3 +1,34 @@
 {% extends "layouts/app_shell.html" %}{% load static %}
-{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/portfolio-luxe.css' %}?v=2">{% endblock %}
-{% block content %}<dialog class="bo-action-dialog pf-editor" data-bo-auto-dialog data-bo-remote-dialog data-fa-validation aria-labelledby="bo-action-title" dir="rtl"><header><h2 id="bo-action-title">{% if item %}ویرایش نمونه‌کار{% else %}افزودن نمونه‌کار{% endif %}</h2><a href="{% url 'portfolio:list' %}" data-bo-close aria-label="بستن">×</a></header><form method="post" enctype="multipart/form-data">{% csrf_token %}<div class="pf-editor-body">{{ form.non_field_errors }}<div class="pf-upload pf-full"><img data-pf-preview {% if item.image %}src="{{ item.image.url }}"{% else %}hidden{% endif %} alt="پیش‌نمایش تصویر"><label for="{{ form.image.id_for_label }}">انتخاب تصویر</label>{{ form.image }}{{ form.image.errors }}<small>JPG، PNG یا WebP · حداکثر ۱۰ مگابایت</small></div>{% for field in form %}{% if field.name != 'image' %}<div {% if field.name == 'description' or field.name == 'is_published' %}class="pf-full"{% endif %}><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endif %}{% endfor %}</div><footer><button class="btn-primary" type="submit">ذخیره نمونه‌کار</button><a class="btn-secondary" href="{% url 'portfolio:list' %}" data-bo-close>انصراف</a></footer></form></dialog>{% endblock %}
+{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/portfolio-luxe.css' %}?v=3">{% endblock %}
+{% block content %}<dialog class="bo-action-dialog pf-editor" data-bo-auto-dialog data-bo-remote-dialog data-fa-validation aria-labelledby="bo-action-title" dir="rtl"><header><h2 id="bo-action-title">{% if item %}ویرایش نمونه‌کار{% else %}افزودن نمونه‌کار{% endif %}</h2><a href="{% url 'portfolio:list' %}" data-bo-close aria-label="بستن">×</a></header><form method="post" enctype="multipart/form-data">{% csrf_token %}<div class="pf-editor-body">{{ form.non_field_errors }}<div class="pf-upload pf-full"><img data-pf-preview {% if item.image %}src="{{ item.image.url }}"{% else %}hidden{% endif %} alt="پیش‌نمایش تصویر"><label for="{{ form.image.id_for_label }}">انتخاب تصویر</label>{{ form.image }}{{ form.image.errors }}<small>JPG، PNG یا WebP · حداکثر ۱۰ مگابایت</small></div><div class="pf-full pf-batch"><label for="{{ form.additional_images.id_for_label }}">تصاویر بیشتر برای همین خدمت</label>{{ form.additional_images }}{{ form.additional_images.errors }}<small>حداکثر ۱۲ تصویر دیگر، هرکدام تا ۱۰ مگابایت · JPG، PNG یا WebP</small><div class="pf-batch__previews" data-pf-batch-previews aria-live="polite"></div></div>{% for field in form %}{% if field.name != 'image' and field.name != 'additional_images' %}<div {% if field.name == 'description' or field.name == 'is_published' %}class="pf-full"{% endif %}><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endif %}{% endfor %}</div><footer><button class="btn-primary" type="submit">ذخیره نمونه‌کار</button><a class="btn-secondary" href="{% url 'portfolio:list' %}" data-bo-close>انصراف</a></footer></form></dialog><script data-bo-page-init>
+(() => {
+ const dialog=document.querySelector('.pf-editor');
+ if(!dialog || dialog.dataset.previewReady) return;
+ dialog.dataset.previewReady='1';
+ const batch=dialog.querySelector('input[name="additional_images"]');
+ const container=dialog.querySelector('[data-pf-batch-previews]');
+ const primary=dialog.querySelector('input[name="image"]');
+ const mainPreview=dialog.querySelector('[data-pf-preview]');
+ let objectUrls=[];
+ const clear=()=>{objectUrls.forEach(url=>URL.revokeObjectURL(url));objectUrls=[];container?.replaceChildren();};
+ batch?.addEventListener('change',()=>{
+   clear();const files=Array.from(batch.files||[]);
+   if(files.length>12){container.textContent='حداکثر ۱۲ تصویر انتخاب کنید.';return;}
+   files.forEach(file=>{
+     if(!file.type.startsWith('image/')) return;
+     const url=URL.createObjectURL(file);objectUrls.push(url);
+     const figure=document.createElement('figure');
+     const img=document.createElement('img');img.src=url;img.alt=file.name;img.loading='lazy';
+     const caption=document.createElement('figcaption');caption.textContent=file.name;
+     figure.append(img,caption);container.append(figure);
+   });
+ });
+ primary?.addEventListener('change',()=>{
+   const file=primary.files?.[0];if(!file || !mainPreview)return;
+   if(mainPreview.dataset.objectUrl)URL.revokeObjectURL(mainPreview.dataset.objectUrl);
+   const url=URL.createObjectURL(file);mainPreview.dataset.objectUrl=url;
+   mainPreview.src=url;mainPreview.hidden=false;
+ });
+ dialog.addEventListener('close',clear,{once:true});
+})();
+</script>{% endblock %}
