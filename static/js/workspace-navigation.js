@@ -249,7 +249,9 @@
     url.search=new URLSearchParams(new FormData(form)).toString();
     event.preventDefault();navigate(url);
   });
+  document.addEventListener("beautyos:trend-updated",()=>{currentUrl=location.href;});
   window.addEventListener("popstate",event=>{
+    if(event.state?.boTrend && document.querySelector(".dashboard-overview .overview-revenue")){currentUrl=location.href;return;}
     const url=new URL(location.href);
     if(url.href===currentUrl)return;
     if(url.hash && url.pathname===new URL(currentUrl).pathname && url.search===new URL(currentUrl).search)return;
