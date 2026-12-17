@@ -1,3 +1,4 @@
+<template x-teleport="body">
 <div class="guest-hub-modal-root inventory-create-modal-root luna-modal-root" x-show="{{ open_var }}" x-cloak @keydown.escape.window="if(!window.__beautyosJalaliCalendarOpen){{ open_var }}=false">
   <button type="button" class="inventory-create-modal__backdrop" aria-label="بستن" tabindex="-1" @click="{{ open_var }}=false"></button>
   <div class="inventory-create-modal luna-modal guest-hub-modal" role="dialog" aria-modal="true" aria-label="{{ dialog_title }}" @click.stop>
@@ -14,3 +15,4 @@
     </form>
   </div>
 </div>
+</template>
