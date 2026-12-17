@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django import forms
 from django.db.models import Q, Count
 from django.db import transaction
 from django.views.decorators.http import require_POST
@@ -52,24 +53,29 @@ def portfolio_create(request):
     if request.method == "POST":
         form = PortfolioItemForm(request.POST, request.FILES, salon=request.salon)
         if form.is_valid():
-            item = form.save(commit=False)
-            item.salon = request.salon
-            if "image" in request.FILES:
-                item.image = optimize_portfolio_image(request.FILES["image"])
-            optimized_additional = [optimize_portfolio_image(image) for image in form.cleaned_data.get("additional_images", [])]
-            with transaction.atomic():
-                if item.is_folder_cover and item.service_id:
-                    PortfolioItem.scoped(request.salon).filter(service_id=item.service_id, is_deleted=False, is_folder_cover=True).update(is_folder_cover=False)
-                item.save()
-                for image in optimized_additional:
-                    PortfolioItem.objects.create(
-                        salon=request.salon, title=item.title, description=item.description,
-                        image=image, category=item.category, service=item.service,
-                        sort_order=item.sort_order, is_published=item.is_published,
-                        is_folder_cover=False,
-                    )
-            messages.success(request, "نمونه‌کار ذخیره شد.")
-            return redirect("portfolio:list")
+            try:
+                primary = optimize_portfolio_image(request.FILES["image"]) if "image" in request.FILES else None
+                additional = [optimize_portfolio_image(image) for image in form.cleaned_data.get("additional_images", [])]
+            except ValueError as exc:
+                form.add_error("image", forms.ValidationError(str(exc)))
+            else:
+                item = form.save(commit=False)
+                item.salon = request.salon
+                if primary is not None:
+                    item.image = primary
+                with transaction.atomic():
+                    if item.is_folder_cover and item.service_id:
+                        PortfolioItem.scoped(request.salon).filter(service_id=item.service_id, is_deleted=False, is_folder_cover=True).update(is_folder_cover=False)
+                    item.save()
+                    for image in additional:
+                        PortfolioItem.objects.create(
+                            salon=request.salon, title=item.title, description=item.description,
+                            image=image, category=item.category, service=item.service,
+                            sort_order=item.sort_order, is_published=item.is_published,
+                            is_folder_cover=False,
+                        )
+                messages.success(request, "نمونه‌کار ذخیره شد.")
+                return redirect("portfolio:list")
     else:
         form = PortfolioItemForm(salon=request.salon)
     return render(request, "portfolio/form.html", {"form": form})
@@ -82,23 +88,28 @@ def portfolio_edit(request, pk):
     if request.method == "POST":
         form = PortfolioItemForm(request.POST, request.FILES, instance=item, salon=request.salon)
         if form.is_valid():
-            optimized_additional = [optimize_portfolio_image(image) for image in form.cleaned_data.get("additional_images", [])]
-            with transaction.atomic():
-                updated = form.save(commit=False)
-                if "image" in request.FILES:
-                    updated.image = optimize_portfolio_image(request.FILES["image"])
-                if updated.is_folder_cover and updated.service_id:
-                    PortfolioItem.scoped(request.salon).filter(service_id=updated.service_id, is_deleted=False, is_folder_cover=True).exclude(pk=updated.pk).update(is_folder_cover=False)
-                updated.save()
-                for image in optimized_additional:
-                    PortfolioItem.objects.create(
-                        salon=request.salon, title=updated.title, description=updated.description,
-                        image=image, category=updated.category, service=updated.service,
-                        sort_order=updated.sort_order, is_published=updated.is_published,
-                        is_folder_cover=False,
-                    )
-            messages.success(request, "به‌روزرسانی شد.")
-            return redirect("portfolio:list")
+            try:
+                primary = optimize_portfolio_image(request.FILES["image"]) if "image" in request.FILES else None
+                additional = [optimize_portfolio_image(image) for image in form.cleaned_data.get("additional_images", [])]
+            except ValueError as exc:
+                form.add_error("image", forms.ValidationError(str(exc)))
+            else:
+                with transaction.atomic():
+                    updated = form.save(commit=False)
+                    if primary is not None:
+                        updated.image = primary
+                    if updated.is_folder_cover and updated.service_id:
+                        PortfolioItem.scoped(request.salon).filter(service_id=updated.service_id, is_deleted=False, is_folder_cover=True).exclude(pk=updated.pk).update(is_folder_cover=False)
+                    updated.save()
+                    for image in additional:
+                        PortfolioItem.objects.create(
+                            salon=request.salon, title=updated.title, description=updated.description,
+                            image=image, category=updated.category, service=updated.service,
+                            sort_order=updated.sort_order, is_published=updated.is_published,
+                            is_folder_cover=False,
+                        )
+                messages.success(request, "به‌روزرسانی شد.")
+                return redirect("portfolio:list")
     else:
         form = PortfolioItemForm(instance=item, salon=request.salon)
     return render(request, "portfolio/form.html", {"form": form, "item": item})
