@@ -1,0 +1,47 @@
+/* Guest management · BeautyOS solo salon */
+.staff-team-page.guest-hub{display:grid;gap:20px}
+.guest-hub .guest-hub-header{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.guest-hub-actions,.guest-hub-row-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.guest-hub-actions .btn-primary,.guest-hub-panel-head .btn-primary,.guest-hub-panel-head .btn-secondary{display:inline-flex;align-items:center;gap:7px}
+.guest-hub-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.guest-hub-stat{border:1px solid var(--color-border,#e8d9d3);border-radius:16px;background:var(--color-surface,#fff);padding:18px;display:grid;gap:12px;box-shadow:0 4px 18px #604a4209}
+.guest-hub-stat>span{display:flex;align-items:center;gap:8px;color:var(--color-text-secondary,#8b7772);font-size:13px}
+.guest-hub-stat strong{font-size:26px;line-height:1.15;font-weight:750;font-variant-numeric:tabular-nums}
+.guest-hub-panel{padding:20px;border-radius:18px;overflow:hidden}
+.guest-hub-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.guest-hub-panel-head p{font-size:12px;margin-top:5px;color:var(--color-text-secondary,#8b7772)}
+.guest-hub-filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.guest-hub-search{position:relative;flex:1 1 230px}
+.guest-hub-search>svg,.guest-hub-search>i{position:absolute;right:13px;top:50%;transform:translateY(-50%);width:17px;height:17px;pointer-events:none}
+.guest-hub-search input{width:100%;padding-right:40px}
+.guest-hub-filters select{width:auto;min-width:145px}
+.guest-hub-table{width:100%}
+.guest-hub-table th{font-size:12px;font-weight:650;white-space:nowrap}
+.guest-hub-table td{vertical-align:middle;font-size:13px}
+.guest-hub-person{display:flex;align-items:center;gap:10px;min-width:160px}
+.guest-hub-person>span:last-child{display:grid;gap:4px}
+.guest-hub-person small,.guest-hub-subline{display:block;font-size:11px;color:var(--color-text-secondary,#8b7772);margin-top:4px}
+.guest-hub-avatar{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:#f8ebe8;color:#9c6c68;flex-shrink:0}
+.guest-hub-services{display:flex;flex-wrap:wrap;gap:5px}
+.guest-hub-services span{border-radius:8px;padding:5px 8px;background:var(--color-surface-muted,#f8f2ef);font-size:11px}
+.guest-hub-status{display:inline-flex;align-items:center;gap:5px;border-radius:100px;padding:5px 10px;background:#f4eeec;color:#766b68;font-size:11px;white-space:nowrap}
+.guest-hub-status.is-active{background:#e7f5ec;color:#237347}
+.guest-hub-status:before{content:'';width:6px;height:6px;background:currentColor;border-radius:50%}
+.guest-hub-row-actions .btn-secondary{font-size:11px;padding:7px 10px;white-space:nowrap}
+.guest-hub-periods{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:18px;padding:4px;background:var(--color-surface-muted,#f8f2ef);border-radius:12px;width:max-content;max-width:100%}
+.guest-hub-periods a{padding:8px 13px;border-radius:9px;font-size:12px;color:inherit;text-decoration:none}
+.guest-hub-periods a.is-current{background:var(--color-surface,#fff);box-shadow:0 2px 8px #0000000a;font-weight:700}
+.guest-hub-empty{display:flex;align-items:center;flex-direction:column;text-align:center;gap:12px;padding:42px 16px}
+.guest-hub-empty>svg,.guest-hub-empty>i{width:36px;height:36px;color:#b28c84}
+.guest-hub-empty h3{font-size:15px;font-weight:700;margin:0}
+.guest-hub-empty p{font-size:12px;color:var(--color-text-secondary,#8b7772);max-width:420px;line-height:1.9;margin:0}
+.guest-hub-pagination{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.guest-hub .guest-hub-modal-root{position:fixed;inset:0;z-index:1100;display:grid;place-items:center;padding:16px}
+.guest-hub .guest-hub-modal-root[x-cloak]{display:none!important}
+.guest-hub .guest-hub-modal-root .inventory-create-modal{width:min(560px,100%);max-height:min(90vh,800px);display:flex;flex-direction:column}
+.guest-hub .guest-hub-modal-root form{display:flex;flex-direction:column;min-height:0}
+.guest-hub .guest-hub-modal-body{padding:18px 22px;overflow-y:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.guest-hub .guest-hub-modal-body>.customer-form-field:has(.luna-service-choices),.guest-hub .guest-hub-modal-body>.customer-form-field:has([name="services"]){grid-column:1/-1}
+.guest-hub .guest-hub-modal-footer{display:flex;gap:10px;padding:14px 22px;border-top:1px solid var(--color-border,#e8d9d3)}
+.guest-hub .guest-hub-modal-footer>*{flex:1}
+@media(max-width:760px){.guest-hub-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.guest-hub-stat{padding:12px;gap:8px}.guest-hub-stat strong{font-size:20px}.guest-hub-stat>span{font-size:10px}.guest-hub-panel{padding:14px}.guest-hub-table{min-width:640px}.guest-hub .guest-hub-modal-body{grid-template-columns:1fr}.guest-hub .guest-hub-modal-body>.customer-form-field{grid-column:1/-1}}
