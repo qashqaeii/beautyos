@@ -167,7 +167,7 @@ def invoice_detail(request, invoice_id):
     lines=list(invoice.lines.filter(salon=request.salon).select_related("appointment").prefetch_related("appointment__payments").order_by("pk"))
     current_balance = sum(appointment_amounts(line.appointment)[3] for line in lines
                           if line.appointment.status == Appointment.Status.COMPLETED)
-    return render(request, "finance/invoice.html", {
+    return render(request, "finance/receipt_embed.html" if request.GET.get("receipt_modal") == "1" else "finance/invoice.html", {
         "invoice": invoice, "lines": lines, "current_balance": current_balance,
         "auto_print": request.GET.get("print") == "1",
         "share_url": request.build_absolute_uri(reverse("finance:public_receipt", kwargs={"token": signing.dumps({"invoice": invoice.pk, "salon": request.salon.pk}, salt="beautyos.receipt.v1")})),
