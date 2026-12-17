@@ -467,20 +467,20 @@
 .luna-overview-shell .solo-guest-manage{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#805c52;text-decoration:none;justify-self:start}
 @media(max-width:550px){.luna-overview-shell .solo-guest-metrics{grid-template-columns:1fr}.luna-overview-shell .solo-guest-panel .overview-panel-head{align-items:flex-start}}
 
-/* Personal salon guest dialog: centered, scrollable, no page navigation to open. */
-.solo-guest-modal-layer{position:fixed;inset:0;z-index:11000;display:flex;align-items:center;justify-content:center;padding:16px;direction:rtl}
-.solo-guest-modal-layer[x-cloak]{display:none!important}
-.solo-guest-modal-backdrop{position:absolute;inset:0;background:rgba(45,31,33,.55);backdrop-filter:blur(3px)}
-.solo-guest-modal{position:relative;display:flex;flex-direction:column;width:min(100%,640px);max-height:min(88dvh,820px);background:#fffaf7;border:1px solid #e6d5d0;border-radius:20px;box-shadow:0 22px 70px rgba(45,31,33,.22);overflow:hidden}
-.solo-guest-modal-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 22px;border-bottom:1px solid #e9dcd7}
-.solo-guest-modal-header h2{font-size:18px;font-weight:700;margin:0;color:#5c3d3b}
-.solo-guest-modal-header p{font-size:12px;color:#8c7772;margin:5px 0 0}
-.solo-guest-modal-header button{display:grid;place-items:center;width:34px;height:34px;border:1px solid #eadbd6;border-radius:10px;background:#fff}
-.solo-guest-modal-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:20px 22px;overflow-y:auto;overscroll-behavior:contain}
-.solo-guest-modal-form .customer-form-field{min-width:0;display:flex;flex-direction:column;gap:6px}
-.solo-guest-modal-form .customer-form-field:last-of-type{grid-column:1/-1}
-.solo-guest-modal-form input:not([type=checkbox]),.solo-guest-modal-form select{width:100%;min-height:42px;border:1px solid #e5d8d2;border-radius:10px;background:white;padding:8px 12px}
-.solo-guest-modal-form input[type=checkbox]{accent-color:#936f69}
-.solo-guest-modal-form .customer-form-field:has(input[type=checkbox])>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-.solo-guest-modal-footer{position:sticky;bottom:-20px;grid-column:1/-1;display:flex;gap:10px;justify-content:flex-end;padding:14px 0 0;background:#fffaf7;border-top:1px solid #ecdfd9}
-@media(max-width:560px){.solo-guest-modal-layer{padding:8px}.solo-guest-modal{max-height:94dvh;border-radius:14px}.solo-guest-modal-form{grid-template-columns:1fr;padding:14px}.solo-guest-modal-header{padding:14px}.solo-guest-modal-form .customer-form-field:last-of-type{grid-column:auto}}
+
+/* Guest registration reuses the shared booking modal shell. */
+.solo-guest-modal-root .solo-guest-modal{width:min(100%,700px);max-height:min(88dvh,760px);display:flex;flex-direction:column;overflow:hidden;direction:rtl}
+.solo-guest-modal-root .solo-guest-modal .inventory-create-modal__head{flex:0 0 auto}
+.solo-guest-modal-root .solo-guest-modal-form{display:flex;flex-direction:column;min-height:0;flex:1;overflow:hidden;margin:0}
+.solo-guest-modal-root .solo-guest-modal-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:20px 24px;overflow-y:auto;overscroll-behavior:contain;min-height:0;align-content:start;scrollbar-width:thin;scrollbar-color:#d5bcb4 transparent}
+.solo-guest-modal-root .solo-guest-modal-body .customer-form-field{display:flex;flex-direction:column;gap:7px;min-width:0}
+.solo-guest-modal-root .solo-guest-modal-body .field-label{font-size:13px;font-weight:600;color:#6e514e}
+.solo-guest-modal-root .solo-guest-modal-body input:not([type=checkbox]),.solo-guest-modal-root .solo-guest-modal-body select{width:100%;min-height:44px;border-radius:11px;border:1px solid #e5d8d2;background:#fff;padding:9px 12px}
+.solo-guest-modal-root .solo-guest-services-field{grid-column:1/-1}
+.solo-guest-modal-root .solo-guest-services-field>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.solo-guest-modal-root .solo-guest-services-field label{display:flex;align-items:center;gap:9px;padding:11px 12px;min-height:44px;border:1px solid #e9dcd7;border-radius:11px;background:#fff;cursor:pointer;font-size:13px}
+.solo-guest-modal-root .solo-guest-services-field input[type=checkbox]{accent-color:#98716c;width:16px;height:16px;flex-shrink:0}
+.solo-guest-modal-root .solo-guest-services-field label:has(input:checked){border-color:#b88e87;background:#f7eeeb}
+.solo-guest-modal-root .solo-guest-modal-footer{display:flex;flex:0 0 auto;gap:12px;padding:14px 24px;border-top:1px solid #eadfdc;background:#fffaf7}
+.solo-guest-modal-root .solo-guest-modal-footer button{flex:1;min-height:44px;border-radius:11px}
+@media(max-width:600px){.solo-guest-modal-root .solo-guest-modal{max-height:94dvh}.solo-guest-modal-root .solo-guest-modal-body{grid-template-columns:1fr;padding:14px;gap:12px}.solo-guest-modal-root .solo-guest-services-field>div{grid-template-columns:1fr}.solo-guest-modal-root .solo-guest-modal-footer{padding:12px 14px}}
