@@ -142,6 +142,8 @@ def render_solo_workspace(request, ctx):
     today = timezone.localdate()
     guests = GuestProvider.scoped(salon).filter(is_active=True)
     visits = GuestVisit.scoped(salon).filter(cancelled=False, guest__is_active=True)
+    from apps.staff.guest_forms import GuestForm
+    ctx["solo_guest_form"] = GuestForm(salon=salon)
     ctx["solo_guest_summary"] = {
         "active": guests.count(),
         "today": visits.filter(day=today, guest__in=guests).values("guest_id").distinct().count(),
