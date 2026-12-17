@@ -4,6 +4,7 @@ from urllib.parse import urlparse
 from collections import OrderedDict
 
 from django.shortcuts import get_object_or_404, render
+from django.db.models import Q
 
 from apps.core.utils.phone import normalize_iran_mobile
 from apps.portfolio.models import PortfolioItem
@@ -56,20 +57,13 @@ def public_landing(request, slug):
     staff = list(StaffProfile.scoped(salon).filter(
         is_active=True, is_bookable=True, is_deleted=False,
     ).order_by("display_name")[:30])
+    # Never expose work attached to hidden/inactive services on a public page.
     portfolio = list(PortfolioItem.scoped(salon).filter(
         is_published=True, is_deleted=False,
+    ).filter(
+        Q(service__isnull=True) | Q(service__is_active=True, service__is_public=True, service__is_deleted=False)
     ).exclude(image="").select_related("service").order_by("sort_order", "-created_at")[:120])
-    folders = OrderedDict()
-    for item in portfolio:
-        # Service identity is used as the folder key, not the editable label.
-        key = f"service-{item.service_id}" if item.service_id else f"category-{item.category.strip() or 'other'}"
-        title = item.service.name if item.service_id else (item.category.strip() or "سایر نمونه‌کارها")
-        if key not in folders:
-            folders[key] = {"key": key, "title": title, "cover": item, "items": []}
-        if item.is_folder_cover:
-            folders[key]["cover"] = item
-        folders[key]["items"].append(item)
-    portfolio_folders = list(folders.values())
+    portfolio_folders = build_portfolio_folders(portfolio)
     hours = list(SalonWorkHours.objects.filter(salon=salon).order_by("weekday"))
     onboarding_done = SalonSettings.objects.filter(
         salon=salon, onboarding_completed_at__isnull=False,
@@ -105,3 +99,18 @@ def public_landing(request, slug):
             ),
         ),
     })
+
+
+def build_portfolio_folders(portfolio):
+    """Group public images without querying or modifying their tenant data."""
+    folders = OrderedDict()
+    for item in portfolio:
+        # Service identity is used as the folder key, not the editable label.
+        key = f"service-{item.service_id}" if item.service_id else f"category-{item.category.strip() or 'other'}"
+        title = item.service.name if item.service_id else (item.category.strip() or "سایر نمونه‌کارها")
+        if key not in folders:
+            folders[key] = {"key": key, "title": title, "cover": item, "items": []}
+        if item.is_folder_cover:
+            folders[key]["cover"] = item
+        folders[key]["items"].append(item)
+    return list(folders.values())
