@@ -18,7 +18,7 @@
         <nav class="pub3-salon__links" aria-label="بخش‌های صفحه سالن">
           {% if services %}<a href="#services">خدمات</a>{% endif %}
           {% if staff_list %}<a href="#team">متخصصان</a>{% endif %}
-          {% if portfolio %}<a href="#portfolio">نمونه‌کارها</a>{% endif %}
+          {% if portfolio_folders %}<a href="#portfolio">نمونه‌کارها</a>{% endif %}
           <a href="#contact">ارتباط و ساعات</a>
           <a href="{% url 'salons_public:customer_home' slug=salon.slug %}">نوبت‌های من</a>
         </nav>
@@ -125,12 +125,17 @@
             <h3>{{ folder.title }} <small>({{ folder.items|length }})</small></h3>
             {% if folder.items %}<div class="pub3-salon__portfolio">
               {% for item in folder.items %}
-              <figure><a href="{{ item.image.url }}" target="_blank" rel="noopener" aria-label="مشاهده تصویر {{ item.title }}"><img src="{{ item.image.url }}" alt="{{ item.title|default:'نمونه‌کار سالن' }}" width="400" height="500" loading="lazy" decoding="async"></a>{% if item.title %}<figcaption>{{ item.title }}</figcaption>{% endif %}</figure>
+              <figure><a href="{{ item.image.url }}" data-pub3-photo aria-label="مشاهده تصویر {{ item.title }}"><img src="{{ item.image.url }}" alt="{{ item.title|default:'نمونه‌کار سالن' }}" width="400" height="500" loading="lazy" decoding="async"></a>{% if item.title %}<figcaption>{{ item.title }}</figcaption>{% endif %}</figure>
               {% endfor %}
             </div>{% else %}<p class="pub3-folder-gallery__empty">نمونه‌کارهای این خدمت هنوز منتشر نشده‌اند.</p>{% endif %}
           </div>
           {% endfor %}
         </div>
+        <dialog class="pub3-lightbox" aria-label="نمایش تصویر نمونه‌کار" dir="rtl">
+          <div class="pub3-lightbox__toolbar"><span data-pub3-photo-count></span><button type="button" data-pub3-close aria-label="بستن تصویر">×</button></div>
+          <div class="pub3-lightbox__stage"><button type="button" data-pub3-prev aria-label="تصویر قبلی">‹</button><img data-pub3-image alt=""><button type="button" data-pub3-next aria-label="تصویر بعدی">›</button></div>
+          <p data-pub3-caption></p>
+        </dialog>
         <script>
           (() => {
             const root = document.getElementById('portfolio');
@@ -138,6 +143,39 @@
             root.dataset.foldersReady = '1';
             const buttons = root.querySelectorAll('[data-folder]');
             const panels = root.querySelectorAll('[data-folder-panel]');
+            const lightbox = root.querySelector('.pub3-lightbox');
+            const preview = lightbox?.querySelector('[data-pub3-image]');
+            const caption = lightbox?.querySelector('[data-pub3-caption]');
+            const counter = lightbox?.querySelector('[data-pub3-photo-count]');
+            let photos = [], current = 0;
+            const showPhoto = index => {
+              if (!photos.length) return;
+              current = (index + photos.length) % photos.length;
+              const link = photos[current];
+              preview.src = link.href;
+              preview.alt = link.querySelector('img')?.alt || 'نمونه‌کار سالن';
+              caption.textContent = link.closest('figure')?.querySelector('figcaption')?.textContent || '';
+              counter.textContent = (current + 1) + ' / ' + photos.length;
+              lightbox.querySelector('[data-pub3-prev]').hidden = photos.length < 2;
+              lightbox.querySelector('[data-pub3-next]').hidden = photos.length < 2;
+            };
+            root.querySelectorAll('[data-pub3-photo]').forEach(link => link.addEventListener('click', event => {
+              if (!lightbox?.showModal) return;
+              event.preventDefault();
+              const group = link.closest('[data-folder-panel]');
+              photos = Array.from(group.querySelectorAll('[data-pub3-photo]'));
+              showPhoto(photos.indexOf(link));
+              lightbox.showModal();
+            }));
+            lightbox?.querySelector('[data-pub3-close]')?.addEventListener('click', () => lightbox.close());
+            lightbox?.querySelector('[data-pub3-prev]')?.addEventListener('click', () => showPhoto(current - 1));
+            lightbox?.querySelector('[data-pub3-next]')?.addEventListener('click', () => showPhoto(current + 1));
+            lightbox?.addEventListener('keydown', event => {
+              if (event.key === 'ArrowLeft') { event.preventDefault(); showPhoto(current + 1); }
+              if (event.key === 'ArrowRight') { event.preventDefault(); showPhoto(current - 1); }
+            });
+            lightbox?.addEventListener('click', event => { if (event.target === lightbox) lightbox.close(); });
+            lightbox?.addEventListener('close', () => { preview.removeAttribute('src'); photos = []; });
             buttons.forEach(button => button.addEventListener('click', () => {
               const id = button.dataset.folder;
               buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
