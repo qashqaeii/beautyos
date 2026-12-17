@@ -108,7 +108,7 @@
       <button type="button" class="btn-secondary" id="ss-booking-share"><i data-lucide="share-2"></i> اشتراک‌گذاری</button>
       <button type="button" class="btn-secondary" id="ss-booking-qr-toggle" aria-expanded="false" aria-controls="ss-booking-qr"><i data-lucide="qr-code"></i> دریافت QR Code</button>
     </div>
-    <div id="ss-booking-qr" class="ss-booking-qr" hidden><img id="ss-booking-qr-image" width="180" height="180" alt="QR Code رزرو آنلاین سالن"><p><a id="ss-booking-qr-link" class="btn-secondary" target="_blank" rel="noopener">مشاهده و ذخیره QR Code</a></p><small>برای ساخت QR، لینک عمومی رزرو به سرویس تولید QR ارسال می‌شود.</small></div>
+    <div id="ss-booking-qr" class="ss-booking-qr" hidden><img id="ss-booking-qr-image" data-qr-url="{% url 'salons_settings:booking_qr' %}" width="180" height="180" alt="QR Code رزرو آنلاین سالن"><p><a id="ss-booking-qr-link" class="btn-secondary" href="{% url 'salons_settings:booking_qr' %}" download="salon-booking-qr.png">مشاهده و ذخیره QR Code</a></p><small>QR Code در سرور BeautyOS تولید می‌شود و لینک رزرو به سرویس خارجی ارسال نمی‌شود.</small></div>
     <p class="ss-booking-note">فعال‌سازی رزرو در «اطلاعات و هویت سالن» و تنظیم قوانین در «قوانین رزرو» انجام می‌شود. با تغییر آدرس سالن، لینک رزرو نیز تغییر می‌کند.</p>
   </section>
 </div>
@@ -132,7 +132,7 @@
   const bookingCopy=document.getElementById("ss-booking-copy");
   bookingCopy?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(bookingInput.value);bookingCopy.textContent="لینک کپی شد";}catch(e){window.prompt("لینک رزرو",bookingInput.value);}});
   document.getElementById("ss-booking-share")?.addEventListener("click",async()=>{if(navigator.share){try{await navigator.share({title:"رزرو آنلاین سالن",url:bookingInput.value});}catch(e){if(e.name!=="AbortError")window.prompt("لینک رزرو",bookingInput.value);}}else{window.prompt("لینک رزرو",bookingInput.value);}});
-  document.getElementById("ss-booking-qr-toggle")?.addEventListener("click",function(){const panel=document.getElementById("ss-booking-qr");panel.hidden=!panel.hidden;this.setAttribute("aria-expanded",String(!panel.hidden));if(!panel.hidden){const url="https://api.qrserver.com/v1/create-qr-code/?size=240x240&format=png&data="+encodeURIComponent(bookingInput.value);document.getElementById("ss-booking-qr-image").src=url;document.getElementById("ss-booking-qr-link").href=url;}});
+  document.getElementById("ss-booking-qr-toggle")?.addEventListener("click",function(){const panel=document.getElementById("ss-booking-qr");panel.hidden=!panel.hidden;this.setAttribute("aria-expanded",String(!panel.hidden));if(!panel.hidden){const image=document.getElementById("ss-booking-qr-image");image.src=image.dataset.qrUrl;}});
   const cover=document.getElementById("id_cover_image"), coverPreview=document.getElementById("ss-cover-preview"), clearCover=document.getElementById("id_clear_cover");
   let coverUrl;
   cover.addEventListener("change",()=>{if(coverUrl)URL.revokeObjectURL(coverUrl);if(cover.files[0]){coverUrl=URL.createObjectURL(cover.files[0]);coverPreview.src=coverUrl;coverPreview.hidden=false;clearCover.value="";}});
