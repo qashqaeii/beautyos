@@ -155,7 +155,8 @@
       if(!next||controller.signal.aborted)return;
       const replacement=document.importNode(next,true);
       current.replaceWith(replacement);
-      history.pushState({...history.state,boPartial:true},"",url.href);
+      if(location.href===url.href)history.replaceState({...history.state,boPartial:true},"",url.href);
+      else history.pushState({...history.state,boPartial:true},"",url.href);
       currentUrl=url.href;
       document.title=doc.title;
       window.htmx?.process(replacement);
@@ -252,7 +253,7 @@
     const url=new URL(location.href);
     if(url.href===currentUrl)return;
     if(url.hash && url.pathname===new URL(currentUrl).pathname && url.search===new URL(currentUrl).search)return;
-    if(url.pathname==="/app/business-insights/" && new URL(currentUrl).pathname===url.pathname && shell() && !hasOverlay()){\n      const link=document.querySelector(`.solo-insights .bi-period-link[href="?period=${CSS.escape(url.searchParams.get("period")||"")}"]`);\n      if(link){link.click();history.replaceState({...history.state,boPartial:true},"",url.href);return;}\n    }\n    if(!event.state?.boPartial||!eligible(url)||!shell()||hasOverlay()){location.reload();return;}
+    if(url.pathname==="/app/business-insights/" && new URL(currentUrl).pathname===url.pathname && shell() && !hasOverlay()){\n      const link=document.querySelector(`.solo-insights .bi-period-link[href="?period=${CSS.escape(url.searchParams.get("period")||"")}"]`);\n      if(link){link.click();return;}\n    }\n    if(!event.state?.boPartial||!eligible(url)||!shell()||hasOverlay()){location.reload();return;}
     navigate(url,false);
   });
 })();
