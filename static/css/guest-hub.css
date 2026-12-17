@@ -342,3 +342,25 @@ body > .guest-hub-modal-root--provider .guest-hub-modal-footer button{
   body > .guest-hub-modal-root--provider .guest-hub-field--services{grid-column:1/-1}
   body > .guest-hub-modal-root--provider .guest-hub-modal-footer{padding:12px 16px!important}
 }
+
+/* Provider dialog: show all fields without a side scrollbar on normal desktop screens. */
+@media(min-width:601px) and (min-height:690px){
+  body > .guest-hub-modal-root--provider > .guest-hub-modal{
+    max-height:calc(100dvh - 40px)!important;
+  }
+  body > .guest-hub-modal-root--provider .guest-hub-modal-body{
+    gap:11px 16px!important;
+    padding:14px 22px!important;
+    max-height:none!important;
+    overflow:visible!important;
+    min-height:auto!important;
+  }
+  body > .guest-hub-modal-root--provider .guest-hub-field{gap:5px}
+  body > .guest-hub-modal-root--provider .guest-hub-field input:not([type="checkbox"]):not([type="radio"]),
+  body > .guest-hub-modal-root--provider .guest-hub-field select{
+    min-height:38px;
+  }
+  body > .guest-hub-modal-root--provider .guest-hub-services-field .luna-service-choices{gap:6px}
+  body > .guest-hub-modal-root--provider .guest-hub-modal-footer{padding:11px 22px!important}
+}
+/* On short screens and mobile, scrolling remains available to prevent clipped controls. */
