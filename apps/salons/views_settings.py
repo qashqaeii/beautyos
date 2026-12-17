@@ -98,6 +98,6 @@ def salon_booking_qr(request):
     output = BytesIO()
     image.save(output, format="PNG")
     response = HttpResponse(output.getvalue(), content_type="image/png")
-    response["Content-Disposition"] = 'attachment; filename="salon-booking-qr.png"'
+    response["Content-Disposition"] = 'inline; filename="salon-booking-qr.png"'
     response["Cache-Control"] = "private, no-store"
     return response
