@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.db.models import Q, Count
+from django.db import transaction
 from django.views.decorators.http import require_POST
 from django.utils import timezone
 from django.urls import reverse
@@ -52,7 +53,10 @@ def portfolio_create(request):
         if form.is_valid():
             item = form.save(commit=False)
             item.salon = request.salon
-            item.save()
+            with transaction.atomic():
+                if item.is_folder_cover and item.service_id:
+                    PortfolioItem.scoped(request.salon).filter(service_id=item.service_id, is_deleted=False, is_folder_cover=True).update(is_folder_cover=False)
+                item.save()
             messages.success(request, "نمونه‌کار ذخیره شد.")
             return redirect("portfolio:list")
     else:
@@ -67,7 +71,11 @@ def portfolio_edit(request, pk):
     if request.method == "POST":
         form = PortfolioItemForm(request.POST, request.FILES, instance=item, salon=request.salon)
         if form.is_valid():
-            form.save()
+            with transaction.atomic():
+                updated = form.save(commit=False)
+                if updated.is_folder_cover and updated.service_id:
+                    PortfolioItem.scoped(request.salon).filter(service_id=updated.service_id, is_deleted=False, is_folder_cover=True).exclude(pk=updated.pk).update(is_folder_cover=False)
+                updated.save()
             messages.success(request, "به‌روزرسانی شد.")
             return redirect("portfolio:list")
     else:
