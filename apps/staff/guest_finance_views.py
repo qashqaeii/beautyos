@@ -79,6 +79,6 @@ def guest_finances(request):
     payments = GuestVisitPayment.scoped(salon).filter(obligation__salon=salon, obligation__visit__salon=salon, obligation__visit__guest__salon=salon).select_related("obligation__visit__guest").order_by("-created_at","-pk")
     history = Paginator(payments,12).get_page(request.GET.get("history"))
     return render(request,"staff/guest_finances.html",{
-        "totals":totals,"obligations":page,"pending_visits":pending_page,
+        "totals":totals,"payable_due":totals["fixed_due"]+totals["commission_due"],"obligations":page,"pending_visits":pending_page,
         "commission_rows":commissions,"history":history,
     })
