@@ -175,7 +175,25 @@
               if (event.key === 'ArrowRight') { event.preventDefault(); showPhoto(current - 1); }
             });
             lightbox?.addEventListener('click', event => { if (event.target === lightbox) lightbox.close(); });
-            lightbox?.addEventListener('close', () => { preview.removeAttribute('src'); photos = []; });
+            // Touch swipe is scoped to the image stage, so page scrolling still works elsewhere.
+            const stage = lightbox?.querySelector('.pub3-lightbox__stage');
+            let touchStart = null;
+            stage?.addEventListener('touchstart', event => {
+              if (event.touches.length !== 1) { touchStart = null; return; }
+              touchStart = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+            }, { passive: true });
+            stage?.addEventListener('touchend', event => {
+              if (!touchStart || event.changedTouches.length !== 1 || photos.length < 2) { touchStart = null; return; }
+              const dx = event.changedTouches[0].clientX - touchStart.x;
+              const dy = event.changedTouches[0].clientY - touchStart.y;
+              touchStart = null;
+              if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+              showPhoto(current + (dx > 0 ? -1 : 1));
+            }, { passive: true });
+            stage?.addEventListener('touchcancel', () => { touchStart = null; }, { passive: true });
+            lightbox?.addEventListener('close', () => {
+              preview.removeAttribute('src'); photos = []; touchStart = null;
+            });
             buttons.forEach(button => button.addEventListener('click', () => {
               const id = button.dataset.folder;
               buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
