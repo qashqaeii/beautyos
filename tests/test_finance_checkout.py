@@ -165,8 +165,9 @@ def test_editorial_invoice_detail_is_printable_and_keeps_issue_time_amounts(
     assert "مانده هنگام صدور" not in html
     assert "مراقبت پوست" in html
     assert "مریم رضایی" in html
-    assert "چاپ / ذخیره PDF" in html
-    assert "window.print()" in html
+    assert "چاپ و ارسال فیش" in html
+    assert "data-receipt-print" in html
+    assert "data-receipt-dialog" in html
     assert "از اعتماد شما سپاسگزاریم" in html
     assert "checkout-workspace__balance" not in html
     assert "مانده فعلی خدمات فعال" not in html
@@ -175,3 +176,4 @@ def test_editorial_invoice_detail_is_printable_and_keeps_issue_time_amounts(
     assert invoice.discount_toman == 60000
     assert invoice.received_toman == 200000
     assert invoice.balance_at_issue_toman == 500000
+

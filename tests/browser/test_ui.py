@@ -1336,7 +1336,7 @@ def test_checkout_editorial_customer_selection_and_invoice_workflow(
         page.wait_for_url("**/finance/invoices/*/")
         assert page.locator(".checkout-workspace--issued").count() == 1
         assert "از اعتماد شما سپاسگزاریم" in page.locator(".checkout-workspace__gratitude").inner_text()
-        assert "چاپ / ذخیره PDF" in page.locator(".checkout-workspace__invoice-actions").inner_text()
+        assert "چاپ و ارسال فیش" in page.locator(".checkout-workspace__invoice-actions").inner_text()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 3")
         context.close()
         browser.close()
@@ -1557,3 +1557,4 @@ def test_management_navigation_preserves_document(live_server, client, owner_mem
             page.locator(".management-hub-link").first.wait_for()
             assert page.evaluate("window.__managementDocumentProbe") == 123
         browser.close()
+

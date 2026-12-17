@@ -1,60 +1,28 @@
-{% load format_tags %}<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>فیش مشتری</title><style>body{margin:0;font:14px/1.8 Tahoma,sans-serif;color:#302522;background:#fff}button{cursor:pointer;background:#fff;color:inherit}button:hover{background:#f7efec}#receipt-share-dialog{box-sizing:border-box;width:100%!important;max-height:none!important;border:0!important;padding:12px!important}#thermal-receipt{display:block!important;padding:12px;border:1px dashed #d8c9c4;border-radius:12px;margin:8px;font-size:12px}#thermal-receipt p{margin:3px 0}@media print{#thermal-receipt{margin:0;padding:0;border:0}}</style></head><body><style>
-#receipt-share-dialog{border:1px solid #e5d9d5;border-radius:18px;padding:20px;width:min(420px,calc(100% - 32px));max-height:90vh;margin:auto;background:var(--surface,#fff);color:inherit}
-#receipt-share-dialog::backdrop{background:#30252266}
-.receipt-share-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-.receipt-share-grid button,.receipt-share-grid a{padding:10px;border:1px solid #e5d9d5;border-radius:10px;text-align:center;font:inherit}
-#thermal-receipt{display:none}
-@media print{
- @page{size:auto;margin:3mm}
- body *{visibility:hidden!important}
- #thermal-receipt,#thermal-receipt *{visibility:visible!important}
- #thermal-receipt{display:block!important;position:absolute;top:0;left:0;width:74mm;color:#000;background:#fff;font-size:11px;line-height:1.65;direction:rtl}
- #thermal-receipt p{margin:3px 0}
- #thermal-receipt hr{border:0;border-top:1px dashed #000}
- #receipt-share-dialog{display:none!important}
-}
-</style>
-<section id="thermal-receipt" dir="rtl">
- <header style="text-align:center"><strong>{{ active_salon.name }}</strong><p>فیش خدمات زیبایی · {{ invoice.invoice_number }}</p><p>{{ invoice.created_at|fa_jalali_datetime }}</p></header>
- <hr><p>مشتری: {{ invoice.customer_name }}</p>
- {% for line in lines %}<p>{{ line.service_name }} — {{ line.gross_toman|fa_money }} تومان{% if line.appointment.status == 'cancelled' %} (لغوشده){% endif %}</p>{% endfor %}
- <hr><p>جمع خدمات: {{ invoice.gross_toman|fa_money }} تومان</p>
- <p>تخفیف قبلی: {{ invoice.prior_discount_toman|fa_money }} تومان</p>
- <p>تخفیف زمان صدور: {{ invoice.discount_toman|fa_money }} تومان</p>
- <p>پرداخت قبلی: {{ invoice.prior_paid_toman|fa_money }} تومان</p>
- <p>دریافتی هنگام صدور: {{ invoice.received_toman|fa_money }} تومان</p>
- <p>مانده فعلی: {{ current_balance|fa_money }} تومان</p><hr>
- <p style="text-align:center">از اعتماد شما سپاسگزاریم.</p>
-</section>
-<section id="receipt-share-dialog" dir="rtl" aria-labelledby="receipt-share-title">
- <strong id="receipt-share-title">فیش مشتری</strong>
- <p class="text-sm">فیش حرارتی ۸۰ میلی‌متری · {{ invoice.invoice_number }}</p>
- <div class="receipt-share-grid">
- <button type="button" onclick="window.print()">چاپ فیش</button>
- <button type="button" onclick="window.print()">ذخیره PDF از پنجره چاپ</button>
- <button type="button" onclick="receiptShare(this,'whatsapp')">واتساپ</button>
- <button type="button" onclick="receiptShare(this,'telegram')">تلگرام</button>
- <button type="button" onclick="receiptShare(this,'rubika')">روبیکا</button>
- <button type="button" onclick="receiptShare(this,'bale')">بله</button>
- <button type="button" onclick="receiptShare(this,'sms')">پیامک</button>
- <button type="button" onclick="receiptShare(this,'copy')">کپی لینک فیش</button>
- </div>
- <p id="receipt-share-status" role="status" class="text-sm"></p>
- <textarea id="receipt-share-text" readonly hidden style="width:100%;min-height:100px"></textarea>
-</section>
-<script>
-async function receiptShare(button,channel){
- const message=document.getElementById('thermal-receipt').textContent.trim().replace(/\n\s*/g,'\n');
- const status=document.getElementById('receipt-share-status');
- const link="{{ share_url|escapejs }}";
- const encoded=encodeURIComponent(link);
- if(channel==='whatsapp'){window.open('https://wa.me/?text='+encoded,'_blank','noopener,noreferrer');return;}
- if(channel==='telegram'){window.open('https://t.me/share/url?url='+encoded,'_blank','noopener,noreferrer');return;}
- if(channel==='sms'){window.location.href='sms:?body='+encoded;return;}
- if(channel!=='copy' && navigator.share){try{await navigator.share({title:'فیش خدمات',url:link});return;}catch(e){if(e.name==='AbortError')return;}}
- try{await navigator.clipboard.writeText(link);status.textContent=channel==='copy'?'لینک فیش کپی شد.':'لینک فیش کپی شد؛ آن را در پیام‌رسان انتخابی جای‌گذاری کنید.';}
- catch(e){const field=document.getElementById('receipt-share-text');field.hidden=false;field.value=link;field.select();status.textContent='لینک فیش را دستی کپی کنید.';}
-}
-</script>
-
-<p style="padding:0 12px;font-size:12px">لینک فیش تا ۷ روز معتبر است. برای بله و روبیکا از اشتراک‌گذاری دستگاه یا کپی لینک استفاده کنید.</p></body></html>
+{% load format_tags %}
+<dialog class="bo-action-dialog bo-receipt-dialog" id="receipt-share-dialog" aria-labelledby="receipt-share-title" data-receipt-dialog data-share-url="{{ share_url }}" data-print-url="{% url 'finance:invoice_detail' invoice.pk %}?receipt_print=1">
+  <header>
+    <div class="receipt-heading"><i data-lucide="receipt-text" aria-hidden="true"></i><div><h2 id="receipt-share-title">چاپ و ارسال فیش</h2><p>{{ invoice.invoice_number }} · {{ invoice.created_at|fa_jalali_datetime }}</p></div></div>
+    <button type="button" class="debt-dialog-close" data-receipt-close aria-label="بستن"><i data-lucide="x" aria-hidden="true"></i><span aria-hidden="true">×</span></button>
+  </header>
+  <div class="receipt-dialog-body">
+    <div class="receipt-preview">
+      <div class="receipt-preview-top"><strong>{{ invoice.customer_name }}</strong><small>{{ invoice.salon.name }}</small></div>
+      <div class="receipt-preview-lines">{% for line in lines %}<div><span>{{ line.service_name }}{% if line.appointment.status == 'cancelled' %} (لغوشده){% endif %}</span><bdi>{{ line.gross_toman|fa_money }}</bdi></div>{% endfor %}</div>
+      <div class="receipt-preview-summary"><span>جمع خدمات</span><strong>{{ invoice.gross_toman|fa_money }} تومان</strong></div>
+      <div class="receipt-preview-summary"><span>مانده فعلی</span><strong>{{ current_balance|fa_money }} تومان</strong></div>
+    </div>
+    <button type="button" class="btn-primary receipt-print-button" data-receipt-print><i data-lucide="printer" aria-hidden="true"></i> چاپ فیش ۸۰ میلی‌متری</button>
+    <div class="receipt-share-grid" aria-label="اشتراک‌گذاری فیش">
+      <button type="button" data-receipt-share="whatsapp"><i data-lucide="message-circle" aria-hidden="true"></i>واتساپ</button>
+      <button type="button" data-receipt-share="telegram"><i data-lucide="send" aria-hidden="true"></i>تلگرام</button>
+      <button type="button" data-receipt-share="rubika"><i data-lucide="message-square" aria-hidden="true"></i>روبیکا</button>
+      <button type="button" data-receipt-share="bale"><i data-lucide="message-square-text" aria-hidden="true"></i>بله</button>
+      <button type="button" data-receipt-share="sms"><i data-lucide="smartphone" aria-hidden="true"></i>پیامک</button>
+      <button type="button" data-receipt-share="copy"><i data-lucide="link" aria-hidden="true"></i>کپی لینک</button>
+    </div>
+    <p class="receipt-note">لینک امن تا ۷ روز معتبر است. روبیکا و بله از اشتراک‌گذاری دستگاه یا کپی لینک استفاده می‌کنند.</p>
+    <p data-receipt-status role="status" hidden></p>
+    <textarea data-receipt-copy readonly hidden aria-label="لینک فیش"></textarea>
+  </div>
+  <footer><button type="button" class="btn-secondary" data-receipt-close>بستن</button></footer>
+</dialog>

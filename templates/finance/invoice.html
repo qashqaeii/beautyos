@@ -3,7 +3,7 @@
 {% block title %}فاکتور {{ invoice.invoice_number }} | BeautyOS{% endblock %}
 {% block workspace_header %}{% endblock %}
 {% block shell_modifier %}beautyos-checkout-shell{% endblock %}
-{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/checkout-editorial.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">{% endblock %}
+{% block page_styles_after_suite %}{% include "finance/partials/receipt_assets.html" %}<link rel="stylesheet" href="{% static 'css/checkout-editorial.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">{% endblock %}
 {% block content %}
 <div class="checkout-workspace checkout-workspace--issued">
   {% include "finance/partials/checkout_hero.html" with subtitle="فاکتور ثبت‌شده سالن، قابل چاپ و نگهداری در پرونده مالی" %}
@@ -50,7 +50,7 @@
       <div class="checkout-workspace__invoice-actions checkout-workspace__invoice-actions--issued">
         <a href="{% url 'reception:desk' %}" class="checkout-workspace__btn checkout-workspace__btn--outline"><i data-lucide="arrow-right" aria-hidden="true"></i> میز پذیرش</a>
         <a href="{% url 'finance:invoices' %}" class="checkout-workspace__btn checkout-workspace__btn--outline"><i data-lucide="files" aria-hidden="true"></i>فهرست فاکتورها</a>
-        <button type="button" class="checkout-workspace__btn checkout-workspace__btn--primary" onclick="document.getElementById('receipt-share-dialog').showModal()"><i data-lucide="printer" aria-hidden="true"></i>چاپ و ارسال فیش</button>
+        <button type="button" class="checkout-workspace__btn checkout-workspace__btn--primary" data-receipt-open><i data-lucide="printer" aria-hidden="true"></i>چاپ و ارسال فیش</button>
       </div>
       <div class="checkout-workspace__gratitude"><i data-lucide="flower-2" aria-hidden="true"></i><p>از اعتماد شما سپاسگزاریم؛ زیبایی شما افتخار ماست.</p></div>
     </article>
@@ -58,69 +58,5 @@
   </div>
 </div>
 
-<style>
-#receipt-share-dialog{border:1px solid #e5d9d5;border-radius:18px;padding:20px;width:min(420px,calc(100% - 32px));max-height:90vh;margin:auto;background:var(--surface,#fff);color:inherit}
-#receipt-share-dialog::backdrop{background:#30252266}
-.receipt-share-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-.receipt-share-grid button,.receipt-share-grid a{padding:10px;border:1px solid #e5d9d5;border-radius:10px;text-align:center;font:inherit}
-#thermal-receipt{display:none}
-@media print{
- @page{size:80mm auto;margin:3mm}
- body *{visibility:hidden!important}
- #thermal-receipt,#thermal-receipt *{visibility:visible!important}
- #thermal-receipt{display:block!important;position:absolute;top:0;left:0;width:74mm;color:#000;background:#fff;font-size:11px;line-height:1.65;direction:rtl}
- #thermal-receipt p{margin:3px 0}
- #thermal-receipt hr{border:0;border-top:1px dashed #000}
- #receipt-share-dialog{display:none!important}
-}
-</style>
-<section id="thermal-receipt" dir="rtl">
- <header style="text-align:center"><strong>{{ active_salon.name }}</strong><p>فیش خدمات زیبایی · {{ invoice.invoice_number }}</p><p>{{ invoice.created_at|fa_jalali_datetime }}</p></header>
- <hr><p>مشتری: {{ invoice.customer_name }}</p>
- {% for line in lines %}<p>{{ line.service_name }} — {{ line.gross_toman|fa_money }} تومان{% if line.appointment.status == 'cancelled' %} (لغوشده){% endif %}</p>{% endfor %}
- <hr><p>جمع خدمات: {{ invoice.gross_toman|fa_money }} تومان</p>
- <p>تخفیف قبلی: {{ invoice.prior_discount_toman|fa_money }} تومان</p>
- <p>تخفیف زمان صدور: {{ invoice.discount_toman|fa_money }} تومان</p>
- <p>پرداخت قبلی: {{ invoice.prior_paid_toman|fa_money }} تومان</p>
- <p>دریافتی هنگام صدور: {{ invoice.received_toman|fa_money }} تومان</p>
- <p>مانده فعلی: {{ current_balance|fa_money }} تومان</p><hr>
- <p style="text-align:center">از اعتماد شما سپاسگزاریم.</p>
-</section>
-<dialog id="receipt-share-dialog" dir="rtl" aria-labelledby="receipt-share-title">
- <form method="dialog" style="display:flex;justify-content:space-between;align-items:center"><strong id="receipt-share-title">چاپ و ارسال فیش</strong><button aria-label="بستن">×</button></form>
- <p class="text-sm">فیش حرارتی ۸۰ میلی‌متری · {{ invoice.invoice_number }}</p>
- <div class="receipt-share-grid">
- <button type="button" onclick="window.print()">چاپ فیش</button>
- <button type="button" onclick="window.print()">ذخیره PDF از پنجره چاپ</button>
- <button type="button" onclick="receiptShare(this,'whatsapp')">واتساپ</button>
- <button type="button" onclick="receiptShare(this,'telegram')">تلگرام</button>
- <button type="button" onclick="receiptShare(this,'rubika')">روبیکا</button>
- <button type="button" onclick="receiptShare(this,'bale')">بله</button>
- <button type="button" onclick="receiptShare(this,'sms')">پیامک</button>
- <button type="button" onclick="receiptShare(this,'copy')">کپی لینک فیش</button>
- </div>
- <p id="receipt-share-status" role="status" class="text-sm"></p>
- <textarea id="receipt-share-text" readonly hidden style="width:100%;min-height:100px"></textarea>
-</dialog>
-<script>
-async function receiptShare(button,channel){
- const message=document.getElementById('thermal-receipt').textContent.trim().replace(/\n\s*/g,'\n');
- const status=document.getElementById('receipt-share-status');
- const link="{{ share_url|escapejs }}";
- const encoded=encodeURIComponent(link);
- if(channel==='whatsapp'){window.open('https://wa.me/?text='+encoded,'_blank','noopener,noreferrer');return;}
- if(channel==='telegram'){window.open('https://t.me/share/url?url=&text='+encoded,'_blank','noopener,noreferrer');return;}
- if(channel==='sms'){window.location.href='sms:?body='+encoded;return;}
- if(channel!=='copy' && navigator.share){try{await navigator.share({title:'فیش خدمات',url:link});return;}catch(e){if(e.name==='AbortError')return;}}
- try{await navigator.clipboard.writeText(link);status.textContent=channel==='copy'?'لینک فیش کپی شد.':'لینک فیش کپی شد؛ آن را در پیام‌رسان انتخابی جای‌گذاری کنید.';}
- catch(e){const field=document.getElementById('receipt-share-text');field.hidden=false;field.value=link;field.select();status.textContent='لینک فیش را دستی کپی کنید.';}
-}
-</script>
-
-{% if auto_print %}
-<script>
-// Requested by the authenticated receptionist. Normal invoice visits never auto-print.
-window.addEventListener("load", function () { window.print(); }, { once: true });
-</script>
-{% endif %}
+{% include "finance/receipt_embed.html" %}
 {% endblock %}

@@ -3,6 +3,7 @@
 {% load humanize appointment_tags format_tags staff_tags static %}
 {% block shell_modifier %}luna-reception-shell{% endblock %}
 {% block extra_head %}
+{% include "finance/partials/receipt_assets.html" %}
 <link rel="stylesheet" href="{% static 'css/luna-reception.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">
 <link rel="stylesheet" href="{% static 'css/reception-flow.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">
 <link rel="stylesheet" href="{% static 'css/reception-dashboard-v3.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">
@@ -30,12 +31,6 @@
   class="reception-desk-page w-full min-w-0"
   x-data="{
     bookOpen: {{ book_modal_open|yesno:'true,false' }},
-    openInvoice(url) {
-      const dialog = document.getElementById('reception-invoice-dialog');
-      const frame = dialog.querySelector('iframe');
-      frame.src = url + '?receipt_modal=1';
-      dialog.showModal();
-    },
     openBooking() {
       this.bookOpen = true;
       this.$nextTick(() => window.dispatchEvent(new CustomEvent('beautyos-modal-opened')));
@@ -60,11 +55,6 @@
   @keydown.escape.window="bookOpen && !window.__beautyosJalaliCalendarOpen && closeModals()"
 >
 {% include "partials/reception_desk_header.html" %}
-<dialog id="reception-invoice-dialog" aria-label="فاکتور مشتری" style="margin:auto;width:min(480px,calc(100% - 24px));border:1px solid #e5d9d5;border-radius:18px;padding:12px;background:var(--surface,#fff)">
- <form method="dialog" style="display:flex;justify-content:space-between;align-items:center;padding:8px"><strong>چاپ و ارسال فیش</strong><button aria-label="بستن" class="btn-secondary">×</button></form>
- <iframe title="فاکتور مشتری" style="border:0;width:100%;height:min(540px,70vh)" src="about:blank"></iframe>
-</dialog>
-<style>#reception-invoice-dialog::backdrop{background:#30252266}</style>
 <nav class="reception-week" aria-label="انتخاب روز هفته">
   <div class="reception-week__heading"><span>تقویم پذیرش</span><small>برای مشاهده نوبت‌ها، روز را انتخاب کنید</small></div>
   <div class="reception-week__days">
@@ -116,7 +106,7 @@
             <button type="submit" class="reception-flow__button reception-flow__button--primary"><i data-lucide="check-circle" aria-hidden="true"></i><span>تکمیل خدمت</span></button>
           </form>
           {% endif %}
-          {% if item.appointment.status == 'completed' %}{% if can_view_invoices and item.invoice_id %}<a class="reception-flow__button reception-flow__button--primary" href="{% url 'finance:invoice_detail' invoice_id=item.invoice_id %}" data-reception-invoice @click.prevent="openInvoice($event.currentTarget.href)"><i data-lucide="receipt-text" aria-hidden="true"></i><span>فاکتور</span></a>{% elif can_issue_invoice and item.can_checkout %}<a class="reception-flow__button reception-flow__button--primary" href="{% url 'finance:checkout' item.appointment.customer_id %}?appointment={{ item.appointment.pk|unlocalize }}"><i data-lucide="wallet" aria-hidden="true"></i><span>پرداخت</span></a>{% endif %}{% endif %}
+          {% if item.appointment.status == 'completed' %}{% if can_view_invoices and item.invoice_id %}<a class="reception-flow__button reception-flow__button--primary" href="{% url 'finance:invoice_detail' invoice_id=item.invoice_id %}" data-reception-invoice data-receipt-open aria-label="فاکتور این نوبت"><i data-lucide="receipt-text" aria-hidden="true"></i><span>فاکتور</span></a>{% elif can_issue_invoice and item.can_checkout %}<a class="reception-flow__button reception-flow__button--primary" href="{% url 'finance:checkout' item.appointment.customer_id %}?appointment={{ item.appointment.pk|unlocalize }}" aria-label="تسویه این نوبت"><i data-lucide="wallet" aria-hidden="true"></i><span>پرداخت</span></a>{% endif %}{% endif %}
           <a class="reception-flow__details" href="{% url 'appointments:detail' pk=item.appointment.pk %}" aria-label="جزئیات نوبت {{ item.appointment.customer.full_name }}"><i data-lucide="arrow-up-left" aria-hidden="true"></i><span>جزئیات</span></a>
         </div>
 </td></tr>
@@ -157,7 +147,7 @@
             <button type="submit" class="reception-flow__button reception-flow__button--primary"><i data-lucide="check-circle" aria-hidden="true"></i><span>تکمیل خدمت</span></button>
           </form>
           {% endif %}
-          {% if item.appointment.status == 'completed' %}{% if can_view_invoices and item.invoice_id %}<a class="reception-flow__button reception-flow__button--primary" href="{% url 'finance:invoice_detail' invoice_id=item.invoice_id %}" data-reception-invoice @click.prevent="openInvoice($event.currentTarget.href)"><i data-lucide="receipt-text" aria-hidden="true"></i><span>فاکتور</span></a>{% elif can_issue_invoice and item.can_checkout %}<a class="reception-flow__button reception-flow__button--primary" href="{% url 'finance:checkout' item.appointment.customer_id %}?appointment={{ item.appointment.pk|unlocalize }}"><i data-lucide="wallet" aria-hidden="true"></i><span>پرداخت</span></a>{% endif %}{% endif %}
+          {% if item.appointment.status == 'completed' %}{% if can_view_invoices and item.invoice_id %}<a class="reception-flow__button reception-flow__button--primary" href="{% url 'finance:invoice_detail' invoice_id=item.invoice_id %}" data-reception-invoice data-receipt-open aria-label="فاکتور این نوبت"><i data-lucide="receipt-text" aria-hidden="true"></i><span>فاکتور</span></a>{% elif can_issue_invoice and item.can_checkout %}<a class="reception-flow__button reception-flow__button--primary" href="{% url 'finance:checkout' item.appointment.customer_id %}?appointment={{ item.appointment.pk|unlocalize }}" aria-label="تسویه این نوبت"><i data-lucide="wallet" aria-hidden="true"></i><span>پرداخت</span></a>{% endif %}{% endif %}
           <a class="reception-flow__details" href="{% url 'appointments:detail' pk=item.appointment.pk %}" aria-label="جزئیات نوبت {{ item.appointment.customer.full_name }}"><i data-lucide="arrow-up-left" aria-hidden="true"></i><span>جزئیات</span></a>
         </div>
       </article>
@@ -186,3 +176,4 @@
   window.addEventListener("beautyos-modal-opened", initReceptionBookingModal);
 </script>
 {% endblock %}
+

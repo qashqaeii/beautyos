@@ -77,7 +77,7 @@ def test_reception_creates_invoice_and_exposes_print_on_same_day(
         page.get_by_role("button", name="ثبت فاکتور و پرداخت").click()
         page.wait_for_url("**/invoices/*/")
         pw.expect(page.locator(".checkout-workspace--issued")).to_be_visible()
-        pw.expect(page.get_by_role("button", name="چاپ / ذخیره PDF")).to_be_visible()
+        pw.expect(page.get_by_role("button", name="چاپ و ارسال فیش")).to_be_visible()
         issued_path = urlsplit(page.url).path
 
         page.goto(live_server.url + desk, wait_until="load")
@@ -86,10 +86,22 @@ def test_reception_creates_invoice_and_exposes_print_on_same_day(
         pw.expect(issued).to_be_visible()
         assert issued.get_attribute("href") == issued_path
         issued.click()
-        page.wait_for_url("**/invoices/*/")
-        pw.expect(page.get_by_role("button", name="چاپ / ذخیره PDF")).to_be_visible()
+        dialog = page.locator("dialog[data-receipt-dialog]")
+        pw.expect(dialog).to_be_visible()
+        assert urlsplit(page.url).path == reverse("reception:desk")
+        for name in ("واتساپ", "تلگرام", "روبیکا", "بله"):
+            pw.expect(dialog.get_by_role("button", name=name)).to_be_visible()
+        pw.expect(dialog.get_by_role("button", name="چاپ فیش ۸۰ میلی‌متری")).to_be_visible()
+        assert dialog.evaluate("(d) => d.getBoundingClientRect().width <= innerWidth")
+        page.keyboard.press("Escape")
+        pw.expect(dialog).to_have_count(0)
+        issued.click()
+        pw.expect(dialog).to_be_visible()
+        dialog.get_by_role("button", name="بستن", exact=True).last.click()
+        pw.expect(dialog).to_have_count(0)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 3")
         assert not external, external
         assert not errors, errors
         context.close()
         browser.close()
+

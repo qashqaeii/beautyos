@@ -11,6 +11,7 @@ from django.db.models import Count, Q, Sum
 from django.utils import timezone
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
+from django.views.decorators.cache import never_cache
 
 from apps.appointments.models import Appointment
 from apps.customers.models import Customer
@@ -161,29 +162,45 @@ def invoice_list(request):
 
 @salon_required
 @require_http_methods(["GET"])
+@never_cache
 def invoice_detail(request, invoice_id):
     _require(request, P_PAYMENT_VIEW)
     invoice = get_object_or_404(Invoice.scoped(request.salon), pk=invoice_id)
-    lines=list(invoice.lines.filter(salon=request.salon).select_related("appointment").prefetch_related("appointment__payments").order_by("pk"))
+    lines=list(invoice.lines.filter(salon=request.salon).select_related("appointment").prefetch_related("appointment__payments__refunds").order_by("pk"))
     current_balance = sum(appointment_amounts(line.appointment)[3] for line in lines
                           if line.appointment.status == Appointment.Status.COMPLETED)
-    return render(request, "finance/receipt_embed.html" if request.GET.get("receipt_modal") == "1" else "finance/invoice.html", {
+    context = {
         "invoice": invoice, "lines": lines, "current_balance": current_balance,
         "auto_print": request.GET.get("print") == "1",
-        "share_url": request.build_absolute_uri(reverse("finance:public_receipt", kwargs={"token": signing.dumps({"invoice": invoice.pk, "salon": request.salon.pk}, salt="beautyos.receipt.v1")})),
-        "receipts": invoice.payments.filter(salon=request.salon,paid_amount_toman__gt=0),
-        **_checkout_invoice_context(request),
-    })
+    }
+    if context["auto_print"] or request.GET.get("receipt_print") == "1":
+        response = render(request, "finance/receipt_print.html", context)
+        # Only the dedicated authenticated print document may be framed.
+        response["X-Frame-Options"] = "SAMEORIGIN"
+        return response
+
+    context["share_url"] = request.build_absolute_uri(reverse(
+        "finance:public_receipt", kwargs={"token": signing.dumps(
+            {"invoice": invoice.pk, "salon": str(request.salon.pk)},
+            salt="beautyos.receipt.v1",
+        )},
+    ))
+    if request.GET.get("receipt_modal") == "1":
+        return render(request, "finance/receipt_embed.html", context)
+    context.update(receipts=invoice.payments.filter(salon=request.salon, paid_amount_toman__gt=0),
+                   **_checkout_invoice_context(request))
+    return render(request, "finance/invoice.html", context)
 
 
 @require_http_methods(["GET"])
+@never_cache
 def public_receipt(request, token):
     try:
         data = signing.loads(token, salt="beautyos.receipt.v1", max_age=7 * 24 * 3600)
-        invoice = get_object_or_404(Invoice.objects, pk=data["invoice"], salon_id=data["salon"])
-    except (signing.BadSignature, KeyError, TypeError, ValueError):
+        invoice = get_object_or_404(Invoice.objects.select_related("salon"), pk=data["invoice"], salon_id=data["salon"], salon__is_active=True)
+    except (signing.BadSignature, KeyError, TypeError, ValueError, ValidationError):
         raise Http404
-    lines = list(invoice.lines.filter(salon_id=invoice.salon_id).select_related("appointment"))
+    lines = list(invoice.lines.filter(salon_id=invoice.salon_id).select_related("appointment").prefetch_related("appointment__payments__refunds").order_by("pk"))
     balance = sum(appointment_amounts(line.appointment)[3] for line in lines
                   if line.appointment.status == Appointment.Status.COMPLETED)
     items = format_html_join("", "<p>{} — {} تومان {}</p>", (
@@ -202,3 +219,4 @@ def public_receipt(request, token):
     response["Referrer-Policy"] = "no-referrer"
     response["X-Robots-Tag"] = "noindex, nofollow"
     return response
+

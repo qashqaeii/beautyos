@@ -207,3 +207,68 @@ def test_other_salon_invoice_cannot_be_printed_by_reception(
     sign_in(client, owner_membership)
     url = reverse("finance:invoice_detail", args=[invoice.pk]) + "?print=1"
     assert client.get(url).status_code == 404
+
+
+@pytest.mark.django_db
+def test_receipt_dialog_print_and_signed_link(client, salon, salon_b, owner_membership, day_case):
+    from urllib.parse import urlsplit
+    from unittest.mock import patch
+    from django.core import signing
+    from apps.appointments.services.confirmation import confirm_pending_appointment
+
+    customer, _, _, appointment, day = day_case
+    confirm_pending_appointment(salon=salon, appointment_id=appointment.pk)
+    complete_appointment(salon=salon, appointment_id=appointment.pk)
+    sign_in(client, owner_membership)
+    assert client.post(issue_url(appointment), payload(card=800_000, print_now=False)).status_code == 302
+    invoice = Invoice.scoped(salon).get()
+    url = reverse("finance:invoice_detail", args=[invoice.pk])
+
+    receptionist = User.objects.create_user(phone="+989121172227", full_name="منشی تست")
+    member = SalonMembership.objects.create(salon=salon, user=receptionist, role=SalonMembership.Role.RECEPTIONIST)
+    sign_in(client, member)
+    for view in ("list", "board"):
+        desk = client.get(reverse("reception:desk"), {"day": day.isoformat(), "view": view})
+        assert desk.status_code == 200
+        assert "data-receipt-open" in desk.content.decode()
+        assert "reception-invoice-dialog" not in desk.content.decode()
+
+    modal = client.get(url, {"receipt_modal": "1"})
+    assert modal.status_code == 200
+    assert modal["X-Frame-Options"] == "DENY"
+    assert "no-store" in modal["Cache-Control"]
+    html = modal.content.decode()
+    assert "bo-action-dialog" in html and "data-receipt-dialog" in html
+    for channel in ("whatsapp", "telegram", "rubika", "bale", "sms", "copy"):
+        assert f'data-receipt-share="{channel}"' in html
+    assert "data-receipt-print" in html
+    assert "<iframe" not in html
+    assert modal.context["current_balance"] == 0
+
+    printable = client.get(url, {"receipt_print": "1"})
+    assert printable.status_code == 200
+    assert printable["X-Frame-Options"] == "SAMEORIGIN"
+    assert "no-store" in printable["Cache-Control"]
+    assert "data-thermal-print" in printable.content.decode()
+    assert "74mm" in printable.content.decode()
+    assert "data-receipt-share" not in printable.content.decode()
+
+    anon = Client()
+    path = urlsplit(modal.context["share_url"]).path
+    public = anon.get(path)
+    assert public.status_code == 200
+    assert "no-store" in public["Cache-Control"]
+    assert public["X-Robots-Tag"] == "noindex, nofollow"
+    assert public["Referrer-Policy"] == "no-referrer"
+    assert customer.phone not in public.content.decode()
+    assert customer.full_name not in public.content.decode()
+    assert anon.get(url, {"receipt_modal": "1"}).status_code == 302
+
+    token = path.rstrip("/").split("/")[-1]
+    invalid = reverse("finance:public_receipt", args=[token + "x"])
+    assert anon.get(invalid).status_code == 404
+    mismatched = signing.dumps({"invoice": invoice.pk, "salon": str(salon_b.pk)}, salt="beautyos.receipt.v1")
+    assert anon.get(reverse("finance:public_receipt", args=[mismatched])).status_code == 404
+    import time
+    with patch("django.core.signing.time.time", return_value=time.time() + 8 * 86400):
+        assert anon.get(path).status_code == 404

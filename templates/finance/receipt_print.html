@@ -1,0 +1,27 @@
+{% load format_tags %}<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>فیش {{ invoice.invoice_number }}</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:white;color:black;font:12px/1.65 Tahoma,sans-serif}
+.receipt-paper{width:74mm;max-width:100%;margin:0 auto;padding:0;overflow-wrap:anywhere}
+.receipt-paper header{text-align:center}.receipt-paper p{margin:3px 0}.receipt-paper hr{border:0;border-top:1px dashed #000;margin:7px 0}
+.receipt-row{display:flex;justify-content:space-between;gap:5px;break-inside:avoid}.receipt-row bdi{white-space:nowrap}
+.print-nav{text-align:center;padding:10px}
+@page{size:auto;margin:3mm}
+@media print{.print-nav{display:none}.receipt-paper{margin:0 auto}}
+</style></head><body data-thermal-print>
+<main class="receipt-paper">
+  <header><strong>{{ invoice.salon.name }}</strong><p>فیش خدمات زیبایی · {{ invoice.invoice_number }}</p><p>{{ invoice.created_at|fa_jalali_datetime }}</p></header>
+  <hr><p>مشتری: {{ invoice.customer_name }}</p><p dir="ltr">{{ invoice.customer.phone }}</p><hr>
+  {% for line in lines %}<div class="receipt-row"><span>{{ line.service_name }}{% if line.appointment.status == 'cancelled' %} (لغوشده){% endif %}</span><bdi>{{ line.gross_toman|fa_money }}</bdi></div>{% endfor %}
+  <hr>
+  <div class="receipt-row"><span>جمع خدمات</span><bdi>{{ invoice.gross_toman|fa_money }}</bdi></div>
+  <div class="receipt-row"><span>تخفیف قبلی</span><bdi>{{ invoice.prior_discount_toman|fa_money }}</bdi></div>
+  <div class="receipt-row"><span>تخفیف صدور</span><bdi>{{ invoice.discount_toman|fa_money }}</bdi></div>
+  <div class="receipt-row"><span>پرداخت قبلی</span><bdi>{{ invoice.prior_paid_toman|fa_money }}</bdi></div>
+  <div class="receipt-row"><span>دریافتی هنگام صدور</span><bdi>{{ invoice.received_toman|fa_money }}</bdi></div>
+  <div class="receipt-row"><strong>مانده فعلی</strong><strong>{{ current_balance|fa_money }} تومان</strong></div>
+  <p>تمام مبالغ به تومان است.</p><hr><p style="text-align:center">از اعتماد شما سپاسگزاریم.</p>
+</main>
+<div class="print-nav"><button type="button" onclick="window.print()">چاپ فیش</button> <a href="{% url 'reception:desk' %}">میز پذیرش</a></div>
+{% if auto_print %}<script>window.addEventListener("load", function () { window.print(); }, { once: true });</script>{% endif %}
+</body></html>
