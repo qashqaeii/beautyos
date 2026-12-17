@@ -230,6 +230,21 @@
     if(dialog && !bookingLink && (!workspaceLink || !dialog.classList.contains("rw-dialog")))return;
     if(!soloDayLink && !managementLink && !bookingLink && !workspaceLink && !specialistLink && !a.closest("#workspace-sidebar-nav,.maison-mobile-bar,.ld-filter,.rt-tabs,.rt-kpis,.rt-toolbar,.rt-pagination,.rp-pagination,.ro-tabs,.wl-tabs,.ld-kpis,.sp-kpis,.sp-switch,.sp-filter-form,.sp-empty,.appt-month-card,.editorial-calendar-today,.reception-week,.rc-filter,.finance-page__range-bar"))return;
     if(!eligible(new URL(location.href))||!eligible(url) )return;
+    // Opening the booking dialog on the current workspace must not navigate or reload.
+    // Keep the query parameter for deep links, but use the already-mounted Alpine modal.
+    if(bookingLink && url.pathname===location.pathname && !url.searchParams.has("staff")) {
+      const host=document.querySelector(".solo-booking-modal-host[x-data]");
+      if(host && window.Alpine) {
+        event.preventDefault();
+        const state=window.Alpine.$data(host);
+        if(state) {
+          state.bookOpen=true;
+          if(url.href!==location.href)history.replaceState({...history.state,boPartial:true},"",url.href);
+          window.dispatchEvent(new CustomEvent("beautyos-modal-opened"));
+          return;
+        }
+      }
+    }
     if(url.href===location.href && a.closest(".appt-month-card,.editorial-calendar-today")){event.preventDefault();return;}
     if(url.href===location.href){if(soloDayLink || specialistLink || a.closest(".finance-page__range-bar"))event.preventDefault();return;}
     const presetBooking = bookingLink || (workspaceLink && url.pathname === "/app/" && url.searchParams.get("book") === "1");
