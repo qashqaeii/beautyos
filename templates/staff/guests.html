@@ -16,11 +16,28 @@
 .guest-workspace-menu summary::-webkit-details-marker{display:none}
 .guest-workspace-menu[open]{display:grid;gap:5px}
 @media(max-width:600px){.guest-workspace-tabs button{font-size:11px;padding:7px 3px;flex-direction:column;gap:4px}.guest-hub-unified .guest-workspace-kpis{gap:6px}}
+
+.guest-hub-unified .guest-workspace-tabs{justify-content:flex-start;gap:4px;padding:0 8px;border:0;border-bottom:1px solid #e4d5cf;border-radius:0;background:transparent}
+.guest-hub-unified .guest-workspace-tabs button{flex:0 1 auto;min-height:44px;padding:8px 18px;border:0!important;border-radius:0;box-shadow:none!important;background:transparent;color:inherit;border-bottom:3px solid transparent!important}
+.guest-hub-unified .guest-workspace-tabs button[aria-pressed="true"]{color:#895e58;border-bottom-color:#98706a!important;font-weight:700}
+.guest-hub-unified .staff-editorial-hero__actions{display:flex;align-items:center;gap:8px}
+.guest-owner-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+.guest-owner-layout .staff-team-card{width:100%;max-width:none;min-width:0}
+.guest-owner-panel{padding:16px;border:1px solid var(--color-border,#e8d9d3);border-radius:14px;background:var(--color-surface,#fffaf8)}
+.guest-owner-panel h2{font-size:15px;font-weight:700;margin:0}
+.guest-owner-panel .overview-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.guest-owner-week{display:grid;gap:0}
+.guest-owner-day{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--color-border,#e8d9d3)}
+.guest-owner-day:last-child{border-bottom:0}
+.guest-owner-services{grid-column:1/-1}
+.guest-owner-service-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.guest-owner-service-list span{padding:10px;border:1px solid var(--color-border,#e8d9d3);border-radius:9px}
+@media(max-width:700px){.guest-owner-layout{grid-template-columns:minmax(0,1fr)}.guest-hub-unified .guest-workspace-tabs button{flex:1;padding:8px 3px;font-size:11px}.guest-owner-panel{padding:12px}}
 </style>
 <div class="staff-team-page staff-board-v2 staff-editorial-team staff-specialist-pattern guest-hub guest-hub-unified" x-data="{tab:{{ visit_open|yesno:'true,false' }} ? 'schedule' : ({{ guest_open|yesno:'true,false' }} ? 'guests' : (new URLSearchParams(location.search).get('tab') || (new URLSearchParams(location.search).has('period') || new URLSearchParams(location.search).has('visits') ? 'schedule' : 'guests'))),guestOpen:{{ guest_open|yesno:'true,false' }},visitOpen:{{ visit_open|yesno:'true,false' }}}" x-effect="document.documentElement.classList.toggle('app-modal-open',guestOpen||visitOpen)" @keydown.escape.window="if(!window.__beautyosJalaliCalendarOpen){guestOpen=false;visitOpen=false}">
 <header class="staff-team-page__header staff-editorial-hero">
   <div class="staff-team-page__headline"><span class="staff-team-page__head-icon"><i data-lucide="users-round" aria-hidden="true"></i></span><div class="editorial-directory-copy"><h1 class="staff-team-page__title">پروفایل و همکاران</h1><p>مدیریت پروفایل کاری، متخصصان مهمان و برنامه حضور</p></div></div>
-  {% include "partials/salon_header_art.html" with art="images/HEADER/BeautyOS-HEADER-WebP/specialists-art.webp" %}<div class="staff-editorial-hero__actions"><a class="btn-secondary" href="{% url 'staff:guest_finances' %}"><i data-lucide="wallet" aria-hidden="true"></i>تسویه همکاری</a><a class="btn-secondary" href="{% url 'dashboard:home' %}">میز کار</a></div>
+  {% include "partials/salon_header_art.html" with art="images/HEADER/BeautyOS-HEADER-WebP/specialists-art.webp" %}<div class="staff-editorial-hero__actions"><a x-show="tab==='guests' || tab==='schedule'" x-cloak class="btn-secondary" href="{% url 'staff:guest_finances' %}"><i data-lucide="wallet" aria-hidden="true"></i>تسویه همکاری</a><a class="btn-secondary" href="{% url 'dashboard:home' %}">میز کار</a></div>
 </header>
 <nav class="guest-workspace-tabs" aria-label="بخش‌های فضای کاری">
 <button type="button" :class="tab==='profile' ? 'btn-primary' : 'btn-secondary'" :aria-pressed="tab==='profile'" @click="tab='profile';const u=new URL(location.href);u.searchParams.set('tab',tab);history.replaceState(history.state,'',u)"><i data-lucide="contact-round" aria-hidden="true"></i>پروفایل کاری من</button>
@@ -28,21 +45,25 @@
 <button type="button" :class="tab==='schedule' ? 'btn-primary' : 'btn-secondary'" :aria-pressed="tab==='schedule'" @click="tab='schedule';const u=new URL(location.href);u.searchParams.set('tab',tab);history.replaceState(history.state,'',u)"><i data-lucide="calendar-days" aria-hidden="true"></i>برنامه حضور</button>
 </nav>
 <section x-show="tab==='profile'" x-cloak>
-{% if owner_work_profile %}{% with s=owner_work_profile %}<div class="staff-team-grid staff-board-grid"><article class="staff-team-card suite-staff-card staff-board-card" style="--staff-card-index:0">
+{% if owner_work_profile %}{% with s=owner_work_profile %}<div class="guest-owner-layout"><article class="staff-team-card suite-staff-card staff-board-card" style="--staff-card-index:0">
         <header class="staff-team-card__identity">
           {% if s.avatar %}<img src="{{ s.avatar.url }}" alt="" class="staff-team-avatar" width="54" height="54" loading="lazy">{% else %}<span class="staff-team-avatar staff-team-avatar--placeholder" aria-hidden="true">{{ s.initials }}</span>{% endif %}
           <div class="staff-team-card__copy"><h2 class="staff-team-card__name">{{ s.full_display_name }}</h2><p class="staff-team-card__role"><span class="staff-role-label">{{ s.membership.get_role_display }}</span>{% if s.title %}<span class="staff-specialty-label">{{ s.title }}</span>{% endif %}</p>{% if s.user.phone %}<a href="tel:{{ s.user.phone }}" class="staff-team-card__role tabular-nums" aria-label="شماره تماس {{ s.full_display_name }}"><bdi dir="ltr">{{ s.user.display_phone }}</bdi></a>{% endif %}<div class="staff-card-status">{% if s.directory_bookable %}<span class="staff-team-badge staff-team-badge--ok">قابل رزرو</span>{% elif not s.directory_active %}<span class="staff-team-badge staff-team-badge--muted">غیرفعال</span>{% else %}<span class="staff-team-badge staff-team-badge--muted">غیرقابل رزرو</span>{% endif %}</div></div>
         </header>
         <dl class="staff-team-card__stats">
-          <div class="staff-team-card__stat"><dt><i data-lucide="calendar-days" aria-hidden="true"></i>نوبت امروز</dt><dd>{{ owner_directory.today|fa_num }}</dd></div>
-          <div class="staff-team-card__stat"><dt><i data-lucide="scissors" aria-hidden="true"></i>تعداد خدمات</dt><dd>{{ owner_directory.services|fa_num }}</dd></div>
+          <div class="staff-team-card__stat"><dt><i data-lucide="calendar-days" aria-hidden="true"></i>نوبت امروز</dt><dd>{{ s.today_count|fa_num }}</dd></div>
+          <div class="staff-team-card__stat"><dt><i data-lucide="scissors" aria-hidden="true"></i>تعداد خدمات</dt><dd>{{ s.service_count|fa_num }}</dd></div>
         </dl>
         <div class="suite-card-actions">
           <a href="{% url 'staff:detail' pk=s.pk %}" class="staff-team-card__profile-link"><i data-lucide="contact-round" aria-hidden="true"></i>پروفایل</a>
           <a class="suite-icon-action suite-icon-action--label" href="{% url 'staff:detail' pk=s.pk %}?edit=1" aria-label="ویرایش {{ s.full_display_name }}"><i data-lucide="pencil" aria-hidden="true"></i><span>ویرایش</span></a>
           <a class="suite-icon-action suite-icon-action--label staff-hours-action" href="{% url 'staff:hours' pk=s.pk %}" title="ساعات کاری" aria-label="ساعات کاری {{ s.full_display_name }}"><i data-lucide="clock" aria-hidden="true"></i><span>ساعات کاری</span></a>
         </div>
-      </article></div>{% endwith %}{% endif %}
+      </article>
+<section class="overview-panel guest-owner-panel"><div class="overview-panel-head"><h2><i data-lucide="clock" aria-hidden="true"></i> ساعات کاری من</h2><a class="btn-secondary" href="{% url 'staff:hours' pk=s.pk %}">تنظیم ساعات کاری</a></div>
+<div class="guest-owner-week">{% for day in owner_week %}<div class="guest-owner-day"><strong>{{ day.label }}</strong><span>{% if not day.hours %}تنظیم نشده{% elif day.hours.is_closed %}تعطیل{% else %}<bdi>{{ day.hours.start_time|time:"H:i"|fa_num }} – {{ day.hours.end_time|time:"H:i"|fa_num }}</bdi>{% endif %}</span></div>{% endfor %}</div></section>
+<section class="overview-panel guest-owner-panel guest-owner-services"><div class="overview-panel-head"><h2><i data-lucide="scissors" aria-hidden="true"></i> خدمات و تخصص‌های من</h2><a class="btn-secondary" href="{% url 'staff:detail' pk=s.pk %}?edit=1">مدیریت خدمات</a></div><div class="guest-owner-service-list">{% for service in s.directory_services %}<span>{{ service.name }}{% if not service.is_active %} · غیرفعال{% endif %}</span>{% empty %}<p>هنوز خدمتی به پروفایل اختصاص داده نشده است.</p>{% endfor %}</div></section>
+</div>{% endwith %}{% endif %}
 {% if can_activate_owner %}<form method="post" action="{% url 'staff:activate_owner' %}">{% csrf_token %}<button class="btn-primary" type="submit">فعال‌سازی پروفایل کاری من</button></form>{% endif %}
 </section>
 <section x-show="tab!=='profile'" x-cloak class="suite-kpis staff-board-kpis guest-workspace-kpis" aria-label="خلاصه وضعیت همکاران">
