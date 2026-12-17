@@ -255,3 +255,36 @@
 @media(max-width:960px){.pub3-features__grid,.pub3-features__roles{grid-template-columns:repeat(2,minmax(0,1fr))}.pub3-features__steps{grid-template-columns:1fr}.pub3-features__visual{max-width:330px}}
 @media(max-width:680px){.pub3-features__hero{grid-template-columns:1fr;gap:28px;padding:32px 0 53px}.pub3-features__hero h1{font-size:1.8rem}.pub3-features__hero p{font-size:.84rem}.pub3-features__visual{display:none}.pub3-features__grid,.pub3-features__roles{grid-template-columns:1fr;gap:12px}.pub3-features__section{padding:46px 0 58px}.pub3-features__module{min-height:auto;padding:21px}.pub3-features__closing{flex-direction:column;align-items:stretch;padding:23px}.pub3-features__closing .pub3-button{width:100%}}
 
+
+
+/* BeautyOS salon storefront: champagne / rose-gold identity and service portfolios */
+.pub3-salon{--pub3-ink:#382b2b;--pub3-muted:#796c67;--pub3-primary:#986f68;--pub3-primary-deep:#75524d;--pub3-sage:#74836d;--pub3-soft:#f7eee9;--pub3-ivory:#fffaf6;--pub3-line:#eadbd4;--pub3-shadow:0 18px 46px rgba(97,61,51,.08);color:var(--pub3-ink);background:#fffaf7}
+.pub3-salon :is(.pub3-salon__nav-wrap,.pub3-salon__section--alternate){background:#f9f2ed}
+.pub3-salon .pub3-salon__hero{background:linear-gradient(125deg,#fffaf7,#f6eae4);border-color:#eadbd4}
+.pub3-salon .pub3-salon__cover-fallback{background:radial-gradient(circle at 25% 20%,#e9d4c9,#f5e8e0 48%,#dfc6bc);color:#75524d}
+.pub3-salon .pub3-salon__cover-fallback svg{color:#a77c71}
+.pub3-salon :is(.pub3-salon__service,.pub3-salon__details-card){border-color:#eadbd4;box-shadow:0 12px 28px rgba(97,61,51,.045)}
+.pub3-salon .pub3-button--primary,.pub3-salon .pub3-salon__nav-cta{background:#986f68;border-color:#986f68;color:#fff}
+.pub3-salon .pub3-button--soft{color:#75524d;border-color:#e2cfc6;background:#fffaf7}
+.pub3-salon .pub3-salon__badge,.pub3-salon .pub3-eyebrow{color:#986f68}
+.pub3-folders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:26px}
+.pub3-folder{position:relative;display:block;width:100%;height:280px;overflow:hidden;border:1px solid #eadbd4;border-radius:18px;padding:0;text-align:right;background:linear-gradient(135deg,#e6c9ba,#c59d8d);cursor:pointer;box-shadow:0 16px 35px rgba(84,48,39,.12);transition:transform .2s,box-shadow .2s}
+.pub3-folder:hover{transform:translateY(-3px);box-shadow:0 20px 42px rgba(84,48,39,.19)}
+.pub3-folder[aria-pressed="true"]{outline:3px solid #a77b70;outline-offset:3px}
+.pub3-folder>img{width:100%;height:100%;object-fit:cover;transition:transform .35s}
+.pub3-folder:hover>img{transform:scale(1.045)}
+.pub3-folder__shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(41,27,26,.85),rgba(41,27,26,.05) 75%)}
+.pub3-folder__meta{position:absolute;bottom:22px;right:22px;left:65px;color:#fff;display:flex;flex-direction:column;gap:5px}
+.pub3-folder__meta strong{font-size:1.2rem;font-weight:800}
+.pub3-folder__meta small{font-size:.79rem;color:#f9eae2}
+.pub3-folder__arrow{position:absolute;bottom:22px;left:20px;color:#fff}
+.pub3-folder-gallery{margin-top:30px;padding:22px;border-radius:18px;background:#fff;border:1px solid #eadbd4}
+.pub3-folder-gallery__group[hidden]{display:none!important}
+.pub3-folder-gallery__group>h3{font-size:1.16rem;color:#503c37;margin-bottom:18px}
+.pub3-folder-gallery__group>h3 small{font-size:.75rem;color:#907a70}
+.pub3-folder-gallery figure a{display:block;overflow:hidden;border-radius:12px}
+.pub3-folder-gallery figure img{transition:transform .25s}
+.pub3-folder-gallery figure a:hover img{transform:scale(1.04)}
+@media(max-width:850px){.pub3-folders{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.pub3-folders{grid-template-columns:1fr;gap:13px}.pub3-folder{height:235px}.pub3-folder-gallery{padding:13px}}
+@media(prefers-reduced-motion:reduce){.pub3-folder,.pub3-folder>img,.pub3-folder-gallery figure img{transition:none}}
