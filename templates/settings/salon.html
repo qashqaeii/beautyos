@@ -9,8 +9,8 @@
 {% block content %}
 
 <div class="suite-settings salon-settings-board" x-data="{ tab: '{{ active_tab|default:'profile'|escapejs }}' }">
-<header class="ss-hero"><div class="ss-heading"><i data-lucide="store" aria-hidden="true"></i><div><h1>اطلاعات سالن</h1><p>{{ salon.name }} · {{ business_type_label }} · {% if salon.is_active %}فعال{% else %}غیرفعال{% endif %}</p></div></div><div class="ss-header-actions"><a class="btn-secondary" href="{{ public_url }}" target="_blank" rel="noopener">مشاهده سالن <i data-lucide="external-link"></i></a><button type="submit" class="btn-primary" :form="tab === 'profile' ? 'ss-profile-form' : tab === 'hours' ? 'ss-hours-form' : 'ss-rules-form'"><i data-lucide="check"></i>ذخیره تغییرات</button></div></header>
-<nav class="ss-tabs" aria-label="بخش‌های اطلاعات سالن"><button type="button" @click="tab='profile'" :aria-pressed="tab==='profile'">اطلاعات و هویت سالن</button><button type="button" @click="tab='hours'" :aria-pressed="tab==='hours'">ساعات فعالیت</button><button type="button" @click="tab='rules'" :aria-pressed="tab==='rules'">قوانین رزرو</button></nav>
+<header class="ss-hero"><div class="ss-heading"><i data-lucide="store" aria-hidden="true"></i><div><h1>اطلاعات سالن</h1><p>{{ salon.name }} · {{ business_type_label }} · {% if salon.is_active %}فعال{% else %}غیرفعال{% endif %}</p></div></div><div class="ss-header-actions"><a class="btn-secondary" href="{{ public_url }}" target="_blank" rel="noopener">مشاهده سالن <i data-lucide="external-link"></i></a><button type="submit" class="btn-primary" x-show="tab !== 'booking'" :form="tab === 'profile' ? 'ss-profile-form' : tab === 'hours' ? 'ss-hours-form' : tab === 'rules' ? 'ss-rules-form' : null"><i data-lucide="check"></i>ذخیره تغییرات</button></div></header>
+<nav class="ss-tabs" aria-label="بخش‌های اطلاعات سالن"><button type="button" @click="tab='profile'" :aria-pressed="tab==='profile'">اطلاعات و هویت سالن</button><button type="button" @click="tab='hours'" :aria-pressed="tab==='hours'">ساعات فعالیت</button><button type="button" @click="tab='rules'" :aria-pressed="tab==='rules'">قوانین رزرو</button><button type="button" @click="tab='booking'" :aria-pressed="tab==='booking'">رزرو آنلاین</button></nav>
   {% if salon_onboarding_available %}
   <section class="salon-onboarding-settings-banner premium-card" aria-labelledby="salon-onboarding-settings-title">
     <div class="salon-onboarding-settings-banner__copy">
@@ -96,6 +96,21 @@
       
     </form>
   </section>
+
+  <section class="premium-card ss-extra" x-show.important="tab === 'booking'" x-cloak>
+    <h3><i data-lucide="calendar-check"></i> رزرو آنلاین سالن</h3>
+    <p>لینک اختصاصی رزرو را مشاهده، کپی یا با مشتریان به اشتراک بگذارید.</p>
+    <p><strong>وضعیت:</strong> {% if salon.is_active and salon.is_accepting_bookings %}فعال{% else %}غیرفعال{% endif %}</p>
+    <div class="public-auth-field"><label for="ss-booking-url">آدرس اختصاصی رزرو</label><input id="ss-booking-url" class="input-field" dir="ltr" readonly value="{{ booking_url }}"></div>
+    <div class="ss-public-actions" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:16px">
+      <a class="btn-primary" href="{{ booking_url }}" target="_blank" rel="noopener"><i data-lucide="external-link"></i> مشاهده صفحه رزرو</a>
+      <button type="button" class="btn-secondary" id="ss-booking-copy"><i data-lucide="copy"></i> کپی لینک</button>
+      <button type="button" class="btn-secondary" id="ss-booking-share"><i data-lucide="share-2"></i> اشتراک‌گذاری</button>
+      <button type="button" class="btn-secondary" id="ss-booking-qr-toggle" aria-expanded="false" aria-controls="ss-booking-qr"><i data-lucide="qr-code"></i> دریافت QR Code</button>
+    </div>
+    <div id="ss-booking-qr" hidden style="margin-top:16px"><img id="ss-booking-qr-image" width="180" height="180" alt="QR Code رزرو آنلاین سالن"><p><a id="ss-booking-qr-link" class="btn-secondary" target="_blank" rel="noopener">مشاهده و ذخیره QR Code</a></p><small>برای ساخت QR، لینک عمومی رزرو به سرویس تولید QR ارسال می‌شود.</small></div>
+    <p style="margin-top:16px">فعال‌سازی رزرو در «اطلاعات و هویت سالن» و تنظیم قوانین در «قوانین رزرو» انجام می‌شود. با تغییر آدرس سالن، لینک رزرو نیز تغییر می‌کند.</p>
+  </section>
 </div>
 <script data-bo-page-init>
 (function initSalonSettings() {
@@ -112,6 +127,12 @@
   document.getElementById("ss-clear-logo")?.addEventListener("click",()=>{if(!confirm("لوگو پس از ذخیره حذف شود؟"))return;clear.value="True";logo.value="";preview.hidden=true;empty.hidden=false;dirty=true;document.getElementById("ss-logo-filename").textContent="لوگو پس از ذخیره حذف می‌شود.";});
   document.getElementById("ss-copy").addEventListener("click",async function(){try{await navigator.clipboard.writeText(this.dataset.url);this.textContent="لینک کپی شد";}catch(e){window.prompt("لینک سالن",this.dataset.url);}});
 
+
+  const bookingInput=document.getElementById("ss-booking-url");
+  const bookingCopy=document.getElementById("ss-booking-copy");
+  bookingCopy?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(bookingInput.value);bookingCopy.textContent="لینک کپی شد";}catch(e){window.prompt("لینک رزرو",bookingInput.value);}});
+  document.getElementById("ss-booking-share")?.addEventListener("click",async()=>{if(navigator.share){try{await navigator.share({title:"رزرو آنلاین سالن",url:bookingInput.value});}catch(e){if(e.name!=="AbortError")window.prompt("لینک رزرو",bookingInput.value);}}else{window.prompt("لینک رزرو",bookingInput.value);}});
+  document.getElementById("ss-booking-qr-toggle")?.addEventListener("click",function(){const panel=document.getElementById("ss-booking-qr");panel.hidden=!panel.hidden;this.setAttribute("aria-expanded",String(!panel.hidden));if(!panel.hidden){const url="https://api.qrserver.com/v1/create-qr-code/?size=240x240&format=png&data="+encodeURIComponent(bookingInput.value);document.getElementById("ss-booking-qr-image").src=url;document.getElementById("ss-booking-qr-link").href=url;}});
   const cover=document.getElementById("id_cover_image"), coverPreview=document.getElementById("ss-cover-preview"), clearCover=document.getElementById("id_clear_cover");
   let coverUrl;
   cover.addEventListener("change",()=>{if(coverUrl)URL.revokeObjectURL(coverUrl);if(cover.files[0]){coverUrl=URL.createObjectURL(cover.files[0]);coverPreview.src=coverUrl;coverPreview.hidden=false;clearCover.value="";}});
