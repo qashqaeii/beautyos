@@ -97,7 +97,7 @@
  <button type="button" onclick="receiptShare(this,'rubika')">روبیکا</button>
  <button type="button" onclick="receiptShare(this,'bale')">بله</button>
  <button type="button" onclick="receiptShare(this,'sms')">پیامک</button>
- <button type="button" onclick="receiptShare(this,'copy')">کپی متن فیش</button>
+ <button type="button" onclick="receiptShare(this,'copy')">کپی لینک فیش</button>
  </div>
  <p id="receipt-share-status" role="status" class="text-sm"></p>
  <textarea id="receipt-share-text" readonly hidden style="width:100%;min-height:100px"></textarea>
@@ -106,13 +106,14 @@
 async function receiptShare(button,channel){
  const message=document.getElementById('thermal-receipt').textContent.trim().replace(/\n\s*/g,'\n');
  const status=document.getElementById('receipt-share-status');
- const encoded=encodeURIComponent(message);
+ const link="{{ share_url|escapejs }}";
+ const encoded=encodeURIComponent(link);
  if(channel==='whatsapp'){window.open('https://wa.me/?text='+encoded,'_blank','noopener,noreferrer');return;}
  if(channel==='telegram'){window.open('https://t.me/share/url?url=&text='+encoded,'_blank','noopener,noreferrer');return;}
  if(channel==='sms'){window.location.href='sms:?body='+encoded;return;}
- if(channel!=='copy' && navigator.share){try{await navigator.share({text:message});return;}catch(e){if(e.name==='AbortError')return;}}
- try{await navigator.clipboard.writeText(message);status.textContent=channel==='copy'?'متن فیش کپی شد.':'متن فیش کپی شد؛ آن را در پیام‌رسان انتخابی جای‌گذاری کنید.';}
- catch(e){const field=document.getElementById('receipt-share-text');field.hidden=false;field.value=message;field.select();status.textContent='متن فیش را دستی کپی کنید.';}
+ if(channel!=='copy' && navigator.share){try{await navigator.share({title:'فیش خدمات',url:link});return;}catch(e){if(e.name==='AbortError')return;}}
+ try{await navigator.clipboard.writeText(link);status.textContent=channel==='copy'?'لینک فیش کپی شد.':'لینک فیش کپی شد؛ آن را در پیام‌رسان انتخابی جای‌گذاری کنید.';}
+ catch(e){const field=document.getElementById('receipt-share-text');field.hidden=false;field.value=link;field.select();status.textContent='لینک فیش را دستی کپی کنید.';}
 }
 </script>
 
