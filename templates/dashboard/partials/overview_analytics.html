@@ -42,7 +42,7 @@
     {% if solo_upcoming_appointments %}
     <ul class="solo-upcoming-list">
       {% for appointment in solo_upcoming_appointments %}
-      <li><div class="solo-upcoming-time"><strong>{{ appointment.start_at|date:"H:i"|fa_num }}</strong><span>{{ appointment.start_at|fa_jalali }}</span></div><div class="solo-upcoming-info"><strong>{{ appointment.customer.name|default:"مشتری" }}</strong><span>{{ appointment.service.name|default:"خدمت ثبت‌شده" }}</span></div><span class="solo-upcoming-status">{{ appointment.get_status_display }}</span></li>
+      <li><div class="solo-upcoming-time"><strong>{{ appointment.start_at|date:"H:i"|fa_num }}</strong><span>{{ appointment.start_at|fa_jalali }}</span></div><div class="solo-upcoming-info"><strong>{{ appointment.customer.full_name|default:"مشتری" }}</strong><span>{{ appointment.service.name|default:"خدمت ثبت‌شده" }}</span></div><span class="solo-upcoming-status">{{ appointment.get_status_display }}</span></li>
       {% endfor %}
     </ul>
     {% else %}
