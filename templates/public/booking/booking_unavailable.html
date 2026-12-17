@@ -1,0 +1,9 @@
+{% extends "public/booking/base_booking.html" %}
+{% block booking_content %}
+<section class="mx-auto max-w-xl py-8 text-center" dir="rtl" aria-labelledby="booking-paused-title">
+  <div class="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-rose-50 text-rose-700" aria-hidden="true"><i data-lucide="calendar-clock"></i></div>
+  <h1 id="booking-paused-title" class="display-editorial text-2xl font-semibold text-espresso">رزرو آنلاین فعلاً غیرفعال است</h1>
+  <p class="mt-4 text-sm leading-8 text-ink-secondary">سالن {{ salon.name }} در حال حاضر نوبت جدید را به‌صورت آنلاین نمی‌پذیرد. لطفاً بعداً دوباره مراجعه کنید.</p>
+  <a href="{% url 'salons_public:landing' slug=salon.slug %}" class="btn-primary mt-6 inline-flex items-center justify-center gap-2">مشاهده صفحه سالن</a>
+</section>
+{% endblock %}
