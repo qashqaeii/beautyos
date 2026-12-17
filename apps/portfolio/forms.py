@@ -9,19 +9,20 @@ class PortfolioItemForm(PersianModelForm):
 
     class Meta:
         model = PortfolioItem
-        fields = ["title", "description", "image", "category", "service", "sort_order", "is_published"]
+        fields = ["title", "description", "image", "category", "service", "sort_order", "is_folder_cover", "is_published"]
         widgets = {
             "title": forms.TextInput(attrs={"class": "input-field"}),
             "description": forms.Textarea(attrs={"class": "input-field", "rows": 2}),
             "category": forms.TextInput(attrs={"class": "input-field"}),
             "service": forms.Select(attrs={"class": "input-field"}),
             "sort_order": forms.NumberInput(attrs={"class": "input-field"}),
+            "is_folder_cover": forms.CheckboxInput(attrs={"class": "rounded"}),
             "is_published": forms.CheckboxInput(attrs={"class": "rounded"}),
         }
 
     def __init__(self, *args, salon=None, **kwargs):
         super().__init__(*args, **kwargs)
-        labels = {"title":"عنوان نمونه‌کار","description":"توضیحات","category":"دسته‌بندی","service":"خدمت مرتبط","sort_order":"ترتیب نمایش","is_published":"انتشار در گالری عمومی"}
+        labels = {"title":"عنوان نمونه‌کار","description":"توضیحات","category":"دسته‌بندی","service":"خدمت مرتبط","sort_order":"ترتیب نمایش","is_folder_cover":"استفاده به‌عنوان کاور پوشه خدمت","is_published":"انتشار در گالری عمومی"}
         for key, label in labels.items():
             self.fields[key].label = label
         self.fields["service"].empty_label = "بدون خدمت مرتبط"
