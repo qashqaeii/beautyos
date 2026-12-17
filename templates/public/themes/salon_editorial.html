@@ -109,16 +109,42 @@
         <header class="pub3-salon__section-head">
           <div><span class="pub3-eyebrow">SELECTED WORK</span><h2 id="salon-portfolio-title">نمونه‌کارهای سالن</h2><p>تصاویری که خود سالن برای معرفی خدماتش منتشر کرده است.</p></div>
         </header>
-        <div class="pub3-salon__portfolio">
-          {% for item in portfolio %}
-          {% if item.image %}
-          <figure>
-            <img src="{{ item.image.url }}" alt="{{ item.title|default:'نمونه‌کار سالن' }}" width="400" height="500" loading="lazy" decoding="async">
-            {% if item.title %}<figcaption>{{ item.title }}</figcaption>{% endif %}
-          </figure>
-          {% endif %}
+        <div class="pub3-folders" aria-label="دسته‌بندی نمونه‌کارها">
+          {% for folder in portfolio_folders %}
+          <button type="button" class="pub3-folder" data-folder="{{ forloop.counter }}" aria-controls="pub3-folder-gallery" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">
+            <img src="{{ folder.cover.image.url }}" alt="" loading="lazy" decoding="async" width="560" height="420">
+            <span class="pub3-folder__shade"></span>
+            <span class="pub3-folder__meta"><strong>{{ folder.title }}</strong><small>{{ folder.items|length }} نمونه‌کار</small></span>
+            <span class="pub3-folder__arrow" aria-hidden="true"><i data-lucide="arrow-up-left"></i></span>
+          </button>
           {% endfor %}
         </div>
+        <div class="pub3-folder-gallery" id="pub3-folder-gallery" aria-live="polite">
+          {% for folder in portfolio_folders %}
+          <div class="pub3-folder-gallery__group" data-folder-panel="{{ forloop.counter }}" {% if not forloop.first %}hidden{% endif %}>
+            <h3>{{ folder.title }} <small>({{ folder.items|length }})</small></h3>
+            <div class="pub3-salon__portfolio">
+              {% for item in folder.items %}
+              <figure><a href="{{ item.image.url }}" target="_blank" rel="noopener" aria-label="مشاهده تصویر {{ item.title }}"><img src="{{ item.image.url }}" alt="{{ item.title|default:'نمونه‌کار سالن' }}" width="400" height="500" loading="lazy" decoding="async"></a>{% if item.title %}<figcaption>{{ item.title }}</figcaption>{% endif %}</figure>
+              {% endfor %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        <script>
+          (() => {
+            const root = document.getElementById('portfolio');
+            if (!root || root.dataset.foldersReady) return;
+            root.dataset.foldersReady = '1';
+            const buttons = root.querySelectorAll('[data-folder]');
+            const panels = root.querySelectorAll('[data-folder-panel]');
+            buttons.forEach(button => button.addEventListener('click', () => {
+              const id = button.dataset.folder;
+              buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+              panels.forEach(panel => { panel.hidden = panel.dataset.folderPanel !== id; });
+            }));
+          })();
+        </script>
       </div>
     </section>
     {% endif %}
