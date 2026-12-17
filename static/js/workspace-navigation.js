@@ -130,6 +130,49 @@
       if(pending===controller){pending=null;old?.removeAttribute("aria-busy");}
     }
   }
+  // Read-only analytics period filters: replace the report body, not the app shell.
+  // This is deliberately scoped; forms, authentication and payment flows keep their own handlers.
+  let insightsRequest=null;
+  document.addEventListener("click",async event=>{
+    if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+    const link=event.target.closest(".solo-insights .bi-period-link[href]");
+    if(!link||link.target||link.hasAttribute("download")||hasOverlay())return;
+    const url=new URL(link.href,location.href);
+    if(url.origin!==location.origin||url.pathname!==location.pathname||url.pathname!=="/app/business-insights/")return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if(url.href===location.href)return;
+    insightsRequest?.abort();
+    const controller=new AbortController();insightsRequest=controller;
+    const current=document.querySelector(".solo-insights");
+    if(!current)return;
+    current.setAttribute("aria-busy","true");
+    try{
+      const response=await fetch(url.href,{credentials:"same-origin",cache:"no-store",signal:controller.signal,headers:{"Accept":"text/html"}});
+      if(!response.ok||response.redirected||!response.headers.get("content-type")?.includes("text/html"))throw Error("insights-fetch");
+      const doc=new DOMParser().parseFromString(await response.text(),"text/html");
+      const next=doc.querySelector(".solo-insights");
+      if(!next||controller.signal.aborted)return;
+      const replacement=document.importNode(next,true);
+      current.replaceWith(replacement);
+      history.pushState({...history.state,boPartial:true},"",url.href);
+      currentUrl=url.href;
+      document.title=doc.title;
+      window.htmx?.process(replacement);
+      document.dispatchEvent(new Event("beautyos:page-ready"));
+      window.lucide?.createIcons();
+      window.beautyosInitIcons?.();
+      document.body.dispatchEvent(new CustomEvent("htmx:afterSwap",{bubbles:true,detail:{target:replacement}}));
+    }catch(error){
+      if(!controller.signal.aborted){
+        let message=current.querySelector("[data-insights-range-error]");
+        if(!message){message=document.createElement("p");message.dataset.insightsRangeError="";message.setAttribute("role","alert");current.querySelector(".bi-filter-bar")?.append(message);}
+        message.textContent="گزارش به‌روزرسانی نشد؛ دوباره تلاش کنید.";
+      }
+    }finally{
+      if(insightsRequest===controller){insightsRequest=null;document.querySelector(".solo-insights")?.removeAttribute("aria-busy");}
+    }
+  },true);
   // Trend filters update their own card only: no shell replacement or document reload.
   let trendRequest=null;
   document.addEventListener("click",async event=>{
@@ -209,7 +252,7 @@
     const url=new URL(location.href);
     if(url.href===currentUrl)return;
     if(url.hash && url.pathname===new URL(currentUrl).pathname && url.search===new URL(currentUrl).search)return;
-    if(!event.state?.boPartial||!eligible(url)||!shell()||hasOverlay()){location.reload();return;}
+    if(url.pathname==="/app/business-insights/" && new URL(currentUrl).pathname===url.pathname && shell() && !hasOverlay()){\n      const link=document.querySelector(`.solo-insights .bi-period-link[href="?period=${CSS.escape(url.searchParams.get("period")||"")}"]`);\n      if(link){link.click();history.replaceState({...history.state,boPartial:true},"",url.href);return;}\n    }\n    if(!event.state?.boPartial||!eligible(url)||!shell()||hasOverlay()){location.reload();return;}
     navigate(url,false);
   });
 })();
