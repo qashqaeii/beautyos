@@ -15,7 +15,6 @@ from apps.appointments.services.confirmation import AppointmentConfirmError, con
 from apps.appointments.services.lifecycle import AppointmentLifecycleError, complete_appointment
 from apps.audit.models import AuditLog
 from apps.appointments.booking import appointment_booking_context
-from apps.appointments.views import _appointment_qs
 from apps.core.utils.dates import to_jalali
 from apps.dashboard.role_services import get_reception_context, parse_dashboard_day, day_bounds
 from django.utils import timezone
@@ -58,10 +57,13 @@ def desk(request):
         service_pk = None
     if slot_staff_pk is not None and not 0 < slot_staff_pk < 2**63:
         slot_staff_pk = None
+    # The desk has its own validated filters. Generic appointment filtering would
+    # discard checked-in visits for the virtual waiting/serving statuses.
+    base_qs = Appointment.scoped(request.salon).select_related("customer", "staff", "service")
     ctx = get_reception_context(
         request.salon,
         day,
-        _appointment_qs(request).prefetch_related("payments"),
+        base_qs.prefetch_related("payments"),
         service_id=service_pk,
         slot_staff_id=slot_staff_pk,
     )
@@ -74,7 +76,7 @@ def desk(request):
     # Preserve historical combinations when actual appointments exist.
     if board_staff_id and board_service_id:
         compatible = staff_options.filter(pk=board_staff_id, services__pk=board_service_id).exists()
-        historical = _appointment_qs(request).filter(staff_id=board_staff_id, service_id=board_service_id).exists()
+        historical = base_qs.filter(staff_id=board_staff_id, service_id=board_service_id).exists()
         if not compatible and not historical:
             board_staff_id = None
     queue = ctx["queue"]
@@ -101,7 +103,7 @@ def desk(request):
     ctx.update(board_staff_options=staff_options, board_service_options=service_options,
                board_staff_id=board_staff_id, board_service_id=board_service_id,
                board_view="board" if request.GET.get("view") == "board" else "list")
-    week_qs = _appointment_qs(request)
+    week_qs = base_qs
     if board_staff_id:
         week_qs = week_qs.filter(staff_id=board_staff_id)
     if board_service_id:
@@ -321,3 +323,4 @@ def quick_start(request, pk):
             _audit_transition(request, appointment, "شروع خدمت در پذیرش", appointment.status)
             messages.success(request, "شروع خدمت ثبت شد.")
     return _return_to_desk(request)
+

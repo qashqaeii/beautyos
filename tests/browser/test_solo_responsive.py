@@ -53,6 +53,7 @@ def test_solo_mobile_workspace(live_server, client, salon, owner_membership, wid
     routes = [
         reverse("dashboard:home"),
         reverse("appointments:calendar"),
+        reverse("reception:desk"),
         reverse("appointments:detail", args=[appt.pk]),
         "/customers/",
         reverse("customers:detail", args=[customer.pk]),
@@ -92,3 +93,4 @@ def test_solo_mobile_workspace(live_server, client, salon, owner_membership, wid
         finally:
             context.close()
             browser.close()
+
