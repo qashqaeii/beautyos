@@ -27,6 +27,7 @@ REGISTER_SESSION_VERIFICATION_KEY = "register_verification_id"
 
 LEGACY_SESSION_KEYS = (
     "register_verified",
+    "register_workspace_tier",
     REGISTER_SESSION_VERIFICATION_KEY,
 )
 
@@ -121,6 +122,7 @@ def complete_register_profile(
     request,
     verification: RegisterPhoneVerification,
     full_name: str,
+    workspace_tier: str = "salon",
 ) -> User:
     session_key = _session_key(request)
     phone = normalize_iran_mobile(verification.phone)
@@ -158,10 +160,13 @@ def complete_register_profile(
     from apps.salons import onboarding_wizard as ow
     from apps.salons.models import Salon
 
+    if workspace_tier not in Salon.WorkspaceTier.values:
+        raise RegisterVerificationError("نوع سالن معتبر نیست.")
     salon = ow.create_salon_for_owner(
         user, name="سالن زیبایی من", slug=f"salon-{uuid4().hex[:12]}",
         public_phone="", city="", address="", tagline="", description="",
         business_type=Salon.BusinessType.BEAUTY_WOMEN,
+        workspace_tier=workspace_tier,
     )
     salon.is_accepting_bookings = False
     salon.save(update_fields=["is_accepting_bookings", "updated_at"])

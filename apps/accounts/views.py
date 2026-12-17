@@ -178,7 +178,7 @@ class RegisterView(View):
             phone=phone,
             purpose=OTPChallenge.Purpose.REGISTER,
             issued=issued,
-            next_step="register_profile",
+            next_step="register_workspace",
         )
         return redirect("accounts:verify")
 
@@ -272,11 +272,7 @@ class VerifyOTPView(View):
 
         if purpose == OTPChallenge.Purpose.REGISTER:
             grant_register_verification_after_otp(request=request, phone=phone, challenge=challenge)
-            return render(
-                request,
-                "accounts/register_profile.html",
-                {"profile_form": RegisterProfileForm(), "phone_display": display_iran_mobile(phone)},
-            )
+            return redirect("accounts:register_workspace")
 
         invalidate_register_verifications(request=request)
         user = User.objects.filter(phone=phone).first()
@@ -312,12 +308,45 @@ class VerifyOTPView(View):
         return reverse("salons_onboarding:create")
 
 
+class RegisterWorkspaceView(View):
+    def get(self, request):
+        if get_valid_register_verification(request=request) is None:
+            return redirect("accounts:register")
+        return render(request, "accounts/register_workspace.html")
+
+    def post(self, request):
+        from apps.salons.models import Salon
+        if get_valid_register_verification(request=request) is None:
+            return redirect("accounts:register")
+        tier = request.POST.get("workspace_tier")
+        if tier not in Salon.WorkspaceTier.values:
+            return render(request, "accounts/register_workspace.html", {"tier_error": "نوع سالن را انتخاب کنید."}, status=400)
+        request.session["register_workspace_tier"] = tier
+        return redirect("accounts:register_profile")
+
+
 class RegisterProfileView(View):
+    def get(self, request):
+        from apps.salons.models import Salon
+        verification = get_valid_register_verification(request=request)
+        if verification is None:
+            return redirect("accounts:register")
+        if request.session.get("register_workspace_tier") not in Salon.WorkspaceTier.values:
+            return redirect("accounts:register_workspace")
+        return render(request, "accounts/register_profile.html", {
+            "profile_form": RegisterProfileForm(),
+            "phone_display": display_iran_mobile(verification.phone),
+        })
+
     def post(self, request):
         verification = get_valid_register_verification(request=request)
         if verification is None:
             return redirect("accounts:register")
 
+        from apps.salons.models import Salon
+        tier = request.session.get("register_workspace_tier")
+        if tier not in Salon.WorkspaceTier.values:
+            return redirect("accounts:register_workspace")
         phone = verification.phone
         form = RegisterProfileForm(request.POST)
         if not form.is_valid():
@@ -332,6 +361,7 @@ class RegisterProfileView(View):
                 request=request,
                 verification=verification,
                 full_name=form.cleaned_data["full_name"],
+                workspace_tier=tier,
             )
         except RegisterAccountExistsError:
             return redirect("accounts:login")
