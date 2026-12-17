@@ -411,3 +411,43 @@
 .luna-overview-shell .solo-workspace-overview .solo-upcoming-empty a{margin-top:4px}
 @media(max-width:849px){.luna-overview-shell .solo-workspace-overview .overview-analytics-grid--finance{grid-template-columns:minmax(0,1fr)}.luna-overview-shell .solo-workspace-overview .overview-analytics-grid--finance>*{grid-column:auto;grid-row:auto}}
 @media(max-width:480px){.luna-overview-shell .solo-workspace-overview .solo-upcoming-list li{grid-template-columns:65px minmax(0,1fr);gap:7px}.luna-overview-shell .solo-workspace-overview .solo-upcoming-status{grid-column:2;justify-self:start}}
+
+/* Keep both analytics columns aligned row-by-row on solo dashboards.
+   Cards in a row share a height; the next row starts immediately below it. */
+@media (min-width:850px){
+ .luna-overview-shell .solo-workspace-overview .overview-analytics-grid--finance{
+   grid-template-columns:repeat(2,minmax(0,1fr));
+   grid-template-rows:auto auto;
+   align-items:stretch;
+   align-content:start;
+   gap:10px;
+ }
+ .luna-overview-shell .solo-workspace-overview .overview-analytics-grid--finance > .overview-panel{
+   height:100%;
+   min-height:0;
+   box-sizing:border-box;
+   align-self:stretch;
+   margin:0;
+ }
+ .luna-overview-shell .solo-workspace-overview .overview-analytics-grid--finance .overview-revenue,
+ .luna-overview-shell .solo-workspace-overview .overview-analytics-grid--finance .overview-status{
+   grid-row:1;
+ }
+ .luna-overview-shell .solo-workspace-overview .overview-analytics-grid--finance .overview-customers,
+ .luna-overview-shell .solo-workspace-overview .overview-analytics-grid--finance .solo-upcoming-panel{
+   grid-row:2;
+ }
+ .luna-overview-shell .solo-workspace-overview .overview-analytics-grid--finance .overview-customers,
+ .luna-overview-shell .solo-workspace-overview .overview-analytics-grid--finance .solo-upcoming-panel{
+   display:flex;
+   flex-direction:column;
+   justify-content:flex-start;
+ }
+ .luna-overview-shell .solo-workspace-overview .solo-upcoming-empty{
+   flex:1;
+   display:flex;
+   flex-direction:column;
+   align-items:center;
+   justify-content:center;
+ }
+}
