@@ -308,3 +308,20 @@
 .pub3-lightbox__stage button[hidden]{visibility:hidden}
 .pub3-lightbox>p{text-align:center;padding:12px 8px 2px;font-size:.9rem;color:#f2ddd3}
 @media(max-width:540px){.pub3-lightbox{width:100vw;max-height:100dvh;border-radius:0;padding:9px}.pub3-lightbox__stage{grid-template-columns:32px minmax(0,1fr) 32px;gap:3px}.pub3-lightbox__stage button{width:31px;height:48px;font-size:27px}.pub3-lightbox__stage img{max-height:calc(100dvh - 145px)}}
+
+/* Salon landing: balanced editorial composition and honest empty gallery. */
+.pub3-salon .pub3-salon__hero{gap:clamp(28px,4vw,62px);padding:clamp(32px,5vw,66px) clamp(18px,3vw,42px);margin:24px 0 38px;border:1px solid #eadbd4;border-radius:28px;background:linear-gradient(115deg,#fffaf7 10%,#f7ece6 100%);box-shadow:0 20px 60px rgba(99,59,45,.055)}
+.pub3-salon .pub3-salon__hero h1{line-height:1.35;margin-top:18px;font-size:clamp(2rem,4vw,3.35rem)}
+.pub3-salon .pub3-salon__hero p{color:#78665f;font-size:clamp(.88rem,1.2vw,1rem)}
+.pub3-salon .pub3-salon__hero-media{aspect-ratio:5/4;box-shadow:0 18px 40px rgba(97,61,51,.10);border-radius:22px}
+.pub3-salon .pub3-salon__cover-fallback{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;height:100%;min-height:280px;position:relative;isolation:isolate;background:radial-gradient(circle at 18% 18%,#fff8f0 0,transparent 46%),linear-gradient(145deg,#ead2c6,#d7b5a7 70%,#c79d8e)}
+.pub3-salon .pub3-salon__cover-fallback:before{content:"";position:absolute;inset:22px;border:1px solid #fff8f080;border-radius:50% 50% 44% 44%;z-index:-1}
+.pub3-salon .pub3-salon__cover-fallback svg{width:74px;height:74px;stroke-width:1.15;color:#865f54}
+.pub3-salon .pub3-salon__cover-fallback span{font-size:.9rem;font-weight:700;color:#684d45;letter-spacing:.01em}
+.pub3-portfolio-empty{display:grid;grid-template-columns:minmax(220px,.65fr) minmax(0,1fr);gap:clamp(20px,4vw,55px);align-items:center;border:1px solid #eadbd4;border-radius:22px;background:#fffaf7;padding:clamp(18px,3vw,34px);margin-top:22px}
+.pub3-portfolio-empty__art{min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border-radius:17px;background:radial-gradient(circle at 15% 12%,#fff4e9,transparent 45%),linear-gradient(135deg,#e8cfc1,#c99f8f);color:#77544b}
+.pub3-portfolio-empty__art svg{width:55px;height:55px;stroke-width:1.2}
+.pub3-portfolio-empty__art span{font-size:.72rem;letter-spacing:.27em;font-weight:750}
+.pub3-portfolio-empty h3{font-size:clamp(1.2rem,2vw,1.65rem);color:#4e3933;margin:8px 0}
+.pub3-portfolio-empty p{font-size:.9rem;line-height:2;color:#82716a;max-width:540px}
+@media(max-width:700px){.pub3-salon .pub3-salon__hero{padding:24px 18px;margin:14px 0 26px;border-radius:20px;gap:20px}.pub3-salon .pub3-salon__hero-media{aspect-ratio:4/3}.pub3-portfolio-empty{grid-template-columns:1fr}.pub3-portfolio-empty__art{min-height:155px}}
