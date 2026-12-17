@@ -140,6 +140,18 @@ def test_public_portfolio_lightbox_navigation_and_close(live_server, salon, widt
         assert page.locator("[data-pub3-photo-count]").inner_text() == "1 / 2"
         page.locator("[data-pub3-next]").click()
         assert page.locator("[data-pub3-photo-count]").inner_text() == "2 / 2"
+        if width == 390:
+            # Simulate a real horizontal touch gesture on the stage.
+            page.locator(".pub3-lightbox__stage").evaluate("""stage => {
+                const touch = (x, y) => ({clientX:x, clientY:y});
+                const start = new Event('touchstart', {bubbles:true});
+                Object.defineProperty(start, 'touches', {value:[touch(300, 200)]});
+                stage.dispatchEvent(start);
+                const end = new Event('touchend', {bubbles:true});
+                Object.defineProperty(end, 'changedTouches', {value:[touch(100, 205)]});
+                stage.dispatchEvent(end);
+            }""")
+            assert page.locator("[data-pub3-photo-count]").inner_text() == "1 / 2"
         page.keyboard.press("Escape")
         assert not viewer.evaluate("(el) => el.open")
         assert first_photo.evaluate("(el) => document.activeElement === el")
