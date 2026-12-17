@@ -339,3 +339,33 @@ def test_online_booking_qr_is_png_and_owner_only(client, owner_membership):
     assert response["Content-Type"] == "image/png"
     assert response.content.startswith(b"\\x89PNG\\r\\n\\x1a\\n")
     assert response["Cache-Control"] == "private, no-store"
+
+
+@pytest.mark.django_db
+def test_paused_booking_page_is_friendly_but_other_steps_remain_guarded(client, owner_membership):
+    salon = owner_membership.salon
+    salon.is_active = True
+    salon.is_accepting_bookings = False
+    salon.save(update_fields=["is_active", "is_accepting_bookings"])
+    start = reverse("salons_public:booking_start", kwargs={"slug": salon.slug})
+    response = client.get(start)
+    assert response.status_code == 200
+    assert "رزرو آنلاین فعلاً غیرفعال است" in response.content.decode()
+    assert client.get(reverse("salons_public:booking_staff", kwargs={"slug": salon.slug})).status_code == 404
+
+
+@pytest.mark.django_db
+def test_booking_activation_rejection_preserves_saved_state_and_lists_missing_fields(client, owner_membership):
+    salon = owner_membership.salon
+    salon.is_accepting_bookings = False
+    salon.public_phone = ""
+    salon.save(update_fields=["is_accepting_bookings", "public_phone"])
+    client.force_login(owner_membership.user)
+    session = client.session
+    session["active_salon_id"] = str(salon.id)
+    session.save()
+    response = client.post(reverse("salons_settings:home"), _profile_post_payload(salon))
+    assert response.status_code == 200
+    assert "شماره تماس عمومی سالن" in response.content.decode()
+    salon.refresh_from_db()
+    assert salon.is_accepting_bookings is False
