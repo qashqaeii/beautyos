@@ -1,6 +1,8 @@
 """Solo daily operations, using the existing owner and tenant authorization."""
 from datetime import timedelta
 
+import jdatetime
+
 from django.db.models import Exists, OuterRef, Subquery
 from django.shortcuts import render
 from django.urls import reverse
@@ -45,7 +47,7 @@ def render_solo_workspace(request, ctx):
     week_days = []
     for offset, label in enumerate(("شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه")):
         date = week_start + timedelta(days=offset)
-        week_days.append({"date": date, "label": label, "count": counts.get(date, 0), "selected": date == day})
+        week_days.append({"date": date, "label": label, "count": counts.get(date, 0), "selected": date == day, "today": date == timezone.localdate(), "jalali_day": jdatetime.date.fromgregorian(date=date).day})
     ctx.update({
         "solo_week_days": week_days,
         "solo_completed": appointments.filter(status=Appointment.Status.COMPLETED).count(),
