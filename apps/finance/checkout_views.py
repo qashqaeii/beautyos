@@ -1,6 +1,7 @@
 from uuid import uuid4
 
 from django import forms
+from django.urls import reverse
 from django.core import signing
 from django.http import Http404, HttpResponse
 from django.utils.html import format_html, format_html_join
@@ -169,6 +170,7 @@ def invoice_detail(request, invoice_id):
     return render(request, "finance/invoice.html", {
         "invoice": invoice, "lines": lines, "current_balance": current_balance,
         "auto_print": request.GET.get("print") == "1",
+        "share_url": request.build_absolute_uri(reverse("finance:public_receipt", kwargs={"token": signing.dumps({"invoice": invoice.pk, "salon": request.salon.pk}, salt="beautyos.receipt.v1")})),
         "receipts": invoice.payments.filter(salon=request.salon,paid_amount_toman__gt=0),
         **_checkout_invoice_context(request),
     })
