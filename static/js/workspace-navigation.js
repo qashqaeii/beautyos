@@ -12,7 +12,7 @@
     !node.textContent.replace(/(?:document|window)\.addEventListener\("(?:DOMContentLoaded|alpine:initialized|beautyos-modal-opened)",\s*function\s*\(\)\s*\{\s*if\s*\(window\.lucide\)\s*window\.lucide\.createIcons\(\);\s*\}\);/g,"").trim();
   const shell = () => document.querySelector(".maison-app[data-bo-navigation-context]");
   const eligible = u => u.origin === location.origin && (shell()?.classList.contains("specialist-shell") ? specialistRoutes.has(u.pathname) : (routes.has(u.pathname) || (managementRole(shell()) && managementPath(u.pathname)))) && !u.hash;
-  const scriptNames = new Set(["reception-leads.js","reception-operations.js","waitlist-editorial.js","waitlist-time-picker.js","retention-editorial.js","receptionist-workspace.js","reception-dashboard-v4.js","appointment-customer-picker.js","time24-input.js","appointment-deposit-preview.js","loyalty-overview.js"]);
+  const scriptNames = new Set(["reception-leads.js","reception-operations.js","waitlist-editorial.js","waitlist-time-picker.js","retention-editorial.js","receptionist-workspace.js","reception-dashboard-v4.js","appointment-customer-picker.js","time24-input.js","appointment-deposit-preview.js","loyalty-overview.js","overview-stat-anim.js"]);
   const pageScripts = doc => [...doc.head.querySelectorAll("script[src]")].filter(n=>scriptNames.has(new URL(n.src,location.href).pathname.split("/").pop()));
   const loaded = new Set(pageScripts(document).map(n=>n.src));
   let pending = null;
@@ -130,10 +130,12 @@
       if(pending===controller){pending=null;old?.removeAttribute("aria-busy");}
     }
   }
+  const urlForSolo = href => new URL(href,location.href).pathname === "/app/" && new URL(location.href).pathname === "/app/";
   document.addEventListener("click",event=>{
     if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
     const a=event.target.closest("a[href]");
     if(!a||a.target||a.hasAttribute("download")||a.hasAttribute("data-ld-open")||a.hasAttribute("data-ro-open")||a.hasAttribute("data-wl-open")||a.hasAttribute("data-rt-open"))return;
+    const soloDayLink = !!a.closest(".solo-week-strip,.solo-agenda-navigation") && urlForSolo(a.href);
     const managementLink = managementRole(shell()) && !!a.closest(".management-hub-links,#workspace-sidebar-nav,.maison-mobile-bar,.customer-detail-page,.staff-profile-page");
     const workspaceLink = !!a.closest(".receptionist-workspace");
     const specialistLink = shell()?.classList.contains("specialist-shell") && !!a.closest("#workspace-sidebar-nav,.maison-mobile-bar,.ss-section-tabs,.sw-board");
@@ -141,10 +143,10 @@
     const url=new URL(a.href,location.href);
     const bookingLink = url.searchParams.get("book")==="1" && eligible(url) && (url.pathname===new URL(location.href).pathname || ["/app/","/app/specialists/","/appointments/","/reception/"].includes(url.pathname) || /^\/(?:staff|customers)\/\d+\/$/.test(url.pathname));
     if(dialog && !bookingLink && (!workspaceLink || !dialog.classList.contains("rw-dialog")))return;
-    if(!managementLink && !bookingLink && !workspaceLink && !specialistLink && !a.closest("#workspace-sidebar-nav,.maison-mobile-bar,.ld-filter,.rt-tabs,.rt-kpis,.rt-toolbar,.rt-pagination,.rp-pagination,.ro-tabs,.wl-tabs,.ld-kpis,.sp-kpis,.sp-switch,.sp-filter-form,.sp-empty,.appt-month-card,.editorial-calendar-today,.reception-week,.rc-filter,.finance-page__range-bar"))return;
+    if(!soloDayLink && !managementLink && !bookingLink && !workspaceLink && !specialistLink && !a.closest("#workspace-sidebar-nav,.maison-mobile-bar,.ld-filter,.rt-tabs,.rt-kpis,.rt-toolbar,.rt-pagination,.rp-pagination,.ro-tabs,.wl-tabs,.ld-kpis,.sp-kpis,.sp-switch,.sp-filter-form,.sp-empty,.appt-month-card,.editorial-calendar-today,.reception-week,.rc-filter,.finance-page__range-bar"))return;
     if(!eligible(new URL(location.href))||!eligible(url) )return;
     if(url.href===location.href && a.closest(".appt-month-card,.editorial-calendar-today")){event.preventDefault();return;}
-    if(url.href===location.href){if(specialistLink || a.closest(".finance-page__range-bar"))event.preventDefault();return;}
+    if(url.href===location.href){if(soloDayLink || specialistLink || a.closest(".finance-page__range-bar"))event.preventDefault();return;}
     const presetBooking = bookingLink || (workspaceLink && url.pathname === "/app/" && url.searchParams.get("book") === "1");
     if(["new","open","edit","create","modal","kind","detail"].some(k=>url.searchParams.has(k)) || (url.searchParams.has("book") && !presetBooking))return;
     if(hasOverlay() && !dialog)return;
@@ -156,7 +158,7 @@
   document.addEventListener("submit",event=>{
     const form=event.target;
     if(event.defaultPrevented||!(form instanceof HTMLFormElement)||form.method.toLowerCase()!=="get"||form.target||form.closest("dialog")||hasOverlay())return;
-    if(!form.matches(".ld-filter,.rt-toolbar form,.ro-toolbar form,.wl-toolbar form,.sp-filter-form,.sp-sheet-form,.rc-filter,.reception-desk-header__picker-form,.finance-page__day-picker"))return;
+    if(!form.matches(".ld-filter,.rt-toolbar form,.ro-toolbar form,.wl-toolbar form,.sp-filter-form,.sp-sheet-form,.rc-filter,.reception-desk-header__picker-form,.finance-page__day-picker,.solo-agenda-navigation form"))return;
     const url=new URL(form.action||location.href,location.href);
     if(!eligible(new URL(location.href))||!eligible(url))return;
     url.search=new URLSearchParams(new FormData(form)).toString();
