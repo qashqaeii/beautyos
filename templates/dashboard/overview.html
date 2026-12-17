@@ -11,7 +11,7 @@
 {% block mobile_header %}{% endblock %}
 
 {% block content %}
-<div class="dashboard-overview">
+<div class="dashboard-overview{% if solo_workspace %} solo-workspace-overview{% endif %}">
 {% include "partials/overview_hero_header.html" %}
 
 <section class="overview-kpis" aria-labelledby="overview-kpi-title">
