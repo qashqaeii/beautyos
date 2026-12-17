@@ -1,6 +1,6 @@
 {% extends "layouts/app_shell.html" %}
 {% load static %}
-{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/salon-settings-luxe.css' %}?v=3">{% endblock %}
+{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/salon-settings-luxe.css' %}?v=4">{% endblock %}
 {% block title %}اطلاعات سالن{% endblock %}
 {% block page_title %}اطلاعات سالن{% endblock %}
 {% block page_subtitle %}مدیریت هویت، تماس، صفحه عمومی و ساعات فعالیت سالن شما{% endblock %}
@@ -97,19 +97,19 @@
     </form>
   </section>
 
-  <section class="premium-card ss-extra" x-show.important="tab === 'booking'" x-cloak>
+  <section class="premium-card ss-extra ss-booking-panel" x-show.important="tab === 'booking'" x-cloak>
     <h3><i data-lucide="calendar-check"></i> رزرو آنلاین سالن</h3>
     <p>لینک اختصاصی رزرو را مشاهده، کپی یا با مشتریان به اشتراک بگذارید.</p>
-    <p><strong>وضعیت:</strong> {% if salon.is_active and salon.is_accepting_bookings %}فعال{% else %}غیرفعال{% endif %}</p>
+    <p class="ss-booking-status"><strong>وضعیت رزرو آنلاین</strong><span class="{% if salon.is_active and salon.is_accepting_bookings %}is-active{% else %}is-inactive{% endif %}">{% if salon.is_active and salon.is_accepting_bookings %}فعال{% else %}غیرفعال{% endif %}</span></p>
     <div class="public-auth-field"><label for="ss-booking-url">آدرس اختصاصی رزرو</label><input id="ss-booking-url" class="input-field" dir="ltr" readonly value="{{ booking_url }}"></div>
-    <div class="ss-public-actions" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:16px">
+    <div class="ss-booking-actions">
       <a class="btn-primary" href="{{ booking_url }}" target="_blank" rel="noopener"><i data-lucide="external-link"></i> مشاهده صفحه رزرو</a>
       <button type="button" class="btn-secondary" id="ss-booking-copy"><i data-lucide="copy"></i> کپی لینک</button>
       <button type="button" class="btn-secondary" id="ss-booking-share"><i data-lucide="share-2"></i> اشتراک‌گذاری</button>
       <button type="button" class="btn-secondary" id="ss-booking-qr-toggle" aria-expanded="false" aria-controls="ss-booking-qr"><i data-lucide="qr-code"></i> دریافت QR Code</button>
     </div>
-    <div id="ss-booking-qr" hidden style="margin-top:16px"><img id="ss-booking-qr-image" width="180" height="180" alt="QR Code رزرو آنلاین سالن"><p><a id="ss-booking-qr-link" class="btn-secondary" target="_blank" rel="noopener">مشاهده و ذخیره QR Code</a></p><small>برای ساخت QR، لینک عمومی رزرو به سرویس تولید QR ارسال می‌شود.</small></div>
-    <p style="margin-top:16px">فعال‌سازی رزرو در «اطلاعات و هویت سالن» و تنظیم قوانین در «قوانین رزرو» انجام می‌شود. با تغییر آدرس سالن، لینک رزرو نیز تغییر می‌کند.</p>
+    <div id="ss-booking-qr" class="ss-booking-qr" hidden><img id="ss-booking-qr-image" width="180" height="180" alt="QR Code رزرو آنلاین سالن"><p><a id="ss-booking-qr-link" class="btn-secondary" target="_blank" rel="noopener">مشاهده و ذخیره QR Code</a></p><small>برای ساخت QR، لینک عمومی رزرو به سرویس تولید QR ارسال می‌شود.</small></div>
+    <p class="ss-booking-note">فعال‌سازی رزرو در «اطلاعات و هویت سالن» و تنظیم قوانین در «قوانین رزرو» انجام می‌شود. با تغییر آدرس سالن، لینک رزرو نیز تغییر می‌کند.</p>
   </section>
 </div>
 <script data-bo-page-init>
