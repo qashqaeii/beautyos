@@ -112,3 +112,8 @@
 .solo-insights .bi-forecast-grid{align-items:stretch}
 .solo-insights .bi-forecast{background:color-mix(in srgb,var(--bi-accent) 3%,transparent)}
 @media(max-width:780px){.solo-insights .bi-secondary-grid,.solo-insights .overview-analytics-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Keep the return action compact at the physical left edge of the RTL hero. */
+.luna-overview-shell .solo-insights .bi-hero{direction:rtl;justify-content:space-between}
+.luna-overview-shell .solo-insights .bi-hero .bi-hero-back{flex:0 0 auto!important;width:max-content!important;min-width:0!important;max-width:100%;margin-inline-start:auto;margin-inline-end:0;align-self:center;padding:8px 14px;white-space:nowrap}
+@media(max-width:640px){.luna-overview-shell .solo-insights .bi-hero .bi-hero-back{align-self:flex-end;margin-inline-start:auto}}
