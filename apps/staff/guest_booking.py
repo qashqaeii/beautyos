@@ -59,8 +59,7 @@ def solo_booking_profiles(salon, membership):
         return StaffProfile.objects.none()
     allowed = Q(membership=membership)
     if guest_booking_enabled():
-        allowed |= Q(guest__salon=salon, guest__is_active=True, guest__visits__salon=salon,
-                     guest__visits__cancelled=False, guest__visits__day__gte=timezone.localdate())
+        allowed |= Q(guest__salon=salon, guest__is_active=True)
     return StaffProfile.scoped(salon).filter(allowed, is_active=True, is_deleted=False).filter(
         Q(membership=membership, is_bookable=True) | Q(guest__isnull=False)).distinct()
 
