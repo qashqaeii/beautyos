@@ -104,3 +104,43 @@ def test_interactive_beauty_props_never_cover_public_navigation(live_server, wid
         page.locator("[data-beauty-reset]").click()
         assert portal.locator("button[data-item='blush']").is_visible()
         browser.close()
+
+
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.parametrize("width,height", [(390, 844), (1366, 768)])
+def test_public_portfolio_lightbox_navigation_and_close(live_server, salon, width, height):
+    """A real browser opens the gallery without navigation and closes with Escape."""
+    from io import BytesIO
+    from django.core.files.uploadedfile import SimpleUploadedFile
+    from PIL import Image
+    from apps.portfolio.models import PortfolioItem
+
+    def photo(name):
+        data = BytesIO()
+        Image.new("RGB", (40, 50), "white").save(data, format="PNG")
+        return SimpleUploadedFile(name, data.getvalue(), content_type="image/png")
+
+    for index in range(2):
+        PortfolioItem.objects.create(
+            salon=salon, title=f"نمونه {index + 1}", image=photo(f"gallery-{index}.png"),
+            category="مو", is_published=True,
+        )
+    with pw.sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        page = browser.new_page(viewport={"width": width, "height": height}, locale="fa-IR")
+        page_errors = []
+        page.on("pageerror", lambda error: page_errors.append(str(error)))
+        url = live_server.url + reverse("salons_public:landing", kwargs={"slug": salon.slug})
+        page.goto(url, wait_until="load")
+        page.locator("[data-pub3-photo]").first.click()
+        viewer = page.locator(".pub3-lightbox")
+        assert viewer.evaluate("(el) => el.open")
+        assert page.url == url
+        assert page.locator("[data-pub3-photo-count]").inner_text() == "1 / 2"
+        page.locator("[data-pub3-next]").click()
+        assert page.locator("[data-pub3-photo-count]").inner_text() == "2 / 2"
+        page.keyboard.press("Escape")
+        assert not viewer.evaluate("(el) => el.open")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 3")
+        assert not page_errors, page_errors
+        browser.close()
