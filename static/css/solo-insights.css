@@ -97,3 +97,18 @@
 @media(max-width:1050px){.solo-insights .dashboard-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:780px){.solo-insights .overview-analytics-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){.luna-overview-shell .solo-insights .bi-hero{align-items:flex-start;flex-direction:column}.solo-insights .bi-filter-bar .bi-range{flex-direction:column;align-items:stretch}.solo-insights .bi-filter-bar .overview-range{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}.solo-insights .bi-forecast-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Compact analytical workspace, aligned rows and responsive report cards. */
+.solo-insights .overview-analytics-grid{align-items:stretch;gap:12px}
+.solo-insights .overview-analytics-grid>.overview-panel{height:auto;align-self:stretch}
+.solo-insights .dashboard-stat-mini__value{font-size:clamp(1.4rem,2.1vw,2rem);font-weight:750;font-variant-numeric:tabular-nums}
+.solo-insights .bi-empty{min-height:76px;padding:10px 14px;gap:5px;flex:1}
+.solo-insights .bi-detail-panel .bi-empty{min-height:76px}
+.solo-insights .bi-secondary-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.solo-insights .bi-advice-grid .bi-action{padding:12px;gap:8px}
+.solo-insights .bi-advice-grid .bi-action:last-child{padding-bottom:12px}
+.solo-insights .bi-chart{max-height:190px}
+.solo-insights .bi-details{margin-top:auto}
+.solo-insights .bi-forecast-grid{align-items:stretch}
+.solo-insights .bi-forecast{background:color-mix(in srgb,var(--bi-accent) 3%,transparent)}
+@media(max-width:780px){.solo-insights .bi-secondary-grid,.solo-insights .overview-analytics-grid{grid-template-columns:minmax(0,1fr)}}
