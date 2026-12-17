@@ -246,7 +246,7 @@
         const style = this.popoverStyle;
         if (!pop || !style || !style.position) return;
         Object.assign(pop.style, style);
-        if (this._calendarTrigger?.closest(".reception-desk-header__picker-form")) {
+        if (this._calendarTrigger?.closest(".reception-desk-header__picker-form") || (this._fieldRoot || this.$el).closest(".guest-hub-modal--visit")) {
           // Explicit physical coordinates override RTL logical inset rules.
           for (const key of ["position", "top", "left", "right", "bottom", "margin", "width", "maxWidth", "maxHeight", "overflowY", "boxSizing", "zIndex"]) {
             if (style[key] != null) pop.style.setProperty(key.replace(/[A-Z]/g, m => "-" + m.toLowerCase()), style[key], "important");
@@ -370,7 +370,7 @@
           // Only exceptionally short viewports need an accessible scrolling fallback.
           maxHeight: naturalHeight > height ? `${height}px` : "none",
           overflowY: naturalHeight > height ? "auto" : "visible",
-          zIndex: String(POPOVER_Z_INDEX),
+          zIndex: String((this._fieldRoot || this.$el).closest(".guest-hub-modal--visit") ? 1210 : POPOVER_Z_INDEX),
         };
         this._applyPopoverStyle();
       },
