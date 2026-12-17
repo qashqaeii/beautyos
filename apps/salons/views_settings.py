@@ -60,6 +60,7 @@ def salon_settings(request):
                 return redirect("salons_settings:home")
 
     public_url = request.build_absolute_uri(reverse("salons_public:landing", kwargs={"slug": salon.slug}))
+    booking_url = request.build_absolute_uri(reverse("salons_public:booking_start", kwargs={"slug": salon.slug}))
 
     return render(
         request,
@@ -72,6 +73,7 @@ def salon_settings(request):
             "hours_rows": hours_rows,
             "hours_errors": hours_errors,
             "public_url": public_url,
+            "booking_url": booking_url,
             "business_type_label": salon.get_business_type_display(),
         },
     )
