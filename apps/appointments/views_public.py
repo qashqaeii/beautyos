@@ -82,7 +82,14 @@ def _ensure_booking_salon(request, salon, booking: dict) -> bool:
 @never_cache
 @require_http_methods(["GET"])
 def booking_start(request, slug):
-    salon = _salon(slug)
+    # An active salon remains discoverable even when online booking is paused.
+    # All subsequent booking steps continue to enforce is_accepting_bookings.
+    salon = get_object_or_404(Salon, slug=slug, is_active=True)
+    if not salon.is_accepting_bookings:
+        return render(
+            request, "public/booking/booking_unavailable.html",
+            _booking_context(salon),
+        )
     services = Service.scoped(salon).filter(is_active=True, is_public=True, is_deleted=False)
     if entitlements_for(salon).is_solo:
         services = services.filter(pk__in=public_booking_profiles(salon).values("services__pk"))
