@@ -1,9 +1,8 @@
 {% load static format_tags %}
-<header class="dash-page-header dash-page-header--overview dashboard-enter salon-editorial-header salon-editorial-header--overview{% if not solo_workspace %} salon-editorial-header--team-overview{% endif %}">
+<header class="dash-page-header dash-page-header--overview dashboard-enter salon-editorial-header salon-editorial-header--overview salon-editorial-header--team-overview">
   {% include "partials/salon_header_art.html" with art="images/HEADER/BeautyOS-Dashboard-Headers/salon-overview-art.webp" %}
   <div class="dash-page-header__copy">
     <h1 class="dash-page-header__title"><i data-lucide="layout-dashboard" aria-hidden="true"></i>{% if solo_workspace %}میز کار من{% else %}نمای کلی سالن{% endif %}</h1>
-    <p class="dash-page-header__subtitle">{% if solo_workspace %}{{ active_salon.name }} · برنامه روزانه و مدیریت کسب‌وکار من{% else %}<bdi>{{ day_jalali|persian_digits }}</bdi> · خلاصه عملکرد و وضعیت سالن{% endif %}</p>
+    <p class="dash-page-header__subtitle">{% if solo_workspace %}<bdi>{{ day_jalali|persian_digits }}</bdi> · خلاصه عملکرد و وضعیت سالن{% else %}<bdi>{{ day_jalali|persian_digits }}</bdi> · خلاصه عملکرد و وضعیت سالن{% endif %}</p>
   </div>
-  {% if solo_workspace %}{% include "partials/overview_day_navigation.html" %}{% endif %}
 </header>
