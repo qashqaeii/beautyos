@@ -94,7 +94,12 @@ def guests(request):
         visits_qs = visits_qs.filter(cancelled=True)
     else:
         visit_status = "all"
+    from apps.staff.views import _staff_list_context
+    profile_context = _staff_list_context(request)
     return render(request, "staff/guests.html", {
+        "owner_work_profile": profile_context["owner_work_profile"],
+        "can_activate_owner": profile_context["can_activate_owner"],
+        "owner_directory": profile_context["directory_stats"],
         "guest_form": guest_form, "visit_form": visit_form,
         "guest_page": Paginator(guests_qs, 12).get_page(request.GET.get("page")),
         "visit_page": Paginator(visits_qs, 12).get_page(request.GET.get("visits")),
