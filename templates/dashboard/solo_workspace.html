@@ -5,6 +5,24 @@
 {% if solo_booking_available %}<script defer src="{% static 'js/appointment-customer-picker.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script><script defer src="{% static 'js/time24-input.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script><script defer src="{% static 'js/appointment-deposit-preview.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>{% endif %}
 {% endblock %}
 {% block overview_extra %}
+{% if solo_insights_summary %}
+{% with insight=solo_insights_summary %}
+<section class="overview-panel" aria-labelledby="solo-growth-heading">
+  <div class="overview-panel-head"><div><h2 id="solo-growth-heading"><i data-lucide="sparkles" aria-hidden="true"></i>پیشنهادهای بهبود کسب‌وکار</h2><p>بر اساس اطلاعات ثبت‌شده سالن</p></div></div>
+  {% for action in insight.advice.actions|slice:":2" %}
+  <div class="flex flex-wrap items-center justify-between gap-3 py-3 border-b"><div><strong>{{ action.title }}</strong><p class="text-sm text-ink-secondary">{{ action.description }}</p></div><a href="{{ action.url }}" class="btn-secondary">بررسی</a></div>
+  {% empty %}<p class="text-sm text-ink-secondary">در حال حاضر پیشنهاد ویژه‌ای وجود ندارد.</p>{% endfor %}
+  <details class="mt-3"><summary>جزئیات عملکرد کسب‌وکار</summary>
+    <p class="text-sm text-ink-secondary">{{ insight.first|fa_jalali }} تا {{ insight.last|fa_jalali }}</p>
+    <div class="dashboard-stat-grid dashboard-stat-grid--adaptive">
+      {% include "partials/dashboard_stat_mini.html" with icon="chart-no-axes-combined" label="سود عملیاتی تخمینی" stat_key="solo_profit" anim_value=insight.financial.metrics.operating_estimate.current animate_money=True suffix="تومان" %}
+      {% include "partials/dashboard_stat_mini.html" with icon="users" label="نرخ بازگشت مشتری" stat_key="solo_repeat" anim_value=insight.customers.repeat_rate suffix="٪" allow_missing=True %}
+    </div>
+    <a class="btn-secondary" href="{% url 'dashboard:solo_insights' %}">گزارش کامل عملکرد</a>
+  </details>
+</section>
+{% endwith %}
+{% endif %}
 {% if solo_booking_available %}
 <div class="solo-booking-modal-host" {% if solo_booking_available %}x-data="{ bookOpen: {{ book_modal_open|yesno:'true,false' }}, closeBooking(){ this.bookOpen=false; const url=new URL(window.location.href); if(url.searchParams.has('book')){url.searchParams.delete('book');url.searchParams.delete('rebook_customer');url.searchParams.delete('rebook_service');history.replaceState({},'',url.pathname+url.search+url.hash);} this.$nextTick(()=>this.$refs.soloBookTrigger?.focus()); } }" x-effect="document.documentElement.classList.toggle('app-modal-open',bookOpen)" @beautyos-close-modal.window="closeBooking()" @keydown.escape.window="bookOpen && !window.__beautyosJalaliCalendarOpen && closeBooking()"{% endif %}>
 {% include "appointments/partials/appointment_booking_modal.html" %}
