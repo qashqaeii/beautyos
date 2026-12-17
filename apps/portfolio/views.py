@@ -8,6 +8,7 @@ from urllib.parse import urlencode
 from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 
+from apps.portfolio.images import optimize_portfolio_image
 from apps.portfolio.forms import PortfolioItemForm
 from apps.portfolio.models import PortfolioItem
 from apps.salons.decorators import salon_required
@@ -53,11 +54,14 @@ def portfolio_create(request):
         if form.is_valid():
             item = form.save(commit=False)
             item.salon = request.salon
+            if "image" in request.FILES:
+                item.image = optimize_portfolio_image(request.FILES["image"])
+            optimized_additional = [optimize_portfolio_image(image) for image in form.cleaned_data.get("additional_images", [])]
             with transaction.atomic():
                 if item.is_folder_cover and item.service_id:
                     PortfolioItem.scoped(request.salon).filter(service_id=item.service_id, is_deleted=False, is_folder_cover=True).update(is_folder_cover=False)
                 item.save()
-                for image in form.cleaned_data.get("additional_images", []):
+                for image in optimized_additional:
                     PortfolioItem.objects.create(
                         salon=request.salon, title=item.title, description=item.description,
                         image=image, category=item.category, service=item.service,
@@ -78,12 +82,15 @@ def portfolio_edit(request, pk):
     if request.method == "POST":
         form = PortfolioItemForm(request.POST, request.FILES, instance=item, salon=request.salon)
         if form.is_valid():
+            optimized_additional = [optimize_portfolio_image(image) for image in form.cleaned_data.get("additional_images", [])]
             with transaction.atomic():
                 updated = form.save(commit=False)
+                if "image" in request.FILES:
+                    updated.image = optimize_portfolio_image(request.FILES["image"])
                 if updated.is_folder_cover and updated.service_id:
                     PortfolioItem.scoped(request.salon).filter(service_id=updated.service_id, is_deleted=False, is_folder_cover=True).exclude(pk=updated.pk).update(is_folder_cover=False)
                 updated.save()
-                for image in form.cleaned_data.get("additional_images", []):
+                for image in optimized_additional:
                     PortfolioItem.objects.create(
                         salon=request.salon, title=updated.title, description=updated.description,
                         image=image, category=updated.category, service=updated.service,
