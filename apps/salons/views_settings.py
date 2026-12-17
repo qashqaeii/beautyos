@@ -1,3 +1,7 @@
+from io import BytesIO
+
+import qrcode
+from django.http import HttpResponse
 from django.contrib import messages
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -20,7 +24,7 @@ def salon_settings(request):
     hours_rows = ow.salon_hours_grid(salon)
     hours_errors = []
     active_tab = request.GET.get("tab", "profile")
-    if active_tab not in {"profile", "hours", "rules"}:
+    if active_tab not in {"profile", "hours", "rules", "booking"}:
         active_tab = "profile"
 
     if request.method == "POST":
@@ -77,3 +81,23 @@ def salon_settings(request):
             "business_type_label": salon.get_business_type_display(),
         },
     )
+
+
+@salon_required
+@require_permission(P_SALON_SETTINGS)
+@require_http_methods(["GET"])
+def salon_booking_qr(request):
+    """Generate a private-to-owner QR image without leaking the booking URL to a third party."""
+    booking_url = request.build_absolute_uri(
+        reverse("salons_public:booking_start", kwargs={"slug": request.salon.slug})
+    )
+    qr = qrcode.QRCode(box_size=8, border=3, error_correction=qrcode.constants.ERROR_CORRECT_M)
+    qr.add_data(booking_url)
+    qr.make(fit=True)
+    image = qr.make_image(fill_color="black", back_color="white")
+    output = BytesIO()
+    image.save(output, format="PNG")
+    response = HttpResponse(output.getvalue(), content_type="image/png")
+    response["Content-Disposition"] = 'attachment; filename="salon-booking-qr.png"'
+    response["Cache-Control"] = "private, no-store"
+    return response
