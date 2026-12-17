@@ -125,6 +125,9 @@ def render_solo_workspace(request, ctx):
             params.pop(key, None)
         params["day"] = day.isoformat()
         ctx["booking_return_path"] = reverse("dashboard:home") + "?" + params.urlencode()
+    if day == timezone.localdate():
+        from apps.dashboard.solo_insights_views import solo_insights_context
+        ctx["solo_insights_summary"] = solo_insights_context(request)
     # Team rankings add no value for a single permanent provider.
     ctx["analytics"]["staff_visible"] = False
     return render(request, "dashboard/solo_workspace.html", ctx)
