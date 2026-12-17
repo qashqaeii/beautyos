@@ -72,6 +72,12 @@ class PortfolioItemForm(PersianModelForm):
     def clean(self):
         cleaned = super().clean()
         image = cleaned.get("image")
+        if not image and cleaned.get("additional_images") and not self.instance.pk:
+            self.add_error("image", "برای ایجاد نمونه‌کار، ابتدا تصویر اصلی را انتخاب کنید.")
+        if cleaned.get("is_folder_cover") and not cleaned.get("service"):
+            self.add_error("service", "برای انتخاب کاور پوشه، یک خدمت مرتبط انتخاب کنید.")
+        if cleaned.get("is_folder_cover") and not cleaned.get("is_published"):
+            self.add_error("is_folder_cover", "کاور پوشه باید منتشرشده باشد.")
         if cleaned.get("is_published") and (not image or (not hasattr(image, "image") and not image.storage.exists(image.name))):
             self.add_error("image", "برای انتشار نمونه‌کار، تصویر الزامی است.")
         return cleaned
