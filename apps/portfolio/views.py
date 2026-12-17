@@ -110,7 +110,8 @@ def portfolio_action(request, pk):
         messages.success(request, "نمونه‌کار حذف شد.")
     elif action == "unpublish":
         item.is_published = False
-        item.save(update_fields=["is_published", "updated_at"])
+        item.is_folder_cover = False
+        item.save(update_fields=["is_published", "is_folder_cover", "updated_at"])
         messages.success(request, "انتشار نمونه‌کار متوقف شد.")
     elif action == "publish":
         if not item.image or not item.image.storage.exists(item.image.name):
@@ -119,5 +120,18 @@ def portfolio_action(request, pk):
             item.is_published = True
             item.save(update_fields=["is_published", "updated_at"])
             messages.success(request, "نمونه‌کار منتشر شد.")
+    elif action == "set_cover":
+        if not item.service_id:
+            messages.error(request, "برای انتخاب کاور، نمونه‌کار باید به یک خدمت متصل باشد.")
+        elif not item.is_published or not item.image or not item.image.storage.exists(item.image.name):
+            messages.error(request, "فقط نمونه‌کار منتشرشده با تصویر معتبر می‌تواند کاور باشد.")
+        else:
+            with transaction.atomic():
+                PortfolioItem.scoped(request.salon).filter(
+                    service_id=item.service_id, is_deleted=False, is_folder_cover=True,
+                ).exclude(pk=item.pk).update(is_folder_cover=False)
+                item.is_folder_cover = True
+                item.save(update_fields=["is_folder_cover", "updated_at"])
+            messages.success(request, "کاور پوشه خدمت انتخاب شد.")
     params = urlencode({k: request.GET[k] for k in ("q","status","service","view","page") if k in request.GET})
     return redirect(reverse("portfolio:list") + ("?" + params if params else ""))
