@@ -1,6 +1,9 @@
 from uuid import uuid4
 
 from django import forms
+from django.core import signing
+from django.http import Http404, HttpResponse
+from django.utils.html import format_html, format_html_join
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db.models import Count, Q, Sum
@@ -169,3 +172,31 @@ def invoice_detail(request, invoice_id):
         "receipts": invoice.payments.filter(salon=request.salon,paid_amount_toman__gt=0),
         **_checkout_invoice_context(request),
     })
+
+
+@require_http_methods(["GET"])
+def public_receipt(request, token):
+    try:
+        data = signing.loads(token, salt="beautyos.receipt.v1", max_age=7 * 24 * 3600)
+        invoice = get_object_or_404(Invoice.objects, pk=data["invoice"], salon_id=data["salon"])
+    except (signing.BadSignature, KeyError, TypeError, ValueError):
+        raise Http404
+    lines = list(invoice.lines.filter(salon_id=invoice.salon_id).select_related("appointment"))
+    balance = sum(appointment_amounts(line.appointment)[3] for line in lines
+                  if line.appointment.status == Appointment.Status.COMPLETED)
+    items = format_html_join("", "<p>{} — {} تومان {}</p>", (
+        (line.service_name, line.gross_toman, "لغوشده" if line.appointment.status == Appointment.Status.CANCELLED else "") for line in lines
+    ))
+    html = format_html(
+        '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>فیش خدمات</title></head>'
+        '<body style="font:16px/1.8 sans-serif;max-width:420px;margin:24px auto;padding:16px"><h2>{}</h2><p>فیش شماره {}</p>{}<hr>'
+        '<p>جمع خدمات: {} تومان</p><p>تخفیف قبلی: {} تومان</p><p>تخفیف صدور: {} تومان</p><p>پرداخت قبلی: {} تومان</p><p>دریافتی هنگام صدور: {} تومان</p><strong>مانده فعلی: {} تومان</strong></body></html>',
+        invoice.salon.name, invoice.invoice_number, items, invoice.gross_toman,
+        invoice.prior_discount_toman, invoice.discount_toman, invoice.prior_paid_toman,
+        invoice.received_toman, balance,
+    )
+    response = HttpResponse(html)
+    response["Cache-Control"] = "private, no-store"
+    response["Referrer-Policy"] = "no-referrer"
+    response["X-Robots-Tag"] = "noindex, nofollow"
+    return response
