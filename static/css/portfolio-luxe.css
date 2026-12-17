@@ -15,3 +15,5 @@
 .pf-batch__previews figure{margin:0;min-width:0;border:1px solid #eadbd4;background:#fffaf7;border-radius:11px;padding:5px;overflow:hidden}
 .pf-batch__previews img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:7px}
 .pf-batch__previews figcaption{font-size:10px;color:#796c67;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:5px;direction:ltr;text-align:left}
+
+.pf-media{position:relative}.pf-cover-badge{position:absolute;right:10px;top:10px;z-index:2;display:inline-flex;align-items:center;gap:5px;background:#fffaf4;color:#75524d;border:1px solid #d6b8a8;border-radius:999px;padding:6px 10px;font-size:11px;font-weight:750;box-shadow:0 3px 12px #4c32221c}.pf-cover-badge svg{width:14px;height:14px}
