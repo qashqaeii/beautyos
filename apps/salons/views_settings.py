@@ -62,6 +62,7 @@ def salon_settings(request):
                 profile_form.save()
                 messages.success(request, "اطلاعات سالن ذخیره شد.")
                 return redirect("salons_settings:home")
+            messages.error(request, "تغییرات ذخیره نشد. خطاهای فرم را بررسی کنید؛ وضعیت رزرو آنلاین تغییری نکرده است.")
 
     public_url = request.build_absolute_uri(reverse("salons_public:landing", kwargs={"slug": salon.slug}))
     booking_url = request.build_absolute_uri(reverse("salons_public:booking_start", kwargs={"slug": salon.slug}))
