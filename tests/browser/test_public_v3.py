@@ -132,7 +132,8 @@ def test_public_portfolio_lightbox_navigation_and_close(live_server, salon, widt
         page.on("pageerror", lambda error: page_errors.append(str(error)))
         url = live_server.url + reverse("salons_public:landing", kwargs={"slug": salon.slug})
         page.goto(url, wait_until="load")
-        page.locator("[data-pub3-photo]").first.click()
+        first_photo = page.locator("[data-pub3-photo]").first
+        first_photo.click()
         viewer = page.locator(".pub3-lightbox")
         assert viewer.evaluate("(el) => el.open")
         assert page.url == url
@@ -141,6 +142,27 @@ def test_public_portfolio_lightbox_navigation_and_close(live_server, salon, widt
         assert page.locator("[data-pub3-photo-count]").inner_text() == "2 / 2"
         page.keyboard.press("Escape")
         assert not viewer.evaluate("(el) => el.open")
+        assert first_photo.evaluate("(el) => document.activeElement === el")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 3")
         assert not page_errors, page_errors
+        browser.close()
+
+
+@pytest.mark.django_db(transaction=True)
+def test_public_empty_service_folder_has_accessible_placeholder(live_server, salon):
+    from apps.services.models import Service
+
+    service = Service.objects.create(
+        salon=salon, name="خدمت آزمایشی", is_active=True, is_public=True,
+    )
+    with pw.sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        page = browser.new_page(viewport={"width": 390, "height": 844}, locale="fa-IR")
+        page.goto(live_server.url + reverse("salons_public:landing", kwargs={"slug": salon.slug}), wait_until="load")
+        folder = page.locator(".pub3-folder").filter(has_text=service.name)
+        assert folder.count() == 1
+        assert folder.locator(".pub3-folder__empty-art").count() == 1
+        folder.click()
+        assert page.locator(".pub3-folder-gallery__empty").is_visible()
+        assert page.locator("#portfolio").is_visible()
         browser.close()
