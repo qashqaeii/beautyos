@@ -49,3 +49,5 @@
 <section class="overview-panel bi-detail-panel"><div class="overview-panel-head"><div><h2>عملکرد همکاران مهمان</h2><p>مانده فعلی تعهدات حضورهای این دوره؛ مبالغ به تومان</p></div></div>{% if guests.guests %}<div class="maison-table-wrap"><table class="maison-table"><thead><tr><th>همکار</th><th>حضور</th><th>خدمات</th><th>ارزش خدمات</th><th>مانده دستمزد</th><th>اجاره دریافتی</th></tr></thead><tbody>{% for row in guests.guests %}<tr><td>{{ row.name }}</td><td>{{ row.presence_count|fa_num }}</td><td>{{ row.completed_services|fa_num }}</td><td>{{ row.booked_service_value|fa_money }}</td><td>{{ row.fixed_due|fa_money }}</td><td>{{ row.rent_received|fa_money }}</td></tr>{% empty %}<tr><td colspan="6">همکاری در این بازه ثبت نشده است.</td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="bi-empty"><i data-lucide="users-round" aria-hidden="true"></i><strong>همکار مهمانی در این بازه ثبت نشده است</strong><p>پس از ثبت همکاری، عملکرد و تعهدات مالی اینجا نمایش داده می‌شود.</p></div>{% endif %}</section></div>
 </div>
 {% endblock %>
+
+{% endblock %}
