@@ -388,3 +388,26 @@
  .luna-overview-shell .solo-overview .solo-week-day{min-height:72px}
  .luna-overview-shell .solo-overview .dashboard-stat-mini__value{font-size:1.2rem}
 }
+
+/* Solo workspace: balanced 2x2 analytics, without changing the team overview. */
+@media(min-width:850px){
+ .luna-overview-shell .solo-workspace-overview .overview-analytics-grid--finance{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+ .luna-overview-shell .solo-workspace-overview .overview-analytics-grid--finance .overview-revenue{grid-column:2;grid-row:1}
+ .luna-overview-shell .solo-workspace-overview .overview-analytics-grid--finance .overview-status{grid-column:1;grid-row:1}
+ .luna-overview-shell .solo-workspace-overview .overview-analytics-grid--finance .overview-customers{grid-column:2;grid-row:2}
+ .luna-overview-shell .solo-workspace-overview .overview-analytics-grid--finance .solo-upcoming-panel{grid-column:1;grid-row:2}
+}
+.luna-overview-shell .solo-workspace-overview .solo-upcoming-panel{min-width:0}
+.luna-overview-shell .solo-workspace-overview .solo-upcoming-all{font-size:12px;color:#79594c;text-decoration:none}
+.luna-overview-shell .solo-workspace-overview .solo-upcoming-list{display:grid;gap:0;list-style:none;margin:0;padding:0}
+.luna-overview-shell .solo-workspace-overview .solo-upcoming-list li{display:grid;grid-template-columns:85px minmax(0,1fr) auto;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #ebdfd8}
+.luna-overview-shell .solo-workspace-overview .solo-upcoming-list li:last-child{border-bottom:0}
+.luna-overview-shell .solo-workspace-overview .solo-upcoming-time,.luna-overview-shell .solo-workspace-overview .solo-upcoming-info{display:flex;flex-direction:column;gap:4px;min-width:0}
+.luna-overview-shell .solo-workspace-overview .solo-upcoming-time strong{font-size:15px;color:#694941;font-variant-numeric:tabular-nums}
+.luna-overview-shell .solo-workspace-overview .solo-upcoming-time span,.luna-overview-shell .solo-workspace-overview .solo-upcoming-info span{font-size:11px;color:#8a7770}
+.luna-overview-shell .solo-workspace-overview .solo-upcoming-info strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.luna-overview-shell .solo-workspace-overview .solo-upcoming-status{font-size:11px;padding:5px 8px;border-radius:8px;background:#f2e6e0;color:#75534c}
+.luna-overview-shell .solo-workspace-overview .solo-upcoming-empty{min-height:115px;gap:8px}
+.luna-overview-shell .solo-workspace-overview .solo-upcoming-empty a{margin-top:4px}
+@media(max-width:849px){.luna-overview-shell .solo-workspace-overview .overview-analytics-grid--finance{grid-template-columns:minmax(0,1fr)}.luna-overview-shell .solo-workspace-overview .overview-analytics-grid--finance>*{grid-column:auto;grid-row:auto}}
+@media(max-width:480px){.luna-overview-shell .solo-workspace-overview .solo-upcoming-list li{grid-template-columns:65px minmax(0,1fr);gap:7px}.luna-overview-shell .solo-workspace-overview .solo-upcoming-status{grid-column:2;justify-self:start}}
