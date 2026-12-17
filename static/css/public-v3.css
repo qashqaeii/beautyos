@@ -288,3 +288,11 @@
 @media(max-width:850px){.pub3-folders{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:540px){.pub3-folders{grid-template-columns:1fr;gap:13px}.pub3-folder{height:235px}.pub3-folder-gallery{padding:13px}}
 @media(prefers-reduced-motion:reduce){.pub3-folder,.pub3-folder>img,.pub3-folder-gallery figure img{transition:none}}
+
+/* Service albums without photos: premium CSS artwork, not invented sample work. */
+.pub3-folder__empty-art{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:13px;overflow:hidden;background:radial-gradient(ellipse at 18% 20%,#fff2e8 0,transparent 43%),radial-gradient(ellipse at 90% 78%,#a8776c 0,transparent 55%),linear-gradient(135deg,#ead2c6,#bd9384 65%,#87645d);color:#fff8f1}
+.pub3-folder__empty-art:before,.pub3-folder__empty-art:after{content:"";position:absolute;border:1px solid rgba(255,247,240,.34);width:260px;height:260px;border-radius:50%;transform:translate(34%,-22%)}
+.pub3-folder__empty-art:after{width:180px;height:180px;transform:translate(-62%,45%)}
+.pub3-folder__empty-art svg{width:54px;height:54px;stroke-width:1;filter:drop-shadow(0 3px 9px #78514a44)}
+.pub3-folder__empty-art>span{font-size:11px;letter-spacing:.3em;font-weight:650}
+.pub3-folder-gallery__empty{padding:30px 16px;text-align:center;color:#8c756c;font-size:.9rem;background:#fff9f5;border:1px dashed #e4d1c6;border-radius:13px}
