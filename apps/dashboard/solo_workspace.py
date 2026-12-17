@@ -24,6 +24,14 @@ def render_solo_workspace(request, ctx):
     ])
     # Include the entire business schedule, including historical/guest records.
     next_appt = active.filter(start_at__gte=timezone.now()).select_related("customer", "service", "staff").order_by("start_at", "pk").first()
+    upcoming = list(
+        Appointment.scoped(salon)
+        .filter(start_at__gte=timezone.now(), status__in=[
+            Appointment.Status.PENDING, Appointment.Status.CONFIRMED, Appointment.Status.CHECKED_IN,
+        ])
+        .select_related("customer", "service")
+        .order_by("start_at", "pk")[:3]
+    )
     tasks = SpecialistTask.scoped(salon).filter(staff=profile, completed=False, due_date__lte=day).order_by("due_date", "pk")[:5] if profile else []
     ready = bool(profile and profile.is_active and profile.is_bookable and profile.services.filter(salon=salon, is_active=True, is_deleted=False).exists()
                  and profile.work_hours.filter(is_closed=False).exists())
@@ -56,6 +64,7 @@ def render_solo_workspace(request, ctx):
         "solo_ready": ready,
         "solo_remaining": active.count(),
         "solo_next": next_appt,
+        "solo_upcoming_appointments": upcoming,
         "solo_schedule": schedule,
         "solo_can_complete": has_permission(request.membership, P_APPOINTMENT_COMPLETE),
         "solo_can_record_material": has_permission(request.membership, P_INVENTORY_MANAGE),
