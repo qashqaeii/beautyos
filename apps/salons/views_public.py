@@ -63,7 +63,7 @@ def public_landing(request, slug):
     ).filter(
         Q(service__isnull=True) | Q(service__is_active=True, service__is_public=True, service__is_deleted=False)
     ).exclude(image="").select_related("service").order_by("sort_order", "-created_at")[:120])
-    portfolio_folders = build_portfolio_folders(portfolio)
+    portfolio_folders = build_portfolio_folders(portfolio, services=services)
     hours = list(SalonWorkHours.objects.filter(salon=salon).order_by("weekday"))
     onboarding_done = SalonSettings.objects.filter(
         salon=salon, onboarding_completed_at__isnull=False,
@@ -101,7 +101,7 @@ def public_landing(request, slug):
     })
 
 
-def build_portfolio_folders(portfolio):
+def build_portfolio_folders(portfolio, services=()):
     """Group public images without querying or modifying their tenant data."""
     folders = OrderedDict()
     for item in portfolio:
@@ -113,4 +113,8 @@ def build_portfolio_folders(portfolio):
         if item.is_folder_cover:
             folders[key]["cover"] = item
         folders[key]["items"].append(item)
+    for service in services:
+        key = f"service-{service.pk}"
+        if key not in folders:
+            folders[key] = {"key": key, "title": service.name, "cover": None, "items": []}
     return list(folders.values())
