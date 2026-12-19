@@ -66,3 +66,29 @@
 .ss-booking-note{border-top:1px solid #e6d3ca;padding-top:12px}
 @media(max-width:850px){.ss-booking-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.salon-settings-board .ss-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.ss-booking-actions{grid-template-columns:1fr}#workspace-content .salon-settings-board .ss-booking-panel{padding:12px!important}}
+
+
+/* Settings page visual refinement: preserve the existing form and save behavior. */
+.salon-settings-board .ss-hero{overflow:visible;min-height:82px;height:auto;padding:13px 18px;flex-wrap:wrap}
+.salon-settings-board .ss-heading{min-width:0}.salon-settings-board .ss-heading h1{font-size:20px;line-height:1.4}
+.salon-settings-board .ss-header-actions{margin-inline-start:auto;flex-wrap:wrap}
+.salon-settings-board .ss-public-menu{position:relative;z-index:10}
+.salon-settings-board .ss-public-menu summary{list-style:none;display:inline-flex;align-items:center;gap:8px;cursor:pointer;min-height:38px;padding:8px 12px}
+.salon-settings-board .ss-public-menu summary::-webkit-details-marker{display:none}
+.salon-settings-board .ss-public-menu[open] summary{background:#f4e7df}
+.salon-settings-board .ss-public-menu-panel{position:absolute;top:calc(100% + 7px);inset-inline-start:0;min-width:215px;padding:6px;border:1px solid #e5d1c7;border-radius:11px;background:#fffaf7;box-shadow:0 12px 30px #50352b20;display:grid;gap:3px;z-index:15}
+.salon-settings-board .ss-public-menu-panel a{display:flex;align-items:center;gap:9px;min-height:39px;padding:7px 10px;color:#614d46;text-decoration:none;border-radius:8px;white-space:nowrap}
+.salon-settings-board .ss-public-menu-panel a:hover,.salon-settings-board .ss-public-menu-panel a:focus-visible{background:#f1e5de}
+.salon-settings-board .ss-tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.salon-settings-board .ss-tabs button{min-width:0;padding:6px 8px;line-height:1.4}
+#workspace-content .salon-settings-board .ss-profile{gap:12px;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:auto auto;grid-template-areas:"general brand" "general public"}
+#workspace-content .salon-settings-board .premium-card{padding:14px 16px!important}
+.salon-settings-board .ss-fields{gap:10px 12px}
+.salon-settings-board .ss-profile .public-auth-field{gap:5px}
+.salon-settings-board .ss-profile .input-field{border-radius:9px}
+.salon-settings-board .ss-profile h3{margin-bottom:7px}
+.salon-settings-board .ss-brand-row{gap:14px}
+.salon-settings-board .ss-cover{border-radius:10px;overflow:hidden}
+.salon-settings-board .salon-onboarding-settings-banner{padding:10px 14px!important}
+@media(max-width:900px){#workspace-content .salon-settings-board .ss-profile{grid-template-columns:1fr;grid-template-areas:"general" "brand" "public";grid-template-rows:auto}}
+@media(max-width:600px){.salon-settings-board .ss-hero{padding:12px}.salon-settings-board .ss-heading h1{font-size:18px}.salon-settings-board .ss-header-actions{width:100%;justify-content:space-between}.salon-settings-board .ss-header-actions .btn-primary{flex:1;justify-content:center}.salon-settings-board .ss-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}#workspace-content .salon-settings-board .premium-card{padding:12px!important}.salon-settings-board .ss-fields{grid-template-columns:1fr}.salon-settings-board .ss-public-menu-panel{inset-inline-start:auto;inset-inline-end:0}}
