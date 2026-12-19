@@ -1,6 +1,41 @@
 {% extends "layouts/app_shell.html" %}{% load static %}
-{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/portfolio-luxe.css' %}?v=3">{% endblock %}
-{% block content %}<dialog class="bo-action-dialog pf-editor" data-bo-auto-dialog data-bo-remote-dialog data-fa-validation aria-labelledby="bo-action-title" dir="rtl"><header><h2 id="bo-action-title">{% if item %}ویرایش نمونه‌کار{% else %}افزودن نمونه‌کار{% endif %}</h2><a href="{% url 'portfolio:list' %}" data-bo-close aria-label="بستن">×</a></header><form method="post" enctype="multipart/form-data">{% csrf_token %}<div class="pf-editor-body">{{ form.non_field_errors }}<div class="pf-upload pf-full"><img data-pf-preview {% if item.image %}src="{{ item.image.url }}"{% else %}hidden{% endif %} alt="پیش‌نمایش تصویر"><label for="{{ form.image.id_for_label }}">انتخاب تصویر</label>{{ form.image }}{{ form.image.errors }}<small>JPG، PNG یا WebP · حداکثر ۱۰ مگابایت</small></div><div class="pf-full pf-batch"><label for="{{ form.additional_images.id_for_label }}">تصاویر بیشتر برای همین خدمت</label>{{ form.additional_images }}{{ form.additional_images.errors }}<small>حداکثر ۱۲ تصویر دیگر، هرکدام تا ۱۰ مگابایت · JPG، PNG یا WebP</small><div class="pf-batch__previews" data-pf-batch-previews aria-live="polite"></div></div>{% for field in form %}{% if field.name != 'image' and field.name != 'additional_images' %}<div {% if field.name == 'description' or field.name == 'is_published' %}class="pf-full"{% endif %}><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endif %}{% endfor %}</div><footer><button class="btn-primary" type="submit">ذخیره نمونه‌کار</button><a class="btn-secondary" href="{% url 'portfolio:list' %}" data-bo-close>انصراف</a></footer></form></dialog><script data-bo-page-init>
+{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/portfolio-luxe.css' %}?v=6">{% endblock %}
+{% block content %}
+<dialog class="bo-action-dialog pf-editor pf-editor-modern" data-bo-auto-dialog data-bo-remote-dialog data-fa-validation aria-labelledby="bo-action-title" dir="rtl">
+  <header class="pf-editor-header">
+    <div><h2 id="bo-action-title">{% if item %}ویرایش نمونه‌کار{% else %}افزودن نمونه‌کار{% endif %}</h2><p>تصاویر خدمات سالن را برای نمایش به مشتریان مدیریت کنید.</p></div>
+    <a href="{% url 'portfolio:list' %}" class="pf-editor-close" data-bo-close aria-label="بستن"><i data-lucide="x" aria-hidden="true"></i></a>
+  </header>
+  <form method="post" enctype="multipart/form-data">{% csrf_token %}
+    <div class="pf-editor-body">
+      {% if form.non_field_errors %}<div class="pf-full pf-form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="pf-field"><label for="{{ form.service.id_for_label }}">خدمت مرتبط</label>{{ form.service }}{{ form.service.errors }}</div>
+      <div class="pf-field"><label for="{{ form.title.id_for_label }}">عنوان نمونه‌کار</label>{{ form.title }}{{ form.title.errors }}</div>
+      <div class="pf-upload pf-field pf-cover-upload">
+        <label for="{{ form.image.id_for_label }}">تصویر اصلی و کاور</label>
+        <div class="pf-upload-zone">
+          <img data-pf-preview {% if item.image %}src="{{ item.image.url }}"{% else %}hidden{% endif %} alt="پیش‌نمایش تصویر اصلی">
+          <span class="pf-upload-icon" aria-hidden="true"><i data-lucide="image-plus"></i></span>
+          <strong>انتخاب تصویر کاور</strong>
+          <small>JPG، PNG یا WebP · حداکثر ۱۰ مگابایت</small>
+          {{ form.image }}
+        </div>{{ form.image.errors }}
+      </div>
+      <div class="pf-field pf-batch">
+        <label for="{{ form.additional_images.id_for_label }}">تصاویر بیشتر</label>
+        <div class="pf-upload-zone pf-batch-zone"><span class="pf-upload-icon" aria-hidden="true"><i data-lucide="images"></i></span><strong>افزودن تصاویر گالری</strong><small>حداکثر ۱۲ تصویر دیگر، هرکدام تا ۱۰ مگابایت</small>{{ form.additional_images }}</div>
+        {{ form.additional_images.errors }}<div class="pf-batch__previews" data-pf-batch-previews aria-live="polite"></div>
+      </div>
+      <div class="pf-field pf-full"><label for="{{ form.description.id_for_label }}">توضیحات (اختیاری)</label>{{ form.description }}{{ form.description.errors }}</div>
+      <div class="pf-field"><label for="{{ form.category.id_for_label }}">دسته‌بندی (اختیاری)</label>{{ form.category }}{{ form.category.errors }}</div>
+      <div class="pf-field"><label for="{{ form.sort_order.id_for_label }}">ترتیب نمایش</label>{{ form.sort_order }}{{ form.sort_order.errors }}</div>
+      <div class="pf-field pf-check"><label for="{{ form.is_folder_cover.id_for_label }}">{{ form.is_folder_cover }}<span>استفاده به‌عنوان کاور پوشه خدمت</span></label>{{ form.is_folder_cover.errors }}</div>
+      <div class="pf-field pf-check"><label for="{{ form.is_published.id_for_label }}">{{ form.is_published }}<span>انتشار در گالری عمومی سالن</span></label>{{ form.is_published.errors }}</div>
+    </div>
+    <footer class="pf-editor-footer"><a class="btn-secondary" href="{% url 'portfolio:list' %}" data-bo-close>انصراف</a><button class="btn-primary" type="submit"><i data-lucide="check" aria-hidden="true"></i> ذخیره نمونه‌کار</button></footer>
+  </form>
+</dialog>
+<script data-bo-page-init>
 (() => {
  const dialog=document.querySelector('.pf-editor');
  if(!dialog || dialog.dataset.previewReady) return;
@@ -20,7 +55,7 @@
      const figure=document.createElement('figure');
      const img=document.createElement('img');img.src=url;img.alt=file.name;img.loading='lazy';
      const caption=document.createElement('figcaption');caption.textContent=file.name;
-     figure.append(img,caption);container.append(figure);
+     const remove=document.createElement('button');remove.type='button';remove.className='pf-preview-remove';remove.setAttribute('aria-label','حذف '+file.name);remove.textContent='×';remove.addEventListener('click',()=>{const dt=new DataTransfer();Array.from(batch.files).forEach(f=>{if(f!==file)dt.items.add(f)});batch.files=dt.files;batch.dispatchEvent(new Event('change',{bubbles:true}));});figure.append(img,caption,remove);container.append(figure);
    });
  });
  primary?.addEventListener('change',()=>{
@@ -32,3 +67,4 @@
  dialog.addEventListener('close',clear,{once:true});
 })();
 </script>{% endblock %}
+{% endblock %}
