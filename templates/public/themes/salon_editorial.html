@@ -34,7 +34,7 @@
   <main id="salon-content">
     <div class="pub3-salon__container">
       <section class="pub3-salon__hero" aria-labelledby="salon-hero-title">
-        <div class="pub3-salon__hero-copy">
+        <div class="pub3-salon__hero-copy"><span class="pub3-salon__editorial-kicker">BEAUTY · ARTISTRY · CARE</span>
           <span class="pub3-salon__badge"><i data-lucide="flower-2" aria-hidden="true"></i> سالن زیبایی زنانه{% if salon.city %} · {{ salon.city }}{% endif %}</span>
           <h1 id="salon-hero-title">{{ salon.name }}</h1>
           <p>{% if salon.tagline %}{{ salon.tagline }}{% elif salon.description %}{{ salon.description|truncatechars:180 }}{% else %}خدمات زیبایی و مراقبت، با امکان آشنایی با خدمات و متخصصان این سالن.{% endif %}</p>
@@ -49,7 +49,7 @@
           </div>
           {% if salon.is_accepting_bookings %}<span class="pub3-salon__hero-note">انتخاب خدمت، متخصص و زمان از میان ظرفیت‌های قابل رزرو سالن</span>{% endif %}
         </div>
-        <div class="pub3-salon__hero-media">
+        <div class="pub3-salon__hero-media"><span class="pub3-salon__media-label" aria-hidden="true">THE BEAUTY EDITION <span>01 / 01</span></span>
           {% if salon.cover_image %}
             <img src="{{ salon.cover_image.url }}" alt="نمای معرفی {{ salon.name }}" width="800" height="640" loading="eager" fetchpriority="high" decoding="async">
           {% else %}
@@ -106,7 +106,7 @@
     <section id="portfolio" class="pub3-salon__section pub3-salon__section--alternate" aria-labelledby="salon-portfolio-title">
       <div class="pub3-salon__container">
         <header class="pub3-salon__section-head">
-          <div><span class="pub3-eyebrow">SELECTED WORK</span><h2 id="salon-portfolio-title">نمونه‌کارهای سالن</h2><p>گالری خدمات و تصاویر منتشرشده توسط سالن.</p></div>
+          <div><span class="pub3-eyebrow">THE PORTFOLIO / SELECTED WORK</span><h2 id="salon-portfolio-title">نمونه‌کارهای سالن</h2><p>گالری خدمات و تصاویر منتشرشده توسط سالن.</p></div>
         </header>
         {% if portfolio_folders %}
         <div class="pub3-folders" aria-label="دسته‌بندی نمونه‌کارها">
@@ -221,7 +221,7 @@
     <section id="contact" class="pub3-salon__section pub3-salon__section--alternate" aria-labelledby="salon-contact-title">
       <div class="pub3-salon__container">
         <header class="pub3-salon__section-head">
-          <div><span class="pub3-eyebrow">VISIT & CONTACT</span><h2 id="salon-contact-title">ارتباط و ساعات فعالیت</h2><p>اطلاعات اعلام‌شده توسط سالن برای هماهنگی مراجعه</p></div>
+          <div><span class="pub3-eyebrow">VISIT / CONTACT</span><h2 id="salon-contact-title">ارتباط و ساعات فعالیت</h2><p>اطلاعات اعلام‌شده توسط سالن برای هماهنگی مراجعه</p></div>
         </header>
         <div class="pub3-salon__details">
           <div class="pub3-salon__details-card">
