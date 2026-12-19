@@ -325,3 +325,44 @@
 .pub3-portfolio-empty h3{font-size:clamp(1.2rem,2vw,1.65rem);color:#4e3933;margin:8px 0}
 .pub3-portfolio-empty p{font-size:.9rem;line-height:2;color:#82716a;max-width:540px}
 @media(max-width:700px){.pub3-salon .pub3-salon__hero{padding:24px 18px;margin:14px 0 26px;border-radius:20px;gap:20px}.pub3-salon .pub3-salon__hero-media{aspect-ratio:4/3}.pub3-portfolio-empty{grid-template-columns:1fr}.pub3-portfolio-empty__art{min-height:155px}}
+
+
+/* Modern Editorial Luxury — public salon storefront. Scoped to salon only. */
+.pub3-salon{--pub3-ink:#302722;--pub3-muted:#81736c;--pub3-primary:#926d60;--pub3-primary-deep:#765348;--pub3-soft:#f8f3ee;--pub3-ivory:#fdfaf7;--pub3-line:#e8ddd5;--pub3-shadow:0 16px 45px rgba(71,46,37,.045);--pub3-radius:12px;background:#fdfaf7;color:#302722}
+.pub3-salon .pub3-salon__container{width:min(100% - 48px,1240px)}
+.pub3-salon .pub3-salon__nav-wrap{background:#fdfaf7f5;border-bottom:1px solid #eadfd7;backdrop-filter:blur(14px)}
+.pub3-salon .pub3-salon__nav{min-height:76px}
+.pub3-salon .pub3-salon__links a{font-size:.82rem;letter-spacing:0}
+.pub3-salon .pub3-salon__nav-cta{border-radius:4px;background:#8d685e}
+.pub3-salon .pub3-salon__hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.03fr);align-items:stretch;gap:clamp(28px,5vw,74px);min-height:570px;margin:24px 0 44px;padding:clamp(28px,4vw,58px);border:1px solid #e7dbd3;border-radius:6px;background:linear-gradient(130deg,#fcf9f5,#f5ebe5);box-shadow:none}
+.pub3-salon .pub3-salon__hero-copy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:18px;min-width:0}
+.pub3-salon .pub3-salon__editorial-kicker{font-family:Georgia,serif;font-size:11px;letter-spacing:.24em;color:#947669;direction:ltr}
+.pub3-salon .pub3-salon__badge{border-radius:3px;background:#fffaf6;color:#8e6c61;border:1px solid #e9dcd3}
+.pub3-salon .pub3-salon__hero h1{font-size:clamp(3rem,5.5vw,5.8rem);line-height:1.28;letter-spacing:-.045em;font-weight:750;margin:0;color:#322621}
+.pub3-salon .pub3-salon__hero-copy>p{max-width:520px;line-height:2.15;font-size:clamp(.95rem,1.3vw,1.1rem);color:#786961}
+.pub3-salon .pub3-salon__hero-actions{gap:10px;flex-wrap:wrap}
+.pub3-salon .pub3-button{border-radius:5px;box-shadow:none}
+.pub3-salon .pub3-button--primary{background:#89675d;border:1px solid #89675d;color:white}
+.pub3-salon .pub3-button--soft{background:#fffaf7;border:1px solid #e6d8cf;color:#5c4941}
+.pub3-salon .pub3-salon__hero-media{position:relative;min-height:420px;aspect-ratio:auto;border-radius:3px;overflow:hidden;background:#dbc0b4}
+.pub3-salon .pub3-salon__hero-media>img{height:100%;width:100%;object-fit:cover;display:block}
+.pub3-salon .pub3-salon__media-label{position:absolute;z-index:2;bottom:17px;left:17px;right:17px;display:flex;justify-content:space-between;gap:12px;padding:10px 12px;background:#fffaf4d9;color:#6c5146;font:10px Georgia,serif;letter-spacing:.14em;direction:ltr}
+.pub3-salon .pub3-salon__cover-fallback{height:100%;min-height:420px;background:radial-gradient(circle at 70% 20%,#fff9f1,#dec2b5 78%);color:#76574c}
+.pub3-salon .pub3-salon__section{padding-block:clamp(48px,6vw,88px)}
+.pub3-salon .pub3-salon__section--alternate{background:#f7f0eb}
+.pub3-salon .pub3-salon__section-head{margin-bottom:28px}
+.pub3-salon .pub3-eyebrow{font-family:Georgia,serif;font-size:.72rem;letter-spacing:.19em;color:#a17d6d;direction:ltr}
+.pub3-salon .pub3-salon__section-head h2{font-size:clamp(2rem,3vw,3.2rem);font-weight:750;line-height:1.4;color:#382b26}
+.pub3-salon .pub3-salon__service,.pub3-salon .pub3-salon__details-card,.pub3-salon .pub3-salon__team li{background:#fffdfb;border:1px solid #e8ddd5;border-radius:5px;box-shadow:none}
+.pub3-salon .pub3-salon__service{transition:transform .2s,border-color .2s}
+.pub3-salon .pub3-salon__service:hover{transform:translateY(-3px);border-color:#c6a99a}
+.pub3-salon .pub3-folders{gap:16px}
+.pub3-salon .pub3-folder{border-radius:4px;overflow:hidden}
+.pub3-salon .pub3-folder__meta strong{font-size:1.25rem}
+.pub3-salon .pub3-salon__portfolio figure{border-radius:4px;overflow:hidden}
+.pub3-salon .pub3-portfolio-empty{border-radius:5px;background:#fffdfb;border:1px solid #e8ddd5;min-height:260px}
+.pub3-salon .pub3-portfolio-empty__art{border-radius:3px;background:linear-gradient(145deg,#f4e6dc,#cda99a)}
+.pub3-salon .pub3-salon__footer{background:#fdfaf7;border-top:1px solid #e8ddd5}
+@media(max-width:850px){.pub3-salon .pub3-salon__hero{grid-template-columns:1fr;min-height:0;gap:24px;padding:24px}.pub3-salon .pub3-salon__hero-media{min-height:300px;aspect-ratio:4/3}.pub3-salon .pub3-salon__hero h1{font-size:clamp(2.6rem,8vw,4.2rem)}}
+@media(max-width:600px){.pub3-salon .pub3-salon__container{width:min(100% - 28px,1240px)}.pub3-salon .pub3-salon__nav{min-height:64px}.pub3-salon .pub3-salon__hero{margin:12px 0 22px;padding:18px;gap:18px}.pub3-salon .pub3-salon__hero-copy{gap:12px}.pub3-salon .pub3-salon__hero-media{min-height:240px}.pub3-salon .pub3-salon__cover-fallback{min-height:240px}.pub3-salon .pub3-salon__section{padding-block:40px}.pub3-salon .pub3-salon__hero-actions{width:100%}.pub3-salon .pub3-salon__hero-actions .pub3-button{min-height:43px;font-size:.8rem}}
+@media(prefers-reduced-motion:reduce){.pub3-salon .pub3-salon__service{transition:none}}
