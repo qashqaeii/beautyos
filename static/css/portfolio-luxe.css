@@ -17,3 +17,37 @@
 .pf-batch__previews figcaption{font-size:10px;color:#796c67;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:5px;direction:ltr;text-align:left}
 
 .pf-media{position:relative}.pf-cover-badge{position:absolute;right:10px;top:10px;z-index:2;display:inline-flex;align-items:center;gap:5px;background:#fffaf4;color:#75524d;border:1px solid #d6b8a8;border-radius:999px;padding:6px 10px;font-size:11px;font-weight:750;box-shadow:0 3px 12px #4c32221c}.pf-cover-badge svg{width:14px;height:14px}
+
+
+/* Portfolio editor refresh: compact, accessible, responsive and aligned with BeautyOS. */
+.pf-editor-modern{width:min(760px,calc(100vw - 32px));max-height:min(780px,calc(100dvh - 32px));padding:0!important;border-radius:18px!important;background:#fffaf7!important;color:#51443f;box-shadow:0 20px 70px #36211d30;overflow:hidden!important}
+.pf-editor-modern[open]{display:flex;flex-direction:column}
+.pf-editor-modern .pf-editor-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 24px!important;border-bottom:1px solid #eadbd3;flex:none}
+.pf-editor-modern .pf-editor-header h2{font-size:19px;margin:0;font-weight:750}.pf-editor-modern .pf-editor-header p{font-size:12px;color:#8a7168;margin:5px 0 0}
+.pf-editor-modern .pf-editor-close{display:grid;place-items:center;width:36px;height:36px;flex:none;border:1px solid #eadbd3;border-radius:10px;background:#fff;color:#735d56;text-decoration:none}
+.pf-editor-modern .pf-editor-close svg{width:18px;height:18px}
+.pf-editor-modern form{display:flex;flex:1;flex-direction:column;min-height:0;overflow:hidden}
+.pf-editor-modern .pf-editor-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;padding:20px 24px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#cdb6aa transparent;align-content:start}
+.pf-editor-modern .pf-field{min-width:0}.pf-editor-modern .pf-field>label{display:block;margin:0 0 7px;font-size:12px;font-weight:700;color:#644d45}
+.pf-editor-modern .pf-field :is(input:not([type=file]):not([type=checkbox]),select,textarea){display:block;width:100%;box-sizing:border-box;border:1px solid #e3d0c5;border-radius:10px;background:#fff;padding:9px 12px;color:#51443f;font:inherit;font-size:13px;outline-offset:2px}
+.pf-editor-modern .pf-field :is(input:not([type=file]):not([type=checkbox]),select){height:42px!important;min-height:42px!important}
+.pf-editor-modern .pf-field textarea{min-height:70px;resize:vertical}
+.pf-editor-modern .pf-upload{display:block;background:transparent;padding:0;border:0}
+.pf-editor-modern .pf-upload-zone{position:relative;min-height:148px;border:1px dashed #c9a99b;border-radius:12px;background:linear-gradient(135deg,#f8f0ea,#fffaf7);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;padding:12px;overflow:hidden}
+.pf-editor-modern .pf-upload-zone:focus-within{outline:2px solid #a77870;outline-offset:2px}
+.pf-editor-modern .pf-upload-zone input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2}
+.pf-editor-modern .pf-upload-zone strong{font-size:13px;color:#75554c}.pf-editor-modern .pf-upload-zone small{font-size:11px;color:#947d73}
+.pf-editor-modern .pf-upload-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:#ead9cf;color:#956f65}
+.pf-editor-modern .pf-upload-icon svg{width:21px;height:21px}
+.pf-editor-modern .pf-cover-upload [data-pf-preview]:not([hidden]){position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;opacity:.22;pointer-events:none}
+.pf-editor-modern .pf-batch{display:block}.pf-editor-modern .pf-batch-zone{min-height:148px}
+.pf-editor-modern .pf-batch__previews{grid-template-columns:repeat(auto-fill,minmax(82px,1fr));margin-top:10px;gap:8px}
+.pf-editor-modern .pf-batch__previews figure{position:relative}.pf-editor-modern .pf-preview-remove{position:absolute;top:5px;left:5px;width:25px;height:25px;border:0;border-radius:50%;background:#fff;color:#8a4f49;cursor:pointer;font-size:20px;line-height:1}
+.pf-editor-modern .pf-check{display:flex;align-items:center;background:#f8f0eb;border:1px solid #ecded6;border-radius:10px;padding:10px 12px}
+.pf-editor-modern .pf-check>label{display:flex;align-items:center;gap:9px;margin:0;cursor:pointer;font-size:12px}
+.pf-editor-modern .pf-check input[type=checkbox]{width:17px;height:17px;accent-color:#986f68}
+.pf-editor-modern .pf-editor-footer{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:14px 24px!important;border-top:1px solid #eadbd3;background:#fffaf7;flex:none}
+.pf-editor-modern .pf-editor-footer :is(a,button){min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 20px;border-radius:10px}
+.pf-editor-modern .pf-editor-footer svg{width:17px;height:17px}
+.pf-editor-modern .errorlist{font-size:11px;margin:5px 0;color:#a13c35}
+@media(max-width:600px){.pf-editor-modern{width:calc(100vw - 16px);max-height:calc(100dvh - 16px);border-radius:14px!important}.pf-editor-modern .pf-editor-header{padding:14px 16px!important}.pf-editor-modern .pf-editor-body{grid-template-columns:1fr;gap:12px;padding:14px 16px}.pf-editor-modern .pf-editor-footer{padding:12px 16px!important}.pf-editor-modern .pf-editor-footer :is(a,button){flex:1;padding:0 10px}.pf-editor-modern .pf-upload-zone{min-height:126px}}
