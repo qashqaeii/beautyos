@@ -401,3 +401,51 @@
 .pub3-salon--dark-premium .pub3-lightbox button{color:#f4ede4}
 .pub3-salon--dark-premium :is(a,button):focus-visible{outline:2px solid #e6c693;outline-offset:3px}
 @media(max-width:600px){.pub3-salon--dark-premium .pub3-salon__hero{background:#211e1b}.pub3-salon--dark-premium .pub3-salon__nav-wrap{background:#171615}}
+
+
+/* Haute Couture Beauty: high-fashion ivory/ink editorial storefront.
+   The variant changes presentation only; booking, portfolio and contact markup stay intact. */
+.pub3-salon.pub3-salon--haute-couture{--pub3-ink:#24211f;--pub3-muted:#716861;--pub3-primary:#8e594f;--pub3-primary-deep:#6c4039;--pub3-soft:#f5efe9;--pub3-ivory:#fffcf8;--pub3-line:#e4d8cf;--pub3-shadow:0 16px 48px #44302a0c;--pub3-radius:2px;background:#fffcf8;color:#24211f}
+.pub3-salon--haute-couture .pub3-salon__container{width:min(100% - 56px,1320px)}
+.pub3-salon--haute-couture .pub3-salon__nav-wrap{background:#fffcf8f5;border-bottom:1px solid #dfd2c8;backdrop-filter:blur(14px)}
+.pub3-salon--haute-couture .pub3-salon__nav{min-height:82px}
+.pub3-salon--haute-couture .pub3-salon__logo{font-size:1.2rem;letter-spacing:-.02em;color:#2c2421}
+.pub3-salon--haute-couture .pub3-salon__monogram{border:1px solid #a87a6d;background:#f5e9e2;color:#8e594f;border-radius:0}
+.pub3-salon--haute-couture .pub3-salon__links a{font-weight:550;color:#4b3c35}
+.pub3-salon--haute-couture .pub3-salon__nav-cta{background:#292321;color:#fff7ef;border:1px solid #292321;border-radius:0;letter-spacing:.01em}
+.pub3-salon--haute-couture .pub3-salon__hero{position:relative;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);min-height:610px;margin:22px 0 50px;padding:clamp(24px,4vw,54px);gap:clamp(20px,4vw,62px);background:#f5eee8;border:0;border-radius:0;box-shadow:none}
+.pub3-salon--haute-couture .pub3-salon__hero:before{content:"ATELIER / BEAUTY";position:absolute;top:18px;left:25px;color:#9c8073;font:10px Georgia,serif;letter-spacing:.25em;direction:ltr}
+.pub3-salon--haute-couture .pub3-salon__hero-copy{align-items:flex-start;justify-content:center;gap:21px}
+.pub3-salon--haute-couture .pub3-salon__editorial-kicker{font:11px Georgia,serif;letter-spacing:.31em;color:#926e61}
+.pub3-salon--haute-couture .pub3-salon__badge{background:transparent;border:0;border-right:2px solid #a66d5d;border-radius:0;padding:4px 12px;color:#76564b}
+.pub3-salon--haute-couture .pub3-salon__hero h1{font-size:clamp(3.3rem,6vw,6.8rem);line-height:1.2;letter-spacing:-.065em;color:#241d1a;font-weight:800;max-width:680px}
+.pub3-salon--haute-couture .pub3-salon__hero-copy>p{max-width:480px;font-size:1.05rem;line-height:2.3;color:#71645c}
+.pub3-salon--haute-couture .pub3-salon__hero-media{min-height:470px;border-radius:0;aspect-ratio:4/5;background:#d8b7a8;box-shadow:20px 20px 0 #e4d4c8}
+.pub3-salon--haute-couture .pub3-salon__hero-media>img{object-fit:cover}
+.pub3-salon--haute-couture .pub3-salon__cover-fallback{min-height:470px;background:linear-gradient(135deg,#f1e1d5,#b48e81);color:#694d44}
+.pub3-salon--haute-couture .pub3-salon__media-label{background:#241f1be0;color:#f5e8d8;border-radius:0;bottom:0;left:0;right:0;letter-spacing:.19em}
+.pub3-salon--haute-couture .pub3-button{border-radius:0;min-height:50px;padding:13px 25px}
+.pub3-salon--haute-couture .pub3-button--primary{background:#292321;border:1px solid #292321;color:#fffaf4}
+.pub3-salon--haute-couture .pub3-button--soft{background:transparent;border:1px solid #8e7669;color:#382e29}
+.pub3-salon--haute-couture .pub3-salon__section{padding-block:clamp(56px,7vw,108px)}
+.pub3-salon--haute-couture .pub3-salon__section--alternate{background:#f2eae3}
+.pub3-salon--haute-couture .pub3-salon__section-head{margin-bottom:35px}
+.pub3-salon--haute-couture .pub3-eyebrow{font:11px Georgia,serif;letter-spacing:.26em;color:#9b7568;direction:ltr}
+.pub3-salon--haute-couture .pub3-salon__section-head h2{font-size:clamp(2.4rem,4vw,4.3rem);line-height:1.3;font-weight:780;letter-spacing:-.035em;color:#29211d}
+.pub3-salon--haute-couture .pub3-salon__service,.pub3-salon--haute-couture .pub3-salon__details-card,.pub3-salon--haute-couture .pub3-salon__team li{background:#fffcf8;border:1px solid #dfd1c6;border-radius:0;box-shadow:none}
+.pub3-salon--haute-couture .pub3-salon__service{transition:transform .22s,border-color .22s}
+.pub3-salon--haute-couture .pub3-salon__service:hover{transform:translateY(-4px);border-color:#ad8173}
+.pub3-salon--haute-couture .pub3-salon__service h3{font-size:1.2rem}
+.pub3-salon--haute-couture .pub3-folder{border-radius:0;border:1px solid #ded0c4;overflow:hidden}
+.pub3-salon--haute-couture .pub3-folder[aria-pressed="true"]{outline:2px solid #915e50;outline-offset:2px}
+.pub3-salon--haute-couture .pub3-folder__meta strong{font-size:1.3rem}
+.pub3-salon--haute-couture .pub3-salon__portfolio figure{border-radius:0}
+.pub3-salon--haute-couture .pub3-portfolio-empty{border-radius:0;min-height:260px;background:#fffcf8;border:1px solid #dfd1c6}
+.pub3-salon--haute-couture .pub3-portfolio-empty__art{border-radius:0;background:linear-gradient(130deg,#ebd8cd,#b78e7e)}
+.pub3-salon--haute-couture .pub3-salon__footer{background:#282320;color:#f7ede4;border:0}
+.pub3-salon--haute-couture .pub3-salon__footer a,.pub3-salon--haute-couture .pub3-salon__footer strong{color:#f7ede4}
+.pub3-salon--haute-couture .pub3-salon__footer p{color:#c7b8ab}
+.pub3-salon--haute-couture :is(a,button):focus-visible{outline:2px solid #925e4e;outline-offset:3px}
+@media(max-width:850px){.pub3-salon--haute-couture .pub3-salon__hero{grid-template-columns:1fr;min-height:0;gap:32px;padding:26px}.pub3-salon--haute-couture .pub3-salon__hero-media{min-height:320px;aspect-ratio:4/3;box-shadow:12px 12px 0 #e4d4c8}.pub3-salon--haute-couture .pub3-salon__hero h1{font-size:clamp(2.9rem,8vw,4.7rem)}}
+@media(max-width:600px){.pub3-salon--haute-couture .pub3-salon__container{width:min(100% - 28px,1320px)}.pub3-salon--haute-couture .pub3-salon__nav{min-height:64px}.pub3-salon--haute-couture .pub3-salon__hero{padding:20px 18px;margin:12px 0 22px;gap:20px}.pub3-salon--haute-couture .pub3-salon__hero:before{display:none}.pub3-salon--haute-couture .pub3-salon__hero-media{min-height:250px;box-shadow:8px 8px 0 #e4d4c8}.pub3-salon--haute-couture .pub3-salon__cover-fallback{min-height:250px}.pub3-salon--haute-couture .pub3-salon__hero h1{font-size:clamp(2.6rem,10vw,3.8rem)}.pub3-salon--haute-couture .pub3-salon__hero-actions{width:100%}.pub3-salon--haute-couture .pub3-salon__hero-actions .pub3-button{min-height:44px;padding:10px 15px}.pub3-salon--haute-couture .pub3-salon__section{padding-block:42px}}
+@media(prefers-reduced-motion:reduce){.pub3-salon--haute-couture .pub3-salon__service{transition:none}}
