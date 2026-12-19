@@ -92,3 +92,33 @@
 .salon-settings-board .salon-onboarding-settings-banner{padding:10px 14px!important}
 @media(max-width:900px){#workspace-content .salon-settings-board .ss-profile{grid-template-columns:1fr;grid-template-areas:"general" "brand" "public";grid-template-rows:auto}}
 @media(max-width:600px){.salon-settings-board .ss-hero{padding:12px}.salon-settings-board .ss-heading h1{font-size:18px}.salon-settings-board .ss-header-actions{width:100%;justify-content:space-between}.salon-settings-board .ss-header-actions .btn-primary{flex:1;justify-content:center}.salon-settings-board .ss-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}#workspace-content .salon-settings-board .premium-card{padding:12px!important}.salon-settings-board .ss-fields{grid-template-columns:1fr}.salon-settings-board .ss-public-menu-panel{inset-inline-start:auto;inset-inline-end:0}}
+
+
+/* Fix: all four profile cards must occupy declared grid areas (RTL). */
+#workspace-content .salon-settings-board .ss-profile{
+  display:grid;
+  grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
+  grid-template-areas:"general brand" "general public" "status public";
+  grid-template-rows:auto auto auto;
+  gap:10px;
+  align-items:start;
+}
+#workspace-content .salon-settings-board .ss-profile .ss-general{grid-area:general;min-width:0}
+#workspace-content .salon-settings-board .ss-profile .ss-brand{grid-area:brand;min-width:0}
+#workspace-content .salon-settings-board .ss-profile .ss-public{grid-area:public;min-width:0}
+#workspace-content .salon-settings-board .ss-profile .ss-status{grid-area:status;min-width:0}
+#workspace-content .salon-settings-board .ss-profile:has(.ss-errors){
+  grid-template-areas:"errors errors" "general brand" "general public" "status public";
+  grid-template-rows:auto auto auto auto;
+}
+@media(max-width:900px){
+  #workspace-content .salon-settings-board .ss-profile{
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"general" "brand" "public" "status";
+    grid-template-rows:auto;
+  }
+  #workspace-content .salon-settings-board .ss-profile:has(.ss-errors){
+    grid-template-areas:"errors" "general" "brand" "public" "status";
+    grid-template-rows:auto;
+  }
+}
