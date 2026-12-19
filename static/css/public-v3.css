@@ -366,3 +366,38 @@
 @media(max-width:850px){.pub3-salon .pub3-salon__hero{grid-template-columns:1fr;min-height:0;gap:24px;padding:24px}.pub3-salon .pub3-salon__hero-media{min-height:300px;aspect-ratio:4/3}.pub3-salon .pub3-salon__hero h1{font-size:clamp(2.6rem,8vw,4.2rem)}}
 @media(max-width:600px){.pub3-salon .pub3-salon__container{width:min(100% - 28px,1240px)}.pub3-salon .pub3-salon__nav{min-height:64px}.pub3-salon .pub3-salon__hero{margin:12px 0 22px;padding:18px;gap:18px}.pub3-salon .pub3-salon__hero-copy{gap:12px}.pub3-salon .pub3-salon__hero-media{min-height:240px}.pub3-salon .pub3-salon__cover-fallback{min-height:240px}.pub3-salon .pub3-salon__section{padding-block:40px}.pub3-salon .pub3-salon__hero-actions{width:100%}.pub3-salon .pub3-salon__hero-actions .pub3-button{min-height:43px;font-size:.8rem}}
 @media(prefers-reduced-motion:reduce){.pub3-salon .pub3-salon__service{transition:none}}
+
+
+/* Dark Premium Beauty: scoped to the elegant storefront variant only. */
+.pub3-salon.pub3-salon--dark-premium{--pub3-ink:#f4ede4;--pub3-muted:#b6a89a;--pub3-primary:#d7b78a;--pub3-primary-deep:#b99565;--pub3-soft:#211f1e;--pub3-ivory:#171615;--pub3-line:#51483e;--pub3-shadow:0 18px 44px #0003;background:#171615;color:#f4ede4;color-scheme:dark}
+.pub3-salon--dark-premium .pub3-salon__nav-wrap{background:#171615f5;border-color:#433a31}
+.pub3-salon--dark-premium .pub3-salon__logo,.pub3-salon--dark-premium .pub3-salon__links a,.pub3-salon--dark-premium .pub3-salon__footer a{color:#f2e8dc}
+.pub3-salon--dark-premium .pub3-salon__monogram{color:#d7b78a}
+.pub3-salon--dark-premium .pub3-salon__nav-cta,.pub3-salon--dark-premium .pub3-button--primary{background:#d1af7c;border-color:#d1af7c;color:#201a15}
+.pub3-salon--dark-premium .pub3-salon__nav-status{color:#d5bba0}
+.pub3-salon--dark-premium .pub3-salon__hero{background:linear-gradient(120deg,#24211f,#171615);border-color:#4b4036;box-shadow:0 24px 70px #0004}
+.pub3-salon--dark-premium .pub3-salon__editorial-kicker,.pub3-salon--dark-premium .pub3-eyebrow{color:#d5b68c}
+.pub3-salon--dark-premium .pub3-salon__badge{background:#2f2923;border-color:#5e4c3a;color:#dfc59f}
+.pub3-salon--dark-premium .pub3-salon__hero h1,.pub3-salon--dark-premium .pub3-salon__section-head h2,.pub3-salon--dark-premium .pub3-portfolio-empty h3{color:#f5ede2}
+.pub3-salon--dark-premium .pub3-salon__hero-copy>p,.pub3-salon--dark-premium .pub3-salon__section-head p,.pub3-salon--dark-premium .pub3-portfolio-empty p,.pub3-salon--dark-premium .pub3-salon__hero-note{color:#bdafa1}
+.pub3-salon--dark-premium .pub3-button--soft{background:#292521;border-color:#615243;color:#f1e6d8}
+.pub3-salon--dark-premium .pub3-salon__hero-media{background:#41352c}
+.pub3-salon--dark-premium .pub3-salon__cover-fallback{background:radial-gradient(circle at 65% 20%,#554331,#1b1a19 76%);color:#d5b68c}
+.pub3-salon--dark-premium .pub3-salon__media-label{background:#1d1a18e6;color:#e1c39a}
+.pub3-salon--dark-premium .pub3-salon__section--alternate{background:#201e1c}
+.pub3-salon--dark-premium .pub3-salon__service,.pub3-salon--dark-premium .pub3-salon__details-card,.pub3-salon--dark-premium .pub3-salon__team li,.pub3-salon--dark-premium .pub3-portfolio-empty,.pub3-salon--dark-premium .pub3-salon__about{background:#292623;border-color:#4c4339;color:#eee4d8}
+.pub3-salon--dark-premium .pub3-salon__service:hover{border-color:#b99565}
+.pub3-salon--dark-premium .pub3-salon__service h3,.pub3-salon--dark-premium .pub3-salon__details-card h3,.pub3-salon--dark-premium .pub3-salon__about h2,.pub3-salon--dark-premium .pub3-salon__team strong,.pub3-salon--dark-premium .pub3-folder-gallery__group h3{color:#f5ede2}
+.pub3-salon--dark-premium .pub3-salon__service-info,.pub3-salon--dark-premium .pub3-salon__details-card p,.pub3-salon--dark-premium .pub3-salon__about p,.pub3-salon--dark-premium .pub3-salon__team small{color:#c1b1a2}
+.pub3-salon--dark-premium .pub3-salon__details-card a{color:#e3c28f}
+.pub3-salon--dark-premium .pub3-folder{border:1px solid #544538;background:#302923}
+.pub3-salon--dark-premium .pub3-folder[aria-pressed="true"]{outline:2px solid #c6a476;outline-offset:2px}
+.pub3-salon--dark-premium .pub3-folder__empty-art{background:linear-gradient(135deg,#3c332b,#201d1a);color:#d3b58b}
+.pub3-salon--dark-premium .pub3-folder-gallery__empty{color:#bcae9f}
+.pub3-salon--dark-premium .pub3-portfolio-empty__art{background:linear-gradient(145deg,#584534,#28211d);color:#e2c499}
+.pub3-salon--dark-premium .pub3-salon__footer{background:#151413;border-color:#443a30;color:#e6d8c8}
+.pub3-salon--dark-premium .pub3-salon__footer p{color:#ad9e8f}
+.pub3-salon--dark-premium .pub3-lightbox{background:#171615;color:#f4ede4;border:1px solid #5d4d3b}
+.pub3-salon--dark-premium .pub3-lightbox button{color:#f4ede4}
+.pub3-salon--dark-premium :is(a,button):focus-visible{outline:2px solid #e6c693;outline-offset:3px}
+@media(max-width:600px){.pub3-salon--dark-premium .pub3-salon__hero{background:#211e1b}.pub3-salon--dark-premium .pub3-salon__nav-wrap{background:#171615}}
