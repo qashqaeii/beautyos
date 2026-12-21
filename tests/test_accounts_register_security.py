@@ -45,6 +45,12 @@ def secure_auth_env(settings, monkeypatch):
     return settings
 
 
+def _choose_workspace(client, tier="salon"):
+    response = _csrf_post(client, reverse("accounts:register_workspace"), {"workspace_tier": tier})
+    assert response.status_code == 302
+    assert response.url == reverse("accounts:register_profile")
+
+
 def _issue_code(client, url, phone: str, *, login: bool = False) -> str:
     key = "step" if login else None
     payload = {"phone": phone}
@@ -72,6 +78,7 @@ def test_register_login_session_swap_attack_rejected(secure_auth_env, db):
     _issue_code(client, reverse("accounts:register"), phone_a)
     code_a = _CapturingSMS.last_code
     resp_verify = _csrf_post(client, reverse("accounts:verify"), {"code": code_a})
+    _choose_workspace(client)
     assert resp_verify.status_code == 200
     assert client.session.get("register_verification_id")
     assert not client.session.get("register_verified")
@@ -122,6 +129,7 @@ def test_register_happy_path_csrf(secure_auth_env, db):
     _ensure_csrf_cookie(client)
     _issue_code(client, reverse("accounts:register"), phone)
     _csrf_post(client, reverse("accounts:verify"), {"code": _CapturingSMS.last_code})
+    _choose_workspace(client)
     vid = client.session.get("register_verification_id")
     assert vid
     resp = _csrf_post(client, reverse("accounts:register_profile"), {"full_name": "مالک جدید"})
@@ -157,6 +165,7 @@ def test_register_profile_empty_name_keeps_verification(secure_auth_env, db):
     _ensure_csrf_cookie(client)
     _issue_code(client, reverse("accounts:register"), phone)
     _csrf_post(client, reverse("accounts:verify"), {"code": _CapturingSMS.last_code})
+    _choose_workspace(client)
     vid = client.session["register_verification_id"]
     before = RegisterPhoneVerification.objects.get(pk=vid)
     resp = _csrf_post(client, reverse("accounts:register_profile"), {"full_name": ""})
@@ -209,6 +218,7 @@ def test_register_verification_cannot_be_reused(secure_auth_env, db):
     _ensure_csrf_cookie(client)
     _issue_code(client, reverse("accounts:register"), phone)
     _csrf_post(client, reverse("accounts:verify"), {"code": _CapturingSMS.last_code})
+    _choose_workspace(client)
     first = _csrf_post(client, reverse("accounts:register_profile"), {"full_name": "اول"})
     assert first.status_code == 302
     second = _csrf_post(client, reverse("accounts:register_profile"), {"full_name": "دوم"})
@@ -224,6 +234,7 @@ def test_register_profile_when_account_exists_redirects_login(secure_auth_env, d
     _ensure_csrf_cookie(client)
     _issue_code(client, reverse("accounts:register"), phone)
     _csrf_post(client, reverse("accounts:verify"), {"code": _CapturingSMS.last_code})
+    _choose_workspace(client)
     User.objects.create_user(phone=phone_e164, full_name="موجود")
     resp = _csrf_post(client, reverse("accounts:register_profile"), {"full_name": "جدید"})
     assert resp.status_code == 302
@@ -252,6 +263,7 @@ def test_concurrent_register_profile_single_user(secure_auth_env, db):
     _ensure_csrf_cookie(setup)
     _issue_code(setup, reverse("accounts:register"), phone)
     _csrf_post(setup, reverse("accounts:verify"), {"code": _CapturingSMS.last_code})
+    _choose_workspace(setup)
     session_cookie = setup.cookies["sessionid"].value
     vid = setup.session.get("register_verification_id")
 
