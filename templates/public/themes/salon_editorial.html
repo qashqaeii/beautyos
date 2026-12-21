@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 {% block title %}{{ salon.name }} · خدمات و رزرو نوبت{% endblock %}
-{% block extra_head %}
+{% block final_visual_overrides %}
 {{ block.super }}
 <link rel="stylesheet" href="{% static 'css/neutral-minimal-salon.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-neutral1">
 {% endblock %}
