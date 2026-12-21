@@ -78,8 +78,9 @@ def test_register_login_session_swap_attack_rejected(secure_auth_env, db):
     _issue_code(client, reverse("accounts:register"), phone_a)
     code_a = _CapturingSMS.last_code
     resp_verify = _csrf_post(client, reverse("accounts:verify"), {"code": code_a})
+    assert resp_verify.status_code == 302
+    assert resp_verify.url == reverse("accounts:register_workspace")
     _choose_workspace(client)
-    assert resp_verify.status_code == 200
     assert client.session.get("register_verification_id")
     assert not client.session.get("register_verified")
 
