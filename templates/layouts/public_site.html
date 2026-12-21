@@ -4,6 +4,10 @@
 {{ block.super }}
 <link rel="stylesheet" href="{% static 'css/public-shell-editorial.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-shell1">
 <link rel="stylesheet" href="{% static 'css/inside-editorial.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-inside1">
+
+{% endblock %}
+{% block final_visual_overrides %}
+{{ block.super }}
 <link rel="stylesheet" href="{% static 'css/neutral-minimal-public.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-neutral1">
 {% endblock %}
 {% block body %}
