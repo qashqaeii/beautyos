@@ -163,7 +163,7 @@
         if (!append) this.visibleLimit = 3;
         this.results = append ? this.results.concat(rows) : rows;
         this.nextOffset = data.next_offset || 0;
-        this.hasMore = Boolean(data.next_offset);
+        this.hasMore = Boolean(data.has_more) && rows.length > 0;
         this.searchError = Boolean(data.error);
         this.open = true;
         this.activeIndex = -1;
