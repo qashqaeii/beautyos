@@ -192,7 +192,8 @@ def test_management_editorial_design_preserves_links(client, salon, owner_member
     html = response.content.decode()
     assert "luna-management-shell" in html
     assert "luna-management.css" in html
-    assert "beautyos-management-floral.webp" in html
+    assert "salon-management-art.webp" in html
+    assert "مدیریت سالن" in html
     expected_routes = {
         "dashboard:specialist_requests_review", "staff:list", "customers:list",
         "services:list", "finance:overview", "expenses:overview",
@@ -213,7 +214,7 @@ def test_management_editorial_design_preserves_links(client, salon, owner_member
     for link in response.context["links"]:
         assert f'href="{link["url"]}"' in html
     assert finders.find("css/luna-management.css")
-    assert finders.find("images/photos/beautyos-management-floral.webp")
+    assert finders.find("images/HEADER/BeautyOS-Dashboard-Headers/salon-management-art.webp")
 
 
 @pytest.mark.django_db
