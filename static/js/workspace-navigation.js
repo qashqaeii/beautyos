@@ -18,7 +18,11 @@
   let pending = null;
   let currentUrl=location.href;
   if(eligible(new URL(location.href)))history.replaceState({...history.state,boPartial:true},"",location.href);
-  const hasOverlay = () => !!document.querySelector("dialog[open],.maison-app--sheet-open,[data-salon-onboarding]") || document.documentElement.classList.contains("app-modal-open");
+  const hasOverlay = () => !!document.querySelector("dialog[open],.maison-app--sheet-open,[data-salon-onboarding]") ||
+    document.documentElement.classList.contains("app-modal-open") ||
+    [...document.querySelectorAll(".luna-modal-root")].some(node =>
+      !node.hasAttribute("x-cloak") && node.getClientRects().length > 0 &&
+      getComputedStyle(node).visibility !== "hidden");
   function loadScript(src) {
     return new Promise((resolve,reject)=>{
       const node=document.createElement("script");node.src=src;node.async=false;
