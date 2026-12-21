@@ -1,0 +1,64 @@
+/* Neutral Minimal: management directory tables and filters.
+   Deliberately scoped to existing management-suite classes; no structural rewrites. */
+body.theme-app .maison-app.management-suite {
+  --nm-directory-border:var(--color-border,#e5e5e3);
+  --nm-directory-surface:var(--color-surface-elevated,var(--color-surface,#fff));
+  --nm-directory-muted:var(--color-text-secondary,#696969);
+}
+body.theme-app .maison-app.management-suite :is(
+  .maison-table-wrap,.inventory-table-wrap,.customers-list-table-wrap
+) {
+  max-width:100%;
+  min-width:0;
+  overflow-x:auto;
+  overscroll-behavior-inline:contain;
+  border-color:var(--nm-directory-border);
+  box-shadow:none;
+}
+body.theme-app .maison-app.management-suite :is(
+  .maison-table,.inventory-table,.customers-list-table
+) {
+  border-collapse:collapse;
+  color:var(--color-text-primary,#292929);
+}
+body.theme-app .maison-app.management-suite :is(
+  .maison-table,.inventory-table,.customers-list-table
+) :is(th,td) {
+  border-color:var(--nm-directory-border);
+  vertical-align:middle;
+}
+body.theme-app .maison-app.management-suite :is(
+  .maison-table,.inventory-table,.customers-list-table
+) thead th {
+  background:var(--color-surface-muted,var(--nm-directory-surface));
+  color:var(--nm-directory-muted);
+  font-weight:650;
+}
+body.theme-app .maison-app.management-suite :is(
+  .suite-filter-bar,.customers-filter-bar,.inventory-page__filters
+) {
+  border-color:var(--nm-directory-border);
+  box-shadow:none;
+}
+body.theme-app .maison-app.management-suite :is(
+  .suite-search,.suite-filter-search,.customers-list-page__search-wrap,.inventory-page__search
+) {
+  min-width:0;
+  box-shadow:none;
+}
+body.theme-app .maison-app.management-suite :is(
+  .suite-search,.suite-filter-search,.customers-list-page__search-wrap,.inventory-page__search
+):focus-within {
+  outline:2px solid var(--color-focus,var(--color-text-primary,#292929));
+  outline-offset:2px;
+}
+body.theme-app .maison-app.management-suite :is(
+  .suite-filter-form,.customers-filter-bar__primary,.inventory-page__filter-row
+) {
+  min-width:0;
+}
+@media (max-width:640px) {
+  body.theme-app .maison-app.management-suite :is(
+    .suite-filter-form,.customers-filter-bar__primary,.inventory-page__filter-row
+  ) { gap:8px; }
+}
