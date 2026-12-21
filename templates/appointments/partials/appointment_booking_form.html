@@ -36,7 +36,7 @@
 
     <section class="booking-flat-service" aria-label="{% if booking_staff_locked %}خدمت{% else %}خدمت و متخصص{% endif %}">
       {% if booking_staff_has_no_services %}<p class="luna-modal-errors" role="alert">برای این متخصص هیچ خدمت فعالی تعریف نشده است. ابتدا خدمات را در پروفایل متخصص تنظیم کنید.</p>{% endif %}
-      <div class="appt-booking-fields booking-flat-pair">
+      <div class="appt-booking-fields booking-flat-pair{% if booking_staff_locked %} appt-booking-fields--staff-locked{% endif %}">
         <div class="customer-form-field">
           <label class="field-label" for="{{ appointment_form.service.id_for_label }}">{{ appointment_form.service.label }}</label>
           {{ appointment_form.service }}
