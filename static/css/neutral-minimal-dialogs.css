@@ -68,6 +68,11 @@ body.theme-app:has(.maison-app) .luna-modal :is(button,input,select,textarea):fo
     box-sizing:border-box;
     max-width:100%;
     max-height:calc(100dvh - 24px);
+    min-height:0;
+    overflow:hidden;
+  }
+  body.theme-app:has(.maison-app) .luna-modal-root .luna-modal .inventory-create-modal__scroll {
+    min-height:0;
     overflow-y:auto;
     overscroll-behavior:contain;
     -webkit-overflow-scrolling:touch;
