@@ -40,3 +40,48 @@
     transition-duration:.01ms!important;
   }
 }
+
+/* Phase 4: compact navigation and consistent controls. Theme-aware surfaces retain dark-mode support. */
+@media (min-width:1024px) {
+  body.theme-app .maison-app > .executive-sidebar.maison-sidebar--premium {
+    box-shadow:none;
+    border-radius:12px;
+  }
+}
+.maison-app .executive-sidebar .executive-sidebar-logo {
+  box-shadow:none;
+  border-radius:10px;
+}
+.maison-app .executive-sidebar .nav-link {
+  box-shadow:none;
+  border-radius:9px;
+}
+.maison-app .executive-sidebar .nav-link-active {
+  box-shadow:none;
+}
+.maison-app .executive-sidebar .nav-link:focus-visible,
+.maison-app .executive-sidebar .luna-sidebar-toggle:focus-visible {
+  outline:2px solid var(--nm-focus);
+  outline-offset:2px;
+}
+.maison-app .executive-sidebar .nav-link .nav-label {
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.maison-app .maison-unified-header {
+  box-shadow:none;
+}
+.maison-app .maison-unified-header :is(button,a) {
+  box-shadow:none;
+}
+.maison-app :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea):disabled {
+  cursor:not-allowed;
+  opacity:.65;
+}
+.maison-app :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea)[aria-invalid="true"] {
+  border-color:var(--color-danger,#b54747);
+}
+@media (prefers-reduced-motion:reduce) {
+  .maison-app .executive-sidebar .nav-link { transition:none!important; }
+}
