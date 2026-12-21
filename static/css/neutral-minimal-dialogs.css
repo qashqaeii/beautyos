@@ -53,3 +53,28 @@ body.theme-app:has(.maison-app) .luna-modal :is(button,input,select,textarea):fo
     transition-duration:.01ms!important;
   }
 }
+
+/* Keep dialogs usable on short mobile viewports and with the software keyboard open.
+   The dialog scrolls instead of clipping its footer or requiring page scrolling. */
+@media (max-width:639px) {
+  body.theme-app:has(.maison-app) .luna-modal-root {
+    box-sizing:border-box;
+    max-height:100dvh;
+    padding:12px;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+  }
+  body.theme-app:has(.maison-app) .luna-modal-root .luna-modal {
+    box-sizing:border-box;
+    max-width:100%;
+    max-height:calc(100dvh - 24px);
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+  }
+}
+/* Keyboard focus must remain visible on modal close and primary actions. */
+body.theme-app:has(.maison-app) .luna-modal-root :is(button,a,[role="button"]):focus-visible {
+  outline:2px solid var(--color-focus,var(--color-text-primary,currentColor));
+  outline-offset:2px;
+}
