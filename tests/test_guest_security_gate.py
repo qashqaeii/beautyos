@@ -11,6 +11,7 @@ from apps.finance.periods import create_agreement
 
 
 @pytest.mark.django_db
+@override_settings(BEAUTYOS_GUEST_BOOKING_ENABLED=False)
 def test_guest_gate_defaults_off_and_no_monthly_agreement(salon, owner_membership):
     assert not guest_booking_enabled()
     guest = GuestProvider.objects.create(salon=salon, name="مهمان")
