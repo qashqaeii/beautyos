@@ -2,7 +2,7 @@
 import pytest
 from django.conf import settings
 from django.urls import reverse
-from apps.services.models import Service
+from apps.services.models import Service, ServiceCategory
 from apps.staff.models import StaffProfile
 
 pw = pytest.importorskip("playwright.sync_api")
@@ -10,7 +10,8 @@ pw = pytest.importorskip("playwright.sync_api")
 
 @pytest.mark.django_db(transaction=True)
 def test_booking_dialog_service_staff_and_close_without_reload(live_server, client, salon, owner_membership):
-    service = Service.objects.create(salon=salon, name="خدمت تست رزرو", duration_minutes=30, price_toman=100_000)
+    category = ServiceCategory.objects.create(salon=salon, name="خدمات تست رزرو")
+    service = Service.objects.create(salon=salon, category=category, name="خدمت تست رزرو", duration_minutes=30, price_toman=100_000)
     staff, _ = StaffProfile.objects.get_or_create(
         salon=salon, membership=owner_membership,
         defaults={"display_name": "متخصص تست", "is_bookable": True},
