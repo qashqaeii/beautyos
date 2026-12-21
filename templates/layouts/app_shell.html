@@ -1,5 +1,9 @@
 {% extends "base.html" %}
 {% load static %}
+{% block shared_visual_styles %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/neutral-minimal-workspace.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-neutral1">
+{% endblock %}
 {% block body %}
 <div
   class="maison-app beautyos-main-bg__shell {% if solo_navigation %}solo-workspace-shell{% endif %} {% if active_membership.role == 'receptionist' %}rh-receptionist{% endif %} {% if active_membership.role == 'specialist' %}specialist-shell{% endif %} {% block shell_modifier %}{% endblock %} {% if request.resolver_match.namespace == "staff" or request.resolver_match.namespace == "customers" or request.resolver_match.namespace == "services" or request.resolver_match.namespace == "inventory" or request.resolver_match.namespace == "loyalty" or request.resolver_match.namespace == "salons_members" or request.resolver_match.namespace == "salons_settings" or request.resolver_match.namespace == "portfolio" or request.resolver_match.namespace == "packages" or request.resolver_match.namespace == "retention" or request.resolver_match.namespace == "waitlist" %}management-suite{% endif %} flex min-h-screen"
