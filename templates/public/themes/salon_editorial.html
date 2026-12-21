@@ -1,6 +1,10 @@
 {% extends "base.html" %}
 {% load static %}
 {% block title %}{{ salon.name }} · خدمات و رزرو نوبت{% endblock %}
+{% block extra_head %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/neutral-minimal-salon.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-neutral1">
+{% endblock %}
 {% block body %}
 <div class="pub3-salon {% block salon_variant %}pub3-salon--elegant{% endblock %}{% if salon.is_accepting_bookings %} pub3-salon--with-booking{% endif %}" id="top">
   <a href="#salon-content" class="editorial-skip-link">رفتن به محتوای سالن</a>
