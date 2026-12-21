@@ -61,7 +61,13 @@ def test_solo_public_booking_flow(client, salon, owner_membership):
         validate_public_booking_prerequisites(salon=salon, staff=other, service=service, start=start+timedelta(hours=10))
     salon.is_accepting_bookings = False
     salon.save(update_fields=["is_accepting_bookings"])
-    assert client.get(url("booking_start")).status_code == 404
+    paused = client.get(url("booking_start"))
+    assert paused.status_code == 200
+    assert "public/booking/booking_unavailable.html" in [t.name for t in paused.templates]
+    assert "no-store" in paused["Cache-Control"]
+    assert client.get(url("booking_staff"), {"service": service.pk}).status_code == 404
+    assert client.get(url("booking_datetime")).status_code == 404
+    assert client.post(url("booking_pick_slot"), {"start_iso": (start+timedelta(hours=10)).isoformat()}).status_code == 404
     with pytest.raises(SchedulingError):
         validate_public_booking_prerequisites(salon=salon, staff=owner, service=service, start=start+timedelta(hours=10))
 
