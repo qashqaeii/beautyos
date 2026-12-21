@@ -337,7 +337,7 @@ def test_online_booking_qr_is_png_and_owner_only(client, owner_membership):
     response = client.get(url)
     assert response.status_code == 200
     assert response["Content-Type"] == "image/png"
-    assert response.content.startswith(b"\\x89PNG\\r\\n\\x1a\\n")
+    assert response.content.startswith(b"\x89PNG\r\n\x1a\n")
     assert response["Cache-Control"] == "private, no-store"
 
 
