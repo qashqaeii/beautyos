@@ -1,0 +1,41 @@
+/* BeautyOS Neutral Minimal — public shell, progressive visual layer */
+.public-site {
+  --neutral-bg: #f8f8f7;
+  --neutral-surface: #fff;
+  --neutral-ink: #242424;
+  --neutral-muted: #686868;
+  --neutral-border: #e7e7e5;
+  --neutral-focus: #565656;
+  background: var(--neutral-bg);
+  color: var(--neutral-ink);
+  color-scheme: light;
+}
+.public-site :is(header, footer) { box-shadow: none; }
+.public-site :is(.card, [class*="__card"], [class*="-card"]):not([class*="gift-card"]):not([class*="flip-card"]) {
+  box-shadow: none;
+  border-color: var(--neutral-border);
+}
+.public-site :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  border-color: var(--neutral-border);
+  box-shadow: none;
+}
+.public-site :is(input,select,textarea,button,a):focus-visible {
+  outline: 2px solid var(--neutral-focus);
+  outline-offset: 3px;
+}
+.public-site :is(button, .btn, [class*="__button"]):not(:disabled) {
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+.public-site :is(button, .btn):disabled { cursor: not-allowed; }
+.public-site :is(h1,h2,h3,p) { text-wrap: pretty; }
+@media (max-width: 640px) {
+  .public-site :is(input,select,textarea) { font-size: max(16px, 1em); }
+  .public-site :is(button, .btn) { min-height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .public-site *, .public-site *::before, .public-site *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+}
