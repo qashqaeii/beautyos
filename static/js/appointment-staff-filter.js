@@ -61,6 +61,8 @@
     panel.className = "appt-choice-panel";
     panel.id = select.id + "-choices";
     panel.hidden = true;
+    panel.setAttribute("role", "group");
+    panel.setAttribute("aria-label", isStaff ? "گزینه‌های متخصص" : "گزینه‌های خدمت");
     const search = document.createElement("input");
     search.type = "search";
     search.className = "input-field appt-choice-search";
@@ -137,10 +139,16 @@
       if(event.key==="ArrowDown" && event.target===search){event.preventDefault();list.querySelector("button")?.focus();}
     });
     picker.addEventListener("focusout",event=>{if(event.relatedTarget && !picker.contains(event.relatedTarget))close();});
+    document.addEventListener("pointerdown", event => {
+      if (!panel.hidden && !picker.contains(event.target)) close();
+    });
     select.addEventListener("invalid",event=>{event.preventDefault();trigger.focus();trigger.setAttribute("aria-invalid","true");if(panel.hidden)trigger.click();});
     select.addEventListener("change",()=>{trigger.removeAttribute("aria-invalid");search.value="";render();});
     select.addEventListener("invalid",()=>{trigger.setAttribute("aria-invalid","true");});
-    new MutationObserver(render).observe(select,{childList:true,attributes:true,attributeFilter:["disabled"]});
+    new MutationObserver(() => {
+      if (select.disabled && !panel.hidden) close();
+      render();
+    }).observe(select,{childList:true,attributes:true,attributeFilter:["disabled"]});
     render();
   }
   function scan(root) {
