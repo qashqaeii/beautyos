@@ -75,7 +75,7 @@ def test_verify_page_register_steps(client, settings):
     assert "تکمیل ثبت‌نام" in html
     assert "public-auth--verify" in html
     assert "auth-steps--two" not in html
-    assert html.count('class="register-step-number"') == 3
+    assert html.count('class="register-step-number"') == 4
 
 
 @pytest.mark.django_db
@@ -93,7 +93,17 @@ def test_register_profile_page_shell(client, settings, monkeypatch):
     settings.DEBUG = True
     phone = "09128887766"
     client.post(reverse("accounts:register"), {"phone": phone})
-    response = client.post(reverse("accounts:verify"), {"code": captured["code"]})
+    verified = client.post(reverse("accounts:verify"), {"code": captured["code"]})
+    assert verified.status_code == 302
+    assert verified.url == reverse("accounts:register_workspace")
+    workspace_page = client.get(verified.url)
+    assert workspace_page.status_code == 200
+    assert "سالن زیبایی شخصی" in workspace_page.content.decode()
+    assert "سالن زیبایی تیمی" in workspace_page.content.decode()
+    choice = client.post(reverse("accounts:register_workspace"), {"workspace_tier": "solo"})
+    assert choice.status_code == 302
+    assert choice.url == reverse("accounts:register_profile")
+    response = client.get(choice.url)
     html = response.content.decode()
     assert response.status_code == 200
     assert "public-auth-shell" in html
