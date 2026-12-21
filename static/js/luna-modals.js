@@ -4,6 +4,16 @@
   "use strict";
   const selector = ".luna-modal-root .luna-modal[role='dialog']";
   let active = null, returnFocus = null, queued = false;
+  let scrollLock = null;
+  function setScrollLock(locked) {
+    if (locked && !scrollLock) {
+      scrollLock = {overflow: document.body.style.overflow};
+      document.body.style.overflow = "hidden";
+    } else if (!locked && scrollLock) {
+      document.body.style.overflow = scrollLock.overflow;
+      scrollLock = null;
+    }
+  }
   function visible(node) {
     return !!(node && node.isConnected && node.getClientRects().length &&
       getComputedStyle(node).visibility !== "hidden" && !node.closest("[x-cloak]"));
@@ -15,6 +25,7 @@
   function sync() {
     queued = false;
     const next = Array.from(document.querySelectorAll(selector)).filter(visible).at(-1) || null;
+    setScrollLock(!!next);
     if (next === active) return;
     if (next) {
       if (!active) returnFocus = document.activeElement;
