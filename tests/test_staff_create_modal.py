@@ -94,7 +94,9 @@ def test_staff_directory_balanced_grid_and_paginated_table(
     assert card.status_code == 200
     html = card.content.decode()
     assert "staff-viewport.css" in html
-    assert "staff-board-v2--balanced" in html
+    assert 'aria-label="کارت‌های متخصصان"' in html
+    assert card.context["staff_page"].number == 1
+    assert len(card.context["staff_page"].object_list) == 6
     assert html.count('class="staff-team-card suite-staff-card staff-board-card"') == 6
     assert "staff-board-pagination" in html
     assert "staff-create-modal-title" in html
@@ -102,13 +104,16 @@ def test_staff_directory_balanced_grid_and_paginated_table(
     table = client.get(reverse("staff:list"), {"view": "table"})
     assert table.status_code == 200
     table_html = table.content.decode()
-    assert "staff-board-v2--table-balanced" in table_html
+    assert "staff-team-page__content--table" in table_html
+    assert len(table.context["staff_page"].object_list) == 6
     assert table_html.count('href="/staff/') >= 6
     assert table_html.count('class="staff-team-card suite-staff-card staff-board-card"') == 0
     assert 'aria-label="جدول متخصصان"' in table_html
     second = client.get(reverse("staff:list"), {"view": "table", "page": 2})
     assert second.status_code == 200
-    assert "staff-board-v2--table-balanced" not in second.content.decode()
+    assert second.context["staff_page"].number == 2
+    assert len(second.context["staff_page"].object_list) == 3
+    assert "staff-team-page__content--table" in second.content.decode()
 
     css_path = finders.find("css/staff-viewport.css")
     assert css_path
