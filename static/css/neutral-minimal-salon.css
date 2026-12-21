@@ -1,0 +1,34 @@
+/* Neutral Minimal: public salon storefront. Scoped to avoid affecting booking and staff workflows. */
+.pub3-salon.pub3-salon--elegant {
+  --nm-background:#fafaf9; --nm-surface:#ffffff; --nm-text:#252525;
+  --nm-muted:#696969; --nm-line:#e7e7e5; --nm-accent:#303030;
+  background:var(--nm-background); color:var(--nm-text);
+}
+.pub3-salon--elegant :is(.pub3-salon__nav-wrap,.pub3-salon__section--alternate) {
+  background:var(--nm-background); box-shadow:none;
+}
+.pub3-salon--elegant :is(.pub3-salon__nav,.pub3-salon__service,.pub3-salon__team li,.pub3-folder) {
+  box-shadow:none; border-color:var(--nm-line);
+}
+.pub3-salon--elegant :is(.pub3-salon__editorial-kicker,.pub3-eyebrow,.pub3-salon__media-label) {
+  color:var(--nm-muted); letter-spacing:.06em;
+}
+.pub3-salon--elegant :is(.pub3-salon__nav-cta,.pub3-button--primary) {
+  background:var(--nm-accent); color:#fff; border-color:var(--nm-accent);
+  box-shadow:none;
+}
+.pub3-salon--elegant :is(.pub3-salon__nav-cta,.pub3-button--primary):hover {
+  background:#171717; border-color:#171717;
+}
+.pub3-salon--elegant :is(.pub3-button--soft,.pub3-salon__nav-status) {
+  background:var(--nm-surface); color:var(--nm-text); border-color:var(--nm-line); box-shadow:none;
+}
+.pub3-salon--elegant :is(a,button):focus-visible {
+  outline:2px solid var(--nm-accent); outline-offset:3px;
+}
+.pub3-salon--elegant :is(.pub3-salon__hero-media img,.pub3-folder img) { object-fit:cover; }
+@media (prefers-reduced-motion:reduce) {
+ .pub3-salon--elegant *, .pub3-salon--elegant *::before, .pub3-salon--elegant *::after {
+   animation-duration:.01ms!important; transition-duration:.01ms!important;
+ }
+}
