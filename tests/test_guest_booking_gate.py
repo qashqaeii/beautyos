@@ -14,6 +14,7 @@ from apps.staff.guest_booking import prepare_guest_profile, solo_booking_profile
 
 
 @pytest.mark.django_db
+@override_settings(BEAUTYOS_GUEST_BOOKING_ENABLED=False)
 def test_guest_booking_is_gated_and_links_exact_presence(salon, owner_membership):
     now = timezone.now()
     plan = SubscriptionPlan.objects.create(code="solo-guest-book-gate", name="Solo", product_tier="solo")
