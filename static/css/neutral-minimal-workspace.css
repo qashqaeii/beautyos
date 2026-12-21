@@ -85,3 +85,45 @@
 @media (prefers-reduced-motion:reduce) {
   .maison-app .executive-sidebar .nav-link { transition:none!important; }
 }
+
+/* Phase 5 — management suite: neutralize the legacy rose palette without changing structure. */
+.maison-app.management-suite {
+  --suite-paper:var(--color-surface,#fff);
+  --suite-line:var(--color-border,#e5e5e3);
+  --suite-ink:var(--color-text-primary,#292929);
+  --suite-muted:var(--color-text-secondary,#696969);
+  --suite-rose:var(--color-text-primary,#292929);
+  --suite-filter-border:var(--color-border,#e5e5e3);
+}
+.maison-app.management-suite :is(
+  .staff-team-page__header,.customers-list-page__header,
+  .inventory-page__header,.retention-page__hero,.waitlist-page__hero,
+  .dash-page-header--mgmt,.maison-unified-header
+) {
+  background:var(--color-surface,#fff);
+  border-color:var(--suite-line);
+  box-shadow:none;
+}
+.maison-app.management-suite :is(
+  .staff-team-page__header,.customers-list-page__header,
+  .inventory-page__header
+)::before { content:none; background:none; }
+.maison-app.management-suite .suite-kpi {
+  background:var(--color-surface,#fff);
+  border-color:var(--suite-line);
+  box-shadow:none;
+}
+.maison-app.management-suite .suite-kpi strong { color:var(--suite-ink); }
+.maison-app.management-suite .suite-icon,
+.maison-app.management-suite .suite-icon--sage {
+  background:var(--color-surface-muted,var(--color-surface,#f3f3f2));
+  color:var(--suite-ink);
+}
+.maison-app.management-suite :is(.suite-filter-bar,.suite-toolbar,.suite-search) {
+  box-shadow:none;
+}
+.maison-app.management-suite :is(.suite-filter-form,.suite-toolbar) { min-width:0; }
+@media(max-width:640px) {
+  .maison-app.management-suite .suite-kpis { gap:8px; }
+  .maison-app.management-suite .suite-kpi { min-width:0; }
+}
