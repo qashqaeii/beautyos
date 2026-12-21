@@ -424,3 +424,17 @@ def test_picker_recent_and_paginated_partial_phone(client, salon, owner_membersh
     assert len(second["results"]) == 3
     assert not set(r["id"] for r in first["results"]) & set(r["id"] for r in second["results"])
     assert len(client.get("/customers/search/").json()["results"]) == 5
+
+
+def test_booking_duplicate_phone_suggestion_requires_full_national_number():
+    """An incomplete number must not select another customer by suffix."""
+    from pathlib import Path
+
+    script = (
+        Path(__file__).resolve().parents[1]
+        / "static/js/appointment-customer-picker.js"
+    ).read_text(encoding="utf-8")
+    assert "candidate.length >= 10 && target.length >= 10" in script
+    assert "candidate.slice(-10) === target.slice(-10)" in script
+    assert "candidate === target" in script
+    assert "norm(r.phone_display).endsWith(target.slice(-10))" not in script
