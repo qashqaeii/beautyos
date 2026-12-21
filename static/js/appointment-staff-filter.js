@@ -42,7 +42,7 @@
     enhanced.add(select);
     const isStaff = select.name === "staff";
     const form = select.closest("form");
-    const service = form.elements.namedItem("service");
+    const service = form?.elements.namedItem("service");
     const picker = document.createElement("div");
     picker.className = "appt-choice";
     const trigger = document.createElement("button");
@@ -89,12 +89,13 @@
       const options = Array.from(select.options).filter(o=>o.value && !o.disabled);
       const term = normalize(search.value);
       value.textContent = selected?.value ? selected.textContent.trim() :
-        isStaff && !service.value ? "ابتدا خدمت را انتخاب کنید" :
+        isStaff && !service?.value ? "ابتدا خدمت را انتخاب کنید" :
         isStaff && !options.length ? "متخصص قابل رزرو ندارد" :
         isStaff ? "انتخاب متخصص" : "انتخاب خدمت";
       trigger.classList.toggle("is-placeholder",!selected?.value);
       trigger.title = value.textContent;
-      search.disabled = !options.length;
+      trigger.disabled = select.disabled;
+      search.disabled = select.disabled || !options.length;
       list.replaceChildren();
       for (const option of options.filter(o=>normalize(o.textContent).includes(term))) {
         const button = document.createElement("button");
@@ -111,12 +112,13 @@
         list.append(button);
       }
       status.textContent = list.children.length ? "" : options.length ? "نتیجه‌ای پیدا نشد." :
-        isStaff && !service.value ? "ابتدا خدمت موردنظر را انتخاب کنید." :
+        isStaff && !service?.value ? "ابتدا خدمت موردنظر را انتخاب کنید." :
         isStaff ? "برای این خدمت متخصص فعال و قابل رزروی تعریف نشده است. خدمت دیگری انتخاب کنید یا از مدیر سالن بخواهید تخصیص خدمات را بررسی کند." :
         "خدمت فعالی برای رزرو ثبت نشده است.";
       status.hidden = !status.textContent;
     }
     trigger.addEventListener("click",()=>{
+      if (select.disabled) return;
       if (!panel.hidden) { close(); return; }
       form.querySelectorAll(".appt-choice-panel:not([hidden])").forEach(other=>{
         if(other!==panel){other.hidden=true;other.previousElementSibling.setAttribute("aria-expanded","false");}
@@ -137,6 +139,7 @@
     picker.addEventListener("focusout",event=>{if(event.relatedTarget && !picker.contains(event.relatedTarget))close();});
     select.addEventListener("invalid",event=>{event.preventDefault();trigger.focus();trigger.setAttribute("aria-invalid","true");if(panel.hidden)trigger.click();});
     select.addEventListener("change",()=>{trigger.removeAttribute("aria-invalid");search.value="";render();});
+    select.addEventListener("invalid",()=>{trigger.setAttribute("aria-invalid","true");});
     new MutationObserver(render).observe(select,{childList:true,attributes:true,attributeFilter:["disabled"]});
     render();
   }
