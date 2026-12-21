@@ -1,0 +1,62 @@
+/* BeautyOS Neutral Minimal — financial directories.
+   Use semantic theme tokens; keep invoice statuses and actions functional. */
+body.theme-app .maison-app.luna-finance-shell .invoice-directory {
+  --nm-finance-line:var(--color-border,#e5e5e3);
+  --nm-finance-surface:var(--color-surface-elevated,var(--color-surface,#fff));
+  --nm-finance-ink:var(--color-text-primary,#292929);
+  --nm-finance-muted:var(--color-text-secondary,#696969);
+}
+body.theme-app .maison-app.luna-finance-shell .invoice-directory :is(
+  .invoice-kpi,.invoice-kpi--primary,.invoice-kpi--success,
+  .invoice-directory-filter,.invoice-directory-panel
+) {
+  background:var(--nm-finance-surface);
+  color:var(--nm-finance-ink);
+  border:1px solid var(--nm-finance-line);
+  box-shadow:none;
+}
+body.theme-app .maison-app.luna-finance-shell .invoice-directory .invoice-kpi>svg {
+  color:var(--nm-finance-muted);
+}
+body.theme-app .maison-app.luna-finance-shell .invoice-directory .invoice-directory-table-wrap {
+  border-color:var(--nm-finance-line);
+  box-shadow:none;
+  max-width:100%;
+  overflow-x:auto;
+  overscroll-behavior-inline:contain;
+}
+body.theme-app .maison-app.luna-finance-shell .invoice-directory .invoice-directory-table {
+  border-collapse:collapse;
+}
+body.theme-app .maison-app.luna-finance-shell .invoice-directory .invoice-directory-table th {
+  background:var(--color-surface-muted,var(--nm-finance-surface));
+  color:var(--nm-finance-muted);
+}
+body.theme-app .maison-app.luna-finance-shell .invoice-directory .invoice-directory-table :is(th,td) {
+  border-color:var(--nm-finance-line);
+}
+body.theme-app .maison-app.luna-finance-shell .invoice-directory :is(
+  .invoice-directory-search,.invoice-row-actions a
+) {
+  border-color:var(--nm-finance-line);
+  box-shadow:none;
+}
+body.theme-app .maison-app.luna-finance-shell .invoice-directory .invoice-search-submit {
+  background:var(--nm-finance-ink);
+  border-color:var(--nm-finance-ink);
+  color:var(--nm-finance-surface);
+}
+body.theme-app .maison-app.luna-finance-shell .invoice-directory :is(
+  .invoice-directory-search,.invoice-row-actions a,.invoice-search-submit
+):focus-within {
+  outline:2px solid var(--color-focus,var(--nm-finance-ink));
+  outline-offset:2px;
+}
+@media (max-width:480px) {
+  body.theme-app .maison-app.luna-finance-shell .invoice-directory .invoice-directory-kpis {
+    gap:8px;
+  }
+  body.theme-app .maison-app.luna-finance-shell .invoice-directory .invoice-kpi {
+    min-width:0;
+  }
+}
