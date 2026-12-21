@@ -107,7 +107,9 @@ def test_register_profile_page_shell(client, settings, monkeypatch):
     html = response.content.decode()
     assert response.status_code == 200
     assert "public-auth-shell" in html
-    assert "اطلاعات مالک سالن" in html
+    assert "اطلاعات شما" in html
+    assert 'name="full_name"' in html
+    assert html.count('class="register-step-number"') == 4
     assert "public-auth--profile" in html
     assert "register-progress__caption" not in html
     assert "register-submit" in html
