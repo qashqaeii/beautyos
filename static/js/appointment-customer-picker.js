@@ -111,12 +111,13 @@
         if (/^[+\d۰-۹٠-٩\s()-]+$/.test(q)) this.newPhone = q;
         else if (q) {this.fullName=q;}
         clearTimeout(this.debounceTimer); this.loading=false;
-        this.searchGeneration++; this.open=false; this.customerId=""; this.query=""; this.duplicateMatch=null; this.mode="new";
+        this.searchGeneration++; this.duplicateGeneration++; this.open=false; this.customerId=""; this.query=""; this.duplicateMatch=null; this.mode="new";
         this.$nextTick(()=>this.$refs.fullName?.focus());
       },
 
       onInput() {
         this.customerId = "";
+        this.duplicateGeneration += 1;
         if (this.debounceTimer) clearTimeout(this.debounceTimer);
         this.searchGeneration += 1;
         const q = this.query.trim();
