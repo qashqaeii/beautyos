@@ -41,6 +41,15 @@ def test_booking_dialog_service_staff_and_close_without_reload(live_server, clie
         staff_select.select_option(str(staff.pk))
         assert staff_select.input_value() == str(staff.pk)
         assert dialog.locator(".appt-choice-trigger").count() >= 2
+        # Changing the service must not leave an incompatible specialist selected.
+        service_select.select_option("")
+        assert staff_select.input_value() == ""
+        pw.expect(staff_select).to_be_disabled()
+        staff_trigger = dialog.locator(".appt-choice-trigger").last
+        pw.expect(staff_trigger).to_be_disabled()
+        service_select.select_option(str(service.pk))
+        pw.expect(staff_select).to_be_enabled()
+        pw.expect(staff_trigger).to_be_enabled()
         dialog.get_by_role("button", name="انصراف", exact=True).last.click()
         pw.expect(dialog).to_be_hidden()
         pw.expect(page.locator("body")).not_to_have_css("overflow", "hidden")
