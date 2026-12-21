@@ -1,0 +1,55 @@
+/* Neutral Minimal — shared dialog surfaces, scoped to authenticated workspace pages.
+   Dialogs may be teleported to <body>, so .maison-app descendants alone are insufficient. */
+body.theme-app:has(.maison-app) .luna-modal-root .luna-modal {
+  --modal-ink:var(--color-text-primary,#292929);
+  --modal-heading:var(--color-text-primary,#292929);
+  --modal-muted:var(--color-text-secondary,#696969);
+  --modal-rose:var(--color-text-primary,#292929);
+  --modal-line:var(--color-border,#e5e5e3);
+  --modal-paper:var(--color-surface,#fff);
+  background:var(--color-surface,#fff);
+  color:var(--modal-ink);
+  border-color:var(--modal-line);
+  box-shadow:0 12px 32px rgba(0,0,0,.12);
+}
+body.theme-app:has(.maison-app) .luna-modal-root .inventory-create-modal__backdrop {
+  background:rgba(0,0,0,.42);
+}
+body.theme-app:has(.maison-app) .luna-modal :is(
+  .inventory-create-modal__head,.inventory-create-modal__footer
+) {
+  background:var(--color-surface,#fff);
+  border-color:var(--modal-line);
+}
+body.theme-app:has(.maison-app) .luna-modal .luna-modal-emblem {
+  background:var(--color-surface-muted,var(--color-surface,#f3f3f2));
+  color:var(--modal-heading);
+  box-shadow:none;
+}
+body.theme-app:has(.maison-app) .luna-modal .inventory-create-modal__close {
+  color:var(--modal-muted);
+}
+body.theme-app:has(.maison-app) .luna-modal .inventory-create-modal__close:hover {
+  background:var(--color-surface-muted,var(--color-surface,#f3f3f2));
+  color:var(--modal-heading);
+}
+body.theme-app:has(.maison-app) .luna-modal :is(button,input,select,textarea):focus-visible {
+  outline:2px solid var(--color-focus,var(--modal-heading));
+  outline-offset:2px;
+}
+@media (min-width:640px) {
+  body.theme-app:has(.maison-app) .luna-modal-root {
+    align-items:center;
+    padding:16px;
+  }
+  body.theme-app:has(.maison-app) .luna-modal-root .luna-modal {
+    border-radius:14px;
+    max-height:calc(100dvh - 32px);
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  body.theme-app:has(.maison-app) .luna-modal-root * {
+    animation-duration:.01ms!important;
+    transition-duration:.01ms!important;
+  }
+}
