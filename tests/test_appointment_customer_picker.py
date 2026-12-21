@@ -448,7 +448,7 @@ def test_booking_customer_picker_supports_pagination():
     script = (root / "static/js/appointment-customer-picker.js").read_text(encoding="utf-8")
     template = (root / "templates/appointments/partials/customer_picker.html").read_text(encoding="utf-8")
     assert "append ? this.results.concat(rows) : rows" in script
-    assert "this.hasMore = Boolean(data.next_offset)" in script
+    assert "this.hasMore = Boolean(data.has_more) && rows.length > 0" in script
     assert "results.slice(0, visibleLimit)" in template
     assert 'x-show="open && (results.length > visibleLimit || hasMore)"' in template
     assert '@click="showMore()"' in template
