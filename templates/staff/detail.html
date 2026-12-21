@@ -58,7 +58,7 @@
       {% if can_book_appointment %}<a href="{{ staff_detail_url }}?book=1&amp;staff={{ profile.pk }}" class="btn-primary" @click.prevent="editOpen = false; timeoffOpen = false; bookOpen = true; $nextTick(() => { window.dispatchEvent(new CustomEvent('beautyos-modal-opened')); }); window.history.replaceState({}, '', $el.href);"><i data-lucide="calendar-plus" aria-hidden="true"></i>ثبت نوبت</a>{% endif %}
     </div>
   </header>
-  {% if booking_unavailable %}<p class="sw-note">در حال حاضر امکان ثبت نوبت برای این فرد وجود ندارد.</p>{% endif %}
+  {% if booking_unavailable %}<p class="sw-note">این متخصص در حال حاضر قابل رزرو نیست.</p>{% endif %}
   <section class="sw-kpis staff-editorial-kpis" aria-label="خلاصه برنامه کاری">
     <div class="maison-panel sw-kpi"><div><small>روزهای کاری هفته</small><strong>{{ work_days|fa_num }}</strong></div><i data-lucide="calendar-check" aria-hidden="true"></i></div>
     <div class="maison-panel sw-kpi"><div><small>روزهای تعطیل هفته</small><strong>{{ closed_days|fa_num }}</strong></div><i data-lucide="calendar-off" aria-hidden="true"></i></div>
