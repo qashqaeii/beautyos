@@ -438,3 +438,17 @@ def test_booking_duplicate_phone_suggestion_requires_full_national_number():
     assert "candidate.slice(-10) === target.slice(-10)" in script
     assert "candidate === target" in script
     assert "norm(r.phone_display).endsWith(target.slice(-10))" not in script
+
+
+def test_booking_customer_picker_supports_pagination():
+    """The picker must expose and append later customer search pages."""
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    script = (root / "static/js/appointment-customer-picker.js").read_text(encoding="utf-8")
+    template = (root / "templates/appointments/partials/customer_picker.html").read_text(encoding="utf-8")
+    assert "append ? this.results.concat(rows) : rows" in script
+    assert "this.hasMore = Boolean(data.next_offset)" in script
+    assert "results.slice(0, visibleLimit)" in template
+    assert 'x-show="open && (results.length > visibleLimit || hasMore)"' in template
+    assert '@click="showMore()"' in template
