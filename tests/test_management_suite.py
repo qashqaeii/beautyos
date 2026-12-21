@@ -83,6 +83,8 @@ def test_staff_reference_board_is_data_driven_and_accessible(client,salon,owner_
     assert 'aria-label="جست‌وجوی متخصص"' in markup
     assert 'aria-label="وضعیت متخصص"' in markup
     assert 'aria-label="تخصص"' in markup
-    assert markup.count('class="suite-kpi"')==4
+    assert markup.count('<article class="suite-kpi') == 4
+    assert 'aria-label="خلاصه تیم سالن"' in markup
+    assert response.context['directory_stats']['total'] >= 1
     assert 'خدمت' in markup and 'نوبت امروز' in markup
     assert 'ساعات کاری' in markup and 'ویرایش' in markup
