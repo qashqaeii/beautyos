@@ -2,6 +2,7 @@ from datetime import timedelta, time
 from types import SimpleNamespace
 import pytest
 from django.utils import timezone
+from django.test import override_settings
 from apps.platform_admin.models import SubscriptionPlan, SalonSubscription
 from apps.staff.models import GuestProvider, GuestVisit
 from apps.staff.guest_booking import prepare_guest_profile
@@ -9,6 +10,7 @@ from apps.staff.guest_calendar import guest_calendar_context
 
 
 @pytest.mark.django_db
+@override_settings(BEAUTYOS_GUEST_BOOKING_ENABLED=False)
 def test_guest_calendar_distinguishes_presence_from_booking(salon, owner_membership):
     now = timezone.now()
     plan = SubscriptionPlan.objects.create(code="solo-calendar-guest", name="Solo", product_tier="solo")
