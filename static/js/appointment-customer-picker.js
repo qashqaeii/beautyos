@@ -47,6 +47,12 @@
         }
         this.syncHiddenCustomer();
         this.$watch("customerId", () => this.syncHiddenCustomer());
+        // Invalidate an in-flight duplicate lookup immediately on typing,
+        // rather than waiting for the next blur/lookup to finish.
+        this.$watch("newPhone", () => {
+          this.duplicateGeneration += 1;
+          this.duplicateMatch = null;
+        });
         const form = this.$root.closest("form");
         if (form && !form.dataset.apptCustomerSubmitHook) {
           form.dataset.apptCustomerSubmitHook = "1";
