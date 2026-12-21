@@ -23,7 +23,11 @@ def test_solo_booking_locks_owner_on_server(salon, owner_membership):
     owner.services.add(service)
     other_profile.services.add(service)
     form = AppointmentForm(salon=salon, membership=owner_membership, locked_staff=other_profile)
-    assert form.locked_staff == owner
+    assert form.locked_staff is None
+    assert form.initial['staff'] == owner.pk
+    locked = AppointmentForm(salon=salon, membership=owner_membership, locked_staff=owner)
+    assert locked.locked_staff == owner
+    assert list(locked.fields['staff'].queryset) == [owner]
     assert list(form.fields["staff"].queryset) == [owner]
     assert list(form.fields["service"].queryset) == [service]
     forged = AppointmentForm({"staff":other_profile.pk,"service":service.pk}, salon=salon, membership=owner_membership)
