@@ -1,0 +1,42 @@
+/* BeautyOS Neutral Minimal — workspace foundation, intentionally scoped. */
+.maison-app {
+  --nm-bg:#f8f8f7;
+  --nm-surface:#ffffff;
+  --nm-ink:#282828;
+  --nm-muted:#696969;
+  --nm-border:#e5e5e3;
+  --nm-focus:#424242;
+  --nm-radius:12px;
+  color:var(--nm-ink);
+}
+.maison-app :is(.maison-unified-header,.maison-main) {
+  box-shadow:none;
+}
+.maison-app .maison-page-title { letter-spacing:-.015em; }
+.maison-app .maison-page-subtitle { color:var(--nm-muted); }
+.maison-app :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea) {
+  box-shadow:none;
+}
+.maison-app :is(input,select,textarea,button,a,[role="button"]):focus-visible {
+  outline:2px solid var(--nm-focus);
+  outline-offset:3px;
+}
+.maison-app :is(button,[role="button"]):disabled {
+  cursor:not-allowed;
+}
+.maison-app :is(.maison-unified-header__primary,.maison-unified-header__copy) {
+  min-width:0;
+}
+.maison-app :is(.maison-page-title,.maison-page-subtitle) {
+  overflow-wrap:anywhere;
+}
+@media (max-width:640px) {
+  .maison-app :is(input,select,textarea) { font-size:max(16px,1em); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .maison-app *, .maison-app *::before, .maison-app *::after {
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    transition-duration:.01ms!important;
+  }
+}
