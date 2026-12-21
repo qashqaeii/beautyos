@@ -256,7 +256,8 @@ def test_booking_activation_requires_real_operational_readiness(client, owner_me
     payload = _profile_post_payload(salon, public_phone="09121112233")
     rejected = client.post(reverse("salons_settings:home"), payload)
     assert rejected.status_code == 200
-    assert "برای فعال‌سازی رزرو آنلاین" in rejected.content.decode()
+    assert "رزرو آنلاین فعال نشد" in rejected.content.decode()
+    assert "is_accepting_bookings" in rejected.context["profile_form"].errors
     salon.refresh_from_db()
     assert not salon.is_accepting_bookings
 
