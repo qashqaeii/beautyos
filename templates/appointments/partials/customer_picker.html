@@ -71,7 +71,7 @@
       x-cloak
       @mousedown.prevent
     >
-      <template x-for="(item, index) in results.slice(0, 3)" :key="item.id">
+      <template x-for="(item, index) in results.slice(0, visibleLimit)" :key="item.id">
         <li>
           <button
             type="button"
@@ -86,6 +86,10 @@
         </li>
       </template>
     </ul>
+    <button type="button" class="appt-customer-picker__more btn-secondary"
+      x-show="open && (results.length > visibleLimit || hasMore)" x-cloak
+      :disabled="loading" @click="showMore()"
+      x-text="loading ? 'در حال بارگذاری…' : 'نمایش مشتریان بیشتر'"></button>
     <p class="bo-picker-empty" x-show="open && !loading && !results.length" x-cloak x-text="searchError ? 'جست‌وجو ناموفق بود؛ دوباره تلاش کنید.' : 'مشتری پیدا نشد.'"></p>
     </div>
     </div>
