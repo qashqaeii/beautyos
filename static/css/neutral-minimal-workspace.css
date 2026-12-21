@@ -2,10 +2,10 @@
 .maison-app {
   --nm-bg:#f8f8f7;
   --nm-surface:#ffffff;
-  --nm-ink:#282828;
-  --nm-muted:#696969;
-  --nm-border:#e5e5e3;
-  --nm-focus:#424242;
+  --nm-ink:var(--color-text-primary,#282828);
+  --nm-muted:var(--color-text-secondary,#696969);
+  --nm-border:var(--color-border,#e5e5e3);
+  --nm-focus:var(--color-focus,var(--color-text-primary,#424242));
   --nm-radius:12px;
   color:var(--nm-ink);
 }
