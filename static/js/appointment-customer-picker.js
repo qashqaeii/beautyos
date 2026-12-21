@@ -161,15 +161,18 @@
         this.loading = false;
         const rows = data.results || [];
         if (!append) this.visibleLimit = 3;
-        this.results = rows.slice(0, 3);
-        this.hasMore = false;
+        this.results = append ? this.results.concat(rows) : rows;
         this.nextOffset = data.next_offset || 0;
+        this.hasMore = Boolean(data.next_offset);
         this.searchError = Boolean(data.error);
         this.open = true;
         this.activeIndex = -1;
       },
 
-      showMore() { if (this.results.length > this.visibleLimit) this.visibleLimit += 3; else if (this.hasMore) {this.visibleLimit += 3; this.loadMore();} },
+      showMore() {
+        if (this.results.length > this.visibleLimit) this.visibleLimit += 3;
+        else if (this.hasMore) { this.visibleLimit += 3; this.loadMore(); }
+      },
 
       loadMore() { if(!this.loading && this.hasMore) this.runSearch(this.query.trim(),true); },
 
