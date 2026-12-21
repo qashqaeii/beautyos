@@ -290,7 +290,7 @@ def test_customer_edit_preserves_existing_tags_and_email(salon):
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize("query", ["احمدی مهسا", "مهسا احمدي", "مهسااحمدی", "۰۹۱۲ ۵۵۵ ۵۵۶۵", "0098912555565", "۵۵۵۵۶۵"])
+@pytest.mark.parametrize("query", ["احمدی مهسا", "مهسا احمدي", "مهسااحمدی", "۰۹۱۲ ۵۵۵ ۵۵۶۵", "00989125555565", "۵۵۵۵۶۵"])
 def test_directory_smart_search(salon, query):
     from apps.customers.queries import filter_customers
 
