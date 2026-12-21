@@ -150,3 +150,20 @@ def test_shared_profile_image_widget_keeps_its_custom_chooser():
         assert 'class="luna-upload__button"' in html
         assert "انتخاب تصویر" in html
         assert 'type="file"' in html
+
+def test_shared_modal_runtime_locks_and_restores_page_scroll():
+    source = (ROOT / "static/js/luna-modals.js").read_text(encoding="utf-8")
+    assert "function setScrollLock(locked)" in source
+    assert 'document.body.style.overflow = "hidden"' in source
+    assert "document.body.style.overflow = scrollLock.overflow" in source
+    assert "setScrollLock(!!next)" in source
+
+
+def test_appointment_booking_modal_keeps_actions_outside_scroll_area():
+    template = (ROOT / "templates/appointments/partials/appointment_booking_form.html").read_text(encoding="utf-8")
+    css = (ROOT / "static/css/neutral-minimal-dialogs.css").read_text(encoding="utf-8")
+    assert 'class="inventory-create-modal__scroll maison-scroll-themed booking-flat-body"' in template
+    assert 'class="inventory-create-modal__foot"' in template
+    assert ".appointment-booking-modal .booking-flat-body" in css
+    assert ".appointment-booking-modal .inventory-create-modal__foot" in css
+    assert "grid-template-columns:minmax(0,1fr)" in css
