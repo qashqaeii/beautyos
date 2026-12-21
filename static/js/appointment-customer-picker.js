@@ -200,11 +200,15 @@
         if (generation !== this.duplicateGeneration || this.mode !== "new" || (this.newPhone || "").trim() !== phone) return;
         const norm = (v) => String(v || "").replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g, "");
         const target = norm(phone);
-        const exact = rows.find(
-          (r) =>
-            norm(r.phone_display) === target ||
-            norm(r.phone_display).endsWith(target.slice(-10))
-        );
+        // Compare complete national numbers only. A short/incomplete query must
+        // never match an unrelated customer's phone suffix.
+        const exact = rows.find((r) => {
+          const candidate = norm(r.phone_display);
+          if (!candidate || !target) return false;
+          if (candidate === target) return true;
+          return candidate.length >= 10 && target.length >= 10 &&
+            candidate.slice(-10) === target.slice(-10);
+        });
         if (exact) this.duplicateMatch = exact;
       },
 
