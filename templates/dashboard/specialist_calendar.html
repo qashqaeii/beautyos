@@ -7,7 +7,14 @@
 <div class="grid gap-4">
 <section class="maison-panel p-4">
 <div class="flex justify-between items-center gap-2"><h2 class="font-semibold">برنامه روزانه</h2><a class="btn-primary" href="?day={{ day|date:'Y-m-d' }}&amp;book=1">ثبت نوبت شخصی</a></div>
-<nav class="flex items-center justify-between gap-2" aria-label="انتخاب روز"><a class="btn-secondary" href="?day={{ previous|date:'Y-m-d' }}">روز قبل</a><strong>{{ day|date:"Y-m-d"|fa_num }}</strong><a class="btn-secondary" href="?day={{ next|date:'Y-m-d' }}">روز بعد</a></nav>
+<nav class="flex flex-wrap items-center justify-between gap-2" aria-label="انتخاب روز">
+  <a class="btn-secondary" href="?day={{ previous|date:'Y-m-d' }}{% if booking_open %}&amp;book=1{% endif %}">روز قبل</a>
+  <form method="get" class="min-w-0" aria-label="انتخاب تاریخ از تقویم شمسی">
+    {% if booking_open %}<input type="hidden" name="book" value="1">{% endif %}
+    {% include "partials/jalali_day_field.html" with iso_day=day|date:'Y-m-d' fallback_jalali=day|fa_jalali %}
+  </form>
+  <a class="btn-secondary" href="?day={{ next|date:'Y-m-d' }}{% if booking_open %}&amp;book=1{% endif %}">روز بعد</a>
+</nav>
 {% for row in rows %}
 <div class="flex flex-wrap items-center justify-between gap-3 py-3 border-b"><div><strong>{{ row.title }}</strong><p class="text-sm text-ink-muted">{{ row.start|fa_jalali_datetime }} — {{ row.end|fa_jalali_datetime }}</p></div>{% if row.appointment_id %}<div><span>{{ row.status }}</span><form method="post">{% csrf_token %}<input type="hidden" name="appointment_id" value="{{ row.appointment_id }}"><button class="btn-secondary" name="action" value="cancel">لغو نوبت</button></form></div>{% elif row.block_id %}<form method="post">{% csrf_token %}<input type="hidden" name="block_id" value="{{ row.block_id }}"><button class="btn-secondary" name="action" value="remove">آزاد کردن زمان</button></form>{% else %}<span>{{ row.status }}</span>{% endif %}</div>
 {% empty %}<p class="py-4 text-sm text-ink-muted">برنامه‌ای برای این روز ثبت نشده است.</p>{% endfor %}
