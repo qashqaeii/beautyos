@@ -263,6 +263,13 @@ def reschedule_appointment(*, salon, appointment_id, start: datetime):
     staff = StaffProfile.scoped(salon).select_for_update().filter(pk=appointment.staff_id).first()
     if staff is None or not staff.is_active or staff.is_deleted:
         raise SchedulingError("متخصص در دسترس نیست.")
+    if appointment.source == Appointment.Source.PUBLIC:
+        from apps.appointments.public_booking import validate_public_booking_prerequisites
+        validate_public_booking_prerequisites(
+            salon=salon, staff=staff, service=appointment.service, start=start,
+        )
+    if not staff.services.filter(pk=appointment.service_id).exists():
+        raise SchedulingError("این متخصص این خدمت را ارائه نمی‌دهد.")
     duration = appointment.end_at - appointment.start_at
     if duration <= timedelta(0):
         raise SchedulingError("مدت نوبت معتبر نیست.")
