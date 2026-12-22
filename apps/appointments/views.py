@@ -562,3 +562,31 @@ def _specialist_appointment_detail(request, pk):
         "actual_end": actual_end,
         "duration_minutes": duration_minutes,
     })
+
+
+@salon_required
+@require_permission(P_APPOINTMENT_UPDATE)
+def appointment_reschedule(request, pk):
+    """Tenant-scoped, permission-checked POST endpoint for changing booking time."""
+    from django.http import HttpResponseNotAllowed
+    from django.utils.dateparse import parse_datetime
+    from apps.appointments.services.scheduling import reschedule_appointment
+
+    if request.method != "POST":
+        return HttpResponseNotAllowed(["POST"])
+    appointment = get_object_or_404(Appointment.scoped(request.salon), pk=pk)
+    if request.membership.role == SalonMembership.Role.SPECIALIST:
+        profile = getattr(request.membership, "staff_profile", None)
+        if profile is None or appointment.staff_id != profile.pk:
+            raise PermissionDenied
+    value = (request.POST.get("start_at") or "").strip()
+    start = parse_datetime(value)
+    if start is None or timezone.is_naive(start):
+        messages.error(request, "تاریخ و ساعت جدید معتبر نیست.")
+        return redirect("appointments:detail", pk=pk)
+    try:
+        reschedule_appointment(salon=request.salon, appointment_id=pk, start=start)
+        messages.success(request, "زمان نوبت با موفقیت تغییر کرد.")
+    except SchedulingError as exc:
+        messages.error(request, exc.messages[0] if exc.messages else str(exc))
+    return redirect("appointments:detail", pk=pk)
