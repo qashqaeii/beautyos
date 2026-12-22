@@ -181,9 +181,15 @@ def test_platform_control_center_responsive_and_private(
             nav = page.locator("#pc-sidebar-navigation")
             assert nav.evaluate("(el) => getComputedStyle(el).overflowY === 'auto'")
             assert page.locator(".pc-sidebar__footer").is_visible()
-            assert page.locator(".pc-exec__heading").evaluate(
-                "(el) => el.getBoundingClientRect().top >= -1"
+            # Expanding/collapsing lower sections can leave the document scrolled.
+            # A sticky sidebar must remain reachable while the document scrolls;
+            # check the page heading after explicitly returning to the first fold.
+            assert page.locator(".pc-sidebar").evaluate(
+                "(el) => getComputedStyle(el).position === 'sticky'"
             )
+            page.evaluate("window.scrollTo(0, 0)")
+            pw.expect(page.locator(".pc-exec__heading")).to_be_in_viewport()
+
         page.locator("#platform-insights summary").click()
         assert page.locator("#platform-insights").get_attribute("open") is not None
         page.locator("#platform-insights summary").click()

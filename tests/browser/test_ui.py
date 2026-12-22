@@ -402,7 +402,18 @@ def test_real_browser_layout_and_controls(live_server, client, owner_membership,
                 page.evaluate("document.fonts.ready")
                 page.evaluate("window.scrollTo(0,0)")
                 header=page.locator(".loyalty-members-table__head")
-                pw.expect(header).to_be_in_viewport(ratio=1)
+                # RTL table columns can lose a fraction of a device pixel where
+                # the scroll container rounds its client box. Keep the entire
+                # header visible, allowing at most one CSS pixel of rounding.
+                pw.expect(header).to_be_in_viewport(ratio=.99)
+                assert header.evaluate("""el => new Promise(resolve => {
+                    const observer = new IntersectionObserver(([entry]) => {
+                        observer.disconnect();
+                        const a = entry.boundingClientRect, b = entry.intersectionRect;
+                        resolve(a.width - b.width <= 1 && a.height - b.height <= 1);
+                    });
+                    observer.observe(el);
+                })"""), "loyalty table header is clipped by more than a pixel"
                 first=page.locator(".loyalty-members-table__row--body").first
                 pw.expect(first).to_be_in_viewport(ratio=.25)
                 assert page.evaluate("window.scrollY")==0

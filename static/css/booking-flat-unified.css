@@ -47,6 +47,11 @@ body.theme-app .luna-modal.appointment-booking-modal .booking-flat-form .booking
 
 /* Keep the booking form compact, with a viewport-safe fallback. */
 body.theme-app .luna-modal-root .luna-modal.appointment-booking-modal:has(.booking-flat-form){max-height:min(92dvh,720px)!important}
+@media (min-width:640px) {
+ body.theme-app .luna-modal-root .luna-modal.appointment-booking-modal:has(.booking-flat-form) {
+   max-height:min(84dvh,560px)!important;
+ }
+}
 
 /* Staff leave date/time controls share the booking field treatment. */
 body.theme-app .staff-timeoff-modal .appt-booking-time{width:100%;min-width:0}
