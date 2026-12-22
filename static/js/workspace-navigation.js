@@ -261,9 +261,9 @@
   });
   document.addEventListener("submit",event=>{
     const form=event.target;
-    if(event.defaultPrevented||!(form instanceof HTMLFormElement)||form.method.toLowerCase()!=="get"||form.target||form.closest("dialog")||hasOverlay())return;
+    if(event.defaultPrevented||!(form instanceof HTMLFormElement)||(form.getAttribute("method")||"get").toLowerCase()!=="get"||form.getAttribute("target")||form.closest("dialog")||hasOverlay())return;
     if(!form.matches(".ld-filter,.rt-toolbar form,.ro-toolbar form,.wl-toolbar form,.sp-filter-form,.sp-sheet-form,.rc-filter,.reception-desk-header__picker-form,.finance-page__day-picker,.solo-agenda-navigation form"))return;
-    const url=new URL(form.action||location.href,location.href);
+    const url=new URL(form.getAttribute("action")||location.href,location.href);
     if(!eligible(new URL(location.href))||!eligible(url))return;
     url.search=new URLSearchParams(new FormData(form)).toString();
     event.preventDefault();navigate(url);
