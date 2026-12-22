@@ -9,7 +9,6 @@ from django.utils import timezone
 from apps.appointments.models import Appointment
 from apps.dashboard.role_services import day_bounds
 from apps.staff.busy_time import create_busy_time, remove_busy_time
-from apps.staff.identity import specialist_profile_ids
 from django.db.models import Q
 from apps.staff.models import StaffProfile
 from apps.staff.models import SpecialistBusyTime, SpecialistCustomer, SpecialistService, SpecialistLocation, SpecialistPersonalAppointment
@@ -80,8 +79,22 @@ def render_calendar(request, profile):
         except ValidationError as exc:
             error = " ".join(exc.messages)
     start, end = day_bounds(day)
+    # Scope by the authenticated actor, not only the currently selected salon
+    # profile. Inactive or revoked affiliations must not leak tenant schedules.
+    owned_profiles = StaffProfile.objects.filter(
+        is_active=True, is_deleted=False, salon__is_active=True,
+    ).filter(
+        Q(membership__user=request.user, membership__is_active=True) |
+        Q(
+            guest__is_active=True,
+            guest__specialist_link__user=request.user,
+            guest__specialist_link__specialist_accepted_at__isnull=False,
+            guest__specialist_link__salon_accepted_at__isnull=False,
+            guest__specialist_link__revoked_at__isnull=True,
+        )
+    ).values("pk")
     appointments = Appointment.objects.filter(
-        staff_id__in=(specialist_profile_ids(profile) if profile is not None else StaffProfile.objects.filter(Q(membership__user=request.user)|Q(guest__specialist_link__user=request.user, guest__specialist_link__specialist_accepted_at__isnull=False, guest__specialist_link__salon_accepted_at__isnull=False, guest__specialist_link__revoked_at__isnull=True)).values("pk")), start_at__lt=end, end_at__gt=start,
+        staff_id__in=owned_profiles, start_at__lt=end, end_at__gt=start,
         status__in=[Appointment.Status.PENDING, Appointment.Status.CONFIRMED, Appointment.Status.CHECKED_IN, Appointment.Status.COMPLETED],
     ).select_related("salon").order_by("start_at", "pk")
     # Salon appointments expose only the salon name and status in the
