@@ -257,3 +257,28 @@ class SpecialistBusyTime(TimeStampedModel):
     class Meta:
         indexes = [models.Index(fields=["user", "start_at", "end_at"], name="staff_busy_user_range_idx")]
         constraints = [models.CheckConstraint(condition=models.Q(end_at__gt=models.F("start_at")), name="staff_busy_time_order")]
+
+
+class SpecialistCustomer(TimeStampedModel):
+    """Personal customer record; never copied from a salon automatically."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="personal_customers")
+    full_name = models.CharField(max_length=150)
+    phone = models.CharField(max_length=20, blank=True)
+    notes = models.TextField(blank=True)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["full_name", "pk"]
+        indexes = [models.Index(fields=["user", "is_active"], name="staff_pcustomer_owner_idx")]
+
+
+class SpecialistService(TimeStampedModel):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="personal_services")
+    name = models.CharField(max_length=120)
+    duration_minutes = models.PositiveSmallIntegerField()
+    price_toman = models.PositiveBigIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["name", "pk"]
+        constraints = [models.CheckConstraint(condition=models.Q(duration_minutes__gt=0), name="staff_pservice_duration")]
