@@ -94,7 +94,7 @@
     <form method="post" action="{% url 'appointments:reschedule' pk=appointment.pk %}" class="ops-appt__package-form">
       {% csrf_token %}
       <label for="ops-reschedule-start">تاریخ و ساعت جدید</label>
-      <input id="ops-reschedule-start" class="input-field" type="datetime-local" name="start_at" value="{{ appointment.start_at|date:'Y-m-d\\TH:i' }}" required>
+      <input id="ops-reschedule-start" class="input-field" type="datetime-local" name="start_at" value="{{ appointment.start_at|date:'Y-m-d\TH:i' }}" required>
       <button type="submit" class="ops-appt__btn ops-appt__btn--soft"><i data-lucide="calendar-check" aria-hidden="true"></i> بررسی و تغییر زمان</button>
     </form>
   </section>
