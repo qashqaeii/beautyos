@@ -86,14 +86,21 @@ def end_guest_identity(*, actor, link_id):
 
     _require_actor(actor)
     get_user_model().objects.select_for_update().get(pk=actor.pk)
+    # Resolve the salon first, then lock in the same user -> salon -> link
+    # order used by guest appointment creation.
+    candidate = SpecialistGuestLink.objects.filter(
+        pk=link_id, user=actor, revoked_at__isnull=True,
+        salon_accepted_at__isnull=False, specialist_accepted_at__isnull=False,
+    ).values("guest__salon_id").first()
+    if candidate is None:
+        raise PermissionDenied
+    Salon.objects.select_for_update().get(pk=candidate["guest__salon_id"])
     link = SpecialistGuestLink.objects.select_for_update().filter(
         pk=link_id, user=actor, revoked_at__isnull=True,
         salon_accepted_at__isnull=False, specialist_accepted_at__isnull=False,
     ).first()
     if link is None:
         raise PermissionDenied
-    # Lock the salon to serialize against new guest bookings.
-    Salon.objects.select_for_update().get(pk=link.guest.salon_id)
     if Appointment.objects.filter(
         staff__guest_id=link.guest_id,
         end_at__gt=timezone.now(),
