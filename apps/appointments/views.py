@@ -584,6 +584,13 @@ def appointment_reschedule(request, pk):
         if profile is None or appointment.staff_id != profile.pk:
             raise PermissionDenied
     value = (request.POST.get("start_at") or "").strip()
+    # The Jalali picker supplies an ISO day and a separate clock.
+    # Reconstruct the timestamp even when the JavaScript submit handler is absent.
+    if not value:
+        day = (request.POST.get("reschedule_day") or "").strip()
+        clock = (request.POST.get("reschedule_time") or "").strip()
+        if day and clock:
+            value = f"{day}T{clock}"
     try:
         start = parse_datetime(value)
     except (TypeError, ValueError):
