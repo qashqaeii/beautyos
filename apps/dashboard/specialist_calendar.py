@@ -84,14 +84,21 @@ def render_calendar(request, profile):
         staff_id__in=(specialist_profile_ids(profile) if profile is not None else StaffProfile.objects.filter(Q(membership__user=request.user)|Q(guest__specialist_link__user=request.user, guest__specialist_link__specialist_accepted_at__isnull=False, guest__specialist_link__salon_accepted_at__isnull=False, guest__specialist_link__revoked_at__isnull=True)).values("pk")), start_at__lt=end, end_at__gt=start,
         status__in=[Appointment.Status.PENDING, Appointment.Status.CONFIRMED, Appointment.Status.CHECKED_IN, Appointment.Status.COMPLETED],
     ).select_related("salon").order_by("start_at", "pk")
-    rows = [{"start": a.start_at, "end": a.end_at, "title": a.salon.name, "status": a.get_status_display()} for a in appointments]
+    # Salon appointments expose only the salon name and status in the
+    # specialist-wide view, never cross-tenant customer or service data.
+    rows = [
+        {"start": a.start_at, "end": a.end_at, "title": a.salon.name,
+         "status": a.get_status_display(), "kind": "salon"}
+        for a in appointments
+    ]
     personal = SpecialistPersonalAppointment.objects.filter(user=request.user, is_cancelled=False, start_at__lt=end, end_at__gt=start).select_related("customer", "service", "location")
     for a in personal:
-        rows.append({"start": a.start_at, "end": a.end_at, "title": a.customer.full_name, "status": a.service.name + " · " + a.location.name, "appointment_id": a.pk})
+        rows.append({"start": a.start_at, "end": a.end_at, "title": a.customer.full_name, "status": a.service.name + " · " + a.location.name, "appointment_id": a.pk, "kind": "personal"})
     for b in SpecialistBusyTime.objects.filter(user=request.user, start_at__lt=end, end_at__gt=start, specialistpersonalappointment__isnull=True):
-        rows.append({"start": b.start_at, "end": b.end_at, "title": b.note or "زمان شخصی", "block_id": b.pk})
+        rows.append({"start": b.start_at, "end": b.end_at, "title": b.note or "زمان شخصی", "block_id": b.pk, "kind": "blocked"})
     rows.sort(key=lambda row: row["start"])
+    counts = {kind: sum(row["kind"] == kind for row in rows) for kind in ("salon", "personal", "blocked")}
     return render(request, "dashboard/specialist_calendar.html", {
         "specialist_layout": "layouts/independent_specialist.html" if profile is None else "layouts/app_shell.html", "profile": profile, "day": day, "previous": day-timedelta(days=1), "next": day+timedelta(days=1),
-        "rows": rows, "form": form, "error": error, "booking_form": booking_form, "booking_open": booking_open,
+        "rows": rows, "counts": counts, "form": form, "error": error, "booking_form": booking_form, "booking_open": booking_open,
     })
