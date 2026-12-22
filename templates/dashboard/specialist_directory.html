@@ -1,4 +1,4 @@
-{% extends "layouts/app_shell.html" %}
+{% extends specialist_layout %}
 {% load format_tags %}
 {% block title %}{{ title }}{% endblock %}
 {% block page_title %}{{ title }}{% endblock %}
@@ -12,6 +12,6 @@
 {% empty %}<p class="py-4 text-sm text-ink-muted">موردی یافت نشد.</p>{% endfor %}
 {% if page.has_other_pages %}<nav class="flex justify-center gap-3 py-3" aria-label="صفحه‌بندی">{% if page.has_previous %}<a href="?q={{ q|urlencode }}&amp;page={{ page.previous_page_number }}">قبلی</a>{% endif %}<span>{{ page.number|fa_num }} از {{ page.paginator.num_pages|fa_num }}</span>{% if page.has_next %}<a href="?q={{ q|urlencode }}&amp;page={{ page.next_page_number }}">بعدی</a>{% endif %}</nav>{% endif %}
 </section>
-<section id="record-form" class="maison-panel p-4"><h2 class="font-semibold">{% if editing %}ویرایش{% else %}افزودن{% endif %} {% if customer %}مشتری{% else %}خدمت{% endif %}</h2>{% if error %}<p role="alert">{{ error }}</p>{% endif %}<form method="post" class="space-y-3">{% csrf_token %}{% if editing %}<input type="hidden" name="record_id" value="{{ editing.pk }}">{% endif %}{{ form.as_p }}<button class="btn-primary" name="action" value="save">ذخیره</button>{% if editing %}<a class="btn-secondary" href="{% url 'dashboard:specialist_section' section=section %}">انصراف</a>{% endif %}</form></section>
+<section id="record-form" class="maison-panel p-4"><h2 class="font-semibold">{% if editing %}ویرایش{% else %}افزودن{% endif %} {% if customer %}مشتری{% else %}خدمت{% endif %}</h2>{% if error %}<p role="alert">{{ error }}</p>{% endif %}<form method="post" class="space-y-3">{% csrf_token %}{% if editing %}<input type="hidden" name="record_id" value="{{ editing.pk }}">{% endif %}{{ form.as_p }}<button class="btn-primary" name="action" value="save">ذخیره</button>{% if editing %}<a class="btn-secondary" href="{% if profile %}{% url 'dashboard:specialist_section' section=section %}{% else %}{% url 'independent_specialist_section' section=section %}{% endif %}">انصراف</a>{% endif %}</form></section>
 </div>
 {% endblock %}

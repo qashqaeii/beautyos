@@ -8,6 +8,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("health/", include("apps.core.urls")),
     path("specialist/", independent_specialist_workspace, name="independent_specialist"),
+    path("specialist/<slug:section>/", independent_specialist_workspace, name="independent_specialist_section"),
     path("app/", include("apps.dashboard.urls")),
     path("control/", include("apps.platform_admin.urls")),
     path("support/", include("apps.platform_admin.urls_salon")),

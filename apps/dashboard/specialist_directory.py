@@ -51,10 +51,10 @@ def render_directory(request, profile, section):
                 form = form_class(request.POST)
                 if form.is_valid():
                     save(actor=request.user, pk=pk, **form.cleaned_data)
-                    return redirect("dashboard:specialist_section", section=section)
+                    return redirect("independent_specialist_section" if profile is None else "dashboard:specialist_section", section=section)
             elif action == "deactivate" and editing:
                 directory.deactivate(actor=request.user, kind="customer" if customer else "service", pk=pk)
-                return redirect("dashboard:specialist_section", section=section)
+                return redirect("independent_specialist_section" if profile is None else "dashboard:specialist_section", section=section)
             else:
                 raise ValidationError("عملیات معتبر نیست.")
         elif editing:
@@ -66,7 +66,7 @@ def render_directory(request, profile, section):
     if q:
         rows = rows.filter(**{("full_name__icontains" if customer else "name__icontains"): q})
     return render(request, "dashboard/specialist_directory.html", {
-        "profile": profile, "section": section, "title": title, "customer": customer,
+        "specialist_layout": "layouts/independent_specialist.html" if profile is None else "layouts/app_shell.html", "profile": profile, "section": section, "title": title, "customer": customer,
         "page": Paginator(rows, 12).get_page(request.GET.get("page")), "q": q,
         "editing": editing, "form": form, "error": error,
     })

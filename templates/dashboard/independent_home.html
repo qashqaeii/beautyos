@@ -1,8 +1,4 @@
-{% extends "base.html" %}
+{% extends "layouts/independent_specialist.html" %}
 {% block title %}میزکار مستقل متخصص{% endblock %}
-{% block body %}
-<main class="maison-content max-w-5xl mx-auto p-4">
-<header class="maison-unified-header"><div><h1 class="maison-page-title">میزکار مستقل متخصص</h1><p class="maison-page-subtitle">فعالیت شخصی و همکاری با سالن‌ها در یک حساب</p></div></header>
-<section class="maison-panel p-4"><h2 class="font-semibold">خوش آمدید، {{ user.full_name|default:user.display_phone }}</h2><p>این فضای کار به حساب شخصی شما متصل است.</p>{% if active_salon %}<a class="btn-secondary" href="{% url 'dashboard:home' %}">ورود به فضای سالن</a>{% endif %}</section>
-</main>
-{% endblock %}
+{% block page_title %}میزکار مستقل متخصص{% endblock %}
+{% block content %}<section class="maison-panel p-4"><h2 class="font-semibold">خوش آمدید، {{ user.full_name|default:user.display_phone }}</h2><p>مشتریان و خدمات شخصی خود را مدیریت کنید.</p></section>{% endblock %}
