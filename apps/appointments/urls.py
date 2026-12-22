@@ -9,5 +9,6 @@ urlpatterns = [
     path("week/", views.calendar_week, name="calendar_week"),
     path("list/", views.appointment_list, name="list"),
     path("new/", views.appointment_create, name="create"),
+    path("<int:pk>/reschedule/", views.appointment_reschedule, name="reschedule"),
     path("<int:pk>/", views.appointment_detail, name="detail"),
 ]
