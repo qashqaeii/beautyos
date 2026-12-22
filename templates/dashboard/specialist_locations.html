@@ -1,0 +1,22 @@
+{% extends "layouts/app_shell.html" %}
+{% block title %}محل‌های فعالیت من{% endblock %}
+{% block page_title %}محل‌های فعالیت من{% endblock %}
+{% block page_subtitle %}مدیریت محل‌های شخصی و همکاری‌های رسمی{% endblock %}
+{% block content %}
+<div class="grid gap-4">
+<section class="maison-panel p-4">
+<h2 class="font-semibold">همکاری‌های رسمی</h2>
+{% for member in memberships %}<div class="flex flex-wrap items-center justify-between gap-3 py-3"><span>{{ member.salon.name }}</span><span class="text-sm text-ink-muted">عضویت فعال</span></div>{% empty %}<p class="text-sm text-ink-muted">همکاری رسمی ثبت نشده است.</p>{% endfor %}
+{% for link in links %}<div class="flex flex-wrap items-center justify-between gap-3 py-3"><span>{{ link.guest.salon.name }} · همکاری مهمان</span>{% if link.is_confirmed %}<span>تأیید شده</span>{% else %}<form method="post">{% csrf_token %}<input type="hidden" name="link_id" value="{{ link.pk }}"><button class="btn-primary" name="action" value="accept">پذیرش همکاری</button></form>{% endif %}</div>{% endfor %}
+</section>
+<section class="maison-panel p-4">
+<h2 class="font-semibold">محل‌های شخصی</h2>
+{% for location in locations %}<div class="flex flex-wrap items-center justify-between gap-3 py-3"><div><strong>{{ location.name }}</strong><p class="text-sm text-ink-muted">{{ location.get_kind_display }}{% if location.address %} · {{ location.address }}{% endif %}</p></div><div class="flex gap-2"><a class="btn-secondary" href="?edit={{ location.pk }}">ویرایش</a><form method="post">{% csrf_token %}<input type="hidden" name="location_id" value="{{ location.pk }}"><button class="btn-secondary" name="action" value="deactivate">غیرفعال‌سازی</button></form></div></div>{% empty %}<p class="text-sm text-ink-muted">هنوز محل شخصی ثبت نشده است.</p>{% endfor %}
+</section>
+<section class="maison-panel p-4">
+<h2 class="font-semibold">{% if editing %}ویرایش محل فعالیت{% else %}افزودن محل فعالیت{% endif %}</h2>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+<form method="post" class="space-y-3">{% csrf_token %}{% if editing %}<input type="hidden" name="location_id" value="{{ editing.pk }}">{% endif %}{{ form.as_p }}<button class="btn-primary" name="action" value="save">ذخیره</button>{% if editing %}<a class="btn-secondary" href="{% url 'dashboard:specialist_section' section='locations' %}">انصراف</a>{% endif %}</form>
+</section>
+</div>
+{% endblock %}

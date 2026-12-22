@@ -297,6 +297,9 @@ def specialist_section(request, section):
     ).first()
     if profile is None:
         raise PermissionDenied
+    if section == "locations":
+        from apps.dashboard.specialist_locations import render_locations
+        return render_locations(request, profile)
     titles = {
         "appointments": "نوبت‌های من", "customers": "مشتریان من",
         "services": "خدمات من", "hours": "ساعات کاری و مرخصی",
