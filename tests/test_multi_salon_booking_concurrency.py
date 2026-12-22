@@ -200,3 +200,61 @@ def test_private_busy_block_prevents_booking_in_other_salon(salon):
         )
     assert block.note == "قرار شخصی محرمانه"
     assert not Appointment.scoped(salon).filter(staff=profile).exists()
+
+
+@pytest.mark.django_db
+def test_reschedule_rejects_other_salon_conflict_without_changing_original(salon, salon_b):
+    from apps.appointments.services.scheduling import reschedule_appointment
+
+    specialist = User.objects.create_user(phone="+989121239941")
+    base = timezone.localtime(timezone.now() + timedelta(days=32)).replace(
+        hour=11, minute=0, second=0, microsecond=0
+    )
+    weekday = (base.date().weekday() + 2) % 7
+    workplaces = []
+    for index, workplace in enumerate((salon, salon_b)):
+        membership = SalonMembership.objects.create(
+            salon=workplace, user=specialist, role=SalonMembership.Role.SPECIALIST
+        )
+        profile = StaffProfile.objects.create(salon=workplace, membership=membership)
+        service = Service.objects.create(
+            salon=workplace, name=f"خدمت جابه‌جایی {index}",
+            duration_minutes=60, price_toman=1000,
+        )
+        profile.services.add(service)
+        StaffWorkHours.objects.create(
+            salon=workplace, staff=profile, weekday=weekday,
+            start_time=time(8), end_time=time(20),
+        )
+        customer = Customer.objects.create(
+            salon=workplace, full_name=f"مشتری جابه‌جایی {index}",
+            phone=f"+98912123994{index + 2}",
+        )
+        workplaces.append((workplace, customer, profile, service))
+
+    first = create_appointment(
+        salon=workplaces[0][0], customer=workplaces[0][1],
+        staff=workplaces[0][2], service=workplaces[0][3], start=base,
+    )
+    second = create_appointment(
+        salon=workplaces[1][0], customer=workplaces[1][1],
+        staff=workplaces[1][2], service=workplaces[1][3],
+        start=base + timedelta(hours=2),
+    )
+    with pytest.raises(SchedulingError, match="تداخل"):
+        reschedule_appointment(
+            salon=salon_b, appointment_id=second.pk, start=base,
+        )
+    second.refresh_from_db()
+    assert second.start_at == base + timedelta(hours=2)
+    with pytest.raises(SchedulingError, match="یافت نشد"):
+        reschedule_appointment(
+            salon=salon_b, appointment_id=first.pk,
+            start=base + timedelta(hours=3),
+        )
+    moved = reschedule_appointment(
+        salon=salon_b, appointment_id=second.pk,
+        start=base + timedelta(hours=3),
+    )
+    assert moved.pk == second.pk
+    assert moved.end_at == base + timedelta(hours=4)
