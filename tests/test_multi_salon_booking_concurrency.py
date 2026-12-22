@@ -349,3 +349,41 @@ def test_reschedule_rejects_naive_time_and_cancelled_appointment(salon):
         )
     appointment.refresh_from_db()
     assert appointment.start_at == start
+
+
+@pytest.mark.django_db
+def test_reschedule_rejects_service_removed_from_specialist(salon):
+    from apps.appointments.services.scheduling import reschedule_appointment
+
+    specialist = User.objects.create_user(phone="+989121239901")
+    membership = SalonMembership.objects.create(
+        salon=salon, user=specialist, role=SalonMembership.Role.SPECIALIST
+    )
+    profile = StaffProfile.objects.create(salon=salon, membership=membership)
+    service = Service.objects.create(
+        salon=salon, name="خدمت حذف‌شده", duration_minutes=60, price_toman=1000
+    )
+    profile.services.add(service)
+    start = timezone.localtime(timezone.now() + timedelta(days=38)).replace(
+        hour=11, minute=0, second=0, microsecond=0
+    )
+    StaffWorkHours.objects.create(
+        salon=salon, staff=profile,
+        weekday=(start.date().weekday() + 2) % 7,
+        start_time=time(8), end_time=time(20),
+    )
+    customer = Customer.objects.create(
+        salon=salon, full_name="مشتری تغییر خدمت", phone="+989121239902"
+    )
+    appointment = create_appointment(
+        salon=salon, customer=customer, staff=profile,
+        service=service, start=start,
+    )
+    profile.services.remove(service)
+    with pytest.raises(SchedulingError, match="ارائه نمی‌دهد"):
+        reschedule_appointment(
+            salon=salon, appointment_id=appointment.pk,
+            start=start + timedelta(hours=1),
+        )
+    appointment.refresh_from_db()
+    assert appointment.start_at == start
