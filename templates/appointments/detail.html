@@ -92,6 +92,7 @@
     <div class="ops-appt__card-title"><i data-lucide="calendar-clock" aria-hidden="true"></i><h2 id="ops-reschedule-title">جابه‌جایی نوبت</h2></div>
     <p class="ops-appt__note">ساعت جدید با برنامه متخصص در تمام سالن‌های مرتبط و زمان‌های شخصی او بررسی می‌شود.</p>
     <form method="post" action="{% url 'appointments:reschedule' pk=appointment.pk %}" class="ops-appt__package-form"
+          x-data="{}"
           @submit="const day = $el.elements.namedItem('reschedule_day').value; const clock = $el.elements.namedItem('reschedule_time').value; if (!day || !clock) { $event.preventDefault(); return; } $el.elements.namedItem('start_at').value = day + 'T' + clock;">
       {% csrf_token %}
       <input type="hidden" name="start_at" value="">
