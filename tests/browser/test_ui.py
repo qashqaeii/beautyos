@@ -236,8 +236,7 @@ def test_real_browser_layout_and_controls(live_server, client, owner_membership,
                     header = page.locator(".finance-page__header--premium")
                     pw.expect(header).to_be_visible()
                     pw.expect(header.get_by_role("heading", name="مدیریت مالی")).to_be_visible()
-                    art = header.locator(".luna-finance-hero-art img")
-                    assert art.evaluate("(img) => img.complete && img.naturalWidth > 0"), "approved finance illustration missing"
+                    pw.expect(header.locator(".luna-finance-hero-art img")).to_have_count(0)
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 3"), "finance horizontal viewport overflow"
                     actions = page.locator(".fin-quick-actions-panel")
                     balances = page.locator(".fin-balances-panel")
@@ -464,7 +463,7 @@ def test_real_browser_layout_and_controls(live_server, client, owner_membership,
                 errors.append(f"{width}/{name} interaction: {exc}")
         modal("/customers/",".customers-list-page__add","مشتری جدید")
         modal("/staff/",".staff-team-page__add","افزودن متخصص")
-        modal(reverse("staff:detail",args=[staff.pk]),"button.staff-profile-header__btn:has-text('ویرایش')","ویرایش پروفایل")
+        modal(reverse("staff:detail",args=[staff.pk]),"button:has-text('ویرایش پروفایل')","ویرایش پروفایل")
         # Native loyalty dialogs keep forms in the parent view and return focus on Escape.
         for route,dialog_id in [("overview","club-adjust"),("overview","club-program"),("rewards","club-reward"),("rewards","club-redeem"),("referrals","club-referral"),("vouchers","club-voucher"),("memberships","club-membership")]:
             try:
@@ -487,9 +486,9 @@ def test_real_browser_layout_and_controls(live_server, client, owner_membership,
                 pw.expect(trigger).to_be_focused()
             except Exception as exc:
                 errors.append(f"{width}/{dialog_id}: {exc}")
-        modal(reverse("staff:detail",args=[staff.pk]),"a.staff-profile-header__btn[href*='book=1']","رزرو نوبت")
+        modal(reverse("staff:detail",args=[staff.pk]),"a[href*='book=1']:has-text('ثبت نوبت')","رزرو نوبت")
         # Booking from a customer profile loads the form on demand, then opens a real modal.
-        modal(reverse("customers:detail",args=[customer.pk]),"a.customer-detail-header__btn[href*='book=1']","رزرو نوبت")
+        modal(reverse("customers:detail",args=[customer.pk]),"a[href*='book=1']:has-text('ثبت نوبت')","رزرو نوبت")
         try:
             page.goto(live_server.url+"/app/",wait_until="load")
             if width<1024:
@@ -865,21 +864,20 @@ def test_services_premium_catalog_layout_and_create_modal(
         page = context.new_page()
         page.goto(live_server.url + reverse("services:list"), wait_until="load")
         page.evaluate("document.fonts.ready")
-        art = page.locator(".services-hero__art img")
-        pw.expect(art).to_be_visible()
-        assert art.evaluate("(img) => img.complete && img.naturalWidth > 0"), "services hero artwork failed to load"
-        cards = page.locator(".services-catalog .services-card")
+        pw.expect(page.get_by_role("heading", name="خدمات سالن")).to_be_visible()
+        pw.expect(page.locator(".services-hero__art img")).to_have_count(0)
+        cards = page.locator(".service-directory-grid .service-directory-card")
         pw.expect(cards).to_have_count(9)
         assert page.evaluate("document.scrollingElement.scrollWidth <= innerWidth + 3"), "services have horizontal page overflow"
         if viewport["width"] >= 1024:
-            assert page.locator(".services-page--full-grid").count() == 1
+            assert page.locator(".service-directory-grid").count() == 1
             last_card = cards.last.bounding_box()
-            pager = page.locator(".services-pagination .suite-pagination").bounding_box()
+            pager = page.locator(".services-pagination").bounding_box()
             assert last_card and pager
             assert last_card["y"] + last_card["height"] <= pager["y"] + 2, "pagination overlaps services"
             assert pager["y"] + pager["height"] <= viewport["height"] + 2, "pagination below desktop viewport"
             assert cards.first.bounding_box()["height"] >= 90
-        page.locator(".services-hero__add").click()
+        page.get_by_role("button", name="خدمت جدید", exact=True).click()
         pw.expect(page.get_by_role("dialog", name="افزودن خدمت")).to_be_visible()
         context.close()
         browser.close()
