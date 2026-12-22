@@ -418,3 +418,9 @@ body.beautyos-main-bg .public-site.luna-auth {
     overflow-wrap:anywhere;
   }
 }
+
+/* Accessible workspace choices use the shared authentication palette. */
+.luna-auth .auth-workspace-option { display:flex; align-items:center; gap:12px; padding:14px; border:1px solid var(--auth-line); border-radius:12px; margin-block-end:10px; cursor:pointer; color:var(--auth-ink); background:var(--auth-paper); }
+.luna-auth .auth-workspace-option input { accent-color:var(--auth-rose-dark); flex:none; }
+.luna-auth .auth-workspace-option:has(input:checked), .luna-auth .auth-workspace-option:focus-within { border-color:var(--auth-rose-dark); outline:1px solid var(--auth-rose-dark); }
+.luna-auth .auth-workspace-option small { color:var(--auth-muted); line-height:1.8; }
