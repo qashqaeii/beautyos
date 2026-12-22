@@ -50,8 +50,22 @@ def render_locations(request, profile):
         editing = locations.filter(pk=int(edit_id)).first()
         if editing and request.method == "GET":
             form = LocationForm(initial={field: getattr(editing, field) for field in form.fields})
-    memberships = SalonMembership.objects.filter(\n        user=actor, is_active=True, salon__is_active=True,\n        staff_profile__is_active=True, staff_profile__is_deleted=False,\n    ).select_related("salon")\n    links = SpecialistGuestLink.objects.filter(\n        user=actor, revoked_at__isnull=True, salon_accepted_at__isnull=False,\n        guest__is_active=True, guest__salon__is_active=True,\n    ).select_related("guest__salon")\n    collaboration_counts = {\n        "official": memberships.count(),\n        "guest_active": links.filter(specialist_accepted_at__isnull=False).count(),\n        "guest_pending": links.filter(specialist_accepted_at__isnull=True).count(),\n    }\n    return render(request, "dashboard/specialist_locations.html", {
+    memberships = SalonMembership.objects.filter(
+        user=actor, is_active=True, salon__is_active=True,
+        staff_profile__is_active=True, staff_profile__is_deleted=False,
+    ).select_related("salon")
+    links = SpecialistGuestLink.objects.filter(
+        user=actor, revoked_at__isnull=True, salon_accepted_at__isnull=False,
+        guest__is_active=True, guest__salon__is_active=True,
+    ).select_related("guest__salon")
+    collaboration_counts = {
+        "official": memberships.count(),
+        "guest_active": links.filter(specialist_accepted_at__isnull=False).count(),
+        "guest_pending": links.filter(specialist_accepted_at__isnull=True).count(),
+    }
+    return render(request, "dashboard/specialist_locations.html", {
         "specialist_layout": "layouts/independent_specialist.html" if profile is None else "layouts/app_shell.html", "profile": profile, "form": form, "error": error, "editing": editing,
         "locations": locations,
-        "memberships": memberships, "links": links,\n        "collaboration_counts": collaboration_counts,
+        "memberships": memberships, "links": links,
+        "collaboration_counts": collaboration_counts,
     })
