@@ -5,7 +5,7 @@ from django.shortcuts import redirect, render
 
 from apps.salons.models import SalonMembership
 from apps.staff.collaboration import (
-    accept_guest_identity, decline_guest_identity, deactivate_personal_location,
+    accept_guest_identity, decline_guest_identity, end_guest_identity, deactivate_personal_location,
     personal_locations, save_personal_location,
 )
 from apps.staff.models import SpecialistGuestLink, SpecialistLocation
@@ -38,6 +38,9 @@ def render_locations(request, profile):
                 return redirect("independent_specialist_section" if profile is None else "dashboard:specialist_section", section="locations")
             elif action == "accept":
                 accept_guest_identity(actor=actor, link_id=int(request.POST.get("link_id", "")))
+                return redirect("independent_specialist_section" if profile is None else "dashboard:specialist_section", section="locations")
+            elif action == "end_guest":
+                end_guest_identity(actor=actor, link_id=int(request.POST.get("link_id", "")))
                 return redirect("independent_specialist_section" if profile is None else "dashboard:specialist_section", section="locations")
             elif action == "decline":
                 decline_guest_identity(actor=actor, link_id=int(request.POST.get("link_id", "")))
