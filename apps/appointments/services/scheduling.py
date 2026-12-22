@@ -229,3 +229,67 @@ def iter_day_slots(staff: StaffProfile, day: date, service_duration: int, step_m
         ):
             yield cursor
         cursor += timedelta(minutes=step_minutes)
+
+
+@transaction.atomic
+def reschedule_appointment(*, salon, appointment_id, start: datetime):
+    """Move an active appointment without exposing or modifying another tenant's data.
+
+    Acquire the specialist identity lock before the appointment row, matching
+    create_appointment's lock order for concurrent cross-salon bookings.
+    """
+    if timezone.is_naive(start):
+        raise SchedulingError("زمان شروع رزرو باید دارای منطقه زمانی باشد.")
+
+    # Resolve the identity only from the requesting salon, then re-read all
+    # mutable state under locks. Foreign appointment identifiers are rejected.
+    existing = Appointment.scoped(salon).select_related("staff").filter(pk=appointment_id).first()
+    if existing is None:
+        raise SchedulingError("نوبت یافت نشد.")
+    user_id = specialist_user_id(existing.staff)
+    if user_id is not None:
+        get_user_model().objects.select_for_update().get(pk=user_id)
+
+    appointment = Appointment.scoped(salon).select_for_update().select_related(
+        "staff", "service"
+    ).filter(pk=appointment_id).first()
+    if appointment is None:
+        raise SchedulingError("نوبت یافت نشد.")
+    if appointment.status not in (
+        Appointment.Status.PENDING,
+        Appointment.Status.CONFIRMED,
+    ):
+        raise SchedulingError("این نوبت قابل جابه‌جایی نیست.")
+    staff = StaffProfile.scoped(salon).select_for_update().filter(pk=appointment.staff_id).first()
+    if staff is None or not staff.is_active or staff.is_deleted:
+        raise SchedulingError("متخصص در دسترس نیست.")
+    duration = appointment.end_at - appointment.start_at
+    if duration <= timedelta(0):
+        raise SchedulingError("مدت نوبت معتبر نیست.")
+    end = start + duration
+    if staff.guest_id:
+        from apps.staff.guest_booking import validate_guest_booking
+        visit = validate_guest_booking(
+            salon=salon, profile=staff, service=appointment.service,
+            start=start, end=end, actor=None, source=appointment.source,
+        )
+    else:
+        staff_is_available(staff, start, end)
+        visit = None
+    if has_overlap(salon, staff.pk, start, end, exclude_id=appointment.pk):
+        raise SchedulingError("این بازه با نوبت دیگری تداخل دارد.")
+    if Appointment.scoped(salon).filter(
+        customer_id=appointment.customer_id,
+        status__in=[
+            Appointment.Status.PENDING,
+            Appointment.Status.CONFIRMED,
+            Appointment.Status.CHECKED_IN,
+        ],
+        start_at__lt=end, end_at__gt=start,
+    ).exclude(pk=appointment.pk).exists():
+        raise SchedulingError("مشتری در این بازه نوبت دیگری دارد.")
+    appointment.start_at = start
+    appointment.end_at = end
+    appointment.guest_visit = visit
+    appointment.save(update_fields=["start_at", "end_at", "guest_visit", "updated_at"])
+    return appointment
