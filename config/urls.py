@@ -2,10 +2,12 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
+from apps.dashboard.independent_workspace import workspace as independent_specialist_workspace
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("health/", include("apps.core.urls")),
+    path("specialist/", independent_specialist_workspace, name="independent_specialist"),
     path("app/", include("apps.dashboard.urls")),
     path("control/", include("apps.platform_admin.urls")),
     path("support/", include("apps.platform_admin.urls_salon")),
