@@ -55,6 +55,10 @@ def test_reschedule_post_updates_time_and_get_is_not_allowed(salon, owner_member
     assert invalid.status_code == 302
     appointment.refresh_from_db()
     assert appointment.start_at == start
+    impossible = client.post(url, {"start_at": "2035-02-31T10:00"})
+    assert impossible.status_code == 302
+    appointment.refresh_from_db()
+    assert appointment.start_at == start
 
     new_start = start + timedelta(hours=2)
     response = client.post(url, {
