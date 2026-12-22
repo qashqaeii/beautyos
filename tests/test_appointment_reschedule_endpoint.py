@@ -65,15 +65,42 @@ def test_reschedule_post_updates_time_and_get_is_not_allowed(salon, owner_member
 def test_reschedule_cannot_access_appointment_from_another_salon(
     salon, salon_b, owner_membership,
 ):
-    foreign = Appointment.objects.filter(salon=salon_b).first()
-    if foreign is None:
-        # A nonexistent foreign ID is indistinguishable from a hidden one.
-        foreign_id = 987654321
-    else:
-        foreign_id = foreign.pk
+    from apps.accounts.models import User
+    from apps.salons.models import SalonMembership
+
+    specialist = User.objects.create_user(phone="+989121239881")
+    membership = SalonMembership.objects.create(
+        salon=salon_b, user=specialist,
+        role=SalonMembership.Role.SPECIALIST,
+    )
+    profile = StaffProfile.objects.create(salon=salon_b, membership=membership)
+    service = Service.objects.create(
+        salon=salon_b, name="خدمت سالن دیگر",
+        duration_minutes=60, price_toman=1000,
+    )
+    profile.services.add(service)
+    start = timezone.localtime(timezone.now() + timedelta(days=42)).replace(
+        hour=11, minute=0, second=0, microsecond=0,
+    )
+    StaffWorkHours.objects.create(
+        salon=salon_b, staff=profile,
+        weekday=(start.date().weekday() + 2) % 7,
+        start_time=time(8), end_time=time(20),
+    )
+    customer = Customer.objects.create(
+        salon=salon_b, full_name="مشتری سالن دیگر", phone="+989121239882",
+    )
+    foreign = create_appointment(
+        salon=salon_b, customer=customer, staff=profile,
+        service=service, start=start,
+    )
+    foreign_id = foreign.pk
     client = _client(owner_membership.user, salon)
     response = client.post(
         reverse("appointments:reschedule", kwargs={"pk": foreign_id}),
         {"start_at": "2035-01-01T11:00"},
     )
     assert response.status_code == 404
+
+    foreign.refresh_from_db()
+    assert foreign.start_at == start
