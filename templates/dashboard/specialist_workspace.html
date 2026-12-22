@@ -9,6 +9,7 @@
 {% block page_actions %}{% endblock %}
 {% block content %}
 <div class="sw-board">
+{% if global_overview %}{% include "dashboard/partials/specialist_global_overview.html" %}<div class="sw-heading"><h2>عملکرد در سالن جاری · {{ active_salon.name }}</h2></div>{% endif %}
 <section class="sw-kpis" aria-label="خلاصه امروز">
 <div class="maison-panel sw-kpi sw-kpi--hero"><div><small>نوبت‌های امروز</small><strong>{{ today_count|fa_num }}</strong></div><i data-lucide="calendar-days" aria-hidden="true"></i></div>
 <div class="maison-panel sw-kpi"><div><small>خدمات انجام‌شده</small><strong>{{ today_completed|fa_num }}</strong></div><i data-lucide="circle-check" aria-hidden="true"></i></div>

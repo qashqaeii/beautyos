@@ -1,0 +1,9 @@
+{% load format_tags %}
+<section class="maison-panel p-4">
+<div class="sw-heading"><h2><i data-lucide="map-pin" aria-hidden="true"></i>نمای کلی فعالیت‌های من</h2><a href="{% url 'dashboard:specialist_section' section='locations' %}">مدیریت محل‌ها</a></div>
+<form method="get" class="flex flex-wrap items-center gap-2"><input type="hidden" name="period" value="{{ period }}"><label for="global-location">محل فعالیت</label><select name="location" id="global-location"><option value="">همه سالن‌ها</option>{% for salon in global_overview.salons %}<option value="{{ salon.salon_id }}" {% if salon.salon_id|stringformat:"s" == global_overview.selected %}selected{% endif %}>{{ salon.salon__name }}</option>{% endfor %}</select><button class="btn-secondary" type="submit">نمایش</button></form>
+<div class="sw-metrics"><div><small>نوبت‌های امروز</small><strong>{{ global_overview.total|fa_num }}</strong></div><div><small>تکمیل‌شده</small><strong>{{ global_overview.completed|fa_num }}</strong></div><div><small>باقی‌مانده</small><strong>{{ global_overview.remaining|fa_num }}</strong></div></div>
+<p class="text-sm text-ink-muted">{{ global_overview.salons|length|fa_num }} سالن مرتبط · {{ global_overview.personal_count|fa_num }} محل شخصی · {{ global_overview.block_count|fa_num }} بازه شخصی امروز</p>
+{% for a in global_overview.rows %}<div class="sw-appointment"><bdi>{{ a.start_at|fa_time }}</bdi><div><strong>{{ a.salon.name }}</strong><small>{{ a.get_status_display }}</small></div></div>{% empty %}<p class="text-sm text-ink-muted">نوبتی برای امروز ثبت نشده است.</p>{% endfor %}
+<a class="btn-secondary" href="{% url 'dashboard:specialist_section' section='calendar' %}">تقویم یکپارچه</a>
+</section>

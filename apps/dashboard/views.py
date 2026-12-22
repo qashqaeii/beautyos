@@ -397,7 +397,12 @@ def _render_specialist_workspace(request, profile, *, team_profiles=None):
     period_stats = month_appts.aggregate(total=Count("pk"), completed=Count("pk", filter=Q(status=Appointment.Status.COMPLETED)), customers=Count("customer_id", distinct=True))
     next_appt = upcoming.first()
     due_tasks = SpecialistTask.scoped(request.salon).filter(staff=profile, completed=False, due_date__lte=today).count() if team_profiles is None else 0
+    global_overview = None
+    if team_profiles is None and membership.role == SalonMembership.Role.SPECIALIST and profile.membership_id == membership.pk:
+        from apps.dashboard.specialist_overview import build_overview
+        global_overview = build_overview(request.user, profile, start, end, request.GET.get("location", ""))
     return render(request, "dashboard/specialist_workspace.html", {
+        "global_overview": global_overview,
         "profile": profile,
         "team_profiles": team_profiles,
         "chart_buckets": chart_buckets,
