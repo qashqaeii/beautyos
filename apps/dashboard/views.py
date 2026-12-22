@@ -297,6 +297,9 @@ def specialist_section(request, section):
     ).first()
     if profile is None:
         raise PermissionDenied
+    if section == "personal-finance":
+        from apps.dashboard.specialist_finance import render_finance
+        return render_finance(request, profile)
     if section in {"personal-customers", "personal-services"}:
         from apps.dashboard.specialist_directory import render_directory
         return render_directory(request, profile, section)
