@@ -61,6 +61,23 @@ def accept_guest_identity(*, actor, link_id):
     return link
 
 
+
+@transaction.atomic
+def decline_guest_identity(*, actor, link_id):
+    """Decline an unaccepted invitation without changing active collaborations."""
+    _require_actor(actor)
+    get_user_model().objects.select_for_update().get(pk=actor.pk)
+    link = SpecialistGuestLink.objects.select_for_update().filter(
+        pk=link_id, user=actor, revoked_at__isnull=True,
+        salon_accepted_at__isnull=False, specialist_accepted_at__isnull=True,
+    ).first()
+    if link is None:
+        raise PermissionDenied
+    link.revoked_at = timezone.now()
+    link.save(update_fields=["revoked_at", "updated_at"])
+    return link
+
+
 def personal_locations(*, actor):
     _require_actor(actor)
     return SpecialistLocation.objects.filter(user=actor)
