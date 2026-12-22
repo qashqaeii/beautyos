@@ -245,3 +245,15 @@ class SpecialistGuestLink(TimeStampedModel):
     @property
     def is_confirmed(self):
         return bool(self.specialist_accepted_at and self.salon_accepted_at and not self.revoked_at)
+
+
+class SpecialistBusyTime(TimeStampedModel):
+    """Private global calendar block; details must never reach salon staff."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="specialist_busy_times")
+    start_at = models.DateTimeField()
+    end_at = models.DateTimeField()
+    note = models.CharField(max_length=250, blank=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["user", "start_at", "end_at"], name="staff_busy_user_range_idx")]
+        constraints = [models.CheckConstraint(condition=models.Q(end_at__gt=models.F("start_at")), name="staff_busy_time_order")]

@@ -7,7 +7,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from apps.appointments.models import Appointment
-from apps.staff.models import StaffProfile, StaffTimeOff, StaffWorkHours
+from apps.staff.models import SpecialistBusyTime, StaffProfile, StaffTimeOff, StaffWorkHours
 from apps.salons.models import SalonWorkHours
 from apps.staff.identity import specialist_profile_ids, specialist_user_id
 
@@ -70,7 +70,10 @@ def has_overlap(salon, staff_id, start: datetime, end: datetime, exclude_id=None
     )
     if exclude_id:
         qs = qs.exclude(pk=exclude_id)
-    return qs.exists()
+    user_id = specialist_user_id(staff)
+    return qs.exists() or (user_id is not None and SpecialistBusyTime.objects.filter(
+        user_id=user_id, start_at__lt=end, end_at__gt=start,
+    ).exists())
 
 
 @transaction.atomic
@@ -204,6 +207,11 @@ def iter_day_slots(staff: StaffProfile, day: date, service_duration: int, step_m
         status__in=[Appointment.Status.PENDING, Appointment.Status.CONFIRMED, Appointment.Status.CHECKED_IN],
         start_at__lt=day_end, end_at__gt=cursor,
     ).order_by("start_at").values_list("start_at", "end_at"))
+    user_id = specialist_user_id(staff)
+    if user_id is not None:
+        busy.extend(SpecialistBusyTime.objects.filter(
+            user_id=user_id, start_at__lt=day_end, end_at__gt=cursor,
+        ).values_list("start_at", "end_at"))
     now = timezone.now()
     while cursor + duration <= day_end:
         slot_end = cursor + duration
