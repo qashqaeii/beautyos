@@ -80,11 +80,11 @@ def test_solo_mobile_workspace(live_server, client, salon, owner_membership, wid
                 pw.expect(page.locator(".solo-workspace-shell")).to_be_visible()
                 assert page.evaluate("document.documentElement.dir") == "rtl"
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), path
-            page.goto(live_server.url+reverse("dashboard:home"), wait_until="load")
-            link = page.locator("#solo-public-booking-url")
+            page.goto(live_server.url+reverse("salons_settings:home"), wait_until="load")
+            page.get_by_role("button", name="رزرو آنلاین", exact=True).click()
+            link = page.locator("#ss-booking-url")
             pw.expect(link).to_be_visible()
-            if width < 640:
-                assert link.bounding_box()["height"] >= 44
+            assert urlsplit(link.input_value()).path == reverse("salons_public:booking_start", kwargs={"slug":salon.slug})
             public = reverse("salons_public:booking_start", kwargs={"slug":salon.slug})
             response = page.goto(live_server.url+public, wait_until="load")
             assert response and response.status == 200
