@@ -50,6 +50,10 @@ def test_specialist_calendar_stays_inside_dialog(live_server, client, salon, wid
                     && b.top>=Math.max(0,a.top)-1 && b.bottom<=Math.min(innerHeight,a.bottom)+1;
             }""", arg=selector)
             pop.get_by_role("button", name="امروز", exact=True).click()
+            if selector == "#sr-dialog":
+                pw.expect(pop.get_by_label("ساعت انتخابی")).to_be_visible()
+                pop.get_by_label("ساعت انتخابی").fill("10:30")
+                pop.get_by_role("button", name="تأیید انتخاب", exact=True).click()
             pw.expect(pop).to_have_count(0)
             assert field.locator("[data-jalali-iso]").input_value()
         browser.close()

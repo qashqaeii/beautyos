@@ -226,3 +226,26 @@ body.theme-app .maison-app .services-directory .service-filter-row select {width
 body.theme-app .maison-app .services-directory .services-pagination [aria-current=page] {display:inline-flex;align-items:center;justify-content:center;min-width:38px;min-height:38px;border-radius:999px;padding:0 13px;background:#997168;color:#fff;box-sizing:border-box}
 @media(max-width:1150px){body.theme-app .maison-app .services-directory .service-directory-filters{grid-template-columns:minmax(0,1fr) auto}body.theme-app .maison-app .services-directory .service-filter-row{grid-column:1/-1;grid-row:2}.services-directory .service-view-switch{grid-column:2}}
 @media(max-width:650px){body.theme-app .maison-app .services-directory > header.service-directory-hero{min-height:88px!important;padding:10px!important;gap:7px}body.theme-app .maison-app .services-directory .service-directory-hero .service-line-icon{width:26px;height:26px;flex-basis:26px}body.theme-app .maison-app .services-directory .service-directory-hero > .btn-primary{padding:7px 9px!important;min-height:44px}body.theme-app .maison-app .services-directory .service-filter-row{grid-template-columns:repeat(2,minmax(0,1fr))}.services-directory .members-table td:first-child{width:100%}.services-directory .service-card-edit{min-height:44px}.services-directory .members-kpis strong{font-size:22px}}
+
+
+/* Nine cards and pagination must remain reachable on a short laptop.
+   Let long names grow naturally rather than clipping their content. */
+@media (min-width:1200px) and (max-height:760px) {
+ .services-directory {gap:7px}
+ .services-directory .members-kpis {gap:8px}
+ .services-directory .members-kpis article {min-height:56px;padding:6px 10px}
+ .services-directory .service-directory-grid {gap:7px}
+ .services-directory .service-directory-card {
+   display:grid;grid-template-columns:minmax(0,1fr) auto;
+   grid-template-areas:"heading heading" "metrics edit";
+   align-items:center;gap:5px 8px;padding:8px 10px;min-height:90px;
+ }
+ .services-directory .service-directory-card header {grid-area:heading;min-height:26px}
+ .services-directory .service-directory-metrics {grid-area:metrics;padding:4px 0 0;gap:6px;min-width:0}
+ .services-directory .service-directory-metrics>div {gap:0}
+ .services-directory .service-directory-metrics small {line-height:1.25}
+ .services-directory .service-directory-metrics strong {font-size:13px;line-height:1.35}
+ .services-directory .service-card-edit {grid-area:edit;align-self:center;margin:0;min-height:32px;padding:3px 8px;font-size:11px}
+ .services-directory .service-directory-filters {padding:5px}
+ .services-directory .services-pagination {padding:3px 0;min-height:36px}
+}

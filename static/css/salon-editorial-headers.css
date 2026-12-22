@@ -174,3 +174,16 @@ body.theme-app .maison-app.luna-management-shell .dashboard-mgmt-page {gap:12px}
  body.theme-app .maison-app.luna-management-shell header.salon-editorial-header--management .management-hero-content {gap:6px!important}
 }
 }
+
+
+/* Neutral Minimal omits the central decorative illustration. Reclaim its
+   space on desktop without changing the compact/mobile wrapping rules. */
+@media (min-width:1200px) {
+ body.theme-app .maison-app header.salon-editorial-header.salon-editorial-header:not(:has(.salon-editorial-art)) {
+   grid-template-columns:minmax(0,1fr) auto!important;
+   min-height:88px!important;
+ }
+ body.theme-app .maison-app header.salon-editorial-header:not(:has(.salon-editorial-art)) :is(.dash-page-header__dates,.rc-header-actions,.maison-unified-header__actions,.editorial-calendar-heading__actions) {
+   grid-column:2;
+ }
+}

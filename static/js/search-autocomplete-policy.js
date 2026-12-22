@@ -11,7 +11,7 @@
         input.closest('form:has(input[type="password"])')) return;
     if(input.getAttribute("autocomplete") !== "off") input.setAttribute("autocomplete","off");
     const form=input.form;
-    if(form && (form.method.toLowerCase()==="get" || form.getAttribute("role")==="search") && form.getAttribute("autocomplete")!=="off") form.setAttribute("autocomplete","off");
+    if(form && ((form.getAttribute("method") || "get").toLowerCase()==="get" || form.getAttribute("role")==="search") && form.getAttribute("autocomplete")!=="off") form.setAttribute("autocomplete","off");
   }
   function scan(root) {
     if(root instanceof HTMLInputElement) apply(root);

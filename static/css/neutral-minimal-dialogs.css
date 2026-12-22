@@ -44,7 +44,8 @@ body.theme-app:has(.maison-app) .luna-modal :is(button,input,select,textarea):fo
   }
   body.theme-app:has(.maison-app) .luna-modal-root .luna-modal {
     border-radius:14px;
-    max-height:calc(100dvh - 32px);
+    max-height:min(84dvh,560px)!important;
+    max-width:min(var(--modal-max-width,520px),calc(100vw - 32px))!important;
   }
 }
 @media (prefers-reduced-motion:reduce) {
@@ -67,7 +68,7 @@ body.theme-app:has(.maison-app) .luna-modal :is(button,input,select,textarea):fo
   body.theme-app:has(.maison-app) .luna-modal-root .luna-modal {
     box-sizing:border-box;
     max-width:100%;
-    max-height:calc(100dvh - 24px);
+    max-height:min(92dvh,calc(100dvh - 24px));
     min-height:0;
     overflow:hidden;
   }

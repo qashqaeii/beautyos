@@ -1,6 +1,6 @@
 /* Shared compact booking form, including customer-profile entry points. */
 body.theme-app .luna-modal-root .luna-modal.appointment-booking-modal:has(.booking-flat-form){
- --booking-control-height:44px;width:min(700px,calc(100vw - 24px))!important;max-width:min(700px,calc(100vw - 24px))!important;
+ --booking-control-height:44px;width:min(620px,calc(100vw - 24px))!important;max-width:min(620px,calc(100vw - 24px))!important;
 }
 body .booking-flat-form .booking-flat-body{padding:14px 18px!important;min-width:0;overflow-x:hidden}
 body .booking-flat-form .booking-flat-stack{display:grid;gap:12px;min-width:0}

@@ -73,6 +73,7 @@ def test_guest_registry_and_finance_sheets(live_server, client, settings, salon,
             playwright.expect(dialog).to_be_visible()
             dialog.get_by_role("button", name="تأیید و ثبت تعهد").click()
             page.wait_for_load_state("domcontentloaded")
+            page.get_by_role("tab", name="دستمزد و اجاره", exact=True).click()
             playwright.expect(page.get_by_role("button", name="ثبت پرداخت", exact=True)).to_be_visible()
             obligation_id = database_check(lambda: GuestVisitObligation.objects.get(visit_id=visit.pk).pk)
             page.get_by_role("button", name="ثبت پرداخت", exact=True).click()

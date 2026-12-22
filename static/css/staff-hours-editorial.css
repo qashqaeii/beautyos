@@ -50,3 +50,10 @@ body.theme-app .maison-app .hours-workspace--unified .hours-day.is-selected{back
  .hours-workspace--unified .staff-hours-field input{font-size:16px}
 }
 @media(max-width:380px){body.theme-app .maison-app .hours-workspace--unified .hours-summary>.sw-kpi{gap:3px}.hours-workspace--unified .sw-kpi> :is(svg,i){width:15px;height:15px}.hours-workspace--unified .hours-day__time{font-size:10px}}
+
+
+@media (min-width:1024px) {
+ body.theme-app .maison-app .hours-workspace--unified header.salon-editorial-header--staff-hours.salon-editorial-header {
+   min-height:88px!important;
+ }
+}

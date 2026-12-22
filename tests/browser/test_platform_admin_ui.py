@@ -176,8 +176,11 @@ def test_platform_control_center_responsive_and_private(
         assert page.locator("#platform-insights summary").is_visible()
         if width >= 961:
             assert page.locator(".pc-sidebar").evaluate(
-                "(el) => getComputedStyle(el).overflowY === 'visible'"
+                "(el) => getComputedStyle(el).overflowY === 'hidden'"
             )
+            nav = page.locator("#pc-sidebar-navigation")
+            assert nav.evaluate("(el) => getComputedStyle(el).overflowY === 'auto'")
+            assert page.locator(".pc-sidebar__footer").is_visible()
             assert page.locator(".pc-exec__heading").evaluate(
                 "(el) => el.getBoundingClientRect().top >= -1"
             )

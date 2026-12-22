@@ -580,7 +580,9 @@
   box-shadow:0 -12px 42px #432b271a;
  }
  body.theme-app .maison-sheet :is(button,a){min-height:44px}
- body.theme-app :is(.jalali-calendar-popover,.jalali-date__popover--portal){
+ /* The shared portal calculates its own viewport/dialog geometry in JS. */
+ body.theme-app .jalali-date__popover--portal{z-index:1100!important;overscroll-behavior:contain;}
+ body.theme-app .jalali-calendar-popover{
   z-index:1100!important;width:min(340px,calc(100vw - 24px))!important;
   max-width:calc(100vw - 24px)!important;max-height:min(65dvh,480px);
   overflow:auto!important;overscroll-behavior:contain;

@@ -399,7 +399,7 @@
         // Resolve the actual visible field from the click, including teleported edit forms.
         const liveRoot = trigger?.closest?.("[data-jalali-date]");
         if (liveRoot) this._fieldRoot = liveRoot;
-        this._calendarTrigger = trigger?.closest?.(".reception-desk-header__picker-form .jalali-date__inline-trigger") || null;
+        this._calendarTrigger = trigger?.closest?.(".reception-desk-header__picker-form .jalali-date__inline-trigger, dialog [data-jalali-calendar-trigger]") || null;
         if (this.iso) {
           const j = jalaliFromIso(this.iso);
           if (j) {
@@ -407,7 +407,7 @@
             this.viewJm = j.jm;
           }
         }
-        const anchor = popoverAnchorEl(this._fieldRoot || this.$el, this.$refs);
+        const anchor = this._calendarTrigger || popoverAnchorEl(this._fieldRoot || this.$el, this.$refs);
         if (anchor && !anchor.closest(".reception-desk-header__picker-form, .staff-timeoff-form, .inventory-create-modal, .luna-modal") && typeof anchor.scrollIntoView === "function") {
           try {
             anchor.scrollIntoView({ block: "nearest", inline: "nearest" });

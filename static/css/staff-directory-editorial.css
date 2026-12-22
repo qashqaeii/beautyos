@@ -122,3 +122,14 @@ body.theme-app .maison-app.management-suite .staff-specialist-pattern .staff-boa
  body.theme-app .maison-app.management-suite .staff-specialist-pattern .staff-board-card {padding:10px!important}
 }
 }
+
+
+@media (min-width:1200px) {
+ body.theme-app .maison-app.management-suite .staff-specialist-pattern .staff-editorial-hero:not(:has(.salon-editorial-art)) {
+   grid-template-columns:minmax(0,1fr) auto!important;
+   min-height:88px!important;
+ }
+ body.theme-app .maison-app.management-suite .staff-specialist-pattern .staff-editorial-hero:not(:has(.salon-editorial-art)) .staff-editorial-hero__actions {
+   grid-column:2;grid-row:1;
+ }
+}

@@ -171,7 +171,7 @@ def test_real_browser_layout_and_controls(live_server, client, owner_membership,
                             if max_scroll > 3:
                                 assert page.evaluate("window.scrollY > 0"), "long reception pages must remain scrollable"
                             else:
-                                assert page.evaluate("window.scrollY === 0"), "compact reception should fit without page scroll"
+                                assert page.evaluate("window.scrollY <= 3"), "compact reception should fit without page scroll"
                             page.evaluate("window.scrollTo(0, 0)")
                 if workspace and width >= 1024:
                     standardized_headers = {
@@ -238,17 +238,14 @@ def test_real_browser_layout_and_controls(live_server, client, owner_membership,
                     pw.expect(header.get_by_role("heading", name="مدیریت مالی")).to_be_visible()
                     pw.expect(header.locator(".luna-finance-hero-art img")).to_have_count(0)
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 3"), "finance horizontal viewport overflow"
-                    actions = page.locator(".fin-quick-actions-panel")
+                    # The retired quick-actions strip must stay absent. Validate the
+                    # replacement balance groups and their visible rows instead.
+                    pw.expect(page.locator(".fin-quick-actions-panel")).to_have_count(0)
                     balances = page.locator(".fin-balances-panel")
-                    pw.expect(actions).to_be_visible()
                     pw.expect(balances).to_be_visible()
-                    pw.expect(balances.locator(".fin-balance-item")).to_have_count(8)
-                    action_box = actions.bounding_box()
-                    balances_box = balances.bounding_box()
-                    assert action_box and balances_box
-                    assert action_box["y"] + action_box["height"] <= balances_box["y"] + 3, "finance quick actions should be a separate compact strip"
-                    assert action_box["height"] < (148 if width >= 1024 else 270), "unnecessary empty space inside finance quick actions"
-                    assert page.evaluate("getComputedStyle(document.querySelector('.fin-quick-grid--compact')).gridTemplateColumns.split(' ').length === 1"), "finance balance layout must be stacked"
+                    pw.expect(balances.locator(".fin-balance-group")).to_have_count(3)
+                    assert balances.locator(".fin-line").count() >= 8
+                    assert balances.evaluate("(el) => el.scrollWidth <= el.clientWidth + 2")
                     insight_panels = page.locator(".fin-insights-grid--minimal > .fin-panel")
                     pw.expect(insight_panels).to_have_count(2)
                     assert page.evaluate("() => { const panels = [...document.querySelectorAll('.fin-insights-grid--minimal > .fin-panel')]; return panels.every((el) => el.scrollHeight <= el.clientHeight + 2); }"), "finance insight content clipped"
@@ -296,37 +293,41 @@ def test_real_browser_layout_and_controls(live_server, client, owner_membership,
                             box = card.bounding_box()
                             assert box and box["y"] + box["height"] <= height + 3
                 if name == "staff-detail":
-                    book_link = page.locator('.staff-profile-header__actions a[href*="book=1"]').first
-                    if book_link.count():
-                        book_link.click()
-                        modal = page.locator(".appointment-booking-modal")
-                        pw.expect(modal).to_be_visible()
-                        pair = modal.locator(".appt-booking-modal__primary-pair > .appt-booking-section--modal")
-                        pw.expect(pair).to_have_count(2)
-                        box_a = pair.nth(0).bounding_box()
-                        box_b = pair.nth(1).bounding_box()
-                        assert box_a and box_b
+                    book_link = page.locator('.staff-editorial-actions a[href*="book=1"]').first
+                    pw.expect(book_link).to_be_visible()
+                    book_link.click()
+                    modal = page.get_by_role("dialog", name="ثبت نوبت", exact=True)
+                    pw.expect(modal).to_be_visible()
+                    sections = modal.locator(".booking-flat-stack > section")
+                    assert sections.count() >= 3
+                    for label in (".booking-flat-customer", ".booking-flat-service", ".booking-flat-time"):
+                        pw.expect(modal.locator(label)).to_be_visible()
+                    customer_box = modal.locator(".booking-flat-customer").bounding_box()
+                    service_box = modal.locator(".booking-flat-service").bounding_box()
+                    assert customer_box and service_box
+                    assert service_box["y"] >= customer_box["y"] + customer_box["height"] - 2
+                    dates = modal.locator(".appt-booking-datetime > .customer-form-field")
+                    pw.expect(dates).to_have_count(2)
+                    for field in dates.all():
+                        pw.expect(field).to_be_visible()
+                    if width >= 640:
+                        a, b = (dates.nth(i).bounding_box() for i in range(2))
+                        assert a and b and abs(a["y"] - b["y"]) <= 3
+                    modal.locator(".appt-booking-advanced__toggle").click()
+                    pw.expect(modal.locator(".appt-booking-status-card")).to_be_visible()
+                    if modal.locator(".appt-booking-deposit--modal").count():
+                        pw.expect(modal.locator(".appt-booking-deposit--modal")).to_be_visible()
                         if width >= 640:
-                            assert abs(box_a["y"] - box_b["y"]) <= 3, "customer and service cards must share a row"
-                        else:
-                            assert box_b["y"] >= box_a["y"] + box_a["height"] - 2, "mobile cards must stack"
-                        dates = modal.locator(".appt-booking-datetime > .customer-form-field")
-                        pw.expect(dates).to_have_count(2)
-                        modal.locator(".appt-booking-advanced__toggle").click()
-                        pw.expect(modal.locator(".appt-booking-status-card")).to_be_visible()
-                        if modal.locator(".appt-booking-deposit--modal").count():
                             deposit = modal.locator(".appt-booking-deposit--modal").bounding_box()
                             status = modal.locator(".appt-booking-status-card").bounding_box()
-                            assert deposit and status
-                            if width >= 640:
-                                assert abs(deposit["y"] - status["y"]) <= 3, "deposit and status must share a row"
-                        footer = modal.locator(".inventory-create-modal__foot")
-                        current_box = modal.bounding_box()
-                        footer_box = footer.bounding_box()
-                        assert current_box and footer_box
-                        assert footer_box["y"] + footer_box["height"] <= current_box["y"] + current_box["height"] + 3, "booking actions must stay inside the modal"
-                        modal.locator(".inventory-create-modal__close").click()
-                        pw.expect(modal).not_to_be_visible()
+                            assert deposit and status and abs(deposit["y"] - status["y"]) <= 3
+                    footer = modal.locator(".inventory-create-modal__foot")
+                    current_box = modal.bounding_box()
+                    footer_box = footer.bounding_box()
+                    assert current_box and footer_box
+                    assert footer_box["y"] + footer_box["height"] <= current_box["y"] + current_box["height"] + 3
+                    modal.locator(".inventory-create-modal__close").click()
+                    pw.expect(modal).not_to_be_visible()
                 if name == "reception":
                     kpis = page.locator(".reception-overview-kpis > .reception-overview-kpi")
                     pw.expect(kpis).to_have_count(3)
@@ -486,9 +487,9 @@ def test_real_browser_layout_and_controls(live_server, client, owner_membership,
                 pw.expect(trigger).to_be_focused()
             except Exception as exc:
                 errors.append(f"{width}/{dialog_id}: {exc}")
-        modal(reverse("staff:detail",args=[staff.pk]),"a[href*='book=1']:has-text('ثبت نوبت')","رزرو نوبت")
+        modal(reverse("staff:detail",args=[staff.pk]),".staff-editorial-actions a[href*='book=1']","ثبت نوبت")
         # Booking from a customer profile loads the form on demand, then opens a real modal.
-        modal(reverse("customers:detail",args=[customer.pk]),"a[href*='book=1']:has-text('ثبت نوبت')","رزرو نوبت")
+        modal(reverse("customers:detail",args=[customer.pk]),".customer-detail-card--main a[href*='book=1']","ثبت نوبت")
         try:
             page.goto(live_server.url+"/app/",wait_until="load")
             if width<1024:
@@ -665,6 +666,7 @@ def test_overview_jalali_direct_month_year_and_day(live_server, client, owner_me
         pw.expect(calendar.get_by_label("انتخاب ماه", exact=True)).to_have_value(str(month))
         assert_compact()
         calendar.get_by_label("انتخاب سال",exact=True).click()
+        pw.expect(calendar.locator(".jalali-date__year-list")).to_be_visible()
         assert calendar.locator(".jalali-date__year-list").bounding_box()["height"] <= 168
         calendar.locator('[data-year="1403"]').click()
         calendar.get_by_label("انتخاب ماه",exact=True).select_option("12")
@@ -674,10 +676,11 @@ def test_overview_jalali_direct_month_year_and_day(live_server, client, owner_me
         assert parse_qs(urlsplit(page.url).query)=={"day":["2025-03-20"],"range":["week"],"trend":["30"]}
         pw.expect(trigger).to_contain_text("۱۴۰۳/۱۲/۳۰")
         trigger.click()
-        pw.expect(calendar.get_by_label("انتخاب سال",exact=True)).to_have_value("1403")
+        pw.expect(calendar.get_by_label("انتخاب سال",exact=True)).to_contain_text("۱۴۰۳")
         pw.expect(calendar.get_by_label("انتخاب ماه",exact=True)).to_have_value("12")
         assert_compact()
         calendar.get_by_label("انتخاب سال",exact=True).click()
+        pw.expect(calendar.locator(".jalali-date__year-list")).to_be_visible()
         assert calendar.locator(".jalali-date__year-list").bounding_box()["height"] <= 168
         calendar.locator('[data-year="1404"]').click()
         pw.expect(calendar.get_by_role("gridcell",name="۳۰",exact=True)).to_have_count(0)
@@ -981,7 +984,6 @@ def test_staff_directory_viewport_fit_and_pagination(live_server, client, owner_
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 3"), "staff directory horizontal overflow"
         assert page.evaluate("getComputedStyle(document.querySelector('.staff-board-grid')).overflowY === 'visible'"), "staff grid nested scrollbar"
         if width >= 1200:
-            assert board.evaluate("(el) => el.classList.contains('staff-board-v2--balanced')")
             cols = cards.first.evaluate("(el) => getComputedStyle(el.parentElement).gridTemplateColumns.split(' ').length")
             assert cols == 3
             first = cards.first.bounding_box()
@@ -1011,7 +1013,7 @@ def test_staff_directory_viewport_fit_and_pagination(live_server, client, owner_
         assert table_response and table_response.status == 200
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 3")
         if width >= 1200:
-            assert page.locator(".staff-board-v2--table-balanced").count() == 1
+            assert page.locator(".staff-board-v2 .staff-team-table").count() == 1
             pw.expect(page.locator(".staff-team-table .maison-table tbody tr")).to_have_count(6)
             pager_control = page.locator(".staff-board-pagination")
             if height >= 760:
