@@ -1,0 +1,95 @@
+"""Consent-based guest collaboration and private workplace operations."""
+from django.contrib.auth import get_user_model
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import transaction
+from django.utils import timezone
+
+from apps.salons.models import Salon, SalonMembership
+from apps.salons.permissions_policy import P_MEMBERS_MANAGE, has_permission
+from apps.staff.models import GuestProvider, SpecialistGuestLink, SpecialistLocation
+
+
+def _require_actor(actor):
+    if not actor.is_authenticated or not actor.is_active:
+        raise PermissionDenied
+
+
+def _require_manager(actor, salon):
+    _require_actor(actor)
+    member = SalonMembership.objects.filter(user=actor, salon=salon, is_active=True).first()
+    if not has_permission(member, P_MEMBERS_MANAGE):
+        raise PermissionDenied
+
+
+@transaction.atomic
+def invite_guest_identity(*, actor, salon, guest_id, specialist):
+    """A salon owner proposes a link; the authenticated specialist must accept."""
+    _require_manager(actor, salon)
+    if not specialist.is_active:
+        raise ValidationError("حساب متخصص فعال نیست.")
+    get_user_model().objects.select_for_update().get(pk=specialist.pk)
+    Salon.objects.select_for_update().get(pk=salon.pk)
+    _require_manager(actor, salon)
+    guest = GuestProvider.scoped(salon).select_for_update().filter(pk=guest_id, is_active=True).first()
+    if guest is None:
+        raise PermissionDenied
+    link = SpecialistGuestLink.objects.filter(guest=guest).first()
+    if link is not None:
+        if link.user_id != specialist.pk or link.revoked_at:
+            raise ValidationError("این همکاری نیازمند بررسی مجدد است.")
+        return link
+    return SpecialistGuestLink.objects.create(
+        guest=guest, user=specialist, salon_accepted_at=timezone.now(),
+    )
+
+
+@transaction.atomic
+def accept_guest_identity(*, actor, link_id):
+    _require_actor(actor)
+    get_user_model().objects.select_for_update().get(pk=actor.pk)
+    link = SpecialistGuestLink.objects.select_for_update().filter(
+        pk=link_id, user=actor, revoked_at__isnull=True,
+        salon_accepted_at__isnull=False,
+    ).first()
+    if link is None:
+        raise PermissionDenied
+    if not GuestProvider.objects.filter(pk=link.guest_id, is_active=True, salon__is_active=True).exists():
+        raise ValidationError("همکاری دیگر فعال نیست.")
+    if not link.specialist_accepted_at:
+        link.specialist_accepted_at = timezone.now()
+        link.save(update_fields=["specialist_accepted_at", "updated_at"])
+    return link
+
+
+def personal_locations(*, actor):
+    _require_actor(actor)
+    return SpecialistLocation.objects.filter(user=actor)
+
+
+@transaction.atomic
+def save_personal_location(*, actor, name, kind, address="", travel_minutes=0, location_id=None):
+    _require_actor(actor)
+    if not isinstance(name, str) or not name.strip():
+        raise ValidationError("نام محل فعالیت الزامی است.")
+    if location_id is None:
+        location = SpecialistLocation(user=actor)
+    else:
+        location = personal_locations(actor=actor).select_for_update().filter(pk=location_id).first()
+        if location is None:
+            raise PermissionDenied
+    location.name = name.strip()
+    location.kind = kind
+    location.address = address
+    location.travel_minutes = travel_minutes
+    location.full_clean()
+    location.save()
+    return location
+
+
+@transaction.atomic
+def deactivate_personal_location(*, actor, location_id):
+    location = personal_locations(actor=actor).select_for_update().filter(pk=location_id).first()
+    if location is None:
+        raise PermissionDenied
+    location.is_active = False
+    location.save(update_fields=["is_active", "updated_at"])
