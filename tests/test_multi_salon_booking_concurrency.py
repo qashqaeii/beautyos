@@ -258,3 +258,50 @@ def test_reschedule_rejects_other_salon_conflict_without_changing_original(salon
     )
     assert moved.pk == second.pk
     assert moved.end_at == base + timedelta(hours=4)
+
+
+@pytest.mark.django_db
+def test_reschedule_respects_leave_recorded_at_another_salon(salon, salon_b):
+    from apps.appointments.services.scheduling import reschedule_appointment
+    from apps.staff.models import StaffTimeOff
+
+    specialist = User.objects.create_user(phone="+989121239921")
+    start = timezone.localtime(timezone.now() + timedelta(days=34)).replace(
+        hour=11, minute=0, second=0, microsecond=0
+    )
+    weekday = (start.date().weekday() + 2) % 7
+    profiles = []
+    for index, workplace in enumerate((salon, salon_b)):
+        membership = SalonMembership.objects.create(
+            salon=workplace, user=specialist, role=SalonMembership.Role.SPECIALIST
+        )
+        profile = StaffProfile.objects.create(salon=workplace, membership=membership)
+        service = Service.objects.create(
+            salon=workplace, name=f"خدمت مرخصی {index}",
+            duration_minutes=60, price_toman=1000,
+        )
+        profile.services.add(service)
+        StaffWorkHours.objects.create(
+            salon=workplace, staff=profile, weekday=weekday,
+            start_time=time(8), end_time=time(20),
+        )
+        profiles.append((profile, service))
+    customer = Customer.objects.create(
+        salon=salon_b, full_name="مشتری مرخصی", phone="+989121239923"
+    )
+    appointment = create_appointment(
+        salon=salon_b, customer=customer, staff=profiles[1][0],
+        service=profiles[1][1], start=start,
+    )
+    StaffTimeOff.objects.create(
+        salon=salon, staff=profiles[0][0],
+        start_date=start.date(), end_date=start.date(),
+        start_time=time(13), end_time=time(15),
+    )
+    with pytest.raises(SchedulingError, match="مرخصی"):
+        reschedule_appointment(
+            salon=salon_b, appointment_id=appointment.pk,
+            start=start + timedelta(hours=2),
+        )
+    appointment.refresh_from_db()
+    assert appointment.start_at == start
