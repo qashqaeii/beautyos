@@ -584,7 +584,10 @@ def appointment_reschedule(request, pk):
         if profile is None or appointment.staff_id != profile.pk:
             raise PermissionDenied
     value = (request.POST.get("start_at") or "").strip()
-    start = parse_datetime(value)
+    try:
+        start = parse_datetime(value)
+    except (TypeError, ValueError):
+        start = None
     if start is None:
         messages.error(request, "تاریخ و ساعت جدید معتبر نیست.")
         return redirect("appointments:detail", pk=pk)
