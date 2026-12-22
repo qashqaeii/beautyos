@@ -87,6 +87,18 @@
     <a class="ops-appt__btn ops-appt__btn--soft" href="{% url 'finance:materials' %}?appointment={{ appointment.pk|unlocalize }}"><i data-lucide="plus" aria-hidden="true"></i> ثبت مصرف مواد برای این نوبت</a>
   </section>
   {% endif %}
+  {% if can_reschedule %}
+  <section class="ops-appt__card" aria-labelledby="ops-reschedule-title">
+    <div class="ops-appt__card-title"><i data-lucide="calendar-clock" aria-hidden="true"></i><h2 id="ops-reschedule-title">جابه‌جایی نوبت</h2></div>
+    <p class="ops-appt__note">ساعت جدید با برنامه متخصص در تمام سالن‌های مرتبط و زمان‌های شخصی او بررسی می‌شود.</p>
+    <form method="post" action="{% url 'appointments:reschedule' pk=appointment.pk %}" class="ops-appt__package-form">
+      {% csrf_token %}
+      <label for="ops-reschedule-start">تاریخ و ساعت جدید</label>
+      <input id="ops-reschedule-start" class="input-field" type="datetime-local" name="start_at" value="{{ appointment.start_at|date:'Y-m-d\\TH:i' }}" required>
+      <button type="submit" class="ops-appt__btn ops-appt__btn--soft"><i data-lucide="calendar-check" aria-hidden="true"></i> بررسی و تغییر زمان</button>
+    </form>
+  </section>
+  {% endif %}
   <section class="ops-appt__card ops-appt__actions" aria-labelledby="ops-actions-title">
     <div class="ops-appt__card-title"><i data-lucide="workflow" aria-hidden="true"></i><h2 id="ops-actions-title">اقدامات نوبت</h2></div>
     <div class="ops-appt__action-row">
