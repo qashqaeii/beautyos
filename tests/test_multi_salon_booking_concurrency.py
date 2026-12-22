@@ -305,3 +305,47 @@ def test_reschedule_respects_leave_recorded_at_another_salon(salon, salon_b):
         )
     appointment.refresh_from_db()
     assert appointment.start_at == start
+
+
+@pytest.mark.django_db
+def test_reschedule_rejects_naive_time_and_cancelled_appointment(salon):
+    from apps.appointments.services.scheduling import reschedule_appointment
+
+    specialist = User.objects.create_user(phone="+989121239911")
+    membership = SalonMembership.objects.create(
+        salon=salon, user=specialist, role=SalonMembership.Role.SPECIALIST
+    )
+    profile = StaffProfile.objects.create(salon=salon, membership=membership)
+    service = Service.objects.create(
+        salon=salon, name="خدمت وضعیت نوبت",
+        duration_minutes=60, price_toman=1000,
+    )
+    profile.services.add(service)
+    start = timezone.localtime(timezone.now() + timedelta(days=36)).replace(
+        hour=11, minute=0, second=0, microsecond=0
+    )
+    StaffWorkHours.objects.create(
+        salon=salon, staff=profile,
+        weekday=(start.date().weekday() + 2) % 7,
+        start_time=time(8), end_time=time(20),
+    )
+    customer = Customer.objects.create(
+        salon=salon, full_name="مشتری وضعیت نوبت", phone="+989121239912"
+    )
+    appointment = create_appointment(
+        salon=salon, customer=customer, staff=profile,
+        service=service, start=start,
+    )
+    with pytest.raises(SchedulingError, match="منطقه زمانی"):
+        reschedule_appointment(
+            salon=salon, appointment_id=appointment.pk,
+            start=start.replace(tzinfo=None),
+        )
+    appointment.cancel()
+    with pytest.raises(SchedulingError, match="قابل جابه‌جایی نیست"):
+        reschedule_appointment(
+            salon=salon, appointment_id=appointment.pk,
+            start=start + timedelta(hours=1),
+        )
+    appointment.refresh_from_db()
+    assert appointment.start_at == start
