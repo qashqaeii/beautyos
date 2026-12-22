@@ -5,14 +5,14 @@ from unittest.mock import patch
 
 from django.core.exceptions import ValidationError
 from django.db.models import Q
-from django.test import SimpleTestCase
+from django.test import TestCase
 from django.utils import timezone
 
 from apps.appointments.models import Appointment
 from apps.staff.busy_time import create_busy_time
 
 
-class SharedCalendarBusyTimeTests(SimpleTestCase):
+class SharedCalendarBusyTimeTests(TestCase):
     def setUp(self):
         self.actor = SimpleNamespace(pk=17, is_authenticated=True, is_active=True)
         self.start = timezone.now() + timedelta(days=2)
