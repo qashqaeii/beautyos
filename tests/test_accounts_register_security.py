@@ -88,6 +88,7 @@ def test_register_login_session_swap_attack_rejected(secure_auth_env, db):
     assert client.session.get("auth_phone") == phone_b_e164
     assert client.session.get("auth_purpose") == OTPChallenge.Purpose.LOGIN
     assert client.session.get("register_verification_id") is None
+    assert client.session.get("register_workspace_tier") is None
 
     resp_profile = _csrf_post(
         client,
@@ -123,14 +124,19 @@ def test_register_profile_requires_server_verification(secure_auth_env, db):
 
 
 @pytest.mark.django_db
-def test_register_happy_path_csrf(secure_auth_env, db):
+@pytest.mark.parametrize("tier", ["solo", "salon"])
+def test_register_happy_path_csrf(secure_auth_env, db, tier):
     phone = "09125556666"
     phone_e164 = "+989125556666"
     client = _csrf_client()
     _ensure_csrf_cookie(client)
     _issue_code(client, reverse("accounts:register"), phone)
     _csrf_post(client, reverse("accounts:verify"), {"code": _CapturingSMS.last_code})
-    _choose_workspace(client)
+    assert client.get(reverse("accounts:register_profile")).url == reverse("accounts:register_workspace")
+    invalid = _csrf_post(client, reverse("accounts:register_workspace"), {"workspace_tier": "invalid"})
+    assert invalid.status_code == 400
+    assert client.session.get("register_workspace_tier") is None
+    _choose_workspace(client, tier)
     vid = client.session.get("register_verification_id")
     assert vid
     resp = _csrf_post(client, reverse("accounts:register_profile"), {"full_name": "مالک جدید"})
@@ -141,6 +147,8 @@ def test_register_happy_path_csrf(secure_auth_env, db):
     from apps.salons.models import SalonMembership
     membership = SalonMembership.objects.select_related("salon__settings").get(user=user)
     assert membership.role == SalonMembership.Role.OWNER
+    assert membership.salon.workspace_tier == tier
+    assert client.session.get("register_workspace_tier") is None
     assert membership.salon.business_type == "beauty_women"
     assert membership.salon.is_accepting_bookings is False
     assert membership.salon.settings.onboarding_completed_at is None
