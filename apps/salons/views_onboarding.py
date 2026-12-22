@@ -22,6 +22,8 @@ class SalonCreateView(View):
     def post(self, request):
         if not request.user.is_authenticated:
             return redirect("accounts:login")
+        if SalonMembership.objects.filter(user=request.user, is_active=True).exists():
+            return redirect("dashboard:home")
         form = SalonCreateForm(request.POST)
         if not form.is_valid():
             return render(request, "onboarding/salon_create.html", {"form": form})
@@ -65,6 +67,8 @@ class SalonProfileOnboardingView(View):
         return redirect("dashboard:home")
 
     def _get_onboarding_salon(self, request):
+        if not request.user.is_authenticated:
+            return None
         salon_id = request.session.get("onboarding_salon_id") or request.session.get("active_salon_id")
         if not salon_id:
             return None
