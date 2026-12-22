@@ -928,7 +928,7 @@
       },
     }));
 
-    Alpine.data("jalaliDaySubmit", (initialIso, serverToday, fieldName = "day", maxIso = "2200-12-31") => ({
+    Alpine.data("jalaliDaySubmit", (initialIso, serverToday, fieldName = "day", maxIso = "2200-12-31", autoSubmit = true) => ({
       ...jalaliPopoverMixin(),
       directNavigation: true,
       monthsFaList: MONTHS_FA,
@@ -1039,6 +1039,7 @@
         this.submitDayForm();
       },
       submitDayForm() {
+        if (!autoSubmit) return;
         const form = this._dayForm;
         if (!form) return;
         const hidden = form.elements.namedItem ? form.elements.namedItem(fieldName) : form.querySelector('[name="' + fieldName + '"]');
