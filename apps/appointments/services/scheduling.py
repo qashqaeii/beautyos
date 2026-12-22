@@ -276,6 +276,17 @@ def reschedule_appointment(*, salon, appointment_id, start: datetime):
     else:
         staff_is_available(staff, start, end)
         visit = None
+    local_start = timezone.localtime(start)
+    local_end = timezone.localtime(end)
+    if StaffTimeOff.objects.filter(
+        staff_id__in=specialist_profile_ids(staff),
+        start_date__lte=local_start.date(),
+        end_date__gte=local_start.date(),
+    ).filter(
+        Q(start_time__isnull=True)
+        | Q(start_time__lt=local_end.time(), end_time__gt=local_start.time())
+    ).exists():
+        raise SchedulingError("متخصص در مرخصی است.")
     if has_overlap(salon, staff.pk, start, end, exclude_id=appointment.pk):
         raise SchedulingError("این بازه با نوبت دیگری تداخل دارد.")
     if Appointment.scoped(salon).filter(
