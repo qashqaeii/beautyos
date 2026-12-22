@@ -581,9 +581,11 @@ def appointment_reschedule(request, pk):
             raise PermissionDenied
     value = (request.POST.get("start_at") or "").strip()
     start = parse_datetime(value)
-    if start is None or timezone.is_naive(start):
+    if start is None:
         messages.error(request, "تاریخ و ساعت جدید معتبر نیست.")
         return redirect("appointments:detail", pk=pk)
+    if timezone.is_naive(start):
+        start = timezone.make_aware(start, timezone.get_current_timezone())
     try:
         reschedule_appointment(salon=request.salon, appointment_id=pk, start=start)
         messages.success(request, "زمان نوبت با موفقیت تغییر کرد.")
