@@ -1,0 +1,20 @@
+{% extends specialist_layout %}
+{% load format_tags %}
+{% block title %}امور مالی شخصی{% endblock %}
+{% block page_title %}امور مالی شخصی{% endblock %}
+{% block page_subtitle %}دریافتی‌ها و مانده رزروهای شخصی، مستقل از پورسانت سالن{% endblock %}
+{% block content %}
+<div class="grid gap-4">
+<form method="get" class="flex flex-wrap items-center gap-2"><label for="finance-location">محل فعالیت</label><select id="finance-location" name="location"><option value="">همه محل‌ها</option>{% for location in locations %}<option value="{{ location.pk }}" {% if location.pk|stringformat:"s" == selected %}selected{% endif %}>{{ location.name }}</option>{% endfor %}</select><button class="btn-secondary">نمایش</button></form>
+<div class="grid gap-3 sm:grid-cols-3">
+<div class="maison-panel p-4"><small>مبلغ رزروها</small><p class="font-semibold">{{ booked|fa_money }} تومان</p></div>
+<div class="maison-panel p-4"><small>دریافتی ثبت‌شده</small><p class="font-semibold">{{ received|fa_money }} تومان</p></div>
+<div class="maison-panel p-4"><small>مانده قابل دریافت</small><p class="font-semibold">{{ remaining|fa_money }} تومان</p></div>
+</div>
+<section class="maison-panel p-4"><h2 class="font-semibold">ثبت پرداخت</h2>{% if error %}<p role="alert">{{ error }}</p>{% endif %}<form method="post" class="space-y-3">{% csrf_token %}{{ form.as_p }}<button class="btn-primary">ثبت دریافتی</button></form></section>
+<section class="maison-panel p-4"><h2 class="font-semibold">مانده رزروها</h2>{% for a in debts %}<div class="flex flex-wrap justify-between gap-2 py-3 border-b"><div><strong>{{ a.customer.full_name }}</strong><p class="text-sm text-ink-muted">{{ a.location.name }} · {{ a.service.name }}</p></div><span>{{ a.remaining|fa_money }} تومان</span></div>{% empty %}<p>مانده‌ای ثبت نشده است.</p>{% endfor %}
+<nav class="flex gap-3">{% if debts.has_previous %}<a href="?location={{ selected }}&amp;page={{ debts.previous_page_number }}">قبلی</a>{% endif %}{% if debts.has_next %}<a href="?location={{ selected }}&amp;page={{ debts.next_page_number }}">بعدی</a>{% endif %}</nav></section>
+<section class="maison-panel p-4"><h2 class="font-semibold">تاریخچه دریافتی‌ها</h2>{% for payment in payments %}<div class="flex flex-wrap justify-between gap-2 py-3 border-b"><div><strong>{{ payment.appointment.customer.full_name }}</strong><p class="text-sm text-ink-muted">{{ payment.created_at|fa_jalali_datetime }} · {{ payment.appointment.location.name }}</p></div><span>{{ payment.amount_toman|fa_money }} تومان</span></div>{% empty %}<p>پرداختی ثبت نشده است.</p>{% endfor %}
+<nav class="flex gap-3">{% if payments.has_previous %}<a href="?location={{ selected }}&amp;receipts={{ payments.previous_page_number }}">قبلی</a>{% endif %}{% if payments.has_next %}<a href="?location={{ selected }}&amp;receipts={{ payments.next_page_number }}">بعدی</a>{% endif %}</nav></section>
+</div>
+{% endblock %}
