@@ -297,6 +297,9 @@ def specialist_section(request, section):
     ).first()
     if profile is None:
         raise PermissionDenied
+    if section in {"personal-customers", "personal-services"}:
+        from apps.dashboard.specialist_directory import render_directory
+        return render_directory(request, profile, section)
     if section == "calendar":
         from apps.dashboard.specialist_calendar import render_calendar
         return render_calendar(request, profile)
