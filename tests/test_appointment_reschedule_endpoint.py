@@ -51,6 +51,10 @@ def test_reschedule_post_updates_time_and_get_is_not_allowed(salon, owner_member
     client = _client(owner_membership.user, salon)
     url = reverse("appointments:reschedule", kwargs={"pk": appointment.pk})
     assert client.get(url).status_code == 405
+    invalid = client.post(url, {"start_at": "invalid-date"})
+    assert invalid.status_code == 302
+    appointment.refresh_from_db()
+    assert appointment.start_at == start
 
     new_start = start + timedelta(hours=2)
     response = client.post(url, {
