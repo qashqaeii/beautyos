@@ -148,10 +148,11 @@ def management(request):
             elif link["icon"] == "building-2":
                 link["title"] = "اطلاعات کسب‌وکار"
     if not solo and membership.role in (SalonMembership.Role.OWNER, SalonMembership.Role.MANAGER):
-        links.append({"title":"نیروهای خدماتی","url":reverse("dashboard:support_directory"),"icon":"clipboard-list"})
+        links.append({"title":"نیروهای خدماتی","url":reverse("dashboard:support_directory"),"icon":"hand-helping"})
     descriptions = {
         "clipboard-check": "بررسی درخواست‌های مرخصی، شیفت و تسویه",
         "clipboard-list": "وظایف تیم و گزارش تحویل شیفت",
+        "hand-helping": "مدیریت نیروهای خدماتی سالن",
         "inbox": "درخواست‌های مشتریان و نرخ تبدیل",
         "user-round": "پروفایل، ساعات کاری و دسترسی تیم",
         "users": "پرونده، سوابق و ارتباط با مشتریان",
@@ -173,7 +174,7 @@ def management(request):
         if solo and link["icon"] == "wallet":
             link["description"] = "دریافتی و مانده مطالبات کسب‌وکار"
     group_specs = (
-        ("مدیریت افراد", "users-round", ("user-round", "users", "user-plus", "clipboard-check", "clipboard-list")),
+        ("مدیریت افراد", "users-round", ("user-round", "users", "user-plus", "clipboard-check", "clipboard-list", "hand-helping")),
         ("مدیریت مالی", "wallet", ("wallet", "receipt", "percent")),
         ("خدمات و عملیات", "briefcase-business", ("scissors", "heart", "boxes")),
         ("توسعه و برندینگ", "sparkles", ("gem", "images", "building-2", "inbox")),
