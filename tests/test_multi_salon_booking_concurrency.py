@@ -116,3 +116,49 @@ def test_cancelled_booking_releases_slot_in_another_salon(salon, salon_b):
         staff__membership__user=specialist, start_at=start,
         status=Appointment.Status.CONFIRMED,
     ).count() == 1
+
+
+@pytest.mark.django_db
+def test_other_salon_booking_is_hidden_from_available_slots(salon, salon_b):
+    """Reception only sees free/busy, not the foreign customer's identity."""
+    from apps.appointments.services.scheduling import iter_day_slots
+
+    specialist = User.objects.create_user(phone="+989121239991")
+    start = timezone.localtime(timezone.now() + timedelta(days=27)).replace(
+        hour=11, minute=0, second=0, microsecond=0
+    )
+    weekday = (start.date().weekday() + 2) % 7
+    workplaces = []
+    for index, workplace in enumerate((salon, salon_b)):
+        membership = SalonMembership.objects.create(
+            salon=workplace, user=specialist, role=SalonMembership.Role.SPECIALIST
+        )
+        profile = StaffProfile.objects.create(salon=workplace, membership=membership)
+        service = Service.objects.create(
+            salon=workplace, name=f"خدمت ظرفیت {index}",
+            duration_minutes=60, price_toman=1000,
+        )
+        profile.services.add(service)
+        StaffWorkHours.objects.create(
+            salon=workplace, staff=profile, weekday=weekday,
+            start_time=time(8), end_time=time(20),
+        )
+        customer = Customer.objects.create(
+            salon=workplace, full_name=f"مشتری محرمانه {index}",
+            phone=f"+98912123999{index + 2}",
+        )
+        workplaces.append((workplace, customer, profile, service))
+
+    first_salon, first_customer, first_profile, first_service = workplaces[0]
+    create_appointment(
+        salon=first_salon, customer=first_customer,
+        staff=first_profile, service=first_service, start=start,
+    )
+    other_salon, _, other_profile, _ = workplaces[1]
+    available = list(iter_day_slots(other_profile, start.date(), 60))
+    assert start not in available
+    assert start - timedelta(hours=1) in available
+    assert start + timedelta(hours=1) in available
+    assert not Appointment.scoped(other_salon).filter(
+        staff__membership__user=specialist
+    ).exists()
