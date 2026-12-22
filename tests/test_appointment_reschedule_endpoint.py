@@ -108,3 +108,44 @@ def test_reschedule_cannot_access_appointment_from_another_salon(
 
     foreign.refresh_from_db()
     assert foreign.start_at == start
+
+
+@pytest.mark.django_db
+def test_specialist_without_update_permission_cannot_reschedule(salon, owner_membership):
+    from apps.accounts.models import User
+    from apps.salons.models import SalonMembership
+
+    specialist = User.objects.create_user(phone="+989121239871")
+    membership = SalonMembership.objects.create(
+        salon=salon, user=specialist,
+        role=SalonMembership.Role.SPECIALIST,
+    )
+    profile = StaffProfile.objects.create(salon=salon, membership=membership)
+    service = Service.objects.create(
+        salon=salon, name="خدمت تست مجوز",
+        duration_minutes=60, price_toman=1000,
+    )
+    profile.services.add(service)
+    start = timezone.localtime(timezone.now() + timedelta(days=43)).replace(
+        hour=11, minute=0, second=0, microsecond=0,
+    )
+    StaffWorkHours.objects.create(
+        salon=salon, staff=profile,
+        weekday=(start.date().weekday() + 2) % 7,
+        start_time=time(8), end_time=time(20),
+    )
+    customer = Customer.objects.create(
+        salon=salon, full_name="مشتری مجوز", phone="+989121239872",
+    )
+    appointment = create_appointment(
+        salon=salon, customer=customer, staff=profile,
+        service=service, start=start,
+    )
+    client = _client(specialist, salon)
+    response = client.post(
+        reverse("appointments:reschedule", kwargs={"pk": appointment.pk}),
+        {"start_at": timezone.localtime(start + timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M")},
+    )
+    assert response.status_code == 403
+    appointment.refresh_from_db()
+    assert appointment.start_at == start
