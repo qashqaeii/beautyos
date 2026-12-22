@@ -299,3 +299,13 @@ class SpecialistPersonalAppointment(TimeStampedModel):
     class Meta:
         ordering = ["start_at", "pk"]
         constraints = [models.CheckConstraint(condition=models.Q(end_at__gt=models.F("start_at")), name="staff_personal_appt_order")]
+
+
+class SpecialistPersonalPayment(TimeStampedModel):
+    appointment = models.ForeignKey(SpecialistPersonalAppointment, on_delete=models.PROTECT, related_name="payments")
+    amount_toman = models.PositiveBigIntegerField()
+    note = models.CharField(max_length=250, blank=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+        constraints = [models.CheckConstraint(condition=models.Q(amount_toman__gt=0), name="staff_personal_payment_positive")]

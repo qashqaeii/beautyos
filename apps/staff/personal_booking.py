@@ -36,6 +36,8 @@ def cancel(*, actor, appointment_id):
         raise PermissionDenied
     if row.is_cancelled:
         return row
+    if row.payments.exists():
+        raise ValidationError("نوبت دارای پرداخت ثبت‌شده است؛ ابتدا وضعیت مالی آن را تعیین کنید.")
     block = row.busy_time
     row.busy_time = None
     row.is_cancelled = True
