@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 
 from apps.core.models import SoftDeleteModel, TimeStampedModel
@@ -208,3 +209,39 @@ class GuestVisitPayment(TenantModelMixin, TimeStampedModel):
             models.UniqueConstraint(fields=["salon", "request_key"], name="guest_payment_request_unique"),
             models.CheckConstraint(condition=models.Q(amount_toman__gt=0), name="guest_payment_positive"),
         ]
+
+
+class SpecialistLocation(TimeStampedModel):
+    """Private work location owned by a specialist, not a salon membership."""
+    class Kind(models.TextChoices):
+        FIXED = "fixed", "ثابت"
+        PERIODIC = "periodic", "دوره‌ای"
+        OCCASIONAL = "occasional", "موردی"
+        MOBILE = "mobile", "سیار"
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="specialist_locations")
+    name = models.CharField(max_length=120)
+    kind = models.CharField(max_length=12, choices=Kind.choices)
+    address = models.TextField(blank=True)
+    travel_minutes = models.PositiveSmallIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["name", "pk"]
+        indexes = [models.Index(fields=["user", "is_active"], name="staff_location_owner_idx")]
+
+    def __str__(self):
+        return self.name
+
+
+class SpecialistGuestLink(TimeStampedModel):
+    """Explicitly approved guest identity; never inferred from a phone number."""
+    guest = models.OneToOneField(GuestProvider, on_delete=models.PROTECT, related_name="specialist_link")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="specialist_guest_links")
+    specialist_accepted_at = models.DateTimeField(null=True, blank=True)
+    salon_accepted_at = models.DateTimeField(null=True, blank=True)
+    revoked_at = models.DateTimeField(null=True, blank=True)
+
+    @property
+    def is_confirmed(self):
+        return bool(self.specialist_accepted_at and self.salon_accepted_at and not self.revoked_at)
