@@ -45,7 +45,7 @@ def render_finance(request, profile):
     payments = SpecialistPersonalPayment.objects.filter(appointment__in=rows.values("pk")).select_related("appointment__customer", "appointment__location")
     booked = rows.aggregate(total=Sum("price_toman"))["total"] or 0
     received = payments.aggregate(total=Sum("amount_toman"))["total"] or 0
-    return render(request, "dashboard/specialist_finance.html", {
+    return render(request, "dashboard/specialist_personal_finance.html", {
         "specialist_layout": "layouts/independent_specialist.html" if profile is None else "layouts/app_shell.html", "profile": profile, "locations": locations, "selected": selected, "form": form, "error": error,
         "booked": booked, "received": received, "remaining": booked-received,
         "debts": Paginator(rows.filter(remaining__gt=0).order_by("start_at", "pk"), 12).get_page(request.GET.get("page")),
