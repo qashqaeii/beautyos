@@ -29,7 +29,8 @@ def test_solo_insights_responsive(live_server, client, settings, salon, owner_me
             playwright.expect(page.get_by_role("heading",name="تحلیل کسب‌وکار",exact=True)).to_be_visible()
             playwright.expect(page.get_by_role("heading",name="مشاور کسب‌وکار",exact=True)).to_be_visible()
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2")
-            assert page.locator(".solo-insights progress").count() == 6
+            playwright.expect(page.get_by_text("هنوز سابقه کافی برای تحلیل وفاداری ندارید", exact=True)).to_be_visible()
+            assert page.locator(".solo-insights progress").count() == 0
             page.get_by_role("link",name="۷ روز اخیر",exact=True).click()
             playwright.expect(page.get_by_role("link",name="۷ روز اخیر",exact=True)).to_have_attribute("aria-current","page")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2")
