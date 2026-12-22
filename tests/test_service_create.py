@@ -75,8 +75,8 @@ def test_service_directory_uses_minimal_header_and_preserves_modal_actions(clien
     assert 'aria-labelledby="services-hero-title"' in html
     assert 'id="services-hero-title"' in html
     assert "services-premium.css" in html
-    assert "services-page--full-grid" in html
-    assert html.count('class="maison-service-card suite-service-card services-card"') == 9
+    assert 'class="service-directory-grid"' in html
+    assert html.count('class="service-directory-card"') == 9
     assert 'service-create-modal-title' in html
     assert 'luna-service-paired-grid' in html
     assert 'luna-modal--service' in html
@@ -84,7 +84,7 @@ def test_service_directory_uses_minimal_header_and_preserves_modal_actions(clien
     css_path=finders.find("css/services-premium.css")
     assert css_path
     css=Path(css_path).read_text(encoding="utf-8")
-    assert "100dvh" in css and "grid-template-rows:repeat(3" in css
+    assert ".service-directory-grid" in css and ".service-directory-card" in css
 
 
 @pytest.mark.django_db
