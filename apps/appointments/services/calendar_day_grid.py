@@ -11,7 +11,8 @@ from django.utils import timezone
 
 from apps.appointments.models import Appointment
 from apps.dashboard.role_services import OCCUPYING_STATUSES
-from apps.staff.models import StaffProfile, StaffTimeOff, StaffWorkHours
+from apps.staff.models import SpecialistBusyTime, StaffProfile, StaffTimeOff, StaffWorkHours
+from apps.staff.identity import specialist_profile_ids, specialist_user_id
 
 SLOT_MINUTES = 15
 DEFAULT_GRID_START = time(8, 0)
@@ -48,7 +49,7 @@ def _work_hours(staff: StaffProfile, day: date) -> StaffWorkHours | None:
 
 def _on_leave(staff: StaffProfile, day: date) -> bool:
     return StaffTimeOff.objects.filter(
-        staff=staff,
+        staff_id__in=specialist_profile_ids(staff),
         start_date__lte=day,
         end_date__gte=day,
         start_time__isnull=True,
@@ -159,9 +160,28 @@ def _column_segments(
         if a.staff_id == staff.pk and a.status in OCCUPYING_STATUSES
     ]
     staff_appts.sort(key=lambda a: a.start_at)
-    hourly = StaffTimeOff.objects.filter(staff=staff, start_date=day, end_date=day, start_time__isnull=False)
+    hourly = StaffTimeOff.objects.filter(staff_id__in=specialist_profile_ids(staff), start_date=day, end_date=day, start_time__isnull=False)
     events = [(max(work_start, _minutes_since_midnight(timezone.localtime(a.start_at).time())), min(work_end, _minutes_since_midnight(timezone.localtime(a.end_at).time())), a) for a in staff_appts]
     events.extend((max(work_start, _minutes_since_midnight(off.start_time)), min(work_end, _minutes_since_midnight(off.end_time)), None) for off in hourly)
+    # External commitments are represented only as anonymous time ranges.
+    tz = timezone.get_current_timezone()
+    midnight = timezone.make_aware(datetime.combine(day, time.min), tz)
+    tomorrow = timezone.make_aware(datetime.combine(day + timedelta(days=1), time.min), tz)
+    external = Appointment.objects.filter(
+        staff_id__in=specialist_profile_ids(staff), status__in=OCCUPYING_STATUSES,
+        start_at__lt=tomorrow, end_at__gt=midnight,
+    ).exclude(staff_id=staff.pk).values_list("start_at", "end_at")
+    ranges = list(external)
+    user_id = specialist_user_id(staff)
+    if user_id is not None:
+        ranges.extend(SpecialistBusyTime.objects.filter(
+            user_id=user_id, start_at__lt=tomorrow, end_at__gt=midnight,
+        ).values_list("start_at", "end_at"))
+    for start, end in ranges:
+        first = max(work_start, int((timezone.localtime(start).replace(tzinfo=None) - midnight.replace(tzinfo=None)).total_seconds() // 60))
+        last = min(work_end, int((timezone.localtime(end).replace(tzinfo=None) - midnight.replace(tzinfo=None)).total_seconds() // 60))
+        if last > first:
+            events.append((first, last, "external"))
     events.sort(key=lambda event: (event[0], event[2] is None))
 
     tz = timezone.get_current_timezone()
@@ -201,6 +221,12 @@ def _column_segments(
             add_free(cursor_min, appt_start)
         row_start = _row_for_local_minutes(appt_start, grid_start_min)
         row_span = _row_span(appt_start, appt_end)
+        if appt == "external":
+            if appt_end > cursor_min:
+                first = max(appt_start, cursor_min)
+                segments.append(GridSegment(type="busy", row_start=_row_for_local_minutes(first, grid_start_min), row_span=_row_span(first, appt_end), label="متخصص در دسترس نیست"))
+            cursor_min = max(cursor_min, appt_end)
+            continue
         if appt is None:
             segments.append(GridSegment(type="leave", row_start=row_start, row_span=row_span, label="مرخصی ساعتی"))
             cursor_min = max(cursor_min, appt_end)
