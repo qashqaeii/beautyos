@@ -20,9 +20,13 @@ def workspace(request, section=None):
     if section == "personal-finance":
         from apps.dashboard.specialist_finance import render_finance
         return render_finance(request, None)
+    if section == "collaboration-finance":
+        from apps.dashboard.specialist_collaboration_finance import render_collaboration_finance
+        return render_collaboration_finance(request, None)
     if section is not None:
         from django.http import Http404
         raise Http404
     if request.method != "GET":
         return HttpResponseNotAllowed(["GET"])
-    return render(request, "dashboard/independent_home.html")
+    from apps.dashboard.independent_summary import build_summary
+    return render(request, "dashboard/independent_home.html", build_summary(request.user))
