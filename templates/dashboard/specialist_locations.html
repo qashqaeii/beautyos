@@ -12,7 +12,7 @@
   {% if collaboration_counts.guest_pending %}<span class="rounded-full border px-3 py-1 text-sm">دعوت در انتظار پاسخ: {{ collaboration_counts.guest_pending }}</span>{% endif %}
 </div>
 {% for member in memberships %}<div class="flex flex-wrap items-center justify-between gap-3 py-3"><span>{{ member.salon.name }}</span><span class="text-sm text-ink-muted">عضویت فعال</span></div>{% empty %}<p class="text-sm text-ink-muted">همکاری رسمی ثبت نشده است.</p>{% endfor %}
-{% for link in links %}<div class="flex flex-wrap items-center justify-between gap-3 py-3"><span>{{ link.guest.salon.name }} · همکاری مهمان</span>{% if link.is_confirmed %}<span>تأیید شده</span>{% else %}<form method="post">{% csrf_token %}<input type="hidden" name="link_id" value="{{ link.pk }}"><button class="btn-primary" name="action" value="accept" aria-label="پذیرش دعوت همکاری مهمان در {{ link.guest.salon.name }}">پذیرش همکاری</button></form>{% endif %}</div>{% endfor %}
+{% for link in links %}<div class="flex flex-wrap items-center justify-between gap-3 py-3"><span>{{ link.guest.salon.name }} · همکاری مهمان</span>{% if link.is_confirmed %}<span>تأیید شده</span>{% else %}<form method="post">{% csrf_token %}<input type="hidden" name="link_id" value="{{ link.pk }}"><button class="btn-primary" name="action" value="accept" aria-label="پذیرش دعوت همکاری مهمان در {{ link.guest.salon.name }}">پذیرش همکاری</button><button class="btn-secondary" name="action" value="decline" aria-label="رد دعوت همکاری مهمان در {{ link.guest.salon.name }}">رد دعوت</button></form>{% endif %}</div>{% endfor %}
 </section>
 <section class="maison-panel p-4">
 <h2 class="font-semibold">محل‌های شخصی</h2>
