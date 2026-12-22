@@ -1107,6 +1107,7 @@ def test_womens_onboarding_advances_in_real_browser(live_server, client, width, 
         assert response and response.status == 200
         assert page.locator('input[name="business_type"]').count() == 0
         assert page.get_by_role("heading", name="اطلاعات اولیه سالن").is_visible()
+        page.locator('input[name="workspace_tier"][value="salon"]').check()
         page.get_by_label("نام سالن").fill("سالن زیبایی نورا")
         page.get_by_role("button", name="ادامه").click()
         page.wait_for_url("**/onboarding/wizard/2/")
