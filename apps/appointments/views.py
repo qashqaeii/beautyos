@@ -494,6 +494,10 @@ def appointment_detail(request, pk):
         "payment_summary": payment,
         "invoice_id": invoice_line.invoice_id if invoice_line else None,
         "can_cancel": can_cancel,
+        "can_reschedule": (
+            has_permission(request.membership, P_APPOINTMENT_UPDATE)
+            and appt.status in (Appointment.Status.PENDING, Appointment.Status.CONFIRMED)
+        ),
         "can_confirm": has_permission(request.membership, P_APPOINTMENT_UPDATE),
         "can_checkin": has_permission(request.membership, P_APPOINTMENT_CHECKIN),
         "can_complete": has_permission(request.membership, P_APPOINTMENT_COMPLETE),
