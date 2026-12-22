@@ -1,5 +1,6 @@
 from datetime import date, datetime, timedelta
 
+from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Q
@@ -8,6 +9,7 @@ from django.utils import timezone
 from apps.appointments.models import Appointment
 from apps.staff.models import StaffProfile, StaffTimeOff, StaffWorkHours
 from apps.salons.models import SalonWorkHours
+from apps.staff.identity import specialist_profile_ids, specialist_user_id
 
 
 class SchedulingError(ValidationError):
@@ -47,14 +49,17 @@ def staff_is_available(staff: StaffProfile, start: datetime, end: datetime) -> N
         raise SchedulingError("خارج از ساعات فعالیت سالن است.")
 
     if StaffTimeOff.objects.filter(
-        staff=staff, start_date__lte=local_start.date(), end_date__gte=local_start.date(),
+        staff_id__in=specialist_profile_ids(staff), start_date__lte=local_start.date(), end_date__gte=local_start.date(),
     ).filter(Q(start_time__isnull=True) | Q(start_time__lt=local_end.time(), end_time__gt=local_start.time())).exists():
         raise SchedulingError("متخصص در مرخصی است.")
 
 
 def has_overlap(salon, staff_id, start: datetime, end: datetime, exclude_id=None) -> bool:
-    qs = Appointment.scoped(salon).filter(
-        staff_id=staff_id,
+    staff = StaffProfile.scoped(salon).filter(pk=staff_id).first()
+    if staff is None:
+        return True
+    qs = Appointment.objects.filter(
+        staff_id__in=specialist_profile_ids(staff),
         status__in=[
             Appointment.Status.PENDING,
             Appointment.Status.CONFIRMED,
@@ -87,6 +92,12 @@ def create_appointment(
     if timezone.is_naive(start):
         raise SchedulingError("زمان شروع رزرو باید دارای منطقه زمانی باشد.")
 
+    # Serialize bookings across memberships of the same authenticated specialist.
+    # Keep the existing salon/profile locks for unlinked guest providers.
+    user_id = specialist_user_id(staff)
+    if user_id is not None:
+        get_user_model().objects.select_for_update().get(pk=user_id)
+
     # Same lock order as presence cancellation and guest registration.
     if staff.guest_id:
         from apps.salons.models import Salon
@@ -112,6 +123,13 @@ def create_appointment(
         guest_visit = validate_guest_booking(salon=salon, profile=staff, service=service, start=start, end=end, actor=actor, source=source)
     else:
         staff_is_available(staff, start, end)
+
+    if StaffTimeOff.objects.filter(
+        staff_id__in=specialist_profile_ids(staff),
+        start_date__lte=timezone.localtime(start).date(),
+        end_date__gte=timezone.localtime(start).date(),
+    ).filter(Q(start_time__isnull=True) | Q(start_time__lt=timezone.localtime(end).time(), end_time__gt=timezone.localtime(start).time())).exists():
+        raise SchedulingError("متخصص در این بازه در دسترس نیست.")
 
     if has_overlap(salon, staff.pk, start, end):
         raise SchedulingError("این بازه با نوبت دیگری تداخل دارد.")
@@ -169,7 +187,7 @@ def iter_day_slots(staff: StaffProfile, day: date, service_duration: int, step_m
         return
 
     leaves = list(StaffTimeOff.objects.filter(
-        staff=staff, start_date__lte=day, end_date__gte=day
+        staff_id__in=specialist_profile_ids(staff), start_date__lte=day, end_date__gte=day
     ).values_list("start_time", "end_time"))
     if any(a is None for a, b in leaves):
         return
@@ -182,7 +200,7 @@ def iter_day_slots(staff: StaffProfile, day: date, service_duration: int, step_m
     duration = timedelta(minutes=service_duration)
 
     busy = list(Appointment.objects.filter(
-        salon_id=staff.salon_id, staff_id=staff.pk,
+        staff_id__in=specialist_profile_ids(staff),
         status__in=[Appointment.Status.PENDING, Appointment.Status.CONFIRMED, Appointment.Status.CHECKED_IN],
         start_at__lt=day_end, end_at__gt=cursor,
     ).order_by("start_at").values_list("start_at", "end_at"))
