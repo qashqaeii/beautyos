@@ -10,13 +10,27 @@ from apps.appointments.models import Appointment
 from apps.dashboard.role_services import day_bounds
 from apps.staff.busy_time import create_busy_time, remove_busy_time
 from apps.staff.identity import specialist_profile_ids
-from apps.staff.models import SpecialistBusyTime
+from apps.staff.models import SpecialistBusyTime, SpecialistCustomer, SpecialistService, SpecialistLocation, SpecialistPersonalAppointment
+from apps.staff import personal_booking
 
 
 class BusyForm(forms.Form):
     start = forms.DateTimeField(label="شروع", widget=forms.DateTimeInput(attrs={"type": "datetime-local"}))
     end = forms.DateTimeField(label="پایان", widget=forms.DateTimeInput(attrs={"type": "datetime-local"}))
     note = forms.CharField(label="یادداشت شخصی", max_length=250, required=False)
+
+
+class PersonalBookingForm(forms.Form):
+    customer = forms.ModelChoiceField(label="مشتری", queryset=SpecialistCustomer.objects.none())
+    service = forms.ModelChoiceField(label="خدمت", queryset=SpecialistService.objects.none())
+    location = forms.ModelChoiceField(label="محل فعالیت", queryset=SpecialistLocation.objects.none())
+    start = forms.DateTimeField(label="تاریخ و ساعت شروع", widget=forms.DateTimeInput(attrs={"type": "datetime-local"}))
+
+    def __init__(self, actor, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field, model, label in (("customer", SpecialistCustomer, "full_name"), ("service", SpecialistService, "name"), ("location", SpecialistLocation, "name")):
+            self.fields[field].queryset = model.objects.filter(user=actor, is_active=True)
+            self.fields[field].label_from_instance = lambda obj, attr=label: getattr(obj, attr)
 
 
 def render_calendar(request, profile):
@@ -30,10 +44,25 @@ def render_calendar(request, profile):
     except ValueError:
         day = today
     form = BusyForm()
+    booking_form = PersonalBookingForm(request.user)
+    booking_open = request.GET.get("book") == "1"
     error = ""
     if request.method == "POST":
         try:
-            if request.POST.get("action") == "block":
+            if request.POST.get("action") == "book":
+                booking_open = True
+                booking_form = PersonalBookingForm(request.user, request.POST)
+                if booking_form.is_valid():
+                    data = booking_form.cleaned_data
+                    row = personal_booking.book(actor=request.user, customer_id=data["customer"].pk, service_id=data["service"].pk, location_id=data["location"].pk, start=data["start"])
+                    return redirect(request.path + "?day=" + timezone.localtime(row.start_at).date().isoformat())
+            elif request.POST.get("action") == "cancel":
+                raw = request.POST.get("appointment_id", "")
+                if not raw.isascii() or not raw.isdigit() or len(raw) > 18:
+                    raise ValidationError("شناسه معتبر نیست.")
+                personal_booking.cancel(actor=request.user, appointment_id=int(raw))
+                return redirect(request.path + "?day=" + day.isoformat())
+            elif request.POST.get("action") == "block":
                 form = BusyForm(request.POST)
                 if form.is_valid():
                     create_busy_time(actor=request.user, **form.cleaned_data)
@@ -54,10 +83,13 @@ def render_calendar(request, profile):
         status__in=[Appointment.Status.PENDING, Appointment.Status.CONFIRMED, Appointment.Status.CHECKED_IN, Appointment.Status.COMPLETED],
     ).select_related("salon").order_by("start_at", "pk")
     rows = [{"start": a.start_at, "end": a.end_at, "title": a.salon.name, "status": a.get_status_display()} for a in appointments]
-    for b in SpecialistBusyTime.objects.filter(user=request.user, start_at__lt=end, end_at__gt=start):
+    personal = SpecialistPersonalAppointment.objects.filter(user=request.user, is_cancelled=False, start_at__lt=end, end_at__gt=start).select_related("customer", "service", "location")
+    for a in personal:
+        rows.append({"start": a.start_at, "end": a.end_at, "title": a.customer.full_name, "status": a.service.name + " · " + a.location.name, "appointment_id": a.pk})
+    for b in SpecialistBusyTime.objects.filter(user=request.user, start_at__lt=end, end_at__gt=start, specialistpersonalappointment__isnull=True):
         rows.append({"start": b.start_at, "end": b.end_at, "title": b.note or "زمان شخصی", "block_id": b.pk})
     rows.sort(key=lambda row: row["start"])
     return render(request, "dashboard/specialist_calendar.html", {
         "profile": profile, "day": day, "previous": day-timedelta(days=1), "next": day+timedelta(days=1),
-        "rows": rows, "form": form, "error": error,
+        "rows": rows, "form": form, "error": error, "booking_form": booking_form, "booking_open": booking_open,
     })
