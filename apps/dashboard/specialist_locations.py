@@ -32,13 +32,13 @@ def render_locations(request, profile):
                 if form.is_valid():
                     raw = request.POST.get("location_id")
                     save_personal_location(actor=actor, location_id=int(raw) if raw else None, **form.cleaned_data)
-                    return redirect("dashboard:specialist_section", section="locations")
+                    return redirect("independent_specialist_section" if profile is None else "dashboard:specialist_section", section="locations")
             elif action == "deactivate":
                 deactivate_personal_location(actor=actor, location_id=int(request.POST.get("location_id", "")))
-                return redirect("dashboard:specialist_section", section="locations")
+                return redirect("independent_specialist_section" if profile is None else "dashboard:specialist_section", section="locations")
             elif action == "accept":
                 accept_guest_identity(actor=actor, link_id=int(request.POST.get("link_id", "")))
-                return redirect("dashboard:specialist_section", section="locations")
+                return redirect("independent_specialist_section" if profile is None else "dashboard:specialist_section", section="locations")
             else:
                 error = "عملیات معتبر نیست."
         except (ValueError, ValidationError) as exc:
@@ -51,7 +51,7 @@ def render_locations(request, profile):
         if editing and request.method == "GET":
             form = LocationForm(initial={field: getattr(editing, field) for field in form.fields})
     return render(request, "dashboard/specialist_locations.html", {
-        "profile": profile, "form": form, "error": error, "editing": editing,
+        "specialist_layout": "layouts/independent_specialist.html" if profile is None else "layouts/app_shell.html", "profile": profile, "form": form, "error": error, "editing": editing,
         "locations": locations,
         "memberships": SalonMembership.objects.filter(user=actor, is_active=True, salon__is_active=True, staff_profile__is_active=True, staff_profile__is_deleted=False).select_related("salon"),
         "links": SpecialistGuestLink.objects.filter(user=actor, revoked_at__isnull=True, salon_accepted_at__isnull=False).select_related("guest__salon"),

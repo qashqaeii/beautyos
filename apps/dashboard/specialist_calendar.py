@@ -10,6 +10,8 @@ from apps.appointments.models import Appointment
 from apps.dashboard.role_services import day_bounds
 from apps.staff.busy_time import create_busy_time, remove_busy_time
 from apps.staff.identity import specialist_profile_ids
+from django.db.models import Q
+from apps.staff.models import StaffProfile
 from apps.staff.models import SpecialistBusyTime, SpecialistCustomer, SpecialistService, SpecialistLocation, SpecialistPersonalAppointment
 from apps.staff import personal_booking
 
@@ -79,7 +81,7 @@ def render_calendar(request, profile):
             error = " ".join(exc.messages)
     start, end = day_bounds(day)
     appointments = Appointment.objects.filter(
-        staff_id__in=specialist_profile_ids(profile), start_at__lt=end, end_at__gt=start,
+        staff_id__in=(specialist_profile_ids(profile) if profile is not None else StaffProfile.objects.filter(Q(membership__user=request.user)|Q(guest__specialist_link__user=request.user, guest__specialist_link__specialist_accepted_at__isnull=False, guest__specialist_link__salon_accepted_at__isnull=False, guest__specialist_link__revoked_at__isnull=True)).values("pk")), start_at__lt=end, end_at__gt=start,
         status__in=[Appointment.Status.PENDING, Appointment.Status.CONFIRMED, Appointment.Status.CHECKED_IN, Appointment.Status.COMPLETED],
     ).select_related("salon").order_by("start_at", "pk")
     rows = [{"start": a.start_at, "end": a.end_at, "title": a.salon.name, "status": a.get_status_display()} for a in appointments]
@@ -90,6 +92,6 @@ def render_calendar(request, profile):
         rows.append({"start": b.start_at, "end": b.end_at, "title": b.note or "زمان شخصی", "block_id": b.pk})
     rows.sort(key=lambda row: row["start"])
     return render(request, "dashboard/specialist_calendar.html", {
-        "profile": profile, "day": day, "previous": day-timedelta(days=1), "next": day+timedelta(days=1),
+        "specialist_layout": "layouts/independent_specialist.html" if profile is None else "layouts/app_shell.html", "profile": profile, "day": day, "previous": day-timedelta(days=1), "next": day+timedelta(days=1),
         "rows": rows, "form": form, "error": error, "booking_form": booking_form, "booking_open": booking_open,
     })

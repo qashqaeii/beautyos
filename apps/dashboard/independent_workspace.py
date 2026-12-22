@@ -11,6 +11,15 @@ def workspace(request, section=None):
     if section in {"personal-customers", "personal-services"}:
         from apps.dashboard.specialist_directory import render_directory
         return render_directory(request, None, section)
+    if section == "locations":
+        from apps.dashboard.specialist_locations import render_locations
+        return render_locations(request, None)
+    if section == "calendar":
+        from apps.dashboard.specialist_calendar import render_calendar
+        return render_calendar(request, None)
+    if section == "personal-finance":
+        from apps.dashboard.specialist_finance import render_finance
+        return render_finance(request, None)
     if section is not None:
         from django.http import Http404
         raise Http404

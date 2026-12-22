@@ -1,4 +1,4 @@
-{% extends "layouts/app_shell.html" %}
+{% extends specialist_layout %}
 {% block title %}محل‌های فعالیت من{% endblock %}
 {% block page_title %}محل‌های فعالیت من{% endblock %}
 {% block page_subtitle %}مدیریت محل‌های شخصی و همکاری‌های رسمی{% endblock %}
@@ -16,7 +16,7 @@
 <section class="maison-panel p-4">
 <h2 class="font-semibold">{% if editing %}ویرایش محل فعالیت{% else %}افزودن محل فعالیت{% endif %}</h2>
 {% if error %}<p role="alert">{{ error }}</p>{% endif %}
-<form method="post" class="space-y-3">{% csrf_token %}{% if editing %}<input type="hidden" name="location_id" value="{{ editing.pk }}">{% endif %}{{ form.as_p }}<button class="btn-primary" name="action" value="save">ذخیره</button>{% if editing %}<a class="btn-secondary" href="{% url 'dashboard:specialist_section' section='locations' %}">انصراف</a>{% endif %}</form>
+<form method="post" class="space-y-3">{% csrf_token %}{% if editing %}<input type="hidden" name="location_id" value="{{ editing.pk }}">{% endif %}{{ form.as_p }}<button class="btn-primary" name="action" value="save">ذخیره</button>{% if editing %}<a class="btn-secondary" href="{% if profile %}{% url 'dashboard:specialist_section' section='locations' %}{% else %}{% url 'independent_specialist_section' section='locations' %}{% endif %}">انصراف</a>{% endif %}</form>
 </section>
 </div>
 {% endblock %}
