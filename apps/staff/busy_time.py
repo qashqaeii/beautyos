@@ -36,6 +36,8 @@ def remove_busy_time(*, actor, block_id):
     if not actor.is_authenticated or not actor.is_active:
         raise PermissionDenied
     get_user_model().objects.select_for_update().get(pk=actor.pk)
+    if SpecialistBusyTime.objects.filter(user=actor, pk=block_id, specialistpersonalappointment__isnull=False).exists():
+        raise ValidationError("این زمان متعلق به نوبت شخصی است؛ ابتدا نوبت را لغو کنید.")
     deleted, _ = SpecialistBusyTime.objects.filter(user=actor, pk=block_id).delete()
     if not deleted:
         raise PermissionDenied

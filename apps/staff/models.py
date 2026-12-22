@@ -282,3 +282,20 @@ class SpecialistService(TimeStampedModel):
     class Meta:
         ordering = ["name", "pk"]
         constraints = [models.CheckConstraint(condition=models.Q(duration_minutes__gt=0), name="staff_pservice_duration")]
+
+
+class SpecialistPersonalAppointment(TimeStampedModel):
+    """Personal booking backed by the shared specialist busy-time ledger."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="personal_appointments")
+    customer = models.ForeignKey(SpecialistCustomer, on_delete=models.PROTECT)
+    service = models.ForeignKey(SpecialistService, on_delete=models.PROTECT)
+    location = models.ForeignKey(SpecialistLocation, on_delete=models.PROTECT)
+    busy_time = models.OneToOneField(SpecialistBusyTime, on_delete=models.PROTECT, null=True, blank=True)
+    start_at = models.DateTimeField()
+    end_at = models.DateTimeField()
+    price_toman = models.PositiveBigIntegerField()
+    is_cancelled = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["start_at", "pk"]
+        constraints = [models.CheckConstraint(condition=models.Q(end_at__gt=models.F("start_at")), name="staff_personal_appt_order")]
