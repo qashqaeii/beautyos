@@ -91,10 +91,26 @@
   <section class="ops-appt__card" aria-labelledby="ops-reschedule-title">
     <div class="ops-appt__card-title"><i data-lucide="calendar-clock" aria-hidden="true"></i><h2 id="ops-reschedule-title">جابه‌جایی نوبت</h2></div>
     <p class="ops-appt__note">ساعت جدید با برنامه متخصص در تمام سالن‌های مرتبط و زمان‌های شخصی او بررسی می‌شود.</p>
-    <form method="post" action="{% url 'appointments:reschedule' pk=appointment.pk %}" class="ops-appt__package-form">
+    <form method="post" action="{% url 'appointments:reschedule' pk=appointment.pk %}" class="ops-appt__package-form"
+          @submit="const day = $el.elements.namedItem('reschedule_day').value; const clock = $el.elements.namedItem('reschedule_time').value; if (!day || !clock) { $event.preventDefault(); return; } $el.elements.namedItem('start_at').value = day + 'T' + clock;">
       {% csrf_token %}
-      <label for="ops-reschedule-start">تاریخ و ساعت جدید</label>
-      <input id="ops-reschedule-start" class="input-field" type="datetime-local" name="start_at" value="{{ appointment.start_at|date:'Y-m-d\TH:i' }}" required>
+      <input type="hidden" name="start_at" value="">
+      <label for="ops-reschedule-time">تاریخ و ساعت جدید</label>
+      <div class="jalali-date jalali-date--inline" data-jalali-date
+           x-data="jalaliDaySubmit('{{ appointment.start_at|date:'Y-m-d'|escapejs }}', '', 'reschedule_day', '2200-12-31', false)"
+           @keydown.escape.window="closeCalendar()"
+           @pointerdown.window="jalaliDismissPointer($event)">
+        <button type="button" class="jalali-date__inline-trigger" data-jalali-calendar-trigger
+                x-ref="calendarBtn" @pointerdown.stop @click.stop.prevent="toggleCalendar($event)"
+                :aria-expanded="open" aria-haspopup="dialog" aria-label="انتخاب تاریخ شمسی">
+          <i data-lucide="calendar-days" aria-hidden="true"></i>
+          <span x-text="display">انتخاب تاریخ</span>
+        </button>
+        <input type="hidden" name="reschedule_day" value="{{ appointment.start_at|date:'Y-m-d' }}" :value="iso">
+        {% include "partials/jalali_calendar_popover.html" %}
+      </div>
+      <input id="ops-reschedule-time" class="input-field" type="time" name="reschedule_time"
+             value="{{ appointment.start_at|date:'H:i' }}" required>
       <button type="submit" class="ops-appt__btn ops-appt__btn--soft"><i data-lucide="calendar-check" aria-hidden="true"></i> بررسی و تغییر زمان</button>
     </form>
   </section>
