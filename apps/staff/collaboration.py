@@ -78,6 +78,37 @@ def decline_guest_identity(*, actor, link_id):
     return link
 
 
+
+@transaction.atomic
+def end_guest_identity(*, actor, link_id):
+    """End an accepted collaboration only when no future active bookings remain."""
+    from apps.appointments.models import Appointment
+
+    _require_actor(actor)
+    get_user_model().objects.select_for_update().get(pk=actor.pk)
+    link = SpecialistGuestLink.objects.select_for_update().filter(
+        pk=link_id, user=actor, revoked_at__isnull=True,
+        salon_accepted_at__isnull=False, specialist_accepted_at__isnull=False,
+    ).first()
+    if link is None:
+        raise PermissionDenied
+    # Lock the salon to serialize against new guest bookings.
+    Salon.objects.select_for_update().get(pk=link.guest.salon_id)
+    if Appointment.objects.filter(
+        staff__guest_id=link.guest_id,
+        end_at__gt=timezone.now(),
+        status__in=[
+            Appointment.Status.PENDING,
+            Appointment.Status.CONFIRMED,
+            Appointment.Status.CHECKED_IN,
+        ],
+    ).exists():
+        raise ValidationError("برای این همکاری نوبت فعال آینده وجود دارد؛ ابتدا نوبت‌ها را تعیین تکلیف کنید.")
+    link.revoked_at = timezone.now()
+    link.save(update_fields=["revoked_at", "updated_at"])
+    return link
+
+
 def personal_locations(*, actor):
     _require_actor(actor)
     return SpecialistLocation.objects.filter(user=actor)
