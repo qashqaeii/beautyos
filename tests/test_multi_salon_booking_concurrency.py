@@ -162,3 +162,41 @@ def test_other_salon_booking_is_hidden_from_available_slots(salon, salon_b):
     assert not Appointment.scoped(other_salon).filter(
         staff__membership__user=specialist
     ).exists()
+
+
+@pytest.mark.django_db
+def test_private_busy_block_prevents_booking_in_other_salon(salon):
+    """Personal unavailable time blocks the salon without exposing the note."""
+    from apps.staff.busy_time import create_busy_time
+
+    specialist = User.objects.create_user(phone="+989121239931")
+    membership = SalonMembership.objects.create(
+        salon=salon, user=specialist, role=SalonMembership.Role.SPECIALIST
+    )
+    profile = StaffProfile.objects.create(salon=salon, membership=membership)
+    service = Service.objects.create(
+        salon=salon, name="خدمت زمان خصوصی", duration_minutes=60, price_toman=1000
+    )
+    profile.services.add(service)
+    start = timezone.localtime(timezone.now() + timedelta(days=30)).replace(
+        hour=11, minute=0, second=0, microsecond=0
+    )
+    StaffWorkHours.objects.create(
+        salon=salon, staff=profile,
+        weekday=(start.date().weekday() + 2) % 7,
+        start_time=time(8), end_time=time(20),
+    )
+    customer = Customer.objects.create(
+        salon=salon, full_name="مشتری زمان خصوصی", phone="+989121239932"
+    )
+    block = create_busy_time(
+        actor=specialist, start=start, end=start + timedelta(hours=1),
+        note="قرار شخصی محرمانه",
+    )
+    with pytest.raises(SchedulingError, match="تداخل"):
+        create_appointment(
+            salon=salon, customer=customer, staff=profile,
+            service=service, start=start,
+        )
+    assert block.note == "قرار شخصی محرمانه"
+    assert not Appointment.scoped(salon).filter(staff=profile).exists()
