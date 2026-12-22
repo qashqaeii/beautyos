@@ -70,3 +70,49 @@ def test_two_salons_cannot_book_same_specialist_simultaneously(salon, salon_b):
         status=Appointment.Status.CONFIRMED,
     ).count() == 1
     assert "تداخل" in next(item[1] for item in results if item[0] == "conflict")
+
+
+@pytest.mark.django_db
+def test_cancelled_booking_releases_slot_in_another_salon(salon, salon_b):
+    """A cancelled appointment must not remain a global busy slot."""
+    specialist = User.objects.create_user(phone="+989121239971")
+    start = timezone.localtime(timezone.now() + timedelta(days=26)).replace(
+        hour=12, minute=0, second=0, microsecond=0
+    )
+    weekday = (start.date().weekday() + 2) % 7
+    workplaces = []
+    for index, workplace in enumerate((salon, salon_b)):
+        membership = SalonMembership.objects.create(
+            salon=workplace, user=specialist, role=SalonMembership.Role.SPECIALIST
+        )
+        profile = StaffProfile.objects.create(salon=workplace, membership=membership)
+        service = Service.objects.create(
+            salon=workplace, name=f"خدمت لغو {index}", duration_minutes=60, price_toman=1000
+        )
+        profile.services.add(service)
+        StaffWorkHours.objects.create(
+            salon=workplace, staff=profile, weekday=weekday,
+            start_time=time(8), end_time=time(20),
+        )
+        customer = Customer.objects.create(
+            salon=workplace, full_name=f"مشتری لغو {index}", phone=f"+98912123998{index}"
+        )
+        workplaces.append((workplace, customer, profile, service))
+
+    def book(workplace):
+        salon_obj, customer, profile, service = workplace
+        return create_appointment(
+            salon=salon_obj, customer=customer, staff=profile,
+            service=service, start=start,
+        )
+
+    first = book(workplaces[0])
+    with pytest.raises(SchedulingError, match="تداخل"):
+        book(workplaces[1])
+    first.cancel()
+    second = book(workplaces[1])
+    assert second.status == Appointment.Status.CONFIRMED
+    assert Appointment.objects.filter(
+        staff__membership__user=specialist, start_at=start,
+        status=Appointment.Status.CONFIRMED,
+    ).count() == 1
