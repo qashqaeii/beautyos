@@ -33,6 +33,6 @@ def test_legacy_create_post_cannot_bypass_existing_membership(client, owner_memb
     client.force_login(owner_membership.user)
     before = Salon.objects.count()
     response = client.post(reverse("salons_onboarding:create"), {"name": "سالن اضافی", "slug": "unexpected-salon"})
-    assert response.status_code == 302
-    assert response.url == reverse("dashboard:home")
+    # Legacy endpoint is a GET-only redirect; direct writes must be rejected.
+    assert response.status_code == 405
     assert Salon.objects.count() == before
