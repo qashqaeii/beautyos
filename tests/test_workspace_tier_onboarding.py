@@ -26,3 +26,13 @@ def test_new_owner_selects_workspace_without_fake_subscription(client, tier):
     assert client.post(first, {"name":"سالن تست", "workspace_tier":"salon" if tier=="solo" else "solo"}).status_code == 302
     salon.refresh_from_db()
     assert salon.workspace_tier == tier
+
+
+@pytest.mark.django_db
+def test_legacy_create_post_cannot_bypass_existing_membership(client, owner_membership):
+    client.force_login(owner_membership.user)
+    before = Salon.objects.count()
+    response = client.post(reverse("salons_onboarding:create"), {"name": "سالن اضافی", "slug": "unexpected-salon"})
+    assert response.status_code == 302
+    assert response.url == reverse("dashboard:home")
+    assert Salon.objects.count() == before
