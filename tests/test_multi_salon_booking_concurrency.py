@@ -342,11 +342,12 @@ def test_reschedule_rejects_naive_time_and_cancelled_appointment(salon):
             start=start.replace(tzinfo=None),
         )
     appointment.cancel()
-    with pytest.raises(SchedulingError, match="قابل جابه‌جایی نیست"):
+    with pytest.raises(SchedulingError) as error:
         reschedule_appointment(
             salon=salon, appointment_id=appointment.pk,
             start=start + timedelta(hours=1),
         )
+    assert "قابل جابه‌جایی نیست" in error.value.messages[0]
     appointment.refresh_from_db()
     assert appointment.start_at == start
 
@@ -380,10 +381,11 @@ def test_reschedule_rejects_service_removed_from_specialist(salon):
         service=service, start=start,
     )
     profile.services.remove(service)
-    with pytest.raises(SchedulingError, match="ارائه نمی‌دهد"):
+    with pytest.raises(SchedulingError) as error:
         reschedule_appointment(
             salon=salon, appointment_id=appointment.pk,
             start=start + timedelta(hours=1),
         )
+    assert "ارائه نمی‌دهد" in error.value.messages[0]
     appointment.refresh_from_db()
     assert appointment.start_at == start
