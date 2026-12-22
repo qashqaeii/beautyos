@@ -50,14 +50,16 @@ def test_guest_registry_and_finance_sheets(live_server, client, settings, salon,
                 "value": client.cookies[settings.SESSION_COOKIE_NAME].value, "url": live_server.url}])
             page = context.new_page()
             page.goto(live_server.url + reverse("staff:guests"))
-            playwright.expect(page.get_by_role("heading", name="همکاران مهمان", exact=True)).to_be_visible()
+            playwright.expect(page.get_by_role("heading", name="متخصصان مهمان", exact=True)).to_be_visible()
             check_width(page)
-            for trigger, label in [("افزودن همکار مهمان", "افزودن همکار مهمان"), ("ثبت حضور", "ثبت حضور مهمان")]:
+            for trigger, label in [("افزودن متخصص", "افزودن همکار مهمان"), ("ثبت حضور", "ثبت حضور مهمان")]:
+                if trigger == "ثبت حضور":
+                    page.get_by_role("button", name="برنامه حضور", exact=True).click()
                 original_url = page.url
                 page.get_by_role("button", name=trigger, exact=True).click()
                 dialog = page.get_by_role("dialog", name=label, exact=True)
                 playwright.expect(dialog).to_be_visible()
-                playwright.expect(dialog.get_by_role("button", name="ثبت", exact=True)).to_be_visible()
+                playwright.expect(dialog.get_by_role("button", name="ثبت حضور" if trigger == "ثبت حضور" else "ثبت متخصص", exact=True)).to_be_visible()
                 check_width(page)
                 dialog.get_by_role("button", name="انصراف", exact=True).click()
                 playwright.expect(dialog).to_be_hidden()
