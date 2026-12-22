@@ -10,3 +10,5 @@
 <a href="{% url 'dashboard:specialist_section' section='personal-services' %}" class="nav-link {% if request.resolver_match.kwargs.section == 'personal-services' %}nav-link-active{% endif %}"><i data-lucide="list" class="beautyos-lucide beautyos-lucide--nav" aria-hidden="true"></i><span class="nav-label">خدمات شخصی</span></a>
 
 <a href="{% url 'dashboard:specialist_section' section='personal-finance' %}" class="nav-link {% if request.resolver_match.kwargs.section == 'personal-finance' %}nav-link-active{% endif %}"><i data-lucide="wallet" class="beautyos-lucide beautyos-lucide--nav" aria-hidden="true"></i><span class="nav-label">امور مالی شخصی</span></a>
+
+<a href="{% url 'dashboard:specialist_section' section='collaboration-finance' %}" class="nav-link {% if request.resolver_match.kwargs.section == 'collaboration-finance' %}nav-link-active{% endif %}"><i data-lucide="handshake" class="beautyos-lucide beautyos-lucide--nav" aria-hidden="true"></i><span class="nav-label">تسویه همکاری‌ها</span></a>

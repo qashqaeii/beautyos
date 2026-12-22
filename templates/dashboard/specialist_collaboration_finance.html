@@ -1,0 +1,14 @@
+{% extends "layouts/app_shell.html" %}
+{% load format_tags %}
+{% block title %}تسویه همکاری‌ها{% endblock %}
+{% block page_title %}تسویه همکاری‌ها{% endblock %}
+{% block page_subtitle %}گزارش اسناد پورسانت و تسویه ثبت‌شده سالن‌های مرتبط{% endblock %}
+{% block content %}
+<div class="grid gap-4">
+<form method="get" class="flex flex-wrap items-center gap-2"><label for="collaboration-salon">سالن</label><select id="collaboration-salon" name="salon"><option value="">همه سالن‌ها</option>{% for group in groups %}<option value="{{ group.salon_id }}" {% if group.salon_id|stringformat:"s" == selected %}selected{% endif %}>{{ group.salon__name }}</option>{% endfor %}</select><button class="btn-secondary">نمایش</button></form>
+<div class="grid gap-3 sm:grid-cols-3"><div class="maison-panel p-4"><small>پورسانت شناسایی‌شده</small><p class="font-semibold">{{ earned|fa_money }} تومان</p></div><div class="maison-panel p-4"><small>تسویه‌شده</small><p class="font-semibold">{{ settled|fa_money }} تومان</p></div><div class="maison-panel p-4"><small>مانده خالص</small><p class="font-semibold">{{ remaining|fa_money }} تومان</p></div></div>
+<section class="maison-panel p-4"><h2 class="font-semibold">خلاصه همکاری‌ها</h2>{% for group in groups %}<div class="py-3 border-b"><strong>{{ group.salon__name }}</strong><div class="grid gap-2 sm:grid-cols-3 text-sm"><span>پورسانت: {{ group.earned|fa_money }}</span><span>تسویه: {{ group.settled|fa_money }}</span><span>مانده: {{ group.remaining|fa_money }} تومان</span></div></div>{% empty %}<p>سند پورسانتی ثبت نشده است.</p>{% endfor %}</section>
+<section class="maison-panel p-4"><h2 class="font-semibold">سوابق تسویه</h2>{% for row in page %}<div class="flex flex-wrap justify-between gap-2 py-3 border-b"><div><strong>{{ row.salon.name }}</strong><p class="text-sm text-ink-muted">{{ row.settled_at|fa_jalali_datetime }}</p></div><span>{{ row.amount_toman|fa_money }} تومان</span></div>{% empty %}<p>تسویه‌ای ثبت نشده است.</p>{% endfor %}<nav class="flex gap-3">{% if page.has_previous %}<a href="?salon={{ selected }}&amp;page={{ page.previous_page_number }}">قبلی</a>{% endif %}{% if page.has_next %}<a href="?salon={{ selected }}&amp;page={{ page.next_page_number }}">بعدی</a>{% endif %}</nav></section>
+<p class="text-sm text-ink-muted">این گزارش فقط خواندنی است. ثبت و اصلاح تسویه از حسابداری سالن انجام می‌شود.</p>
+</div>
+{% endblock %}

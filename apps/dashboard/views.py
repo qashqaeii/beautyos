@@ -297,6 +297,9 @@ def specialist_section(request, section):
     ).first()
     if profile is None:
         raise PermissionDenied
+    if section == "collaboration-finance":
+        from apps.dashboard.specialist_collaboration_finance import render_collaboration_finance
+        return render_collaboration_finance(request, profile)
     if section == "personal-finance":
         from apps.dashboard.specialist_finance import render_finance
         return render_finance(request, profile)
