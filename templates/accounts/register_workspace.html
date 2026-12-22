@@ -3,7 +3,7 @@
 {% block auth_variant %}public-auth--profile{% endblock %}
 {% block auth_steps %}
 <div class="register-progress"><ol class="public-auth-steps" aria-label="مراحل ثبت‌نام">
-<li class="is-done"><span class="register-step-number">✓</span><span>موبایل</span></li>
+<li class="is-done"><span class="register-step-number">✓</span><span>تأیید موبایل</span></li>
 <li class="is-done"><span class="register-step-number">✓</span><span>کد پیامکی</span></li>
 <li class="is-current" aria-current="step"><span class="register-step-number">۳</span><span>نوع سالن</span></li>
 <li><span class="register-step-number">۴</span><span>اطلاعات شما</span></li>
@@ -14,13 +14,13 @@
 {% block auth_content %}
 <form method="post" action="{% url 'accounts:register_workspace' %}" class="luna-auth-phone-form">
 {% csrf_token %}
-{% if tier_error %}<p role="alert">{{ tier_error }}</p>{% endif %}
-<label style="display:flex;align-items:center;gap:12px;padding:16px;border:1px solid #cdb5ad;border-radius:12px;margin-bottom:12px;cursor:pointer">
-<input type="radio" name="workspace_tier" value="solo" required style="accent-color:#986f67">
+{% if tier_error %}{% include "accounts/partials/auth_flash.html" with message=tier_error variant="error" %}{% endif %}
+<label class="auth-workspace-option">
+<input type="radio" name="workspace_tier" value="solo" required>
 <span><strong>سالن زیبایی شخصی</strong><br><small>برای مدیریت مشتریان، نوبت‌ها و درآمد خودم</small></span>
 </label>
-<label style="display:flex;align-items:center;gap:12px;padding:16px;border:1px solid #cdb5ad;border-radius:12px;margin-bottom:16px;cursor:pointer">
-<input type="radio" name="workspace_tier" value="salon" required style="accent-color:#986f67">
+<label class="auth-workspace-option">
+<input type="radio" name="workspace_tier" value="salon" required>
 <span><strong>سالن زیبایی تیمی</strong><br><small>برای مدیریت سالن، متخصصان و کارکنان</small></span>
 </label>
 <button type="submit" class="btn-primary register-submit"><span>ادامه</span><i data-lucide="arrow-left" aria-hidden="true"></i></button>
