@@ -268,7 +268,9 @@ def reschedule_appointment(*, salon, appointment_id, start: datetime):
         raise SchedulingError("مدت نوبت معتبر نیست.")
     end = start + duration
     if staff.guest_id:
+        from apps.salons.models import Salon
         from apps.staff.guest_booking import validate_guest_booking
+        Salon.objects.select_for_update().get(pk=salon.pk)
         visit = validate_guest_booking(
             salon=salon, profile=staff, service=appointment.service,
             start=start, end=end, actor=None, source=appointment.source,
