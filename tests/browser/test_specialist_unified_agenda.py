@@ -1,0 +1,61 @@
+"""Responsive verification of the shared agenda in both workspace shells."""
+from datetime import timedelta
+
+import pytest
+from django.urls import reverse
+from django.utils import timezone
+
+from apps.accounts.models import User
+from apps.appointments.models import Appointment
+from apps.customers.models import Customer
+from apps.salons.models import SalonMembership
+from apps.services.models import Service
+from apps.staff.models import GuestProvider, SpecialistGuestLink, StaffProfile
+
+
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.parametrize("width,height", [(390, 844), (1440, 900)])
+def test_shared_agenda_in_both_workspaces(live_server, client, settings, salon, salon_b, width, height):
+    playwright = pytest.importorskip("playwright.sync_api")
+    user = User.objects.create_user(phone="+989121115599")
+    membership = SalonMembership.objects.create(salon=salon, user=user, role=SalonMembership.Role.SPECIALIST)
+    profile = StaffProfile.objects.create(salon=salon, membership=membership)
+    guest = GuestProvider.objects.create(salon=salon_b, name="همکار")
+    SpecialistGuestLink.objects.create(guest=guest, user=user,
+        salon_accepted_at=timezone.now(), specialist_accepted_at=timezone.now())
+    guest_profile = StaffProfile.objects.create(salon=salon_b, guest=guest)
+    start = timezone.localtime().replace(hour=10, minute=0, second=0, microsecond=0)
+    for index, (venue, staff) in enumerate(((salon, profile), (salon_b, guest_profile))):
+        customer = Customer.objects.create(salon=venue, full_name="مشتری برنامه " + str(index),
+            phone="+989121115598")
+        service = Service.objects.create(salon=venue, name="خدمت برنامه " + str(index),
+            duration_minutes=30, price_toman=1000)
+        Appointment.objects.create(salon=venue, staff=staff, customer=customer, service=service,
+            start_at=start+timedelta(hours=index), end_at=start+timedelta(hours=index, minutes=30),
+            status=Appointment.Status.CONFIRMED)
+    client.force_login(user)
+    session = client.session
+    session["active_salon_id"] = str(salon.pk)
+    session.save()
+
+    with playwright.sync_playwright() as p:
+        browser = p.chromium.launch()
+        try:
+            context = browser.new_context(viewport={"width": width, "height": height}, locale="fa-IR")
+            context.add_cookies([{"name": settings.SESSION_COOKIE_NAME,
+                "value": client.cookies[settings.SESSION_COOKIE_NAME].value, "url": live_server.url}])
+            page = context.new_page()
+            for url in (reverse("independent_specialist"), reverse("dashboard:specialist_workspace")):
+                page.goto(live_server.url + url)
+                agenda = page.locator('section[aria-labelledby="unified-agenda-title"]')
+                playwright.expect(agenda).to_be_visible()
+                playwright.expect(agenda.locator("strong").filter(has_text=salon_b.name).first).to_be_visible()
+                assert "مشتری برنامه 1" not in agenda.inner_text()
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), page.url
+                page.locator("#global-location").select_option(value="salon:" + str(salon.pk))
+                agenda.get_by_role("button", name="نمایش", exact=True).click()
+                playwright.expect(page.locator("#global-location")).to_have_value("salon:" + str(salon.pk))
+                playwright.expect(agenda.locator("strong").filter(has_text=salon_b.name)).to_have_count(0)
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), page.url
+        finally:
+            browser.close()
