@@ -520,3 +520,15 @@
  .luna-overview-shell .overview-panel-head p {margin-top:2px;line-height:1.4}
  .luna-overview-shell .overview-section-heading {margin-bottom:3px}
 }
+
+
+/* Short notebook viewports: preserve all five analytics panels in the
+   first fold with populated specialist rows, without hiding content. */
+@media (min-width:1360px) and (max-height:700px) {
+ .luna-overview-shell .dashboard-overview {gap:5px}
+ .luna-overview-shell .overview-analytics-grid {gap:5px}
+ .luna-overview-shell .overview-analytics-grid>.overview-panel {padding-block:5px}
+ .luna-overview-shell .overview-panel-head {margin-bottom:3px}
+ .luna-overview-shell .overview-staff-list {margin-top:4px;row-gap:3px}
+ .luna-overview-shell .overview-customer-grid {margin-top:4px}
+}
