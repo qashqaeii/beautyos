@@ -7368,3 +7368,61 @@
     animation: maison-rise 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 }
+
+
+/* BeautyOS Neutral Minimal — shared visual polish (palette-preserving)
+   Use existing theme variables in both light and dark modes. */
+@layer components {
+  :is(.premium-card, .stat-card, .finance-stat-card, .inventory-card,
+      .customer-detail-card, .customers-list-card, .commission-settle-card,
+      .inventory-form-card, .maison-panel) {
+    border-color: var(--color-border);
+    box-shadow: var(--shadow-subtle);
+    background-color: var(--color-surface-elevated, var(--color-surface));
+    background-image: none;
+  }
+
+  :is(.premium-card, .stat-card, .finance-stat-card, .inventory-card,
+      .customer-detail-card, .customers-list-card, .commission-settle-card,
+      .inventory-form-card, .maison-panel):hover {
+    box-shadow: var(--shadow-subtle);
+  }
+
+  :is(.customers-list-page__head-icon, .finance-page__head-icon,
+      .jalali-date__calendar-icon, .jalali-date__inline-trigger-icon,
+      .customer-detail-header__icon, .maison-kpi__icon) {
+    box-shadow: none;
+    background: transparent;
+    border-color: transparent;
+  }
+
+  :is(.customers-list-page__head-icon, .finance-page__head-icon,
+      .customer-detail-header__icon, .maison-kpi__icon) svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    stroke-width: 1.75;
+  }
+
+  :is(.maison-unified-header, .customer-detail-header,
+      .customers-list-page__header, .finance-page__header,
+      .inventory-page__header, .staff-timeoff-page__header) {
+    box-shadow: none;
+    border-color: var(--color-border);
+  }
+
+  :is(.input-field, .btn-primary, .customer-detail-header__btn) {
+    box-shadow: none;
+  }
+
+  :is(.input-field, .btn-primary, .customer-detail-header__btn):focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :is(.maison-reveal, .maison-kpi--motion, .maison-panel--motion,
+        .maison-hero--motion, .maison-stagger > *) {
+      animation: none;
+    }
+  }
+}
