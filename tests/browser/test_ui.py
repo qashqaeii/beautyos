@@ -198,6 +198,17 @@ def test_real_browser_layout_and_controls(live_server, client, owner_membership,
                         )
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), "horizontal page overflow"
                 assert page.locator('link[href*="phase7-ui-polish.css"]').count() == 1, "phase 7 styling missing"
+                if workspace and name in {"overview", "management"}:
+                    assert page.locator('link[href*="phase2-dashboard-unification.css"]').count() == 1, (
+                        "shared solo/team dashboard stylesheet missing"
+                    )
+                    if name == "overview":
+                        pw.expect(page.locator(".overview-kpis")).to_be_visible()
+                        assert page.locator(".dashboard-stat-grid--adaptive > *").count() > 0
+                        pw.expect(page.locator(".overview-team-day-filter")).to_be_visible()
+                    else:
+                        pw.expect(page.locator(".management-hub-grid")).to_be_visible()
+                        assert page.locator(".management-hub-panel").count() > 0
                 assert not external, f"external runtime requests {external}"
                 assert not broken, f"broken static assets {broken}"
                 assert not js_errors, f"JavaScript exceptions {js_errors}"
