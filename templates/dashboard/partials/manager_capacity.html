@@ -12,7 +12,7 @@
       {% if col.capacity.on_leave %}
       <p class="mt-1 text-xs text-ink-muted">مرخصی</p>
       {% else %}
-      <p class="mt-1 text-xs text-ink-secondary">رزرو {{ col.capacity.booked_minutes }} د · آزاد {{ col.capacity.free_minutes }} د</p>
+      <p class="mt-1 text-xs text-ink-secondary">رزرو {{ col.capacity.booked_minutes }} د · آزاد {{ col.capacity.free_minutes }} د{% if col.capacity.unavailable_minutes %} · غیرقابل رزرو {{ col.capacity.unavailable_minutes }} د{% endif %}</p>
       {% if col.capacity.first_slot %}
       <p class="text-[11px] text-ink-muted">اولین وقت: {{ col.capacity.first_slot|time:"H:i" }}</p>
       {% endif %}
