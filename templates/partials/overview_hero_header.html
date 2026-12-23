@@ -3,6 +3,6 @@
   {% include "partials/salon_header_art.html" with art="images/HEADER/BeautyOS-Dashboard-Headers/salon-overview-art.webp" %}
   <div class="dash-page-header__copy">
     <h1 class="dash-page-header__title"><i data-lucide="layout-dashboard" aria-hidden="true"></i>{% if solo_workspace %}میز کار من{% else %}نمای کلی سالن{% endif %}</h1>
-    <p class="dash-page-header__subtitle">{% if solo_workspace %}<bdi>{{ day_jalali|persian_digits }}</bdi> · خلاصه عملکرد و وضعیت سالن{% else %}<bdi>{{ day_jalali|persian_digits }}</bdi> · خلاصه عملکرد و وضعیت سالن{% endif %}</p>
+    <p class="dash-page-header__subtitle"><bdi>{{ day_jalali|persian_digits }}</bdi> · خلاصه عملکرد و وضعیت سالن</p>
   </div>
 </header>
