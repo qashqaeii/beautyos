@@ -7584,3 +7584,76 @@
     box-shadow: none;
   }
 }
+
+
+/* Neutral Minimal phase 4 — booking, calendar and mobile */
+@layer components {
+  :is(.appt-booking-card, .dashboard-specialist-card,
+      .specialists-list, .appt-cal-toolbar) {
+    background: var(--color-surface-elevated);
+    background-image: none;
+    border-color: var(--color-border);
+    box-shadow: var(--shadow-subtle);
+    border-radius: 0.875rem;
+  }
+
+  .appt-booking-section {
+    border-color: var(--color-divider);
+  }
+
+  .appt-cal-toolbar__title,
+  .appt-booking-section__title {
+    color: var(--color-text-heading);
+  }
+
+  :is(.jalali-date__popover, .jalali-date__popover--portal,
+      .jalali-calendar-popover, .jalali-date-popover) {
+    background: var(--color-surface-elevated);
+    border-color: var(--color-border);
+    box-shadow: var(--shadow-card);
+  }
+
+  .jalali-date__day--selected {
+    background: var(--color-primary);
+    color: var(--color-primary-foreground);
+  }
+
+  .jalali-date__day:hover:not(:disabled):not(.jalali-date__day--selected) {
+    background: var(--color-surface-muted);
+  }
+
+  .jalali-date__day:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 1px;
+  }
+
+  :is(.jalali-date__calendar-icon, .jalali-date__nav-icon,
+      .jalali-date__inline-trigger-icon) svg {
+    width: 1rem;
+    height: 1rem;
+    stroke-width: 1.75;
+  }
+
+  .maison-mobile-bar__link svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    stroke-width: 1.75;
+  }
+
+  .maison-mobile-bar__fab {
+    box-shadow: none;
+    border-color: var(--color-surface-elevated);
+    border-radius: 0.875rem;
+  }
+
+  @media (max-width: 639px) {
+    .appt-booking-card,
+    .dashboard-specialist-card {
+      border-radius: 0.75rem;
+      box-shadow: none;
+    }
+    .appt-cal-toolbar {
+      border-radius: 0.75rem;
+    }
+  }
+}
