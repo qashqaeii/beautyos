@@ -34,3 +34,25 @@
 
 @media(min-width:851px) and (max-width:1150px){.sh-days{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:340px){.sh-days{grid-template-columns:1fr}}
+
+/* Final weekly-hours polish: stable cards and readable time ranges. */
+.sh-days{align-items:stretch}
+.sh-day{box-sizing:border-box;min-width:0;overflow-wrap:anywhere}
+.sh-day-header{line-height:1.5}
+.sh-day-times{min-width:0}
+.sh-day-times>div{min-width:0}
+.sh-day-times bdi{font-variant-numeric:tabular-nums}
+.sh-day-duration{margin-top:auto}
+.sh-leave-row{min-height:56px}
+.sh-leave-row>*{min-width:0}
+.sh-leave-row :is(a,button){min-height:44px;min-width:44px}
+.sh-schedule :is(a,button,input,select):focus-visible{outline:2px solid var(--color-primary,#986f68);outline-offset:2px}
+@media(max-width:500px){
+ .sh-day{padding:12px 10px}
+ .sh-day-times bdi{font-size:14px}
+ .sh-leave-row{gap:8px}
+}
+@media(max-width:360px){
+ .sh-day-times{grid-template-columns:minmax(0,1fr)}
+ .sh-day-times bdi{font-size:16px}
+}
