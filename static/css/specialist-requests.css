@@ -89,3 +89,34 @@
 .sr-calendar-time input{width:100%;min-width:0;min-height:40px;border:1px solid #d6afa3;border-radius:8px;background:#fffdfa;text-align:center;padding:5px}
 .sr-calendar-clear{min-height:40px;padding:5px 9px;border-radius:8px;background:#f6e8e3;color:#79564a;font-size:11px}
 @media(max-width:600px){.sr-dialog{inset:0;margin:auto;width:calc(100% - 20px);max-width:560px;max-height:90dvh;border-radius:16px}.sr-dialog-form{max-height:90dvh}.sr-date-card{padding:9px}.sr-dialog-foot>*{min-height:44px}}
+
+/* Final modal polish: consistent header/footer, form focus and small-screen safety. */
+.sr-dialog{box-sizing:border-box;max-width:calc(100vw - 20px)}
+.sr-dialog-form{width:100%;min-width:0;overflow:visible}
+.sr-dialog-head{min-height:64px;padding:12px 16px;gap:12px}
+.sr-dialog-head>div{min-width:0}
+.sr-dialog-head h2{margin:0;line-height:1.5;overflow-wrap:anywhere}
+.sr-dialog-head p{line-height:1.6}
+.sr-dialog-body{gap:12px;scrollbar-gutter:stable}
+.sr-dialog-foot{gap:8px;padding:12px 16px}
+.sr-dialog-foot :is(button,a){display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:0}
+.sr-close{flex:none;min-width:44px;min-height:44px}
+.sr-field label{line-height:1.6}
+.sr-field :is(input:not([type="hidden"]),select,textarea){max-width:100%;box-sizing:border-box}
+.sr-field :is(input,select,textarea):focus-visible,
+.sr-dialog :is(button,a,summary):focus-visible{outline:2px solid var(--color-primary,#986f68);outline-offset:2px}
+.sr-dialog .errorlist{margin:6px 0 0;line-height:1.7;overflow-wrap:anywhere}
+.sr-dialog .sr-date-card .jalali-date__control:focus-within{outline:2px solid var(--color-primary,#986f68);outline-offset:2px}
+@media(max-width:600px){
+ .sr-dialog{width:calc(100% - 20px);max-width:560px;max-height:calc(100dvh - 24px)}
+ .sr-dialog-form{max-height:calc(100dvh - 24px)}
+ .sr-dialog-head{padding:10px 12px}
+ .sr-dialog-body{padding:12px;scrollbar-gutter:auto}
+ .sr-dialog-foot{padding:10px 12px calc(12px + env(safe-area-inset-bottom,0px))}
+ .sr-dialog-foot>*{flex:1 1 0}
+}
+@media(max-width:360px){
+ .sr-dialog-head h2{font-size:16px}
+ .sr-dialog-foot{flex-wrap:wrap}
+ .sr-dialog-foot>*{flex:1 1 100%}
+}
