@@ -4,20 +4,21 @@
 {% block page_title %}محل‌های فعالیت من{% endblock %}
 {% block page_subtitle %}مدیریت محل‌های شخصی و همکاری‌های رسمی{% endblock %}
 {% block content %}
-<div class="grid gap-4">
-<section class="maison-panel p-4">
+<div class="ua-locations">
+{% if error %}<p class="ua-error ua-wide" role="alert">{{ error }}</p>{% endif %}
+<section class="maison-panel ua-panel ua-wide">
 <h2 class="font-semibold">همکاری‌های سالن</h2>
-<div class="flex flex-wrap gap-2 py-3" aria-label="خلاصه همکاری‌ها">
-  <span class="rounded-full border px-3 py-1 text-sm">عضویت رسمی: {{ collaboration_counts.official }}</span>
-  <span class="rounded-full border px-3 py-1 text-sm">همکاری مهمان فعال: {{ collaboration_counts.guest_active }}</span>
-  {% if collaboration_counts.guest_pending %}<span class="rounded-full border px-3 py-1 text-sm">دعوت در انتظار پاسخ: {{ collaboration_counts.guest_pending }}</span>{% endif %}
+<div class="ua-metrics" aria-label="خلاصه همکاری‌ها">
+  <span class="ua-metric">عضویت رسمی: {{ collaboration_counts.official }}</span>
+  <span class="ua-metric">همکاری مهمان فعال: {{ collaboration_counts.guest_active }}</span>
+  {% if collaboration_counts.guest_pending %}<span class="ua-metric">دعوت در انتظار پاسخ: {{ collaboration_counts.guest_pending }}</span>{% endif %}
 </div>
-{% for member in memberships %}<div class="flex flex-wrap items-center justify-between gap-3 py-3"><span>{{ member.salon.name }}</span><span class="text-sm text-ink-muted">عضویت فعال</span></div>{% empty %}<p class="text-sm text-ink-muted">همکاری رسمی ثبت نشده است.</p>{% endfor %}
-{% for link in links %}<div class="flex flex-wrap items-center justify-between gap-3 py-3"><span>{{ link.guest.salon.name }} · همکاری مهمان</span>{% if link.is_confirmed %}<div class="flex flex-wrap items-center gap-2"><span class="text-sm text-ink-muted">تأیید شده</span><form method="post" onsubmit="return confirm('آیا از پایان این همکاری مطمئن هستید؟ همکاری فقط در صورت نداشتن نوبت فعال آینده پایان می‌یابد.')">{% csrf_token %}<input type="hidden" name="link_id" value="{{ link.pk }}"><button class="btn-secondary" name="action" value="end_guest">پایان همکاری</button></form></div>{% else %}<form method="post">{% csrf_token %}<input type="hidden" name="link_id" value="{{ link.pk }}"><button class="btn-primary" name="action" value="accept" aria-label="پذیرش دعوت همکاری مهمان در {{ link.guest.salon.name }}">پذیرش همکاری</button><button class="btn-secondary" name="action" value="decline" aria-label="رد دعوت همکاری مهمان در {{ link.guest.salon.name }}">رد دعوت</button></form>{% endif %}</div>{% endfor %}
+{% for member in memberships %}<div class="ua-row"><span>{{ member.salon.name }}</span><span class="text-sm text-ink-muted">عضویت فعال</span></div>{% empty %}<p class="text-sm text-ink-muted">همکاری رسمی ثبت نشده است.</p>{% endfor %}
+{% for link in links %}<div class="ua-row"><span>{{ link.guest.salon.name }} · همکاری مهمان</span>{% if link.is_confirmed %}<div class="flex flex-wrap items-center gap-2"><span class="text-sm text-ink-muted">تأیید شده</span><form method="post" onsubmit="return confirm('آیا از پایان این همکاری مطمئن هستید؟ همکاری فقط در صورت نداشتن نوبت فعال آینده پایان می‌یابد.')">{% csrf_token %}<input type="hidden" name="link_id" value="{{ link.pk }}"><button class="btn-secondary" name="action" value="end_guest">پایان همکاری</button></form></div>{% else %}<form method="post">{% csrf_token %}<input type="hidden" name="link_id" value="{{ link.pk }}"><button class="btn-primary" name="action" value="accept" aria-label="پذیرش دعوت همکاری مهمان در {{ link.guest.salon.name }}">پذیرش همکاری</button><button class="btn-secondary" name="action" value="decline" aria-label="رد دعوت همکاری مهمان در {{ link.guest.salon.name }}">رد دعوت</button></form>{% endif %}</div>{% endfor %}
 </section>
-<section class="maison-panel p-4">
+<section class="maison-panel ua-panel ua-wide">
 <h2 class="font-semibold">برنامه حضور در محل‌های همکاری</h2>
-<div class="grid gap-3 mt-3">
+<div class="ua-columns">
 {% for member in memberships %}
   <article class="rounded-lg border p-3">
     <strong>{{ member.salon.name }}</strong>
@@ -43,22 +44,22 @@
 </div>
 <p class="text-sm text-ink-muted mt-3">این بخش ساعات ثبت‌شده را نشان می‌دهد؛ ظرفیت نوبت با توجه به مرخصی، تعطیلی، نوبت‌های دیگر و رفت‌وآمد محاسبه می‌شود.</p>
 </section>
-<section class="maison-panel p-4">
+<section class="maison-panel ua-panel">
 <h2 class="font-semibold">زمان رفت‌وآمد</h2>
-<form method="post" class="space-y-3 mt-3">{% csrf_token %}
+<form method="post" class="ua-form">{% csrf_token %}
   {{ travel_form.as_p }}
   <p class="text-sm text-ink-muted">برای رزرو جدید یا جابه‌جایی نوبت، بین دو محل متفاوت این فاصله رعایت می‌شود. زمان بیشتر ثبت‌شده برای محل شخصی اولویت دارد. نوبت‌های قبلی خودکار تغییر نمی‌کنند.</p>
   <button class="btn-primary" name="action" value="save_travel">ذخیره زمان رفت‌وآمد</button>
 </form>
 </section>
-<section class="maison-panel p-4">
+<section class="maison-panel ua-panel">
 <h2 class="font-semibold">محل‌های شخصی</h2>
-{% for location in locations %}<div class="flex flex-wrap items-center justify-between gap-3 py-3"><div><strong>{{ location.name }}</strong><p class="text-sm text-ink-muted">{{ location.get_kind_display }}{% if location.address %} · {{ location.address }}{% endif %}{% if location.travel_minutes %} · {{ location.travel_minutes|fa_num }} دقیقه رفت‌وآمد{% endif %}</p></div><div class="flex gap-2"><a class="btn-secondary" href="?edit={{ location.pk }}">ویرایش</a><form method="post">{% csrf_token %}<input type="hidden" name="location_id" value="{{ location.pk }}"><button class="btn-secondary" name="action" value="deactivate">غیرفعال‌سازی</button></form></div></div>{% empty %}<p class="text-sm text-ink-muted">هنوز محل شخصی ثبت نشده است.</p>{% endfor %}
+{% for location in locations %}<div class="ua-row"><div><strong>{{ location.name }}</strong><p class="text-sm text-ink-muted">{{ location.get_kind_display }}{% if location.address %} · {{ location.address }}{% endif %}{% if location.travel_minutes %} · {{ location.travel_minutes|fa_num }} دقیقه رفت‌وآمد{% endif %}</p></div><div class="ua-actions"><a class="btn-secondary" href="?edit={{ location.pk }}">ویرایش</a><form method="post">{% csrf_token %}<input type="hidden" name="location_id" value="{{ location.pk }}"><button class="btn-secondary" name="action" value="deactivate">غیرفعال‌سازی</button></form></div></div>{% empty %}<p class="text-sm text-ink-muted">هنوز محل شخصی ثبت نشده است.</p>{% endfor %}
 </section>
-<section class="maison-panel p-4">
+<section class="maison-panel ua-panel">
 <h2 class="font-semibold">{% if editing %}ویرایش محل فعالیت{% else %}افزودن محل فعالیت{% endif %}</h2>
-{% if error %}<p role="alert">{{ error }}</p>{% endif %}
-<form method="post" class="space-y-3">{% csrf_token %}{% if editing %}<input type="hidden" name="location_id" value="{{ editing.pk }}">{% endif %}{{ form.as_p }}<button class="btn-primary" name="action" value="save">ذخیره</button>{% if editing %}<a class="btn-secondary" href="{% if profile %}{% url 'dashboard:specialist_section' section='locations' %}{% else %}{% url 'independent_specialist_section' section='locations' %}{% endif %}">انصراف</a>{% endif %}</form>
+
+<form method="post" class="ua-form">{% csrf_token %}{% if editing %}<input type="hidden" name="location_id" value="{{ editing.pk }}">{% endif %}{{ form.as_p }}<button class="btn-primary" name="action" value="save">ذخیره</button>{% if editing %}<a class="btn-secondary" href="{% if profile %}{% url 'dashboard:specialist_section' section='locations' %}{% else %}{% url 'independent_specialist_section' section='locations' %}{% endif %}">انصراف</a>{% endif %}</form>
 </section>
 </div>
 {% endblock %}

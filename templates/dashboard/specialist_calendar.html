@@ -4,37 +4,50 @@
 {% block page_title %}تقویم یکپارچه{% endblock %}
 {% block page_subtitle %}برنامه روزانه تمام همکاری‌ها و زمان‌های شخصی{% endblock %}
 {% block content %}
-<div class="grid gap-4">
-<section class="maison-panel p-4">
-<div class="flex justify-between items-center gap-2"><h2 class="font-semibold">برنامه روزانه</h2><a class="btn-primary" href="?day={{ day|date:'Y-m-d' }}&amp;book=1">ثبت نوبت شخصی</a></div>
-<nav class="flex flex-wrap items-center justify-between gap-2" aria-label="انتخاب روز">
-  <a class="btn-secondary" href="?day={{ previous|date:'Y-m-d' }}{% if booking_open %}&amp;book=1{% endif %}{% if selected_location %}&amp;location={{ selected_location|urlencode }}{% endif %}">روز قبل</a>
+<div class="ua-board">
+<section class="maison-panel ua-panel">
+<div class="ua-head"><h2 class="font-semibold">برنامه روزانه</h2><div class="ua-actions">
+  <a class="btn-primary" data-ua-dialog-open="ua-book" href="?day={{ day|date:'Y-m-d' }}&amp;book=1{% if selected_location %}&amp;location={{ selected_location|urlencode }}{% endif %}">ثبت نوبت شخصی</a>
+  <a class="btn-secondary" data-ua-dialog-open="ua-block" href="?day={{ day|date:'Y-m-d' }}&amp;block=1{% if selected_location %}&amp;location={{ selected_location|urlencode }}{% endif %}">مسدود کردن زمان</a>
+</div></div>
+{% if error and not booking_open and not block_open %}<p class="ua-error" role="alert">{{ error }}</p>{% endif %}
+<nav class="ua-date-nav" aria-label="انتخاب روز">
+  <a class="btn-secondary" href="?day={{ previous|date:'Y-m-d' }}{% if selected_location %}&amp;location={{ selected_location|urlencode }}{% endif %}">روز قبل</a>
   <form method="get" class="min-w-0" aria-label="انتخاب تاریخ از تقویم شمسی">
-    {% if booking_open %}<input type="hidden" name="book" value="1">{% endif %}
+    
     {% if selected_location %}<input type="hidden" name="location" value="{{ selected_location }}">{% endif %}
     {% include "partials/jalali_day_field.html" with iso_day=day|date:'Y-m-d' fallback_jalali=day|fa_jalali %}
   </form>
-  <a class="btn-secondary" href="?day={{ next|date:'Y-m-d' }}{% if booking_open %}&amp;book=1{% endif %}{% if selected_location %}&amp;location={{ selected_location|urlencode }}{% endif %}">روز بعد</a>
+  <a class="btn-secondary" href="?day={{ next|date:'Y-m-d' }}{% if selected_location %}&amp;location={{ selected_location|urlencode }}{% endif %}">روز بعد</a>
 </nav>
-<form method="get" class="flex flex-wrap items-center gap-2 my-2" aria-label="فیلتر محل فعالیت">
+<form method="get" class="ua-filter" aria-label="فیلتر محل فعالیت">
   <input type="hidden" name="day" value="{{ day|date:'Y-m-d' }}">
-  {% if booking_open %}<input type="hidden" name="book" value="1">{% endif %}
+  
   <label for="calendar-location">محل فعالیت</label>
   <select class="input-field min-w-0" name="location" id="calendar-location"><option value="">همه محل‌ها</option>{% for location in location_options %}<option value="{{ location.key }}" {% if location.key == selected_location %}selected{% endif %}>{{ location.label }}</option>{% endfor %}</select>
   <button class="btn-secondary" type="submit">نمایش</button>
 </form>
-<div class="flex flex-wrap gap-2 py-3" aria-label="خلاصه برنامه روز">
-  <span class="rounded-full border px-3 py-1 text-sm">نوبت‌های سالن: {{ counts.salon|fa_num }}</span>
-  <span class="rounded-full border px-3 py-1 text-sm">نوبت شخصی: {{ counts.personal|fa_num }}</span>
-  <span class="rounded-full border px-3 py-1 text-sm">زمان مسدود: {{ counts.blocked|fa_num }}</span>
-  <span class="rounded-full border px-3 py-1 text-sm">حضور مهمان: {{ counts.presence|fa_num }}</span>
-  <span class="rounded-full border px-3 py-1 text-sm">مرخصی: {{ counts.leave|fa_num }}</span>
+<div class="ua-metrics ua-calendar-metrics" aria-label="خلاصه برنامه روز">
+  <span class="ua-metric">نوبت‌های سالن: {{ counts.salon|fa_num }}</span>
+  <span class="ua-metric">نوبت شخصی: {{ counts.personal|fa_num }}</span>
+  <span class="ua-metric">زمان مسدود: {{ counts.blocked|fa_num }}</span>
+  <span class="ua-metric">حضور مهمان: {{ counts.presence|fa_num }}</span>
+  <span class="ua-metric">مرخصی: {{ counts.leave|fa_num }}</span>
 </div>
 {% for row in rows %}
-<div class="flex flex-wrap items-center justify-between gap-3 py-3 border-b"><div><span class="text-xs text-ink-muted">{{ row.label }}{% if row.collaboration %} · {{ row.collaboration }}{% endif %}</span><strong class="block">{{ row.title }}</strong><p class="text-sm text-ink-muted">{{ row.start|fa_jalali_datetime }} — {{ row.end|fa_jalali_datetime }}</p></div>{% if row.appointment_id %}<div><span>{{ row.status }}</span><form method="post">{% csrf_token %}<input type="hidden" name="appointment_id" value="{{ row.appointment_id }}"><button class="btn-secondary" name="action" value="cancel">لغو نوبت</button></form></div>{% elif row.block_id %}<form method="post">{% csrf_token %}<input type="hidden" name="block_id" value="{{ row.block_id }}"><button class="btn-secondary" name="action" value="remove">آزاد کردن زمان</button></form>{% else %}<span>{{ row.status }}</span>{% endif %}</div>
+<div class="ua-row" data-kind="{{ row.kind }}"><div class="ua-row-copy"><span class="text-xs text-ink-muted">{{ row.label }}{% if row.collaboration %} · {{ row.collaboration }}{% endif %}</span><strong class="block">{{ row.title }}</strong><p class="text-sm text-ink-muted">{{ row.start|fa_jalali_datetime }} — {{ row.end|fa_jalali_datetime }}</p></div>{% if row.appointment_id %}<div><span>{{ row.status }}</span><form method="post">{% csrf_token %}<input type="hidden" name="appointment_id" value="{{ row.appointment_id }}"><button class="btn-secondary" name="action" value="cancel">لغو نوبت</button></form></div>{% elif row.block_id %}<form method="post">{% csrf_token %}<input type="hidden" name="block_id" value="{{ row.block_id }}"><button class="btn-secondary" name="action" value="remove">آزاد کردن زمان</button></form>{% else %}<span>{{ row.status }}</span>{% endif %}</div>
 {% empty %}<p class="py-4 text-sm text-ink-muted">برنامه‌ای برای این روز ثبت نشده است.</p>{% endfor %}
 </section>
-{% if booking_open %}<section class="maison-panel p-4"><div class="flex justify-between items-center"><h2 class="font-semibold">ثبت نوبت شخصی</h2><a class="btn-secondary" href="?day={{ day|date:'Y-m-d' }}">انصراف</a></div>{% if error %}<p role="alert">{{ error }}</p>{% endif %}<form method="post" class="space-y-3">{% csrf_token %}{{ booking_form.as_p }}<button class="btn-primary" name="action" value="book">ثبت نوبت</button></form></section>{% endif %}
-<section class="maison-panel p-4"><h2 class="font-semibold">مسدود کردن زمان شخصی</h2><p class="text-sm text-ink-muted">جزئیات یادداشت فقط برای شما قابل مشاهده است.</p>{% if error and not booking_open %}<p role="alert">{{ error }}</p>{% endif %}<form method="post" class="space-y-3">{% csrf_token %}{{ form.as_p }}<button class="btn-primary" name="action" value="block">مسدود کردن زمان</button></form></section>
+<dialog id="ua-book" class="ua-dialog" aria-labelledby="ua-book-title" {% if booking_open %}open data-ua-autoopen{% endif %}>
+  <div class="ua-head"><h2 id="ua-book-title">ثبت نوبت شخصی</h2><a class="btn-secondary" data-ua-dialog-close href="?day={{ day|date:'Y-m-d' }}{% if selected_location %}&amp;location={{ selected_location|urlencode }}{% endif %}">انصراف</a></div>
+  {% if error and booking_open %}<p class="ua-error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" class="ua-form">{% csrf_token %}{{ booking_form.as_p }}<button class="btn-primary" name="action" value="book">ثبت نوبت</button></form>
+</dialog>
+<dialog id="ua-block" class="ua-dialog" aria-labelledby="ua-block-title" {% if block_open %}open data-ua-autoopen{% endif %}>
+  <div class="ua-head"><h2 id="ua-block-title">مسدود کردن زمان شخصی</h2><a class="btn-secondary" data-ua-dialog-close href="?day={{ day|date:'Y-m-d' }}{% if selected_location %}&amp;location={{ selected_location|urlencode }}{% endif %}">انصراف</a></div>
+  <p class="text-sm text-ink-muted">جزئیات یادداشت فقط برای شما قابل مشاهده است.</p>
+  {% if error and block_open %}<p class="ua-error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" class="ua-form">{% csrf_token %}{{ form.as_p }}<button class="btn-primary" name="action" value="block">مسدود کردن زمان</button></form>
+</dialog>
 </div>
 {% endblock %}
