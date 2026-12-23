@@ -2,16 +2,14 @@
 {% load format_tags %}
 {% block title %}میزکار مستقل متخصص{% endblock %}
 {% block page_title %}میزکار مستقل متخصص{% endblock %}
-{% block page_subtitle %}برنامه امروز و عملکرد فعالیت شخصی{% endblock %}
+{% block page_subtitle %}برنامه تمام همکاری‌ها و فعالیت شخصی{% endblock %}
 {% block content %}
 <div class="grid gap-4">
-<section class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-<div class="maison-panel p-4"><small>نوبت‌های امروز</small><p class="font-semibold">{{ today_count|fa_num }}</p></div>
+{% include "dashboard/partials/specialist_global_overview.html" %}
+<section class="grid gap-3 sm:grid-cols-3" aria-label="فعالیت شخصی">
 <div class="maison-panel p-4"><small>محل‌های شخصی</small><p class="font-semibold">{{ location_count|fa_num }}</p></div>
 <div class="maison-panel p-4"><small>مشتریان شخصی</small><p class="font-semibold">{{ customer_count|fa_num }}</p></div>
 <div class="maison-panel p-4"><small>دریافتی شخصی</small><p class="font-semibold">{{ received|fa_money }} تومان</p></div>
 </section>
-<section class="maison-panel p-4"><div class="flex justify-between gap-2"><h2 class="font-semibold">برنامه امروز</h2><a class="btn-secondary" href="{% url 'independent_specialist_section' section='calendar' %}">مشاهده تقویم</a></div>
-{% for item in schedule %}<div class="flex flex-wrap justify-between gap-2 py-3 border-b"><div><strong>{{ item.title }}</strong><p class="text-sm text-ink-muted">{{ item.subtitle }}</p></div><time>{{ item.start|fa_jalali_datetime }}</time></div>{% empty %}<p class="text-sm text-ink-muted">برای امروز نوبتی ثبت نشده است.</p>{% endfor %}</section>
 </div>
 {% endblock %}

@@ -6,12 +6,10 @@ from django.http import HttpResponseNotAllowed
 from django.shortcuts import redirect, render
 from django.utils import timezone
 
-from apps.appointments.models import Appointment
 from apps.dashboard.role_services import day_bounds
 from apps.staff.busy_time import create_busy_time, remove_busy_time
-from django.db.models import Q
-from apps.staff.models import StaffProfile
-from apps.staff.models import SpecialistBusyTime, SpecialistCustomer, SpecialistService, SpecialistLocation, SpecialistPersonalAppointment
+from apps.staff.models import SpecialistCustomer, SpecialistService, SpecialistLocation
+from apps.dashboard.specialist_agenda import agenda_scope, agenda_rows, agenda_counts
 from apps.staff import personal_booking
 
 
@@ -79,39 +77,10 @@ def render_calendar(request, profile):
         except ValidationError as exc:
             error = " ".join(exc.messages)
     start, end = day_bounds(day)
-    # Scope by the authenticated actor, not only the currently selected salon
-    # profile. Inactive or revoked affiliations must not leak tenant schedules.
-    owned_profiles = StaffProfile.objects.filter(
-        is_active=True, is_deleted=False, salon__is_active=True,
-    ).filter(
-        Q(membership__user=request.user, membership__is_active=True) |
-        Q(
-            guest__is_active=True,
-            guest__specialist_link__user=request.user,
-            guest__specialist_link__specialist_accepted_at__isnull=False,
-            guest__specialist_link__salon_accepted_at__isnull=False,
-            guest__specialist_link__revoked_at__isnull=True,
-        )
-    ).values("pk")
-    appointments = Appointment.objects.filter(
-        staff_id__in=owned_profiles, start_at__lt=end, end_at__gt=start,
-        status__in=[Appointment.Status.PENDING, Appointment.Status.CONFIRMED, Appointment.Status.CHECKED_IN, Appointment.Status.COMPLETED],
-    ).select_related("salon").order_by("start_at", "pk")
-    # Salon appointments expose only the salon name and status in the
-    # specialist-wide view, never cross-tenant customer or service data.
-    rows = [
-        {"start": a.start_at, "end": a.end_at, "title": a.salon.name,
-         "status": a.get_status_display(), "kind": "salon"}
-        for a in appointments
-    ]
-    personal = SpecialistPersonalAppointment.objects.filter(user=request.user, is_cancelled=False, start_at__lt=end, end_at__gt=start).select_related("customer", "service", "location")
-    for a in personal:
-        rows.append({"start": a.start_at, "end": a.end_at, "title": a.customer.full_name, "status": a.service.name + " · " + a.location.name, "appointment_id": a.pk, "kind": "personal"})
-    for b in SpecialistBusyTime.objects.filter(user=request.user, start_at__lt=end, end_at__gt=start, specialistpersonalappointment__isnull=True):
-        rows.append({"start": b.start_at, "end": b.end_at, "title": b.note or "زمان شخصی", "block_id": b.pk, "kind": "blocked"})
-    rows.sort(key=lambda row: row["start"])
-    counts = {kind: sum(row["kind"] == kind for row in rows) for kind in ("salon", "personal", "blocked")}
+    scope = agenda_scope(request.user, request.GET.get("location", ""))
+    rows = agenda_rows(request.user, start, end, scope)
+    counts = agenda_counts(rows)
     return render(request, "dashboard/specialist_calendar.html", {
         "specialist_layout": "layouts/independent_specialist.html" if profile is None else "layouts/app_shell.html", "profile": profile, "day": day, "previous": day-timedelta(days=1), "next": day+timedelta(days=1),
-        "rows": rows, "counts": counts, "form": form, "error": error, "booking_form": booking_form, "booking_open": booking_open,
+        "rows": rows, "counts": counts, "location_options": scope["options"], "selected_location": scope["selected"], "form": form, "error": error, "booking_form": booking_form, "booking_open": booking_open,
     })
