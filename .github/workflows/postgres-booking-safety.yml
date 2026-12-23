@@ -1,0 +1,85 @@
+name: BeautyOS PostgreSQL booking safety
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/appointments/**'
+      - 'apps/staff/**'
+      - 'apps/dashboard/**'
+      - 'tests/test_multi_salon_guest_safety.py'
+      - 'tests/test_specialist_travel_policy.py'
+      - 'tests/test_specialist_unified_agenda.py'
+      - 'requirements/**'
+      - 'config/settings/**'
+      - '.github/workflows/postgres-booking-safety.yml'
+  pull_request:
+    paths:
+      - 'apps/appointments/**'
+      - 'apps/staff/**'
+      - 'apps/dashboard/**'
+      - 'tests/test_multi_salon_guest_safety.py'
+      - 'tests/test_specialist_travel_policy.py'
+      - 'tests/test_specialist_unified_agenda.py'
+      - 'requirements/**'
+      - 'config/settings/**'
+      - '.github/workflows/postgres-booking-safety.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  postgres-booking-safety:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: beautyos_test
+          POSTGRES_PASSWORD: beautyos_ci_only
+          POSTGRES_DB: beautyos_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U beautyos_test -d beautyos_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://beautyos_test:beautyos_ci_only@127.0.0.1:5432/beautyos_ci
+      SECRET_KEY: ci-only-not-for-production
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements/base.txt
+            requirements/dev.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements/dev.txt
+      - name: Confirm isolated PostgreSQL connection
+        run: |
+          python - <<'PY'
+          import os
+          from urllib.parse import urlparse
+          url = urlparse(os.environ["DATABASE_URL"])
+          assert url.scheme in ("postgres", "postgresql")
+          assert url.hostname == "127.0.0.1"
+          assert url.path == "/beautyos_ci"
+          print("CI PostgreSQL connection verified")
+          PY
+      - name: Django system checks and migration consistency
+        run: |
+          python manage.py check
+          python manage.py makemigrations --check --dry-run
+      - name: Verify booking safety and row locking on PostgreSQL
+        run: |
+          python -m pytest -o addopts="-q" -v -rs \
+            tests/test_multi_salon_guest_safety.py \
+            tests/test_specialist_travel_policy.py \
+            tests/test_specialist_unified_agenda.py
