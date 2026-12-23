@@ -73,6 +73,7 @@ jobs:
           pip install playwright==1.51.0
           python -m playwright install --with-deps chromium
       - name: Real browser responsive and offline-CDN regression
+        timeout-minutes: 25
         run: pytest tests/browser -rs --reuse-db --junitxml=browser-report.xml -v --durations=20
       - uses: actions/upload-artifact@v6
         if: always()
