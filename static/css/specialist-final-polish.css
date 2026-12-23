@@ -81,3 +81,28 @@ body.theme-app .specialist-shell>.maison-main{padding-bottom:calc(96px + env(saf
 @media(min-width:1024px){.specialist-shell .maison-unified-header{min-height:88px}.specialist-shell .sa-table td{height:46px}.specialist-shell .sw-chart{height:98px}}
 @media(prefers-reduced-motion:reduce){.specialist-shell *, .specialist-shell *::before,.specialist-shell *::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 }
+
+/* Final cross-page consistency pass: prevent narrow-screen overflow and align overlays. */
+@media screen {
+.specialist-shell{min-width:0}
+.specialist-shell :is(.maison-content,.sa-board,.sw-board,.st-board,.sr-grid,.sf-charts,.ss-grid){min-width:0}
+.specialist-shell :is(.sa-filters,.st-toolbar,.sf-period)>*{min-width:0}
+.specialist-shell :is(.sa-panel,.sw-board .maison-panel,.st-board .maison-panel,.sr-grid .maison-panel){box-sizing:border-box;max-width:100%}
+.specialist-shell :is(.st-dialog,.sr-dialog,.sc-dialog){box-sizing:border-box}
+.specialist-shell :is(.st-dialog,.sr-dialog,.sc-dialog) :is(button,a,summary):focus-visible{outline:2px solid var(--sp-primary);outline-offset:2px}
+.specialist-shell :is(.st-modal-body,.sr-dialog-body,.sc-dialog-body){overflow-wrap:anywhere}
+@media(max-width:650px){
+ .specialist-shell .sc-dialog{width:calc(100% - 20px);max-width:560px;max-height:calc(100dvh - 24px);inset:0;margin:auto;border-radius:16px}
+ .specialist-shell .sc-dialog>header{border-radius:16px 16px 0 0}
+ .specialist-shell .sc-dialog>footer{border-radius:0 0 16px 16px}
+ .specialist-shell .sa-table tr:not(.sa-empty):not(thead tr){grid-template-columns:minmax(0,1fr)}
+ .specialist-shell .sa-table td,.specialist-shell .sa-table td:first-child{grid-column:1}
+ .specialist-shell .sa-table td:last-child:has(.sa-eye){grid-column:1}
+}
+@media(max-width:380px){
+ .specialist-shell :is(.sa-filters,.sa-filters.sc-filters,.sa-filters.ss-filters,.sa-filters.sf-filters,.st-toolbar){grid-template-columns:minmax(0,1fr)}
+ .specialist-shell :is(.sa-search,.st-search){grid-column:1}
+ .specialist-shell .sh-days{grid-template-columns:minmax(0,1fr)}
+ .specialist-shell .sf-detail-grid{grid-template-columns:minmax(0,1fr)}
+}
+}
