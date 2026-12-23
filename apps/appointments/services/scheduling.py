@@ -8,7 +8,7 @@ from django.utils import timezone
 
 from apps.appointments.models import Appointment
 from apps.staff.models import SpecialistBusyTime, StaffProfile, StaffTimeOff, StaffWorkHours
-from apps.salons.models import SalonWorkHours
+from apps.salons.models import Salon, SalonWorkHours
 from apps.staff.identity import specialist_profile_ids, specialist_user_id
 
 
@@ -76,6 +76,21 @@ def has_overlap(salon, staff_id, start: datetime, end: datetime, exclude_id=None
     ).exists())
 
 
+def _lock_booking_identity(salon, staff):
+    """Serialize identity changes and guest bookings in user -> salon order.
+
+    If consent changed while acquiring locks, fail closed; never acquire a
+    new user lock after a salon lock (that can deadlock against acceptance).
+    """
+    user_id = specialist_user_id(staff)
+    if user_id is not None:
+        get_user_model().objects.select_for_update().get(pk=user_id)
+    if staff.guest_id:
+        Salon.objects.select_for_update().get(pk=salon.pk)
+        if specialist_user_id(staff) != user_id:
+            raise SchedulingError("وضعیت همکاری متخصص تغییر کرده است؛ دوباره تلاش کنید.")
+
+
 @transaction.atomic
 def create_appointment(
     *,
@@ -97,14 +112,7 @@ def create_appointment(
 
     # Serialize bookings across memberships of the same authenticated specialist.
     # Keep the existing salon/profile locks for unlinked guest providers.
-    user_id = specialist_user_id(staff)
-    if user_id is not None:
-        get_user_model().objects.select_for_update().get(pk=user_id)
-
-    # Same lock order as presence cancellation and guest registration.
-    if staff.guest_id:
-        from apps.salons.models import Salon
-        Salon.objects.select_for_update().get(pk=salon.pk)
+    _lock_booking_identity(salon, staff)
     staff = StaffProfile.scoped(salon).select_for_update().filter(pk=staff.pk).first()
     from apps.customers.models import Customer
     from apps.services.models import Service
@@ -232,7 +240,7 @@ def iter_day_slots(staff: StaffProfile, day: date, service_duration: int, step_m
 
 
 @transaction.atomic
-def reschedule_appointment(*, salon, appointment_id, start: datetime):
+def reschedule_appointment(*, salon, appointment_id, start: datetime, actor=None):
     """Move an active appointment without exposing or modifying another tenant's data.
 
     Acquire the specialist identity lock before the appointment row, matching
@@ -246,9 +254,7 @@ def reschedule_appointment(*, salon, appointment_id, start: datetime):
     existing = Appointment.scoped(salon).select_related("staff").filter(pk=appointment_id).first()
     if existing is None:
         raise SchedulingError("نوبت یافت نشد.")
-    user_id = specialist_user_id(existing.staff)
-    if user_id is not None:
-        get_user_model().objects.select_for_update().get(pk=user_id)
+    _lock_booking_identity(salon, existing.staff)
 
     appointment = Appointment.scoped(salon).select_for_update().select_related(
         "staff", "service"
@@ -275,13 +281,14 @@ def reschedule_appointment(*, salon, appointment_id, start: datetime):
         raise SchedulingError("مدت نوبت معتبر نیست.")
     end = start + duration
     if staff.guest_id:
-        from apps.salons.models import Salon
         from apps.staff.guest_booking import validate_guest_booking
-        Salon.objects.select_for_update().get(pk=salon.pk)
-        visit = validate_guest_booking(
-            salon=salon, profile=staff, service=appointment.service,
-            start=start, end=end, actor=None, source=appointment.source,
-        )
+        try:
+            visit = validate_guest_booking(
+                salon=salon, profile=staff, service=appointment.service,
+                start=start, end=end, actor=actor, source=appointment.source,
+            )
+        except ValidationError as exc:
+            raise SchedulingError(exc.messages) from exc
     else:
         staff_is_available(staff, start, end)
         visit = None

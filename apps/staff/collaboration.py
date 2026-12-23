@@ -47,6 +47,14 @@ def invite_guest_identity(*, actor, salon, guest_id, specialist):
 def accept_guest_identity(*, actor, link_id):
     _require_actor(actor)
     get_user_model().objects.select_for_update().get(pk=actor.pk)
+    # Keep identity changes serialized with legacy guest bookings too.
+    candidate = SpecialistGuestLink.objects.filter(
+        pk=link_id, user=actor, revoked_at__isnull=True,
+        salon_accepted_at__isnull=False,
+    ).values("guest__salon_id").first()
+    if candidate is None:
+        raise PermissionDenied
+    Salon.objects.select_for_update().get(pk=candidate["guest__salon_id"])
     link = SpecialistGuestLink.objects.select_for_update().filter(
         pk=link_id, user=actor, revoked_at__isnull=True,
         salon_accepted_at__isnull=False,
@@ -58,6 +66,26 @@ def accept_guest_identity(*, actor, link_id):
     if not link.specialist_accepted_at:
         link.specialist_accepted_at = timezone.now()
         link.save(update_fields=["specialist_accepted_at", "updated_at"])
+        # Linking an existing guest imports their outstanding appointments
+        # into the global calendar. Reject a conflict atomically instead of
+        # silently accepting two simultaneous commitments.
+        from apps.appointments.models import Appointment
+        from apps.appointments.services.scheduling import has_overlap
+        existing = Appointment.objects.filter(
+            staff__guest_id=link.guest_id,
+            end_at__gt=timezone.now(),
+            status__in=[
+                Appointment.Status.PENDING, Appointment.Status.CONFIRMED,
+                Appointment.Status.CHECKED_IN,
+            ],
+        )
+        salon = Salon.objects.get(pk=candidate["guest__salon_id"])
+        for appointment in existing.iterator():
+            if has_overlap(
+                salon, appointment.staff_id, appointment.start_at,
+                appointment.end_at, exclude_id=appointment.pk,
+            ):
+                raise ValidationError("نوبت‌های قبلی این همکاری با برنامه متخصص تداخل دارد؛ ابتدا آن‌ها را تعیین تکلیف کنید.")
     return link
 
 
