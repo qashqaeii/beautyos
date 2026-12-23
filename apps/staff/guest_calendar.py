@@ -6,8 +6,9 @@ from django.utils import timezone
 from apps.appointments.models import Appointment
 from apps.salons.models import SalonMembership, SalonWorkHours
 from apps.salons.entitlements import entitlements_for
-from apps.staff.models import GuestVisit, SpecialistBusyTime, StaffTimeOff
-from apps.staff.identity import specialist_profile_ids, specialist_user_id
+from apps.staff.models import GuestVisit, StaffTimeOff
+from apps.staff.identity import specialist_profile_ids
+from apps.staff.travel import salon_busy_intervals
 from apps.staff.guest_booking import guest_booking_enabled
 
 
@@ -37,16 +38,7 @@ def guest_calendar_context(request, first, last, selected_day=None, staff_id=Non
         """Return times only, never other salons' customer or service data."""
         if profile.pk not in global_availability:
             profile_ids = list(specialist_profile_ids(profile))
-            intervals = list(Appointment.objects.filter(
-                staff_id__in=profile_ids,
-                status__in=[Appointment.Status.PENDING, Appointment.Status.CONFIRMED, Appointment.Status.CHECKED_IN],
-                start_at__lt=range_end, end_at__gt=range_start,
-            ).values_list("start_at", "end_at"))
-            user_id = specialist_user_id(profile)
-            if user_id is not None:
-                intervals.extend(SpecialistBusyTime.objects.filter(
-                    user_id=user_id, start_at__lt=range_end, end_at__gt=range_start,
-                ).values_list("start_at", "end_at"))
+            intervals = list(salon_busy_intervals(profile, range_start, range_end))
             leaves = list(StaffTimeOff.objects.filter(
                 staff_id__in=profile_ids, start_date__lte=last, end_date__gte=first,
             ).values_list("start_date", "end_date", "start_time", "end_time"))

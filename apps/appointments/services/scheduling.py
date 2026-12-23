@@ -7,9 +7,10 @@ from django.db.models import Q
 from django.utils import timezone
 
 from apps.appointments.models import Appointment
-from apps.staff.models import SpecialistBusyTime, StaffProfile, StaffTimeOff, StaffWorkHours
+from apps.staff.models import StaffProfile, StaffTimeOff, StaffWorkHours
 from apps.salons.models import Salon, SalonWorkHours
 from apps.staff.identity import specialist_profile_ids, specialist_user_id
+from apps.staff.travel import salon_busy_intervals
 
 
 class SchedulingError(ValidationError):
@@ -58,22 +59,10 @@ def has_overlap(salon, staff_id, start: datetime, end: datetime, exclude_id=None
     staff = StaffProfile.scoped(salon).filter(pk=staff_id).first()
     if staff is None:
         return True
-    qs = Appointment.objects.filter(
-        staff_id__in=specialist_profile_ids(staff),
-        status__in=[
-            Appointment.Status.PENDING,
-            Appointment.Status.CONFIRMED,
-            Appointment.Status.CHECKED_IN,
-        ],
-        start_at__lt=end,
-        end_at__gt=start,
+    return any(
+        left < end and right > start
+        for left, right in salon_busy_intervals(staff, start, end, exclude_id)
     )
-    if exclude_id:
-        qs = qs.exclude(pk=exclude_id)
-    user_id = specialist_user_id(staff)
-    return qs.exists() or (user_id is not None and SpecialistBusyTime.objects.filter(
-        user_id=user_id, start_at__lt=end, end_at__gt=start,
-    ).exists())
 
 
 def _lock_booking_identity(salon, staff):
@@ -143,7 +132,7 @@ def create_appointment(
         raise SchedulingError("متخصص در این بازه در دسترس نیست.")
 
     if has_overlap(salon, staff.pk, start, end):
-        raise SchedulingError("این بازه با نوبت دیگری تداخل دارد.")
+        raise SchedulingError("این بازه با نوبت دیگری تداخل دارد یا زمان رفت‌وآمد کافی نیست.")
 
     if Appointment.scoped(salon).filter(customer=customer,
         status__in=[Appointment.Status.PENDING, Appointment.Status.CONFIRMED, Appointment.Status.CHECKED_IN],
@@ -210,16 +199,7 @@ def iter_day_slots(staff: StaffProfile, day: date, service_duration: int, step_m
     day_end = timezone.make_aware(datetime.combine(day, end_time), tz)
     duration = timedelta(minutes=service_duration)
 
-    busy = list(Appointment.objects.filter(
-        staff_id__in=specialist_profile_ids(staff),
-        status__in=[Appointment.Status.PENDING, Appointment.Status.CONFIRMED, Appointment.Status.CHECKED_IN],
-        start_at__lt=day_end, end_at__gt=cursor,
-    ).order_by("start_at").values_list("start_at", "end_at"))
-    user_id = specialist_user_id(staff)
-    if user_id is not None:
-        busy.extend(SpecialistBusyTime.objects.filter(
-            user_id=user_id, start_at__lt=day_end, end_at__gt=cursor,
-        ).values_list("start_at", "end_at"))
+    busy = list(salon_busy_intervals(staff, cursor, day_end))
     now = timezone.now()
     while cursor + duration <= day_end:
         slot_end = cursor + duration
@@ -304,7 +284,7 @@ def reschedule_appointment(*, salon, appointment_id, start: datetime, actor=None
     ).exists():
         raise SchedulingError("متخصص در مرخصی است.")
     if has_overlap(salon, staff.pk, start, end, exclude_id=appointment.pk):
-        raise SchedulingError("این بازه با نوبت دیگری تداخل دارد.")
+        raise SchedulingError("این بازه با نوبت دیگری تداخل دارد یا زمان رفت‌وآمد کافی نیست.")
     if Appointment.scoped(salon).filter(
         customer_id=appointment.customer_id,
         status__in=[
