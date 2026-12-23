@@ -10,3 +10,34 @@
 .st-modal-head{border-radius:20px 20px 0 0}.st-modal-foot{border-radius:0 0 18px 18px}
 @media(min-width:600px){.st-modal-head{border-radius:18px 18px 0 0}}
 @media(max-width:599px){.st-modal-foot{border-radius:0}}
+
+/* Final task-center polish: compact accessible rows and consistent modal controls. */
+.st-row{min-width:0;min-height:60px}
+.st-copy{line-height:1.6}
+.st-priority{line-height:1.6}
+.st-tabs a:focus-visible,.st-week-day:focus-visible,.st-icon:focus-visible,.st-actions summary:focus-visible,.st-menu a:focus-visible{outline:2px solid var(--color-primary,#986f68);outline-offset:2px}
+.st-week header{flex-wrap:wrap}
+.st-week-day{min-height:62px}
+.st-week-day.is-selected:focus-visible{outline-color:currentColor}
+.st-menu{min-width:160px;max-width:min(280px,calc(100vw - 36px))}
+.st-menu a{min-height:44px;align-items:center}
+.st-dialog{box-sizing:border-box}
+.st-modal-head>div{min-width:0}
+.st-modal-head h2{line-height:1.6;overflow-wrap:anywhere}
+.st-modal-body{scrollbar-gutter:stable}
+.st-field :is(input,select,textarea){max-width:100%;box-sizing:border-box}
+.st-field :is(input,select,textarea):focus-visible,.st-modal-foot :is(button,a):focus-visible{outline:2px solid var(--color-primary,#986f68);outline-offset:2px}
+.st-modal-foot{gap:8px}
+.st-modal-foot>*{min-width:0;min-height:44px}
+@media(max-width:599px){
+ .st-dialog{max-height:calc(100dvh - 12px)}
+ .st-modal-shell{max-height:calc(100dvh - 12px)}
+ .st-modal-body{scrollbar-gutter:auto}
+ .st-modal-foot{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+ .st-row{gap:6px}
+}
+@media(max-width:380px){
+ .st-week-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .st-modal-foot{flex-wrap:wrap}
+ .st-modal-foot>*{flex:1 1 100%}
+}
