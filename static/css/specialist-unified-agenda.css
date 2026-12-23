@@ -77,3 +77,35 @@ body.theme-app .maison-app.ua-independent {display:grid;grid-template-columns:mi
 @media (max-width:360px) {
   .maison-app .ua-date-pair {grid-template-columns:minmax(0,1fr)}
 }
+
+/* Final agenda polish: compact rows, accessible controls and narrow-screen layout. */
+.maison-app .ua-row {align-items:flex-start;gap:12px}
+.maison-app .ua-row-copy p {margin:4px 0 0;line-height:1.65}
+.maison-app .ua-row-copy > span {display:block;line-height:1.6}
+.maison-app .ua-row > form,.maison-app .ua-row > div:last-child form {margin:0}
+.maison-app .ua-row :is(button,a) {min-height:44px}
+.maison-app .ua-row > div:last-child {display:grid;justify-items:end;gap:8px}
+.maison-app .ua-date-nav > a {min-height:44px;display:inline-flex;align-items:center}
+.maison-app .ua-filter label {font-size:.875rem;font-weight:600}
+.maison-app .ua-metric {line-height:1.65}
+.maison-app .ua-dialog .ua-head {position:sticky;top:-20px;z-index:2;background:var(--ua-surface);padding-block:4px}
+.maison-app .ua-form button[type="submit"],.maison-app .ua-form button[name="action"] {min-height:44px}
+.maison-app :is(.ua-row,.ua-date-nav,.ua-filter,.ua-dialog) :is(a,button,input,select,textarea):focus-visible {outline:2px solid var(--ua-ink);outline-offset:3px}
+@media(max-width:640px) {
+  .maison-app .ua-actions {width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .maison-app .ua-actions > a {min-width:0;text-align:center;display:flex;align-items:center;justify-content:center;padding-inline:8px}
+  .maison-app .ua-date-nav {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .maison-app .ua-date-nav > a {justify-content:center}
+  .maison-app .ua-date-nav form {grid-column:1/-1;order:0;max-width:none}
+  .maison-app .ua-filter {display:grid;grid-template-columns:minmax(0,1fr) auto}
+  .maison-app .ua-filter label {grid-column:1/-1}
+  .maison-app .ua-filter select {max-width:none;width:100%}
+  .maison-app .ua-row {flex-direction:column;align-items:stretch}
+  .maison-app .ua-row > div:last-child {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  .maison-app .ua-row > form {align-self:flex-end}
+  .maison-app .ua-row > span:last-child {align-self:flex-start}
+}
+@media(max-width:380px) {
+  .maison-app .ua-actions {grid-template-columns:minmax(0,1fr)}
+  .maison-app .ua-calendar-metrics {grid-template-columns:minmax(0,1fr)}
+}
