@@ -1,5 +1,5 @@
 from django.contrib import messages
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.db.models import Q
 from django.core.paginator import Paginator
@@ -10,7 +10,9 @@ from apps.salons.decorators import salon_required
 from apps.salons.entitlements import entitlements_for
 from apps.salons.models import Salon, SalonMembership
 from apps.staff.guest_forms import GuestForm, GuestVisitForm
-from apps.staff.models import GuestProvider, GuestVisit
+from apps.staff.models import GuestProvider, GuestVisit, SpecialistGuestLink
+from apps.staff.collaboration import invite_registered_guest, revoke_guest_identity_by_salon, guard_future_guest_bookings
+from apps.staff.guest_booking import guest_booking_enabled, solo_booking_profiles
 
 
 @salon_required
@@ -22,6 +24,30 @@ def guests(request):
     action = request.POST.get("action")
     guest_form = GuestForm(request.POST if action == "guest" else None, salon=salon)
     visit_form = GuestVisitForm(request.POST if action == "visit" else None, salon=salon)
+    if request.method == "POST" and action in ("invite_identity", "withdraw_identity", "end_identity"):
+        # These services own the user -> salon lock order. Do not acquire
+        # the salon lock first in the surrounding registry transaction.
+        try:
+            guest_id = int(request.POST.get("guest", ""))
+            if not 0 < guest_id < 2**63:
+                raise ValueError
+            if action == "invite_identity":
+                invite_registered_guest(
+                    actor=request.user, salon=salon, guest_id=guest_id,
+                    phone=request.POST.get("phone", ""),
+                )
+                messages.success(request, "درخواست همکاری ثبت شد؛ تأیید متخصص لازم است.")
+            else:
+                revoke_guest_identity_by_salon(
+                    actor=request.user, salon=salon, guest_id=guest_id,
+                    pending_only=action == "withdraw_identity",
+                )
+                messages.success(request, "وضعیت همکاری به‌روزرسانی شد.")
+        except ValueError:
+            messages.error(request, "شناسه همکار معتبر نیست.")
+        except ValidationError as exc:
+            messages.error(request, " ".join(exc.messages))
+        return redirect("staff:guests")
     if request.method == "POST":
         with transaction.atomic():
             Salon.objects.select_for_update().get(pk=salon.pk)
@@ -62,6 +88,14 @@ def guests(request):
                 return redirect("staff:guests")
             if action == "archive":
                 guest = get_object_or_404(GuestProvider.scoped(salon), pk=request.POST.get("guest"))
+                if SpecialistGuestLink.objects.filter(guest=guest, revoked_at__isnull=True).exists():
+                    messages.error(request, "ابتدا دعوت را لغو کنید یا اتصال همکاری را پایان دهید.")
+                    return redirect("staff:guests")
+                try:
+                    guard_future_guest_bookings(guest.pk)
+                except ValidationError as exc:
+                    messages.error(request, " ".join(exc.messages))
+                    return redirect("staff:guests")
                 if guest.visits.filter(salon=salon, cancelled=False, day__gte=timezone.localdate()).exists():
                     messages.error(request, "ابتدا حضورهای آینده را لغو کنید.")
                 else:
@@ -71,7 +105,7 @@ def guests(request):
                     StaffProfile.scoped(salon).filter(guest=guest).update(is_active=False, is_bookable=False)
                 return redirect("staff:guests")
     today = timezone.localdate()
-    guests_qs = GuestProvider.scoped(salon).prefetch_related("services").order_by("-created_at")
+    guests_qs = GuestProvider.scoped(salon).select_related("specialist_link", "staff_profile").prefetch_related("services").order_by("-created_at")
     visits_qs = GuestVisit.scoped(salon).select_related("guest").order_by("-day", "-start_time")
     search = request.GET.get("q", "").strip()[:80]
     if search:
@@ -81,6 +115,12 @@ def guests(request):
         guests_qs = guests_qs.filter(is_active=True)
     elif guest_status == "archived":
         guests_qs = guests_qs.filter(is_active=False)
+    elif guest_status == "pending":
+        guests_qs = guests_qs.filter(is_active=True, specialist_link__salon_accepted_at__isnull=False,
+                                     specialist_link__specialist_accepted_at__isnull=True, specialist_link__revoked_at__isnull=True)
+    elif guest_status == "linked":
+        guests_qs = guests_qs.filter(is_active=True, specialist_link__salon_accepted_at__isnull=False,
+                                     specialist_link__specialist_accepted_at__isnull=False, specialist_link__revoked_at__isnull=True)
     else:
         guest_status = "all"
     visit_status = request.GET.get("period", "upcoming")
@@ -106,6 +146,8 @@ def guests(request):
         "can_activate_owner": profile_context["can_activate_owner"],
         "owner_directory": profile_context["directory_stats"],
         "guest_form": guest_form, "visit_form": visit_form,
+        "guest_booking_released": guest_booking_enabled(),
+        "bookable_guest_ids": set(solo_booking_profiles(salon, request.membership).exclude(guest__isnull=True).values_list("guest_id", flat=True)),
         "guest_page": Paginator(guests_qs, 12).get_page(request.GET.get("page")),
         "visit_page": Paginator(visits_qs, 12).get_page(request.GET.get("visits")),
         "today": today, "search": search, "guest_status": guest_status, "visit_status": visit_status,

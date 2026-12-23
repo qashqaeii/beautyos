@@ -16,6 +16,9 @@ from apps.finance.models import Payment
 from apps.retention.models import FollowUp
 from apps.services.models import Service
 from apps.staff.models import StaffProfile, StaffTimeOff, StaffWorkHours
+from apps.staff.identity import specialist_profile_ids
+from apps.staff.travel import salon_busy_intervals
+from apps.salons.models import SalonWorkHours
 
 
 OCCUPYING_STATUSES = [
@@ -123,48 +126,60 @@ def get_manager_financial_summary(salon, pay_start: datetime, pay_end: datetime,
     }
 
 
+def _covered_minutes(intervals, start, end):
+    """Union clipped intervals; overlapping blocks must not be counted twice."""
+    merged = []
+    for left, right in sorted(intervals):
+        left, right = max(left, start), min(right, end)
+        if right <= left:
+            continue
+        if merged and left <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(right, merged[-1][1]))
+        else:
+            merged.append((left, right))
+    return int(sum((right - left).total_seconds() for left, right in merged) // 60)
+
+
 def staff_capacity_for_day(staff: StaffProfile, day: date, *, slot_duration: int = 30) -> dict | None:
     weekday = (day.weekday() + 2) % 7
     hours = StaffWorkHours.objects.filter(staff=staff, weekday=weekday, is_closed=False).first()
     if not hours:
         return None
-    if StaffTimeOff.objects.filter(staff=staff, start_date__lte=day, end_date__gte=day).exists():
-        return {
-            "staff": staff,
-            "booked_minutes": 0,
-            "free_minutes": 0,
-            "total_minutes": 0,
-            "first_slot": None,
-            "on_leave": True,
-        }
-
-    start_dt = datetime.combine(day, hours.start_time)
-    end_dt = datetime.combine(day, hours.end_time)
-    total_minutes = int((end_dt - start_dt).total_seconds() // 60)
-
+    salon_hours = SalonWorkHours.objects.filter(salon_id=staff.salon_id)
+    opening = salon_hours.filter(weekday=weekday).first()
+    if (opening is None and salon_hours.exists()) or (opening and opening.is_closed):
+        return None
     tz = timezone.get_current_timezone()
-    bounds_start = timezone.make_aware(datetime.combine(day, datetime.min.time()), tz)
-    bounds_end = bounds_start + timedelta(days=1)
+    start_time = max(hours.start_time, opening.start_time) if opening else hours.start_time
+    end_time = min(hours.end_time, opening.end_time) if opening else hours.end_time
+    start = timezone.make_aware(datetime.combine(day, start_time), tz)
+    end = timezone.make_aware(datetime.combine(day, end_time), tz)
+    if end <= start:
+        return None
+    leaves = list(StaffTimeOff.objects.filter(
+        staff_id__in=specialist_profile_ids(staff), start_date__lte=day, end_date__gte=day,
+    ).values_list("start_time", "end_time"))
+    if any(left is None or right is None for left, right in leaves):
+        return {"staff": staff, "booked_minutes": 0, "unavailable_minutes": 0,
+                "free_minutes": 0, "total_minutes": 0, "first_slot": None, "on_leave": True}
 
-    appts = Appointment.scoped(staff.salon).filter(
-        staff=staff,
-        start_at__gte=bounds_start,
-        start_at__lt=bounds_end,
-        status__in=OCCUPYING_STATUSES,
-    )
-    booked = 0
-    for appt in appts:
-        booked += int((appt.end_at - appt.start_at).total_seconds() // 60)
-
-    free = max(0, total_minutes - booked)
-    first_slot = next(iter_day_slots(staff, day, slot_duration), None)
-
+    local_bookings = list(Appointment.scoped(staff.salon).filter(
+        staff=staff, start_at__lt=end, end_at__gt=start, status__in=OCCUPYING_STATUSES,
+    ).values_list("start_at", "end_at"))
+    busy = list(salon_busy_intervals(staff, start, end)) + local_bookings
+    for left, right in leaves:
+        busy.append((timezone.make_aware(datetime.combine(day, left), tz),
+                     timezone.make_aware(datetime.combine(day, right), tz)))
+    total_minutes = int((end - start).total_seconds() // 60)
+    booked = _covered_minutes(local_bookings, start, end)
+    occupied = _covered_minutes(busy, start, end)
     return {
         "staff": staff,
         "booked_minutes": booked,
-        "free_minutes": free,
+        "unavailable_minutes": max(0, occupied - booked),
+        "free_minutes": max(0, total_minutes - occupied),
         "total_minutes": total_minutes,
-        "first_slot": first_slot,
+        "first_slot": next(iter_day_slots(staff, day, slot_duration), None),
         "on_leave": False,
     }
 
