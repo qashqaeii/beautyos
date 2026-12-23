@@ -37,3 +37,22 @@
  .luna-management-shell .management-hub-link {transition:none!important}
 }
 }
+
+/* Daily operations: keep date navigation and analytics controls usable on small screens. */
+@media screen {
+.luna-overview-shell .dash-page-header__dates {min-width:0;max-width:100%;box-sizing:border-box}
+.luna-overview-shell .dash-page-header__jalali-form {min-width:0;max-width:100%}
+.luna-overview-shell .dash-page-header__nav {display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;flex-shrink:0}
+.luna-overview-shell .overview-range {display:inline-flex;flex-wrap:wrap;gap:4px;min-width:0}
+.luna-overview-shell .overview-range a {display:inline-flex;align-items:center;justify-content:center;min-height:44px;box-sizing:border-box}
+.luna-overview-shell .overview-chart {max-width:100%;min-width:0;overflow:hidden}
+.luna-overview-shell .overview-chart svg {max-width:100%;display:block}
+.luna-overview-shell .overview-status-body,
+.luna-overview-shell .overview-customer-grid {min-width:0}
+@media(max-width:420px) {
+ .luna-overview-shell .overview-team-day-filter {width:100%}
+ .luna-overview-shell .overview-team-day-filter .dash-page-header__dates {width:100%;justify-content:space-between}
+ .luna-overview-shell .overview-panel-head .overview-range {width:100%}
+ .luna-overview-shell .overview-range a {flex:1 1 auto}
+}
+}
