@@ -7657,3 +7657,55 @@
     }
   }
 }
+
+
+/* Neutral Minimal phase 5 — accessible navigation and date controls */
+@layer components {
+  .maison-app .maison-sidebar .nav-link:focus-visible,
+  .maison-sidebar .nav-group-toggle:focus-visible,
+  .maison-mobile-bar__link:focus-visible,
+  .maison-mobile-bar__fab:focus-visible,
+  .maison-date-chip:focus-visible,
+  .maison-sheet__action:focus-visible,
+  .maison-sheet__link:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .maison-date-chip {
+    border-radius: 0.625rem;
+    box-shadow: none;
+  }
+  .maison-date-chip.is-active {
+    background: var(--color-surface-muted);
+    border-color: var(--color-primary);
+    color: var(--color-text-primary);
+  }
+
+  .maison-sheet__action {
+    border-radius: 0.75rem;
+    background: var(--color-surface-elevated);
+    box-shadow: none;
+  }
+  .maison-sheet__action svg,
+  .maison-sheet__link svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    stroke-width: 1.75;
+    flex-shrink: 0;
+  }
+
+  .maison-mobile-bar {
+    box-shadow: none;
+    border-color: var(--color-border);
+    background: var(--color-surface-elevated);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .maison-sidebar .nav-link,
+    .maison-mobile-bar__link,
+    .maison-date-chip {
+      transition: none;
+    }
+  }
+}
