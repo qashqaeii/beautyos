@@ -14,8 +14,8 @@ from apps.staff.models import GuestProvider, SpecialistGuestLink, StaffProfile
 
 
 @pytest.mark.django_db(transaction=True)
-@pytest.mark.parametrize("width,height", [(390, 844), (1440, 900)])
-def test_shared_agenda_in_both_workspaces(live_server, client, settings, salon, salon_b, width, height):
+@pytest.mark.parametrize("width,height,color_scheme", [(320, 720, "light"), (390, 844, "dark"), (1440, 900, "light")])
+def test_shared_agenda_in_both_workspaces(live_server, client, settings, salon, salon_b, width, height, color_scheme):
     playwright = pytest.importorskip("playwright.sync_api")
     user = User.objects.create_user(phone="+989121115599")
     membership = SalonMembership.objects.create(salon=salon, user=user, role=SalonMembership.Role.SPECIALIST)
@@ -41,7 +41,7 @@ def test_shared_agenda_in_both_workspaces(live_server, client, settings, salon, 
     with playwright.sync_playwright() as p:
         browser = p.chromium.launch()
         try:
-            context = browser.new_context(viewport={"width": width, "height": height}, locale="fa-IR")
+            context = browser.new_context(viewport={"width": width, "height": height}, locale="fa-IR", color_scheme=color_scheme)
             context.add_cookies([{"name": settings.SESSION_COOKIE_NAME,
                 "value": client.cookies[settings.SESSION_COOKIE_NAME].value, "url": live_server.url}])
             page = context.new_page()
@@ -49,6 +49,7 @@ def test_shared_agenda_in_both_workspaces(live_server, client, settings, salon, 
                 page.goto(live_server.url + url)
                 agenda = page.locator('section[aria-labelledby="unified-agenda-title"]')
                 playwright.expect(agenda).to_be_visible()
+                assert page.evaluate("matchMedia(\'(prefers-color-scheme: dark)\').matches") == (color_scheme == "dark")
                 playwright.expect(agenda.locator("strong").filter(has_text=salon_b.name).first).to_be_visible()
                 assert "مشتری برنامه 1" not in agenda.inner_text()
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), page.url
@@ -68,6 +69,7 @@ def test_shared_agenda_in_both_workspaces(live_server, client, settings, salon, 
                     assert dialog.evaluate("el => el.matches(':modal')")
                     assert page.url == original
                     assert dialog.evaluate("el => el.getBoundingClientRect().width <= innerWidth")
+                    assert dialog.evaluate("el => { const r = el.getBoundingClientRect(); return r.left >= -2 && r.right <= innerWidth + 2; }")
                     fields = dialog.locator("[data-jalali-date]")
                     playwright.expect(fields).to_have_count(1 if ident == "ua-book" else 2)
                     field = fields.first
