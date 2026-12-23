@@ -68,6 +68,16 @@ def test_shared_agenda_in_both_workspaces(live_server, client, settings, salon, 
                     assert dialog.evaluate("el => el.matches(':modal')")
                     assert page.url == original
                     assert dialog.evaluate("el => el.getBoundingClientRect().width <= innerWidth")
+                    fields = dialog.locator("[data-jalali-date]")
+                    playwright.expect(fields).to_have_count(1 if ident == "ua-book" else 2)
+                    field = fields.first
+                    field.locator("[data-jalali-calendar-trigger]").click()
+                    popover = dialog.locator(".jalali-date__popover:visible")
+                    playwright.expect(popover).to_have_count(1)
+                    assert popover.evaluate("el => !!el.closest('dialog.ua-dialog')")
+                    popover.get_by_role("button", name="امروز", exact=True).click()
+                    playwright.expect(popover).to_have_count(0)
+                    assert field.locator("[data-jalali-iso]").input_value() == timezone.localdate().isoformat()
                     dialog.get_by_role("link", name="انصراف").click()
                     playwright.expect(dialog).not_to_be_visible()
                     playwright.expect(trigger).to_be_focused()

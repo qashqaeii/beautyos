@@ -41,13 +41,22 @@
 <dialog id="ua-book" class="ua-dialog" aria-labelledby="ua-book-title" {% if booking_open %}open data-ua-autoopen{% endif %}>
   <div class="ua-head"><h2 id="ua-book-title">ثبت نوبت شخصی</h2><a class="btn-secondary" data-ua-dialog-close href="?day={{ day|date:'Y-m-d' }}{% if selected_location %}&amp;location={{ selected_location|urlencode }}{% endif %}">انصراف</a></div>
   {% if error and booking_open %}<p class="ua-error" role="alert">{{ error }}</p>{% endif %}
-  <form method="post" class="ua-form">{% csrf_token %}{{ booking_form.as_p }}<button class="btn-primary" name="action" value="book">ثبت نوبت</button></form>
+  <form method="post" class="ua-form">{% csrf_token %}{{ booking_form.non_field_errors }}
+    <div>{{ booking_form.customer.as_field_group }}</div>
+    <div>{{ booking_form.service.as_field_group }}</div>
+    <div>{{ booking_form.location.as_field_group }}</div>
+    <div class="ua-date-pair"><div>{{ booking_form.start_date.as_field_group }}</div><div>{{ booking_form.start_time.as_field_group }}</div></div>
+    <button class="btn-primary" name="action" value="book">ثبت نوبت</button></form>
 </dialog>
 <dialog id="ua-block" class="ua-dialog" aria-labelledby="ua-block-title" {% if block_open %}open data-ua-autoopen{% endif %}>
   <div class="ua-head"><h2 id="ua-block-title">مسدود کردن زمان شخصی</h2><a class="btn-secondary" data-ua-dialog-close href="?day={{ day|date:'Y-m-d' }}{% if selected_location %}&amp;location={{ selected_location|urlencode }}{% endif %}">انصراف</a></div>
   <p class="text-sm text-ink-muted">جزئیات یادداشت فقط برای شما قابل مشاهده است.</p>
   {% if error and block_open %}<p class="ua-error" role="alert">{{ error }}</p>{% endif %}
-  <form method="post" class="ua-form">{% csrf_token %}{{ form.as_p }}<button class="btn-primary" name="action" value="block">مسدود کردن زمان</button></form>
+  <form method="post" class="ua-form">{% csrf_token %}{{ form.non_field_errors }}
+    <div class="ua-date-pair"><div>{{ form.start_date.as_field_group }}</div><div>{{ form.start_time.as_field_group }}</div></div>
+    <div class="ua-date-pair"><div>{{ form.end_date.as_field_group }}</div><div>{{ form.end_time.as_field_group }}</div></div>
+    <div>{{ form.note.as_field_group }}</div>
+    <button class="btn-primary" name="action" value="block">مسدود کردن زمان</button></form>
 </dialog>
 </div>
 {% endblock %}

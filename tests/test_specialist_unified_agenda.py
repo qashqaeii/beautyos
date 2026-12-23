@@ -1,5 +1,5 @@
 """The shared specialist timeline is private, complete, and does not double-count."""
-from datetime import time, timedelta
+from datetime import datetime, time, timedelta
 
 import pytest
 from django.core.exceptions import PermissionDenied
@@ -155,3 +155,48 @@ def test_calendar_dialog_errors_reopen_only_the_submitted_form(client, agenda_fi
     assert response.context["booking_open"] and not response.context["block_open"]
     assert response.context["booking_form"].errors
     assert SpecialistBusyTime.objects.filter(user=user).count() == before
+
+
+@pytest.mark.django_db
+def test_calendar_jalali_dates_write_aware_local_time_and_validate_overlap(client, agenda_fixture):
+    user, _, _, location, day = agenda_fixture
+    client.force_login(user)
+    url = reverse("independent_specialist_section", kwargs={"section": "calendar"})
+    day = day + timedelta(days=3)
+    iso = day.isoformat()
+    payload = {"action": "block", "start_date": iso, "start_time": "09:30",
+               "end_date": iso, "end_time": "10:00", "note": "زمان تست شمسی"}
+    response = client.post(url, payload)
+    assert response.status_code == 302
+    block = SpecialistBusyTime.objects.get(user=user, note=payload["note"])
+    assert timezone.localtime(block.start_at).date() == day
+    assert timezone.localtime(block.start_at).time() == time(9, 30)
+    assert timezone.localtime(block.end_at).time() == time(10)
+    customer = SpecialistCustomer.objects.get(user=user)
+    service = SpecialistService.objects.get(user=user)
+    booking = {"action": "book", "customer": customer.pk, "service": service.pk,
+               "location": location.pk, "start_date": iso, "start_time": "09:45"}
+    denied = client.post(url, booking)
+    assert denied.status_code == 200 and denied.context["booking_open"]
+    assert denied.context["error"]
+    booking["start_time"] = "14:00"
+    response = client.post(url, booking)
+    assert response.status_code == 302
+    booked = SpecialistPersonalAppointment.objects.get(user=user, start_at=timezone.make_aware(datetime.combine(day, time(14))))
+    assert timezone.localtime(booked.start_at).time() == time(14)
+    invalid = client.post(url, {**payload, "start_date": "1408-99-99"})
+    assert invalid.status_code == 200 and invalid.context["form"].errors
+    invalid = client.post(url, {**payload, "end_time": "08:00"})
+    assert invalid.status_code == 200 and "end_time" in invalid.context["form"].errors
+
+
+def test_legacy_datetime_payload_and_split_field_priority():
+    from apps.dashboard.specialist_calendar import BusyForm
+    data = {"start": "2030-02-03T10:00", "end": "2030-02-03T10:30"}
+    form = BusyForm(data)
+    assert form.is_valid(), form.errors
+    assert timezone.is_aware(form.cleaned_data["start"])
+    assert timezone.localtime(form.cleaned_data["start"]).time() == time(10)
+    invalid = BusyForm({**data, "start_date": "", "start_time": "10:00"})
+    assert not invalid.is_valid()
+    assert "start_date" in invalid.errors
