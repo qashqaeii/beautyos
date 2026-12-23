@@ -154,6 +154,9 @@ def save_personal_location(*, actor, name, kind, address="", travel_minutes=0, l
     _require_actor(actor)
     if not isinstance(name, str) or not name.strip():
         raise ValidationError("نام محل فعالیت الزامی است.")
+    if not isinstance(travel_minutes, int) or not 0 <= travel_minutes <= 1440:
+        raise ValidationError("زمان رفت‌وآمد باید بین صفر تا ۱۴۴۰ دقیقه باشد.")
+    get_user_model().objects.select_for_update().get(pk=actor.pk)
     if location_id is None:
         location = SpecialistLocation(user=actor)
     else:
@@ -171,6 +174,8 @@ def save_personal_location(*, actor, name, kind, address="", travel_minutes=0, l
 
 @transaction.atomic
 def deactivate_personal_location(*, actor, location_id):
+    _require_actor(actor)
+    get_user_model().objects.select_for_update().get(pk=actor.pk)
     location = personal_locations(actor=actor).select_for_update().filter(pk=location_id).first()
     if location is None:
         raise PermissionDenied
