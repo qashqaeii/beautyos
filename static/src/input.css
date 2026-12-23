@@ -7425,11 +7425,8 @@
       animation: none;
     }
   }
-}
 
-
-/* Neutral Minimal phase 2 — navigation and dashboard refinement */
-@layer components {
+  /* Neutral Minimal phase 2 — navigation and dashboard refinement */
   @media (min-width: 1024px) {
     .maison-sidebar--premium {
       border-radius: 0.875rem;
@@ -7505,11 +7502,8 @@
   .maison-panel {
     border-radius: 0.875rem;
   }
-}
 
-
-/* Neutral Minimal phase 3 — forms, tables and dialogs */
-@layer components {
+  /* Neutral Minimal phase 3 — forms, tables and dialogs */
   :is(.inventory-create-modal, .staff-timeoff-modal,
       .finance-payment-form--modal, .inventory-form-card) {
     background-color: var(--color-surface-elevated);
@@ -7583,11 +7577,8 @@
       .appt-booking-advanced__toggle) {
     box-shadow: none;
   }
-}
 
-
-/* Neutral Minimal phase 4 — booking, calendar and mobile */
-@layer components {
+  /* Neutral Minimal phase 4 — booking, calendar and mobile */
   :is(.appt-booking-card, .dashboard-specialist-card,
       .specialists-list, .appt-cal-toolbar) {
     background: var(--color-surface-elevated);
@@ -7656,11 +7647,8 @@
       border-radius: 0.75rem;
     }
   }
-}
 
-
-/* Neutral Minimal phase 5 — accessible navigation and date controls */
-@layer components {
+  /* Neutral Minimal phase 5 — accessible navigation and date controls */
   .maison-app .maison-sidebar .nav-link:focus-visible,
   .maison-sidebar .nav-group-toggle:focus-visible,
   .maison-mobile-bar__link:focus-visible,
@@ -7708,11 +7696,8 @@
       transition: none;
     }
   }
-}
 
-
-/* Neutral Minimal phase 6 — specialist surfaces and theme consistency */
-@layer components {
+  /* Neutral Minimal phase 6 — specialist surfaces and theme consistency */
   .appt-booking-page__hero {
     border-color: var(--color-border);
     border-radius: 0.875rem;
