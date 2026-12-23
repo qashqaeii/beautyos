@@ -7506,3 +7506,81 @@
     border-radius: 0.875rem;
   }
 }
+
+
+/* Neutral Minimal phase 3 — forms, tables and dialogs */
+@layer components {
+  :is(.inventory-create-modal, .staff-timeoff-modal,
+      .finance-payment-form--modal, .inventory-form-card) {
+    background-color: var(--color-surface-elevated);
+    border-color: var(--color-border);
+    box-shadow: var(--shadow-card);
+  }
+
+  :is(.inventory-create-modal__head, .staff-timeoff-modal__head,
+      .inventory-create-modal__head--lavender) {
+    background: var(--color-surface-elevated);
+    border-color: var(--color-border);
+  }
+
+  :is(.inventory-create-modal__close, .staff-timeoff-modal__close) {
+    box-shadow: none;
+    background: transparent;
+    border-color: transparent;
+  }
+
+  :is(.inventory-create-modal__close, .staff-timeoff-modal__close) svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    stroke-width: 1.75;
+  }
+
+  :is(.customers-list-table-wrap, .finance-table-wrap,
+      .staff-hours-table-wrap) {
+    border-color: var(--color-border);
+    box-shadow: none;
+  }
+
+  :is(.customers-list-table, .finance-table, .inventory-table,
+      .staff-team-table, .staff-hours-table) {
+    border-color: var(--color-border);
+    background: var(--color-surface-elevated);
+  }
+
+  :is(.customers-list-table, .finance-table, .inventory-table,
+      .staff-team-table, .staff-hours-table) :is(th, td) {
+    border-color: var(--color-divider);
+  }
+
+  :is(.customers-list-table, .finance-table, .inventory-table,
+      .staff-team-table, .staff-hours-table) th {
+    background: var(--color-surface-muted);
+    color: var(--color-text-secondary);
+  }
+
+  :is(.customers-list-table, .finance-table, .inventory-table,
+      .staff-team-table, .staff-hours-table) tbody tr:hover {
+    background: var(--color-surface-muted);
+  }
+
+  :is(.input-field, .finance-debt-form__amount,
+      .finance-comm-settle-form__amount,
+      .finance-comm-settle-form__note) {
+    border-color: var(--color-border);
+    background: var(--color-surface-elevated);
+    box-shadow: none;
+  }
+
+  :is(.input-field, .finance-debt-form__amount,
+      .finance-comm-settle-form__amount,
+      .finance-comm-settle-form__note):focus-visible {
+    border-color: var(--color-focus);
+    outline: 2px solid var(--color-focus);
+    outline-offset: 1px;
+  }
+
+  :is(.service-form-advanced__toggle, .customer-form-advanced__toggle,
+      .appt-booking-advanced__toggle) {
+    box-shadow: none;
+  }
+}
