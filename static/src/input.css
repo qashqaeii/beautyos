@@ -7709,3 +7709,48 @@
     }
   }
 }
+
+
+/* Neutral Minimal phase 6 — specialist surfaces and theme consistency */
+@layer components {
+  .appt-booking-page__hero {
+    border-color: var(--color-border);
+    border-radius: 0.875rem;
+    background: var(--color-surface-elevated);
+    box-shadow: none;
+  }
+
+  .specialists-list__item {
+    background: var(--color-surface-elevated);
+    border-color: var(--color-divider);
+  }
+  .specialists-list__item:hover {
+    background: var(--color-surface-muted);
+  }
+  .specialists-list__avatar {
+    box-shadow: 0 0 0 1px var(--color-border);
+    background: var(--color-surface-muted);
+  }
+
+  .appt-cal-empty--inline {
+    background: var(--color-surface-elevated);
+    border-color: var(--color-border);
+  }
+
+  .dashboard-enter {
+    animation: none;
+  }
+
+  .maison-date-strip {
+    scroll-padding-inline: 0.5rem;
+  }
+
+  @media (max-width: 639px) {
+    .appt-booking-page__hero {
+      border-radius: 0.75rem;
+    }
+    .specialists-list__row {
+      padding-block: 0.75rem;
+    }
+  }
+}
