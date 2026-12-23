@@ -4116,7 +4116,7 @@
       min-height: 3rem;
       max-height: 3.35rem;
       border-color: color-mix(in srgb, var(--color-border) 75%, transparent);
-      background: color-mix(in srgb, #fff 82%, var(--color-surface-elevated));
+      background: var(--color-surface-elevated);
     }
     .maison-sidebar--premium .maison-sidebar__nav {
       @apply space-y-0.5 px-2;
@@ -6746,7 +6746,7 @@
     border-color: color-mix(in srgb, var(--color-border) 85%, transparent);
   }
   .appt-cal-empty--inline {
-    @apply mb-2 border-solid bg-white py-2 text-right;
+    @apply mb-2 border-solid py-2 text-right;
   }
 
   .dashboard-enter {
@@ -6848,7 +6848,7 @@
   .specialists-list__item {
     @apply border-b last:border-b-0;
     border-color: color-mix(in srgb, var(--color-divider) 72%, transparent);
-    background: color-mix(in srgb, #fff 98%, var(--appt-staff-surface, #fff));
+    background: var(--color-surface-elevated);
   }
   .specialists-list__row {
     @apply grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-3 py-3.5 sm:grid-cols-[minmax(0,1.35fr)_6.75rem_auto_minmax(7.25rem,13.5rem)] sm:items-center sm:gap-x-4 sm:py-[0.9rem];
@@ -6858,8 +6858,8 @@
   }
   .specialists-list__avatar {
     @apply h-9 w-9 shrink-0 rounded-full object-cover;
-    box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--appt-staff-accent);
-    background: color-mix(in srgb, var(--appt-staff-surface) 80%, #fff);
+    box-shadow: 0 0 0 1px var(--color-border);
+    background: var(--color-surface-muted);
   }
   .specialists-list__avatar--initials {
     @apply flex items-center justify-center text-xs font-semibold;
