@@ -7738,4 +7738,31 @@
       padding-block: 0.75rem;
     }
   }
+
+  /* Neutral Minimal phase 10 — consistent page headers */
+  :is(.customer-detail-header, .customers-list-page__header,
+      .finance-page__header, .inventory-page__header,
+      .staff-timeoff-page__header) {
+    border-color: var(--color-border);
+    background: var(--color-surface-elevated);
+    background-image: none;
+    box-shadow: none;
+    border-radius: 0.875rem;
+  }
+
+  :is(.customer-detail-header, .customers-list-page__header,
+      .finance-page__header, .inventory-page__header,
+      .staff-timeoff-page__header) :is(button, a):focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 639px) {
+    :is(.customer-detail-header, .customers-list-page__header,
+        .finance-page__header, .inventory-page__header,
+        .staff-timeoff-page__header) {
+      border-radius: 0.75rem;
+    }
+  }
+
 }
