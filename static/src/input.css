@@ -7426,3 +7426,83 @@
     }
   }
 }
+
+
+/* Neutral Minimal phase 2 — navigation and dashboard refinement */
+@layer components {
+  @media (min-width: 1024px) {
+    .maison-sidebar--premium {
+      border-radius: 0.875rem;
+      box-shadow: var(--shadow-subtle);
+      background: var(--color-sidebar);
+      border-color: var(--color-border);
+    }
+    .maison-sidebar--premium .maison-sidebar__product-logo {
+      background: var(--color-surface-elevated);
+      border-color: var(--color-border);
+    }
+  }
+
+  .maison-sidebar :is(.nav-link, .nav-group-toggle) {
+    box-shadow: none;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  .maison-sidebar :is(.nav-link, .nav-group-toggle) svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    stroke-width: 1.75;
+    flex-shrink: 0;
+  }
+
+  .maison-sidebar .maison-sidebar__nav > div {
+    animation: none;
+  }
+
+  .maison-kpi {
+    border-color: var(--color-border);
+    background: var(--color-surface-elevated);
+    background-image: none;
+    box-shadow: var(--shadow-subtle);
+  }
+
+  .maison-kpi__icon--accent {
+    width: auto;
+    height: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--color-primary);
+  }
+
+  .maison-kpi__icon--accent svg,
+  .maison-kpi__icon--plain svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    stroke-width: 1.75;
+  }
+
+  .kpi-primary,
+  .kpi-standard {
+    background: var(--color-surface-elevated);
+    border-color: var(--color-border);
+  }
+
+  .maison-kpi--motion,
+  .maison-panel--motion,
+  .maison-hero--motion {
+    animation: none;
+  }
+
+  .maison-kpi--motion .maison-kpi__icon--accent,
+  .kpi-primary.maison-kpi--motion .maison-kpi__icon--accent,
+  a.maison-kpi--motion:hover .maison-kpi__icon {
+    animation: none;
+  }
+
+  .maison-panel {
+    border-radius: 0.875rem;
+  }
+}
