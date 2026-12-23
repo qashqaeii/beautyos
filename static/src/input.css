@@ -1129,7 +1129,7 @@
     @apply min-w-0 truncate tabular-nums;
   }
   .jalali-date__popover {
-    @apply box-border rounded-xl border bg-white p-2.5;
+    @apply box-border rounded-xl border p-2.5;
     width: min(18rem, calc(100vw - 1rem));
     border-color: color-mix(in srgb, var(--color-primary) 14%, var(--color-border));
     box-shadow:
@@ -1558,7 +1558,7 @@
     @apply pointer-events-auto relative z-10 flex w-full max-w-md max-h-[min(90dvh,36rem)] flex-col overflow-hidden rounded-t-2xl border sm:max-h-[min(86dvh,34rem)] sm:rounded-2xl;
     border-color: color-mix(in srgb, var(--color-border) 92%, transparent);
     background: var(--color-surface-elevated);
-    box-shadow: 0 20px 48px color-mix(in srgb, #2b1838 16%, transparent);
+    box-shadow: var(--shadow-card);
   }
   .inventory-create-modal--wide {
     @apply max-w-lg;
@@ -1649,7 +1649,7 @@
   }
   .staff-timeoff-modal {
     border-color: color-mix(in srgb, var(--color-primary) 14%, var(--color-border));
-    background: color-mix(in srgb, #fff 96%, var(--color-surface-lavender));
+    background: var(--color-surface-elevated);
   }
   .staff-timeoff-modal__head {
     @apply items-start gap-3 py-3;
