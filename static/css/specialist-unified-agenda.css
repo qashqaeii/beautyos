@@ -70,3 +70,10 @@ body.theme-app .maison-app.ua-independent {display:grid;grid-template-columns:mi
   .maison-app .ua-dialog[open] {padding:16px}
   .maison-app .ua-head {align-items:flex-start}
 }
+
+/* The shared Jalali popup owns its inner controls; the two wall-clock inputs stay alongside their dates. */
+.maison-app .ua-date-pair {display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:10px;align-items:start}
+.maison-app .ua-date-pair > div {min-width:0}
+@media (max-width:360px) {
+  .maison-app .ua-date-pair {grid-template-columns:minmax(0,1fr)}
+}
