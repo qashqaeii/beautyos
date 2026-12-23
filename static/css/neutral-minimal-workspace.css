@@ -127,3 +127,26 @@
   .maison-app.management-suite .suite-kpis { gap:8px; }
   .maison-app.management-suite .suite-kpi { min-width:0; }
 }
+
+/* Phase 2 / Step 1 — shared personal and team dashboard foundation.
+   Keep this layer theme-aware and avoid changing booking or navigation behavior. */
+@media screen {
+.maison-app:not(.specialist-shell) :is(.maison-content,#workspace-content,.maison-main){min-width:0}
+.maison-app:not(.specialist-shell) .maison-unified-header{box-sizing:border-box;min-width:0;gap:12px}
+.maison-app:not(.specialist-shell) .maison-unified-header__primary{flex:1 1 auto;min-width:0}
+.maison-app:not(.specialist-shell) :is(.maison-page-actions,.maison-unified-header__actions){min-width:0;gap:8px}
+.maison-app:not(.specialist-shell) .maison-page-actions :is(a,button){display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;box-sizing:border-box;line-height:1.5}
+.maison-app:not(.specialist-shell) :is(.maison-page-title,.maison-page-subtitle){max-width:100%;overflow-wrap:anywhere}
+.maison-app:not(.specialist-shell) .maison-mobile-bar .maison-mobile-bar__link{min-width:0;min-height:52px}
+.maison-app:not(.specialist-shell) .maison-mobile-bar .maison-mobile-bar__link :is(span,small){overflow-wrap:anywhere;text-align:center}
+@media(max-width:1023px){
+ .maison-app:not(.specialist-shell) .maison-unified-header{flex-wrap:wrap}
+ .maison-app:not(.specialist-shell) .maison-unified-header__primary{flex-basis:100%}
+ .maison-app:not(.specialist-shell) :is(.maison-page-actions,.maison-unified-header__actions){display:flex;flex-wrap:wrap;max-width:100%}
+}
+@media(max-width:420px){
+ .maison-app:not(.specialist-shell) .maison-page-actions :is(a,button){flex:1 1 auto;white-space:normal}
+ .maison-app:not(.specialist-shell) .maison-page-title{line-height:1.5}
+ .maison-app:not(.specialist-shell) .maison-mobile-bar .maison-mobile-bar__link{padding-inline:2px}
+}
+}
