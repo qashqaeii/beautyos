@@ -19,14 +19,14 @@
 
 <div class="sw-main">
 <section class="maison-panel sw-next">
-<div class="sw-heading"><h2><i data-lucide="calendar-clock" aria-hidden="true"></i>نوبت بعدی</h2></div>
+<div class="sw-heading"><h2><i data-lucide="calendar-clock" aria-hidden="true"></i>نوبت بعدی{% if global_overview %} در سالن جاری{% endif %}</h2></div>
 {% if next_appointment %}
 <div class="sw-next-info"><div><strong>{{ next_appointment.customer.full_name }}</strong><small>{{ next_appointment.service.name }} · {{ next_appointment.service.duration_minutes|fa_num }} دقیقه</small></div><span>{{ next_appointment.start_at|fa_jalali_datetime }}</span></div>
 <a class="btn-primary" href="{% url 'appointments:detail' pk=next_appointment.pk %}">جزئیات نوبت</a>
 {% else %}<div class="sw-empty"><i data-lucide="calendar-check" aria-hidden="true"></i><div><strong>نوبت آینده‌ای ندارید</strong><small>برنامه رزروهای جدید اینجا نمایش داده می‌شود.</small></div></div>{% endif %}
 </section>
 <section class="maison-panel sw-today">
-<div class="sw-heading"><h2><i data-lucide="list-checks" aria-hidden="true"></i>برنامه امروز</h2><a href="{% url 'appointments:calendar' %}?staff={{ profile.pk }}">تقویم</a></div>
+<div class="sw-heading"><h2><i data-lucide="list-checks" aria-hidden="true"></i>برنامه امروز{% if global_overview %} در سالن جاری{% endif %}</h2><a href="{% url 'appointments:calendar' %}?staff={{ profile.pk }}">تقویم</a></div>
 {% for a in today_appointments %}<a class="sw-appointment" href="{% url 'appointments:detail' pk=a.pk %}"><bdi>{{ a.start_at|fa_time }}</bdi><div><strong>{{ a.customer.full_name }}</strong><small>{{ a.service.name }}</small></div><span>{{ a.get_status_display }}</span></a>
 {% empty %}<div class="sw-empty"><i data-lucide="calendar-days" aria-hidden="true"></i><div><strong>امروز نوبتی ثبت نشده</strong><small>برنامه روزانه پس از ثبت رزرو نمایش داده می‌شود.</small></div></div>{% endfor %}
 {% if today_count > 3 %}<a class="sw-more" href="{% url 'appointments:calendar' %}?staff={{ profile.pk }}">مشاهده تمام نوبت‌های امروز</a>{% endif %}

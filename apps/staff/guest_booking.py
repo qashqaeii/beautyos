@@ -59,7 +59,14 @@ def solo_booking_profiles(salon, membership):
         return StaffProfile.objects.none()
     allowed = Q(membership=membership)
     if guest_booking_enabled():
-        allowed |= Q(guest__salon=salon, guest__is_active=True)
+        allowed |= Q(guest__salon=salon, guest__is_active=True) & (
+            Q(guest__specialist_link__isnull=True) |
+            Q(
+                guest__specialist_link__salon_accepted_at__isnull=False,
+                guest__specialist_link__specialist_accepted_at__isnull=False,
+                guest__specialist_link__revoked_at__isnull=True,
+            )
+        )
     return StaffProfile.scoped(salon).filter(allowed, is_active=True, is_deleted=False).filter(
         Q(membership=membership, is_bookable=True) | Q(guest__isnull=False)).distinct()
 
@@ -72,6 +79,17 @@ def validate_guest_booking(*, salon, profile, service, start, end, actor, source
         raise ValidationError("رزرو مهمان هنوز فعال نیست.")
     if not SalonMembership.objects.filter(salon=salon, user=actor, role=SalonMembership.Role.OWNER, is_active=True).exists():
         raise ValidationError("فقط مالک می‌تواند برای مهمان نوبت ثبت کند.")
+    # A revoked or unaccepted identity cannot receive new bookings.
+    # Unlinked legacy guest providers retain their existing booking workflow.
+    from apps.staff.models import SpecialistGuestLink
+    if SpecialistGuestLink.objects.filter(guest_id=profile.guest_id).exists():
+        if not SpecialistGuestLink.objects.filter(
+            guest_id=profile.guest_id,
+            revoked_at__isnull=True,
+            salon_accepted_at__isnull=False,
+            specialist_accepted_at__isnull=False,
+        ).exists():
+            raise ValidationError("همکاری متخصص تأیید نشده یا پایان یافته است.")
     visit = confirmed_guest_visit(salon=salon, profile=profile, start=start, end=end)
     if service.salon_id != salon.pk or not profile.guest.services.filter(pk=service.pk, salon=salon, is_active=True, is_deleted=False).exists():
         raise ValidationError("مهمان این خدمت را ارائه نمی‌دهد.")

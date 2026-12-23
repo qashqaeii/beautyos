@@ -24,6 +24,8 @@ from apps.dashboard.role_services import day_bounds
 from apps.retention.models import FollowUp
 from apps.dashboard.reception_opportunities import actionable_followups, cancellation_opportunities, complementary_services, service_revisit_due
 from apps.staff.models import StaffProfile, StaffWorkHours, StaffTimeOff
+from apps.staff.identity import specialist_profile_ids
+from apps.staff.travel import salon_busy_intervals
 from apps.salons.models import SalonWorkHours
 from apps.salons.models import SalonMembership
 from apps.salons.permissions_policy import (
@@ -200,9 +202,9 @@ def specialist_status_rows(salon, today, now):
     weekday = (today.weekday() + 2) % 7
     hours = {h.staff_id: h for h in StaffWorkHours.scoped(salon).filter(weekday=weekday)}
     local_time = timezone.localtime(now).time()
-    leaves = set(StaffTimeOff.scoped(salon).filter(
+    leaves = StaffTimeOff.objects.filter(
         start_date__lte=today, end_date__gte=today,
-    ).filter(Q(start_time__isnull=True) | Q(start_time__lte=local_time, end_time__gt=local_time)).values_list("staff_id", flat=True))
+    ).filter(Q(start_time__isnull=True) | Q(start_time__lte=local_time, end_time__gt=local_time))
     opening_qs = SalonWorkHours.objects.filter(salon=salon)
     opening = opening_qs.filter(weekday=weekday).first()
     salon_closed = (opening is None and opening_qs.exists()) or (opening is not None and opening.is_closed)
@@ -228,13 +230,19 @@ def specialist_status_rows(salon, today, now):
         nxt = next_by_staff.get(person.pk)
         if current:
             key, label = "busy", "در حال خدمت"
-        elif person.pk in leaves:
+        elif leaves.filter(staff_id=person.pk, salon=salon).exists():
             key, label = "leave", "مرخصی"
+        elif leaves.filter(staff_id__in=specialist_profile_ids(person)).exists():
+            key, label = "busy", "در دسترس نیست"
         elif not h or h.is_closed or salon_closed:
             key, label = "off", "خارج از شیفت"
         elif not (max(h.start_time, opening.start_time if opening else h.start_time)
                   <= local_time < min(h.end_time, opening.end_time if opening else h.end_time)):
             key, label = "off", "خارج از شیفت"
+        elif any(salon_busy_intervals(person, now, now + timedelta(microseconds=1))):
+            # Only the opaque interval is visible to reception. Never attach
+            # the foreign booking, personal note, or workplace to the row.
+            key, label = "busy", "در دسترس نیست"
         else:
             key, label = "free", "در شیفت؛ بدون خدمت فعال"
         rows.append({

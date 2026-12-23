@@ -309,3 +309,20 @@ class SpecialistPersonalPayment(TimeStampedModel):
     class Meta:
         ordering = ["-created_at", "-pk"]
         constraints = [models.CheckConstraint(condition=models.Q(amount_toman__gt=0), name="staff_personal_payment_positive")]
+
+
+class SpecialistTravelPolicy(TimeStampedModel):
+    """Private minimum transition time between different workplaces."""
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+        related_name="specialist_travel_policy",
+    )
+    minutes = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(minutes__lte=1440),
+                name="staff_travel_minutes_limit",
+            ),
+        ]

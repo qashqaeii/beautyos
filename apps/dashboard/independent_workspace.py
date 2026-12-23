@@ -29,4 +29,4 @@ def workspace(request, section=None):
     if request.method != "GET":
         return HttpResponseNotAllowed(["GET"])
     from apps.dashboard.independent_summary import build_summary
-    return render(request, "dashboard/independent_home.html", build_summary(request.user))
+    return render(request, "dashboard/independent_home.html", build_summary(request.user, request.GET.get("location", "")))

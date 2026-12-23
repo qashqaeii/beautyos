@@ -601,7 +601,9 @@ def appointment_reschedule(request, pk):
     if timezone.is_naive(start):
         start = timezone.make_aware(start, timezone.get_current_timezone())
     try:
-        reschedule_appointment(salon=request.salon, appointment_id=pk, start=start)
+        reschedule_appointment(
+            salon=request.salon, appointment_id=pk, start=start, actor=request.user,
+        )
         messages.success(request, "زمان نوبت با موفقیت تغییر کرد.")
     except SchedulingError as exc:
         messages.error(request, exc.messages[0] if exc.messages else str(exc))

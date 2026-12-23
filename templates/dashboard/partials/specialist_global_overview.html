@@ -1,9 +1,54 @@
 {% load format_tags %}
-<section class="maison-panel p-4">
-<div class="sw-heading"><h2><i data-lucide="map-pin" aria-hidden="true"></i>نمای کلی فعالیت‌های من</h2><a href="{% url 'dashboard:specialist_section' section='locations' %}">مدیریت محل‌ها</a></div>
-<form method="get" class="flex flex-wrap items-center gap-2"><input type="hidden" name="period" value="{{ period }}"><label for="global-location">محل فعالیت</label><select name="location" id="global-location"><option value="">همه سالن‌ها</option>{% for salon in global_overview.salons %}<option value="{{ salon.salon_id }}" {% if salon.salon_id|stringformat:"s" == global_overview.selected %}selected{% endif %}>{{ salon.salon__name }}</option>{% endfor %}</select><button class="btn-secondary" type="submit">نمایش</button></form>
-<div class="sw-metrics"><div><small>نوبت‌های امروز</small><strong>{{ global_overview.total|fa_num }}</strong></div><div><small>تکمیل‌شده</small><strong>{{ global_overview.completed|fa_num }}</strong></div><div><small>باقی‌مانده</small><strong>{{ global_overview.remaining|fa_num }}</strong></div></div>
-<p class="text-sm text-ink-muted">{{ global_overview.salons|length|fa_num }} سالن مرتبط · {{ global_overview.personal_count|fa_num }} محل شخصی · {{ global_overview.block_count|fa_num }} بازه شخصی امروز</p>
-{% for a in global_overview.rows %}<div class="sw-appointment"><bdi>{{ a.start_at|fa_time }}</bdi><div><strong>{{ a.salon.name }}</strong><small>{{ a.get_status_display }}</small></div></div>{% empty %}<p class="text-sm text-ink-muted">نوبتی برای امروز ثبت نشده است.</p>{% endfor %}
-<a class="btn-secondary" href="{% url 'dashboard:specialist_section' section='calendar' %}">تقویم یکپارچه</a>
+<section class="maison-panel ua-panel ua-board" aria-labelledby="unified-agenda-title">
+  <div class="ua-head">
+    <div><h2 id="unified-agenda-title" class="font-semibold"><i data-lucide="calendar-range" aria-hidden="true"></i> برنامه یکپارچه من</h2><p class="text-sm text-ink-muted">{{ global_overview.formal_count|fa_num }} سالن رسمی · {{ global_overview.guest_count|fa_num }} همکاری مهمان · {{ global_overview.personal_count|fa_num }} محل شخصی</p></div>
+    <a class="btn-secondary" href="{{ global_overview.locations_url }}">محل‌های فعالیت</a>
+  </div>
+  {% if global_overview.pending_count %}
+  <div class="ua-next">
+    <span>{{ global_overview.pending_count|fa_num }} دعوت همکاری در انتظار پاسخ</span>
+    <a class="btn-secondary" href="{{ global_overview.locations_url }}">بررسی دعوت‌ها</a>
+  </div>
+  {% endif %}
+  <form method="get" class="ua-filter" aria-label="فیلتر برنامه">
+    {% if period %}<input type="hidden" name="period" value="{{ period }}">{% endif %}
+    <label for="global-location">محل فعالیت</label>
+    <select class="input-field min-w-0" name="location" id="global-location">
+      <option value="">همه محل‌ها</option>
+      {% for location in global_overview.options %}<option value="{{ location.key }}" {% if location.key == global_overview.selected %}selected{% endif %}>{{ location.label }}</option>{% endfor %}
+    </select>
+    <button class="btn-secondary" type="submit">نمایش</button>
+  </form>
+  <div class="ua-metrics" aria-label="خلاصه برنامه امروز">
+    <div class="ua-metric"><small class="text-ink-muted">نوبت سالن</small><p class="font-semibold text-lg">{{ global_overview.counts.salon|fa_num }}</p></div>
+    <div class="ua-metric"><small class="text-ink-muted">نوبت شخصی</small><p class="font-semibold text-lg">{{ global_overview.counts.personal|fa_num }}</p></div>
+    <div class="ua-metric"><small class="text-ink-muted">حضور مهمان</small><p class="font-semibold text-lg">{{ global_overview.counts.presence|fa_num }}</p></div>
+    <div class="ua-metric"><small class="text-ink-muted">زمان مسدود · مرخصی</small><p class="font-semibold text-lg">{{ global_overview.counts.blocked|fa_num }} · {{ global_overview.counts.leave|fa_num }}</p></div>
+  </div>
+  {% if global_overview.next %}
+  <div class="ua-next">
+    <div><small class="text-ink-muted">برنامه بعدی · {{ global_overview.next.label }}</small><strong class="block">{{ global_overview.next.title }}</strong></div>
+    <span>{{ global_overview.next.start|fa_jalali_datetime }}</span>
+  </div>
+  {% endif %}
+  <div class="ua-columns">
+    <div class="min-w-0">
+      <div class="flex flex-wrap gap-2 items-center justify-between"><h3 class="font-semibold">برنامه امروز</h3><a class="btn-secondary" href="{{ global_overview.calendar_url }}{% if global_overview.selected %}?location={{ global_overview.selected|urlencode }}{% endif %}">تقویم کامل</a></div>
+      {% for row in global_overview.rows %}
+      <div class="ua-row" data-kind="{{ row.kind }}">
+        <div class="ua-row-copy"><small class="text-ink-muted">{{ row.label }}{% if row.collaboration %} · {{ row.collaboration }}{% endif %}</small><strong class="block">{{ row.title }}</strong>{% if row.status %}<p class="text-sm text-ink-muted">{{ row.status }}</p>{% endif %}</div>
+        <bdi dir="ltr">{{ row.start|fa_time }} – {{ row.end|fa_time }}</bdi>
+      </div>
+      {% empty %}<p class="text-sm text-ink-muted py-3">برنامه‌ای برای امروز ثبت نشده است.</p>{% endfor %}
+      {% if global_overview.more_today %}<a class="btn-secondary" href="{{ global_overview.calendar_url }}{% if global_overview.selected %}?location={{ global_overview.selected|urlencode }}{% endif %}">مشاهده تمام برنامه امروز</a>{% endif %}
+    </div>
+    <div class="min-w-0"><h3 class="font-semibold">برنامه روزهای پیش‌رو</h3>
+      {% for row in global_overview.upcoming %}
+      <div class="ua-row" data-kind="{{ row.kind }}">
+        <div class="ua-row-copy"><small class="text-ink-muted">{{ row.label }}{% if row.collaboration %} · {{ row.collaboration }}{% endif %}</small><strong class="block">{{ row.title }}</strong></div>
+        <span>{{ row.start|fa_jalali_datetime }}</span>
+      </div>
+      {% empty %}<p class="text-sm text-ink-muted py-3">در بازه ۱۴ روز آینده برنامه دیگری ثبت نشده است.</p>{% endfor %}
+    </div>
+  </div>
 </section>

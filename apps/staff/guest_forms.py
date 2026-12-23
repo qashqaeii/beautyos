@@ -1,5 +1,6 @@
 from django import forms
 from django.core.exceptions import ValidationError
+from django.db.models import Q
 from django.utils import timezone
 from apps.core.utils.phone import normalize_iran_mobile
 from apps.core.widgets import JalaliDateWidget
@@ -40,7 +41,12 @@ class GuestVisitForm(forms.Form):
 
     def __init__(self, *args, salon, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["guest"].queryset = GuestProvider.scoped(salon).filter(is_active=True)
+        self.fields["guest"].queryset = GuestProvider.scoped(salon).filter(is_active=True).filter(
+            Q(specialist_link__isnull=True) |
+            Q(specialist_link__salon_accepted_at__isnull=False,
+              specialist_link__specialist_accepted_at__isnull=False,
+              specialist_link__revoked_at__isnull=True)
+        )
         self.fields["guest"].label_from_instance = lambda guest: guest.name
         for name in ("guest", "mode", "amount"):
             self.fields[name].widget.attrs["class"] = "input-field"

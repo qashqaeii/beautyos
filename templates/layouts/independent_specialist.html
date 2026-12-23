@@ -1,8 +1,16 @@
 {% extends "base.html" %}
 {% load static %}
-{% block final_visual_overrides %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/neutral-minimal-workspace.css' %}">{% endblock %}
+{% block final_visual_overrides %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/neutral-minimal-workspace.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">
+<link rel="stylesheet" href="{% static 'css/specialist-unified-agenda.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-2">
+<script defer src="{% static 'js/specialist-unified-agenda.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}-1"></script>
+{% endblock %}
 {% block body %}
-<div class="maison-app min-h-screen flex flex-col lg:flex-row">
-<aside class="maison-panel p-4 lg:w-64"><nav aria-label="میزکار مستقل" class="flex flex-wrap lg:flex-col gap-2"><a class="btn-secondary" href="{% url 'independent_specialist' %}">میزکار من</a><a class="btn-secondary" href="{% url 'independent_specialist_section' section='personal-customers' %}">مشتریان شخصی</a><a class="btn-secondary" href="{% url 'independent_specialist_section' section='personal-services' %}">خدمات شخصی</a><a class="btn-secondary" href="{% url 'independent_specialist_section' section='locations' %}">محل‌های فعالیت</a><a class="btn-secondary" href="{% url 'independent_specialist_section' section='calendar' %}">تقویم یکپارچه</a><a class="btn-secondary" href="{% url 'independent_specialist_section' section='personal-finance' %}">امور مالی شخصی</a><a class="btn-secondary" href="{% url 'independent_specialist_section' section='collaboration-finance' %}">تسویه همکاری‌ها</a>{% if active_salon %}<a class="btn-secondary" href="{% url 'dashboard:home' %}">فضای سالن</a>{% endif %}</nav></aside>
-<main class="maison-content flex-1 min-w-0"><header class="maison-unified-header"><div><h1 class="maison-page-title">{% block page_title %}{% endblock %}</h1><p class="maison-page-subtitle">{% block page_subtitle %}{% endblock %}</p></div></header>{% block content %}{% endblock %}</main></div>
+<div class="maison-app ua-independent">
+<aside class="maison-panel ua-desktop-nav">{% include "dashboard/partials/independent_specialist_nav.html" %}</aside>
+<details class="maison-panel ua-mobile-nav"><summary>منوی میزکار</summary>{% include "dashboard/partials/independent_specialist_nav.html" %}</details>
+<main class="maison-content ua-main" id="workspace-content">
+  <header class="maison-unified-header"><div class="maison-unified-header__primary"><div class="maison-unified-header__copy"><h1 class="maison-page-title">{% block page_title %}{% endblock %}</h1><p class="maison-page-subtitle">{% block page_subtitle %}{% endblock %}</p></div></div></header>
+  {% block content %}{% endblock %}
+</main></div>
 {% endblock %}
