@@ -136,3 +136,22 @@ def test_unified_home_and_calendar_render_for_own_account(client, agenda_fixture
     assert response.status_code == 200
     assert response.context["counts"]["personal"] == 1
     assert response.context["counts"]["salon"] == 0
+
+
+@pytest.mark.django_db
+def test_calendar_dialog_errors_reopen_only_the_submitted_form(client, agenda_fixture):
+    user, _, _, _, day = agenda_fixture
+    client.force_login(user)
+    url = reverse("independent_specialist_section", kwargs={"section": "calendar"})
+    before = SpecialistBusyTime.objects.filter(user=user).count()
+    response = client.get(url, {"day": day.isoformat(), "book": "1"})
+    assert response.context["booking_open"] and not response.context["block_open"]
+    response = client.post(url + "?book=1", {"action": "block"})
+    assert response.status_code == 200
+    assert response.context["block_open"] and not response.context["booking_open"]
+    assert response.context["form"].errors
+    response = client.post(url + "?block=1", {"action": "book"})
+    assert response.status_code == 200
+    assert response.context["booking_open"] and not response.context["block_open"]
+    assert response.context["booking_form"].errors
+    assert SpecialistBusyTime.objects.filter(user=user).count() == before

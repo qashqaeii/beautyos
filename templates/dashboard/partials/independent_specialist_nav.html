@@ -1,0 +1,12 @@
+{% with section=request.resolver_match.kwargs.section route=request.resolver_match.url_name %}
+<nav aria-label="میزکار مستقل" class="ua-nav">
+  <a href="{% url 'independent_specialist' %}" {% if route == 'independent_specialist' %}aria-current="page"{% endif %}><i data-lucide="layout-dashboard" aria-hidden="true"></i> میزکار من</a>
+  <a href="{% url 'independent_specialist_section' section='personal-customers' %}" {% if section == 'personal-customers' %}aria-current="page"{% endif %}><i data-lucide="users" aria-hidden="true"></i> مشتریان شخصی</a>
+  <a href="{% url 'independent_specialist_section' section='personal-services' %}" {% if section == 'personal-services' %}aria-current="page"{% endif %}><i data-lucide="scissors" aria-hidden="true"></i> خدمات شخصی</a>
+  <a href="{% url 'independent_specialist_section' section='locations' %}" {% if section == 'locations' %}aria-current="page"{% endif %}><i data-lucide="map-pin" aria-hidden="true"></i> محل‌های فعالیت</a>
+  <a href="{% url 'independent_specialist_section' section='calendar' %}" {% if section == 'calendar' %}aria-current="page"{% endif %}><i data-lucide="calendar-range" aria-hidden="true"></i> تقویم یکپارچه</a>
+  <a href="{% url 'independent_specialist_section' section='personal-finance' %}" {% if section == 'personal-finance' %}aria-current="page"{% endif %}><i data-lucide="wallet" aria-hidden="true"></i> امور مالی شخصی</a>
+  <a href="{% url 'independent_specialist_section' section='collaboration-finance' %}" {% if section == 'collaboration-finance' %}aria-current="page"{% endif %}><i data-lucide="handshake" aria-hidden="true"></i> تسویه همکاری‌ها</a>
+  {% if active_salon %}<a href="{% url 'dashboard:home' %}"><i data-lucide="building-2" aria-hidden="true"></i> فضای سالن</a>{% endif %}
+</nav>
+{% endwith %}

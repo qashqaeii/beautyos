@@ -57,5 +57,23 @@ def test_shared_agenda_in_both_workspaces(live_server, client, settings, salon, 
                 playwright.expect(page.locator("#global-location")).to_have_value("salon:" + str(salon.pk))
                 playwright.expect(agenda.locator("strong").filter(has_text=salon_b.name)).to_have_count(0)
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), page.url
+            for route in ("independent_specialist_section", "dashboard:specialist_section"):
+                page.goto(live_server.url + reverse(route, kwargs={"section": "calendar"}))
+                original = page.url
+                for ident in ("ua-book", "ua-block"):
+                    trigger = page.locator('[data-ua-dialog-open="' + ident + '"]')
+                    trigger.click()
+                    dialog = page.locator("#" + ident)
+                    playwright.expect(dialog).to_be_visible()
+                    assert dialog.evaluate("el => el.matches(':modal')")
+                    assert page.url == original
+                    assert dialog.evaluate("el => el.getBoundingClientRect().width <= innerWidth")
+                    dialog.get_by_role("link", name="انصراف").click()
+                    playwright.expect(dialog).not_to_be_visible()
+                    playwright.expect(trigger).to_be_focused()
+                    assert page.url == original
+                page.locator('[data-ua-dialog-open="ua-book"]').click()
+                page.keyboard.press("Escape")
+                playwright.expect(page.locator("#ua-book")).not_to_be_visible()
         finally:
             browser.close()

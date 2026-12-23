@@ -42,15 +42,18 @@ def render_calendar(request, profile):
             day = today
     except ValueError:
         day = today
-    form = BusyForm()
-    booking_form = PersonalBookingForm(request.user)
+    form = BusyForm(auto_id="id_busy_%s")
+    booking_form = PersonalBookingForm(request.user, auto_id="id_booking_%s")
     booking_open = request.GET.get("book") == "1"
+    block_open = not booking_open and request.GET.get("block") == "1"
     error = ""
     if request.method == "POST":
+        booking_open = request.POST.get("action") == "book"
+        block_open = request.POST.get("action") == "block"
         try:
             if request.POST.get("action") == "book":
                 booking_open = True
-                booking_form = PersonalBookingForm(request.user, request.POST)
+                booking_form = PersonalBookingForm(request.user, request.POST, auto_id="id_booking_%s")
                 if booking_form.is_valid():
                     data = booking_form.cleaned_data
                     row = personal_booking.book(actor=request.user, customer_id=data["customer"].pk, service_id=data["service"].pk, location_id=data["location"].pk, start=data["start"])
@@ -62,7 +65,7 @@ def render_calendar(request, profile):
                 personal_booking.cancel(actor=request.user, appointment_id=int(raw))
                 return redirect(request.path + "?day=" + day.isoformat())
             elif request.POST.get("action") == "block":
-                form = BusyForm(request.POST)
+                form = BusyForm(request.POST, auto_id="id_busy_%s")
                 if form.is_valid():
                     create_busy_time(actor=request.user, **form.cleaned_data)
                     return redirect(request.path + "?day=" + day.isoformat())
@@ -82,5 +85,5 @@ def render_calendar(request, profile):
     counts = agenda_counts(rows)
     return render(request, "dashboard/specialist_calendar.html", {
         "specialist_layout": "layouts/independent_specialist.html" if profile is None else "layouts/app_shell.html", "profile": profile, "day": day, "previous": day-timedelta(days=1), "next": day+timedelta(days=1),
-        "rows": rows, "counts": counts, "location_options": scope["options"], "selected_location": scope["selected"], "form": form, "error": error, "booking_form": booking_form, "booking_open": booking_open,
+        "rows": rows, "counts": counts, "location_options": scope["options"], "selected_location": scope["selected"], "form": form, "error": error, "booking_form": booking_form, "booking_open": booking_open, "block_open": block_open,
     })
