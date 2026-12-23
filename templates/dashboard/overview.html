@@ -1,6 +1,6 @@
 {% extends "layouts/app_shell.html" %}
 {% load humanize static format_tags l10n %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'css/luna-overview.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/luna-overview.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}"><link rel="stylesheet" href="{% static 'css/phase2-dashboard-unification.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">{% endblock %}
 {% block shell_modifier %}luna-overview-shell{% endblock %}
 {% block title %}نمای کلی · {{ active_salon.name }}{% endblock %}
 {% block header_modifier %}dashboard-lite-app-header{% endblock %}
