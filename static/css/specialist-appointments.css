@@ -46,3 +46,41 @@
 .sa-footer--appointments .sa-page-count{padding:0 8px;font-size:11px;white-space:nowrap;color:#79564A;font-variant-numeric:tabular-nums}
 @media(max-width:650px){.sa-footer--appointments{justify-content:center;gap:10px}.sa-footer--appointments>span{width:100%;text-align:center}.sa-footer--appointments .sa-page-btn{min-height:44px;min-width:82px}.sa-footer--appointments .sa-pagination{max-width:100%}}
 @media(prefers-reduced-motion:reduce){.sa-footer--appointments .sa-page-btn{transition:none}}
+
+/* Final appointments polish — readable table, stable mobile cards and accessible filters. */
+.sa-board,.sa-panel,.sa-table{min-width:0}
+.sa-filters{gap:10px}
+.sa-filters label{line-height:1.6}
+.sa-filters select,.sa-searchbox,.sa-apply,.sa-clear{min-height:44px;height:auto;box-sizing:border-box}
+.sa-filters select,.sa-searchbox input{font-size:16px}
+.sa-searchbox:focus-within{outline:2px solid var(--color-primary,#986f68);outline-offset:2px}
+.sa-searchbox input:focus-visible{outline:none}
+.sa-table{table-layout:auto}
+.sa-table td{line-height:1.65}
+.sa-table td :is(a,button){min-width:44px;min-height:44px}
+.sa-table td strong{overflow-wrap:anywhere}
+.sa-footer nav a{display:inline-flex;align-items:center;justify-content:center;min-height:44px}
+.sc-dialog{box-sizing:border-box;max-width:calc(100vw - 24px)}
+.sc-dialog header{gap:12px}
+.sc-dialog header>div{min-width:0}
+.sc-dialog header h2{overflow-wrap:anywhere;line-height:1.5}
+.sc-dialog header :is(button,a){min-width:44px;min-height:44px}
+.sc-dialog footer{gap:8px;flex-wrap:wrap}
+.sc-dialog footer :is(button,a){min-height:44px}
+.sc-history-item>*{min-width:0;overflow-wrap:anywhere}
+.sc-history-item p{line-height:1.7}
+@media(max-width:650px){
+ .sa-table tr{grid-template-columns:minmax(0,1fr);gap:2px}
+ .sa-table td,.sa-table td:first-child{grid-column:1;min-width:0}
+ .sa-table td:not(:first-child){justify-content:space-between}
+ .sa-table td:not(:first-child)::before{flex:none;margin-inline-end:8px}
+ .sa-table td .sa-eye{margin-inline-start:auto}
+ .sa-filters :is(.sa-apply,.sa-clear){width:100%}
+ .sc-dialog{max-height:calc(100dvh - 24px)}
+ .sc-history-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:360px){
+ .sa-filters{grid-template-columns:minmax(0,1fr)}
+ .sa-search{grid-column:1}
+ .sc-history-metrics{grid-template-columns:minmax(0,1fr)}
+}
