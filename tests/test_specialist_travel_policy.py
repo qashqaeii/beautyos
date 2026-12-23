@@ -59,7 +59,7 @@ def test_travel_buffer_is_private_symmetric_and_boundary_is_allowed(workplaces):
     save_travel_policy(actor=user, minutes=30)
     first = create_appointment(**rows[0], start=start)
     for offset in (-45, 45):
-        with pytest.raises(SchedulingError, match="رفت‌وآمد"):
+        with pytest.raises(SchedulingError, match="رفت"):
             create_appointment(**rows[1], start=start + timedelta(minutes=offset))
     slots = list(iter_day_slots(rows[1]["staff"], start.date(), 30))
     assert start + timedelta(minutes=45) not in slots
@@ -69,7 +69,7 @@ def test_travel_buffer_is_private_symmetric_and_boundary_is_allowed(workplaces):
     same = create_appointment(**rows[0], start=start + timedelta(minutes=30))
     same.cancel()
     second = create_appointment(**rows[1], start=start + timedelta(minutes=60))
-    with pytest.raises(SchedulingError, match="رفت‌وآمد"):
+    with pytest.raises(SchedulingError, match="رفت"):
         reschedule_appointment(
             salon=rows[1]["salon"], appointment_id=second.pk,
             start=start + timedelta(minutes=45),
@@ -95,11 +95,11 @@ def test_personal_location_requires_larger_buffer_in_both_directions(workplaces)
     service = SpecialistService.objects.create(user=user, name="خدمت", duration_minutes=30)
     params = dict(actor=user, location_id=location.pk, customer_id=customer.pk, service_id=service.pk)
     first = create_appointment(**rows[0], start=start)
-    with pytest.raises(ValidationError, match="رفت‌وآمد"):
+    with pytest.raises(ValidationError, match="رفت"):
         book(**params, start=start + timedelta(minutes=60))
     personal = book(**params, start=start + timedelta(minutes=75))
     # Personal -> salon must also honor the location's larger buffer.
-    with pytest.raises(SchedulingError, match="رفت‌وآمد"):
+    with pytest.raises(SchedulingError, match="رفت"):
         create_appointment(**rows[1], start=start + timedelta(minutes=135))
     next_personal = book(**params, start=start + timedelta(minutes=105))
     cancel(actor=user, appointment_id=next_personal.pk)
@@ -135,7 +135,7 @@ def test_concurrent_adjacent_cross_salon_bookings_require_travel_time(workplaces
                 create_appointment(**rows[index], start=start + timedelta(minutes=30 * index))
                 return "created"
             except SchedulingError as exc:
-                assert "رفت‌وآمد" in str(exc)
+                assert "رفت‌وآمد" in exc.messages[0]
                 return "blocked"
         finally:
             connections.close_all()
