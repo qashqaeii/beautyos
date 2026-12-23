@@ -80,6 +80,13 @@ def test_solo_mobile_workspace(live_server, client, salon, owner_membership, wid
                 pw.expect(page.locator(".solo-workspace-shell")).to_be_visible()
                 assert page.evaluate("document.documentElement.dir") == "rtl"
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), path
+                if path == reverse("dashboard:home"):
+                    pw.expect(page.locator(".dashboard-overview")).to_be_visible()
+                    pw.expect(page.locator(".overview-kpis")).to_be_visible()
+                    assert page.locator(".dashboard-stat-grid--adaptive > *").count() > 0
+                    assert page.locator(".overview-section-heading").evaluate(
+                        "(el) => el.getBoundingClientRect().width <= innerWidth + 2"
+                    ), "overview heading overflows the mobile viewport"
             page.goto(live_server.url+reverse("salons_settings:home"), wait_until="load")
             page.get_by_role("button", name="رزرو آنلاین", exact=True).click()
             link = page.locator("#ss-booking-url")
