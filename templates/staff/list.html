@@ -11,7 +11,7 @@
 
 {% block content %}
 <div
-  class="staff-team-page staff-board-v2 staff-editorial-team staff-specialist-pattern"
+  class="staff-team-page staff-board-v2 staff-editorial-team staff-specialist-pattern staff-neutral-minimal"
   {% if can_add_staff %}
   x-data="{
     createOpen: {{ create_modal_open|yesno:'true,false' }},
@@ -45,8 +45,7 @@
       </span>
       <div class="editorial-directory-copy"><h1 class="staff-team-page__title">تیم سالن</h1><p>مدیریت متخصصان، خدمات و وضعیت رزروها</p></div>
     </div>
-    {% include "partials/salon_header_art.html" with art="images/HEADER/BeautyOS-HEADER-WebP/specialists-art.webp" %}
-    <div class="staff-editorial-hero__actions">
+        <div class="staff-editorial-hero__actions">
     {% if can_activate_owner %}<form method="post" action="{% url 'staff:activate_owner' %}">{% csrf_token %}<button type="submit" class="btn-secondary"><i data-lucide="user-round-check" aria-hidden="true"></i>فعال‌سازی پروفایل کاری من</button></form>{% elif owner_work_profile %}<a class="btn-secondary" href="{% url 'staff:detail' pk=owner_work_profile.pk %}"><i data-lucide="user-round" aria-hidden="true"></i>پروفایل کاری من</a>{% endif %}
     {% if solo_navigation %}<a href="{% url 'staff:guests' %}" class="btn-secondary"><i data-lucide="handshake" aria-hidden="true"></i>همکاران مهمان</a>{% endif %}
     {% if can_add_staff %}
