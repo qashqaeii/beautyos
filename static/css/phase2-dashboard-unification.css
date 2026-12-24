@@ -185,3 +185,41 @@
   background:none !important;
   background-image:none !important;
 }
+
+/* KPI cards: remove legacy featured gradients and saturated fills. */
+.luna-overview-shell .dashboard-stat-grid .overview-neutral-stat > .overview-neutral-stat__surface,
+.luna-overview-shell .dashboard-stat-grid .overview-neutral-stat.dashboard-stat-mini--featured > .overview-neutral-stat__surface {
+  background:var(--color-surface-elevated,#fffdfa) !important;
+  background-color:var(--color-surface-elevated,#fffdfa) !important;
+  background-image:none !important;
+  border:1px solid var(--color-border,#e8e2dc) !important;
+  box-shadow:none !important;
+  color:var(--color-text-primary,#302d2b) !important;
+}
+.luna-overview-shell .dashboard-stat-grid .overview-neutral-stat > .overview-neutral-stat__surface::before,
+.luna-overview-shell .dashboard-stat-grid .overview-neutral-stat > .overview-neutral-stat__surface::after {
+  content:none !important;
+  display:none !important;
+}
+.luna-overview-shell .dashboard-stat-grid .overview-neutral-stat :is(
+ .dashboard-stat-mini__label,.dashboard-stat-mini__value,
+ .dashboard-stat-mini__digits,.dashboard-stat-mini__unit,
+ .overview-stat-scope
+) {
+  color:var(--color-text-primary,#302d2b) !important;
+  text-shadow:none !important;
+}
+.luna-overview-shell .dashboard-stat-grid .overview-neutral-stat :is(
+ .dashboard-stat-mini__label,.dashboard-stat-mini__unit,.overview-stat-scope
+) {color:var(--color-text-secondary,#79716d) !important}
+.luna-overview-shell .dashboard-stat-grid .overview-neutral-stat .dashboard-stat-mini__icon {
+  background:transparent !important;
+  background-image:none !important;
+  color:var(--color-text-secondary,#79716d) !important;
+  box-shadow:none !important;
+  border:0 !important;
+}
+.luna-overview-shell .dashboard-stat-grid .overview-neutral-stat .dashboard-stat-mini__icon :is(svg,i) {
+  color:inherit !important;
+  filter:none !important;
+}
