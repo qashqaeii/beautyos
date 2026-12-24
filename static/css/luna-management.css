@@ -282,3 +282,82 @@ body.beautyos-main-bg .maison-app.beautyos-main-bg__shell.luna-management-shell 
   .luna-management-shell .management-hub-panel {padding:10px 11px}
   .luna-management-shell .management-hub-link {min-height:46px}
 }
+
+/* Management hub final polish: restore native Lucide strokes that the
+   global artwork stylesheet hides, and make each RTL row deterministic. */
+body.theme-app .maison-app.luna-management-shell .management-hub-emblem svg.beautyos-art-icon,
+body.theme-app .maison-app.luna-management-shell .management-hub-link-icon svg.beautyos-art-icon,
+body.theme-app .maison-app.luna-management-shell .management-hub-emblem svg.beautyos-luxury-icon,
+body.theme-app .maison-app.luna-management-shell .management-hub-link-icon svg.beautyos-luxury-icon {
+  background:none !important;
+  background-image:none !important;
+  width:18px !important;
+  height:18px !important;
+  opacity:1 !important;
+  color:var(--color-text-secondary,#79716d) !important;
+  stroke:currentColor !important;
+  stroke-width:1.7 !important;
+  filter:none !important;
+}
+body.theme-app .maison-app.luna-management-shell .management-hub-emblem svg.beautyos-art-icon > *,
+body.theme-app .maison-app.luna-management-shell .management-hub-link-icon svg.beautyos-art-icon > *,
+body.theme-app .maison-app.luna-management-shell .management-hub-emblem svg.beautyos-luxury-icon > *,
+body.theme-app .maison-app.luna-management-shell .management-hub-link-icon svg.beautyos-luxury-icon > * {
+  opacity:1 !important;
+  visibility:visible !important;
+}
+body.theme-app .maison-app.luna-management-shell :is(.management-hub-emblem,.management-hub-link-icon):has(svg) {
+  display:inline-flex !important;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 22px !important;
+  width:22px !important;
+  height:22px !important;
+  min-width:22px !important;
+  padding:0 !important;
+  background:transparent !important;
+  border:0 !important;
+  box-shadow:none !important;
+}
+body.theme-app .maison-app.luna-management-shell .management-hub-heading {
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:8px;
+  padding:4px 3px 10px;
+}
+body.theme-app .maison-app.luna-management-shell .management-hub-link {
+  display:grid;
+  grid-template-columns:22px minmax(0,1fr) 16px;
+  align-items:center;
+  column-gap:10px;
+  direction:rtl;
+  padding:9px 7px;
+  min-height:52px;
+}
+body.theme-app .maison-app.luna-management-shell .management-hub-copy {
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  text-align:right;
+}
+body.theme-app .maison-app.luna-management-shell .management-hub-copy :is(strong,small) {
+  display:block;
+  margin:0;
+  line-height:1.5;
+}
+body.theme-app .maison-app.luna-management-shell .management-hub-arrow {
+  justify-self:end;
+  margin:0;
+}
+body.theme-app .maison-app.luna-management-shell .management-hub-panel {
+  border-color:var(--color-border,#e8e2dc);
+}
+@media(max-width:639px) {
+ body.theme-app .maison-app.luna-management-shell .management-hub-link {
+  min-height:48px;
+  padding:8px 5px;
+  column-gap:8px;
+ }
+}
