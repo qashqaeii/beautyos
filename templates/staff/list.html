@@ -7,7 +7,7 @@
 {% block page_actions %}{% endblock %}
 {% block final_visual_overrides %}
 {{ block.super }}
-<link rel="stylesheet" href="{% static 'css/staff-viewport.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-staff-neutral-4">
+<link rel="stylesheet" href="{% static 'css/staff-viewport.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-staff-neutral-5">
 {% endblock %}
 
 {% block content %}
@@ -47,11 +47,11 @@
       <div class="editorial-directory-copy"><h1 class="staff-team-page__title">تیم سالن</h1><p>مدیریت متخصصان، خدمات و وضعیت رزروها</p></div>
     </div>
         <div class="staff-editorial-hero__actions">
-    {% if can_activate_owner %}<form method="post" action="{% url 'staff:activate_owner' %}">{% csrf_token %}<button type="submit" class="btn-secondary"><i data-lucide="user-round-check" aria-hidden="true"></i>فعال‌سازی پروفایل کاری من</button></form>{% elif owner_work_profile %}<a class="btn-secondary" href="{% url 'staff:detail' pk=owner_work_profile.pk %}"><i data-lucide="user-round" aria-hidden="true"></i>پروفایل کاری من</a>{% endif %}
+    {% if can_activate_owner %}<form method="post" action="{% url 'staff:activate_owner' %}">{% csrf_token %}<button type="submit" class="btn-secondary"><i data-lucide="user-round-check" aria-hidden="true"></i>فعال‌سازی پروفایل کاری من</button></form>{% elif owner_work_profile %}<a class="btn-secondary" href="{% url 'staff:detail' pk=owner_work_profile.pk %}"><svg class="staff-neutral-action-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>پروفایل کاری من</a>{% endif %}
     {% if solo_navigation %}<a href="{% url 'staff:guests' %}" class="btn-secondary"><i data-lucide="handshake" aria-hidden="true"></i>همکاران مهمان</a>{% endif %}
     {% if can_add_staff %}
     <button type="button" class="staff-team-page__add btn-primary" @click="createOpen = true">
-      <i data-lucide="user-plus" class="staff-team-page__lucide" aria-hidden="true"></i>
+      <svg class="staff-neutral-action-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M3 21v-2a7 7 0 0 1 12-5"/><path d="M19 14v8m-4-4h8"/></svg>
       <span>افزودن متخصص</span>
     </button>
     {% endif %}
