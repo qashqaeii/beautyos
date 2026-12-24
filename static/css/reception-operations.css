@@ -81,3 +81,58 @@
 .ro-dialog .ro-time-actions button{min-width:0;min-height:40px;white-space:nowrap}
 .ro-dialog .ro-time-actions .btn-primary{flex:1}
 @media(max-width:640px){.ro-dialog .ro-time-picker .jalali-date__calendar-btn,.ro-dialog .ro-time-selects select,.ro-dialog .ro-time-actions button{min-height:44px}.ro-dialog .ro-time-selects select{font-size:16px}}
+
+
+/* Neutral Minimal rollout 02: reception operations, palette-aware. */
+.ro-page {
+  --ro-ink:var(--color-text-primary,#4b403e);
+  --ro-muted:var(--color-text-secondary,#776e69);
+  --ro-line:var(--color-border,#e7e0dc);
+  --ro-paper:var(--color-surface,#fffaf7);
+  --ro-accent:var(--color-text-secondary,#776e69);
+  gap:10px;
+}
+.ro-page .ro-kpi {
+  background:var(--ro-paper);
+  color:var(--ro-ink);
+  border:1px solid var(--ro-line);
+  box-shadow:none;
+  min-height:68px;
+  border-radius:11px;
+  padding:10px 12px;
+}
+.ro-page .ro-kpi:is(.ro-due,.ro-completed,.ro-unread) {
+  background:var(--ro-paper);
+  color:var(--ro-ink);
+}
+.ro-page .ro-kpi > svg {
+  width:19px;
+  height:19px;
+  stroke-width:1.65;
+  color:var(--ro-muted);
+}
+.ro-page .ro-kpi strong {font-size:21px;font-weight:650}
+.ro-page .ro-kpi span {font-size:11px;color:var(--ro-muted)}
+.ro-page .ro-panel {border:1px solid var(--ro-line);box-shadow:none;border-radius:12px}
+.ro-page .ro-tabs a {border-radius:8px;font-weight:550}
+.ro-page .ro-tabs a[aria-current] {
+  background:var(--color-surface-muted,#f3eeeb);
+  color:var(--ro-ink);
+}
+.ro-page .ro-toolbar h2 {font-size:14px;font-weight:650}
+.ro-page .ro-table th {
+  background:var(--color-surface-muted,#f5f1ee);
+  color:var(--ro-muted);
+  font-weight:600;
+}
+.ro-page .ro-table td {border-color:var(--ro-line)}
+.ro-page :is(button,a,select,input,textarea):focus-visible {
+  outline:2px solid var(--color-focus,var(--ro-ink));
+  outline-offset:2px;
+}
+.ro-page :is(.ro-kpi,.ro-panel,.ro-table-wrap) {min-width:0}
+@media(max-width:640px) {
+  .ro-page .ro-kpis {gap:7px}
+  .ro-page .ro-kpi {min-height:62px;padding:9px}
+  .ro-page .ro-kpi strong {font-size:19px}
+}
