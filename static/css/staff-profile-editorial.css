@@ -427,3 +427,98 @@ body.theme-app .maison-app .staff-profile-page.staff-editorial .sw-empty small {
     min-height:40px!important;
   }
 }
+
+
+/* Staff profile v5: final compact neutral layout, scoped to this page. */
+body.theme-app .maison-app .staff-profile-page.staff-editorial {
+  gap:8px!important;
+}
+body.theme-app .maison-app .staff-profile-page.staff-editorial header.salon-editorial-header--staff-profile.salon-editorial-header {
+  min-height:0!important;
+  height:auto!important;
+  padding:9px 14px!important;
+  gap:8px!important;
+  border-radius:12px!important;
+  background:var(--profile-paper)!important;
+  background-image:none!important;
+  box-shadow:none!important;
+}
+body.theme-app .maison-app .staff-profile-page.staff-editorial .staff-editorial-head .staff-editorial-identity {
+  align-self:center!important;
+}
+body.theme-app .maison-app .staff-profile-page.staff-editorial .staff-editorial-copy h1 {
+  font-size:17px!important;
+  line-height:1.3!important;
+  margin:1px 0!important;
+}
+body.theme-app .maison-app .staff-profile-page.staff-editorial .staff-editorial-head .staff-editorial-eyebrow {
+  font-size:10px!important;
+  line-height:1.3!important;
+  margin:0!important;
+}
+body.theme-app .maison-app .staff-profile-page.staff-editorial .staff-editorial-head .maison-page-subtitle,
+body.theme-app .maison-app .staff-profile-page.staff-editorial .staff-editorial-head .staff-editorial-phone {
+  font-size:10px!important;
+  line-height:1.3!important;
+  margin:0!important;
+}
+body.theme-app .maison-app .staff-profile-page.staff-editorial .staff-editorial-head .staff-editorial-actions {
+  gap:6px!important;
+}
+body.theme-app .maison-app .staff-profile-page.staff-editorial .staff-editorial-head .staff-editorial-actions :is(a,button) {
+  min-height:32px!important;
+  padding:5px 9px!important;
+  border-radius:8px!important;
+  font-size:10px!important;
+}
+body.theme-app .maison-app .staff-profile-page.staff-editorial :is(.staff-editorial-actions,.staff-editorial-kpis,.sw-heading,.sw-empty) svg {
+  width:16px!important;
+  height:16px!important;
+  stroke-width:1.6!important;
+  filter:none!important;
+}
+body.theme-app .maison-app .staff-profile-page.staff-editorial .staff-editorial-kpis {
+  gap:8px!important;
+}
+body.theme-app .maison-app .staff-profile-page.staff-editorial .staff-editorial-kpis .sw-kpi {
+  min-height:58px!important;
+  padding:8px 11px!important;
+}
+body.theme-app .maison-app .staff-profile-page.staff-editorial .staff-editorial-kpis .sw-kpi small {
+  font-size:10px!important;
+}
+body.theme-app .maison-app .staff-profile-page.staff-editorial .staff-editorial-kpis .sw-kpi strong {
+  font-size:18px!important;
+}
+body.theme-app .maison-app .staff-profile-page.staff-editorial .staff-editorial-kpis .sw-kpi strong.sw-hours {
+  font-size:13px!important;
+}
+body.theme-app .maison-app .staff-profile-page.staff-editorial .staff-editorial-columns {
+  gap:8px!important;
+}
+body.theme-app .maison-app .staff-profile-page.staff-editorial .staff-editorial-columns > .maison-panel {
+  padding:10px 12px!important;
+}
+body.theme-app .maison-app .staff-profile-page.staff-editorial .staff-editorial-week .staff-editorial-day {
+  min-height:32px!important;
+  padding:3px 0!important;
+}
+body.theme-app .maison-app .staff-profile-page.staff-editorial .staff-editorial-appointments .sw-empty {
+  min-height:42px!important;
+  padding:6px 4px!important;
+}
+body.theme-app .maison-app .staff-profile-page.staff-editorial .staff-editorial-booking-note {
+  margin:0!important;
+  padding:4px 8px!important;
+  font-size:10px!important;
+}
+@media(max-width:760px) {
+  body.theme-app .maison-app .staff-profile-page.staff-editorial header.salon-editorial-header--staff-profile.salon-editorial-header {
+    padding:10px 12px!important;
+    gap:8px!important;
+  }
+  body.theme-app .maison-app .staff-profile-page.staff-editorial .staff-editorial-head .staff-editorial-actions :is(a,button) {
+    min-height:40px!important;
+    flex:1 1 auto!important;
+  }
+}
