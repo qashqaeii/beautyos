@@ -796,3 +796,26 @@ body.theme-app .luna-modal--staff-invite .inventory-create-modal__foot :is(butto
     padding:12px !important;
   }
 }
+
+
+/* Consistent neutral line icons throughout the team directory. */
+body.theme-app .staff-neutral-minimal :is(.staff-team-page__actions,.staff-board-kpis,.staff-board-toolbar,.staff-board-card) :is(svg.lucide,svg[data-lucide],i[data-lucide]) {
+  width:16px !important;
+  height:16px !important;
+  stroke:currentColor !important;
+  stroke-width:1.65 !important;
+  fill:none !important;
+  color:inherit !important;
+  filter:none !important;
+  box-shadow:none !important;
+}
+body.theme-app .staff-neutral-minimal :is(.staff-team-card__stat dt,.staff-filter-field,.staff-board-toolbar,.staff-board-card .suite-card-actions) :is(svg.lucide,svg[data-lucide],i[data-lucide]) {
+  color:var(--color-text-secondary,#79716d) !important;
+}
+body.theme-app .staff-neutral-minimal .staff-board-card .staff-team-card__profile-link :is(svg.lucide,svg[data-lucide],i[data-lucide]) {
+  color:inherit !important;
+}
+body.theme-app .staff-neutral-minimal .staff-board-card .staff-team-card__stat {
+  background:transparent !important;
+  background-image:none !important;
+}
