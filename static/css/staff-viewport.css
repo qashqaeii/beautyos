@@ -452,3 +452,122 @@ body.theme-app .luna-modal--staff-invite .staff-invite-field__services-link:hove
     margin-block:4px 0;
   }
 }
+
+/* Staff directory — same Neutral Minimal visual vocabulary as management hub.
+   Scoped overrides retain existing filtering, pagination, and booking behavior. */
+body.theme-app .maison-app .staff-neutral-minimal {
+  --staff-line:var(--color-border,#e8e2dc);
+  --staff-paper:var(--color-surface,#fffdfa);
+  --staff-muted:var(--color-text-secondary,#79716d);
+}
+body.theme-app .maison-app .staff-neutral-minimal .staff-team-page__header {
+  min-height:68px;
+  padding:12px 17px;
+  border:1px solid var(--staff-line);
+  border-radius:12px;
+  background:var(--staff-paper) !important;
+  background-image:none !important;
+  box-shadow:none;
+}
+body.theme-app .maison-app .staff-neutral-minimal .staff-team-page__header::before,
+body.theme-app .maison-app .staff-neutral-minimal .staff-team-page__header::after {
+  content:none !important;
+  background:none !important;
+}
+body.theme-app .maison-app .staff-neutral-minimal .staff-team-page__head-icon {
+  display:none;
+}
+body.theme-app .maison-app .staff-neutral-minimal .staff-team-page__title {
+  font-size:1.22rem;
+  font-weight:700;
+  color:var(--color-text-primary,#302d2b);
+}
+body.theme-app .maison-app .staff-neutral-minimal .editorial-directory-copy p {
+  color:var(--staff-muted);
+}
+body.theme-app .maison-app .staff-neutral-minimal .staff-board-kpis .suite-kpi {
+  border:1px solid var(--staff-line);
+  background:var(--staff-paper) !important;
+  background-image:none !important;
+  box-shadow:none !important;
+  border-radius:12px;
+}
+body.theme-app .maison-app .staff-neutral-minimal .staff-board-kpis .suite-kpi::before,
+body.theme-app .maison-app .staff-neutral-minimal .staff-board-kpis .suite-kpi::after {
+  content:none !important;
+}
+body.theme-app .maison-app .staff-neutral-minimal .staff-board-kpis .suite-icon {
+  background:transparent !important;
+  border:0 !important;
+  box-shadow:none !important;
+  color:var(--staff-muted) !important;
+}
+body.theme-app .maison-app .staff-neutral-minimal .staff-board-kpis .suite-icon svg {
+  width:18px;
+  height:18px;
+  stroke-width:1.7;
+  color:inherit;
+  filter:none;
+}
+body.theme-app .maison-app .staff-neutral-minimal .staff-board-kpis .suite-kpi strong {
+  color:var(--color-text-primary,#302d2b);
+}
+body.theme-app .maison-app .staff-neutral-minimal .staff-board-toolbar {
+  background:var(--staff-paper) !important;
+  background-image:none !important;
+  border:1px solid var(--staff-line);
+  border-radius:12px;
+  box-shadow:none;
+}
+body.theme-app .maison-app .staff-neutral-minimal .staff-board-card {
+  background:var(--staff-paper) !important;
+  background-image:none !important;
+  border:1px solid var(--staff-line);
+  border-radius:12px;
+  box-shadow:none !important;
+}
+body.theme-app .maison-app .staff-neutral-minimal .staff-team-card__stat {
+  background:var(--color-surface-muted,#f7f4f1) !important;
+  background-image:none !important;
+  border:0;
+  border-radius:8px;
+}
+body.theme-app .maison-app .staff-neutral-minimal .staff-team-card__stat svg,
+body.theme-app .maison-app .staff-neutral-minimal .suite-card-actions svg {
+  width:16px;
+  height:16px;
+  stroke-width:1.7;
+  filter:none;
+}
+body.theme-app .maison-app .staff-neutral-minimal .staff-team-card__profile-link {
+  background:var(--color-surface-muted,#f3eeeb) !important;
+  background-image:none !important;
+  color:var(--color-text-primary,#302d2b) !important;
+  border:1px solid var(--staff-line);
+  box-shadow:none;
+}
+body.theme-app .maison-app .staff-neutral-minimal .staff-team-card__profile-link:hover,
+body.theme-app .maison-app .staff-neutral-minimal .suite-icon-action:hover {
+  background:var(--color-surface-muted,#f3eeeb) !important;
+  box-shadow:none;
+}
+body.theme-app .maison-app .staff-neutral-minimal .staff-team-page__add {
+  background:var(--color-text-primary,#302d2b);
+  color:var(--color-surface,#fffdfa);
+  box-shadow:none;
+}
+body.theme-app .maison-app .staff-neutral-minimal .staff-board-pagination {
+  margin-block:8px;
+}
+@media(max-width:639px) {
+ body.theme-app .maison-app .staff-neutral-minimal .staff-team-page__header {
+   min-height:58px;
+   padding:10px 12px;
+ }
+ body.theme-app .maison-app .staff-neutral-minimal .staff-team-page__title {
+   font-size:1.08rem;
+ }
+ body.theme-app .maison-app .staff-neutral-minimal .staff-board-card {
+   min-width:0;
+ }
+}
