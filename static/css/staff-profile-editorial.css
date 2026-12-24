@@ -94,3 +94,100 @@ body.theme-app .maison-app .staff-editorial .staff-editorial-head .staff-editori
  .staff-editorial .staff-editorial-head .staff-editorial-actions :is(a,button){min-height:44px;flex:1 1 auto}
 }
 }
+
+
+/* Staff profile: palette-preserving Neutral Minimal presentation. */
+body.theme-app .maison-app .staff-profile-page.staff-editorial {
+  --profile-line:var(--color-border,#e8e2dc);
+  --profile-paper:var(--color-surface,#fffdfa);
+}
+body.theme-app .maison-app .staff-profile-page.staff-editorial header.salon-editorial-header--staff-profile.salon-editorial-header {
+  display:flex !important;
+  flex-wrap:wrap !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+  min-height:72px !important;
+  height:auto !important;
+  padding:13px 16px !important;
+  gap:12px !important;
+  background:var(--profile-paper) !important;
+  background-image:none !important;
+  border:1px solid var(--profile-line) !important;
+  border-radius:12px !important;
+  box-shadow:none !important;
+}
+body.theme-app .maison-app .staff-profile-page.staff-editorial header.salon-editorial-header--staff-profile::before,
+body.theme-app .maison-app .staff-profile-page.staff-editorial header.salon-editorial-header--staff-profile::after {
+  content:none !important;
+  display:none !important;
+}
+body.theme-app .maison-app .staff-profile-page.staff-editorial .staff-editorial-identity {
+  display:flex !important;
+  flex:1 1 230px;
+  min-width:0;
+}
+body.theme-app .maison-app .staff-profile-page.staff-editorial .staff-editorial-actions {
+  display:flex !important;
+  flex-wrap:wrap !important;
+  gap:7px !important;
+  align-items:center !important;
+}
+body.theme-app .maison-app .staff-profile-page.staff-editorial .staff-editorial-head .staff-editorial-eyebrow,
+body.theme-app .maison-app .staff-profile-page.staff-editorial .staff-editorial-head .staff-editorial-phone {
+  color:var(--color-text-secondary,#79716d) !important;
+}
+body.theme-app .maison-app .staff-profile-page.staff-editorial .staff-editorial-head .maison-page-title {
+  font-size:19px !important;
+  line-height:1.4 !important;
+  color:var(--color-text-primary,#423936) !important;
+}
+body.theme-app .maison-app .staff-profile-page.staff-editorial .staff-editorial-actions :is(a,button) {
+  min-height:36px !important;
+  border-radius:9px !important;
+  box-shadow:none !important;
+  font-size:11px !important;
+}
+body.theme-app .maison-app .staff-profile-page.staff-editorial .staff-editorial-actions svg {
+  width:16px !important;
+  height:16px !important;
+  stroke-width:1.7 !important;
+}
+body.theme-app .maison-app .staff-profile-page.staff-editorial :is(.sw-kpi,.sw-panel,.staff-editorial-column .maison-panel) {
+  background:var(--profile-paper) !important;
+  background-image:none !important;
+  border:1px solid var(--profile-line) !important;
+  border-radius:12px !important;
+  box-shadow:none !important;
+}
+body.theme-app .maison-app .staff-profile-page.staff-editorial .sw-kpi {
+  min-height:65px !important;
+  padding:11px 13px !important;
+}
+body.theme-app .maison-app .staff-profile-page.staff-editorial .sw-kpi > svg {
+  width:19px !important;
+  height:19px !important;
+  stroke-width:1.7 !important;
+  color:var(--color-text-secondary,#79716d) !important;
+  filter:none !important;
+}
+body.theme-app .maison-app .staff-profile-page.staff-editorial .sw-kpi small {
+  font-size:11px !important;
+  color:var(--color-text-secondary,#79716d) !important;
+}
+body.theme-app .maison-app .staff-profile-page.staff-editorial .sw-kpi strong {
+  color:var(--color-text-primary,#423936) !important;
+  font-size:19px !important;
+}
+@media(max-width:760px) {
+  body.theme-app .maison-app .staff-profile-page.staff-editorial header.salon-editorial-header--staff-profile.salon-editorial-header {
+    padding:12px !important;
+    align-items:stretch !important;
+  }
+  body.theme-app .maison-app .staff-profile-page.staff-editorial .staff-editorial-actions {
+    width:100% !important;
+    justify-content:flex-start !important;
+  }
+  body.theme-app .maison-app .staff-profile-page.staff-editorial .staff-editorial-actions :is(a,button) {
+    flex:1 1 auto;
+  }
+}
