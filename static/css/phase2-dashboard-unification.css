@@ -297,3 +297,39 @@ body.theme-app .luna-overview-shell :is(.dashboard-stat-mini__icon,.overview-pan
  color:var(--color-text-secondary,#79716d) !important;
  -webkit-text-fill-color:var(--color-text-secondary,#79716d) !important;
 }
+
+/* Neutral account controls: align sidebar footer with navigation language. */
+.luna-overview-shell .maison-sidebar__footer.executive-bottom-bar {
+  background:transparent;
+  background-image:none;
+  border-top:1px solid var(--color-border,#e8e2dc);
+  box-shadow:none;
+}
+.luna-overview-shell .maison-sidebar__footer .maison-sidebar-footer__user {
+  background:var(--color-surface-muted,#f5f1ed);
+  background-image:none;
+  border:1px solid transparent;
+  border-radius:10px;
+  box-shadow:none;
+}
+.luna-overview-shell .maison-sidebar__footer :is(
+ .maison-sidebar-footer__avatar,.executive-bottom-action
+) {
+  background:transparent;
+  background-image:none;
+  box-shadow:none;
+  color:var(--color-text-secondary,#79716d);
+}
+.luna-overview-shell .maison-sidebar__footer :is(
+ .maison-sidebar-footer__avatar,.executive-bottom-action
+) :is(svg,.beautyos-lucide) {
+  width:18px;
+  height:18px;
+  color:inherit;
+  stroke-width:1.7;
+  filter:none;
+}
+.luna-overview-shell .maison-sidebar__footer :is(button,a):focus-visible {
+  outline:2px solid var(--color-focus,var(--color-text-primary,#777));
+  outline-offset:2px;
+}
