@@ -621,3 +621,31 @@
     min-height:60px;
   }
 }
+
+/* Final micro-polish: legible KPI figures and a smaller zero-state donut. */
+.luna-overview-shell .dashboard-overview .overview-kpis .dashboard-stat-mini__value {
+  font-size:clamp(1.2rem,1.6vw,1.55rem);
+  line-height:1.25;
+  font-weight:700;
+  margin-top:5px;
+}
+.luna-overview-shell .dashboard-overview .overview-kpis .dashboard-stat-mini__digits {
+  font-size:inherit;
+  font-weight:inherit;
+}
+.luna-overview-shell .dashboard-overview .overview-status--empty .overview-donut {
+  width:min(100%,82px);
+  padding:7px;
+}
+.luna-overview-shell .dashboard-overview .overview-status--empty .overview-status-body {
+  margin-top:5px;
+  gap:7px;
+}
+@media(max-width:767px) {
+  .luna-overview-shell .dashboard-overview .overview-kpis .dashboard-stat-mini__value {
+    font-size:1.18rem;
+  }
+  .luna-overview-shell .dashboard-overview .overview-status--empty .overview-donut {
+    width:min(100%,76px);
+  }
+}
