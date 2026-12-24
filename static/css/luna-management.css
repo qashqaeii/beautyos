@@ -155,3 +155,130 @@ body.beautyos-main-bg .luna-management-shell .maison-unified-header.dashboard-li
  .management-hero-emblem { width:42px;height:42px; }
  .management-hero-copy { max-width:none; }
 }
+
+/* Management hub — same Neutral Minimal visual system as salon overview. */
+body.beautyos-main-bg .maison-app.beautyos-main-bg__shell.luna-management-shell {
+  background:var(--color-background,#faf6f3);
+  background-image:none;
+}
+.luna-management-shell .dashboard-mgmt-page {
+  gap:12px;
+}
+.luna-management-shell .management-plain-header {
+  display:flex;
+  align-items:center;
+  min-height:68px;
+  padding:12px 17px;
+  border:1px solid var(--color-border,#e8e2dc);
+  border-radius:12px;
+  background:var(--color-surface-elevated,#fffdfa);
+  background-image:none;
+  box-shadow:none;
+}
+.luna-management-shell .management-plain-header h1 {
+  margin:0;
+  font-size:1.22rem;
+  font-weight:700;
+  line-height:1.4;
+  color:var(--color-text-primary,#302d2b);
+}
+.luna-management-shell .management-plain-header p {
+  margin:3px 0 0;
+  font-size:.76rem;
+  color:var(--color-text-secondary,#79716d);
+}
+.luna-management-shell .management-hub-grid {
+  gap:12px;
+}
+.luna-management-shell .management-hub-column {
+  gap:12px;
+}
+.luna-management-shell .management-hub-panel {
+  border:1px solid var(--color-border,#e8e2dc);
+  border-radius:12px;
+  background:var(--color-surface-elevated,#fffdfa);
+  background-image:none;
+  box-shadow:none;
+  padding:12px 13px;
+}
+.luna-management-shell .management-hub-heading {
+  gap:8px;
+  padding:2px 0 10px;
+  margin:0;
+  border-bottom:1px solid var(--color-border,#e8e2dc);
+}
+.luna-management-shell .management-hub-heading h2 {
+  font-size:.92rem;
+  font-weight:650;
+  color:var(--color-text-primary,#302d2b);
+}
+.luna-management-shell .management-hub-emblem,
+.luna-management-shell .management-hub-link-icon {
+  width:23px;
+  height:23px;
+  flex:0 0 23px;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  background-image:none;
+  box-shadow:none;
+  color:var(--color-text-secondary,#79716d);
+}
+.luna-management-shell .management-hub-emblem svg,
+.luna-management-shell .management-hub-link-icon svg {
+  width:19px;
+  height:19px;
+  stroke-width:1.7;
+  color:inherit;
+  filter:none;
+  background:none;
+}
+.luna-management-shell .management-hub-link {
+  display:flex;
+  align-items:center;
+  min-height:48px;
+  gap:9px;
+  padding:8px 2px;
+  border:0;
+  border-bottom:1px solid var(--color-border,#e8e2dc);
+  border-radius:0;
+  background:transparent;
+  background-image:none;
+  box-shadow:none;
+  transform:none;
+  color:var(--color-text-primary,#302d2b);
+}
+.luna-management-shell .management-hub-link:last-child {
+  border-bottom:0;
+}
+.luna-management-shell .management-hub-link:hover {
+  background:var(--color-surface-muted,#f5f1ed);
+  border-radius:7px;
+  box-shadow:none;
+  transform:none;
+}
+.luna-management-shell .management-hub-copy strong {
+  font-size:.82rem;
+  font-weight:600;
+  color:var(--color-text-primary,#302d2b);
+}
+.luna-management-shell .management-hub-copy small {
+  font-size:.69rem;
+  color:var(--color-text-secondary,#79716d);
+}
+.luna-management-shell .management-hub-arrow {
+  width:16px;
+  height:16px;
+  color:var(--color-text-secondary,#79716d);
+  stroke-width:1.6;
+}
+.luna-management-shell .management-hub-link:focus-visible {
+  outline:2px solid var(--color-focus,var(--color-text-primary,#777));
+  outline-offset:2px;
+}
+@media(max-width:639px) {
+  .luna-management-shell .management-plain-header {min-height:58px;padding:10px 12px}
+  .luna-management-shell .management-plain-header h1 {font-size:1.08rem}
+  .luna-management-shell .management-hub-panel {padding:10px 11px}
+  .luna-management-shell .management-hub-link {min-height:46px}
+}
