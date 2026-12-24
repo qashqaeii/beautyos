@@ -109,3 +109,69 @@ body.theme-app .maison-app .hours-workspace--unified .hours-day.is-selected{back
  .hours-workspace--unified .hours-week-nav a{min-width:40px;min-height:40px}
 }
 @media(prefers-reduced-motion:reduce){.hours-workspace--unified .hours-day{transition:none!important}}
+
+
+/* Final compact Neutral Minimal layout: preserve all form and scheduling behavior. */
+body.theme-app .maison-app.management-suite .hours-workspace--unified .hours-layout{
+  align-items:start!important;
+}
+body.theme-app .maison-app.management-suite .hours-workspace--unified .hours-layout .staff-hours-edit{
+  align-self:start!important;
+  height:auto!important;
+  min-height:0!important;
+}
+.hours-workspace--unified .staff-hours-edit .staff-hours-form{
+  flex:0 0 auto!important;
+}
+body.theme-app .maison-app .hours-workspace--unified header.salon-editorial-header--staff-hours.salon-editorial-header{
+  min-height:64px!important;
+  padding:10px 15px!important;
+}
+body.theme-app .maison-app .hours-workspace--unified .hours-summary>.sw-kpi{
+  min-height:58px!important;
+  padding:8px 12px!important;
+}
+.hours-workspace--unified .sw-kpi :is(svg.lucide,svg){
+  width:18px!important;
+  height:18px!important;
+  stroke:currentColor!important;
+  stroke-width:1.6!important;
+  filter:none!important;
+}
+.hours-workspace--unified :is(.hours-panel-title,.hours-selected,.hours-recurring,.hours-hint,.hours-week-nav,.hours-day,.hours-back) svg.lucide{
+  stroke-width:1.6!important;
+  filter:none!important;
+}
+.hours-workspace--unified .staff-hours-form__submit{
+  width:auto!important;
+  min-width:160px;
+  max-width:100%;
+  padding-inline:20px!important;
+  align-self:start;
+  justify-self:start;
+}
+body.theme-app .maison-app .hours-workspace--unified .hours-day.is-selected{
+  background:color-mix(in srgb,var(--hours-rose) 10%,transparent)!important;
+  border:1px solid color-mix(in srgb,var(--hours-rose) 38%,transparent)!important;
+  box-shadow:inset 3px 0 0 var(--hours-rose)!important;
+}
+.hours-workspace--unified .hours-day:hover:not(.is-selected){
+  background:color-mix(in srgb,var(--hours-rose) 4%,transparent)!important;
+}
+.hours-workspace--unified .staff-hours-surface__toolbar{
+  border-bottom:1px solid color-mix(in srgb,var(--hours-muted) 14%,transparent);
+}
+.hours-workspace--unified .hours-week-nav :is(a,p){
+  font-variant-numeric:tabular-nums;
+}
+@media(max-width:760px){
+  body.theme-app .maison-app .hours-workspace--unified header.salon-editorial-header--staff-hours.salon-editorial-header{
+    min-height:0!important;
+  }
+  .hours-workspace--unified .staff-hours-form__submit{
+    width:100%!important;
+  }
+  body.theme-app .maison-app .hours-workspace--unified .hours-summary>.sw-kpi{
+    min-height:58px!important;
+  }
+}
