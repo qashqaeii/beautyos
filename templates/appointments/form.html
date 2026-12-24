@@ -3,6 +3,58 @@
 {% block page_title %}رزرو نوبت{% endblock %}
 {% block page_subtitle %}{% endblock %}
 {% block extra_head %}
+<style>
+/* Neutral Minimal: appointment booking dialog, scoped to avoid changing other modals. */
+.appointment-booking-modal {
+  --booking-nm-line:var(--color-border,#e6dfda);
+  --booking-nm-surface:var(--color-surface,#fffaf7);
+  --booking-nm-muted:var(--color-text-secondary,#786e6b);
+  border:1px solid var(--booking-nm-line);
+  border-radius:16px;
+  box-shadow:0 16px 54px rgba(35,27,25,.12);
+}
+.appointment-booking-modal .inventory-create-modal__head {
+  padding-block:14px;
+  border-bottom:1px solid var(--booking-nm-line);
+}
+.appointment-booking-modal .luna-modal-emblem {
+  background:transparent;
+  border:0;
+  box-shadow:none;
+  width:24px;
+  height:24px;
+}
+.appointment-booking-modal .luna-modal-emblem svg,
+.appointment-booking-modal .inventory-create-modal__close svg {
+  width:18px;
+  height:18px;
+  stroke-width:1.65;
+}
+.appointment-booking-modal .luna-modal-subtitle {
+  color:var(--booking-nm-muted);
+  font-size:12px;
+}
+.appointment-booking-modal .booking-flat-stack {gap:12px}
+.appointment-booking-modal :is(.booking-flat-customer,.booking-flat-service,.booking-flat-time) {
+  border-color:var(--booking-nm-line);
+  box-shadow:none;
+}
+.appointment-booking-modal :is(input,select,textarea) {
+  box-shadow:none;
+}
+.appointment-booking-modal :is(input,select,textarea,button):focus-visible {
+  outline:2px solid var(--color-focus,#8e7770);
+  outline-offset:2px;
+}
+.appointment-booking-modal .inventory-create-modal__foot {
+  border-top:1px solid var(--booking-nm-line);
+}
+@media(max-width:640px) {
+  .appointment-booking-modal {border-radius:14px}
+  .appointment-booking-modal .inventory-create-modal__head {padding-block:12px}
+}
+</style>
+
 <script defer src="{% static 'js/appointment-customer-picker.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
 <script defer src="{% static 'js/time24-input.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
 {% if can_payment_create %}
