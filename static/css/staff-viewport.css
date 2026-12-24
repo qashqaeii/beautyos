@@ -819,3 +819,42 @@ body.theme-app .staff-neutral-minimal .staff-board-card .staff-team-card__stat {
   background:transparent !important;
   background-image:none !important;
 }
+
+
+/* Final staff directory refinement — restrained Neutral Minimal details. */
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-card .staff-team-avatar {
+  width:40px !important;
+  height:40px !important;
+  min-width:40px !important;
+  border:1px solid var(--color-border,#e8e2dc) !important;
+  background:var(--color-surface-muted,#f7f4f1) !important;
+  background-image:none !important;
+  box-shadow:none !important;
+}
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-card .staff-team-card__role {
+  font-size:12px !important;
+  line-height:1.6 !important;
+}
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-card .staff-team-card__stats {
+  margin-top:7px !important;
+  padding-block:7px !important;
+}
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-card .suite-card-actions .staff-team-card__profile-link {
+  background:var(--color-text-secondary,#79716d) !important;
+  color:var(--color-surface,#fffdfa) !important;
+  border:1px solid transparent !important;
+}
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-card .suite-card-actions .staff-team-card__profile-link:hover {
+  background:var(--color-text-primary,#423936) !important;
+}
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-toolbar .list-view-switch__btn[aria-pressed="true"],
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-toolbar .list-view-switch__btn[aria-current="true"] {
+  background:var(--color-surface-muted,#f7f4f1) !important;
+  color:var(--color-text-primary,#423936) !important;
+  box-shadow:none !important;
+}
+@media (max-width:639px) {
+  body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-card .staff-team-card__role {
+    font-size:11px !important;
+  }
+}
