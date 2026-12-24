@@ -555,3 +555,69 @@
  .luna-overview-shell .overview-plain-header__title {font-size:1.08rem}
  .luna-overview-shell .overview-plain-header__subtitle {font-size:.7rem}
 }
+
+/* BeautyOS final dashboard polish — compact empty analytics, restrained type. */
+.luna-overview-shell .overview-revenue--empty .overview-chart {
+  display:none;
+}
+.luna-overview-shell .overview-revenue--empty .overview-chart-details {
+  margin-top:6px;
+}
+.luna-overview-shell .overview-revenue--empty .overview-chart-note {
+  min-height:46px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin:7px 0 0;
+  padding:9px 12px;
+  color:var(--color-text-secondary,#79716d);
+  text-align:center;
+}
+.luna-overview-shell .overview-status--empty .overview-status-body {
+  margin-top:8px;
+  gap:8px;
+}
+.luna-overview-shell .overview-status--empty .overview-donut {
+  width:min(100%,104px);
+  padding:9px;
+}
+.luna-overview-shell .overview-status--empty .overview-status-legend {
+  gap:3px;
+}
+.luna-overview-shell .overview-panel-head h2 {
+  font-weight:650;
+  letter-spacing:0;
+}
+.luna-overview-shell .overview-panel-head p,
+.luna-overview-shell .dashboard-stat-mini__label {
+  color:var(--color-text-secondary,#79716d);
+  font-weight:450;
+}
+.luna-overview-shell .overview-revenue-total strong,
+.luna-overview-shell .dashboard-stat-mini__value {
+  font-variant-numeric:tabular-nums;
+  font-weight:700;
+}
+.luna-overview-shell .overview-empty {
+  min-height:72px;
+  padding:9px;
+  gap:5px;
+  color:var(--color-text-secondary,#79716d);
+}
+.luna-overview-shell .overview-empty svg {
+  width:22px;
+  height:22px;
+  color:var(--color-text-secondary,#79716d);
+}
+@media(max-width:767px) {
+  .luna-overview-shell .overview-revenue--empty .overview-chart-note {
+    min-height:38px;
+    padding:6px 9px;
+  }
+  .luna-overview-shell .overview-status--empty .overview-donut {
+    width:min(100%,90px);
+  }
+  .luna-overview-shell .overview-empty {
+    min-height:60px;
+  }
+}
