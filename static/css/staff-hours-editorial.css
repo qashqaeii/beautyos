@@ -175,3 +175,31 @@ body.theme-app .maison-app .hours-workspace--unified .hours-day.is-selected{
     min-height:58px!important;
   }
 }
+
+/* Staff hours: neutral line icon system, overriding legacy decorative icon utilities. */
+body.theme-app .maison-app .hours-workspace--unified svg.beautyos-art-icon.beautyos-luxury-icon,
+body.theme-app .maison-app .hours-workspace--unified svg.lucide{
+  fill:none!important;
+  stroke:currentColor!important;
+  stroke-width:1.55!important;
+  filter:none!important;
+  background:none!important;
+  box-shadow:none!important;
+  border:0!important;
+}
+body.theme-app .maison-app .hours-workspace--unified :is(.sw-kpi,.hours-panel-title,.hours-selected__caption,.staff-hours-week-picker) svg.lucide{
+  color:var(--hours-muted)!important;
+  width:17px!important;
+  height:17px!important;
+}
+body.theme-app .maison-app .hours-workspace--unified .jalali-date__calendar-btn{
+  background:transparent!important;
+  box-shadow:none!important;
+  border:0!important;
+  padding:5px!important;
+  min-width:30px;
+  min-height:30px;
+}
+body.theme-app .maison-app .hours-workspace--unified .jalali-date__calendar-btn:hover{
+  background:color-mix(in srgb,var(--hours-muted) 7%,transparent)!important;
+}
