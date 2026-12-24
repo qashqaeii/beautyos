@@ -34,7 +34,7 @@
         aria-label="باز کردن تقویم شمسی"
         :aria-expanded="open" aria-haspopup="dialog"
       >
-        <i data-lucide="calendar-days" class="jalali-date__calendar-icon" aria-hidden="true"></i>
+        <i data-lucide="{{ picker_icon|default:'calendar-range' }}" class="jalali-date__calendar-icon" aria-hidden="true"></i>
       </button>
     </div>
     <input type="hidden" name="week" :value="iso" />
