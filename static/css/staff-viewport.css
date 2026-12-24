@@ -707,3 +707,92 @@ body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-
     min-height:60px !important;
   }
 }
+
+
+/* Teleported invitation modal: scoped by its own dialog class, not page ancestry. */
+body.theme-app .luna-modal--staff-invite {
+  width:min(100% - 24px,520px) !important;
+  max-height:min(90dvh,720px) !important;
+  border:1px solid var(--color-border,#e8e2dc) !important;
+  border-radius:14px !important;
+  background:var(--color-surface,#fffdfa) !important;
+  background-image:none !important;
+  box-shadow:0 18px 56px rgba(30,25,23,.13) !important;
+  overflow:hidden;
+}
+body.theme-app .luna-modal--staff-invite .inventory-create-modal__head {
+  padding:15px 18px !important;
+  border-bottom:1px solid var(--color-border,#e8e2dc) !important;
+  background:transparent !important;
+  background-image:none !important;
+  box-shadow:none !important;
+}
+body.theme-app .luna-modal--staff-invite .luna-modal-emblem {
+  width:32px !important;
+  height:32px !important;
+  background:transparent !important;
+  background-image:none !important;
+  border:0 !important;
+  box-shadow:none !important;
+  color:var(--color-text-secondary,#79716d) !important;
+}
+body.theme-app .luna-modal--staff-invite .luna-modal-emblem svg {
+  width:19px !important;
+  height:19px !important;
+  stroke-width:1.7 !important;
+}
+body.theme-app .luna-modal--staff-invite .inventory-create-modal__title {
+  font-size:17px !important;
+  font-weight:700 !important;
+}
+body.theme-app .luna-modal--staff-invite .luna-modal-subtitle {
+  font-size:12px !important;
+  color:var(--color-text-secondary,#79716d) !important;
+}
+body.theme-app .luna-modal--staff-invite .inventory-create-modal__scroll {
+  padding:16px 18px !important;
+}
+body.theme-app .luna-modal--staff-invite .staff-invite-form__grid {
+  gap:12px !important;
+}
+body.theme-app .luna-modal--staff-invite .staff-invite-field .field-label {
+  font-size:12px !important;
+  font-weight:600 !important;
+}
+body.theme-app .luna-modal--staff-invite .staff-invite-field :is(input,select,textarea) {
+  min-height:42px !important;
+  border-radius:9px !important;
+  border:1px solid var(--color-border,#e8e2dc) !important;
+  background:var(--color-surface,#fffdfa) !important;
+  background-image:none !important;
+  box-shadow:none !important;
+}
+body.theme-app .luna-modal--staff-invite .staff-invite-field :is(input,select,textarea):focus-visible {
+  outline:2px solid var(--color-focus,#a17c76) !important;
+  outline-offset:1px !important;
+}
+body.theme-app .luna-modal--staff-invite .inventory-create-modal__foot {
+  padding:12px 18px !important;
+  gap:8px !important;
+  border-top:1px solid var(--color-border,#e8e2dc) !important;
+  background:transparent !important;
+  background-image:none !important;
+}
+body.theme-app .luna-modal--staff-invite .inventory-create-modal__foot :is(button) {
+  min-height:40px !important;
+  border-radius:9px !important;
+  box-shadow:none !important;
+}
+@media (max-width:639px) {
+  body.theme-app .luna-modal--staff-invite {
+    width:calc(100% - 20px) !important;
+    max-height:calc(100dvh - 24px) !important;
+  }
+  body.theme-app .luna-modal--staff-invite .inventory-create-modal__scroll {
+    padding:12px !important;
+  }
+  body.theme-app .luna-modal--staff-invite .inventory-create-modal__head,
+  body.theme-app .luna-modal--staff-invite .inventory-create-modal__foot {
+    padding:12px !important;
+  }
+}
