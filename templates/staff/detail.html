@@ -60,10 +60,10 @@
   </header>
   {% if booking_unavailable and not provides_services %}<p class="sw-note staff-editorial-booking-note">این عضو تیم در حال حاضر خدمات قابل رزرو ندارد.</p>{% endif %}
   <section class="sw-kpis staff-editorial-kpis" aria-label="خلاصه برنامه کاری">
-    <div class="maison-panel sw-kpi"><div><small>روزهای کاری هفته</small><strong>{{ work_days|fa_num }}</strong></div><i data-lucide="calendar-check" aria-hidden="true"></i></div>
+    <div class="maison-panel sw-kpi"><div><small>روزهای کاری هفته</small><strong>{{ work_days|fa_num }}</strong></div><i data-lucide="clock-3" aria-hidden="true"></i></div>
     <div class="maison-panel sw-kpi"><div><small>روزهای تعطیل هفته</small><strong>{{ closed_days|fa_num }}</strong></div><i data-lucide="calendar-off" aria-hidden="true"></i></div>
     <div class="maison-panel sw-kpi"><div><small>روزهای تنظیم‌نشده</small><strong>{{ unconfigured_days|fa_num }}</strong></div><i data-lucide="clock" aria-hidden="true"></i></div>
-    {% if provides_services %}<div class="maison-panel sw-kpi"><div><small>رزروپذیری</small><strong class="sw-hours">{% if profile_active and profile.is_bookable %}قابل رزرو{% else %}غیرقابل رزرو{% endif %}</strong></div><i data-lucide="calendar-clock" aria-hidden="true"></i></div>{% else %}<div class="maison-panel sw-kpi"><div><small>وضعیت همکاری</small><strong class="sw-hours">{% if profile_active %}فعال{% else %}غیرفعال{% endif %}</strong></div><i data-lucide="user-round-check" aria-hidden="true"></i></div>{% endif %}
+    {% if provides_services %}<div class="maison-panel sw-kpi"><div><small>رزروپذیری</small><strong class="sw-hours">{% if profile_active and profile.is_bookable %}قابل رزرو{% else %}غیرقابل رزرو{% endif %}</strong></div><i data-lucide="calendar-range" aria-hidden="true"></i></div>{% else %}<div class="maison-panel sw-kpi"><div><small>وضعیت همکاری</small><strong class="sw-hours">{% if profile_active %}فعال{% else %}غیرفعال{% endif %}</strong></div><i data-lucide="user-round-check" aria-hidden="true"></i></div>{% endif %}
   </section>
   <div class="staff-editorial-columns">
       <section class="maison-panel staff-editorial-hours" aria-labelledby="staff-hours-heading">
@@ -75,7 +75,7 @@
 
       <section class="maison-panel staff-editorial-leaves" aria-labelledby="staff-leave-heading">
         <div class="sw-heading"><h2 id="staff-leave-heading"><i data-lucide="calendar-off" aria-hidden="true"></i>مرخصی‌های پیش‌رو</h2><button type="button" class="staff-editorial-link" @click="bookOpen = false; editOpen = false; timeoffOpen = true; $nextTick(() => { window.dispatchEvent(new CustomEvent('beautyos-modal-opened')); })"><i data-lucide="plus" aria-hidden="true"></i>ثبت مرخصی</button></div>
-        <ul class="staff-editorial-list">{% for off in time_off %}<li class="staff-editorial-leave"><div><strong>{{ off.start_date|fa_jalali }}{% if off.end_date != off.start_date %} تا {{ off.end_date|fa_jalali }}{% endif %}</strong>{% if off.is_hourly %}<small>ساعتی · <bdi>{{ off.start_time|time:"H:i"|fa_num }} – {{ off.end_time|time:"H:i"|fa_num }}</bdi></small>{% else %}<small>روزانه</small>{% endif %}{% if off.reason %}<small>{{ off.reason }}</small>{% endif %}</div><span>ثبت‌شده</span></li>{% empty %}<li class="sw-empty"><i data-lucide="calendar-check" aria-hidden="true"></i><div><strong>مرخصی ثبت نشده</strong><small>مرخصی‌های جاری و آینده در این بخش نمایش داده می‌شوند.</small></div></li>{% endfor %}</ul>
+        <ul class="staff-editorial-list">{% for off in time_off %}<li class="staff-editorial-leave"><div><strong>{{ off.start_date|fa_jalali }}{% if off.end_date != off.start_date %} تا {{ off.end_date|fa_jalali }}{% endif %}</strong>{% if off.is_hourly %}<small>ساعتی · <bdi>{{ off.start_time|time:"H:i"|fa_num }} – {{ off.end_time|time:"H:i"|fa_num }}</bdi></small>{% else %}<small>روزانه</small>{% endif %}{% if off.reason %}<small>{{ off.reason }}</small>{% endif %}</div><span>ثبت‌شده</span></li>{% empty %}<li class="sw-empty"><i data-lucide="clock-3" aria-hidden="true"></i><div><strong>مرخصی ثبت نشده</strong><small>مرخصی‌های جاری و آینده در این بخش نمایش داده می‌شوند.</small></div></li>{% endfor %}</ul>
       </section>
       <section class="maison-panel staff-editorial-info" aria-labelledby="staff-info-heading">
         <div class="sw-heading"><h2 id="staff-info-heading"><i data-lucide="contact-round" aria-hidden="true"></i>اطلاعات کاری</h2></div>
@@ -88,8 +88,8 @@
       </section>
       {% if provides_services %}
       <section class="maison-panel staff-editorial-appointments" aria-labelledby="staff-appointments-heading">
-        <div class="sw-heading"><h2 id="staff-appointments-heading"><i data-lucide="calendar-clock" aria-hidden="true"></i>نوبت‌های پیش‌رو</h2></div>
-        {% for a in upcoming %}<a class="staff-editorial-appointment" href="{% url 'appointments:detail' pk=a.pk %}"><bdi>{{ a.start_at|fa_jalali_datetime }}</bdi><div><strong>{{ a.customer.full_name }}</strong><small>{{ a.service.name }}</small></div><span>{{ a.get_status_display }}</span></a>{% empty %}<div class="sw-empty"><i data-lucide="calendar-check" aria-hidden="true"></i><div><strong>نوبت آینده‌ای ثبت نشده</strong><small>رزروهای پیش‌رو در این بخش نمایش داده می‌شوند.</small></div></div>{% endfor %}
+        <div class="sw-heading"><h2 id="staff-appointments-heading"><i data-lucide="calendar-range" aria-hidden="true"></i>نوبت‌های پیش‌رو</h2></div>
+        {% for a in upcoming %}<a class="staff-editorial-appointment" href="{% url 'appointments:detail' pk=a.pk %}"><bdi>{{ a.start_at|fa_jalali_datetime }}</bdi><div><strong>{{ a.customer.full_name }}</strong><small>{{ a.service.name }}</small></div><span>{{ a.get_status_display }}</span></a>{% empty %}<div class="sw-empty"><i data-lucide="clock-3" aria-hidden="true"></i><div><strong>نوبت آینده‌ای ثبت نشده</strong><small>رزروهای پیش‌رو در این بخش نمایش داده می‌شوند.</small></div></div>{% endfor %}
       </section>
       {% endif %}
   </div>
