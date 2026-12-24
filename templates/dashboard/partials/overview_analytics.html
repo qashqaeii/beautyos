@@ -1,7 +1,7 @@
 {% load format_tags l10n %}
 <div class="overview-analytics-grid{% if analytics.revenue %} overview-analytics-grid--finance{% endif %}">
   {% if analytics.revenue %}
-  <section class="overview-panel overview-revenue" aria-labelledby="overview-revenue-title">
+  <section class="overview-panel overview-revenue{% if not analytics.revenue.maximum %} overview-revenue--empty{% endif %}" aria-labelledby="overview-revenue-title">
     <div class="overview-panel-head">
       <div><h2 id="overview-revenue-title"><i data-lucide="chart-no-axes-combined" aria-hidden="true"></i>روند دریافتی سالن</h2><p>پرداخت‌های ثبت‌شده تا روز انتخابی</p></div>
       <nav class="overview-range" aria-label="بازه روند دریافتی" data-bo-trend-range>
@@ -27,7 +27,7 @@
     {% if not analytics.revenue.maximum %}<p class="overview-chart-note">در این بازه دریافتی ثبت نشده است.</p>{% endif %}
   </section>
   {% endif %}
-  <section class="overview-panel overview-status" aria-labelledby="overview-status-title">
+  <section class="overview-panel overview-status{% if not analytics.status_total %} overview-status--empty{% endif %}" aria-labelledby="overview-status-title">
     <div class="overview-panel-head"><div><h2 id="overview-status-title"><i data-lucide="calendar-check" aria-hidden="true"></i>وضعیت نوبت‌ها</h2><p>همه نوبت‌ها، شامل لغوشده</p></div></div>
     {% if not compact_solo or analytics.status_total %}
     <div class="overview-status-body">
