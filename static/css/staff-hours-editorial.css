@@ -57,3 +57,55 @@ body.theme-app .maison-app .hours-workspace--unified .hours-day.is-selected{back
    min-height:88px!important;
  }
 }
+
+
+/* Neutral Minimal final alignment — staff working hours */
+/* Keep the established BeautyOS palette, but remove decorative banners and legacy icon treatments. */
+body.theme-app .maison-app.management-suite .hours-workspace--unified{gap:10px}
+body.theme-app .maison-app .hours-workspace--unified header.salon-editorial-header--staff-hours.salon-editorial-header{
+ min-height:72px!important; padding:12px 16px!important; border-radius:13px!important;
+ background-image:none!important; box-shadow:none!important; overflow:visible;
+}
+.hours-workspace--unified .hours-head .maison-page-title{font-size:18px!important;line-height:1.45!important;margin:0!important}
+.hours-workspace--unified .hours-head .maison-page-subtitle{font-size:11px!important;margin-top:2px!important}
+.hours-workspace--unified .hours-back{min-height:34px!important;padding:6px 11px!important;font-size:11px!important;gap:6px}
+.hours-workspace--unified .hours-back svg{width:15px;height:15px}
+body.theme-app .maison-app .hours-workspace--unified .hours-summary{gap:10px}
+body.theme-app .maison-app .hours-workspace--unified .hours-summary>.sw-kpi{
+ min-height:62px!important;padding:9px 13px!important;border-radius:12px!important;
+ background-image:none!important;
+}
+.hours-workspace--unified .sw-kpi small{font-size:11px;line-height:1.4}
+.hours-workspace--unified .sw-kpi strong{font-size:19px;line-height:1.35}
+.hours-workspace--unified .sw-kpi> :is(svg,i),
+.hours-workspace--unified .sw-kpi>i svg{width:19px!important;height:19px!important;color:var(--hours-muted)!important;stroke-width:1.7!important;filter:none!important}
+body.theme-app .maison-app.management-suite .hours-workspace--unified .hours-layout{gap:10px}
+body.theme-app .maison-app.management-suite .hours-workspace--unified .hours-layout :is(.staff-hours-surface,.staff-hours-edit){padding:13px 14px!important;border-radius:12px!important}
+.hours-workspace--unified .hours-panel-title{margin-bottom:10px;min-height:25px}
+.hours-workspace--unified .hours-panel-title h2{font-size:13px;font-weight:650}
+.hours-workspace--unified :is(.hours-panel-title,.hours-selected,.hours-recurring,.hours-hint) svg{width:16px;height:16px;stroke-width:1.7;filter:none}
+.hours-workspace--unified .hours-recurring{font-size:10px;opacity:.8}
+body.theme-app .maison-app .hours-workspace--unified .staff-hours-surface__toolbar{align-items:center;gap:8px;padding-bottom:10px;margin-bottom:6px}
+.hours-workspace--unified .hours-week-nav a{border-radius:9px!important;min-width:32px;min-height:32px;box-shadow:none!important}
+.hours-workspace--unified .hours-week-nav a svg{width:15px;height:15px;stroke-width:1.7}
+.hours-workspace--unified .staff-hours-week-range{font-size:11px}
+.hours-workspace--unified .hours-table-head{font-size:10px;opacity:.8}
+body.theme-app .maison-app .hours-workspace--unified .hours-day{min-height:41px!important;padding:5px 8px!important;border-radius:7px!important;transition:background-color .15s ease,border-color .15s ease}
+body.theme-app .maison-app .hours-workspace--unified .hours-day.is-selected{background:color-mix(in srgb,var(--hours-rose) 9%,transparent)!important;border-color:color-mix(in srgb,var(--hours-rose) 22%,transparent)!important}
+.hours-workspace--unified .hours-day__edit{width:15px;height:15px;stroke-width:1.6;filter:none}
+.hours-workspace--unified .hours-status{border-radius:5px;font-size:10px}
+.hours-workspace--unified .hours-selected{background:color-mix(in srgb,var(--hours-rose) 7%,transparent);border-radius:8px;padding:9px 11px}
+.hours-workspace--unified .hours-closed-switch{border-radius:9px;min-height:46px}
+.hours-workspace--unified .staff-hours-field input{border-radius:9px;box-shadow:none}
+.hours-workspace--unified .staff-hours-form__submit{border-radius:9px;box-shadow:none;font-size:12px}
+.hours-workspace--unified :is(a,button,input):focus-visible{outline:2px solid var(--hours-rose);outline-offset:2px}
+@media(max-width:760px){
+ body.theme-app .maison-app .hours-workspace--unified header.salon-editorial-header--staff-hours.salon-editorial-header{min-height:0!important;padding:12px!important;gap:8px!important}
+ .hours-workspace--unified .hours-back{min-height:36px!important}
+ body.theme-app .maison-app .hours-workspace--unified .hours-summary>.sw-kpi{min-height:60px!important;padding:8px!important}
+ .hours-workspace--unified .sw-kpi strong{font-size:17px}
+ .hours-workspace--unified .sw-kpi> :is(svg,i){width:16px!important;height:16px!important}
+ body.theme-app .maison-app.management-suite .hours-workspace--unified .hours-layout :is(.staff-hours-surface,.staff-hours-edit){padding:12px!important}
+ .hours-workspace--unified .hours-week-nav a{min-width:40px;min-height:40px}
+}
+@media(prefers-reduced-motion:reduce){.hours-workspace--unified .hours-day{transition:none!important}}
