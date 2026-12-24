@@ -16,16 +16,16 @@
   </header>
   {% if messages %}<div class="hours-messages">{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}</div>{% endif %}
   <section class="hours-summary sw-kpis" aria-label="خلاصه برنامه هفتگی">
-    <div class="maison-panel sw-kpi"><div><small>روز کاری</small><strong>{{ work_days|fa_num }}</strong></div><i data-lucide="calendar-check" aria-hidden="true"></i></div>
-    <div class="maison-panel sw-kpi"><div><small>روز تعطیل</small><strong>{{ closed_days|fa_num }}</strong></div><i data-lucide="calendar-off" aria-hidden="true"></i></div>
-    <div class="maison-panel sw-kpi"><div><small>تنظیم نشده</small><strong>{{ unconfigured_days|fa_num }}</strong></div><i data-lucide="calendar-clock" aria-hidden="true"></i></div>
+    <div class="maison-panel sw-kpi"><div><small>روز کاری</small><strong>{{ work_days|fa_num }}</strong></div><i data-lucide="clock-3" aria-hidden="true"></i></div>
+    <div class="maison-panel sw-kpi"><div><small>روز تعطیل</small><strong>{{ closed_days|fa_num }}</strong></div><i data-lucide="moon" aria-hidden="true"></i></div>
+    <div class="maison-panel sw-kpi"><div><small>تنظیم نشده</small><strong>{{ unconfigured_days|fa_num }}</strong></div><i data-lucide="circle-dashed" aria-hidden="true"></i></div>
   </section>
   <div class="hours-layout">
     <section class="staff-hours-surface" aria-labelledby="hours-schedule-title">
-      <div class="hours-panel-title"><span class="hours-small-icon"><i data-lucide="calendar-days" aria-hidden="true"></i></span><h2 id="hours-schedule-title">برنامهٔ هفتگی</h2><span class="hours-recurring"><i data-lucide="repeat-2" aria-hidden="true"></i>تکرار هر هفته</span></div>
+      <div class="hours-panel-title"><span class="hours-small-icon"><i data-lucide="list-checks" aria-hidden="true"></i></span><h2 id="hours-schedule-title">برنامهٔ هفتگی</h2><span class="hours-recurring"><i data-lucide="repeat-2" aria-hidden="true"></i>تکرار هر هفته</span></div>
       <div class="staff-hours-surface__toolbar">
         <div class="hours-week-nav"><a href="?week={{ previous_week|date:'Y-m-d' }}&amp;day={{ selected_day }}" aria-label="هفته قبل" title="هفته قبل"><i data-lucide="chevron-right" aria-hidden="true"></i></a><p class="staff-hours-week-range tabular-nums">{{ week_range_jalali|persian_digits }}</p><a href="?week={{ next_week|date:'Y-m-d' }}&amp;day={{ selected_day }}" aria-label="هفته بعد" title="هفته بعد"><i data-lucide="chevron-left" aria-hidden="true"></i></a></div>
-        {% include "partials/jalali_week_picker.html" with week_anchor=week_anchor selected_day=selected_day %}
+        {% include "partials/jalali_week_picker.html" with week_anchor=week_anchor selected_day=selected_day picker_icon="calendar-range" %}
       </div>
       <div class="hours-table-head" aria-hidden="true"><span>روز هفته</span><span>ساعت حضور</span><span>وضعیت</span><span></span></div>
       <ol class="staff-hours-week-list">
@@ -43,7 +43,7 @@
     </section>
     <section class="staff-hours-edit" id="hours-editor" aria-labelledby="staff-hours-form-title">
       <div class="hours-panel-title"><span class="hours-small-icon"><i data-lucide="sliders-horizontal" aria-hidden="true"></i></span><h2 id="staff-hours-form-title">ویرایش ساعات</h2></div>
-      <div class="hours-selected"><div><strong>{{ selected_row.label }}</strong><small>{{ selected_row.jalali|persian_digits }}</small></div><span class="hours-selected__caption"><i data-lucide="calendar-days" aria-hidden="true"></i>روز انتخاب‌شده</span></div>
+      <div class="hours-selected"><div><strong>{{ selected_row.label }}</strong><small>{{ selected_row.jalali|persian_digits }}</small></div><span class="hours-selected__caption"><i data-lucide="list-checks" aria-hidden="true"></i>روز انتخاب‌شده</span></div>
       <form method="post" class="staff-hours-form staff-hours-form--compact" data-staff-hours-form>
         {% csrf_token %}
         {{ form.weekday.as_hidden }}
