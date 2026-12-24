@@ -1,7 +1,7 @@
 {% load format_tags %}
-<header class="dash-page-header dash-page-header--overview dashboard-enter overview-minimal-header">
-  <div class="dash-page-header__copy">
-    <h1 class="dash-page-header__title">{% if solo_workspace %}میز کار من{% else %}نمای کلی سالن{% endif %}</h1>
-    <p class="dash-page-header__subtitle"><bdi>{{ day_jalali|persian_digits }}</bdi> <span aria-hidden="true">·</span> خلاصه عملکرد و وضعیت سالن</p>
+<header class="overview-plain-header" aria-label="نمای کلی">
+  <div class="overview-plain-header__copy">
+    <h1 class="overview-plain-header__title">{% if solo_workspace %}میز کار من{% else %}نمای کلی سالن{% endif %}</h1>
+    <p class="overview-plain-header__subtitle"><bdi>{{ day_jalali|persian_digits }}</bdi> <span aria-hidden="true">·</span> خلاصه عملکرد و وضعیت سالن</p>
   </div>
 </header>
