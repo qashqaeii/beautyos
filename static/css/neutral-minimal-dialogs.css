@@ -113,3 +113,35 @@ body.theme-app:has(.maison-app) .appointment-booking-modal .booking-flat-pair > 
     padding-bottom:max(12px,env(safe-area-inset-bottom,0px));
   }
 }
+
+/* Final dialog consistency: restrained headers, actions and field rhythm. */
+body.theme-app:has(.maison-app) .luna-modal-root .luna-modal :is(
+ .inventory-create-modal__head,.inventory-create-modal__footer,.inventory-create-modal__foot
+) {
+  background-image:none;
+  box-shadow:none;
+  border-color:var(--color-border,#e5e5e3);
+}
+body.theme-app:has(.maison-app) .luna-modal-root .luna-modal :is(input,select,textarea) {
+  max-width:100%;
+  min-width:0;
+}
+body.theme-app:has(.maison-app) .luna-modal-root .luna-modal :is(
+ .inventory-create-modal__head,.inventory-create-modal__foot
+) :is(svg,.beautyos-lucide) {
+  filter:none;
+}
+body.theme-app:has(.maison-app) .luna-modal-root .luna-modal :is(button,a):focus-visible {
+  outline:2px solid var(--color-focus,var(--color-text-primary,#777));
+  outline-offset:2px;
+}
+@media(max-width:639px) {
+ body.theme-app:has(.maison-app) .luna-modal-root .luna-modal {
+  border-radius:12px;
+ }
+ body.theme-app:has(.maison-app) .luna-modal-root .luna-modal :is(
+  .inventory-create-modal__head,.inventory-create-modal__foot,.inventory-create-modal__footer
+ ) {
+  padding-inline:12px;
+ }
+}
