@@ -571,3 +571,139 @@ body.theme-app .maison-app .staff-neutral-minimal .staff-board-pagination {
    min-width:0;
  }
 }
+
+
+/* Neutral Minimal final pass — staff directory cards, controls and mobile.
+   No structural or behavioral changes to search, links or modal triggers. */
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-kpis {
+  gap:9px !important;
+}
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-kpis .suite-kpi {
+  min-height:64px !important;
+  padding:10px 13px !important;
+}
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-kpis .suite-kpi small {
+  font-size:11px !important;
+  line-height:1.4 !important;
+}
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-kpis .suite-kpi strong {
+  font-size:20px !important;
+  line-height:1.25 !important;
+}
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-toolbar {
+  padding:7px 9px !important;
+  gap:8px !important;
+}
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-toolbar :is(.suite-search,.staff-filter-field,.input-field) {
+  box-shadow:none !important;
+  background-image:none !important;
+}
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-toolbar :is(.suite-search,.staff-filter-field) {
+  border-color:var(--staff-line) !important;
+  border-radius:9px !important;
+}
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-card {
+  padding:12px !important;
+  gap:10px !important;
+  min-height:0 !important;
+}
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-card .staff-team-card__identity {
+  gap:10px !important;
+  margin:0 !important;
+}
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-card .staff-team-avatar {
+  width:44px !important;
+  height:44px !important;
+  min-width:44px !important;
+  border:1px solid var(--staff-line) !important;
+  border-radius:50% !important;
+  background:var(--color-surface-muted,#f7f4f1) !important;
+  background-image:none !important;
+  box-shadow:none !important;
+  outline:0 !important;
+  color:var(--color-text-primary,#302d2b) !important;
+}
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-card .staff-team-avatar::before,
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-card .staff-team-avatar::after {
+  display:none !important;
+  content:none !important;
+}
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-card .staff-team-card__name {
+  font-size:14px !important;
+  line-height:1.5 !important;
+  margin:0 !important;
+}
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-card .staff-team-card__role {
+  font-size:11px !important;
+  line-height:1.55 !important;
+}
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-card .staff-team-card__stats {
+  gap:0 !important;
+  border-block:1px solid var(--staff-line) !important;
+  padding:7px 0 !important;
+  background:transparent !important;
+}
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-card .staff-team-card__stat {
+  padding:3px 6px !important;
+  background:transparent !important;
+  border:0 !important;
+  border-radius:0 !important;
+  gap:3px !important;
+  box-shadow:none !important;
+}
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-card .staff-team-card__stat + .staff-team-card__stat {
+  border-inline-start:1px solid var(--staff-line) !important;
+}
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-card .staff-team-card__stat dt {
+  color:var(--staff-muted) !important;
+  font-size:10px !important;
+}
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-card .staff-team-card__stat dd {
+  font-size:15px !important;
+  font-weight:650 !important;
+  color:var(--color-text-primary,#302d2b) !important;
+}
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-card .staff-team-card__stat svg,
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-card .suite-card-actions svg {
+  width:15px !important;
+  height:15px !important;
+  stroke-width:1.65 !important;
+  color:currentColor !important;
+  filter:none !important;
+}
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-card .suite-card-actions {
+  gap:6px !important;
+  margin:0 !important;
+}
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-card .suite-card-actions :is(.suite-icon-action,.staff-team-card__profile-link) {
+  min-height:34px !important;
+  padding:6px 9px !important;
+  border-radius:8px !important;
+  box-shadow:none !important;
+  font-size:11px !important;
+}
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-card .suite-card-actions .staff-team-card__profile-link {
+  background:var(--color-text-primary,#423936) !important;
+  color:var(--color-surface,#fffdfa) !important;
+  border-color:transparent !important;
+}
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-card .suite-card-actions .suite-icon-action {
+  background:transparent !important;
+  background-image:none !important;
+  color:var(--color-text-primary,#423936) !important;
+  border:1px solid var(--staff-line) !important;
+}
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-card .suite-card-actions :is(a:hover,a:focus-visible) {
+  outline-offset:2px;
+}
+@media (max-width:639px) {
+  body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-card {
+    padding:11px !important;
+  }
+  body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-toolbar {
+    padding:8px !important;
+  }
+  body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-kpis .suite-kpi {
+    min-height:60px !important;
+  }
+}
