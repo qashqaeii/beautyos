@@ -142,3 +142,28 @@
  .luna-overview-shell .overview-panel-icon {width:23px;height:23px}
  .luna-overview-shell .overview-panel-icon svg {width:17px;height:17px}
 }
+
+/* The overview page's final visual layer is loaded last in the document. */
+.luna-overview-shell .dash-page-header--overview.overview-minimal-header {
+  display:flex;
+  visibility:visible;
+  opacity:1;
+  position:relative;
+  overflow:visible;
+  margin:0;
+}
+.luna-overview-shell .dashboard-stat-mini--featured .dashboard-stat-mini__surface,
+.luna-overview-shell .dashboard-stat-mini--featured .dashboard-stat-mini__icon {
+  background:var(--overview-paper);
+  color:var(--overview-ink);
+}
+.luna-overview-shell .maison-sidebar .nav-link :is(svg,.beautyos-lucide),
+.luna-overview-shell .maison-sidebar .luna-active-salon svg {
+  color:currentColor;
+  filter:none;
+  stroke-width:1.7;
+}
+.luna-overview-shell .maison-sidebar .nav-link-active {
+  background:var(--color-surface-muted,#f5f1ed);
+  box-shadow:none;
+}
