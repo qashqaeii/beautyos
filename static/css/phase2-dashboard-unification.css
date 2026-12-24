@@ -223,3 +223,46 @@
   color:inherit !important;
   filter:none !important;
 }
+
+/* Neutral Minimal iconography — dashboard KPI, analytics and navigation.
+   Reveal original Lucide strokes instead of decorative image backgrounds. */
+body.theme-app .luna-overview-shell :is(
+ .dashboard-stat-mini__icon,.overview-panel-icon,
+ .overview-status,.overview-revenue,.overview-customers,.overview-staff
+) svg.beautyos-art-icon,
+body.theme-app .luna-overview-shell .maison-sidebar :is(.nav-link,.luna-active-salon) svg.beautyos-art-icon {
+ background:none !important;
+ background-image:none !important;
+ filter:none !important;
+ width:19px !important;
+ height:19px !important;
+ color:var(--color-text-secondary,#79716d) !important;
+ stroke:currentColor !important;
+ stroke-width:1.7 !important;
+}
+body.theme-app .luna-overview-shell :is(
+ .dashboard-stat-mini__icon,.overview-panel-icon,
+ .overview-status,.overview-revenue,.overview-customers,.overview-staff
+) svg.beautyos-art-icon > *,
+body.theme-app .luna-overview-shell .maison-sidebar :is(.nav-link,.luna-active-salon) svg.beautyos-art-icon > * {
+ opacity:1 !important;
+ visibility:visible !important;
+}
+body.theme-app .luna-overview-shell .maison-sidebar .nav-link svg.beautyos-art-icon {
+ width:20px !important;
+ height:20px !important;
+}
+body.theme-app .luna-overview-shell :is(.dashboard-stat-mini__icon,.overview-panel-icon) {
+ width:25px !important;
+ height:25px !important;
+ border:0 !important;
+ background:transparent !important;
+ box-shadow:none !important;
+ color:var(--color-text-secondary,#79716d) !important;
+}
+@media(max-width:639px) {
+ body.theme-app .luna-overview-shell :is(.dashboard-stat-mini__icon,.overview-panel-icon) svg.beautyos-art-icon {
+  width:17px !important;
+  height:17px !important;
+ }
+}
