@@ -333,3 +333,60 @@ body.theme-app .luna-overview-shell :is(.dashboard-stat-mini__icon,.overview-pan
   outline:2px solid var(--color-focus,var(--color-text-primary,#777));
   outline-offset:2px;
 }
+
+
+/* Neutral Minimal rollout 01 — manager overview.
+   Scoped to the overview only; retains current palette and behavior. */
+.luna-overview-shell .dashboard-overview {
+  min-width:0;
+}
+.luna-overview-shell .overview-section-heading {
+  gap:12px;
+  align-items:center;
+}
+.luna-overview-shell .overview-section-heading h2 {
+  font-size:clamp(14px,1.2vw,17px);
+  font-weight:650;
+  letter-spacing:0;
+}
+.luna-overview-shell .dashboard-stat-grid {
+  gap:10px;
+}
+.luna-overview-shell .dashboard-stat-grid .dashboard-stat-mini {
+  min-width:0;
+  border-radius:12px;
+  box-shadow:none;
+  transition:border-color .16s ease,background-color .16s ease;
+}
+.luna-overview-shell .dashboard-stat-grid .dashboard-stat-mini:hover {
+  transform:none;
+  box-shadow:none;
+  border-color:var(--color-border-strong,var(--color-border,#e5e0db));
+}
+.luna-overview-shell .dashboard-overview :is(button,a,select,input):focus-visible {
+  outline:2px solid var(--color-focus,var(--color-text-primary,#615b57));
+  outline-offset:2px;
+}
+.luna-overview-shell .dashboard-overview :is(.dashboard-stat-mini__icon,.overview-panel-icon) svg {
+  width:18px;
+  height:18px;
+  stroke-width:1.65;
+  filter:none;
+}
+@media(max-width:640px) {
+  .luna-overview-shell .overview-section-heading {
+    align-items:stretch;
+    flex-wrap:wrap;
+  }
+  .luna-overview-shell .dashboard-stat-grid {
+    gap:8px;
+  }
+  .luna-overview-shell .dashboard-stat-grid .dashboard-stat-mini {
+    border-radius:10px;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .luna-overview-shell .dashboard-stat-grid .dashboard-stat-mini {
+    transition:none;
+  }
+}
