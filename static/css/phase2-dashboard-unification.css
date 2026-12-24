@@ -167,3 +167,21 @@
   background:var(--color-surface-muted,#f5f1ed);
   box-shadow:none;
 }
+
+/* Overview banner: block legacy floral backgrounds and decorative pseudo layers.
+   Scoped to the actual header only; no assets are deleted. */
+.luna-overview-shell .dashboard-overview > .dash-page-header--overview,
+.luna-overview-shell .dashboard-overview > .dash-page-header--overview.overview-minimal-header {
+  background:var(--color-surface-elevated,#fffdfa) !important;
+  background-image:none !important;
+  box-shadow:none !important;
+}
+.luna-overview-shell .dashboard-overview > .dash-page-header--overview::before,
+.luna-overview-shell .dashboard-overview > .dash-page-header--overview::after,
+.luna-overview-shell .dashboard-overview > .dash-page-header--overview .overview-hero-art,
+.luna-overview-shell .dashboard-overview > .dash-page-header--overview .salon-header-art {
+  content:none !important;
+  display:none !important;
+  background:none !important;
+  background-image:none !important;
+}
