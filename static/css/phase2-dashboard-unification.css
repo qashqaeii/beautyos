@@ -266,3 +266,34 @@ body.theme-app .luna-overview-shell :is(.dashboard-stat-mini__icon,.overview-pan
   height:17px !important;
  }
 }
+
+/* Revenue KPI regression: ensure content remains visible after removing
+   the former dark featured-card treatment. */
+.luna-overview-shell .dashboard-stat-grid .overview-neutral-stat.dashboard-stat-mini--featured .dashboard-stat-mini__stack,
+.luna-overview-shell .dashboard-stat-grid .overview-neutral-stat.dashboard-stat-mini--featured .overview-stat-copy,
+.luna-overview-shell .dashboard-stat-grid .overview-neutral-stat.dashboard-stat-mini--featured :is(
+ .dashboard-stat-mini__icon,.dashboard-stat-mini__label,.dashboard-stat-mini__value,
+ .dashboard-stat-mini__digits,.dashboard-stat-mini__unit,.overview-stat-scope
+) {
+ visibility:visible !important;
+ opacity:1 !important;
+ filter:none !important;
+ -webkit-text-fill-color:currentColor;
+}
+.luna-overview-shell .dashboard-stat-grid .overview-neutral-stat.dashboard-stat-mini--featured .overview-stat-copy {
+ display:block !important;
+ position:relative;
+ z-index:2;
+}
+.luna-overview-shell .dashboard-stat-grid .overview-neutral-stat.dashboard-stat-mini--featured :is(
+ .dashboard-stat-mini__label,.dashboard-stat-mini__value,.dashboard-stat-mini__digits
+) {
+ color:var(--color-text-primary,#302d2b) !important;
+ -webkit-text-fill-color:var(--color-text-primary,#302d2b) !important;
+}
+.luna-overview-shell .dashboard-stat-grid .overview-neutral-stat.dashboard-stat-mini--featured :is(
+ .dashboard-stat-mini__unit,.overview-stat-scope
+) {
+ color:var(--color-text-secondary,#79716d) !important;
+ -webkit-text-fill-color:var(--color-text-secondary,#79716d) !important;
+}
