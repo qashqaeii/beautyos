@@ -1,6 +1,6 @@
 {% extends "layouts/app_shell.html" %}
 {% load static %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'css/luna-management.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-sidebar2"><link rel="stylesheet" href="{% static 'css/phase2-dashboard-unification.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">{% endblock %}
+{% block final_visual_overrides %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/phase2-dashboard-unification.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}"><link rel="stylesheet" href="{% static 'css/luna-management.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-neutral-mgmt1">{% endblock %}
 {% block shell_modifier %}luna-management-shell management-suite{% endblock %}
 {% block title %}مدیریت · {{ active_salon.name }}{% endblock %}
 {% block header_modifier %}dashboard-lite-app-header{% endblock %}
