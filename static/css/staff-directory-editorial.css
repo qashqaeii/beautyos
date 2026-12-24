@@ -133,3 +133,77 @@ body.theme-app .maison-app.management-suite .staff-specialist-pattern .staff-boa
    grid-column:2;grid-row:1;
  }
 }
+
+/* Staff Neutral Minimal: override the legacy editorial hero and featured KPIs
+   in the same stylesheet that originally forces their colors and artwork. */
+@media screen {
+body.theme-app .maison-app.management-suite .staff-editorial-team.staff-neutral-minimal .staff-editorial-hero {
+  display:flex !important;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  min-height:68px !important;
+  height:auto !important;
+  padding:12px 16px !important;
+  background:var(--color-surface,#fffdfa) !important;
+  background-image:none !important;
+  border:1px solid var(--color-border,#e8e2dc) !important;
+  border-radius:12px !important;
+  box-shadow:none !important;
+}
+body.theme-app .maison-app.management-suite .staff-editorial-team.staff-neutral-minimal .staff-editorial-hero::before,
+body.theme-app .maison-app.management-suite .staff-editorial-team.staff-neutral-minimal .staff-editorial-hero::after {
+  content:none !important;
+  display:none !important;
+  background:none !important;
+}
+body.theme-app .maison-app.management-suite .staff-editorial-team.staff-neutral-minimal .staff-editorial-hero .salon-editorial-art {
+  display:none !important;
+  background:none !important;
+}
+body.theme-app .maison-app.management-suite .staff-editorial-team.staff-neutral-minimal .staff-editorial-hero .staff-team-page__headline {
+  flex:1 1 210px;
+  grid-column:auto;
+}
+body.theme-app .maison-app.management-suite .staff-editorial-team.staff-neutral-minimal .staff-editorial-hero__actions {
+  grid-column:auto;
+  flex:0 1 auto;
+  justify-content:flex-start;
+}
+body.theme-app .maison-app.management-suite .staff-editorial-team.staff-neutral-minimal .staff-editorial-hero .staff-team-page__title {
+  font-size:19px !important;
+  color:var(--color-text-primary,#423936) !important;
+}
+body.theme-app .maison-app.management-suite .staff-editorial-team.staff-neutral-minimal .staff-editorial-hero .editorial-directory-copy::after {
+  content:none !important;
+  display:none !important;
+}
+body.theme-app .maison-app.management-suite .staff-editorial-team.staff-neutral-minimal .staff-board-kpis .suite-kpi,
+body.theme-app .maison-app.management-suite .staff-editorial-team.staff-neutral-minimal .staff-board-kpis .staff-kpi-featured,
+body.theme-app .maison-app.management-suite .staff-editorial-team.staff-neutral-minimal .staff-board-kpis .staff-kpi-bookable {
+  background:var(--color-surface,#fffdfa) !important;
+  background-image:none !important;
+  border:1px solid var(--color-border,#e8e2dc) !important;
+  color:var(--color-text-primary,#423936) !important;
+  box-shadow:none !important;
+}
+body.theme-app .maison-app.management-suite .staff-editorial-team.staff-neutral-minimal .staff-board-kpis .suite-kpi :is(small,strong),
+body.theme-app .maison-app.management-suite .staff-editorial-team.staff-neutral-minimal .staff-board-kpis .staff-kpi-featured :is(small,strong) {
+  color:var(--color-text-primary,#423936) !important;
+}
+body.theme-app .maison-app.management-suite .staff-editorial-team.staff-neutral-minimal .staff-board-kpis .suite-icon,
+body.theme-app .maison-app.management-suite .staff-editorial-team.staff-neutral-minimal .staff-board-kpis .suite-icon svg {
+  width:19px !important;
+  height:19px !important;
+  background:transparent !important;
+  background-image:none !important;
+  border:0 !important;
+  color:var(--color-text-secondary,#79716d) !important;
+  filter:none !important;
+}
+body.theme-app .maison-app.management-suite .staff-editorial-team.staff-neutral-minimal .staff-board-kpis .suite-icon svg > * {
+  visibility:visible !important;
+  opacity:1 !important;
+}
+}
