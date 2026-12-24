@@ -103,3 +103,31 @@ body.theme-app .maison-app .management-hub-emblem svg.beautyos-luxury-icon{width
 body.theme-app .maison-app .bridal-hero .members-heading svg.beautyos-luxury-icon{width:34px;height:34px;flex:0 0 34px}
 @media(min-width:1024px){body.theme-app .maison-app > .executive-sidebar .nav-link svg.beautyos-luxury-icon{width:30px;height:30px}}
 @media(max-width:650px){body.theme-app .maison-app .management-hub-link-icon svg.beautyos-luxury-icon{width:28px;height:28px}}
+
+/* Neutral Minimal navigation: use the existing Lucide paths rather than
+   decorative WebP artwork, consistently across desktop and mobile shells. */
+body.theme-app .maison-app .maison-sidebar :is(.nav-link,.luna-active-salon) svg.beautyos-art-icon,
+body.theme-app .maison-app .maison-sidebar :is(.nav-link,.luna-active-salon) svg.beautyos-luxury-icon,
+body.theme-app .maison-app .executive-sidebar :is(.nav-link,.luna-active-salon) svg.beautyos-art-icon,
+body.theme-app .maison-app .executive-sidebar :is(.nav-link,.luna-active-salon) svg.beautyos-luxury-icon {
+  background-image:none !important;
+  background:none !important;
+  filter:none !important;
+  opacity:1 !important;
+  width:19px !important;
+  height:19px !important;
+  color:inherit !important;
+  stroke:currentColor !important;
+  stroke-width:1.7 !important;
+}
+body.theme-app .maison-app .maison-sidebar :is(.nav-link,.luna-active-salon) svg.beautyos-art-icon > *,
+body.theme-app .maison-app .executive-sidebar :is(.nav-link,.luna-active-salon) svg.beautyos-art-icon > *,
+body.theme-app .maison-app .maison-sidebar :is(.nav-link,.luna-active-salon) svg.beautyos-luxury-icon > *,
+body.theme-app .maison-app .executive-sidebar :is(.nav-link,.luna-active-salon) svg.beautyos-luxury-icon > * {
+  opacity:1 !important;
+  visibility:visible !important;
+}
+body.theme-app .maison-app .maison-sidebar .nav-link,
+body.theme-app .maison-app .executive-sidebar .nav-link {
+  background-image:none;
+}
