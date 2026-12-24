@@ -7766,3 +7766,71 @@
   }
 
 }
+
+
+/* Neutral Minimal — appointment booking modal (teleported to body). */
+body.theme-app .appointment-booking-modal.luna-modal {
+  border:1px solid var(--color-border,#e8e2dc) !important;
+  border-radius:14px !important;
+  background:var(--color-surface,#fffdfa) !important;
+  background-image:none !important;
+  box-shadow:0 18px 56px rgba(30,25,23,.13) !important;
+  max-height:calc(100dvh - 32px) !important;
+}
+body.theme-app .appointment-booking-modal .inventory-create-modal__head {
+  padding:14px 18px !important;
+  border-bottom:1px solid var(--color-border,#e8e2dc) !important;
+  background:transparent !important;
+  background-image:none !important;
+  box-shadow:none !important;
+}
+body.theme-app .appointment-booking-modal .luna-modal-emblem {
+  display:inline-flex !important;
+  align-items:center;
+  justify-content:center;
+  width:30px !important;
+  height:30px !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  background-image:none !important;
+  box-shadow:none !important;
+  color:var(--color-text-secondary,#79716d) !important;
+}
+body.theme-app .appointment-booking-modal .luna-modal-emblem svg {
+  width:19px !important;
+  height:19px !important;
+  stroke-width:1.7 !important;
+}
+body.theme-app .appointment-booking-modal .inventory-create-modal__title {
+  font-size:17px !important;
+  font-weight:700 !important;
+}
+body.theme-app .appointment-booking-modal .luna-modal-subtitle {
+  font-size:12px !important;
+}
+body.theme-app .appointment-booking-modal .inventory-create-modal__scroll {
+  padding:14px 18px !important;
+}
+body.theme-app .appointment-booking-modal :is(input,select,textarea) {
+  border-radius:9px !important;
+  box-shadow:none !important;
+}
+body.theme-app .appointment-booking-modal :is(input,select,textarea):focus-visible {
+  outline:2px solid var(--color-focus,#a17c76) !important;
+  outline-offset:1px !important;
+}
+body.theme-app .appointment-booking-modal .inventory-create-modal__foot {
+  padding:12px 18px !important;
+  border-top:1px solid var(--color-border,#e8e2dc) !important;
+  background:transparent !important;
+}
+@media(max-width:639px) {
+  body.theme-app .appointment-booking-modal.luna-modal {
+    width:calc(100% - 20px) !important;
+    max-height:calc(100dvh - 24px) !important;
+  }
+  body.theme-app .appointment-booking-modal :is(.inventory-create-modal__head,.inventory-create-modal__foot,.inventory-create-modal__scroll) {
+    padding:12px !important;
+  }
+}
