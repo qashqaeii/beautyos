@@ -141,3 +141,83 @@ body.theme-app .maison-app.rh-receptionist.editorial-calendar-shell :is(.appt-mo
 
 /* Dated guest presence is distinct from appointment counts and color dots. */
 .cs-guest-presence-indicator{display:inline-flex;align-items:center;justify-content:center;gap:3px;font-size:10px;color:var(--color-text-secondary,#79564a);line-height:1.25}.cs-guest-presence-indicator svg{width:12px;height:12px;flex:none}
+
+
+/* Neutral Minimal rollout 05b — appointment calendar visual language.
+   Overrides decorative legacy banner without affecting booking or calendar JS. */
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page-head {
+  min-height:68px!important;
+  height:auto!important;
+  padding:10px 14px!important;
+  background:var(--color-surface,#fffaf7)!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  border-color:var(--color-border,#e5ded9)!important;
+  border-radius:12px!important;
+}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page-head::before,
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page-head::after {
+  content:none!important;
+  display:none!important;
+  background:none!important;
+}
+.editorial-calendar-shell .editorial-calendar-heading__icon {
+  width:28px!important;
+  height:28px!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.editorial-calendar-shell .editorial-calendar-heading__icon svg {
+  width:19px!important;
+  height:19px!important;
+  stroke-width:1.65!important;
+  color:var(--color-text-secondary,#756d68)!important;
+  filter:none!important;
+}
+.editorial-calendar-shell .appt-month-page-head__title {
+  font-size:17px!important;
+  font-weight:650!important;
+  line-height:1.4!important;
+}
+.editorial-calendar-shell .editorial-calendar-heading__copy p {
+  font-size:11px!important;
+  line-height:1.45!important;
+}
+.editorial-calendar-shell .cs-kpis {
+  gap:9px!important;
+}
+.editorial-calendar-shell .cs-kpis article {
+  min-height:61px!important;
+  border-radius:11px!important;
+  background-image:none!important;
+  box-shadow:none!important;
+}
+.editorial-calendar-shell .cs-kpis article svg {
+  width:18px!important;
+  height:18px!important;
+  stroke-width:1.6!important;
+  filter:none!important;
+  color:var(--color-text-secondary,#756d68)!important;
+}
+.editorial-calendar-shell :is(.appt-month-card,.appt-day-list,.cs-day-panel) {
+  box-shadow:none!important;
+  border-radius:12px!important;
+}
+.editorial-calendar-shell :is(.editorial-calendar-today,.cs-book) {
+  min-height:34px!important;
+  height:auto!important;
+  border-radius:9px!important;
+  box-shadow:none!important;
+}
+.editorial-calendar-shell :is(button,a,input,select):focus-visible {
+  outline:2px solid var(--color-focus,#927a72)!important;
+  outline-offset:2px!important;
+}
+@media(max-width:640px) {
+  body.theme-app .maison-app.editorial-calendar-shell .appt-month-page-head {
+    padding:10px 12px!important;
+    min-height:0!important;
+  }
+  .editorial-calendar-shell .appt-month-page-head__title {font-size:16px!important}
+  .editorial-calendar-shell .cs-kpis article {min-height:56px!important}
+}
