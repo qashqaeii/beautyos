@@ -28,9 +28,9 @@
 .luna-overview-shell .dashboard-stat-mini__value { margin-top:5px; display:flex; justify-content:flex-start; gap:5px; color:var(--overview-ink); font-size:clamp(1.05rem,4.5vw,1.5rem); line-height:1.3; }
 .luna-overview-shell .dashboard-stat-mini__digits { max-width:100%; text-align:start; direction:ltr; overflow-wrap:anywhere; }
 .luna-overview-shell .dashboard-stat-mini__unit { color:#756761; font-size:.72rem; }
-.luna-overview-shell .dashboard-stat-mini--featured .dashboard-stat-mini__surface { background:linear-gradient(125deg,#986F68,#79504E); border-color:#986F68; }
-.luna-overview-shell .dashboard-stat-mini--featured :is(.dashboard-stat-mini__label,.dashboard-stat-mini__value,.dashboard-stat-mini__digits,.dashboard-stat-mini__unit) { color:#fff; }
-.luna-overview-shell .dashboard-stat-mini--featured .dashboard-stat-mini__icon { background:rgba(255,255,255,.16); color:white; border-color:rgba(255,255,255,.26); }
+.luna-overview-shell .dashboard-stat-mini--featured .dashboard-stat-mini__surface { background:var(--color-surface-elevated,#fffdfa); border-color:var(--color-border,#e8e2dc); }
+.luna-overview-shell .dashboard-stat-mini--featured :is(.dashboard-stat-mini__label,.dashboard-stat-mini__value,.dashboard-stat-mini__digits) { color:var(--color-text-primary,#302d2b); }
+.luna-overview-shell .dashboard-stat-mini--featured .dashboard-stat-mini__icon { background:transparent; color:var(--color-text-secondary,#79716d); border-color:transparent; }
 .overview-analytics-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
 .overview-panel { min-width:0; padding:15px; border-radius:16px; border:1px solid var(--overview-border); background:var(--overview-paper); box-shadow:0 4px 18px rgba(81,68,63,.045); }
 .overview-panel-head { display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:8px; }
@@ -99,7 +99,7 @@
 
 /* Keep scope and numeric values readable at small widths and high zoom. */
 .overview-stat-scope { margin-top:4px; color:#756761; font-size:.66rem; line-height:1.5; }
-.luna-overview-shell .dashboard-stat-mini--featured .overview-stat-scope { color:#fff; }
+.luna-overview-shell .dashboard-stat-mini--featured :is(.overview-stat-scope,.dashboard-stat-mini__unit) { color:var(--color-text-secondary,#79716d); }
 .luna-overview-shell .dashboard-stat-mini__digits { min-width:0; }
 .luna-overview-shell .dashboard-stat-mini__stack { min-width:0; }
 .luna-overview-shell .dash-page-header__dates { max-width:100%; }
