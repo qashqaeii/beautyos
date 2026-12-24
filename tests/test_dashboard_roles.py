@@ -192,7 +192,7 @@ def test_management_editorial_design_preserves_links(client, salon, owner_member
     html = response.content.decode()
     assert "luna-management-shell" in html
     assert "luna-management.css" in html
-    assert "management-hero-emblem" in html
+    # The decorative hero emblem was intentionally removed for Neutral Minimal.
     assert "مدیریت سالن" in html
     expected_routes = {
         "dashboard:specialist_requests_review", "staff:list", "customers:list",
