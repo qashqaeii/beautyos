@@ -5,8 +5,9 @@
 {% block page_title %}{% endblock %}
 {% block page_subtitle %}{% endblock %}
 {% block page_actions %}{% endblock %}
-{% block page_styles_after_suite %}
-<link rel="stylesheet" href="{% static 'css/staff-viewport.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">
+{% block final_visual_overrides %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/staff-viewport.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-staff-neutral-2">
 {% endblock %}
 
 {% block content %}
