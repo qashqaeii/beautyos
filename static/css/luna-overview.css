@@ -88,7 +88,7 @@
  .luna-overview-shell .dash-page-header--overview { min-height:112px; padding:20px; }
  .luna-overview-shell .overview-sidebar-toggle { display:inline-flex; position:absolute; inset-block-start:9px; inset-inline-end:9px; min-height:30px; width:30px; padding:4px; }
  .luna-overview-shell .dash-page-header__dates { margin-inline-end:26px; }
- .overview-hero-art { display:block; background:linear-gradient(90deg,#FFF8F3 7%,transparent 34%,transparent 48%,#FFF8F3 72%),url("../images/photos/beautyos-register-hero.webp") no-repeat 44% 46% / 48% auto; opacity:.63; }
+ .overview-hero-art { display:none; background:none; }
  .overview-analytics-grid--finance { grid-template-columns:minmax(0,1fr) minmax(0,1.42fr); }
  .overview-analytics-grid--finance .overview-revenue { grid-column:2; grid-row:1; }
  .overview-analytics-grid--finance .overview-status { grid-column:1; grid-row:1; }
