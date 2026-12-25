@@ -54,6 +54,13 @@
  .members-directory .members-directory-panel {padding:10px!important;}
 }
 @media(prefers-reduced-motion:reduce){.members-directory * {scroll-behavior:auto!important;}}
+
+/* Dedicated image-free header: intentionally avoids legacy .members-hero theme rules. */
+.members-directory .members-plain-header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:78px;padding:16px 20px;border:1px solid var(--members-line,#e5ddd8);border-radius:13px;background:#fffcf9!important;background-image:none!important;box-shadow:none!important;}
+.members-directory .members-plain-header::before,.members-directory .members-plain-header::after{content:none!important;display:none!important;}
+.members-directory .members-plain-header .btn-primary{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:8px 14px;border-radius:9px;box-shadow:none;}
+.members-directory .members-plain-header .btn-primary svg{width:16px;height:16px;stroke-width:1.6;fill:none;}
+@media(max-width:700px){.members-directory .members-plain-header{min-height:0;padding:13px;flex-wrap:wrap;}}
 </style>
 
 <div class="members-directory" dir="rtl"
@@ -86,7 +93,7 @@
   }"
   @click="const link = $event.target.closest('.members-pagination a, .members-reset'); if (link && !$event.ctrlKey && !$event.metaKey && !$event.shiftKey && !$event.altKey && $event.button === 0) { $event.preventDefault(); clearTimeout(timer); controller?.abort(); if (link.classList.contains('members-reset')) { const form = $root.querySelector('.members-filter'); form.reset(); form.elements.q.value = ''; form.elements.role.value = ''; search(form, true); } else { load(new URL(link.href)); } }"
 >
-  <header class="members-hero">
+  <header class="members-plain-header" style="background:#fffcf9!important;background-image:none!important;">
     <div class="members-heading"><i data-lucide="users" aria-hidden="true"></i><div><h1>اعضا و دسترسی‌ها</h1><p>مدیریت اعضا، دعوت‌ها و نقش‌های سالن</p></div></div>
     {% if not is_solo %}<button type="button" class="btn-primary" onclick="document.getElementById('member-invite-dialog').showModal()"><i data-lucide="user-plus" aria-hidden="true"></i>دعوت عضو جدید</button>{% endif %}
   </header>
