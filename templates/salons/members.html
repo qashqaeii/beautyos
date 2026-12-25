@@ -221,6 +221,64 @@
    border-radius:7px!important;
  }
 }
+
+/* Neutral Minimal: subdued role/status palette and consistent Lucide line language. */
+.members-directory{
+ --members-badge-bg:var(--color-surface-muted,#f3efeb);
+ --members-badge-fg:var(--color-text-secondary,#73645f);
+ --members-badge-border:var(--members-line,#e5ddd8);
+}
+.members-directory .members-table .members-role,
+.members-directory .members-table .members-role[class*="members-role--"]{
+ background:var(--members-badge-bg)!important;
+ background-image:none!important;color:var(--members-badge-fg)!important;
+ border:1px solid var(--members-badge-border)!important;
+ box-shadow:none!important;text-shadow:none!important;
+ font-weight:550!important;
+}
+.members-directory .members-table .members-role--owner{
+ background:#f4eee4!important;color:#76634b!important;border-color:#e8ddc9!important;
+}
+.members-directory .members-table .members-role--receptionist{
+ background:#edf2ed!important;color:#536b5b!important;border-color:#dce6dc!important;
+}
+.members-directory .members-table .members-role--specialist{
+ background:#f4edee!important;color:#80666c!important;border-color:#e9dfe1!important;
+}
+.members-directory .members-table .members-status,
+.members-directory .members-dialog .members-status{
+ background:#edf3ee!important;color:#526c59!important;
+ border:1px solid #dce8df!important;border-radius:5px!important;
+ box-shadow:none!important;text-shadow:none!important;font-weight:550!important;
+}
+.members-directory .members-table .members-status--off,
+.members-directory .members-dialog .members-status--off{
+ background:var(--members-badge-bg)!important;color:var(--members-badge-fg)!important;
+ border-color:var(--members-badge-border)!important;
+}
+.members-directory .members-table .members-avatar{
+ background:#f0e9e6!important;color:#755c57!important;
+ border:1px solid #e9e0dc!important;
+}
+.members-directory .members-table .members-action{
+ background:transparent!important;background-image:none!important;
+ color:var(--members-ink)!important;border:1px solid var(--members-line)!important;
+ box-shadow:none!important;
+}
+.members-directory .members-table .members-action:hover{
+ background:var(--members-badge-bg)!important;
+}
+.members-directory .members-table svg,
+.members-directory .members-filter svg,
+.members-directory .members-plain-header svg,
+.members-directory .members-tabs svg,
+.members-directory .members-action svg,
+.members-directory .members-kpis svg{
+ fill:none!important;stroke:currentColor!important;stroke-width:1.65!important;
+ stroke-linecap:round!important;stroke-linejoin:round!important;
+ filter:none!important;box-shadow:none!important;
+}
+.members-directory .members-kpis .members-kpi-icon{opacity:1!important;visibility:visible!important;}
 </style>
 
 <div class="members-directory" dir="rtl"
@@ -260,7 +318,7 @@
   <section class="members-kpis" aria-label="خلاصه اعضای سالن">
     <article><svg class="members-kpi-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2"/><path d="M16 5a3 3 0 0 1 0 6M17 14a5 5 0 0 1 4 5v1"/></svg><div><small>اعضای فعال</small><strong>{{ member_total|fa_num }}</strong></div></article>
     <article><svg class="members-kpi-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 20M14 10l6-6M8.1 15.9l3.9-3.9"/></svg><div><small>متخصصان</small><strong>{{ specialist_total|fa_num }}</strong></div></article>
-    <article><i data-lucide="user-plus" aria-hidden="true"></i><div><small>دعوت‌های معتبر</small><strong>{{ pending_total|fa_num }}</strong></div></article>
+    <article><svg class="members-kpi-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M19 8v8M15 12h8"/></svg><div><small>دعوت‌های معتبر</small><strong>{{ pending_total|fa_num }}</strong></div></article>
     <article><svg class="members-kpi-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg><div><small>نقش‌های فعال</small><strong>{{ role_total|fa_num }}</strong></div></article>
   </section>
   <section class="members-panel members-directory-panel" aria-label="مدیریت اعضا">
