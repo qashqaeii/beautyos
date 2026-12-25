@@ -136,3 +136,68 @@
   .ro-page .ro-kpi {min-height:62px;padding:9px}
   .ro-page .ro-kpi strong {font-size:19px}
 }
+
+
+/* Neutral Minimal: compact, legible, consistently aligned reception KPI cards. */
+.ro-page .ro-kpis {
+  gap: 9px;
+  align-items: stretch;
+}
+.ro-page .ro-kpi,
+.ro-page .ro-kpi:is(.ro-due,.ro-completed,.ro-unread) {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  box-sizing: border-box;
+  min-height: 60px;
+  padding: 9px 13px;
+  background: var(--ro-paper);
+  color: var(--ro-ink);
+  border: 1px solid var(--ro-line);
+  border-radius: 11px;
+  box-shadow: none;
+}
+.ro-page .ro-kpi > svg {
+  display: block;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  color: var(--ro-muted);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  filter: none;
+}
+.ro-page .ro-kpi__content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+}
+.ro-page .ro-kpi__content span {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--ro-muted);
+}
+.ro-page .ro-kpi__content strong {
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  color: var(--ro-ink);
+}
+@media (max-width: 640px) {
+  .ro-page .ro-kpi,
+  .ro-page .ro-kpi:is(.ro-due,.ro-completed,.ro-unread) {
+    min-height: 58px;
+    padding: 9px;
+    gap: 7px;
+  }
+  .ro-page .ro-kpi__content strong { font-size: 20px; }
+  .ro-page .ro-kpi__content span { font-size: 10px; }
+  .ro-page .ro-kpi > svg { flex-basis: 16px; width: 16px; height: 16px; }
+}
