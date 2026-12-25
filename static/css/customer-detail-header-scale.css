@@ -341,3 +341,229 @@ body.theme-app .maison-app.management-suite .customer-detail-page :is(button,a,i
     min-height:64px!important;padding:10px!important;
   }
 }
+
+
+/* Neutral Minimal profile v2: information hierarchy, restrained icons and spacing.
+   Scope is intentionally limited to the customer detail page. */
+.maison-app.management-suite .customer-detail-page {
+  --cp2-line:var(--color-border,#e7dfda);
+  --cp2-paper:var(--color-surface,#fffdfa);
+  --cp2-soft:var(--color-surface-muted,#f5f1ed);
+  --cp2-ink:var(--color-text-primary,#413936);
+  --cp2-muted:var(--color-text-secondary,#776f6b);
+}
+.maison-app.management-suite .customer-detail-page :is(
+  .customer-detail-header__vip,
+  .customer-detail-preferences__tag,
+  .customer-detail-card__count,
+  .customer-detail-pay-row__status
+) {
+  background:var(--cp2-soft)!important;
+  background-image:none!important;
+  border:1px solid var(--cp2-line)!important;
+  color:var(--cp2-muted)!important;
+  border-radius:7px!important;
+  box-shadow:none!important;
+  font-size:10px!important;
+  font-weight:500!important;
+}
+.maison-app.management-suite .customer-detail-page .customer-detail-header__vip {
+  padding:4px 7px!important;
+  gap:5px!important;
+}
+.maison-app.management-suite .customer-detail-page .customer-detail-header__vip svg {
+  width:13px!important;height:13px!important;
+  color:inherit!important;
+}
+.maison-app.management-suite .customer-detail-page .customer-detail-summary {
+  gap:10px!important;
+}
+.maison-app.management-suite .customer-detail-page .customer-detail-summary__item {
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:11px!important;
+  min-height:78px!important;
+  padding:13px 14px!important;
+}
+.maison-app.management-suite .customer-detail-page .customer-detail-summary__copy {
+  display:flex!important;
+  flex-direction:column!important;
+  gap:5px!important;
+  min-width:0!important;
+}
+.maison-app.management-suite .customer-detail-page .customer-detail-summary__label {
+  font-size:11px!important;
+  font-weight:450!important;
+  line-height:1.5!important;
+  color:var(--cp2-muted)!important;
+}
+.maison-app.management-suite .customer-detail-page .customer-detail-summary__value {
+  font-size:15px!important;
+  font-weight:650!important;
+  line-height:1.5!important;
+  color:var(--cp2-ink)!important;
+  overflow-wrap:anywhere;
+}
+.maison-app.management-suite .customer-detail-page .customer-detail-summary__value small {
+  font-size:10px!important;
+  font-weight:450!important;
+  color:var(--cp2-muted)!important;
+}
+.maison-app.management-suite .customer-detail-page .customer-detail-summary__icon {
+  flex:0 0 23px!important;
+  width:23px!important;height:23px!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  color:var(--cp2-muted)!important;
+}
+.maison-app.management-suite .customer-detail-page .customer-detail-summary__icon svg {
+  width:19px!important;height:19px!important;
+  stroke:currentColor!important;
+  stroke-width:1.5!important;
+  fill:none!important;
+  filter:none!important;
+}
+.maison-app.management-suite .customer-detail-page .customer-detail-card__head {
+  min-height:47px!important;
+  padding:12px 15px!important;
+}
+.maison-app.management-suite .customer-detail-page .customer-detail-card__title {
+  font-size:13px!important;
+  line-height:1.6!important;
+  font-weight:650!important;
+}
+.maison-app.management-suite .customer-detail-page .customer-detail-card :is(
+  .customer-detail-card__title svg,
+  .customer-detail-card__head svg,
+  .customer-detail-preferences__group h3 svg,
+  .customer-detail-pay-row__date svg,
+  .customer-detail-header__phone svg
+) {
+  width:15px!important;height:15px!important;
+  stroke:currentColor!important;
+  stroke-width:1.5!important;
+  fill:none!important;
+  filter:none!important;
+  background:none!important;
+  box-shadow:none!important;
+  color:var(--cp2-muted)!important;
+}
+.maison-app.management-suite .customer-detail-page .customer-detail-empty {
+  min-height:130px!important;
+  padding:16px 12px!important;
+  gap:9px!important;
+  justify-content:center!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+.maison-app.management-suite .customer-detail-page .customer-detail-empty > svg {
+  width:23px!important;height:23px!important;
+  stroke-width:1.4!important;
+  color:var(--cp2-muted)!important;
+}
+.maison-app.management-suite .customer-detail-page .customer-detail-empty p {
+  font-size:12px!important;
+  line-height:1.75!important;
+  color:var(--cp2-muted)!important;
+}
+.maison-app.management-suite .customer-detail-page .customer-detail-empty a {
+  min-height:34px!important;
+  border-radius:8px!important;
+  padding:7px 12px!important;
+  font-size:11px!important;
+  box-shadow:none!important;
+}
+.maison-app.management-suite .customer-detail-page .customer-detail-preferences__group {
+  padding-block:11px!important;
+}
+.maison-app.management-suite .customer-detail-page .customer-detail-preferences__group h3 {
+  font-size:11px!important;
+  font-weight:600!important;
+  color:var(--cp2-muted)!important;
+}
+.maison-app.management-suite .customer-detail-page .customer-detail-preferences__tags {
+  gap:6px!important;
+}
+.maison-app.management-suite .customer-detail-page .customer-detail-preferences__tag {
+  padding:5px 8px!important;
+  max-width:100%;
+  overflow-wrap:anywhere;
+}
+.maison-app.management-suite .customer-detail-page .customer-detail-timeline__summary {
+  min-height:47px!important;
+  padding:12px 15px!important;
+}
+.maison-app.management-suite .customer-detail-page .customer-detail-timeline__body {
+  padding:10px 15px 12px!important;
+}
+.maison-app.management-suite .customer-detail-page .customer-detail-timeline__list {
+  gap:10px!important;
+}
+.maison-app.management-suite .customer-detail-page .customer-detail-timeline__item {
+  padding-block:3px!important;
+  border-color:var(--cp2-line)!important;
+}
+.maison-app.management-suite .customer-detail-page .customer-detail-timeline__dot {
+  width:6px!important;height:6px!important;
+  border:1px solid var(--cp2-muted)!important;
+  background:var(--cp2-paper)!important;
+  box-shadow:none!important;
+}
+.maison-app.management-suite .customer-detail-page .customer-detail-timeline__event {
+  font-size:12px!important;
+  font-weight:600!important;
+  line-height:1.6!important;
+  color:var(--cp2-ink)!important;
+}
+.maison-app.management-suite .customer-detail-page .customer-detail-timeline__date,
+.maison-app.management-suite .customer-detail-page .customer-detail-timeline__description {
+  font-size:11px!important;
+  line-height:1.65!important;
+  color:var(--cp2-muted)!important;
+}
+.maison-app.management-suite .customer-detail-page .customer-detail-pay-row {
+  padding-block:11px!important;
+  border-color:var(--cp2-line)!important;
+  box-shadow:none!important;
+}
+.maison-app.management-suite .customer-detail-page .customer-detail-pay-row__amount {
+  font-size:13px!important;
+  font-weight:650!important;
+  color:var(--cp2-ink)!important;
+}
+.maison-app.management-suite .customer-detail-page .customer-detail-pay-row__date {
+  font-size:11px!important;
+  color:var(--cp2-muted)!important;
+}
+.maison-app.management-suite .customer-detail-page .customer-detail-note {
+  border:1px solid var(--cp2-line)!important;
+  background:transparent!important;
+  border-radius:9px!important;
+  padding:11px 12px!important;
+  box-shadow:none!important;
+}
+.maison-app.management-suite .customer-detail-page .customer-detail-note :is(p,time,small) {
+  line-height:1.7!important;
+}
+@media(max-width:767px) {
+  .maison-app.management-suite .customer-detail-page .customer-detail-summary__item {
+    min-height:72px!important;
+    padding:10px 12px!important;
+    gap:8px!important;
+  }
+  .maison-app.management-suite .customer-detail-page .customer-detail-summary__value {
+    font-size:13px!important;
+  }
+  .maison-app.management-suite .customer-detail-page .customer-detail-empty {
+    min-height:112px!important;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .maison-app.management-suite .customer-detail-page * {
+    scroll-behavior:auto!important;
+  }
+}
