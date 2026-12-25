@@ -118,6 +118,53 @@
  .members-directory .members-kpis .members-kpi-icon{width:18px!important;height:18px!important;flex-basis:18px!important;}
  .members-directory .members-kpis article strong{font-size:20px!important;}
 }
+
+/* Segmented navigation — neutral, quiet, accessible and icon-stable. */
+.members-directory .members-segmented{
+ display:inline-flex!important;align-items:center!important;justify-content:flex-start!important;
+ width:max-content!important;max-width:100%!important;gap:2px!important;
+ padding:3px!important;margin:0!important;border:1px solid var(--members-line,#e5ddd8)!important;
+ border-radius:10px!important;background:var(--color-surface-muted,#f5f0ec)!important;
+ box-shadow:none!important;
+}
+.members-directory .members-segmented>a{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ gap:7px!important;min-height:33px!important;padding:6px 12px!important;
+ border:1px solid transparent!important;border-radius:7px!important;
+ background:transparent!important;background-image:none!important;
+ color:var(--color-text-secondary,#80736d)!important;
+ font-size:12px!important;font-weight:550!important;line-height:1.3!important;
+ box-shadow:none!important;transition:background-color .15s,border-color .15s!important;
+ white-space:nowrap!important;
+}
+.members-directory .members-segmented>a[aria-current="page"]{
+ background:var(--members-paper,#fffcf9)!important;
+ border-color:var(--members-line,#e5ddd8)!important;
+ color:var(--members-ink,#493b37)!important;
+ font-weight:650!important;box-shadow:0 1px 2px #2d1f170b!important;
+}
+.members-directory .members-segmented>a:hover:not([aria-current="page"]){
+ background:var(--members-paper,#fffcf9)!important;
+}
+.members-directory .members-segmented svg{
+ display:block!important;flex:none!important;width:16px!important;height:16px!important;
+ stroke:currentColor!important;stroke-width:1.65!important;fill:none!important;
+ opacity:1!important;filter:none!important;background:none!important;
+}
+.members-directory .members-segmented .members-segmented-count{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ min-width:19px!important;height:19px!important;padding:0 5px!important;
+ border-radius:5px!important;background:transparent!important;
+ color:inherit!important;font-size:10px!important;font-weight:650!important;
+ font-variant-numeric:tabular-nums!important;
+}
+.members-directory .members-segmented>a[aria-current="page"] .members-segmented-count{
+ background:var(--color-surface-muted,#f5f0ec)!important;
+}
+@media(max-width:650px){
+ .members-directory .members-segmented{width:100%!important;}
+ .members-directory .members-segmented>a{flex:1!important;padding:6px 8px!important;}
+}
 </style>
 
 <div class="members-directory" dir="rtl"
@@ -161,9 +208,9 @@
     <article><svg class="members-kpi-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg><div><small>نقش‌های فعال</small><strong>{{ role_total|fa_num }}</strong></div></article>
   </section>
   <section class="members-panel members-directory-panel" aria-label="مدیریت اعضا">
-    <nav class="members-tabs" aria-label="بخش‌های مدیریت اعضا">
-      <a href="{% url 'salons_members:home' %}?tab=members" {% if tab == 'members' %}aria-current="page"{% endif %}><i data-lucide="users" aria-hidden="true"></i>اعضای سالن <span>{{ member_total|fa_num }}</span></a>
-      <a href="{% url 'salons_members:home' %}?tab=invites" {% if tab == 'invites' %}aria-current="page"{% endif %}><i data-lucide="mail-plus" aria-hidden="true"></i>دعوت‌ها <span>{{ pending_total|fa_num }}</span></a>
+    <nav class="members-tabs members-segmented" aria-label="بخش‌های مدیریت اعضا">
+      <a href="{% url 'salons_members:home' %}?tab=members" {% if tab == 'members' %}aria-current="page"{% endif %}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="members-segmented-label">اعضای سالن</span><span class="members-segmented-count">{{ member_total|fa_num }}</span></a>
+      <a href="{% url 'salons_members:home' %}?tab=invites" {% if tab == 'invites' %}aria-current="page"{% endif %}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span class="members-segmented-label">دعوت‌ها</span><span class="members-segmented-count">{{ pending_total|fa_num }}</span></a>
     </nav>
     {% if tab == 'members' %}
     <form method="get" action="{% url 'salons_members:home' %}" class="members-filter" role="search" @submit.prevent="search($el, true)">
