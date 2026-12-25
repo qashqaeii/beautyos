@@ -1254,3 +1254,41 @@ body.theme-app .maison-app.management-suite .customers-neutral-minimal .customer
     padding:13px!important;
   }
 }
+
+
+/* Customer creation: single monochrome calendar glyph, not the legacy pink asset. */
+.inventory-create-modal-root .customer-form .customer-birth-date {
+  position:relative;
+  width:100%;
+}
+.inventory-create-modal-root .customer-form .customer-birth-date > :is(input,button) {
+  width:100%;
+  padding-inline-start:42px!important;
+  background-image:none!important;
+}
+.inventory-create-modal-root .customer-form .customer-birth-date__icon {
+  position:absolute;
+  inset-inline-start:9px;
+  top:50%;
+  transform:translateY(-50%);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:30px;
+  height:30px;
+  border-radius:7px;
+  background:var(--color-surface,#fffdfa);
+  color:var(--color-text-secondary,#746d69);
+  pointer-events:none;
+  z-index:10;
+}
+.inventory-create-modal-root .customer-form .customer-birth-date__icon svg {
+  display:block;
+  width:18px;
+  height:18px;
+  stroke:currentColor;
+  stroke-width:1.6;
+  fill:none;
+  filter:none;
+  box-shadow:none;
+}
