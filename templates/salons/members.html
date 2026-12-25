@@ -61,6 +61,32 @@
 .members-directory .members-plain-header .btn-primary{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:8px 14px;border-radius:9px;box-shadow:none;}
 .members-directory .members-plain-header .btn-primary svg{width:16px;height:16px;stroke-width:1.6;fill:none;}
 @media(max-width:700px){.members-directory .members-plain-header{min-height:0;padding:13px;flex-wrap:wrap;}}
+
+/* Density pass: reduce excess vertical space in the directory and table. */
+.members-directory{gap:9px!important;}
+.members-directory .members-plain-header{min-height:66px!important;padding:11px 16px!important;}
+.members-directory .members-kpis{gap:8px!important;}
+.members-directory .members-kpis article{min-height:62px!important;padding:9px 13px!important;gap:9px!important;}
+.members-directory .members-kpis strong{font-size:20px!important;}
+.members-directory .members-directory-panel{gap:7px!important;padding:11px 13px!important;}
+.members-directory .members-tabs{padding-bottom:6px!important;}
+.members-directory .members-tabs a{min-height:33px!important;padding:6px 10px!important;}
+.members-directory .members-filter{margin:3px 0!important;padding:0!important;min-height:0!important;}
+.members-directory .members-search,.members-directory .members-filter select{min-height:36px!important;}
+.members-directory .members-result-meta{padding:0!important;margin:0!important;line-height:1.5!important;}
+.members-directory .members-table th{padding:9px 11px!important;}
+.members-directory .members-table td{padding:6px 11px!important;line-height:1.4!important;}
+.members-directory .members-table .members-avatar{width:29px!important;height:29px!important;font-size:11px!important;}
+.members-directory .members-table .members-identity{gap:7px!important;}
+.members-directory .members-table .members-action{min-height:29px!important;padding:4px 9px!important;}
+.members-directory .members-pagination{padding-top:5px!important;gap:9px!important;}
+.members-directory .members-pagination a{padding:5px 11px!important;}
+@media(max-width:650px){
+ .members-directory .members-directory-panel{padding:9px!important;gap:7px!important;}
+ .members-directory .members-table td{padding:5px 0!important;}
+ .members-directory .members-table tr{padding:6px 9px!important;}
+ .members-directory .members-kpis article{min-height:60px!important;padding:9px!important;}
+}
 </style>
 
 <div class="members-directory" dir="rtl"
