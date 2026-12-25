@@ -8,12 +8,12 @@
 
 {% block page_styles_after_suite %}
 <link rel="stylesheet" href="{% static 'css/customers-hero.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">
-<link rel="stylesheet" href="{% static 'css/customers-compact.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">
+<link rel="stylesheet" href="{% static 'css/customers-compact.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-neutral-directory-1">
 {% endblock %}
 
 {% block content %}
 <div
-  class="customers-list-page luxury-customer-directory{% if view_mode == 'card' and page.object_list|length >= 5 %} customers-list-page--balanced{% endif %}" dir="rtl"
+  class="customers-list-page customers-neutral-minimal luxury-customer-directory{% if view_mode == 'card' and page.object_list|length >= 5 %} customers-list-page--balanced{% endif %}" dir="rtl"
   x-data="{
     createOpen: {{ create_modal_open|yesno:'true,false' }},
     searchTimer: null,
@@ -117,9 +117,6 @@
         <i data-lucide="users" class="h-5 w-5"></i>
       </span>
       <div class="editorial-directory-copy"><h1 class="customers-list-page__title">مدیریت مشتریان</h1><p>{% if solo_navigation %}پرونده، سوابق خدمات و ارتباط با مشتریان من{% else %}پرونده مشتریان، سوابق و ارتباطات سالن{% endif %}</p></div>
-    </div>
-    <div class="customers-hero__art" aria-hidden="true">
-      <img src="{% static 'images/customers-network-hero.svg' %}?v={{ BEAUTYOS_ASSET_VERSION }}" alt="" width="850" height="320" decoding="async">
     </div>
     <button
       type="button"
