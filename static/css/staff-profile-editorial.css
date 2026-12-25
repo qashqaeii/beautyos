@@ -641,3 +641,22 @@ body.theme-app .staff-timeoff-modal :is(button,input,select,textarea):focus-visi
   body.theme-app .staff-timeoff-modal .inventory-create-modal__scroll {padding:14px!important}
   body.theme-app .staff-timeoff-modal .staff-timeoff-field :is(input,select,textarea) {font-size:16px!important}
 }
+
+
+/* Time-off date fields: monochrome, thin calendar glyphs only. */
+body.theme-app .staff-timeoff-modal .staff-timeoff-field--date :is(svg,svg.lucide,i[data-lucide]) {
+  color:var(--color-text-secondary,#79716d)!important;
+  stroke:currentColor!important;
+  stroke-width:1.45!important;
+  fill:none!important;
+  filter:none!important;
+  box-shadow:none!important;
+  background:none!important;
+  width:16px!important;
+  height:16px!important;
+}
+body.theme-app .staff-timeoff-modal .staff-timeoff-field--date :is(button,[class*="calendar-trigger"],[class*="date-trigger"],[class*="picker-trigger"]) {
+  color:var(--color-text-secondary,#79716d)!important;
+  background-image:none!important;
+  box-shadow:none!important;
+}
