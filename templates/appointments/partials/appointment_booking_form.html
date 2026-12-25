@@ -58,7 +58,7 @@
 
     <section class="booking-flat-time" aria-label="زمان نوبت">
       <div class="appt-booking-datetime booking-flat-pair">
-        <div class="customer-form-field">
+        <div class="customer-form-field booking-date-minimal">
           <label class="field-label" for="{{ appointment_form.appointment_date.id_for_label }}">{{ appointment_form.appointment_date.label }}</label>
           {{ appointment_form.appointment_date }}
           {% if appointment_form.appointment_date.errors %}<p class="customer-form-field__error">{{ appointment_form.appointment_date.errors.0 }}</p>{% endif %}
