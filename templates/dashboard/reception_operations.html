@@ -29,7 +29,8 @@
   background-image: none !important;
 }
 </style>
-{% endblock %} block content %}
+{% endblock %}
+{% block content %}
 <div class="ro-page" dir="rtl">
 <section class="ro-kpis" aria-label="خلاصه وظایف قابل مشاهده">
 {% for key,value in stats.items %}<article class="ro-kpi ro-{{ key }}"><i data-lucide="{% if key == 'opened' %}clipboard-list{% elif key == 'due' %}clock{% elif key == 'completed' %}circle-check{% else %}inbox{% endif %}" aria-hidden="true"></i><div><strong>{{ value|fa_num }}</strong><span>{% if key == 'opened' %}وظایف باز{% elif key == 'due' %}سررسیدشده{% elif key == 'completed' %}انجام‌شده امروز{% else %}تحویل خوانده‌نشده من{% endif %}</span></div></article>{% endfor %}
