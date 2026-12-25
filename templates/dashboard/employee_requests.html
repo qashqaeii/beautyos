@@ -46,6 +46,32 @@
   filter:none!important;
   background:none!important;
 }
+
+/* Request statistics: compact, uniform Neutral Minimal cards. */
+.employee-requests .members-kpis{gap:10px!important;}
+.employee-requests .members-kpis>article,
+.employee-requests .members-kpis>article.er-kpi-pending,
+.employee-requests .members-kpis>article.er-kpi-approved,
+.employee-requests .members-kpis>article.er-kpi-rejected{
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  gap:12px!important;min-height:66px!important;height:auto!important;
+  padding:12px 16px!important;border-radius:12px!important;
+  background:#fffcf9!important;background-image:none!important;
+  border:1px solid #e5ddd8!important;box-shadow:none!important;
+  color:var(--color-text-primary,#493b37)!important;
+}
+.employee-requests .members-kpis>article::before,
+.employee-requests .members-kpis>article::after{display:none!important;content:none!important;}
+.employee-requests .members-kpis>article>svg{
+  width:19px!important;height:19px!important;min-width:19px!important;
+  padding:0!important;margin:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;filter:none!important;
+  color:#75645f!important;stroke:currentColor!important;stroke-width:1.65!important;fill:none!important;
+}
+.employee-requests .members-kpis>article>div{display:flex!important;flex-direction:column!important;gap:3px!important;min-width:0!important;}
+.employee-requests .members-kpis>article small{font-size:11px!important;line-height:1.5!important;color:#857772!important;font-weight:500!important;}
+.employee-requests .members-kpis>article strong{font-size:20px!important;line-height:1.2!important;font-weight:700!important;color:#493b37!important;font-variant-numeric:tabular-nums!important;}
+@media(max-width:640px){.employee-requests .members-kpis>article{min-height:62px!important;padding:10px 12px!important;gap:9px!important;}.employee-requests .members-kpis>article strong{font-size:18px!important;}}
 </style>
 <div class="members-directory employee-requests" dir="rtl" x-data="{
  timer:null, controller:null, busy:false, failed:false,
