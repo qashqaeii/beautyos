@@ -30,6 +30,43 @@
   background-image:none!important;
   box-shadow:none!important;
 }
+/* Stable SVG calendar icon for the booking form. Keep picker input/button interactive. */
+.appointment-booking-modal .booking-date-minimal__field {
+  position:relative;
+  width:100%;
+  min-width:0;
+}
+.appointment-booking-modal .booking-date-minimal__field .jalali-date,
+.appointment-booking-modal .booking-date-minimal__field .jalali-date__control {
+  width:100%;
+}
+.appointment-booking-modal .booking-date-minimal__icon {
+  display:block!important;
+  position:absolute!important;
+  right:13px!important;
+  top:50%!important;
+  transform:translateY(-50%)!important;
+  width:18px!important;
+  height:18px!important;
+  z-index:4!important;
+  color:#756b66!important;
+  stroke:#756b66!important;
+  stroke-width:1.6!important;
+  fill:none!important;
+  opacity:1!important;
+  visibility:visible!important;
+  pointer-events:none!important;
+  background:none!important;
+  border:0!important;
+  box-shadow:none!important;
+  filter:none!important;
+}
+.appointment-booking-modal .booking-date-minimal__field .jalali-date__calendar-btn :is(svg,i) {
+  opacity:0!important;
+}
+.appointment-booking-modal .booking-date-minimal__field input {
+  padding-right:40px!important;
+}
 </style>
 <template x-teleport="body">
   <div
