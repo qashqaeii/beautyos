@@ -522,3 +522,122 @@ body.theme-app .maison-app .staff-profile-page.staff-editorial .staff-editorial-
     flex:1 1 auto!important;
   }
 }
+
+
+/* Neutral Minimal — staff time-off dialog; isolated from other profile modals. */
+body.theme-app .staff-timeoff-modal.luna-modal {
+  --timeoff-line:var(--color-border,#e7e1dd);
+  --timeoff-ink:var(--color-text-primary,#3c3431);
+  --timeoff-muted:var(--color-text-secondary,#79716d);
+  --timeoff-surface:var(--color-surface,#fffdfa);
+  width:min(calc(100vw - 28px),440px)!important;
+  border-radius:14px!important;
+  background:var(--timeoff-surface)!important;
+  background-image:none!important;
+  border:1px solid var(--timeoff-line)!important;
+  box-shadow:0 16px 48px rgba(30,25,23,.12)!important;
+}
+body.theme-app .staff-timeoff-modal .inventory-create-modal__head {
+  padding:15px 18px!important;
+  min-height:0!important;
+  border-color:var(--timeoff-line)!important;
+}
+body.theme-app .staff-timeoff-modal .luna-modal-emblem {
+  width:23px!important;
+  height:23px!important;
+  color:var(--timeoff-muted)!important;
+}
+body.theme-app .staff-timeoff-modal .luna-modal-emblem svg {
+  width:18px!important;
+  height:18px!important;
+  stroke-width:1.6!important;
+  fill:none!important;
+  filter:none!important;
+}
+body.theme-app .staff-timeoff-modal .inventory-create-modal__title {
+  font-size:16px!important;
+  font-weight:650!important;
+}
+body.theme-app .staff-timeoff-modal .luna-modal-subtitle {
+  font-size:11px!important;
+  line-height:1.5!important;
+}
+body.theme-app .staff-timeoff-modal .inventory-create-modal__close {
+  width:32px!important;
+  height:32px!important;
+  border:1px solid var(--timeoff-line)!important;
+  border-radius:9px!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+body.theme-app .staff-timeoff-modal .inventory-create-modal__scroll {
+  padding:16px 18px!important;
+}
+body.theme-app .staff-timeoff-modal .staff-timeoff-form fieldset {
+  margin-bottom:14px!important;
+}
+body.theme-app .staff-timeoff-modal .staff-timeoff-form fieldset > div {
+  gap:8px!important;
+}
+body.theme-app .staff-timeoff-modal .staff-timeoff-form fieldset button {
+  min-height:39px!important;
+  border-radius:9px!important;
+  font-size:12px!important;
+  font-weight:600!important;
+  box-shadow:none!important;
+}
+body.theme-app .staff-timeoff-modal .staff-timeoff-field__label,
+body.theme-app .staff-timeoff-modal .staff-timeoff-form fieldset legend {
+  display:block;
+  margin-bottom:7px!important;
+  color:var(--timeoff-ink)!important;
+  font-size:11px!important;
+  font-weight:600!important;
+}
+body.theme-app .staff-timeoff-modal .staff-timeoff-form__range-fields {
+  gap:10px!important;
+}
+body.theme-app .staff-timeoff-modal .staff-timeoff-field :is(input,select,textarea),
+body.theme-app .staff-timeoff-modal .staff-timeoff-field__control :is(input,select,button) {
+  border-color:var(--timeoff-line)!important;
+  background-color:var(--timeoff-surface)!important;
+  background-image:none!important;
+  border-radius:9px!important;
+  box-shadow:none!important;
+  color:var(--timeoff-ink)!important;
+}
+body.theme-app .staff-timeoff-modal .staff-timeoff-field textarea {
+  min-height:76px!important;
+  resize:vertical;
+}
+body.theme-app .staff-timeoff-modal .staff-timeoff-field :is(svg.lucide,svg[data-lucide]) {
+  width:16px!important;
+  height:16px!important;
+  stroke-width:1.6!important;
+  fill:none!important;
+  filter:none!important;
+  color:var(--timeoff-muted)!important;
+}
+body.theme-app .staff-timeoff-modal .inventory-create-modal__foot {
+  padding:12px 18px!important;
+  border-color:var(--timeoff-line)!important;
+}
+body.theme-app .staff-timeoff-modal .inventory-create-modal__foot button {
+  min-height:39px!important;
+  font-size:12px!important;
+  font-weight:600!important;
+  border-radius:9px!important;
+  box-shadow:none!important;
+}
+body.theme-app .staff-timeoff-modal :is(button,input,select,textarea):focus-visible {
+  outline:2px solid var(--color-focus,var(--timeoff-ink))!important;
+  outline-offset:2px!important;
+}
+@media(max-width:639px) {
+  body.theme-app .staff-timeoff-modal.luna-modal {
+    width:calc(100vw - 20px)!important;
+    max-height:calc(100dvh - 24px)!important;
+  }
+  body.theme-app .staff-timeoff-modal .inventory-create-modal__scroll {padding:14px!important}
+  body.theme-app .staff-timeoff-modal .staff-timeoff-field :is(input,select,textarea) {font-size:16px!important}
+}
