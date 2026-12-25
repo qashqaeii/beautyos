@@ -649,3 +649,37 @@ body.theme-app .staff-timeoff-modal .staff-timeoff-field--date :is(svg.lucide,sv
   fill:none!important;
   filter:none!important;
 }
+
+
+/* Dedicated line-art calendar icon, independent of date-picker's image asset. */
+body.theme-app .staff-timeoff-modal .staff-timeoff-field--date .staff-timeoff-field__control {
+  position:relative;
+}
+body.theme-app .staff-timeoff-modal .staff-timeoff-field--date .staff-timeoff-date-glyph {
+  position:absolute;
+  inset-inline-start:12px;
+  top:50%;
+  transform:translateY(-50%);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:18px;
+  height:18px;
+  color:var(--color-text-secondary,#766f6a);
+  pointer-events:none;
+  z-index:3;
+}
+body.theme-app .staff-timeoff-modal .staff-timeoff-field--date .staff-timeoff-date-glyph svg {
+  width:17px!important;
+  height:17px!important;
+  stroke:currentColor!important;
+  stroke-width:1.6!important;
+  fill:none!important;
+  filter:none!important;
+}
+body.theme-app .staff-timeoff-modal .staff-timeoff-field--date .staff-timeoff-field__control :is(input,button) {
+  background-image:none!important;
+}
+body.theme-app .staff-timeoff-modal .staff-timeoff-field--date .staff-timeoff-field__control input {
+  padding-inline-start:37px!important;
+}
