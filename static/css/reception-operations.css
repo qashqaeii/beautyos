@@ -294,3 +294,59 @@
   .ro-page .ro-tabs { width: 100%; box-sizing: border-box; }
   .ro-page .ro-tabs a { flex: 1 0 auto; padding-inline: 9px; font-size: 11px; }
 }
+
+
+/* Neutral Minimal: one aligned, compact filter bar for reception tasks. */
+.ro-page .ro-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 10px 0;
+}
+.ro-page .ro-toolbar form {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+.ro-page .ro-toolbar form :is(select,button) {
+  box-sizing: border-box;
+  height: 38px;
+  min-height: 38px;
+  margin: 0;
+  border: 1px solid var(--ro-line);
+  border-radius: 8px;
+  background-color: var(--ro-paper);
+  color: var(--ro-ink);
+  font-size: 12px;
+  line-height: 1.4;
+  box-shadow: none;
+}
+.ro-page .ro-toolbar form select {
+  width: 158px;
+  max-width: 100%;
+  padding-block: 0;
+  padding-inline: 12px 25px;
+  cursor: pointer;
+}
+.ro-page .ro-toolbar form button {
+  padding: 0 16px;
+  font-weight: 600;
+  background: var(--color-surface-muted,#f4f0ed);
+  cursor: pointer;
+}
+.ro-page .ro-toolbar form button:hover {
+  background: var(--color-surface-muted,#ede7e2);
+}
+@media (max-width: 720px) {
+  .ro-page .ro-toolbar { align-items: stretch; flex-direction: column; gap: 8px; }
+  .ro-page .ro-toolbar form { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto; gap: 7px; }
+  .ro-page .ro-toolbar form select { width: 100%; min-width: 0; }
+  .ro-page .ro-toolbar form button { white-space: nowrap; padding-inline: 12px; }
+}
+@media (max-width: 390px) {
+  .ro-page .ro-toolbar form { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  .ro-page .ro-toolbar form button { grid-column: 1 / -1; }
+}
