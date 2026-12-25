@@ -212,34 +212,25 @@ body:has(.employee-requests) .jalali-date__popover--portal .jalali-date__today-l
  color:#67534d!important;background:transparent!important;box-shadow:none!important;
 }
 
-/* Calendar controls are rendered by the Django form widget, not necessarily
-   inside .er-filters; replace their legacy pictogram at the button itself. */
+/* Reliable calendar glyph: paint the Lucide-style outline on the real button,
+   rather than on a pseudo-element that the shared date-picker CSS can hide. */
+.employee-requests .er-filters .jalali-date__calendar-btn,
 .employee-requests .jalali-date__calendar-btn{
- appearance:none!important;-webkit-appearance:none!important;
- display:inline-flex!important;align-items:center!important;justify-content:center!important;
- width:32px!important;min-width:32px!important;height:32px!important;
- padding:0!important;border:0!important;border-radius:7px!important;
- background:transparent!important;background-image:none!important;
- color:#6c5b55!important;box-shadow:none!important;filter:none!important;
- position:relative!important;opacity:1!important;overflow:visible!important;
-}
-.employee-requests .jalali-date__calendar-btn:hover{background:#f3eee9!important;}
-.employee-requests .jalali-date__calendar-btn svg,
-.employee-requests .jalali-date__calendar-btn i,
-.employee-requests .jalali-date__calendar-btn img{
- display:none!important;
-}
-.employee-requests .jalali-date__calendar-btn::before{content:none!important;display:none!important;}
-.employee-requests .jalali-date__calendar-btn::after{
- content:""!important;display:block!important;position:static!important;
- width:18px!important;height:18px!important;flex:0 0 18px!important;
+ display:inline-block!important;position:relative!important;
+ box-sizing:border-box!important;width:32px!important;min-width:32px!important;height:32px!important;
+ padding:0!important;margin:0!important;border:0!important;border-radius:7px!important;
  background-color:transparent!important;
- background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%236c5b55' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M16 3v4M8 3v4M3 10h18'/%3E%3C/svg%3E")!important;
- background-size:18px 18px!important;background-position:center!important;background-repeat:no-repeat!important;
- border:0!important;border-radius:0!important;box-shadow:none!important;
- opacity:1!important;visibility:visible!important;transform:none!important;filter:none!important;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%236b5a54' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M16 3v4M8 3v4M3 10h18'/%3E%3C/svg%3E")!important;
+ background-repeat:no-repeat!important;background-position:center center!important;
+ background-size:19px 19px!important;color:#6b5a54!important;
+ box-shadow:none!important;filter:none!important;opacity:1!important;visibility:visible!important;
 }
-/* The extra decorative icon beside each date widget is redundant. */
+.employee-requests .jalali-date__calendar-btn:hover{background-color:#f3eee9!important;}
+.employee-requests .jalali-date__calendar-btn svg,
+.employee-requests .jalali-date__calendar-btn img,
+.employee-requests .jalali-date__calendar-btn i{display:none!important;}
+.employee-requests .jalali-date__calendar-btn::before,
+.employee-requests .jalali-date__calendar-btn::after{content:none!important;display:none!important;}
 .employee-requests .er-date-filter>svg,
 .employee-requests .er-date-filter>i[data-lucide]{display:none!important;}
 </style>
