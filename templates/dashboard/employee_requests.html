@@ -95,6 +95,39 @@
 }
 .employee-requests .members-empty>svg{width:26px!important;height:26px!important;min-width:26px!important;margin:0 auto 10px!important;}
 .employee-requests .members-kpis>article>svg{width:19px!important;height:19px!important;min-width:19px!important;}
+
+/* Small neutral segmented control for request status navigation. */
+.employee-requests .members-tabs{
+ display:inline-flex!important;align-items:center!important;gap:3px!important;
+ width:max-content!important;max-width:100%!important;min-height:0!important;
+ padding:3px!important;margin:0!important;border:1px solid #e7dfda!important;
+ border-radius:11px!important;background:#f5f1ed!important;box-shadow:none!important;
+}
+.employee-requests .members-tabs>a,
+.employee-requests .members-tabs>a[aria-current="page"]{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ gap:7px!important;min-height:32px!important;padding:6px 11px!important;
+ border:1px solid transparent!important;border-radius:8px!important;
+ background:transparent!important;background-image:none!important;
+ color:#776963!important;font-size:12px!important;font-weight:500!important;
+ box-shadow:none!important;filter:none!important;white-space:nowrap!important;
+}
+.employee-requests .members-tabs>a[aria-current="page"]{
+ background:#fffcf9!important;border-color:#e7dfda!important;
+ color:#493b37!important;font-weight:650!important;box-shadow:0 1px 2px rgba(50,35,30,.035)!important;
+}
+.employee-requests .members-tabs>a:hover:not([aria-current="page"]){background:#eee8e3!important;}
+.employee-requests .members-tabs>a::before,
+.employee-requests .members-tabs>a::after{content:none!important;display:none!important;}
+.employee-requests .members-tabs>a svg{width:15px!important;height:15px!important;min-width:15px!important;}
+.employee-requests .members-tabs>a span{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ min-width:19px!important;height:19px!important;padding:0 5px!important;
+ border:0!important;border-radius:6px!important;background:#eee8e3!important;
+ color:#6e605b!important;font-size:10px!important;box-shadow:none!important;
+}
+.employee-requests .members-tabs>a[aria-current="page"] span{background:#eae3dd!important;}
+@media(max-width:420px){.employee-requests .members-tabs>a{padding:6px 8px!important;font-size:11px!important;}}
 </style>
 <div class="members-directory employee-requests" dir="rtl" x-data="{
  timer:null, controller:null, busy:false, failed:false,
