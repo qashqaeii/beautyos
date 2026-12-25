@@ -3,6 +3,44 @@
 {% block title %}درخواست‌های کارکنان{% endblock %}
 {% block workspace_header %}{% endblock %}
 {% block content %}
+<style>
+/* Employee requests · Neutral Minimal header, scoped to this page only. */
+.employee-requests .members-hero {
+  background:var(--color-surface-elevated,#fffcf9)!important;
+  background-image:none!important;
+  border:1px solid var(--color-border,#e5ddd8)!important;
+  border-radius:13px!important;
+  box-shadow:none!important;
+  min-height:78px!important;
+  padding:16px 20px!important;
+}
+.employee-requests .members-hero::before,
+.employee-requests .members-hero::after {
+  content:none!important;
+  display:none!important;
+  background:none!important;
+  background-image:none!important;
+}
+.employee-requests .members-hero .members-heading {gap:11px;}
+.employee-requests .members-hero .members-heading h1 {
+  font-size:19px;
+  font-weight:700;
+  line-height:1.5;
+}
+.employee-requests .members-hero .members-heading p {
+  font-size:12px;
+  line-height:1.7;
+}
+.employee-requests .members-hero .members-heading>svg {
+  width:21px!important;
+  height:21px!important;
+  stroke-width:1.6!important;
+  fill:none!important;
+  color:var(--color-text-secondary,#80736d)!important;
+  filter:none!important;
+  background:none!important;
+}
+</style>
 <div class="members-directory employee-requests" dir="rtl" x-data="{
  timer:null, controller:null, busy:false, failed:false,
  destroy(){clearTimeout(this.timer);this.controller?.abort()},
