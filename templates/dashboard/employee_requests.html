@@ -72,6 +72,29 @@
 .employee-requests .members-kpis>article small{font-size:11px!important;line-height:1.5!important;color:#857772!important;font-weight:500!important;}
 .employee-requests .members-kpis>article strong{font-size:20px!important;line-height:1.2!important;font-weight:700!important;color:#493b37!important;font-variant-numeric:tabular-nums!important;}
 @media(max-width:640px){.employee-requests .members-kpis>article{min-height:62px!important;padding:10px 12px!important;gap:9px!important;}.employee-requests .members-kpis>article strong{font-size:18px!important;}}
+
+/* Consistent monochrome Lucide icon treatment; override legacy decorative SVG rules. */
+.employee-requests .members-kpis>article>svg,
+.employee-requests .members-empty>svg,
+.employee-requests .members-tabs svg,
+.employee-requests .er-plain-header .members-heading>svg{
+  display:inline-block!important;visibility:visible!important;opacity:1!important;
+  width:18px!important;height:18px!important;min-width:18px!important;
+  stroke:#74635e!important;stroke-width:1.6!important;stroke-linecap:round!important;
+  stroke-linejoin:round!important;fill:none!important;color:#74635e!important;
+  background:none!important;background-image:none!important;border:0!important;
+  border-radius:0!important;box-shadow:none!important;filter:none!important;
+  transform:none!important;padding:0!important;margin:0!important;
+}
+.employee-requests .members-kpis>article>svg *,
+.employee-requests .members-empty>svg *,
+.employee-requests .members-tabs svg *,
+.employee-requests .er-plain-header .members-heading>svg *{
+  fill:none!important;stroke:inherit!important;stroke-width:inherit!important;
+  filter:none!important;
+}
+.employee-requests .members-empty>svg{width:26px!important;height:26px!important;min-width:26px!important;margin:0 auto 10px!important;}
+.employee-requests .members-kpis>article>svg{width:19px!important;height:19px!important;min-width:19px!important;}
 </style>
 <div class="members-directory employee-requests" dir="rtl" x-data="{
  timer:null, controller:null, busy:false, failed:false,
@@ -79,9 +102,9 @@
  search(form, immediate=false){clearTimeout(this.timer);this.controller?.abort();this.busy=true;const url=new URL(form.action,location.href);url.search=new URLSearchParams(new FormData(form)).toString();if(immediate)this.load(url);else this.timer=setTimeout(()=>this.load(url),300)},
  async load(url){clearTimeout(this.timer);this.controller?.abort();const ctrl=new AbortController();this.controller=ctrl;this.busy=true;this.failed=false;try{const response=await fetch(url,{signal:ctrl.signal,credentials:'same-origin',cache:'no-store'});if(!response.ok||response.redirected)throw Error('request');const doc=new DOMParser().parseFromString(await response.text(),'text/html');const next=doc.querySelector('.employee-results');if(ctrl.signal.aborted||!this.$root.isConnected)return;if(!next)throw Error('request');this.$root.querySelector('.employee-results').replaceWith(document.importNode(next,true));history.replaceState(history.state,'',url.href);window.lucide?.createIcons();window.beautyosInitIcons?.()}catch(e){if(!ctrl.signal.aborted)this.failed=true}finally{if(this.controller===ctrl){this.busy=false;this.controller=null}}}
  }" @click="const a=$event.target.closest('.members-pagination a');if(a && !$event.ctrlKey && !$event.metaKey && !$event.shiftKey && !$event.altKey && $event.button===0){$event.preventDefault();load(new URL(a.href))}">
-<header class="er-plain-header" style="background:#fffcf9!important;background-image:none!important;border:1px solid #e5ddd8;border-radius:13px;box-shadow:none;min-height:78px;padding:16px 20px;display:flex;align-items:center"><div class="members-heading"><i data-lucide="clipboard-check" aria-hidden="true"></i><div><h1>درخواست‌های کارکنان</h1><p>مدیریت و بررسی درخواست‌های کاری کارکنان سالن</p></div></div></header>
+<header class="er-plain-header" style="background:#fffcf9!important;background-image:none!important;border:1px solid #e5ddd8;border-radius:13px;box-shadow:none;min-height:78px;padding:16px 20px;display:flex;align-items:center"><div class="members-heading"><i data-lucide="file-check-2" aria-hidden="true"></i><div><h1>درخواست‌های کارکنان</h1><p>مدیریت و بررسی درخواست‌های کاری کارکنان سالن</p></div></div></header>
 <section class="members-kpis" aria-label="آمار درخواست‌ها">
-<article><i data-lucide="clipboard-list"></i><div><small>کل درخواست‌ها</small><strong>{{ counts.total|fa_num }}</strong></div></article>
+<article><i data-lucide="list-checks" aria-hidden="true"></i><div><small>کل درخواست‌ها</small><strong>{{ counts.total|fa_num }}</strong></div></article>
 <article class="er-kpi-pending"><i data-lucide="clock"></i><div><small>در انتظار بررسی</small><strong>{{ counts.pending|fa_num }}</strong></div></article>
 <article class="er-kpi-approved"><i data-lucide="circle-check"></i><div><small>تأیید شده</small><strong>{{ counts.approved|fa_num }}</strong></div></article>
 <article class="er-kpi-rejected"><i data-lucide="circle-x"></i><div><small>رد شده</small><strong>{{ counts.rejected|fa_num }}</strong></div></article>
@@ -99,7 +122,7 @@
 {% for row in page %}<tr><td data-label="کارمند"><div class="members-identity"><span class="members-avatar">{{ row.name|slice:":1" }}</span><div class="members-person"><strong>{{ row.name }}</strong><small>{{ row.role_label }}</small></div></div></td><td data-label="نوع درخواست">{{ row.kind_label }}</td><td data-label="تاریخ ثبت">{{ row.created|fa_jalali_datetime }}</td><td data-label="وضعیت"><span class="er-status er-status--{{ row.status }}">{{ row.status_label }}</span></td><td data-label="عملیات"><button class="{% if row.status == 'pending' %}btn-primary{% else %}members-action{% endif %}" type="button" onclick="document.getElementById('er-{{ row.source }}-{{ row.id|unlocalize }}').showModal()">{% if row.status == 'pending' %}بررسی{% else %}جزئیات{% endif %}</button>
 <dialog class="members-dialog er-dialog" id="er-{{ row.source }}-{{ row.id|unlocalize }}" aria-labelledby="er-title-{{ row.source }}-{{ row.id|unlocalize }}"><header class="members-dialog-head"><h2 id="er-title-{{ row.source }}-{{ row.id|unlocalize }}">بررسی درخواست</h2><button type="button" aria-label="بستن" onclick="this.closest('dialog').close()"><i data-lucide="x"></i></button></header><div class="er-details"><strong>{{ row.name }} · {{ row.role_label }}</strong><span>{{ row.kind_label }} · {{ row.status_label }}</span><span>{{ row.created|fa_jalali_datetime }}</span>{% if row.start %}<span>از {{ row.start|fa_jalali }} {% if row.start_time %}{{ row.start_time|time:"H:i"|fa_num }}{% endif %} {% if row.end %}تا {{ row.end|fa_jalali }}{% endif %} {% if row.end_time %}{{ row.end_time|time:"H:i"|fa_num }}{% endif %}</span>{% endif %}<p>{{ row.description|linebreaksbr }}</p>{% if row.note %}<p>پاسخ مدیر: {{ row.note|linebreaksbr }}</p>{% endif %}</div>
 {% if row.status == 'pending' %}<form method="post" action="{% url 'dashboard:specialist_requests_review' %}">{% csrf_token %}<input type="hidden" name="source" value="{{ row.source }}"><input type="hidden" name="request_id" value="{{ row.id|unlocalize }}"><label>پاسخ مدیر<textarea class="input-field" name="review_note" rows="3" maxlength="500"></textarea></label>{% if row.source == 'specialist' %}<small>تأیید به معنای ثبت موافقت است؛ اعمال عملیاتی از بخش مربوطه انجام می‌شود.</small>{% endif %}<div class="members-dialog-actions"><button class="btn-primary" name="decision" value="approved">تأیید</button><button class="btn-secondary" name="decision" value="rejected">رد درخواست</button></div></form>{% endif %}</dialog></td></tr>{% endfor %}
-</tbody></table></div>{% else %}<div class="members-empty"><i data-lucide="clipboard-check"></i><strong>درخواستی یافت نشد</strong><small>درخواست‌های ثبت‌شده در این بخش نمایش داده می‌شوند.</small></div>{% endif %}
+</tbody></table></div>{% else %}<div class="members-empty"><i data-lucide="inbox" aria-hidden="true"></i><strong>درخواستی یافت نشد</strong><small>درخواست‌های ثبت‌شده در این بخش نمایش داده می‌شوند.</small></div>{% endif %}
 {% if page.has_other_pages %}<nav class="members-pagination">{% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}">قبلی</a>{% endif %}<span>{{ page.number|fa_num }} از {{ page.paginator.num_pages|fa_num }}</span>{% if page.has_next %}<a href="{% querystring page=page.next_page_number %}">بعدی</a>{% endif %}</nav>{% endif %}</div>
 </section></div>
 {% endblock %}
