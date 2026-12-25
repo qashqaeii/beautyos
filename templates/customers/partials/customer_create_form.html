@@ -50,7 +50,10 @@
         >
           <div class="customer-form-field">
             <label class="field-label" for="{{ form.birth_date.id_for_label }}">{{ form.birth_date.label }}</label>
-            {{ form.birth_date }}
+            <div class="customer-birth-date">
+              {{ form.birth_date }}
+              <span class="customer-birth-date__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="15" rx="2.5"/><path d="M7.5 3.5v4M16.5 3.5v4M3.5 10h17"/></svg></span>
+            </div>
             {% if form.birth_date.errors %}<p class="customer-form-field__error">{{ form.birth_date.errors.0 }}</p>{% endif %}
           </div>
           <div class="customer-form-field">
