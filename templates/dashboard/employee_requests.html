@@ -151,6 +151,22 @@
 @media(max-width:1100px){.employee-requests .er-filters,.employee-requests .er-filters:has([name="status"]){grid-template-columns:repeat(3,minmax(0,1fr)) auto!important;}.employee-requests .er-filters .members-search{grid-column:1/-1!important;}}
 @media(max-width:650px){.employee-requests .er-filters,.employee-requests .er-filters:has([name="status"]){grid-template-columns:repeat(2,minmax(0,1fr))!important;}.employee-requests .er-filters .members-search{grid-column:1/-1!important;}.employee-requests .er-filters .members-reset{align-self:end!important;}}
 @media(max-width:380px){.employee-requests .er-filters,.employee-requests .er-filters:has([name="status"]){grid-template-columns:minmax(0,1fr)!important;}}
+
+/* Neutral Minimal empty state: restrained icon, clear hierarchy, no oversized blank area. */
+.employee-requests .members-empty{
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ gap:7px!important;min-height:124px!important;max-height:none!important;padding:18px 12px 20px!important;
+ margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important;text-align:center!important;
+}
+.employee-requests .members-empty>svg{
+ display:block!important;width:21px!important;height:21px!important;min-width:21px!important;
+ margin:0 0 3px!important;padding:0!important;fill:none!important;stroke:#82716b!important;
+ stroke-width:1.6!important;filter:none!important;background:none!important;box-shadow:none!important;
+}
+.employee-requests .members-empty>svg *{fill:none!important;stroke:inherit!important;stroke-width:inherit!important;}
+.employee-requests .members-empty>strong{font-size:13px!important;font-weight:650!important;line-height:1.6!important;color:#51413c!important;}
+.employee-requests .members-empty>small{font-size:11px!important;line-height:1.7!important;color:#897a74!important;max-width:330px!important;}
+.employee-requests .employee-results{min-height:0!important;}
 </style>
 <div class="members-directory employee-requests" dir="rtl" x-data="{
  timer:null, controller:null, busy:false, failed:false,
@@ -178,7 +194,7 @@
 {% for row in page %}<tr><td data-label="کارمند"><div class="members-identity"><span class="members-avatar">{{ row.name|slice:":1" }}</span><div class="members-person"><strong>{{ row.name }}</strong><small>{{ row.role_label }}</small></div></div></td><td data-label="نوع درخواست">{{ row.kind_label }}</td><td data-label="تاریخ ثبت">{{ row.created|fa_jalali_datetime }}</td><td data-label="وضعیت"><span class="er-status er-status--{{ row.status }}">{{ row.status_label }}</span></td><td data-label="عملیات"><button class="{% if row.status == 'pending' %}btn-primary{% else %}members-action{% endif %}" type="button" onclick="document.getElementById('er-{{ row.source }}-{{ row.id|unlocalize }}').showModal()">{% if row.status == 'pending' %}بررسی{% else %}جزئیات{% endif %}</button>
 <dialog class="members-dialog er-dialog" id="er-{{ row.source }}-{{ row.id|unlocalize }}" aria-labelledby="er-title-{{ row.source }}-{{ row.id|unlocalize }}"><header class="members-dialog-head"><h2 id="er-title-{{ row.source }}-{{ row.id|unlocalize }}">بررسی درخواست</h2><button type="button" aria-label="بستن" onclick="this.closest('dialog').close()"><i data-lucide="x"></i></button></header><div class="er-details"><strong>{{ row.name }} · {{ row.role_label }}</strong><span>{{ row.kind_label }} · {{ row.status_label }}</span><span>{{ row.created|fa_jalali_datetime }}</span>{% if row.start %}<span>از {{ row.start|fa_jalali }} {% if row.start_time %}{{ row.start_time|time:"H:i"|fa_num }}{% endif %} {% if row.end %}تا {{ row.end|fa_jalali }}{% endif %} {% if row.end_time %}{{ row.end_time|time:"H:i"|fa_num }}{% endif %}</span>{% endif %}<p>{{ row.description|linebreaksbr }}</p>{% if row.note %}<p>پاسخ مدیر: {{ row.note|linebreaksbr }}</p>{% endif %}</div>
 {% if row.status == 'pending' %}<form method="post" action="{% url 'dashboard:specialist_requests_review' %}">{% csrf_token %}<input type="hidden" name="source" value="{{ row.source }}"><input type="hidden" name="request_id" value="{{ row.id|unlocalize }}"><label>پاسخ مدیر<textarea class="input-field" name="review_note" rows="3" maxlength="500"></textarea></label>{% if row.source == 'specialist' %}<small>تأیید به معنای ثبت موافقت است؛ اعمال عملیاتی از بخش مربوطه انجام می‌شود.</small>{% endif %}<div class="members-dialog-actions"><button class="btn-primary" name="decision" value="approved">تأیید</button><button class="btn-secondary" name="decision" value="rejected">رد درخواست</button></div></form>{% endif %}</dialog></td></tr>{% endfor %}
-</tbody></table></div>{% else %}<div class="members-empty"><i data-lucide="inbox" aria-hidden="true"></i><strong>درخواستی یافت نشد</strong><small>درخواست‌های ثبت‌شده در این بخش نمایش داده می‌شوند.</small></div>{% endif %}
+</tbody></table></div>{% else %}<div class="members-empty"><i data-lucide="clipboard-list" aria-hidden="true"></i><strong>درخواستی یافت نشد</strong><small>درخواستی مطابق فیلترهای انتخاب‌شده وجود ندارد.</small></div>{% endif %}
 {% if page.has_other_pages %}<nav class="members-pagination">{% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}">قبلی</a>{% endif %}<span>{{ page.number|fa_num }} از {{ page.paginator.num_pages|fa_num }}</span>{% if page.has_next %}<a href="{% querystring page=page.next_page_number %}">بعدی</a>{% endif %}</nav>{% endif %}</div>
 </section></div>
 {% endblock %}
