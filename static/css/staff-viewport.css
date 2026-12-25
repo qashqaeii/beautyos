@@ -858,3 +858,163 @@ body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-
     font-size:11px !important;
   }
 }
+
+
+/* Staff invitation modal — Neutral Minimal, 2026-12.
+   Teleported to body: scope to modal, not the staff page wrapper. */
+body.theme-app .luna-modal--staff-invite {
+  --invite-ink:var(--color-text-primary,#352f2d);
+  --invite-muted:var(--color-text-secondary,#786f6a);
+  --invite-line:var(--color-border,#e7e1dd);
+  --invite-surface:var(--color-surface,#fffdfa);
+  width:min(520px,calc(100vw - 28px))!important;
+  max-width:520px!important;
+  border:1px solid var(--invite-line)!important;
+  border-radius:14px!important;
+  background:var(--invite-surface)!important;
+  background-image:none!important;
+  color:var(--invite-ink)!important;
+  box-shadow:0 16px 48px rgba(27,22,20,.12)!important;
+  overflow:hidden;
+}
+body.theme-app .luna-modal--staff-invite .inventory-create-modal__head {
+  min-height:0!important;
+  padding:17px 20px 15px!important;
+  background:transparent!important;
+  background-image:none!important;
+  border-bottom:1px solid var(--invite-line)!important;
+  box-shadow:none!important;
+}
+body.theme-app .luna-modal--staff-invite .luna-modal-heading {
+  gap:10px!important;
+  align-items:center!important;
+}
+body.theme-app .luna-modal--staff-invite .luna-modal-emblem {
+  width:24px!important;
+  height:24px!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  color:var(--invite-muted)!important;
+}
+body.theme-app .luna-modal--staff-invite .luna-modal-emblem svg {
+  width:19px!important;
+  height:19px!important;
+  stroke-width:1.6!important;
+  fill:none!important;
+  filter:none!important;
+}
+body.theme-app .luna-modal--staff-invite .inventory-create-modal__title {
+  font-size:16px!important;
+  line-height:1.5!important;
+  font-weight:650!important;
+  color:var(--invite-ink)!important;
+}
+body.theme-app .luna-modal--staff-invite .luna-modal-subtitle {
+  margin-top:2px!important;
+  font-size:11px!important;
+  color:var(--invite-muted)!important;
+}
+body.theme-app .luna-modal--staff-invite .inventory-create-modal__close {
+  width:32px!important;
+  height:32px!important;
+  border:1px solid var(--invite-line)!important;
+  border-radius:9px!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:var(--invite-muted)!important;
+}
+body.theme-app .luna-modal--staff-invite .inventory-create-modal__close svg {
+  width:16px!important;
+  height:16px!important;
+  stroke-width:1.65!important;
+}
+body.theme-app .luna-modal--staff-invite .inventory-create-modal__scroll {
+  padding:17px 20px 18px!important;
+}
+body.theme-app .luna-modal--staff-invite .staff-invite-form__grid {
+  gap:13px 12px!important;
+}
+body.theme-app .luna-modal--staff-invite .staff-invite-field .field-label {
+  display:block;
+  margin-bottom:6px!important;
+  font-size:11px!important;
+  font-weight:600!important;
+  color:var(--invite-ink)!important;
+}
+body.theme-app .luna-modal--staff-invite .staff-invite-field .luna-modal-field-icon {
+  position:relative;
+}
+body.theme-app .luna-modal--staff-invite .staff-invite-field :is(input,select,textarea) {
+  width:100%;
+  min-height:41px!important;
+  border:1px solid var(--invite-line)!important;
+  border-radius:9px!important;
+  background:var(--invite-surface)!important;
+  background-image:none!important;
+  color:var(--invite-ink)!important;
+  box-shadow:none!important;
+  font-size:12px!important;
+}
+body.theme-app .luna-modal--staff-invite .staff-invite-field :is(input,select,textarea)::placeholder {
+  color:var(--invite-muted)!important;
+  opacity:.75;
+}
+body.theme-app .luna-modal--staff-invite .staff-invite-field .luna-modal-field-icon > :is(svg,i) {
+  width:15px!important;
+  height:15px!important;
+  color:var(--invite-muted)!important;
+  stroke-width:1.55!important;
+  fill:none!important;
+  filter:none!important;
+  background:none!important;
+}
+body.theme-app .luna-modal--staff-invite .staff-invite-field__hint {
+  margin-top:5px!important;
+  font-size:10px!important;
+  line-height:1.55!important;
+  color:var(--invite-muted)!important;
+}
+body.theme-app .luna-modal--staff-invite .inventory-create-modal__foot {
+  padding:12px 20px!important;
+  border-top:1px solid var(--invite-line)!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+body.theme-app .luna-modal--staff-invite .inventory-create-modal__foot button {
+  min-height:38px!important;
+  border-radius:9px!important;
+  font-size:12px!important;
+  font-weight:600!important;
+  box-shadow:none!important;
+}
+body.theme-app .luna-modal--staff-invite .inventory-create-modal__foot button svg {
+  width:15px!important;
+  height:15px!important;
+  stroke-width:1.6!important;
+  filter:none!important;
+}
+body.theme-app .luna-modal--staff-invite :is(input,select,button,a):focus-visible {
+  outline:2px solid var(--color-focus,var(--invite-ink))!important;
+  outline-offset:2px!important;
+}
+@media(max-width:639px) {
+  body.theme-app .luna-modal--staff-invite {
+    width:calc(100vw - 20px)!important;
+    max-width:none!important;
+    max-height:calc(100dvh - 24px)!important;
+  }
+  body.theme-app .luna-modal--staff-invite .inventory-create-modal__head,
+  body.theme-app .luna-modal--staff-invite .inventory-create-modal__foot {
+    padding:12px 14px!important;
+  }
+  body.theme-app .luna-modal--staff-invite .inventory-create-modal__scroll {
+    padding:14px!important;
+  }
+  body.theme-app .luna-modal--staff-invite .staff-invite-field :is(input,select,textarea) {
+    font-size:16px!important;
+  }
+}
