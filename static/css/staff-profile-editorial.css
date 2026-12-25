@@ -683,3 +683,26 @@ body.theme-app .staff-timeoff-modal .staff-timeoff-field--date .staff-timeoff-fi
 body.theme-app .staff-timeoff-modal .staff-timeoff-field--date .staff-timeoff-field__control input {
   padding-inline-start:37px!important;
 }
+
+
+/* Final icon polish: mask the legacy colored calendar with a neutral line icon.
+   Keep the underlying date-picker control clickable and keyboard-operable. */
+body.theme-app .staff-timeoff-modal .staff-timeoff-field--date .staff-timeoff-date-glyph {
+  inset-inline-start:7px!important;
+  width:29px!important;
+  height:32px!important;
+  border-radius:7px!important;
+  background:var(--timeoff-surface,var(--color-surface,#fffdfa))!important;
+  color:var(--color-text-secondary,#746d69)!important;
+  z-index:30!important;
+  pointer-events:none!important;
+}
+body.theme-app .staff-timeoff-modal .staff-timeoff-field--date .staff-timeoff-date-glyph svg {
+  display:block!important;
+  width:17px!important;
+  height:17px!important;
+  stroke:currentColor!important;
+  stroke-width:1.55!important;
+  fill:none!important;
+  opacity:1!important;
+}
