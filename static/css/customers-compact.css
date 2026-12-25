@@ -1044,3 +1044,213 @@ body.theme-app .maison-app.management-suite .customers-neutral-minimal :is(a,but
 @media(prefers-reduced-motion:reduce) {
   body.theme-app .maison-app.management-suite .customers-neutral-minimal .customers-list-card {transition:none!important}
 }
+
+
+/* Editorial CRM Minimal v2 — customer directory. Overrides only this view. */
+body.theme-app .maison-app.management-suite .customers-neutral-minimal {
+  --crm-border:var(--color-border,#e8e0db);
+  --crm-paper:var(--color-surface,#fffdfa);
+  --crm-soft:var(--color-surface-muted,#f5f0ec);
+  --crm-ink:var(--color-text-primary,#3c3532);
+  --crm-muted:var(--color-text-secondary,#7b726e);
+  gap:14px!important;
+}
+body.theme-app .maison-app.management-suite .customers-neutral-minimal .customers-list-page__header {
+  border:0!important;
+  background:transparent!important;
+  min-height:64px!important;
+  padding:5px 3px 10px!important;
+  border-radius:0!important;
+}
+body.theme-app .maison-app.management-suite .customers-neutral-minimal .customers-list-page__headline {
+  gap:7px!important;
+}
+body.theme-app .maison-app.management-suite .customers-neutral-minimal .customers-list-page__head-icon {
+  width:26px!important;height:26px!important;
+  color:var(--crm-muted)!important;
+}
+body.theme-app .maison-app.management-suite .customers-neutral-minimal .customers-list-page__head-icon svg {
+  width:18px!important;height:18px!important;
+  stroke:currentColor!important;stroke-width:1.5!important;fill:none!important;
+}
+body.theme-app .maison-app.management-suite .customers-neutral-minimal .editorial-directory-copy > h1 {
+  font-size:19px!important;line-height:1.4!important;font-weight:650!important;
+}
+body.theme-app .maison-app.management-suite .customers-neutral-minimal .editorial-directory-copy > p {
+  font-size:12px!important;line-height:1.65!important;
+}
+body.theme-app .maison-app.management-suite .customers-neutral-minimal .customers-list-page__workspace {
+  border:0!important;background:transparent!important;box-shadow:none!important;
+  gap:12px!important;
+}
+body.theme-app .maison-app.management-suite .customers-neutral-minimal .customers-list-page__controls {
+  padding:12px 14px!important;
+  background:var(--crm-paper)!important;
+  border:1px solid var(--crm-border)!important;
+  border-radius:12px!important;
+}
+body.theme-app .maison-app.management-suite .customers-neutral-minimal .customers-filter-bar__primary {
+  gap:12px!important;
+}
+body.theme-app .maison-app.management-suite .customers-neutral-minimal .customers-list-page__search-form {
+  max-width:650px!important;
+}
+body.theme-app .maison-app.management-suite .customers-neutral-minimal .customers-list-page__search-wrap {
+  min-height:40px!important;
+  border:1px solid var(--crm-border)!important;
+  border-radius:9px!important;
+  background:var(--crm-paper)!important;
+}
+body.theme-app .maison-app.management-suite .customers-neutral-minimal .customers-list-page__search {
+  min-height:40px!important;
+  font-size:12px!important;
+}
+body.theme-app .maison-app.management-suite .customers-neutral-minimal .customers-list-page__segments {
+  padding-top:10px!important;
+  margin-top:10px!important;
+  gap:5px!important;
+  border-top:1px solid var(--crm-border)!important;
+  border-bottom:0!important;
+}
+body.theme-app .maison-app.management-suite .customers-neutral-minimal .customers-list-page__segment {
+  padding:7px 11px!important;
+  min-height:31px!important;
+  font-size:11px!important;
+  font-weight:500!important;
+  border:1px solid transparent!important;
+  color:var(--crm-muted)!important;
+}
+body.theme-app .maison-app.management-suite .customers-neutral-minimal .customers-list-page__segment.is-active {
+  background:var(--crm-soft)!important;
+  border-color:var(--crm-border)!important;
+  color:var(--crm-ink)!important;
+}
+body.theme-app .maison-app.management-suite .customers-neutral-minimal .customers-list-grid {
+  gap:12px!important;
+  padding:0!important;
+}
+body.theme-app .maison-app.management-suite .customers-neutral-minimal .customers-list-card {
+  position:relative!important;
+  padding:15px 15px 13px!important;
+  min-height:154px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:space-between!important;
+  gap:14px!important;
+  background:var(--crm-paper)!important;
+  border:1px solid var(--crm-border)!important;
+  border-radius:12px!important;
+  box-shadow:none!important;
+  text-decoration:none!important;
+}
+body.theme-app .maison-app.management-suite .customers-neutral-minimal .customers-list-card__identity {
+  gap:10px!important;
+  min-width:0!important;
+  padding:0!important;
+}
+body.theme-app .maison-app.management-suite .customers-neutral-minimal .customers-list-card__avatar {
+  width:38px!important;
+  height:38px!important;
+  min-width:38px!important;
+  border-radius:50%!important;
+  box-shadow:none!important;
+}
+body.theme-app .maison-app.management-suite .customers-neutral-minimal .customers-list-card__name {
+  font-size:13px!important;
+  font-weight:650!important;
+  color:var(--crm-ink)!important;
+}
+body.theme-app .maison-app.management-suite .customers-neutral-minimal .customers-list-card__phone {
+  font-size:11px!important;
+  color:var(--crm-muted)!important;
+}
+body.theme-app .maison-app.management-suite .customers-neutral-minimal .customers-list-card__stats {
+  padding:11px 0 0!important;
+  margin:0!important;
+  border-top:1px solid var(--crm-border)!important;
+  border-bottom:0!important;
+  background:transparent!important;
+  gap:12px!important;
+}
+body.theme-app .maison-app.management-suite .customers-neutral-minimal .customers-list-card__stat {
+  min-width:0!important;
+  background:transparent!important;
+  border:0!important;
+  padding:0!important;
+  box-shadow:none!important;
+}
+body.theme-app .maison-app.management-suite .customers-neutral-minimal .customers-list-card__stat dt {
+  font-size:10px!important;
+  color:var(--crm-muted)!important;
+  gap:5px!important;
+}
+body.theme-app .maison-app.management-suite .customers-neutral-minimal .customers-list-card__stat dd {
+  font-size:12px!important;
+  color:var(--crm-ink)!important;
+  font-weight:600!important;
+}
+body.theme-app .maison-app.management-suite .customers-neutral-minimal .customers-list-card__stat dt :is(svg,i) {
+  width:14px!important;height:14px!important;
+  stroke:currentColor!important;stroke-width:1.5!important;fill:none!important;
+  color:var(--crm-muted)!important;
+  background:none!important;
+  filter:none!important;
+}
+body.theme-app .maison-app.management-suite .customers-neutral-minimal .customers-list-card__cta {
+  position:absolute!important;
+  inset-inline-end:13px!important;
+  top:16px!important;
+  width:23px!important;
+  height:23px!important;
+  padding:0!important;
+  margin:0!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  background-image:none!important;
+  color:var(--crm-muted)!important;
+  box-shadow:none!important;
+  font-size:0!important;
+}
+body.theme-app .maison-app.management-suite .customers-neutral-minimal .customers-list-card__cta svg {
+  width:16px!important;height:16px!important;
+  stroke-width:1.5!important;fill:none!important;
+  color:inherit!important;
+}
+body.theme-app .maison-app.management-suite .customers-neutral-minimal .customers-list-card:hover {
+  border-color:var(--color-border-strong,#c6b9b2)!important;
+  background:var(--crm-paper)!important;
+}
+body.theme-app .maison-app.management-suite .customers-neutral-minimal .customers-list-card__vip {
+  border-radius:5px!important;
+  padding:2px 5px!important;
+  font-size:10px!important;
+  box-shadow:none!important;
+}
+body.theme-app .maison-app.management-suite .customers-neutral-minimal .customers-list-page__pagination {
+  padding:10px 2px!important;
+  border-top:1px solid var(--crm-border)!important;
+  background:transparent!important;
+}
+body.theme-app .maison-app.management-suite .customers-neutral-minimal .customers-list-page__pagination a {
+  border-radius:8px!important;
+  box-shadow:none!important;
+}
+@media(max-width:700px) {
+  body.theme-app .maison-app.management-suite .customers-neutral-minimal .customers-list-page__header {
+    padding:8px 0!important;
+  }
+  body.theme-app .maison-app.management-suite .customers-neutral-minimal .customers-list-page__controls {
+    padding:10px!important;
+  }
+  body.theme-app .maison-app.management-suite .customers-neutral-minimal .customers-list-page__search-form {
+    max-width:none!important;
+  }
+  body.theme-app .maison-app.management-suite .customers-neutral-minimal .customers-list-card {
+    min-height:144px!important;
+    padding:13px!important;
+  }
+}
