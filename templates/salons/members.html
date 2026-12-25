@@ -165,6 +165,62 @@
  .members-directory .members-segmented{width:100%!important;}
  .members-directory .members-segmented>a{flex:1!important;padding:6px 8px!important;}
 }
+
+/* Members table — compact, uncolored Neutral Minimal grid (desktop only). */
+@media(min-width:701px){
+ .members-directory .members-table-wrap{
+   overflow-x:auto!important;border:1px solid var(--members-line)!important;
+   border-radius:10px!important;background:var(--members-paper)!important;
+   box-shadow:none!important;
+ }
+ .members-directory .members-table{
+   width:100%!important;border-collapse:collapse!important;border-spacing:0!important;
+   table-layout:auto!important;background:transparent!important;
+ }
+ .members-directory .members-table thead,
+ .members-directory .members-table thead tr,
+ .members-directory .members-table thead th{
+   background:var(--members-paper)!important;background-image:none!important;
+   box-shadow:none!important;
+ }
+ .members-directory .members-table thead th{
+   height:34px!important;padding:8px 12px!important;
+   color:var(--color-text-secondary,#80736d)!important;
+   font-size:11px!important;font-weight:550!important;
+   border:0!important;border-bottom:1px solid var(--members-line)!important;
+   white-space:nowrap!important;
+ }
+ .members-directory .members-table tbody tr{
+   height:42px!important;min-height:0!important;background:transparent!important;
+   border:0!important;box-shadow:none!important;
+ }
+ .members-directory .members-table tbody td{
+   height:42px!important;min-height:0!important;
+   padding:5px 12px!important;vertical-align:middle!important;
+   border:0!important;border-bottom:1px solid var(--members-line)!important;
+   background:transparent!important;font-size:12px!important;
+ }
+ .members-directory .members-table tbody tr:last-child td{border-bottom:0!important;}
+ .members-directory .members-table tbody tr:hover{background:var(--color-surface-muted,#f7f4f1)!important;}
+ .members-directory .members-table .members-identity{
+   display:inline-flex!important;align-items:center!important;gap:8px!important;
+   min-height:0!important;
+ }
+ .members-directory .members-table .members-avatar{
+   width:28px!important;height:28px!important;min-width:28px!important;
+   border-radius:50%!important;font-size:11px!important;
+ }
+ .members-directory .members-table .members-role,
+ .members-directory .members-table .members-status{
+   padding:3px 7px!important;min-height:0!important;
+   font-size:10px!important;line-height:1.45!important;
+   border-radius:5px!important;box-shadow:none!important;
+ }
+ .members-directory .members-table .members-action{
+   min-height:28px!important;padding:4px 9px!important;font-size:11px!important;
+   border-radius:7px!important;
+ }
+}
 </style>
 
 <div class="members-directory" dir="rtl"
