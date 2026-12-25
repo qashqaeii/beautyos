@@ -1,3 +1,36 @@
+<style>
+/* Neutral Minimal booking calendar: keep the Jalali picker button functional. */
+.appointment-booking-modal .booking-date-minimal .jalali-date__control,
+.appointment-booking-modal .booking-date-minimal .jalali-date {
+  position:relative;
+}
+.appointment-booking-modal .booking-date-minimal .jalali-date__calendar-btn {
+  background:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  box-shadow:none!important;
+  color:#756b66!important;
+  border-radius:8px!important;
+}
+.appointment-booking-modal .booking-date-minimal .jalali-date__calendar-btn :is(svg,i) {
+  width:18px!important;height:18px!important;
+  stroke:currentColor!important;
+  stroke-width:1.5!important;
+  fill:none!important;
+  color:#756b66!important;
+  filter:none!important;
+  background:none!important;
+  box-shadow:none!important;
+}
+.appointment-booking-modal .booking-date-minimal .jalali-date__calendar-btn:hover {
+  background:#f3eeea!important;
+}
+.appointment-booking-modal .booking-date-minimal :is(.jalali-date__control,.jalali-date__calendar-btn)::before,
+.appointment-booking-modal .booking-date-minimal :is(.jalali-date__control,.jalali-date__calendar-btn)::after {
+  background-image:none!important;
+  box-shadow:none!important;
+}
+</style>
 <template x-teleport="body">
   <div
     class="inventory-create-modal-root luna-modal-root"
