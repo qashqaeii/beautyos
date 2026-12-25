@@ -632,3 +632,68 @@ body.theme-app .maison-app.rh-receptionist.customer-profile-shell #workspace-con
     padding-inline-start:0!important;
   }
 }
+
+
+/* Neutral Minimal v5: explicit flat header and compact profile content.
+   Use background shorthand to reset any inherited image or gradient layers. */
+.maison-app.management-suite .customer-detail-page > header.customer-detail-header {
+  background:var(--color-surface,#fffcf9)!important;
+  background-color:var(--color-surface,#fffcf9)!important;
+  background-image:none!important;
+  border:1px solid var(--color-border,#e7dfda)!important;
+  box-shadow:none!important;
+  min-height:76px!important;
+  height:auto!important;
+  padding:13px 16px!important;
+  border-radius:12px!important;
+}
+.maison-app.management-suite .customer-detail-page > header.customer-detail-header::before,
+.maison-app.management-suite .customer-detail-page > header.customer-detail-header::after {
+  content:none!important;
+  display:none!important;
+  background:none!important;
+}
+.maison-app.management-suite .customer-detail-page > header.customer-detail-header .customer-detail-header__content {
+  position:relative;
+  z-index:1;
+  background:transparent!important;
+}
+.maison-app.management-suite .customer-detail-page > header.customer-detail-header .customer-detail-header__identity {
+  padding:0!important;
+  margin:0!important;
+}
+.maison-app.management-suite .customer-detail-page .customer-detail-summary__item {
+  min-height:74px!important;
+}
+.maison-app.management-suite .customer-detail-page .customer-detail-summary__copy {
+  align-items:flex-start;
+  text-align:start;
+}
+.maison-app.management-suite .customer-detail-page .customer-detail-summary__label {
+  font-size:11px!important;
+}
+.maison-app.management-suite .customer-detail-page .customer-detail-summary__value {
+  font-size:15px!important;
+  font-variant-numeric:tabular-nums;
+}
+.maison-app.management-suite .customer-detail-page .customer-detail-card__body {
+  background:transparent!important;
+}
+.maison-app.management-suite .customer-detail-page .customer-detail-card__head {
+  border-bottom:1px solid var(--color-border,#e7dfda)!important;
+}
+.maison-app.management-suite .customer-detail-page .customer-detail-empty {
+  min-height:110px!important;
+  padding:14px!important;
+}
+.maison-app.management-suite .customer-detail-page .customer-detail-note,
+.maison-app.management-suite .customer-detail-page .customer-detail-pay-row {
+  background-image:none!important;
+  box-shadow:none!important;
+}
+@media(max-width:640px){
+  .maison-app.management-suite .customer-detail-page > header.customer-detail-header {
+    padding:12px!important;
+    min-height:0!important;
+  }
+}
