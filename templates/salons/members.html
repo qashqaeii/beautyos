@@ -3,6 +3,59 @@
 {% block title %}اعضا و دسترسی‌ها{% endblock %}
 {% block workspace_header %}{% endblock %}
 {% block content %}
+
+<style>
+/* Members directory · Neutral Minimal — intentionally scoped to /members/. */
+.members-directory {gap:14px;--members-line:var(--color-border,#e5ddd8);--members-paper:var(--color-surface-elevated,#fffcf9);--members-ink:var(--color-text-primary,#493b37);}
+.members-directory .members-hero {
+  min-height:78px!important;padding:16px 20px!important;
+  background:var(--members-paper)!important;background-image:none!important;
+  border:1px solid var(--members-line)!important;border-radius:13px!important;
+  box-shadow:none!important;
+}
+.members-directory .members-hero::before,.members-directory .members-hero::after {content:none!important;display:none!important;background:none!important;}
+.members-directory .members-heading {gap:11px;}
+.members-directory .members-heading>svg {width:22px!important;height:22px!important;stroke-width:1.6!important;fill:none!important;color:var(--members-ink)!important;background:none!important;filter:none!important;}
+.members-directory .members-heading h1 {font-size:19px;font-weight:700;line-height:1.5;}
+.members-directory .members-heading p {font-size:12px;line-height:1.7;}
+.members-directory .members-hero .btn-primary {min-height:38px!important;padding:8px 14px!important;border-radius:9px!important;box-shadow:none!important;}
+.members-directory .members-hero .btn-primary svg {width:16px!important;height:16px!important;fill:none!important;stroke-width:1.6!important;}
+.members-directory .members-kpis {gap:10px;}
+.members-directory .members-kpis article {min-height:76px!important;padding:12px 16px!important;border:1px solid var(--members-line)!important;border-radius:12px!important;background:var(--members-paper)!important;background-image:none!important;box-shadow:none!important;gap:12px!important;}
+.members-directory .members-kpis article>svg {width:21px!important;height:21px!important;stroke-width:1.6!important;fill:none!important;color:var(--color-text-secondary,#80736d)!important;background:none!important;filter:none!important;}
+.members-directory .members-kpis strong {font-size:23px!important;font-weight:700;line-height:1.35;font-variant-numeric:tabular-nums;}
+.members-directory .members-kpis small {font-size:11px!important;}
+.members-directory .members-directory-panel {padding:14px!important;border:1px solid var(--members-line)!important;border-radius:13px!important;background:var(--members-paper)!important;box-shadow:none!important;}
+.members-directory .members-tabs {gap:6px;}
+.members-directory .members-tabs a {border-radius:9px!important;font-size:12px!important;}
+.members-directory .members-tabs a[aria-current=page] {background:var(--color-accent-soft,#f0e6e2)!important;box-shadow:none!important;}
+.members-directory .members-filter {margin-block:12px!important;gap:8px!important;}
+.members-directory .members-search {border:1px solid var(--members-line)!important;border-radius:9px!important;background:var(--members-paper)!important;box-shadow:none!important;}
+.members-directory .members-search svg,.members-directory .members-filter svg,.members-directory .members-tabs svg {width:16px!important;height:16px!important;stroke-width:1.6!important;fill:none!important;filter:none!important;}
+.members-directory .members-filter select,.members-directory .members-reset {border:1px solid var(--members-line)!important;border-radius:9px!important;background:var(--members-paper)!important;box-shadow:none!important;}
+.members-directory .members-table {border-collapse:collapse;}
+.members-directory .members-table th {background:var(--color-surface-muted,#f5f0ec)!important;font-weight:600!important;font-size:11px!important;border-bottom:1px solid var(--members-line)!important;}
+.members-directory .members-table td {font-size:12px!important;border-bottom:1px solid var(--members-line)!important;}
+.members-directory .members-table tbody tr {background:transparent!important;box-shadow:none!important;}
+.members-directory .members-table tbody tr:hover {background:var(--color-surface-muted,#f5f0ec)!important;}
+.members-directory .members-avatar {background:var(--color-accent-soft,#eee4df)!important;color:var(--members-ink)!important;box-shadow:none!important;}
+.members-directory .members-role {border-radius:6px!important;font-weight:600!important;}
+.members-directory .members-action {border-radius:8px!important;box-shadow:none!important;}
+.members-directory .members-action svg {width:15px!important;height:15px!important;stroke-width:1.6!important;fill:none!important;}
+.members-directory .members-dialog {background:var(--members-paper)!important;border:1px solid var(--members-line)!important;border-radius:14px!important;box-shadow:0 16px 45px #271b191f!important;}
+.members-directory .members-dialog input,.members-directory .members-dialog select {border:1px solid var(--members-line)!important;border-radius:9px!important;box-shadow:none!important;}
+.members-directory .members-dialog-actions button {border-radius:9px!important;box-shadow:none!important;}
+@media(max-width:700px){
+ .members-directory .members-hero {padding:13px!important;min-height:0!important;flex-wrap:wrap;}
+ .members-directory .members-heading h1 {font-size:17px;}
+ .members-directory .members-kpis {grid-template-columns:repeat(2,minmax(0,1fr));}
+ .members-directory .members-kpis article {padding:10px!important;min-height:65px!important;}
+ .members-directory .members-kpis strong {font-size:20px!important;}
+ .members-directory .members-directory-panel {padding:10px!important;}
+}
+@media(prefers-reduced-motion:reduce){.members-directory * {scroll-behavior:auto!important;}}
+</style>
+
 <div class="members-directory" dir="rtl"
   x-data="{
     timer: null, controller: null, busy: false, failed: false,
@@ -34,12 +87,12 @@
   @click="const link = $event.target.closest('.members-pagination a, .members-reset'); if (link && !$event.ctrlKey && !$event.metaKey && !$event.shiftKey && !$event.altKey && $event.button === 0) { $event.preventDefault(); clearTimeout(timer); controller?.abort(); if (link.classList.contains('members-reset')) { const form = $root.querySelector('.members-filter'); form.reset(); form.elements.q.value = ''; form.elements.role.value = ''; search(form, true); } else { load(new URL(link.href)); } }"
 >
   <header class="members-hero">
-    <div class="members-heading"><i data-lucide="users-round" aria-hidden="true"></i><div><h1>اعضا و دسترسی‌ها</h1><p>مدیریت اعضا، دعوت‌ها و نقش‌های سالن</p></div></div>
+    <div class="members-heading"><i data-lucide="users" aria-hidden="true"></i><div><h1>اعضا و دسترسی‌ها</h1><p>مدیریت اعضا، دعوت‌ها و نقش‌های سالن</p></div></div>
     {% if not is_solo %}<button type="button" class="btn-primary" onclick="document.getElementById('member-invite-dialog').showModal()"><i data-lucide="user-plus" aria-hidden="true"></i>دعوت عضو جدید</button>{% endif %}
   </header>
   <section class="members-kpis" aria-label="خلاصه اعضای سالن">
     <article><i data-lucide="users-round" aria-hidden="true"></i><div><small>اعضای فعال</small><strong>{{ member_total|fa_num }}</strong></div></article>
-    <article><i data-lucide="sparkles" aria-hidden="true"></i><div><small>متخصصان</small><strong>{{ specialist_total|fa_num }}</strong></div></article>
+    <article><i data-lucide="scissors" aria-hidden="true"></i><div><small>متخصصان</small><strong>{{ specialist_total|fa_num }}</strong></div></article>
     <article><i data-lucide="user-plus" aria-hidden="true"></i><div><small>دعوت‌های معتبر</small><strong>{{ pending_total|fa_num }}</strong></div></article>
     <article><i data-lucide="shield-check" aria-hidden="true"></i><div><small>نقش‌های فعال</small><strong>{{ role_total|fa_num }}</strong></div></article>
   </section>
