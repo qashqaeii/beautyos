@@ -201,3 +201,38 @@
   .ro-page .ro-kpi__content span { font-size: 10px; }
   .ro-page .ro-kpi > svg { flex-basis: 16px; width: 16px; height: 16px; }
 }
+
+
+/* Reception icon system: neutral line-only Lucide symbols across cards and empty states. */
+.ro-page .ro-kpi > svg,
+.ro-page .ro-empty > svg,
+.ro-page .ro-modal-heading svg,
+.ro-shell .maison-unified-header__actions svg {
+  fill: none !important;
+  stroke: currentColor !important;
+  stroke-width: 1.6 !important;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+.ro-page .ro-kpi > svg {
+  width: 18px !important;
+  height: 18px !important;
+  color: var(--ro-muted) !important;
+}
+.ro-page .ro-empty {
+  gap: 6px;
+  padding: 24px 10px;
+}
+.ro-page .ro-empty > svg {
+  display: block;
+  width: 19px !important;
+  height: 19px !important;
+  color: var(--ro-muted) !important;
+  opacity: .85;
+}
+.ro-page .ro-empty strong { font-size: 13px; }
+.ro-page .ro-empty span { font-size: 11px; }
+.ro-page .ro-modal-heading svg { width: 18px; height: 18px; }
