@@ -9,6 +9,26 @@
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/customer-detail-premium.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-neutral-rebuild-5">
 <link rel="stylesheet" href="{% static 'css/customer-detail-header-scale.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-neutral-profile-6">
+<style>
+/* Customer profile header: permanently disable legacy illustrated backgrounds,
+   including receptionist and theme-specific overrides. */
+.customer-profile-shell .customer-detail-page header.customer-detail-header,
+.customer-profile-shell .customer-detail-page header.customer-detail-header.customer-detail-header,
+.maison-app.rh-receptionist.customer-profile-shell .customer-detail-page header.customer-detail-header {
+  background:#fffcf9 !important;
+  background-color:#fffcf9 !important;
+  background-image:none !important;
+  box-shadow:none !important;
+}
+.customer-profile-shell .customer-detail-page header.customer-detail-header::before,
+.customer-profile-shell .customer-detail-page header.customer-detail-header::after,
+.customer-profile-shell .customer-detail-page .customer-detail-header__illustration,
+.customer-profile-shell .customer-detail-page .customer-detail-header__ornament {
+  content:none !important;
+  display:none !important;
+  background:none !important;
+}
+</style>
 {% if can_book_appointment %}
 <script defer src="{% static 'js/appointment-customer-picker.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
 <script defer src="{% static 'js/time24-input.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
@@ -38,7 +58,7 @@
   @keydown.escape.window="(editOpen || bookOpen) && !window.__beautyosJalaliCalendarOpen && closeModals()"
 >
 
-  <header class="customer-detail-header" aria-label="پروفایل مشتری">
+  <header class="customer-detail-header" aria-label="پروفایل مشتری" style="background:#fffcf9 !important;background-image:none !important;box-shadow:none !important;">
     <div class="customer-detail-header__content">
       <div class="customer-detail-header__identity">
         <span class="customer-detail-header__avatar customer-detail-header__avatar--icon">{% if customer.avatar %}<img src="{{ customer.avatar.url }}" alt="">{% else %}<svg class="customer-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>{% endif %}</span>
