@@ -7,22 +7,29 @@
 {% block page_title %}وظایف و تحویل شیفت{% endblock %}
 {% block page_subtitle %}هماهنگی تیم پذیرش و ثبت سوابق روز کاری{% endblock %}
 {% block page_actions %}<a class="btn-primary" href="?new=task" data-ro-open="ro-task"><i data-lucide="plus"></i> وظیفه جدید</a><a class="btn-secondary" href="?new=handover" data-ro-open="ro-handover"><i data-lucide="arrow-right-left"></i> تحویل شیفت</a>{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'css/reception-operations.css' %}?v=4"><style>
-/* Reception operations: image-free Neutral Minimal header. */
-.ro-shell .maison-unified-header.ro-header,
-.ro-shell .ro-header {
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/reception-operations.css' %}?v=5"><script defer src="{% static 'js/reception-operations.js' %}?v=nav5"></script>{% endblock %}
+{% block final_visual_overrides %}
+{{ block.super }}
+<style id="ro-neutral-header-override">
+/* Loaded after the shared visual styles; the shell and header are the same DOM subtree. */
+.maison-app.ro-shell header.maison-unified-header.ro-header {
   background: #fffcf9 !important;
+  background-color: #fffcf9 !important;
   background-image: none !important;
   box-shadow: none !important;
 }
-.ro-shell .ro-header::before,
-.ro-shell .ro-header::after {
-  background-image: none !important;
+.maison-app.ro-shell header.maison-unified-header.ro-header::before,
+.maison-app.ro-shell header.maison-unified-header.ro-header::after {
   content: none !important;
   display: none !important;
+  background: none !important;
 }
-</style><script defer src="{% static 'js/reception-operations.js' %}?v=nav5"></script>{% endblock %}
-{% block content %}
+.maison-app.ro-shell header.maison-unified-header.ro-header .maison-unified-header__primary,
+.maison-app.ro-shell header.maison-unified-header.ro-header .maison-unified-header__actions {
+  background-image: none !important;
+}
+</style>
+{% endblock %} block content %}
 <div class="ro-page" dir="rtl">
 <section class="ro-kpis" aria-label="خلاصه وظایف قابل مشاهده">
 {% for key,value in stats.items %}<article class="ro-kpi ro-{{ key }}"><i data-lucide="{% if key == 'opened' %}clipboard-list{% elif key == 'due' %}clock{% elif key == 'completed' %}circle-check{% else %}inbox{% endif %}" aria-hidden="true"></i><div><strong>{{ value|fa_num }}</strong><span>{% if key == 'opened' %}وظایف باز{% elif key == 'due' %}سررسیدشده{% elif key == 'completed' %}انجام‌شده امروز{% else %}تحویل خوانده‌نشده من{% endif %}</span></div></article>{% endfor %}
