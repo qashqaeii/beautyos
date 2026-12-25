@@ -236,3 +236,61 @@
 .ro-page .ro-empty strong { font-size: 13px; }
 .ro-page .ro-empty span { font-size: 11px; }
 .ro-page .ro-modal-heading svg { width: 18px; height: 18px; }
+
+
+/* Three-way neutral segmented navigation, preserving real tab links. */
+.ro-page .ro-tabs {
+  display: inline-flex;
+  align-items: stretch;
+  align-self: flex-start;
+  width: fit-content;
+  max-width: 100%;
+  gap: 3px;
+  flex-wrap: nowrap;
+  padding: 3px;
+  margin: 0 0 10px;
+  border: 1px solid var(--ro-line);
+  border-radius: 10px;
+  background: var(--color-surface-muted,#f4f0ed);
+  box-shadow: none;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.ro-page .ro-tabs a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-height: 33px;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ro-muted);
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.4;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: none;
+  transition: background-color .15s ease, color .15s ease;
+}
+.ro-page .ro-tabs a[aria-current="page"] {
+  border-color: var(--ro-line);
+  background: var(--ro-paper);
+  color: var(--ro-ink);
+  font-weight: 650;
+  box-shadow: none;
+}
+.ro-page .ro-tabs a:not([aria-current]):hover {
+  background: color-mix(in srgb,var(--ro-paper) 55%,transparent);
+  color: var(--ro-ink);
+}
+.ro-page .ro-tabs a:focus-visible {
+  outline: 2px solid var(--ro-ink);
+  outline-offset: -2px;
+}
+@media (max-width: 640px) {
+  .ro-page .ro-tabs { width: 100%; box-sizing: border-box; }
+  .ro-page .ro-tabs a { flex: 1 0 auto; padding-inline: 9px; font-size: 11px; }
+}
