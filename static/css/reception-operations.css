@@ -350,3 +350,55 @@
   .ro-page .ro-toolbar form { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
   .ro-page .ro-toolbar form button { grid-column: 1 / -1; }
 }
+
+
+/* Shared filter surface: unified controls, not three floating fields. */
+.ro-page .ro-toolbar .ro-filter-bar {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 5px;
+  border: 1px solid var(--ro-line);
+  border-radius: 11px;
+  background: var(--ro-paper);
+}
+.ro-page .ro-toolbar .ro-filter-bar :is(select,button) {
+  height: 38px;
+  min-height: 38px;
+  border-radius: 7px;
+  border-color: var(--ro-line);
+  background-color: transparent;
+  color: var(--ro-ink);
+  box-shadow: none;
+}
+.ro-page .ro-toolbar .ro-filter-bar select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23746963' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: left 9px center;
+  padding-inline: 12px 30px;
+}
+.ro-page .ro-toolbar .ro-filter-bar button {
+  background: var(--color-surface-muted,#f4f0ed);
+  font-weight: 600;
+}
+.ro-page .ro-toolbar .ro-filter-bar :is(select,button):focus-visible {
+  outline: 2px solid var(--ro-ink);
+  outline-offset: 2px;
+}
+@media (max-width: 720px) {
+  .ro-page .ro-toolbar .ro-filter-bar {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto;
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+@media (max-width: 390px) {
+  .ro-page .ro-toolbar .ro-filter-bar { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .ro-page .ro-toolbar .ro-filter-bar button { grid-column: 1 / -1; }
+}
