@@ -7,7 +7,7 @@
 {% block page_title %}وظایف و تحویل شیفت{% endblock %}
 {% block page_subtitle %}هماهنگی تیم پذیرش و ثبت سوابق روز کاری{% endblock %}
 {% block page_actions %}<a class="btn-primary" href="?new=task" data-ro-open="ro-task"><i data-lucide="plus"></i> وظیفه جدید</a><a class="btn-secondary" href="?new=handover" data-ro-open="ro-handover"><i data-lucide="arrow-right-left"></i> تحویل شیفت</a>{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'css/reception-operations.css' %}?v=5"><script defer src="{% static 'js/reception-operations.js' %}?v=nav5"></script>{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/reception-operations.css' %}?v=neutral-kpi-6"><script defer src="{% static 'js/reception-operations.js' %}?v=nav5"></script>{% endblock %}
 {% block final_visual_overrides %}
 {{ block.super }}
 <style id="ro-neutral-header-override">
@@ -33,7 +33,7 @@
 {% block content %}
 <div class="ro-page" dir="rtl">
 <section class="ro-kpis" aria-label="خلاصه وظایف قابل مشاهده">
-{% for key,value in stats.items %}<article class="ro-kpi ro-{{ key }}"><i data-lucide="{% if key == 'opened' %}clipboard-list{% elif key == 'due' %}clock{% elif key == 'completed' %}circle-check{% else %}inbox{% endif %}" aria-hidden="true"></i><div><strong>{{ value|fa_num }}</strong><span>{% if key == 'opened' %}وظایف باز{% elif key == 'due' %}سررسیدشده{% elif key == 'completed' %}انجام‌شده امروز{% else %}تحویل خوانده‌نشده من{% endif %}</span></div></article>{% endfor %}
+{% for key,value in stats.items %}<article class="ro-kpi ro-{{ key }}"><i data-lucide="{% if key == 'opened' %}clipboard-list{% elif key == 'due' %}clock-3{% elif key == 'completed' %}circle-check{% else %}inbox{% endif %}" aria-hidden="true"></i><div class="ro-kpi__content"><span>{% if key == 'opened' %}وظایف باز{% elif key == 'due' %}سررسیدشده{% elif key == 'completed' %}انجام‌شده امروز{% else %}تحویل خوانده‌نشده من{% endif %}</span><strong>{{ value|fa_num }}</strong></div></article>{% endfor %}
 </section>
 <section class="maison-panel ro-panel">
 <nav class="ro-tabs" aria-label="بخش‌های عملیات"><a href="?tab=tasks" {% if active_tab == 'tasks' %}aria-current="page"{% endif %}>وظایف تیم</a><a href="?tab=handover" {% if active_tab == 'handover' %}aria-current="page"{% endif %}>گزارش تحویل</a><a href="?tab=history" {% if active_tab == 'history' %}aria-current="page"{% endif %}>سوابق چک‌لیست</a></nav>
