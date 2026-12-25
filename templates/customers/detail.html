@@ -8,7 +8,7 @@
 
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/customer-detail-premium.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">
-<link rel="stylesheet" href="{% static 'css/customer-detail-header-scale.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-frameless3">
+<link rel="stylesheet" href="{% static 'css/customer-detail-header-scale.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-neutral-profile-1">
 {% if can_book_appointment %}
 <script defer src="{% static 'js/appointment-customer-picker.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
 <script defer src="{% static 'js/time24-input.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
@@ -39,37 +39,6 @@
 >
 
   <header class="customer-detail-header" aria-label="پروفایل مشتری">
-    <div class="customer-detail-header__ornament" aria-hidden="true">
-      <svg viewBox="0 0 1000 100" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M350 100C530 98 590 5 790 15S956 66 1000 0V100Z" fill="currentColor" opacity=".045"/>
-        <path d="M405 100C620 91 616 25 805 36S934 79 1000 29" fill="none" stroke="currentColor" stroke-opacity=".09"/>
-        <path d="M480 100C655 92 683 48 836 56S950 94 1000 63" fill="none" stroke="white" stroke-opacity=".8"/>
-      </svg>
-    </div>
-    <div class="customer-detail-header__illustration" aria-hidden="true">
-      <svg viewBox="0 0 220 92" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="cp-card" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#fffdfb"/><stop offset="1" stop-color="#e9d1c6"/></linearGradient>
-          <linearGradient id="cp-person" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#c6a097"/><stop offset="1" stop-color="#946b65"/></linearGradient>
-        </defs>
-        <circle cx="125" cy="46" r="42" fill="#e8d2c8" opacity=".45"/>
-        <circle cx="125" cy="46" r="38" fill="none" stroke="#fff" stroke-opacity=".9"/>
-        <g transform="translate(61 21) rotate(-12 35 25)">
-          <rect x="0" y="0" width="70" height="50" rx="10" fill="#e6c9bd" stroke="#fff7ef"/>
-          <path d="M10 35h24m-24 6h17" stroke="#b48a7e" stroke-width="2" stroke-linecap="round"/>
-        </g>
-        <g transform="translate(93 13) rotate(5 43 32)">
-          <rect x="0" y="0" width="86" height="65" rx="12" fill="url(#cp-card)" stroke="#fff" stroke-width="1.5"/>
-          <circle cx="26" cy="26" r="15" fill="#f1e1da"/>
-          <circle cx="26" cy="22" r="5.8" fill="url(#cp-person)"/>
-          <path d="M15 35c0-12 22-12 22 0" fill="url(#cp-person)"/>
-          <path d="M48 21h24m-24 9h17M13 49h60M13 55h36" stroke="#af8c82" stroke-width="2.1" stroke-linecap="round" opacity=".68"/>
-        </g>
-        <g transform="translate(169 66)"><circle r="13" fill="#fffaf6" stroke="#d8b5a8"/><path d="M0 6s-8-4-8-8c0-5 6-6 8-1 2-5 8-4 8 1 0 4-8 8-8 8Z" fill="#a77b72"/></g>
-        <path d="M46 17v10m-5-5h10M190 14v8m-4-4h8" stroke="#b58c7f" stroke-linecap="round" stroke-width="1.2"/>
-        <circle cx="53" cy="68" r="2" fill="#bc9588"/><circle cx="199" cy="45" r="2" fill="#bc9588"/>
-      </svg>
-    </div>
     <div class="customer-detail-header__content">
       <div class="customer-detail-header__identity">
         <span class="customer-detail-header__avatar customer-detail-header__avatar--icon">{% if customer.avatar %}<img src="{{ customer.avatar.url }}" alt="">{% else %}<i data-lucide="user-round" aria-hidden="true"></i>{% endif %}</span>
@@ -98,14 +67,14 @@
 
   <section class="customer-detail-summary{% if 'finance.reports' not in membership_permissions %} customer-detail-summary--three{% endif %}" aria-label="خلاصه وضعیت مشتری">
     <div class="customer-detail-summary__item">
-      <span class="customer-detail-summary__icon" aria-hidden="true"><i data-lucide="calendar-check-2"></i></span>
+      <span class="customer-detail-summary__icon" aria-hidden="true"><i data-lucide="calendar-check"></i></span>
       <div class="customer-detail-summary__copy">
         <span class="customer-detail-summary__label">تعداد مراجعات</span>
         <span class="customer-detail-summary__value">{{ customer.total_visits|fa_num }} <small>مرتبه</small></span>
       </div>
     </div>
     <div class="customer-detail-summary__item">
-      <span class="customer-detail-summary__icon" aria-hidden="true"><i data-lucide="calendar-days"></i></span>
+      <span class="customer-detail-summary__icon" aria-hidden="true"><i data-lucide="calendar"></i></span>
       <div class="customer-detail-summary__copy">
         <span class="customer-detail-summary__label">آخرین مراجعه</span>
         <span class="customer-detail-summary__value">{% if customer.last_visit_at %}{{ customer.last_visit_at|fa_jalali }}{% else %}—{% endif %}</span>
@@ -113,7 +82,7 @@
     </div>
     {% if 'finance.reports' in membership_permissions %}
     <div class="customer-detail-summary__item">
-      <span class="customer-detail-summary__icon" aria-hidden="true"><i data-lucide="wallet"></i></span>
+      <span class="customer-detail-summary__icon" aria-hidden="true"><i data-lucide="credit-card"></i></span>
       <div class="customer-detail-summary__copy">
         <span class="customer-detail-summary__label">مجموع خرید</span>
         <span class="customer-detail-summary__value">{{ customer.total_spent_toman|fa_money }} <small>تومان</small></span>
@@ -133,7 +102,7 @@
     <div class="customer-detail-workspace__primary">
     <section class="customer-detail-card customer-detail-card--main" aria-labelledby="customer-upcoming-heading" x-data="{ showAllUpcoming: false }">
       <div class="customer-detail-card__head">
-        <h2 id="customer-upcoming-heading" class="customer-detail-card__title"><i data-lucide="calendar-clock" aria-hidden="true"></i> نوبت‌های پیش‌رو</h2>
+        <h2 id="customer-upcoming-heading" class="customer-detail-card__title"><i data-lucide="calendar-range" aria-hidden="true"></i> نوبت‌های پیش‌رو</h2>
         <div class="flex items-center gap-2">
         {% if upcoming and can_book_appointment %}
         <a href="{% url 'customers:detail' pk=customer.pk %}?book=1" @click="if (!editOpen && $root.querySelector('[data-customer-booking-host]')) { $event.preventDefault(); bookOpen = true; $nextTick(() => window.dispatchEvent(new CustomEvent('beautyos-modal-opened'))); }"
@@ -151,7 +120,7 @@
         {% for a in upcoming %}
         <li {% if forloop.counter > 2 %}x-show="showAllUpcoming" x-cloak{% endif %}>
           <a href="{% url 'appointments:detail' pk=a.pk %}" class="customer-detail-appt-row">
-            <span class="customer-detail-appt-row__icon" aria-hidden="true"><i data-lucide="calendar-days"></i></span>
+            <span class="customer-detail-appt-row__icon" aria-hidden="true"><i data-lucide="calendar"></i></span>
             <div class="customer-detail-appt-row__main">
               <p class="customer-detail-appt-row__service">{{ a.service.name }}</p>
               {% if a.staff %}<p class="customer-detail-appt-row__staff"><i data-lucide="user-round" aria-hidden="true"></i> {{ a.staff.display_name }}</p>{% endif %}
@@ -173,7 +142,7 @@
       </button>
       {% endif %}
       {% else %}
-      <div class="customer-detail-empty customer-detail-empty--illustrated"><i data-lucide="calendar-x-2" aria-hidden="true"></i><p>هنوز نوبتی برای روزهای آینده ثبت نشده است.</p>
+      <div class="customer-detail-empty customer-detail-empty--illustrated"><i data-lucide="calendar-off" aria-hidden="true"></i><p>هنوز نوبتی برای روزهای آینده ثبت نشده است.</p>
         {% if can_book_appointment %}<a href="{% url 'customers:detail' pk=customer.pk %}?book=1" @click="if (!editOpen && $root.querySelector('[data-customer-booking-host]')) { $event.preventDefault(); bookOpen = true; $nextTick(() => window.dispatchEvent(new CustomEvent('beautyos-modal-opened'))); }" aria-haspopup="dialog"><i data-lucide="plus" aria-hidden="true"></i>ثبت اولین نوبت</a>{% endif %}
       </div>
       {% endif %}
@@ -201,7 +170,7 @@
       </button>
       {% endif %}
       {% else %}
-      <div class="customer-detail-empty customer-detail-empty--illustrated"><i data-lucide="wallet" aria-hidden="true"></i><p>پرداختی ثبت نشده است.</p></div>
+      <div class="customer-detail-empty customer-detail-empty--illustrated"><i data-lucide="credit-card" aria-hidden="true"></i><p>پرداختی ثبت نشده است.</p></div>
       {% endif %}
     </section>
         {% endif %}
