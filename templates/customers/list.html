@@ -8,7 +8,7 @@
 
 {% block page_styles_after_suite %}
 <link rel="stylesheet" href="{% static 'css/customers-hero.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">
-<link rel="stylesheet" href="{% static 'css/customers-compact.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-neutral-directory-1">
+<link rel="stylesheet" href="{% static 'css/customers-compact.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-editorial-crm-2">
 {% endblock %}
 
 {% block content %}
@@ -114,7 +114,7 @@
   <header class="customers-list-page__header customers-hero">
     <div class="customers-list-page__headline">
       <span class="customers-list-page__head-icon" aria-hidden="true">
-        <i data-lucide="users" class="h-5 w-5"></i>
+        <i data-lucide="users-round" class="h-5 w-5"></i>
       </span>
       <div class="editorial-directory-copy"><h1 class="customers-list-page__title">مدیریت مشتریان</h1><p>{% if solo_navigation %}پرونده، سوابق خدمات و ارتباط با مشتریان من{% else %}پرونده مشتریان، سوابق و ارتباطات سالن{% endif %}</p></div>
     </div>
@@ -262,12 +262,12 @@
             </div>
             <dl class="customers-list-card__stats{% if 'payment.view' not in membership_permissions %} customers-list-card__stats--solo{% endif %}">
               <div class="customers-list-card__stat">
-                <dt><i data-lucide="calendar-days" aria-hidden="true"></i>مراجعات</dt>
+                <dt><i data-lucide="calendar" aria-hidden="true"></i>مراجعات</dt>
                 <dd>{{ c.total_visits|fa_num }}</dd>
               </div>
               {% if 'payment.view' in membership_permissions %}
               <div class="customers-list-card__stat">
-                <dt><i data-lucide="wallet" aria-hidden="true"></i>مجموع خرید</dt>
+                <dt><i data-lucide="credit-card" aria-hidden="true"></i>مجموع خرید</dt>
                 <dd>
                   <span class="customers-list-card__money">{{ c.total_spent_toman|default:0|fa_money }}</span>
                   <span class="customers-list-card__unit">تومان</span>
@@ -276,8 +276,7 @@
               {% endif %}
             </dl>
             <span class="customers-list-card__cta">
-              مشاهده پروفایل
-              <i data-lucide="chevron-left" class="customers-list-card__cta-icon" aria-hidden="true"></i>
+              <i data-lucide="arrow-up-left" class="customers-list-card__cta-icon" aria-hidden="true"></i>
             </span>
           </a>
           {% endfor %}
