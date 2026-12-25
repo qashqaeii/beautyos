@@ -5,6 +5,12 @@
 {% block content %}
 <style>
 /* Employee requests · Neutral Minimal header, scoped to this page only. */
+.employee-requests .er-plain-header{background:#fffcf9!important;background-image:none!important;box-shadow:none!important;position:relative;overflow:hidden;}
+.employee-requests .er-plain-header::before,.employee-requests .er-plain-header::after{content:none!important;display:none!important;}
+.employee-requests .er-plain-header .members-heading{display:flex;align-items:center;gap:11px;}
+.employee-requests .er-plain-header .members-heading h1{font-size:19px;line-height:1.5;}
+.employee-requests .er-plain-header .members-heading p{font-size:12px;line-height:1.7;}
+.employee-requests .er-plain-header svg{width:21px;height:21px;fill:none;stroke-width:1.6;}
 .employee-requests .members-hero {
   background:var(--color-surface-elevated,#fffcf9)!important;
   background-image:none!important;
@@ -47,7 +53,7 @@
  search(form, immediate=false){clearTimeout(this.timer);this.controller?.abort();this.busy=true;const url=new URL(form.action,location.href);url.search=new URLSearchParams(new FormData(form)).toString();if(immediate)this.load(url);else this.timer=setTimeout(()=>this.load(url),300)},
  async load(url){clearTimeout(this.timer);this.controller?.abort();const ctrl=new AbortController();this.controller=ctrl;this.busy=true;this.failed=false;try{const response=await fetch(url,{signal:ctrl.signal,credentials:'same-origin',cache:'no-store'});if(!response.ok||response.redirected)throw Error('request');const doc=new DOMParser().parseFromString(await response.text(),'text/html');const next=doc.querySelector('.employee-results');if(ctrl.signal.aborted||!this.$root.isConnected)return;if(!next)throw Error('request');this.$root.querySelector('.employee-results').replaceWith(document.importNode(next,true));history.replaceState(history.state,'',url.href);window.lucide?.createIcons();window.beautyosInitIcons?.()}catch(e){if(!ctrl.signal.aborted)this.failed=true}finally{if(this.controller===ctrl){this.busy=false;this.controller=null}}}
  }" @click="const a=$event.target.closest('.members-pagination a');if(a && !$event.ctrlKey && !$event.metaKey && !$event.shiftKey && !$event.altKey && $event.button===0){$event.preventDefault();load(new URL(a.href))}">
-<header class="members-hero"><div class="members-heading"><i data-lucide="clipboard-check" aria-hidden="true"></i><div><h1>درخواست‌های کارکنان</h1><p>مدیریت و بررسی درخواست‌های کاری کارکنان سالن</p></div></div></header>
+<header class="er-plain-header" style="background:#fffcf9!important;background-image:none!important;border:1px solid #e5ddd8;border-radius:13px;box-shadow:none;min-height:78px;padding:16px 20px;display:flex;align-items:center"><div class="members-heading"><i data-lucide="clipboard-check" aria-hidden="true"></i><div><h1>درخواست‌های کارکنان</h1><p>مدیریت و بررسی درخواست‌های کاری کارکنان سالن</p></div></div></header>
 <section class="members-kpis" aria-label="آمار درخواست‌ها">
 <article><i data-lucide="clipboard-list"></i><div><small>کل درخواست‌ها</small><strong>{{ counts.total|fa_num }}</strong></div></article>
 <article class="er-kpi-pending"><i data-lucide="clock"></i><div><small>در انتظار بررسی</small><strong>{{ counts.pending|fa_num }}</strong></div></article>
