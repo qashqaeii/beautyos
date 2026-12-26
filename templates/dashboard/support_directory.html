@@ -45,6 +45,48 @@
 .support-directory .members-empty > .support-line-icon { width: 24px !important; height: 24px !important; }
 .support-directory > .members-hero { background: #fcf9f5 !important; }
 :is(.dark,[data-theme="dark"]) .support-directory > .members-hero { background: var(--surface, #292422) !important; }
+/* Compact support metrics; independent of legacy decorative KPI rules. */
+.support-directory > .support-kpis {
+ display: grid !important;
+ grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+ gap: 10px !important;
+}
+.support-directory > .support-kpis > article {
+ display: flex !important; align-items: center !important; justify-content: flex-start !important;
+ gap: 10px !important; min-width: 0; min-height: 58px !important; height: auto !important;
+ padding: 8px 12px !important; border: 1px solid #e6ded7 !important;
+ border-radius: 10px !important; background: #fcf9f5 !important; box-shadow: none !important;
+ color: #51443e !important;
+}
+.support-directory > .support-kpis > article::before,
+.support-directory > .support-kpis > article::after { content: none !important; }
+.support-directory > .support-kpis > article > div {
+ display: flex !important; flex-direction: column !important; align-items: flex-start !important;
+ gap: 3px !important; min-width: 0; flex: 1;
+}
+.support-directory > .support-kpis > article small {
+ font-size: 11px !important; line-height: 1.5 !important; color: #75665f !important;
+}
+.support-directory > .support-kpis > article strong {
+ font-size: 20px !important; font-weight: 700 !important; line-height: 1.25 !important;
+ color: inherit !important; font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+.support-directory > .support-kpis > article > svg.support-line-icon {
+ width: 18px !important; height: 18px !important; flex: 0 0 18px !important;
+ color: #88665f !important; opacity: 1 !important; transform: none !important;
+}
+:is(.dark,[data-theme="dark"]) .support-directory > .support-kpis > article {
+ background: #292422 !important; border-color: #493e39 !important; color: #f1e7df !important;
+}
+:is(.dark,[data-theme="dark"]) .support-directory > .support-kpis > article small,
+:is(.dark,[data-theme="dark"]) .support-directory > .support-kpis > article > svg.support-line-icon { color: #c8b3a8 !important; }
+@media (max-width: 900px) {
+ .support-directory > .support-kpis { grid-template-columns: repeat(2,minmax(0,1fr)) !important; gap: 8px !important; }
+}
+@media (max-width: 360px) {
+ .support-directory > .support-kpis > article { padding: 8px !important; gap: 6px !important; }
+ .support-directory > .support-kpis > article strong { font-size: 17px !important; }
+}
 </style>
 
 <div class="members-directory support-directory" dir="rtl" x-data="{
@@ -54,7 +96,7 @@
  async load(url){clearTimeout(this.timer);this.controller?.abort();const ctrl=new AbortController();this.controller=ctrl;this.busy=true;this.failed=false;try{const response=await fetch(url,{signal:ctrl.signal,credentials:'same-origin',cache:'no-store'});if(!response.ok||response.redirected)throw Error('directory');const doc=new DOMParser().parseFromString(await response.text(),'text/html');const next=doc.querySelector('.support-results');if(ctrl.signal.aborted||!this.$root.isConnected)return;if(!next)throw Error('directory');this.$root.querySelector('.support-results').replaceWith(document.importNode(next,true));history.replaceState(history.state,'',url.href);window.lucide?.createIcons();window.beautyosInitIcons?.()}catch(e){if(!ctrl.signal.aborted)this.failed=true}finally{if(this.controller===ctrl){this.busy=false;this.controller=null}}}
  }" @click="const a=$event.target.closest('.members-pagination a');if(a && !$event.ctrlKey && !$event.metaKey && !$event.shiftKey && !$event.altKey && $event.button===0){$event.preventDefault();load(new URL(a.href))}">
 <header class="members-hero overview-minimal-header" style="background-image:none!important;"><div class="members-heading"><svg class="support-heading-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.4-9.7"/></svg><div><h1>نیروهای خدماتی</h1><p>مدیریت کارکنان، وظایف، شیفت و حقوق</p></div></div></header>
-<section class="members-kpis" aria-label="خلاصه نیروهای خدماتی">
+<section class="members-kpis support-kpis" aria-label="خلاصه نیروهای خدماتی">
 <article><svg class="support-line-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><div><small>نیروهای فعال</small><strong>{{ counts.active|fa_num }}</strong></div></article>
 <article><svg class="support-line-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><small>در شیفت</small><strong>{{ counts.shift|fa_num }}</strong></div></article>
 <article><svg class="support-line-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M12 13v3l2 1"/></svg><div><small>در مرخصی</small><strong>{{ counts.leave|fa_num }}</strong></div></article>
