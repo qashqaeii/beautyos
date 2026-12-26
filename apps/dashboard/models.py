@@ -177,4 +177,4 @@ class BridalServicePlan(TenantModelMixin, TimeStampedModel):
 
     class Meta:
         ordering = ["start_at", "pk"]
-        indexes = [models.Index(fields=["salon", "staff", "start_at"])]
+        indexes = [models.Index(fields=["salon", "staff", "start_at"], name="bridal_staff_slot_idx")]
