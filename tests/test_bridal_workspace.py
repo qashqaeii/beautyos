@@ -63,7 +63,16 @@ def test_bridal_deposit_plan_does_not_create_payment(salon):
 def test_bridal_remaining_amount_never_negative():
     from apps.dashboard.models import BridalCase
     case = BridalCase(agreed_price_toman=500000)
-    case.received_toman = 700000
+    case.received_gross_toman = 700000
     assert case.remaining_toman == 0
-    case.received_toman = 200000
+    case.received_gross_toman = 200000
     assert case.remaining_toman == 300000
+
+
+def test_bridal_refund_reduces_received_balance():
+    from apps.dashboard.models import BridalCase
+    case = BridalCase(agreed_price_toman=500000)
+    case.received_gross_toman = 400000
+    case.refunded_toman = 150000
+    assert case.received_toman == 250000
+    assert case.remaining_toman == 250000
