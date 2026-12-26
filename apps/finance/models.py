@@ -16,6 +16,7 @@ class Payment(TenantModelMixin, TimeStampedModel):
         PAID = "paid", "تسویه"
         REFUNDED = "refunded", "استرداد"
 
+    bridal_case = models.ForeignKey("dashboard.BridalCase", on_delete=models.PROTECT, null=True, blank=True, related_name="receipts")
     is_deposit = models.BooleanField(default=False)
     invoice = models.ForeignKey("finance.Invoice", on_delete=models.PROTECT, null=True, blank=True, related_name="payments")
     customer = models.ForeignKey(
