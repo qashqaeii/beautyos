@@ -41,3 +41,11 @@ def test_bridal_case_form_has_consultation_followup_fields(salon):
     assert "follow_up_on" in form.fields
     assert form.fields["consultation_date"].required is False
     assert form.fields["follow_up_on"].required is False
+
+@pytest.mark.django_db
+def test_bridal_contract_metadata_is_optional(salon):
+    from apps.dashboard.bridal import BridalCaseForm
+    form = BridalCaseForm(salon=salon)
+    assert not form.fields["contract_reference"].required
+    assert not form.fields["contract_signed_on"].required
+    assert form.fields["contract_reference"].max_length == 80
