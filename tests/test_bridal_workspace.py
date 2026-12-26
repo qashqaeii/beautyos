@@ -5,7 +5,7 @@ from apps.services.models import Service
 @pytest.mark.django_db
 def test_bridal_package_uses_existing_services(salon):
     service=Service.objects.create(salon=salon,name="میکاپ عروس",price_toman=1000000)
-    form=BridalPackageForm({"name":"پکیج عروس","services":[service.pk],"price_toman":"900000","is_active":"on"},salon=salon)
+    form=BridalPackageForm({"name":"پکیج عروس","tier":"standard","services":[service.pk],"price_toman":"900000","is_active":"on"},salon=salon)
     assert form.is_valid(), form.errors
     package=form.save(commit=False)
     package.salon=salon
