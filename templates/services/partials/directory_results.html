@@ -4,7 +4,22 @@
 {% if view == 'table' %}
 <div class="members-table-wrap"><table class="members-table"><thead><tr><th>نام خدمت</th><th>دسته‌بندی</th><th>مدت</th><th>تعرفه (تومان)</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>{% for s in services %}<tr><td data-label="نام خدمت"><div class="members-identity">{% if s.image %}<img class="service-directory-thumb" src="{{ s.image.url }}" alt="" loading="lazy">{% else %}<i data-lucide="list-checks" aria-hidden="true"></i>{% endif %}<strong>{{ s.name }}</strong></div></td><td data-label="دسته‌بندی">{{ s.category.name|default:"بدون دسته‌بندی" }}</td><td data-label="مدت">{{ s.duration_minutes|fa_num }} دقیقه</td><td data-label="تعرفه" class="service-table-price">{{ s.price_toman|fa_money }}</td><td data-label="وضعیت"><span class="members-status {% if not s.is_active %}members-status--off{% endif %}">{{ s.is_active|yesno:"فعال,غیرفعال" }}</span></td><td data-label="عملیات"><a class="members-action" href="{% querystring edit=s.pk create=None %}"><i data-lucide="pencil"></i>ویرایش</a></td></tr>{% endfor %}</tbody></table></div>
 {% else %}
-<div class="service-directory-grid">{% for s in services %}<article class="service-directory-card"><header>{% if s.image %}<img class="service-directory-thumb" src="{{ s.image.url }}" alt="" loading="lazy">{% else %}<i data-lucide="list-checks" aria-hidden="true"></i>{% endif %}<div><h3>{{ s.name }}</h3>{% if s.category_id %}<small>{{ s.category.name }}</small>{% endif %}</div><span class="members-status {% if not s.is_active %}members-status--off{% endif %}">{{ s.is_active|yesno:"فعال,غیرفعال" }}</span></header><div class="service-directory-metrics"><div><small><i data-lucide="clock"></i>مدت خدمت</small><strong>{{ s.duration_minutes|fa_num }} دقیقه</strong></div><div><small><i data-lucide="wallet"></i>تعرفه</small><strong>{{ s.price_toman|fa_money }} <small>تومان</small></strong></div></div><a class="members-action service-card-edit" href="{% querystring edit=s.pk create=None %}"><i data-lucide="pencil" aria-hidden="true"></i>ویرایش</a></article>{% endfor %}</div>
+<div class="service-directory-grid">
+{% for s in services %}
+<article class="service-directory-card service-card-neutral">
+  <header>
+    {% if s.image %}<img class="service-directory-thumb" src="{{ s.image.url }}" alt="" loading="lazy">{% endif %}
+    <div><h3>{{ s.name }}</h3>{% if s.category_id %}<small>{{ s.category.name }}</small>{% endif %}</div>
+    <span class="members-status {% if not s.is_active %}members-status--off{% endif %}">{{ s.is_active|yesno:"فعال,غیرفعال" }}</span>
+  </header>
+  <div class="service-directory-metrics">
+    <div class="service-card-price"><small>تعرفه</small><strong>{{ s.price_toman|fa_money }} <small>تومان</small></strong></div>
+    <div class="service-card-duration"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>{{ s.duration_minutes|fa_num }} دقیقه</span></div>
+  </div>
+  <a class="service-card-edit" href="{% querystring edit=s.pk create=None %}" aria-label="ویرایش {{ s.name }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5M4 20l4-1L21 6a2 2 0 0 0-3-3L5 16l-1 4Z"/></svg><span>ویرایش</span></a>
+</article>
+{% endfor %}
+</div>
 {% endif %}
 {% else %}<div class="members-empty"><i data-lucide="scissors"></i><strong>{% if counts.total %}خدمتی یافت نشد{% else %}هنوز خدمتی تعریف نشده است{% endif %}</strong><small>{% if counts.total %}عبارت جست‌وجو یا فیلترها را تغییر دهید.{% else %}برای شروع از دکمه خدمت جدید استفاده کنید.{% endif %}</small></div>{% endif %}
 {% if service_page.has_other_pages %}<nav class="members-pagination services-pagination" aria-label="صفحه‌بندی">{% if service_page.has_previous %}<a href="{% querystring page=service_page.previous_page_number edit=None create=None %}">قبلی</a>{% endif %}{% for n in page_numbers %}{% if n == service_page.number %}<span aria-current="page">{{ n|fa_num }}</span>{% elif n == service_page.paginator.ELLIPSIS %}<span>…</span>{% else %}<a href="{% querystring page=n edit=None create=None %}">{{ n|fa_num }}</a>{% endif %}{% endfor %}{% if service_page.has_next %}<a href="{% querystring page=service_page.next_page_number edit=None create=None %}">بعدی</a>{% endif %}</nav>{% endif %}
