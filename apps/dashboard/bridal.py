@@ -2,7 +2,7 @@ from django import forms
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
-from django.db.models import Q, F, Value, Count, Sum
+from django.db.models import Q, F, Value, Count, Sum, Case, When, IntegerField
 from django.db.models.functions import Replace
 from apps.core.utils.dates import jalali_month_bounds
 from django.shortcuts import get_object_or_404, redirect, render
@@ -172,10 +172,11 @@ def workspace(request):
     if tab=="calendar":
         cases = cases.filter(event_date__gte=timezone.localdate()).exclude(status=BridalCase.Status.CANCELLED)
     if tab != "packages":
-        cases = cases.annotate(received_toman=Sum("receipts__paid_amount_toman", filter=Q(receipts__status__in=[Payment.Status.PAID, Payment.Status.PARTIAL]), default=0))
+        cases = cases.annotate(received_gross_toman=Sum("receipts__paid_amount_toman", filter=Q(receipts__status__in=[Payment.Status.PAID, Payment.Status.PARTIAL]), default=0), refunded_toman=Sum("receipts__refunds__amount_toman", filter=Q(receipts__status__in=[Payment.Status.PAID, Payment.Status.PARTIAL]), default=0))
     page = Paginator(packages if tab=="packages" else cases,12).get_page(request.GET.get("page"))
+    case_receipts = list(Payment.scoped(salon).filter(bridal_case=obj).prefetch_related("refunds").order_by("-created_at", "-pk")) if editor=="case" and obj else []
     available_receipts = Payment.scoped(salon).filter(customer_id=obj.customer_id, bridal_case__isnull=True, appointment__isnull=True, invoice__isnull=True, paid_amount_toman__gt=0, status__in=[Payment.Status.PAID, Payment.Status.PARTIAL]).order_by("-created_at")[:30] if editor=="case" and obj else []
-    return render(request,"dashboard/bridal.html",{"available_receipts":available_receipts,"tab":tab,"page":page,"q":q,"state":state,"statuses":BridalCase.Status.choices,"form":form,"editor":editor,"obj":obj,"stats":stats,"display":display,"has_packages":has_packages,"has_cases":has_cases,"has_customers":has_customers})
+    return render(request,"dashboard/bridal.html",{"case_receipts":case_receipts,"available_receipts":available_receipts,"tab":tab,"page":page,"q":q,"state":state,"statuses":BridalCase.Status.choices,"form":form,"editor":editor,"obj":obj,"stats":stats,"display":display,"has_packages":has_packages,"has_cases":has_cases,"has_customers":has_customers})
 
 
 @salon_required
