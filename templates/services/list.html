@@ -187,6 +187,38 @@ body.theme-app .maison-app .services-directory .services-pagination > a:hover { 
 body.theme-app .maison-app .services-directory .services-pagination > a:focus-visible { outline:2px solid var(--color-primary,#997168); outline-offset:2px; }
 :is(.dark,[data-theme="dark"]) .services-directory { --service-page-selected:#423b37; --service-page-border:#514843; }
 @media(max-width:650px) { body.theme-app .maison-app .services-directory .services-pagination > :is(a,span) { min-width:34px!important; height:36px!important; } }
+
+/* Teleported category manager: scoped outside the directory ancestor. */
+.service-category-dialog { --cat-bg:#fcf9f5;--cat-input:#fffdfa;--cat-border:#e4dbd5;--cat-text:#403732;--cat-muted:#756861; width:min(640px,calc(100vw - 24px))!important; max-width:640px!important; max-height:85vh!important; background:var(--cat-bg)!important; color:var(--cat-text)!important; display:flex!important; flex-direction:column; }
+:is(.dark,[data-theme="dark"]) .service-category-dialog { --cat-bg:#292422;--cat-input:#332d29;--cat-border:#514843;--cat-text:#f2ebe6;--cat-muted:#c4b8b0; }
+.service-category-dialog .inventory-create-modal__head,.service-category-dialog .inventory-create-modal__foot { padding:10px 16px!important; min-height:52px!important; background:var(--cat-bg)!important; border-color:var(--cat-border)!important; flex:none; }
+.service-category-dialog h2 { display:flex;align-items:center;gap:8px;font-size:15px!important;font-weight:650!important;color:var(--cat-text)!important; }
+.service-category-dialog .category-scroll { padding:12px 16px!important;display:block!important;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--cat-border) transparent; }
+.service-category-dialog .category-add { display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:12px; }
+.service-category-dialog .input-field { box-sizing:border-box; width:100%!important;min-width:0!important;height:38px!important;min-height:38px!important;padding:6px 10px!important;border:1px solid var(--cat-border)!important;border-radius:6px!important;background:var(--cat-input)!important;color:var(--cat-text)!important;font-size:13px!important;box-shadow:none!important; }
+.service-category-dialog .category-add .btn-primary,.service-category-dialog .inventory-create-modal__foot .btn-secondary { display:inline-flex!important;align-items:center;justify-content:center;gap:6px;width:auto!important;min-width:0!important;min-height:38px!important;height:38px!important;padding:0 14px!important;white-space:nowrap!important;border-radius:6px!important;box-shadow:none!important;font-size:13px!important; }
+.service-category-dialog .category-add .btn-primary { background:#997168!important;color:white!important; }
+.service-category-dialog .category-columns,.service-category-dialog .category-row { display:grid;grid-template-columns:minmax(0,1fr) 90px 76px 76px;gap:10px;align-items:center; }
+.service-category-dialog .category-columns { color:var(--cat-muted);font-size:11px;padding:4px 0 8px; }
+.service-category-dialog .category-row { padding:8px 0;border-top:1px solid var(--cat-border);min-height:56px; }
+.service-category-dialog .category-name { min-width:0;display:grid;gap:3px; }
+.service-category-dialog .category-name small,.service-category-dialog .category-switch { font-size:11px;color:var(--cat-muted); }
+.service-category-dialog .category-switch { display:flex;align-items:center;gap:5px;position:relative;cursor:pointer;white-space:nowrap; }
+.service-category-dialog .category-switch input { position:absolute;opacity:0;width:30px;height:18px;margin:0;cursor:pointer; }
+.service-category-dialog .category-switch-track { width:30px;height:18px;border-radius:10px;background:#b6aaa2;position:relative;flex:none;pointer-events:none; }
+.service-category-dialog .category-switch-track::after { content:"";position:absolute;top:3px;right:3px;width:12px;height:12px;background:white;border-radius:50%; }
+.service-category-dialog .category-switch input:checked + .category-switch-track { background:#688b70; }
+.service-category-dialog .category-switch input:checked + .category-switch-track::after { right:15px; }
+.service-category-dialog .category-switch input:focus-visible + .category-switch-track { outline:2px solid #997168;outline-offset:2px; }
+.service-category-dialog .category-order input { text-align:center;padding:4px!important; }
+.service-category-dialog .category-actions { display:flex;gap:4px; }
+.service-category-dialog .category-icon-button { display:inline-flex!important;align-items:center;justify-content:center;width:32px!important;height:32px!important;min-height:32px!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:var(--cat-muted)!important;border-radius:6px;cursor:pointer; }
+.service-category-dialog .category-save { color:#688b70!important; } .service-category-dialog .category-delete { color:#a66d66!important; }
+.service-category-dialog .category-icon-button:disabled { opacity:.35;cursor:not-allowed; }
+.service-category-dialog .category-icon-button:not(:disabled):hover { background:var(--cat-border)!important; }
+.service-category-dialog svg { width:16px!important;height:16px!important;flex:none;fill:none!important;stroke:currentColor!important;stroke-width:1.6!important;filter:none!important;background:none!important; }
+.service-category-dialog .category-feedback,.service-category-dialog .category-error { font-size:12px;margin:6px 0;color:var(--cat-muted); } .service-category-dialog .category-error { color:#a66d66; }
+@media(max-width:520px) { .service-category-dialog .category-columns { display:none; } .service-category-dialog .category-row { grid-template-columns:minmax(0,1fr) 70px 76px;gap:8px; } .service-category-dialog .category-name { grid-column:1/-1; } .service-category-dialog .category-icon-button { height:36px!important;width:36px!important; } .service-category-dialog .category-scroll { padding:10px 12px!important; } }
 </style>
 {% endblock %}
 {% block content %}
@@ -282,17 +314,20 @@ body.theme-app .maison-app .services-directory .services-pagination > a:focus-vi
   <template x-teleport="body">
   <div class="inventory-create-modal-root luna-modal-root" x-show="categoryOpen" x-cloak>
     <button class="inventory-create-modal__backdrop" type="button" aria-label="بستن" @click="categoryOpen=false"></button>
-    <div class="inventory-create-modal luna-modal luna-modal--service" role="dialog" aria-modal="true" aria-labelledby="category-title">
-      <header class="inventory-create-modal__head"><h2 id="category-title">مدیریت دسته‌بندی‌ها</h2><button type="button" class="inventory-create-modal__close" @click="categoryOpen=false" aria-label="بستن">×</button></header>
-      <div class="inventory-create-modal__scroll maison-scroll-themed" style="padding:16px;display:grid;gap:12px">
-        <form @submit.prevent="categoryRequest({action:'create',name:categoryName})" style="display:flex;gap:8px"><input class="input-field" x-model="categoryName" required maxlength="80" placeholder="نام دسته‌بندی جدید" aria-label="نام دسته‌بندی"><button class="btn-primary" :disabled="categoryBusy">افزودن</button></form>
-        <p role="alert" x-show="categoryError" x-text="categoryError"></p>
-        <p x-show="!categoryRows.length && !categoryBusy">هنوز دسته‌بندی ثبت نشده است.</p>
+    <div class="inventory-create-modal luna-modal luna-modal--service service-category-dialog" role="dialog" aria-modal="true" aria-labelledby="category-title" dir="rtl">
+      <header class="inventory-create-modal__head"><h2 id="category-title"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7l10-5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></svg> مدیریت دسته‌بندی‌ها</h2><button type="button" class="category-icon-button" @click="categoryOpen=false" aria-label="بستن"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button></header>
+      <div class="inventory-create-modal__scroll maison-scroll-themed category-scroll">
+        <form class="category-add" @submit.prevent="categoryRequest({action:'create',name:categoryName})"><input class="input-field" x-model="categoryName" required maxlength="80" placeholder="نام دسته‌بندی جدید" aria-label="نام دسته‌بندی"><button type="submit" class="btn-primary" :disabled="categoryBusy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> افزودن</button></form>
+        <p role="alert" class="category-error" x-show="categoryError" x-text="categoryError"></p>
+        <p class="category-feedback" role="status" x-show="categoryBusy">در حال پردازش…</p>
+        <p class="category-feedback" x-show="!categoryRows.length && !categoryBusy">هنوز دسته‌بندی ثبت نشده است.</p>
+        <div class="category-columns" x-show="categoryRows.length"><span>نام دسته‌بندی</span><span>وضعیت</span><span>ترتیب</span><span>عملیات</span></div>
         <template x-for="row in categoryRows" :key="row.id">
-          <div class="luna-service-field-card" style="display:grid;gap:8px">
-            <input class="input-field" x-model="row.name" maxlength="80" aria-label="نام دسته‌بندی">
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span x-text="row.service_count+' خدمت'"></span><label>ترتیب <input class="input-field" style="width:80px" type="number" min="0" max="999999" x-model="row.sort_order"></label><label><input type="checkbox" x-model="row.is_active"> فعال</label></div>
-            <div style="display:flex;gap:8px"><button type="button" class="btn-secondary" :disabled="categoryBusy" @click="categoryRequest({action:'update',id:row.id,name:row.name,sort_order:row.sort_order,is_active:row.is_active})">ذخیره</button><button type="button" class="btn-secondary" :disabled="categoryBusy || row.service_count>0" @click="if(confirm('دسته‌بندی حذف شود؟'))categoryRequest({action:'delete',id:row.id})">حذف</button></div>
+          <div class="category-row">
+            <div class="category-name"><input class="input-field" x-model="row.name" maxlength="80" aria-label="نام دسته‌بندی"><small x-text="row.service_count+' خدمت'"></small></div>
+            <label class="category-switch"><input type="checkbox" role="switch" x-model="row.is_active" :aria-label="'وضعیت '+row.name"><span class="category-switch-track" aria-hidden="true"></span><span x-text="row.is_active?'فعال':'غیرفعال'"></span></label>
+            <label class="category-order"><span class="sr-only">ترتیب</span><input class="input-field" type="number" min="0" max="999999" x-model="row.sort_order"></label>
+            <div class="category-actions"><button type="button" class="category-icon-button category-save" title="ذخیره" aria-label="ذخیره" :disabled="categoryBusy" @click="categoryRequest({action:'update',id:row.id,name:row.name,sort_order:row.sort_order,is_active:row.is_active})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button><button type="button" class="category-icon-button category-delete" title="حذف" aria-label="حذف" :disabled="categoryBusy || row.service_count>0" @click="if(confirm('دسته‌بندی حذف شود؟'))categoryRequest({action:'delete',id:row.id})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M5 6l1 14h12l1-14M10 10v6M14 10v6"/></svg></button></div>
           </div>
         </template>
       </div>
