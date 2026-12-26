@@ -179,10 +179,13 @@ def workspace(request):
     page = Paginator(packages if tab=="packages" else cases,12).get_page(request.GET.get("page"))
     from uuid import uuid4
     receipt_request_key = str(uuid4()) if editor=="case" and obj else ""
+    from apps.staff.models import StaffProfile
+    bridal_services = Service.scoped(salon).filter(pk__in=[s.get("id") for s in obj.package_snapshot.get("services", [])]) if editor=="case" and obj else []
+    bridal_staff = StaffProfile.scoped(salon).all() if editor=="case" and obj else []
     service_plans = list(BridalServicePlan.scoped(salon).filter(case=obj).select_related("service", "staff")) if editor=="case" and obj else []
     case_receipts = list(Payment.scoped(salon).filter(bridal_case=obj).prefetch_related("refunds").order_by("-created_at", "-pk")) if editor=="case" and obj else []
     available_receipts = Payment.scoped(salon).filter(customer_id=obj.customer_id, bridal_case__isnull=True, appointment__isnull=True, invoice__isnull=True, paid_amount_toman__gt=0, status__in=[Payment.Status.PAID, Payment.Status.PARTIAL]).order_by("-created_at")[:30] if editor=="case" and obj else []
-    return render(request,"dashboard/bridal.html",{"service_plans":service_plans,"receipt_request_key":receipt_request_key,"case_receipts":case_receipts,"available_receipts":available_receipts,"tab":tab,"page":page,"q":q,"state":state,"statuses":BridalCase.Status.choices,"form":form,"editor":editor,"obj":obj,"stats":stats,"display":display,"has_packages":has_packages,"has_cases":has_cases,"has_customers":has_customers})
+    return render(request,"dashboard/bridal.html",{"bridal_services":bridal_services,"bridal_staff":bridal_staff,"service_plans":service_plans,"receipt_request_key":receipt_request_key,"case_receipts":case_receipts,"available_receipts":available_receipts,"tab":tab,"page":page,"q":q,"state":state,"statuses":BridalCase.Status.choices,"form":form,"editor":editor,"obj":obj,"stats":stats,"display":display,"has_packages":has_packages,"has_cases":has_cases,"has_customers":has_customers})
 
 
 @salon_required
