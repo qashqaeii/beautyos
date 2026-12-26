@@ -182,7 +182,7 @@ def workspace(request):
     from apps.staff.models import StaffProfile
     bridal_services = Service.scoped(salon).filter(pk__in=[s.get("id") for s in obj.package_snapshot.get("services", [])]) if editor=="case" and obj else []
     bridal_staff = StaffProfile.scoped(salon).all() if editor=="case" and obj else []
-    service_plans = list(BridalServicePlan.scoped(salon).filter(case=obj).select_related("service", "staff")) if editor=="case" and obj else []
+    service_plans = list(BridalServicePlan.scoped(salon).filter(case=obj).select_related("service", "staff", "appointment")) if editor=="case" and obj else []
     case_receipts = list(Payment.scoped(salon).filter(bridal_case=obj).prefetch_related("refunds").order_by("-created_at", "-pk")) if editor=="case" and obj else []
     available_receipts = Payment.scoped(salon).filter(customer_id=obj.customer_id, bridal_case__isnull=True, appointment__isnull=True, invoice__isnull=True, paid_amount_toman__gt=0, status__in=[Payment.Status.PAID, Payment.Status.PARTIAL]).order_by("-created_at")[:30] if editor=="case" and obj else []
     return render(request,"dashboard/bridal.html",{"bridal_services":bridal_services,"bridal_staff":bridal_staff,"service_plans":service_plans,"receipt_request_key":receipt_request_key,"case_receipts":case_receipts,"available_receipts":available_receipts,"tab":tab,"page":page,"q":q,"state":state,"statuses":BridalCase.Status.choices,"form":form,"editor":editor,"obj":obj,"stats":stats,"display":display,"has_packages":has_packages,"has_cases":has_cases,"has_customers":has_customers})
@@ -351,7 +351,7 @@ def confirm_service_plan(request, pk, plan_id):
         if plan.appointment_id:
             messages.info(request, "این خدمت قبلاً در تقویم ثبت شده است.")
             return redirect(reverse("dashboard:bridal") + "?tab=cases&edit=case&id=" + str(pk))
-        if plan.case.status == BridalCase.Status.CANCELLED or plan.start_at < timezone.now():
+        if plan.case.status == BridalCase.Status.CANCELLED or plan.start_at < timezone.now() or timezone.localtime(plan.start_at).date() != plan.case.event_date:
             return HttpResponseBadRequest("پرونده یا زمان برنامه دیگر قابل رزرو نیست.")
         if (plan.end_at - plan.start_at).total_seconds() != plan.service.duration_minutes * 60:
             return HttpResponseBadRequest("مدت خدمت تغییر کرده است؛ برنامه را اصلاح کنید.")
@@ -440,6 +440,8 @@ def cancel_confirmed_service(request, pk, plan_id):
         )
         if not plan.appointment_id:
             return HttpResponseBadRequest("برای این برنامه نوبت قطعی وجود ندارد.")
+        if plan.appointment.status == Appointment.Status.COMPLETED:
+            return HttpResponseBadRequest("نوبت انجام‌شده باید از مسیر رسمی مدیریت نوبت‌ها بررسی شود.")
         if plan.appointment.status == Appointment.Status.CANCELLED:
             messages.info(request, "این نوبت قبلاً لغو شده است.")
         else:
