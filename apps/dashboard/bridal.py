@@ -174,7 +174,8 @@ def workspace(request):
     if tab != "packages":
         cases = cases.annotate(received_toman=Sum("receipts__paid_amount_toman", filter=Q(receipts__status__in=[Payment.Status.PAID, Payment.Status.PARTIAL]), default=0))
     page = Paginator(packages if tab=="packages" else cases,12).get_page(request.GET.get("page"))
-    return render(request,"dashboard/bridal.html",{"tab":tab,"page":page,"q":q,"state":state,"statuses":BridalCase.Status.choices,"form":form,"editor":editor,"obj":obj,"stats":stats,"display":display,"has_packages":has_packages,"has_cases":has_cases,"has_customers":has_customers})
+    available_receipts = Payment.scoped(salon).filter(customer_id=obj.customer_id, bridal_case__isnull=True, appointment__isnull=True, invoice__isnull=True, paid_amount_toman__gt=0, status__in=[Payment.Status.PAID, Payment.Status.PARTIAL]).order_by("-created_at")[:30] if editor=="case" and obj else []
+    return render(request,"dashboard/bridal.html",{"available_receipts":available_receipts,"tab":tab,"page":page,"q":q,"state":state,"statuses":BridalCase.Status.choices,"form":form,"editor":editor,"obj":obj,"stats":stats,"display":display,"has_packages":has_packages,"has_cases":has_cases,"has_customers":has_customers})
 
 
 @salon_required
