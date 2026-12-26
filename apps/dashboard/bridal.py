@@ -270,7 +270,6 @@ def receive_payment(request, pk):
 def add_service_plan(request, pk):
     """Save a draft bridal service slot, rejecting currently occupied specialist time."""
     from django.http import HttpResponseBadRequest
-    from apps.appointments.models import Appointment
     from apps.appointments.services.scheduling import staff_is_available, has_overlap, SchedulingError
     from apps.staff.models import StaffProfile
     from django.utils.dateparse import parse_datetime
@@ -356,6 +355,10 @@ def confirm_service_plan(request, pk, plan_id):
             return HttpResponseBadRequest("پرونده یا زمان برنامه دیگر قابل رزرو نیست.")
         if (plan.end_at - plan.start_at).total_seconds() != plan.service.duration_minutes * 60:
             return HttpResponseBadRequest("مدت خدمت تغییر کرده است؛ برنامه را اصلاح کنید.")
+        if BridalServicePlan.scoped(request.salon).filter(staff=plan.staff, appointment__isnull=True, start_at__lt=plan.end_at, end_at__gt=plan.start_at).exclude(pk=plan.pk).exists():
+            return HttpResponseBadRequest("برنامه پیشنهادی دیگری برای این متخصص تداخل دارد.")
+        if str(plan.service_id) not in {str(item.get("id")) for item in plan.case.package_snapshot.get("services", [])}:
+            return HttpResponseBadRequest("این خدمت دیگر در پکیج توافق‌شده موجود نیست.")
         try:
             appointment = create_appointment(
                 salon=request.salon, customer=plan.case.customer, staff=plan.staff,
