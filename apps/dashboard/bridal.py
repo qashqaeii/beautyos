@@ -304,7 +304,7 @@ def add_service_plan(request, pk):
         except SchedulingError as exc:
             return HttpResponseBadRequest(str(exc))
         busy = has_overlap(request.salon, staff.pk, start, end)
-        planned = BridalServicePlan.scoped(request.salon).filter(staff=staff, start_at__lt=end, end_at__gt=start).exists()
+        planned = BridalServicePlan.scoped(request.salon).filter(staff=staff, appointment__isnull=True, start_at__lt=end, end_at__gt=start).exists()
         if busy or planned:
             return HttpResponseBadRequest("این متخصص در بازه انتخاب‌شده برنامه یا نوبت دیگری دارد.")
         BridalServicePlan.objects.create(salon=request.salon, case=case, service=service, staff=staff, start_at=start, end_at=end)
@@ -320,6 +320,52 @@ def remove_service_plan(request, pk, plan_id):
     case = get_object_or_404(BridalCase.scoped(request.salon), pk=pk)
     with transaction.atomic():
         plan = get_object_or_404(BridalServicePlan.scoped(request.salon).select_for_update(), pk=plan_id, case=case)
+        if plan.appointment_id:
+            from django.http import HttpResponseBadRequest
+            return HttpResponseBadRequest("برنامه قطعی‌شده قابل حذف از پیش‌نویس نیست؛ نوبت را از تقویم مدیریت کنید.")
         plan.delete()
     messages.success(request, "برنامه پیشنهادی حذف شد.")
+    return redirect(reverse("dashboard:bridal") + "?tab=cases&edit=case&id=" + str(pk))
+
+
+@salon_required
+@require_role(SalonMembership.Role.MANAGER)
+@require_http_methods(["POST"])
+def confirm_service_plan(request, pk, plan_id):
+    """Book the bridal slot through the shared multi-salon scheduling engine."""
+    from django.http import HttpResponseBadRequest
+    from apps.appointments.services.scheduling import create_appointment, SchedulingError
+    from apps.appointments.models import Appointment
+    from apps.salons.models import Salon
+
+    with transaction.atomic():
+        # Lock in the same user -> salon order as the booking engine, without
+        # holding a case/plan lock while waiting for the specialist identity.
+        preliminary = get_object_or_404(BridalServicePlan.scoped(request.salon).select_related("staff"), pk=plan_id, case_id=pk)
+        from apps.staff.identity import specialist_user_id
+        from django.contrib.auth import get_user_model
+        user_id = specialist_user_id(preliminary.staff)
+        if user_id is not None:
+            get_user_model().objects.select_for_update().get(pk=user_id)
+        Salon.objects.select_for_update().get(pk=request.salon.pk)
+        plan = get_object_or_404(BridalServicePlan.scoped(request.salon).select_for_update().select_related("case__customer", "staff", "service"), pk=plan_id, case_id=pk)
+        if plan.appointment_id:
+            messages.info(request, "این خدمت قبلاً در تقویم ثبت شده است.")
+            return redirect(reverse("dashboard:bridal") + "?tab=cases&edit=case&id=" + str(pk))
+        if plan.case.status == BridalCase.Status.CANCELLED or plan.start_at < timezone.now():
+            return HttpResponseBadRequest("پرونده یا زمان برنامه دیگر قابل رزرو نیست.")
+        if (plan.end_at - plan.start_at).total_seconds() != plan.service.duration_minutes * 60:
+            return HttpResponseBadRequest("مدت خدمت تغییر کرده است؛ برنامه را اصلاح کنید.")
+        try:
+            appointment = create_appointment(
+                salon=request.salon, customer=plan.case.customer, staff=plan.staff,
+                service=plan.service, start=plan.start_at, actor=request.user,
+                source=Appointment.Source.INTERNAL,
+                notes=f"رزرو خدمات عروس — پرونده {plan.case_id}",
+            )
+        except SchedulingError as exc:
+            return HttpResponseBadRequest("رزرو ممکن نیست: " + str(exc))
+        plan.appointment = appointment
+        plan.save(update_fields=["appointment", "updated_at"])
+    messages.success(request, "خدمت عروس به‌صورت قطعی در تقویم سالن رزرو شد.")
     return redirect(reverse("dashboard:bridal") + "?tab=cases&edit=case&id=" + str(pk))
