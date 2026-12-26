@@ -132,6 +132,8 @@ class BridalCase(TenantModelMixin, TimeStampedModel):
     event_date = models.DateField()
     ready_time = models.TimeField(null=True, blank=True)
     agreed_price_toman = models.PositiveBigIntegerField()
+    planned_deposit_toman = models.PositiveBigIntegerField(default=0)
+    deposit_due_on = models.DateField(null=True, blank=True)
     contract_reference = models.CharField(max_length=80, blank=True, default="")
     contract_signed_on = models.DateField(null=True, blank=True)
     consultation_date = models.DateField(null=True, blank=True)
