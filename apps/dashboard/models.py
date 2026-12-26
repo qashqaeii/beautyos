@@ -97,6 +97,12 @@ class ReceptionTask(TenantModelMixin, TimeStampedModel):
 
 class BridalPackage(TenantModelMixin, TimeStampedModel):
     """A service bundle offer, not a prepaid session sale."""
+    class Tier(models.TextChoices):
+        ECONOMY = "economy", "اقتصادی"
+        STANDARD = "standard", "ساده"
+        VIP = "vip", "VIP"
+
+    tier = models.CharField(max_length=12, choices=Tier.choices, default=Tier.STANDARD)
     name = models.CharField(max_length=120)
     description = models.TextField(blank=True, max_length=2000)
     price_toman = models.PositiveBigIntegerField()
