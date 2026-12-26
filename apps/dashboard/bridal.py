@@ -372,3 +372,53 @@ def confirm_service_plan(request, pk, plan_id):
         plan.save(update_fields=["appointment", "updated_at"])
     messages.success(request, "خدمت عروس به‌صورت قطعی در تقویم سالن رزرو شد.")
     return redirect(reverse("dashboard:bridal") + "?tab=cases&edit=case&id=" + str(pk))
+
+
+@salon_required
+@require_role(SalonMembership.Role.MANAGER)
+@require_http_methods(["POST"])
+def update_service_plan(request, pk, plan_id):
+    """Reschedule a draft without altering confirmed calendar appointments."""
+    from django.http import HttpResponseBadRequest
+    from django.utils.dateparse import parse_datetime
+    from apps.appointments.services.scheduling import staff_is_available, has_overlap, SchedulingError
+    from apps.salons.models import Salon
+    from apps.staff.models import StaffProfile
+
+    raw_staff = request.POST.get("staff_id", "")
+    if not raw_staff.isascii() or not raw_staff.isdigit() or len(raw_staff) > 18:
+        return HttpResponseBadRequest("متخصص نامعتبر است.")
+    start = parse_datetime(request.POST.get("start_at", ""))
+    end = parse_datetime(request.POST.get("end_at", ""))
+    if start is None or end is None:
+        return HttpResponseBadRequest("زمان برنامه نامعتبر است.")
+    if timezone.is_naive(start):
+        start = timezone.make_aware(start, timezone.get_current_timezone())
+    if timezone.is_naive(end):
+        end = timezone.make_aware(end, timezone.get_current_timezone())
+    with transaction.atomic():
+        Salon.objects.select_for_update().get(pk=request.salon.pk)
+        plan = get_object_or_404(BridalServicePlan.scoped(request.salon).select_for_update().select_related("case", "service"), pk=plan_id, case_id=pk)
+        if plan.appointment_id:
+            return HttpResponseBadRequest("نوبت قطعی را فقط از تقویم سالن تغییر دهید.")
+        staff = StaffProfile.scoped(request.salon).filter(pk=int(raw_staff)).first()
+        if not staff or plan.case.status == BridalCase.Status.CANCELLED or start >= end or start < timezone.now():
+            return HttpResponseBadRequest("اطلاعات برنامه قابل قبول نیست.")
+        if timezone.localtime(start).date() != plan.case.event_date or timezone.localtime(end).date() != plan.case.event_date:
+            return HttpResponseBadRequest("زمان باید در روز مراسم باشد.")
+        if (end - start).total_seconds() != plan.service.duration_minutes * 60 or not staff.services.filter(pk=plan.service_id).exists():
+            return HttpResponseBadRequest("متخصص یا مدت خدمت نامعتبر است.")
+        try:
+            staff_is_available(staff, start, end)
+        except SchedulingError as exc:
+            return HttpResponseBadRequest(str(exc))
+        if has_overlap(request.salon, staff.pk, start, end) or BridalServicePlan.scoped(request.salon).filter(
+            staff=staff, appointment__isnull=True, start_at__lt=end, end_at__gt=start,
+        ).exclude(pk=plan.pk).exists():
+            return HttpResponseBadRequest("این بازه با برنامه دیگری تداخل دارد.")
+        plan.staff = staff
+        plan.start_at = start
+        plan.end_at = end
+        plan.save(update_fields=["staff", "start_at", "end_at", "updated_at"])
+    messages.success(request, "زمان‌بندی پیشنهادی به‌روزرسانی شد.")
+    return redirect(reverse("dashboard:bridal") + "?tab=cases&edit=case&id=" + str(pk))
