@@ -85,6 +85,29 @@ body.theme-app .maison-app .services-directory .services-results { margin-top:4p
  body.theme-app .maison-app .services-directory .service-directory-filters .service-filter-row { grid-template-columns:repeat(2,minmax(0,1fr))!important; gap:6px!important; }
  body.theme-app .maison-app .services-directory .service-directory-filters .members-reset { width:100%; }
 }
+
+/* Neutral segmented view switch, aligned with the 38px filter controls. */
+body.theme-app .maison-app .services-directory .service-directory-filters .service-view-switch {
+ display:flex!important; align-items:center; gap:2px!important; box-sizing:border-box;
+ height:38px!important; padding:3px!important; border-radius:8px!important;
+ border:1px solid var(--color-border,#e4dbd5)!important;
+ background:var(--services-header-surface,#fcf9f5)!important; box-shadow:none!important;
+}
+body.theme-app .maison-app .services-directory .service-directory-filters .service-view-switch label {
+ display:grid!important; place-items:center; position:relative;
+ width:30px!important; height:30px!important; min-height:0!important;
+ padding:0!important; margin:0!important; border:1px solid transparent!important;
+ border-radius:5px!important; background:transparent!important;
+ color:#82766f!important; box-shadow:none!important;
+}
+body.theme-app .maison-app .services-directory .service-directory-filters .service-view-switch label:has(input:checked) {
+ background:#eae4df!important; color:#514943!important; border-color:#ded6d0!important;
+}
+body.theme-app .maison-app .services-directory .service-directory-filters .service-view-switch label:hover { color:#514943!important; }
+body.theme-app .maison-app .services-directory .service-directory-filters .service-view-switch label:has(input:focus-visible) { outline:2px solid var(--color-primary,#997168); outline-offset:1px; }
+body.theme-app .maison-app .services-directory .service-directory-filters .service-view-switch svg { width:16px!important; height:16px!important; fill:none!important; stroke:currentColor!important; stroke-width:1.6!important; pointer-events:none; filter:none!important; background:none!important; }
+:is(.dark,[data-theme="dark"]) .maison-app .services-directory .service-directory-filters .service-view-switch label { color:#bdb3ad!important; }
+:is(.dark,[data-theme="dark"]) .maison-app .services-directory .service-directory-filters .service-view-switch label:has(input:checked) { background:#423b37!important; color:#f2ebe6!important; border-color:#514843!important; }
 </style>
 {% endblock %}
 {% block content %}
@@ -159,7 +182,7 @@ body.theme-app .maison-app .services-directory .services-results { margin-top:4p
 <section class="members-panel members-directory-panel">
 <form method="get" action="{% url 'services:list' %}" class="members-filter service-directory-filters" role="search" @submit.prevent="search($el,true)">
 <div class="members-search bo-search-control"><i data-lucide="search" aria-hidden="true"></i><input autocomplete="off" type="search" name="q" value="{{ q }}" aria-label="جست‌وجوی خدمت" placeholder="نام خدمت یا دسته‌بندی" maxlength="120" @input="!$event.isComposing && search($el.form)" @compositionend="search($el.form)"><button type="button" class="bo-search-clear" aria-label="پاک کردن جست‌وجو" @click="const input=$el.previousElementSibling;input.value='';input.focus();search(input.form,true)"><i data-lucide="x"></i></button></div>
-<div class="service-view-switch" role="group" aria-label="نوع نمایش"><label><input type="radio" name="view" value="card" {% if view == 'card' %}checked{% endif %} @change="search($el.form,true)"><i data-lucide="layout-grid"></i><span class="sr-only">کارتی</span></label><label><input type="radio" name="view" value="table" {% if view == 'table' %}checked{% endif %} @change="search($el.form,true)"><i data-lucide="list"></i><span class="sr-only">جدولی</span></label></div>
+<div class="service-view-switch" role="group" aria-label="نوع نمایش"><label><input type="radio" name="view" value="card" {% if view == 'card' %}checked{% endif %} @change="search($el.form,true)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg><span class="sr-only">کارتی</span></label><label><input type="radio" name="view" value="table" {% if view == 'table' %}checked{% endif %} @change="search($el.form,true)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span class="sr-only">جدولی</span></label></div>
 <div class="service-filter-row">
 <select class="input-field" name="category" aria-label="دسته‌بندی" @change="search($el.form,true)"><option value="">همه دسته‌بندی‌ها</option><option value="none" {% if category == 'none' %}selected{% endif %}>بدون دسته‌بندی</option>{% for cat in categories %}<option value="{{ cat.pk|stringformat:'d' }}" {% if category == cat.pk|stringformat:'d' %}selected{% endif %}>{{ cat.name }}</option>{% endfor %}</select>
 <select class="input-field" name="state" aria-label="وضعیت" @change="search($el.form,true)"><option value="">همه وضعیت‌ها</option><option value="active" {% if state == 'active' %}selected{% endif %}>فعال</option><option value="inactive" {% if state == 'inactive' %}selected{% endif %}>غیرفعال</option></select>
