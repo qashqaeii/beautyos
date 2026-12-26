@@ -8,6 +8,7 @@ app_name = "dashboard"
 
 urlpatterns = [
     path("management/bridal/", bridal.workspace, name="bridal"),
+    path("management/bridal/<int:pk>/attach-receipt/", bridal.attach_receipt, name="bridal_attach_receipt"),
     path("management/support/", directory, name="support_directory"),
     path("management/support/<int:pk>/", manage_support, name="support_manage"),
     path("", views.home, name="home"),
