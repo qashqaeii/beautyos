@@ -153,6 +153,24 @@ body.theme-app .maison-app .services-directory .service-card-neutral .service-ca
 body.theme-app .maison-app .services-directory .members-table .members-identity strong { font-size:14px!important; font-weight:700!important; color:var(--services-type-strong,#403732)!important; }
 body.theme-app .maison-app .services-directory .members-table .service-table-price { font-size:15px!important; font-weight:650!important; font-variant-numeric:tabular-nums; color:var(--services-type-strong,#403732)!important; }
 :is(.dark,[data-theme="dark"]) .services-directory { --services-type-strong:#f2ebe6; --services-type-muted:#c4b8b0; }
+
+/* Lightweight service status indicators, shared by cards and table. */
+body.theme-app .maison-app .services-directory .services-results .members-status {
+ display:inline-flex!important; align-items:center!important; justify-content:center;
+ gap:5px!important; width:max-content; min-height:0!important; height:auto!important;
+ padding:3px 7px!important; border-radius:6px!important; border:0!important;
+ background:var(--service-active-bg,#edf3ed)!important; color:var(--service-active-text,#42694e)!important;
+ font-size:11px!important; font-weight:500!important; line-height:1.5!important;
+ box-shadow:none!important; white-space:nowrap;
+}
+body.theme-app .maison-app .services-directory .services-results .members-status::before { content:""!important; display:block!important; width:6px!important; height:6px!important; flex:0 0 6px; border-radius:50%; background:var(--service-active-dot,#60876a)!important; box-shadow:none!important; }
+body.theme-app .maison-app .services-directory .services-results .members-status::after { content:none!important; }
+body.theme-app .maison-app .services-directory .services-results .members-status.members-status--off { background:var(--service-off-bg,#eeeae6)!important; color:var(--service-off-text,#756861)!important; }
+body.theme-app .maison-app .services-directory .services-results .members-status.members-status--off::before { background:var(--service-off-dot,#9b918a)!important; }
+:is(.dark,[data-theme="dark"]) .services-directory {
+ --service-active-bg:#29392e; --service-active-text:#b4d4bc; --service-active-dot:#8eb99a;
+ --service-off-bg:#39332f; --service-off-text:#c4b8b0; --service-off-dot:#a99c94;
+}
 </style>
 {% endblock %}
 {% block content %}
