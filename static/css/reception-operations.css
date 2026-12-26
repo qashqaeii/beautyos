@@ -1,7 +1,6 @@
 /* Reception operations — independent of floral editorial headers.
    One local design system, loaded after the shared workspace sheets. */
 body.theme-app .maison-app.ro-shell {
-  --ro-canvas: #faf8f5;
   --ro-paper: #fffcf9;
   --ro-soft: #f3f0ed;
   --ro-line: #e3ded8;
@@ -10,10 +9,9 @@ body.theme-app .maison-app.ro-shell {
   --ro-accent: #88665f;
   --ro-accent-hover: #75534e;
   --ro-radius: 10px;
-  background: var(--ro-canvas) !important;
 }
 .ro-shell .maison-main,
-.ro-shell #workspace-content { background: transparent; }
+.ro-shell #workspace-content { background: transparent !important; }
 .ro-shell .ro-page {
   display: grid;
   gap: 12px;
