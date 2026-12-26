@@ -163,3 +163,17 @@ class BridalReceiptRequest(TenantModelMixin, TimeStampedModel):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["salon", "request_key"], name="dash_bridal_receipt_request_key")]
+
+
+class BridalServicePlan(TenantModelMixin, TimeStampedModel):
+    """Draft service schedule; not an appointment until booked in the calendar."""
+    case = models.ForeignKey("dashboard.BridalCase", on_delete=models.PROTECT, related_name="service_plans")
+    service = models.ForeignKey("services.Service", on_delete=models.PROTECT)
+    staff = models.ForeignKey("staff.StaffProfile", on_delete=models.PROTECT)
+    start_at = models.DateTimeField()
+    end_at = models.DateTimeField()
+    notes = models.CharField(max_length=500, blank=True)
+
+    class Meta:
+        ordering = ["start_at", "pk"]
+        indexes = [models.Index(fields=["salon", "staff", "start_at"])]
