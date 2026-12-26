@@ -171,6 +171,22 @@ body.theme-app .maison-app .services-directory .services-results .members-status
  --service-active-bg:#29392e; --service-active-text:#b4d4bc; --service-active-dot:#8eb99a;
  --service-off-bg:#39332f; --service-off-text:#c4b8b0; --service-off-dot:#a99c94;
 }
+
+/* Compact neutral pagination, independent of shared circular pagination styles. */
+body.theme-app .maison-app .services-directory .services-pagination { display:flex!important; flex-wrap:wrap; align-items:center; justify-content:center; gap:4px!important; padding:8px 0 2px!important; margin:8px 0 0!important; border:0!important; background:none!important; }
+body.theme-app .maison-app .services-directory .services-pagination > :is(a,span) {
+ display:inline-flex!important; align-items:center; justify-content:center; box-sizing:border-box;
+ width:auto!important; min-width:30px!important; height:30px!important; min-height:30px!important;
+ padding:0 8px!important; margin:0!important; border-radius:6px!important;
+ border:1px solid transparent!important; background:transparent!important;
+ color:var(--services-type-muted,#756861)!important; font-size:12px!important;
+ font-weight:500!important; line-height:1!important; box-shadow:none!important; text-decoration:none!important;
+}
+body.theme-app .maison-app .services-directory .services-pagination > span[aria-current="page"] { background:var(--service-page-selected,#eae4df)!important; border-color:var(--service-page-border,#ded6d0)!important; color:var(--services-type-strong,#403732)!important; font-weight:600!important; }
+body.theme-app .maison-app .services-directory .services-pagination > a:hover { background:var(--service-page-selected,#eae4df)!important; color:var(--services-type-strong,#403732)!important; }
+body.theme-app .maison-app .services-directory .services-pagination > a:focus-visible { outline:2px solid var(--color-primary,#997168); outline-offset:2px; }
+:is(.dark,[data-theme="dark"]) .services-directory { --service-page-selected:#423b37; --service-page-border:#514843; }
+@media(max-width:650px) { body.theme-app .maison-app .services-directory .services-pagination > :is(a,span) { min-width:34px!important; height:36px!important; } }
 </style>
 {% endblock %}
 {% block content %}
