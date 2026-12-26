@@ -3,13 +3,25 @@
 {% block title %}نیروهای خدماتی{% endblock %}
 {% block workspace_header %}{% endblock %}
 {% block content %}
+<style>
+.support-directory > .members-hero {
+  background-image: none !important;
+  background-color: var(--surface, #fcf9f5) !important;
+}
+.support-directory > .members-hero::before,
+.support-directory > .members-hero::after {
+  background-image: none !important;
+  content: none !important;
+}
+</style>
+
 <div class="members-directory support-directory" dir="rtl" x-data="{
  timer:null,controller:null,busy:false,failed:false,
  destroy(){clearTimeout(this.timer);this.controller?.abort()},
  search(form,immediate=false){clearTimeout(this.timer);this.controller?.abort();this.busy=true;const url=new URL(form.action,location.href);url.search=new URLSearchParams(new FormData(form)).toString();if(immediate)this.load(url);else this.timer=setTimeout(()=>this.load(url),300)},
  async load(url){clearTimeout(this.timer);this.controller?.abort();const ctrl=new AbortController();this.controller=ctrl;this.busy=true;this.failed=false;try{const response=await fetch(url,{signal:ctrl.signal,credentials:'same-origin',cache:'no-store'});if(!response.ok||response.redirected)throw Error('directory');const doc=new DOMParser().parseFromString(await response.text(),'text/html');const next=doc.querySelector('.support-results');if(ctrl.signal.aborted||!this.$root.isConnected)return;if(!next)throw Error('directory');this.$root.querySelector('.support-results').replaceWith(document.importNode(next,true));history.replaceState(history.state,'',url.href);window.lucide?.createIcons();window.beautyosInitIcons?.()}catch(e){if(!ctrl.signal.aborted)this.failed=true}finally{if(this.controller===ctrl){this.busy=false;this.controller=null}}}
  }" @click="const a=$event.target.closest('.members-pagination a');if(a && !$event.ctrlKey && !$event.metaKey && !$event.shiftKey && !$event.altKey && $event.button===0){$event.preventDefault();load(new URL(a.href))}">
-<header class="members-hero"><div class="members-heading"><i data-lucide="clipboard-list" aria-hidden="true"></i><div><h1>نیروهای خدماتی</h1><p>مدیریت کارکنان، وظایف، شیفت و حقوق</p></div></div></header>
+<header class="members-hero overview-minimal-header" style="background-image:none!important;"><div class="members-heading"><i data-lucide="clipboard-list" aria-hidden="true"></i><div><h1>نیروهای خدماتی</h1><p>مدیریت کارکنان، وظایف، شیفت و حقوق</p></div></div></header>
 <section class="members-kpis" aria-label="خلاصه نیروهای خدماتی">
 <article><i data-lucide="users-round"></i><div><small>نیروهای فعال</small><strong>{{ counts.active|fa_num }}</strong></div></article>
 <article><i data-lucide="clock"></i><div><small>در شیفت</small><strong>{{ counts.shift|fa_num }}</strong></div></article>
