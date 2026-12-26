@@ -13,7 +13,7 @@ from django.views.decorators.http import require_http_methods
 from apps.core.fields import TomanAmountField
 from apps.core.widgets import JalaliDateWidget
 from apps.customers.models import Customer
-from apps.dashboard.models import BridalCase, BridalPackage, ReceptionLead
+from apps.dashboard.models import BridalCase, BridalPackage, ReceptionLead, BridalReceiptRequest
 from apps.finance.models import Payment
 from apps.salons.decorators import salon_required
 from apps.salons.models import SalonMembership
@@ -177,9 +177,11 @@ def workspace(request):
         refunds = Refund.scoped(salon).filter(payment__bridal_case_id=OuterRef("pk"), payment__status__in=[Payment.Status.PAID, Payment.Status.PARTIAL]).order_by().values("payment__bridal_case_id").annotate(total=Sum("amount_toman")).values("total")
         cases = cases.annotate(received_gross_toman=Subquery(receipts, output_field=BigIntegerField()), refunded_toman=Subquery(refunds, output_field=BigIntegerField()))
     page = Paginator(packages if tab=="packages" else cases,12).get_page(request.GET.get("page"))
+    from uuid import uuid4
+    receipt_request_key = str(uuid4()) if editor=="case" and obj else ""
     case_receipts = list(Payment.scoped(salon).filter(bridal_case=obj).prefetch_related("refunds").order_by("-created_at", "-pk")) if editor=="case" and obj else []
     available_receipts = Payment.scoped(salon).filter(customer_id=obj.customer_id, bridal_case__isnull=True, appointment__isnull=True, invoice__isnull=True, paid_amount_toman__gt=0, status__in=[Payment.Status.PAID, Payment.Status.PARTIAL]).order_by("-created_at")[:30] if editor=="case" and obj else []
-    return render(request,"dashboard/bridal.html",{"case_receipts":case_receipts,"available_receipts":available_receipts,"tab":tab,"page":page,"q":q,"state":state,"statuses":BridalCase.Status.choices,"form":form,"editor":editor,"obj":obj,"stats":stats,"display":display,"has_packages":has_packages,"has_cases":has_cases,"has_customers":has_customers})
+    return render(request,"dashboard/bridal.html",{"receipt_request_key":receipt_request_key,"case_receipts":case_receipts,"available_receipts":available_receipts,"tab":tab,"page":page,"q":q,"state":state,"statuses":BridalCase.Status.choices,"form":form,"editor":editor,"obj":obj,"stats":stats,"display":display,"has_packages":has_packages,"has_cases":has_cases,"has_customers":has_customers})
 
 
 @salon_required
@@ -200,3 +202,60 @@ def attach_receipt(request, pk):
         payment.save(update_fields=["bridal_case"])
     messages.success(request, "رسید موجود به پرونده عروس متصل شد.")
     return redirect(reverse("dashboard:bridal") + "?tab=cases&edit=case&id=" + str(case.pk))
+
+
+@salon_required
+@require_role(SalonMembership.Role.MANAGER)
+@require_http_methods(["POST"])
+def receive_payment(request, pk):
+    """Create exactly one real finance receipt for a bridal case per request key."""
+    from uuid import UUID
+    from django.core.exceptions import ValidationError
+    from django.http import HttpResponseBadRequest
+    from django.db.models import Sum
+    from apps.finance.models import Refund
+    from apps.customers.services import refresh_customer_stats
+    from apps.audit.models import AuditLog
+    from apps.loyalty.automation import award_payment
+
+    def invalid(message):
+        return HttpResponseBadRequest(message)
+
+    try:
+        key = UUID(request.POST.get("request_key", ""))
+        amount_raw = request.POST.get("amount_toman", "")
+        if not amount_raw.isascii() or not amount_raw.isdigit() or len(amount_raw) > 18:
+            return invalid("مبلغ نامعتبر است.")
+        amount = int(amount_raw)
+    except (ValueError, TypeError, AttributeError):
+        return invalid("اطلاعات پرداخت معتبر نیست.")
+    method = request.POST.get("method", "")
+    kind = request.POST.get("kind", "")
+    note = request.POST.get("note", "").strip()
+    if amount <= 0 or method not in Payment.Method.values or kind not in ("deposit", "installment") or len(note) > 500:
+        return invalid("اطلاعات دریافت معتبر نیست.")
+    with transaction.atomic():
+        case = get_object_or_404(BridalCase.scoped(request.salon).select_for_update(), pk=pk)
+        previous = BridalReceiptRequest.scoped(request.salon).filter(request_key=key).first()
+        if previous:
+            if previous.case_id != case.pk or previous.payment.paid_amount_toman != amount or previous.payment.method != method or previous.payment.is_deposit != (kind == "deposit") or previous.payment.notes != note:
+                return invalid("شناسه درخواست قبلاً برای پرداخت دیگری استفاده شده است.")
+            return redirect(reverse("dashboard:bridal") + "?tab=cases&edit=case&id=" + str(case.pk))
+        if case.status == BridalCase.Status.CANCELLED:
+            return invalid("برای پرونده لغوشده دریافت ثبت نمی‌شود.")
+        receipts = Payment.scoped(request.salon).filter(bridal_case=case, status__in=[Payment.Status.PAID, Payment.Status.PARTIAL])
+        gross = receipts.aggregate(total=Sum("paid_amount_toman"))["total"] or 0
+        refunded = Refund.scoped(request.salon).filter(payment__bridal_case=case).aggregate(total=Sum("amount_toman"))["total"] or 0
+        if amount > max(case.agreed_price_toman - gross + refunded, 0):
+            return invalid("مبلغ دریافت از مانده قرارداد بیشتر است.")
+        payment = Payment.objects.create(salon=request.salon, customer=case.customer, bridal_case=case,
+            total_amount_toman=amount, paid_amount_toman=amount, discount_toman=0,
+            method=method, status=Payment.Status.PAID, is_deposit=(kind == "deposit"), notes=note)
+        BridalReceiptRequest.objects.create(salon=request.salon, request_key=key, case=case, payment=payment)
+        award_payment(payment)
+        refresh_customer_stats(case.customer)
+        AuditLog.objects.create(salon=request.salon, actor=request.user, action=AuditLog.Action.CREATE,
+            entity_type="payment", entity_id=str(payment.pk), message="دریافت وجه پرونده عروس",
+            metadata={"bridal_case_id":case.pk, "amount_toman":amount, "kind":kind})
+    messages.success(request, "دریافت وجه در دفتر مالی سالن ثبت شد.")
+    return redirect(reverse("dashboard:bridal") + "?tab=cases&edit=case&id=" + str(pk))
