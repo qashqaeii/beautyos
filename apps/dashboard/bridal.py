@@ -422,3 +422,30 @@ def update_service_plan(request, pk, plan_id):
         plan.save(update_fields=["staff", "start_at", "end_at", "updated_at"])
     messages.success(request, "زمان‌بندی پیشنهادی به‌روزرسانی شد.")
     return redirect(reverse("dashboard:bridal") + "?tab=cases&edit=case&id=" + str(pk))
+
+
+@salon_required
+@require_role(SalonMembership.Role.MANAGER)
+@require_http_methods(["POST"])
+def cancel_confirmed_service(request, pk, plan_id):
+    """Cancel a confirmed bridal appointment using the normal finance-safe lifecycle."""
+    from django.http import HttpResponseBadRequest
+    from apps.appointments.services.lifecycle import cancel_appointment, AppointmentLifecycleError
+    from apps.appointments.models import Appointment
+
+    with transaction.atomic():
+        plan = get_object_or_404(
+            BridalServicePlan.scoped(request.salon).select_for_update().select_related("appointment"),
+            pk=plan_id, case_id=pk,
+        )
+        if not plan.appointment_id:
+            return HttpResponseBadRequest("برای این برنامه نوبت قطعی وجود ندارد.")
+        if plan.appointment.status == Appointment.Status.CANCELLED:
+            messages.info(request, "این نوبت قبلاً لغو شده است.")
+        else:
+            try:
+                cancel_appointment(salon=request.salon, appointment_id=plan.appointment_id)
+            except AppointmentLifecycleError as exc:
+                return HttpResponseBadRequest(str(exc))
+            messages.success(request, "نوبت عروس با رعایت کنترل‌های مالی لغو شد.")
+    return redirect(reverse("dashboard:bridal") + "?tab=cases&edit=case&id=" + str(pk))
