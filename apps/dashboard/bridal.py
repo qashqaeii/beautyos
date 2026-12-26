@@ -210,7 +210,6 @@ def attach_receipt(request, pk):
 def receive_payment(request, pk):
     """Create exactly one real finance receipt for a bridal case per request key."""
     from uuid import UUID
-    from django.core.exceptions import ValidationError
     from django.http import HttpResponseBadRequest
     from django.db.models import Sum
     from apps.finance.models import Refund
@@ -232,7 +231,7 @@ def receive_payment(request, pk):
     method = request.POST.get("method", "")
     kind = request.POST.get("kind", "")
     note = request.POST.get("note", "").strip()
-    if amount <= 0 or method not in Payment.Method.values or kind not in ("deposit", "installment") or len(note) > 500:
+    if amount <= 0 or amount > 2**63 - 1 or method not in Payment.Method.values or kind not in ("deposit", "installment") or len(note) > 500:
         return invalid("اطلاعات دریافت معتبر نیست.")
     with transaction.atomic():
         case = get_object_or_404(BridalCase.scoped(request.salon).select_for_update(), pk=pk)
@@ -245,7 +244,7 @@ def receive_payment(request, pk):
             return invalid("برای پرونده لغوشده دریافت ثبت نمی‌شود.")
         receipts = Payment.scoped(request.salon).filter(bridal_case=case, status__in=[Payment.Status.PAID, Payment.Status.PARTIAL])
         gross = receipts.aggregate(total=Sum("paid_amount_toman"))["total"] or 0
-        refunded = Refund.scoped(request.salon).filter(payment__bridal_case=case).aggregate(total=Sum("amount_toman"))["total"] or 0
+        refunded = Refund.scoped(request.salon).filter(payment__bridal_case=case, payment__status__in=[Payment.Status.PAID, Payment.Status.PARTIAL]).aggregate(total=Sum("amount_toman"))["total"] or 0
         if amount > max(case.agreed_price_toman - gross + refunded, 0):
             return invalid("مبلغ دریافت از مانده قرارداد بیشتر است.")
         payment = Payment.objects.create(salon=request.salon, customer=case.customer, bridal_case=case,
