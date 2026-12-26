@@ -8,6 +8,7 @@ app_name = "dashboard"
 
 urlpatterns = [
     path("management/bridal/", bridal.workspace, name="bridal"),
+    path("management/bridal/<int:pk>/service-plan/<int:plan_id>/confirm/", bridal.confirm_service_plan, name="bridal_confirm_service_plan"),
     path("management/bridal/<int:pk>/service-plan/<int:plan_id>/remove/", bridal.remove_service_plan, name="bridal_remove_service_plan"),
     path("management/bridal/<int:pk>/service-plan/", bridal.add_service_plan, name="bridal_add_service_plan"),
     path("management/bridal/<int:pk>/receive-payment/", bridal.receive_payment, name="bridal_receive_payment"),
