@@ -20,3 +20,15 @@ def test_bridal_package_requires_services(salon):
     form=BridalPackageForm({"name":"ناقص","price_toman":"100"},salon=salon)
     assert not form.is_valid()
     assert "services" in form.errors
+
+@pytest.mark.django_db
+def test_bridal_package_tier_persisted_in_snapshot(salon):
+    service = Service.objects.create(salon=salon, name="شینیون", price_toman=200000)
+    form = BridalPackageForm({"name": "ویژه", "tier": "vip", "services": [service.pk], "price_toman": "300000", "is_active": "on"}, salon=salon)
+    assert form.is_valid(), form.errors
+    package = form.save(commit=False)
+    package.salon = salon
+    package.save()
+    form.save_m2m()
+    assert _snapshot(package)["tier"] == "vip"
+    assert _snapshot(package)["tier_label"] == "VIP"
