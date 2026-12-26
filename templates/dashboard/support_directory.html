@@ -87,6 +87,27 @@
  .support-directory > .support-kpis > article { padding: 8px !important; gap: 6px !important; }
  .support-directory > .support-kpis > article strong { font-size: 17px !important; }
 }
+/* Neutral table headings in both workers and invitations tabs. */
+.support-directory .members-table thead,
+.support-directory .members-table thead tr,
+.support-directory .members-table thead th {
+ background: #f3efea !important;
+ color: #655b55 !important;
+ box-shadow: none !important;
+}
+.support-directory .members-table thead th {
+ font-size: 11px !important;
+ font-weight: 600 !important;
+ padding: 10px 12px !important;
+ border-bottom: 1px solid #e5ddd5 !important;
+}
+:is(.dark,[data-theme="dark"]) .support-directory .members-table thead,
+:is(.dark,[data-theme="dark"]) .support-directory .members-table thead tr,
+:is(.dark,[data-theme="dark"]) .support-directory .members-table thead th {
+ background: #332e2a !important;
+ color: #d4c7bd !important;
+ border-color: #493e39 !important;
+}
 </style>
 
 <div class="members-directory support-directory" dir="rtl" x-data="{
