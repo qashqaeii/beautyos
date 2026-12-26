@@ -49,3 +49,13 @@ def test_bridal_contract_metadata_is_optional(salon):
     assert not form.fields["contract_reference"].required
     assert not form.fields["contract_signed_on"].required
     assert form.fields["contract_reference"].max_length == 80
+
+@pytest.mark.django_db
+def test_bridal_deposit_plan_does_not_create_payment(salon):
+    from apps.dashboard.bridal import BridalCaseForm
+    from apps.finance.models import Payment
+    form = BridalCaseForm(salon=salon)
+    assert "planned_deposit_toman" in form.fields
+    assert "deposit_due_on" in form.fields
+    assert not form.fields["planned_deposit_toman"].required
+    assert Payment.objects.filter(salon=salon).count() == 0
