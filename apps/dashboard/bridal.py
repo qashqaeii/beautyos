@@ -13,7 +13,7 @@ from django.views.decorators.http import require_http_methods
 from apps.core.fields import TomanAmountField
 from apps.core.widgets import JalaliDateWidget
 from apps.customers.models import Customer
-from apps.dashboard.models import BridalCase, BridalPackage, ReceptionLead, BridalReceiptRequest
+from apps.dashboard.models import BridalCase, BridalPackage, ReceptionLead, BridalReceiptRequest, BridalServicePlan
 from apps.finance.models import Payment
 from apps.salons.decorators import salon_required
 from apps.salons.models import SalonMembership
@@ -179,9 +179,10 @@ def workspace(request):
     page = Paginator(packages if tab=="packages" else cases,12).get_page(request.GET.get("page"))
     from uuid import uuid4
     receipt_request_key = str(uuid4()) if editor=="case" and obj else ""
+    service_plans = list(BridalServicePlan.scoped(salon).filter(case=obj).select_related("service", "staff")) if editor=="case" and obj else []
     case_receipts = list(Payment.scoped(salon).filter(bridal_case=obj).prefetch_related("refunds").order_by("-created_at", "-pk")) if editor=="case" and obj else []
     available_receipts = Payment.scoped(salon).filter(customer_id=obj.customer_id, bridal_case__isnull=True, appointment__isnull=True, invoice__isnull=True, paid_amount_toman__gt=0, status__in=[Payment.Status.PAID, Payment.Status.PARTIAL]).order_by("-created_at")[:30] if editor=="case" and obj else []
-    return render(request,"dashboard/bridal.html",{"receipt_request_key":receipt_request_key,"case_receipts":case_receipts,"available_receipts":available_receipts,"tab":tab,"page":page,"q":q,"state":state,"statuses":BridalCase.Status.choices,"form":form,"editor":editor,"obj":obj,"stats":stats,"display":display,"has_packages":has_packages,"has_cases":has_cases,"has_customers":has_customers})
+    return render(request,"dashboard/bridal.html",{"service_plans":service_plans,"receipt_request_key":receipt_request_key,"case_receipts":case_receipts,"available_receipts":available_receipts,"tab":tab,"page":page,"q":q,"state":state,"statuses":BridalCase.Status.choices,"form":form,"editor":editor,"obj":obj,"stats":stats,"display":display,"has_packages":has_packages,"has_cases":has_cases,"has_customers":has_customers})
 
 
 @salon_required
@@ -257,4 +258,46 @@ def receive_payment(request, pk):
             entity_type="payment", entity_id=str(payment.pk), message="دریافت وجه پرونده عروس",
             metadata={"bridal_case_id":case.pk, "amount_toman":amount, "kind":kind})
     messages.success(request, "دریافت وجه در دفتر مالی سالن ثبت شد.")
+    return redirect(reverse("dashboard:bridal") + "?tab=cases&edit=case&id=" + str(pk))
+
+
+@salon_required
+@require_role(SalonMembership.Role.MANAGER)
+@require_http_methods(["POST"])
+def add_service_plan(request, pk):
+    """Save a draft bridal service slot, rejecting currently occupied specialist time."""
+    from datetime import datetime
+    from django.http import HttpResponseBadRequest
+    from apps.appointments.models import Appointment
+    from apps.staff.models import StaffProfile
+    from django.utils.dateparse import parse_datetime
+    case = get_object_or_404(BridalCase.scoped(request.salon), pk=pk)
+    service_raw, staff_raw = request.POST.get("service_id", ""), request.POST.get("staff_id", "")
+    if not all(x.isascii() and x.isdigit() and 0 < len(x) <= 18 for x in (service_raw, staff_raw)):
+        return HttpResponseBadRequest("خدمت یا متخصص نامعتبر است.")
+    service = Service.scoped(request.salon).filter(pk=int(service_raw)).first()
+    staff = StaffProfile.scoped(request.salon).filter(pk=int(staff_raw)).first()
+    start = parse_datetime(request.POST.get("start_at", ""))
+    end = parse_datetime(request.POST.get("end_at", ""))
+    if not service or not staff or not start or not end:
+        return HttpResponseBadRequest("اطلاعات برنامه معتبر نیست.")
+    if timezone.is_naive(start):
+        start = timezone.make_aware(start, timezone.get_current_timezone())
+    if timezone.is_naive(end):
+        end = timezone.make_aware(end, timezone.get_current_timezone())
+    if start >= end or timezone.localtime(start).date() != case.event_date or timezone.localtime(end).date() != case.event_date or case.status == BridalCase.Status.CANCELLED:
+        return HttpResponseBadRequest("زمان برنامه با تاریخ مراسم مطابقت ندارد.")
+    if str(service.pk) not in {str(s.get("id")) for s in case.package_snapshot.get("services", [])}:
+        return HttpResponseBadRequest("خدمت جزو پکیج توافق‌شده نیست.")
+    with transaction.atomic():
+        # Serialise draft additions for the salon; calendar reservations must still
+        # revalidate availability when they are actually created.
+        from apps.salons.models import Salon
+        Salon.objects.select_for_update().get(pk=request.salon.pk)
+        busy = Appointment.scoped(request.salon).filter(staff=staff, start_at__lt=end, end_at__gt=start).exclude(status__in=[Appointment.Status.CANCELLED, Appointment.Status.NO_SHOW]).exists()
+        planned = BridalServicePlan.scoped(request.salon).filter(staff=staff, start_at__lt=end, end_at__gt=start).exists()
+        if busy or planned:
+            return HttpResponseBadRequest("این متخصص در بازه انتخاب‌شده برنامه یا نوبت دیگری دارد.")
+        BridalServicePlan.objects.create(salon=request.salon, case=case, service=service, staff=staff, start_at=start, end_at=end)
+    messages.success(request, "برنامه پیشنهادی خدمت ثبت شد؛ برای قطعی‌شدن باید در تقویم رزرو شود.")
     return redirect(reverse("dashboard:bridal") + "?tab=cases&edit=case&id=" + str(pk))
