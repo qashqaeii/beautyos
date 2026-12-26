@@ -454,3 +454,29 @@ def cancel_confirmed_service(request, pk, plan_id):
                 return HttpResponseBadRequest(str(exc))
             messages.success(request, "نوبت عروس با رعایت کنترل‌های مالی لغو شد.")
     return redirect(reverse("dashboard:bridal") + "?tab=cases&edit=case&id=" + str(pk))
+
+
+@salon_required
+@require_role(SalonMembership.Role.MANAGER)
+@require_http_methods(["POST"])
+def reopen_cancelled_service_plan(request, pk, plan_id):
+    """Return a cancelled booking to draft state without deleting its history."""
+    from django.http import HttpResponseBadRequest
+    from apps.appointments.models import Appointment
+    from apps.salons.models import Salon
+    with transaction.atomic():
+        Salon.objects.select_for_update().get(pk=request.salon.pk)
+        plan = get_object_or_404(
+            BridalServicePlan.scoped(request.salon).select_for_update().select_related("appointment", "case"),
+            pk=plan_id, case_id=pk,
+        )
+        if plan.case.status == BridalCase.Status.CANCELLED:
+            return HttpResponseBadRequest("پرونده لغوشده قابل برنامه‌ریزی مجدد نیست.")
+        if not plan.appointment_id or plan.appointment.status != Appointment.Status.CANCELLED:
+            return HttpResponseBadRequest("فقط نوبت لغوشده را می‌توان به پیش‌نویس بازگرداند.")
+        # The original appointment remains in the calendar's cancellation history.
+        # Detach it so the draft can be rescheduled and booked again.
+        plan.appointment = None
+        plan.save(update_fields=["appointment", "updated_at"])
+    messages.success(request, "برنامه به حالت پیشنهادی بازگشت. پیش از تأیید دوباره، زمان و متخصص را بررسی کنید.")
+    return redirect(reverse("dashboard:bridal") + "?tab=cases&edit=case&id=" + str(pk))
