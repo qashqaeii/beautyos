@@ -175,3 +175,23 @@ def workspace(request):
         cases = cases.annotate(received_toman=Sum("receipts__paid_amount_toman", filter=Q(receipts__status__in=[Payment.Status.PAID, Payment.Status.PARTIAL]), default=0))
     page = Paginator(packages if tab=="packages" else cases,12).get_page(request.GET.get("page"))
     return render(request,"dashboard/bridal.html",{"tab":tab,"page":page,"q":q,"state":state,"statuses":BridalCase.Status.choices,"form":form,"editor":editor,"obj":obj,"stats":stats,"display":display,"has_packages":has_packages,"has_cases":has_cases,"has_customers":has_customers})
+
+
+@salon_required
+@require_role(SalonMembership.Role.MANAGER)
+@require_http_methods(["POST"])
+def attach_receipt(request, pk):
+    """Link an existing, unallocated receipt; never create a second financial event."""
+    from django.http import HttpResponseBadRequest
+    case = get_object_or_404(BridalCase.scoped(request.salon), pk=pk)
+    raw = request.POST.get("payment_id", "")
+    if not raw.isascii() or not raw.isdigit() or len(raw) > 18:
+        return HttpResponseBadRequest("شناسه رسید نامعتبر است.")
+    with transaction.atomic():
+        payment = Payment.scoped(request.salon).select_for_update().filter(pk=int(raw)).first()
+        if not payment or payment.customer_id != case.customer_id or payment.appointment_id or payment.invoice_id or payment.bridal_case_id not in (None, case.pk) or payment.status not in (Payment.Status.PAID, Payment.Status.PARTIAL) or payment.paid_amount_toman <= 0:
+            return HttpResponseBadRequest("رسید قابل اتصال به این پرونده نیست.")
+        payment.bridal_case = case
+        payment.save(update_fields=["bridal_case"])
+    messages.success(request, "رسید موجود به پرونده عروس متصل شد.")
+    return redirect(reverse("dashboard:bridal") + "?tab=cases&edit=case&id=" + str(case.pk))
