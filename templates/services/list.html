@@ -108,6 +108,31 @@ body.theme-app .maison-app .services-directory .service-directory-filters .servi
 body.theme-app .maison-app .services-directory .service-directory-filters .service-view-switch svg { width:16px!important; height:16px!important; fill:none!important; stroke:currentColor!important; stroke-width:1.6!important; pointer-events:none; filter:none!important; background:none!important; }
 :is(.dark,[data-theme="dark"]) .maison-app .services-directory .service-directory-filters .service-view-switch label { color:#bdb3ad!important; }
 :is(.dark,[data-theme="dark"]) .maison-app .services-directory .service-directory-filters .service-view-switch label:has(input:checked) { background:#423b37!important; color:#f2ebe6!important; border-color:#514843!important; }
+
+/* Service cards: name first, price prominent, secondary metadata, no inner rules. */
+body.theme-app .maison-app .services-directory .service-card-neutral {
+ display:grid!important; grid-template-columns:minmax(0,1fr) auto!important;
+ grid-template-areas:"heading heading" "metrics edit"!important;
+ align-items:end; gap:12px 8px!important; padding:14px!important;
+ background:var(--services-header-surface,#fcf9f5)!important;
+ border:1px solid var(--color-border,#e4dbd5)!important; border-radius:10px!important;
+ box-shadow:none!important; min-width:0;
+}
+body.theme-app .maison-app .services-directory .service-card-neutral header { grid-area:heading; min-height:0!important; gap:8px!important; align-items:flex-start!important; border:0!important; padding:0!important; }
+body.theme-app .maison-app .services-directory .service-card-neutral header h3 { font-size:15px!important; font-weight:600!important; line-height:1.5!important; color:inherit!important; }
+body.theme-app .maison-app .services-directory .service-card-neutral header small { font-size:12px!important; color:inherit!important; opacity:.75; }
+body.theme-app .maison-app .services-directory .service-card-neutral .service-directory-metrics { grid-area:metrics; display:flex!important; flex-direction:column; gap:5px!important; border:0!important; padding:0!important; margin:0!important; }
+body.theme-app .maison-app .services-directory .service-card-neutral .service-directory-metrics > div { border:0!important; padding:0!important; }
+body.theme-app .maison-app .services-directory .service-card-neutral .service-card-price { display:flex!important; flex-wrap:wrap; align-items:baseline; gap:6px!important; }
+body.theme-app .maison-app .services-directory .service-card-neutral .service-card-price > small { font-size:12px!important; color:inherit!important; opacity:.75; }
+body.theme-app .maison-app .services-directory .service-card-neutral .service-card-price strong { font-size:18px!important; font-weight:650!important; line-height:1.4!important; color:inherit!important; }
+body.theme-app .maison-app .services-directory .service-card-neutral .service-card-price strong small { display:inline!important; font-size:11px!important; color:inherit!important; }
+body.theme-app .maison-app .services-directory .service-card-neutral .service-card-duration { display:flex!important; align-items:center; gap:5px!important; font-size:12px!important; opacity:.75; }
+body.theme-app .maison-app .services-directory .service-card-neutral .service-card-edit { grid-area:edit; display:inline-flex!important; align-items:center; justify-content:center; gap:5px; align-self:end!important; min-height:32px!important; margin:0!important; padding:4px 0!important; background:none!important; border:0!important; box-shadow:none!important; color:inherit!important; font-size:12px!important; text-decoration:none; }
+body.theme-app .maison-app .services-directory .service-card-neutral .service-card-edit:hover { text-decoration:underline; }
+body.theme-app .maison-app .services-directory .service-card-neutral .service-card-edit:focus-visible { outline:2px solid var(--color-primary,#997168); outline-offset:3px; }
+body.theme-app .maison-app .services-directory .service-card-neutral :is(.service-card-edit,.service-card-duration) svg { width:16px!important; height:16px!important; flex:0 0 16px; stroke:currentColor!important; stroke-width:1.6!important; fill:none!important; background:none!important; filter:none!important; }
+@media(max-width:650px) { body.theme-app .maison-app .services-directory .service-card-neutral { padding:12px!important; } body.theme-app .maison-app .services-directory .service-card-neutral .service-card-edit { min-height:44px!important; } }
 </style>
 {% endblock %}
 {% block content %}
