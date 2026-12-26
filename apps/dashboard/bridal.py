@@ -86,6 +86,13 @@ class BridalCaseForm(forms.ModelForm):
         return data
 
 
+def _finishes_by_ready_time(end, ready_time):
+    """A missing ready time is unrestricted; otherwise end is inclusive."""
+    if ready_time is None:
+        return True
+    return timezone.localtime(end).time().replace(tzinfo=None) <= ready_time
+
+
 def _snapshot(package):
     return {"name":package.name, "tier":package.tier, "tier_label":package.get_tier_display(), "price_toman":package.price_toman,
             "services":[{"id":s.pk,"name":s.name,"price_toman":s.price_toman,
@@ -289,7 +296,7 @@ def add_service_plan(request, pk):
         end = timezone.make_aware(end, timezone.get_current_timezone())
     if start >= end or start < timezone.now() or timezone.localtime(start).date() != case.event_date or timezone.localtime(end).date() != case.event_date or case.status == BridalCase.Status.CANCELLED:
         return HttpResponseBadRequest("زمان برنامه با تاریخ مراسم مطابقت ندارد.")
-    if case.ready_time and timezone.localtime(end).time().replace(tzinfo=None) > case.ready_time:
+    if not _finishes_by_ready_time(end, case.ready_time):
         return HttpResponseBadRequest("پایان خدمت نباید بعد از ساعت آماده‌بودن عروس باشد.")
     if not service.is_active or service.is_deleted or not staff.services.filter(pk=service.pk).exists() or (end - start).total_seconds() != service.duration_minutes * 60:
         return HttpResponseBadRequest("متخصص یا مدت خدمت با تنظیمات سالن مطابقت ندارد.")
@@ -355,7 +362,7 @@ def confirm_service_plan(request, pk, plan_id):
             return redirect(reverse("dashboard:bridal") + "?tab=cases&edit=case&id=" + str(pk))
         if plan.case.status == BridalCase.Status.CANCELLED or plan.start_at < timezone.now() or timezone.localtime(plan.start_at).date() != plan.case.event_date:
             return HttpResponseBadRequest("پرونده یا زمان برنامه دیگر قابل رزرو نیست.")
-        if plan.case.ready_time and timezone.localtime(plan.end_at).time().replace(tzinfo=None) > plan.case.ready_time:
+        if not _finishes_by_ready_time(plan.end_at, plan.case.ready_time):
             return HttpResponseBadRequest("زمان پایان خدمت از ساعت آماده‌بودن عروس عبور می‌کند.")
         if (plan.end_at - plan.start_at).total_seconds() != plan.service.duration_minutes * 60:
             return HttpResponseBadRequest("مدت خدمت تغییر کرده است؛ برنامه را اصلاح کنید.")
@@ -410,7 +417,7 @@ def update_service_plan(request, pk, plan_id):
             return HttpResponseBadRequest("اطلاعات برنامه قابل قبول نیست.")
         if timezone.localtime(start).date() != plan.case.event_date or timezone.localtime(end).date() != plan.case.event_date:
             return HttpResponseBadRequest("زمان باید در روز مراسم باشد.")
-        if plan.case.ready_time and timezone.localtime(end).time().replace(tzinfo=None) > plan.case.ready_time:
+        if not _finishes_by_ready_time(end, plan.case.ready_time):
             return HttpResponseBadRequest("پایان خدمت نباید بعد از ساعت آماده‌بودن عروس باشد.")
         if (end - start).total_seconds() != plan.service.duration_minutes * 60 or not staff.services.filter(pk=plan.service_id).exists():
             return HttpResponseBadRequest("متخصص یا مدت خدمت نامعتبر است.")
