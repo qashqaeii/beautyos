@@ -76,3 +76,29 @@ def test_bridal_refund_reduces_received_balance():
     case.refunded_toman = 150000
     assert case.received_toman == 250000
     assert case.remaining_toman == 250000
+
+
+@pytest.mark.parametrize("ready_hour,end_hour,expected", [
+    (12, 11, True),
+    (12, 12, True),
+    (12, 13, False),
+])
+def test_bridal_service_must_finish_by_ready_time(ready_hour, end_hour, expected):
+    from datetime import datetime, time
+    from django.utils import timezone
+    from apps.dashboard.bridal import _finishes_by_ready_time
+    end = timezone.make_aware(datetime(2027, 1, 15, end_hour, 0))
+    assert _finishes_by_ready_time(end, time(ready_hour, 0)) is expected
+
+
+def test_bridal_service_without_ready_time_has_no_cutoff():
+    from datetime import datetime
+    from django.utils import timezone
+    from apps.dashboard.bridal import _finishes_by_ready_time
+    end = timezone.make_aware(datetime(2027, 1, 15, 23, 0))
+    assert _finishes_by_ready_time(end, None)
+
+
+def test_bridal_service_plan_index_matches_migration():
+    from apps.dashboard.models import BridalServicePlan
+    assert any(index.name == "bridal_staff_slot_idx" for index in BridalServicePlan._meta.indexes)
