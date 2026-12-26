@@ -269,9 +269,9 @@ def receive_payment(request, pk):
 @require_http_methods(["POST"])
 def add_service_plan(request, pk):
     """Save a draft bridal service slot, rejecting currently occupied specialist time."""
-    from datetime import datetime
     from django.http import HttpResponseBadRequest
     from apps.appointments.models import Appointment
+    from apps.appointments.services.scheduling import staff_is_available, has_overlap, SchedulingError
     from apps.staff.models import StaffProfile
     from django.utils.dateparse import parse_datetime
     case = get_object_or_404(BridalCase.scoped(request.salon), pk=pk)
@@ -288,8 +288,10 @@ def add_service_plan(request, pk):
         start = timezone.make_aware(start, timezone.get_current_timezone())
     if timezone.is_naive(end):
         end = timezone.make_aware(end, timezone.get_current_timezone())
-    if start >= end or timezone.localtime(start).date() != case.event_date or timezone.localtime(end).date() != case.event_date or case.status == BridalCase.Status.CANCELLED:
+    if start >= end or start < timezone.now() or timezone.localtime(start).date() != case.event_date or timezone.localtime(end).date() != case.event_date or case.status == BridalCase.Status.CANCELLED:
         return HttpResponseBadRequest("زمان برنامه با تاریخ مراسم مطابقت ندارد.")
+    if not service.is_active or service.is_deleted or not staff.services.filter(pk=service.pk).exists() or (end - start).total_seconds() != service.duration_minutes * 60:
+        return HttpResponseBadRequest("متخصص یا مدت خدمت با تنظیمات سالن مطابقت ندارد.")
     if str(service.pk) not in {str(s.get("id")) for s in case.package_snapshot.get("services", [])}:
         return HttpResponseBadRequest("خدمت جزو پکیج توافق‌شده نیست.")
     with transaction.atomic():
@@ -297,10 +299,27 @@ def add_service_plan(request, pk):
         # revalidate availability when they are actually created.
         from apps.salons.models import Salon
         Salon.objects.select_for_update().get(pk=request.salon.pk)
-        busy = Appointment.scoped(request.salon).filter(staff=staff, start_at__lt=end, end_at__gt=start).exclude(status__in=[Appointment.Status.CANCELLED, Appointment.Status.NO_SHOW]).exists()
+        try:
+            staff_is_available(staff, start, end)
+        except SchedulingError as exc:
+            return HttpResponseBadRequest(str(exc))
+        busy = has_overlap(request.salon, staff.pk, start, end)
         planned = BridalServicePlan.scoped(request.salon).filter(staff=staff, start_at__lt=end, end_at__gt=start).exists()
         if busy or planned:
             return HttpResponseBadRequest("این متخصص در بازه انتخاب‌شده برنامه یا نوبت دیگری دارد.")
         BridalServicePlan.objects.create(salon=request.salon, case=case, service=service, staff=staff, start_at=start, end_at=end)
     messages.success(request, "برنامه پیشنهادی خدمت ثبت شد؛ برای قطعی‌شدن باید در تقویم رزرو شود.")
+    return redirect(reverse("dashboard:bridal") + "?tab=cases&edit=case&id=" + str(pk))
+
+
+@salon_required
+@require_role(SalonMembership.Role.MANAGER)
+@require_http_methods(["POST"])
+def remove_service_plan(request, pk, plan_id):
+    """Remove a draft only; confirmed appointments are never deleted here."""
+    case = get_object_or_404(BridalCase.scoped(request.salon), pk=pk)
+    with transaction.atomic():
+        plan = get_object_or_404(BridalServicePlan.scoped(request.salon).select_for_update(), pk=plan_id, case=case)
+        plan.delete()
+    messages.success(request, "برنامه پیشنهادی حذف شد.")
     return redirect(reverse("dashboard:bridal") + "?tab=cases&edit=case&id=" + str(pk))
