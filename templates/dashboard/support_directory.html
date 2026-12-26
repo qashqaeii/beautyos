@@ -108,6 +108,38 @@
  color: #d4c7bd !important;
  border-color: #493e39 !important;
 }
+/* Compact empty states for workers, filtered results and invitations. */
+.support-directory .support-results .members-empty {
+ display: flex !important;
+ flex-direction: column !important;
+ align-items: center !important;
+ justify-content: center !important;
+ gap: 7px !important;
+ min-height: 0 !important;
+ height: auto !important;
+ padding: 22px 12px !important;
+ margin: 0 !important;
+ text-align: center;
+}
+.support-directory .support-results .members-empty > svg {
+ width: 22px !important; height: 22px !important;
+ flex: 0 0 22px !important; margin: 0 !important;
+}
+.support-directory .support-results .members-empty > strong {
+ font-size: 13px !important; line-height: 1.6 !important; margin: 0 !important;
+}
+.support-directory .support-results .members-empty > small {
+ font-size: 11px !important; line-height: 1.7 !important; margin: 0 !important;
+ max-width: 100%;
+}
+.support-directory .support-results .members-empty > button {
+ display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+ min-height: 34px !important; padding: 6px 12px !important;
+ margin: 5px 0 0 !important; font-size: 12px !important;
+}
+@media (max-width: 600px) {
+ .support-directory .support-results .members-empty { padding: 18px 10px !important; }
+}
 </style>
 
 <div class="members-directory support-directory" dir="rtl" x-data="{
