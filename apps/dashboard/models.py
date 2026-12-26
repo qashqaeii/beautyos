@@ -141,5 +141,9 @@ class BridalCase(TenantModelMixin, TimeStampedModel):
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.CONSULTATION)
     notes = models.TextField(blank=True, max_length=3000)
 
+    @property
+    def remaining_toman(self):
+        return max(self.agreed_price_toman - (getattr(self, "received_toman", 0) or 0), 0)
+
     class Meta:
         ordering = ["event_date", "pk"]
