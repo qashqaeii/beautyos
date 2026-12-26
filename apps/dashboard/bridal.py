@@ -430,6 +430,9 @@ def update_service_plan(request, pk, plan_id):
 def cancel_confirmed_service(request, pk, plan_id):
     """Cancel a confirmed bridal appointment using the normal finance-safe lifecycle."""
     from django.http import HttpResponseBadRequest
+    if request.POST.get("confirm_cancel") != "yes":
+        return HttpResponseBadRequest("برای لغو نوبت، تأیید صریح لازم است.")
+    from django.http import HttpResponseBadRequest
     from apps.appointments.services.lifecycle import cancel_appointment, AppointmentLifecycleError
     from apps.appointments.models import Appointment
 
