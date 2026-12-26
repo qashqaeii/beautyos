@@ -153,3 +153,13 @@ class BridalCase(TenantModelMixin, TimeStampedModel):
 
     class Meta:
         ordering = ["event_date", "pk"]
+
+
+class BridalReceiptRequest(TenantModelMixin, TimeStampedModel):
+    """Idempotency record for an actual bridal receipt in the existing finance ledger."""
+    request_key = models.UUIDField()
+    case = models.ForeignKey("dashboard.BridalCase", on_delete=models.PROTECT, related_name="receipt_requests")
+    payment = models.OneToOneField("finance.Payment", on_delete=models.PROTECT, related_name="bridal_receipt_request")
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["salon", "request_key"], name="dash_bridal_receipt_request_key")]
