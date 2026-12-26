@@ -3,7 +3,20 @@
 {% block title %}خدمات{% endblock %}
 {% block workspace_header %}{% endblock %}
 {% block page_styles_after_suite %}
-<link rel="stylesheet" href="{% static 'css/services-premium.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-directory3">
+<link rel="stylesheet" href="{% static 'css/services-premium.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-directory4">
+<style>
+body.theme-app .maison-app .services-directory > header.service-directory-hero {
+  background: var(--services-header-surface, #fcf9f5) !important;
+  background-image: none !important;
+}
+:is(.dark,[data-theme="dark"]) .services-directory { --services-header-surface: #292422; }
+body.theme-app .maison-app .services-directory > header.service-directory-hero::before,
+body.theme-app .maison-app .services-directory > header.service-directory-hero::after {
+  content: none !important;
+  background: none !important;
+  display: none !important;
+}
+</style>
 {% endblock %}
 {% block content %}
 <div
