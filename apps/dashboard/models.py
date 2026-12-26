@@ -143,7 +143,13 @@ class BridalCase(TenantModelMixin, TimeStampedModel):
 
     @property
     def remaining_toman(self):
-        return max(self.agreed_price_toman - (getattr(self, "received_toman", 0) or 0), 0)
+        return max(self.agreed_price_toman - self.received_toman, 0)
+
+    @property
+    def received_toman(self):
+        gross = getattr(self, "received_gross_toman", 0) or 0
+        refunds = getattr(self, "refunded_toman", 0) or 0
+        return max(int(gross) - int(refunds), 0)
 
     class Meta:
         ordering = ["event_date", "pk"]
