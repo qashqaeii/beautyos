@@ -68,7 +68,7 @@
 {% if active_membership.role == 'specialist' %}<link rel="stylesheet" href="{% static 'css/specialist-final-polish.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-mobile1">{% endif %}
 {% if active_membership.role == 'specialist' %}<link rel="stylesheet" href="{% static 'css/specialist-editorial-headers.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-mobile10">{% endif %}
 {% if active_membership.role == 'receptionist' %}<link rel="stylesheet" href="{% static 'css/reception-editorial-headers.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-mobile6">{% endif %}
-{% if active_membership.role == 'receptionist' %}<link rel="stylesheet" href="{% static 'css/reception-mobile-polish.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-mobile1">{% endif %}
+{% if active_membership.role == 'receptionist' %}<link rel="stylesheet" href="{% static 'css/reception-mobile-polish.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-mobile2">{% endif %}
   {# Shared pagination styling, loaded after role-specific and page-specific styles. #}
   <style id="beautyos-pagination-system">
     body :is(.suite-pagination,.pc-pagination,.pub3-pagination,.customers-list-page__pagination,.sa-pagination,nav.sa-footer,.sa-footer nav,nav[aria-label*="صفحه‌بندی"],nav[aria-label*="صفحه بندی"],.pagination):not(.sa-pagination *) {
@@ -96,7 +96,7 @@
     @media(max-width:650px){body :is(.suite-pagination,.pc-pagination,.pub3-pagination,.customers-list-page__pagination,.sa-pagination,nav.sa-footer,.sa-footer nav,nav[aria-label*="صفحه‌بندی"],nav[aria-label*="صفحه بندی"],.pagination) :is(a,button,.is-disabled,[aria-disabled="true"]):not(.page-item){min-height:44px;min-width:44px}}
     @media(prefers-reduced-motion:reduce){body :is(.suite-pagination,.pc-pagination,.pub3-pagination,.customers-list-page__pagination,.sa-pagination,nav.sa-footer,.sa-footer nav,nav[aria-label*="صفحه‌بندی"],nav[aria-label*="صفحه بندی"],.pagination) :is(a,button){transition:none}}
   </style>
-  <link rel="stylesheet" href="{% static 'css/signature-mobile.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-m10">
+  <link rel="stylesheet" href="{% static 'css/signature-mobile.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-m11">
   <link rel="stylesheet" href="{% static 'css/editorial-select.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-1">
   <script defer src="{% static 'js/editorial-select.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}-1"></script>
   <link rel="stylesheet" href="{% static 'css/editorial-toast.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-1">
