@@ -25,8 +25,8 @@ class BridalPackageForm(forms.ModelForm):
 
     class Meta:
         model = BridalPackage
-        fields = ["name", "services", "price_toman", "description", "is_active"]
-        labels = {"name":"نام پکیج", "services":"خدمات پکیج", "description":"توضیحات و شرایط", "is_active":"پکیج فعال باشد"}
+        fields = ["name", "tier", "services", "price_toman", "description", "is_active"]
+        labels = {"name":"نام پکیج", "tier":"سطح پکیج", "services":"خدمات پکیج", "description":"توضیحات و شرایط", "is_active":"پکیج فعال باشد"}
         widgets = {"services":forms.CheckboxSelectMultiple, "description":forms.Textarea(attrs={"rows":3})}
 
     def __init__(self, *args, salon, **kwargs):
@@ -79,7 +79,7 @@ class BridalCaseForm(forms.ModelForm):
 
 
 def _snapshot(package):
-    return {"name":package.name, "price_toman":package.price_toman,
+    return {"name":package.name, "tier":package.tier, "tier_label":package.get_tier_display(), "price_toman":package.price_toman,
             "services":[{"id":s.pk,"name":s.name,"price_toman":s.price_toman,
                          "duration_minutes":s.duration_minutes} for s in package.services.filter(salon=package.salon).order_by("pk")]}
 
