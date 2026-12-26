@@ -32,3 +32,12 @@ def test_bridal_package_tier_persisted_in_snapshot(salon):
     form.save_m2m()
     assert _snapshot(package)["tier"] == "vip"
     assert _snapshot(package)["tier_label"] == "VIP"
+
+@pytest.mark.django_db
+def test_bridal_case_form_has_consultation_followup_fields(salon):
+    from apps.dashboard.bridal import BridalCaseForm
+    form = BridalCaseForm(salon=salon)
+    assert "consultation_date" in form.fields
+    assert "follow_up_on" in form.fields
+    assert form.fields["consultation_date"].required is False
+    assert form.fields["follow_up_on"].required is False
