@@ -173,6 +173,7 @@ class BridalServicePlan(TenantModelMixin, TimeStampedModel):
     start_at = models.DateTimeField()
     end_at = models.DateTimeField()
     notes = models.CharField(max_length=500, blank=True)
+    appointment = models.OneToOneField("appointments.Appointment", null=True, blank=True, on_delete=models.PROTECT, related_name="bridal_service_plan")
 
     class Meta:
         ordering = ["start_at", "pk"]
