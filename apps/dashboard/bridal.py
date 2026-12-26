@@ -2,7 +2,7 @@ from django import forms
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
-from django.db.models import Q, F, Value, Count, Sum, Case, When, IntegerField
+from django.db.models import Q, F, Value, Count, Sum, OuterRef, Subquery, BigIntegerField
 from django.db.models.functions import Replace
 from apps.core.utils.dates import jalali_month_bounds
 from django.shortcuts import get_object_or_404, redirect, render
@@ -172,7 +172,10 @@ def workspace(request):
     if tab=="calendar":
         cases = cases.filter(event_date__gte=timezone.localdate()).exclude(status=BridalCase.Status.CANCELLED)
     if tab != "packages":
-        cases = cases.annotate(received_gross_toman=Sum("receipts__paid_amount_toman", filter=Q(receipts__status__in=[Payment.Status.PAID, Payment.Status.PARTIAL]), default=0), refunded_toman=Sum("receipts__refunds__amount_toman", filter=Q(receipts__status__in=[Payment.Status.PAID, Payment.Status.PARTIAL]), default=0))
+        from apps.finance.models import Refund
+        receipts = Payment.scoped(salon).filter(bridal_case_id=OuterRef("pk"), status__in=[Payment.Status.PAID, Payment.Status.PARTIAL]).order_by().values("bridal_case_id").annotate(total=Sum("paid_amount_toman")).values("total")
+        refunds = Refund.scoped(salon).filter(payment__bridal_case_id=OuterRef("pk"), payment__status__in=[Payment.Status.PAID, Payment.Status.PARTIAL]).order_by().values("payment__bridal_case_id").annotate(total=Sum("amount_toman")).values("total")
+        cases = cases.annotate(received_gross_toman=Subquery(receipts, output_field=BigIntegerField()), refunded_toman=Subquery(refunds, output_field=BigIntegerField()))
     page = Paginator(packages if tab=="packages" else cases,12).get_page(request.GET.get("page"))
     case_receipts = list(Payment.scoped(salon).filter(bridal_case=obj).prefetch_related("refunds").order_by("-created_at", "-pk")) if editor=="case" and obj else []
     available_receipts = Payment.scoped(salon).filter(customer_id=obj.customer_id, bridal_case__isnull=True, appointment__isnull=True, invoice__isnull=True, paid_amount_toman__gt=0, status__in=[Payment.Status.PAID, Payment.Status.PARTIAL]).order_by("-created_at")[:30] if editor=="case" and obj else []
