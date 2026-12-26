@@ -59,3 +59,11 @@ def test_bridal_deposit_plan_does_not_create_payment(salon):
     assert "deposit_due_on" in form.fields
     assert not form.fields["planned_deposit_toman"].required
     assert Payment.objects.filter(salon=salon).count() == 0
+
+def test_bridal_remaining_amount_never_negative():
+    from apps.dashboard.models import BridalCase
+    case = BridalCase(agreed_price_toman=500000)
+    case.received_toman = 700000
+    assert case.remaining_toman == 0
+    case.received_toman = 200000
+    assert case.remaining_toman == 300000
