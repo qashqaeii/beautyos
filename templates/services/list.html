@@ -133,6 +133,26 @@ body.theme-app .maison-app .services-directory .service-card-neutral .service-ca
 body.theme-app .maison-app .services-directory .service-card-neutral .service-card-edit:focus-visible { outline:2px solid var(--color-primary,#997168); outline-offset:3px; }
 body.theme-app .maison-app .services-directory .service-card-neutral :is(.service-card-edit,.service-card-duration) svg { width:16px!important; height:16px!important; flex:0 0 16px; stroke:currentColor!important; stroke-width:1.6!important; fill:none!important; background:none!important; filter:none!important; }
 @media(max-width:650px) { body.theme-app .maison-app .services-directory .service-card-neutral { padding:12px!important; } body.theme-app .maison-app .services-directory .service-card-neutral .service-card-edit { min-height:44px!important; } }
+
+/* Typography hierarchy: service name, tariff, then supporting metadata. */
+body.theme-app .maison-app .services-directory .service-card-neutral header h3 {
+ font-size:16px!important; font-weight:700!important; line-height:1.5!important;
+ color:var(--services-type-strong,#403732)!important; overflow-wrap:anywhere;
+}
+body.theme-app .maison-app .services-directory .service-card-neutral .service-card-price { flex-direction:column; align-items:flex-start!important; gap:3px!important; }
+body.theme-app .maison-app .services-directory .service-card-neutral .service-card-price strong {
+ display:flex!important; align-items:baseline; flex-wrap:wrap; gap:5px;
+ font-size:20px!important; font-weight:650!important; line-height:1.35!important;
+ font-variant-numeric:tabular-nums; color:var(--services-type-strong,#403732)!important;
+}
+body.theme-app .maison-app .services-directory .service-card-neutral .service-card-price strong small { font-size:11px!important; font-weight:400!important; }
+body.theme-app .maison-app .services-directory .service-card-neutral :is(header small,.service-card-price > small,.service-card-price strong small,.service-card-duration) {
+ color:var(--services-type-muted,#756861)!important; opacity:1!important; font-weight:400!important;
+}
+body.theme-app .maison-app .services-directory .service-card-neutral .service-card-price > small { display:flex!important; align-items:center; gap:5px; }
+body.theme-app .maison-app .services-directory .members-table .members-identity strong { font-size:14px!important; font-weight:700!important; color:var(--services-type-strong,#403732)!important; }
+body.theme-app .maison-app .services-directory .members-table .service-table-price { font-size:15px!important; font-weight:650!important; font-variant-numeric:tabular-nums; color:var(--services-type-strong,#403732)!important; }
+:is(.dark,[data-theme="dark"]) .services-directory { --services-type-strong:#f2ebe6; --services-type-muted:#c4b8b0; }
 </style>
 {% endblock %}
 {% block content %}
