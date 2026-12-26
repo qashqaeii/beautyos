@@ -52,9 +52,9 @@ class BridalCaseForm(forms.ModelForm):
     agreed_price_toman = TomanAmountField(label="مبلغ توافقی (تومان)", min_value=0, max_value=2**63-1)
     class Meta:
         model = BridalCase
-        fields = ["customer", "lead", "package", "event_date", "ready_time", "consultation_date", "follow_up_on", "agreed_price_toman", "status", "notes"]
-        labels = {"customer":"مشتری", "lead":"متقاضی مرتبط (اختیاری)", "package":"پکیج عروس", "event_date":"تاریخ مراسم", "ready_time":"ساعت آماده بودن", "consultation_date":"تاریخ مشاوره", "follow_up_on":"تاریخ پیگیری بعدی", "status":"مرحله پرونده", "notes":"یادداشت و سلیقه عروس"}
-        widgets = {"event_date":JalaliDateWidget(attrs={"portal_target":"#bridal-editor"}), "consultation_date":JalaliDateWidget(attrs={"portal_target":"#bridal-editor"}), "follow_up_on":JalaliDateWidget(attrs={"portal_target":"#bridal-editor"}), "ready_time":forms.TimeInput(format="%H:%M", attrs={"type":"time"}), "notes":forms.Textarea(attrs={"rows":3})}
+        fields = ["customer", "lead", "package", "event_date", "ready_time", "consultation_date", "follow_up_on", "contract_reference", "contract_signed_on", "agreed_price_toman", "status", "notes"]
+        labels = {"customer":"مشتری", "lead":"متقاضی مرتبط (اختیاری)", "package":"پکیج عروس", "event_date":"تاریخ مراسم", "ready_time":"ساعت آماده بودن", "contract_reference":"شماره یا شناسه قرارداد", "contract_signed_on":"تاریخ امضای قرارداد", "consultation_date":"تاریخ مشاوره", "follow_up_on":"تاریخ پیگیری بعدی", "status":"مرحله پرونده", "notes":"یادداشت و سلیقه عروس"}
+        widgets = {"event_date":JalaliDateWidget(attrs={"portal_target":"#bridal-editor"}), "consultation_date":JalaliDateWidget(attrs={"portal_target":"#bridal-editor"}), "follow_up_on":JalaliDateWidget(attrs={"portal_target":"#bridal-editor"}), "contract_signed_on":JalaliDateWidget(attrs={"portal_target":"#bridal-editor"}), "ready_time":forms.TimeInput(format="%H:%M", attrs={"type":"time"}), "notes":forms.Textarea(attrs={"rows":3})}
 
     def __init__(self, *args, salon, **kwargs):
         super().__init__(*args, **kwargs)
