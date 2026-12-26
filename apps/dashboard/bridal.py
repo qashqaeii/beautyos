@@ -2,7 +2,7 @@ from django import forms
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
-from django.db.models import Q, F, Value, Count
+from django.db.models import Q, F, Value, Count, Sum
 from django.db.models.functions import Replace
 from apps.core.utils.dates import jalali_month_bounds
 from django.shortcuts import get_object_or_404, redirect, render
@@ -14,6 +14,7 @@ from apps.core.fields import TomanAmountField
 from apps.core.widgets import JalaliDateWidget
 from apps.customers.models import Customer
 from apps.dashboard.models import BridalCase, BridalPackage, ReceptionLead
+from apps.finance.models import Payment
 from apps.salons.decorators import salon_required
 from apps.salons.models import SalonMembership
 from apps.salons.permissions import require_role
@@ -170,5 +171,7 @@ def workspace(request):
         cases = cases.filter(status=state)
     if tab=="calendar":
         cases = cases.filter(event_date__gte=timezone.localdate()).exclude(status=BridalCase.Status.CANCELLED)
+    if tab != "packages":
+        cases = cases.annotate(received_toman=Sum("receipts__paid_amount_toman", filter=Q(receipts__status__in=[Payment.Status.PAID, Payment.Status.PARTIAL]), default=0))
     page = Paginator(packages if tab=="packages" else cases,12).get_page(request.GET.get("page"))
     return render(request,"dashboard/bridal.html",{"tab":tab,"page":page,"q":q,"state":state,"statuses":BridalCase.Status.choices,"form":form,"editor":editor,"obj":obj,"stats":stats,"display":display,"has_packages":has_packages,"has_cases":has_cases,"has_customers":has_customers})
