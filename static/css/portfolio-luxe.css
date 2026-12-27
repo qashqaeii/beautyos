@@ -218,3 +218,8 @@
   background:var(--color-surface-elevated,#fff)!important;
   color:var(--color-text-primary,#51443f)!important;
 }
+
+/* Standalone primary action after removing the portfolio page header. */
+.pf-luxe > .pf-page-action{display:flex;justify-content:flex-start;align-items:center;min-height:40px;margin:0;padding:0;background:transparent;border:0;box-shadow:none}
+.pf-luxe > .pf-page-action > .btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 14px;box-shadow:none}
+.pf-luxe > .pf-page-action > .btn-primary svg{width:16px;height:16px;stroke-width:1.6}
