@@ -84,6 +84,21 @@ body.theme-app .maison-app .finance-page--cash .finance-cash-kpis .finance-stat-
 #cash-method-summary > div > strong {display:inline-flex;align-items:baseline;gap:4px;font-size:14px;font-weight:700;line-height:1.5;color:#51443f;font-variant-numeric:tabular-nums;white-space:nowrap;}
 #cash-method-summary > div > strong small {font-size:10px;font-weight:400;color:#756b66;}
 @media(max-width:760px){#cash-method-summary > div {flex:1 1 45%;flex-wrap:wrap;}#cash-method-summary > div.finance-method-net {flex:1 1 45%;}#cash-method-summary > div:nth-child(odd){border-inline-start:0;}#cash-method-summary > div:nth-child(n+3){border-top:1px solid #e5e2df;}}
+
+#cash-quick-actions {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px;align-items:stretch;}
+#cash-quick-actions .cash-action-card {display:flex;min-width:0;padding:10px 13px;box-sizing:border-box;background:#FFFFFF!important;border:1px solid #e5e2df!important;border-radius:10px;box-shadow:none!important;}
+#cash-quick-actions .cash-action-content {display:flex;flex-direction:column;gap:4px;width:100%;min-width:0;}
+#cash-quick-actions h2 {display:flex;align-items:center;gap:7px;font-size:13px;font-weight:650;line-height:1.5;margin:0;color:#51443f;}
+#cash-quick-actions svg {width:18px!important;height:18px!important;flex:none;stroke:currentColor!important;stroke-width:1.6!important;fill:none!important;color:#756b66!important;background:none!important;filter:none!important;padding:0!important;}
+#cash-quick-actions p {font-size:11px;line-height:1.5;margin:0;color:#756b66;}
+#cash-quick-actions strong {font-size:15px;font-weight:700;line-height:1.5;color:#51443f;}
+#cash-quick-actions .finance-close-status {display:inline-flex;align-items:center;gap:5px;background:none!important;border:0!important;padding:0!important;color:#756b66!important;}
+#cash-quick-actions .finance-close-status::before {content:"";width:6px;height:6px;border-radius:50%;background:#b69b78;}
+#cash-quick-actions .finance-close-status.is-closed::before {background:#52765d;}
+#cash-quick-actions .cash-action-content > a {display:flex!important;align-items:center;justify-content:space-between;gap:6px;min-height:30px;margin-top:auto;padding:5px 0 0!important;border:0!important;border-top:1px solid #e5e2df!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#51443f!important;font-size:11px;font-weight:600;text-decoration:none;}
+#cash-quick-actions .cash-action-content > a:hover {color:#756b66!important;}
+#cash-quick-actions .cash-action-content > a:focus-visible {outline:2px solid #a58b80;outline-offset:2px;}
+#cash-quick-actions .cash-action-content > a svg {width:14px!important;height:14px!important;}
 </style>
 
 {% if tab == 'debts' %}<style>
@@ -252,10 +267,10 @@ body.theme-app .maison-app.luna-finance-shell .finance-page--debts .debt-filter>
       {% for method in dashboard.methods %}<div><span>{{ method.name }}</span><strong><bdi>{{ method.amount|fa_money }}</bdi> <small>تومان</small></strong></div>{% endfor %}
       <div class="finance-method-net"><span>خالص دریافتی پس از استرداد</span><strong><bdi>{{ dashboard.net_received|fa_money }}</bdi> <small>تومان</small></strong></div>
     </section>
-    <div class="finance-cash-tools">
-      <article class="fin-panel finance-cash-tool"><span class="finance-cash-tool-art"><i data-lucide="receipt-text" aria-hidden="true"></i></span><div><h2>فاکتور خدمات</h2><p class="fin-muted">خدمات انجام‌شده و دریافت‌های مرتبط</p><strong>{{ cash_invoice_total|fa_money }} تومان</strong><a href="{% url 'finance:invoices' %}">مشاهده فاکتورها</a></div></article>
-      {% if can_payment_create %}<article class="fin-panel finance-cash-tool"><span class="finance-cash-tool-art"><i data-lucide="boxes" aria-hidden="true"></i></span><div><h2>فروش محصولات</h2><p class="fin-muted">خالص فروش محصولات در بازه</p><strong>{{ dashboard.product_revenue|fa_money }} تومان</strong><a href="{% url 'finance:product_sales' %}">ثبت فروش محصول</a></div></article>
-      <article class="fin-panel finance-cash-tool"><span class="finance-cash-tool-art"><i data-lucide="lock" aria-hidden="true"></i></span><div><h2>کنترل روزانه صندوق</h2><p class="fin-muted">{% if cash_close_record %}<span class="finance-close-status is-closed">ثبت پایان روز انجام شده</span>{% else %}<span class="finance-close-status">پایان روز ثبت نشده</span>{% endif %}</p><a class="btn-primary" href="{% url 'finance:cash_close' %}?day={{ selected_day|date:'Y-m-d' }}">{% if cash_close_record %}مشاهده صورت‌وضعیت{% else %}بستن صندوق روز{% endif %}</a></div></article>{% endif %}
+    <div id="cash-quick-actions" data-bo-icon-style="line">
+      <article class="cash-action-card"><div class="cash-action-content"><h2><i data-lucide="receipt-text" aria-hidden="true"></i>فاکتور خدمات</h2><p class="fin-muted">خدمات انجام‌شده و دریافت‌های مرتبط</p><strong>{{ cash_invoice_total|fa_money }} تومان</strong><a href="{% url 'finance:invoices' %}">مشاهده فاکتورها<i data-lucide="arrow-left" aria-hidden="true"></i></a></div></article>
+      {% if can_payment_create %}<article class="cash-action-card"><div class="cash-action-content"><h2><i data-lucide="boxes" aria-hidden="true"></i>فروش محصولات</h2><p class="fin-muted">خالص فروش محصولات در بازه</p><strong>{{ dashboard.product_revenue|fa_money }} تومان</strong><a href="{% url 'finance:product_sales' %}">ثبت فروش محصول<i data-lucide="arrow-left" aria-hidden="true"></i></a></div></article>
+      <article class="cash-action-card"><div class="cash-action-content"><h2><i data-lucide="lock" aria-hidden="true"></i>کنترل روزانه صندوق</h2><p class="fin-muted">{% if cash_close_record %}<span class="finance-close-status is-closed">ثبت پایان روز انجام شده</span>{% else %}<span class="finance-close-status">پایان روز ثبت نشده</span>{% endif %}</p><a class="cash-action-link" href="{% url 'finance:cash_close' %}?day={{ selected_day|date:'Y-m-d' }}">{% if cash_close_record %}مشاهده صورت‌وضعیت{% else %}بستن صندوق روز{% endif %}<i data-lucide="arrow-left" aria-hidden="true"></i></a></div></article>{% endif %}
     </div>
     {% endif %}
 
