@@ -69,6 +69,14 @@
 .checkout-workspace--search .checkout-workspace__recent svg{width:16px!important;height:16px!important;stroke-width:1.6!important;stroke:currentColor!important;fill:none!important;color:#756b66!important;background:none!important;filter:none!important;}
 .checkout-workspace--search .checkout-workspace__recent svg>*{opacity:1!important;visibility:visible!important;}
 .checkout-workspace--search .checkout-workspace__recent .checkout-workspace__sidebar-empty{background:#fff!important;color:#756b66!important;font-size:12px;}
+
+#checkout-neutral-paging{display:flex!important;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px!important;margin:8px 0 0!important;padding:0!important;background:none!important;border:0!important;}
+#checkout-neutral-paging a{display:inline-flex!important;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;height:32px!important;min-height:32px!important;padding:0 10px!important;border:1px solid #e5e2df!important;border-radius:8px!important;background:#fff!important;color:#51443f!important;font-size:12px!important;box-shadow:none!important;text-decoration:none;}
+#checkout-neutral-paging a:hover{background:#f0eeec!important;}
+#checkout-neutral-paging a:focus-visible{outline:2px solid #98766f;outline-offset:2px;}
+#checkout-neutral-paging>span{display:inline-flex;align-items:center;min-height:32px;font-size:12px!important;color:#756b66!important;background:none!important;border:0!important;padding:0 4px!important;white-space:nowrap;}
+#checkout-neutral-paging svg{width:16px!important;height:16px!important;stroke-width:1.6!important;stroke:currentColor!important;fill:none!important;color:#756b66!important;background:none!important;filter:none!important;}
+#checkout-neutral-paging svg>*{opacity:1!important;visibility:visible!important;}
 </style>
   <form id="checkout-neutral-search" data-bo-icon-style="line" action="{% url 'finance:checkout_customers' %}" method="get" role="search">
     <label for="checkout-search" class="sr-only">نام یا شماره موبایل مشتری</label>
@@ -97,7 +105,8 @@
         </div>
       {% endfor %}
       </div>
-      <nav class="checkout-workspace__paging" aria-label="صفحه‌بندی مشتریان">
+      {% if customers_page.has_other_pages %}
+      <nav id="checkout-neutral-paging" class="checkout-workspace__paging" data-bo-icon-style="line" aria-label="صفحه‌بندی مشتریان">
         {% if customers_page.has_previous %}
           <a href="?q={{ q|urlencode }}&amp;page={{ customers_page.previous_page_number|unlocalize }}"><i data-lucide="chevron-right" aria-hidden="true"></i> قبلی</a>
         {% endif %}
@@ -106,6 +115,7 @@
           <a href="?q={{ q|urlencode }}&amp;page={{ customers_page.next_page_number|unlocalize }}">بعدی <i data-lucide="chevron-left" aria-hidden="true"></i></a>
         {% endif %}
       </nav>
+      {% endif %}
       <div class="checkout-workspace__gratitude checkout-workspace__gratitude--compact"><i data-lucide="flower-2" aria-hidden="true"></i><p>از اعتماد شما سپاسگزاریم؛ زیبایی شما افتخار ماست.</p></div>
     </section>
     {% include "finance/partials/checkout_sidebar.html" with neutral_checkout_today=True %}
