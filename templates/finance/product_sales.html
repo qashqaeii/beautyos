@@ -7,11 +7,23 @@
 {% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/retail-search.css' %}?v=1"><link rel="stylesheet" href="{% static 'css/finance-premium-header.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">{% endblock %}
 {% block content %}
 <div class="finance-page retail-workspace" dir="rtl">
-  <header class="finance-page__header finance-page__header--premium retail-hero">
-    <div class="luna-finance-hero-art" aria-hidden="true"><img src="{% static 'images/finance-hero-approved.webp' %}" alt=""></div>
-    <div class="finance-page__headline"><span class="finance-page__head-icon"><i data-lucide="boxes" aria-hidden="true"></i></span><div><h1 class="finance-page__title">فروش محصولات</h1><p class="luna-finance-subtitle">مدیریت فروش و گردش محصولات سالن</p></div></div>
-    <button type="button" class="btn-primary retail-create" data-retail-open><i data-lucide="plus" aria-hidden="true"></i>ثبت فروش جدید</button>
+  <header id="retail-simple-header" data-bo-icon-style="line" style="background:#FFFFFF!important;background-image:none!important;">
+    <div class="retail-simple-copy"><h1>فروش محصولات</h1><p>مدیریت فروش و گردش محصولات سالن</p></div>
+    <button type="button" class="retail-simple-create" data-retail-open><i data-lucide="plus" aria-hidden="true"></i>ثبت فروش جدید</button>
   </header>
+  <style>
+#retail-simple-header{display:flex;align-items:center;justify-content:space-between;gap:8px;box-sizing:border-box;min-height:78px;padding:12px 16px;border:1px solid #e5e2df!important;border-radius:10px!important;background:#fff!important;background-image:none!important;box-shadow:none!important;}
+#retail-simple-header::before,#retail-simple-header::after{content:none!important;display:none!important;background:none!important;}
+#retail-simple-header h1{margin:0;font-size:19px!important;font-weight:700;line-height:1.5;color:#51443f;}
+#retail-simple-header p{margin:2px 0 0;font-size:12px;color:#756b66;line-height:1.5;}
+#retail-simple-header .retail-simple-create{display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;height:38px;min-height:38px;padding:0 12px;border:1px solid #98766f;border-radius:8px;background:#98766f!important;background-image:none!important;color:#fff!important;box-shadow:none!important;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;}
+#retail-simple-header .retail-simple-create:hover{background:#896961!important;}
+#retail-simple-header .retail-simple-create:focus-visible{outline:2px solid #a58b80;outline-offset:2px;}
+#retail-simple-header svg{width:16px!important;height:16px!important;stroke-width:1.6!important;stroke:currentColor!important;fill:none!important;}
+#retail-simple-header svg>*{opacity:1!important;visibility:visible!important;}
+@media(max-width:600px){#retail-simple-header{flex-wrap:wrap;padding:12px;}}
+@media print{#retail-simple-header .retail-simple-create{display:none!important;}}
+</style>
   {% if can_report %}
   {% include "finance/partials/workspace_tabs.html" with tab="cash" %}
   <section class="retail-kpis" aria-label="خلاصه فروش‌های بدون مرجوعی در بازه انتخابی">
