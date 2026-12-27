@@ -15,6 +15,15 @@
 .finance-simple-header__headline,.finance-simple-header__copy{min-width:0;}
 .finance-simple-header__title{margin:0;font-size:19px;font-weight:700;line-height:1.5;color:var(--color-text-primary,#51443f);}
 .finance-simple-header__subtitle{margin:3px 0 0;font-size:12px;line-height:1.6;color:var(--color-text-secondary,#75635b);}
+
+body.theme-app .maison-app .finance-page .finance-neutral-range{display:flex!important;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;}
+body.theme-app .maison-app .finance-page .finance-neutral-range .finance-page__range-pills{display:flex!important;flex-wrap:nowrap!important;gap:0!important;max-width:100%;min-width:0;overflow-x:auto;box-sizing:border-box;height:40px;padding:0!important;background:#f5f4f3!important;border:1px solid #e5e2df!important;border-radius:8px!important;}
+body.theme-app .maison-app .finance-page .finance-neutral-range .finance-page__range-pill{display:inline-flex!important;align-items:center;justify-content:center;flex:1 0 auto;box-sizing:border-box;height:38px!important;min-height:38px!important;padding:0 12px!important;border:1px solid transparent!important;border-radius:6px!important;background:transparent!important;color:var(--color-text-secondary,#75635b)!important;box-shadow:none!important;white-space:nowrap;}
+body.theme-app .maison-app .finance-page .finance-neutral-range .finance-page__range-pill.is-active{background:#fff!important;border-color:#e2dedb!important;color:var(--color-text-primary,#51443f)!important;font-weight:650!important;}
+body.theme-app .maison-app .finance-page .finance-neutral-range .finance-page__range-pill:hover{background:#ebe8e5!important;}
+body.theme-app .maison-app .finance-page .finance-neutral-range .finance-page__range-pill:focus-visible{outline:2px solid #96766c;outline-offset:-2px;}
+body.theme-app .maison-app .finance-page .finance-neutral-range .jalali-date__inline-trigger{box-sizing:border-box;height:40px!important;min-height:40px!important;background:#fff!important;border:1px solid #e5e2df!important;border-radius:8px!important;box-shadow:none!important;}
+body.theme-app .maison-app .finance-page .finance-neutral-range .jalali-date__inline-trigger svg{width:18px!important;height:18px!important;stroke:currentColor!important;stroke-width:1.6!important;fill:none!important;background:none!important;filter:none!important;}
 </style>
 
 {% if tab == 'debts' %}<style>
@@ -141,12 +150,12 @@ body.theme-app .maison-app.luna-finance-shell .finance-page--debts .debt-filter>
     </div>
   </section>
   {% elif tab != 'debts' %}
-  <section class="finance-page__range-bar" aria-label="بازه گزارش">
+  <section class="finance-page__range-bar finance-neutral-range" data-bo-icon-style="line" aria-label="بازه گزارش">
     <div class="finance-page__range-pills" role="group" aria-label="بازه زمانی">
       <a href="{% url 'finance:overview' %}?tab={{ tab }}&amp;range=today" class="finance-page__range-pill {% if range_key == 'today' %}is-active{% endif %}" {% if range_key == 'today' %}aria-current="true"{% endif %}>امروز</a>
       {% if tab != 'commissions' %}
-      <a href="{% url 'finance:overview' %}?tab={{ tab }}&amp;range=yesterday" class="finance-page__range-pill {% if range_key == 'yesterday' %}is-active{% endif %}">دیروز</a>
-      <a href="{% url 'finance:overview' %}?tab={{ tab }}&amp;range=week" class="finance-page__range-pill {% if range_key == 'week' %}is-active{% endif %}">این هفته</a>
+      <a href="{% url 'finance:overview' %}?tab={{ tab }}&amp;range=yesterday" class="finance-page__range-pill {% if range_key == 'yesterday' %}is-active{% endif %}" {% if range_key == 'yesterday' %}aria-current="true"{% endif %}>دیروز</a>
+      <a href="{% url 'finance:overview' %}?tab={{ tab }}&amp;range=week" class="finance-page__range-pill {% if range_key == 'week' %}is-active{% endif %}" {% if range_key == 'week' %}aria-current="true"{% endif %}>این هفته</a>
       <a href="{% url 'finance:overview' %}?tab={{ tab }}&amp;range=month" class="finance-page__range-pill {% if range_key == 'month' %}is-active{% endif %}" {% if range_key == 'month' %}aria-current="true"{% endif %}>ماه جاری</a>
       <a href="{% url 'finance:overview' %}?tab={{ tab }}&amp;range=quarter" class="finance-page__range-pill {% if range_key == 'quarter' %}is-active{% endif %}" {% if range_key == 'quarter' %}aria-current="true"{% endif %}>سه ماه گذشته</a>
       {% endif %}
