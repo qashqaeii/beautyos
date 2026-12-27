@@ -75,6 +75,15 @@ body.theme-app .maison-app .finance-page--cash .finance-cash-kpis .finance-stat-
 body.theme-app .maison-app .finance-page--cash .finance-cash-kpis .finance-stat-card__label .luna-finance-stat-icon svg {width:16px!important;height:16px!important;}
 body.theme-app .maison-app .finance-page--cash .finance-cash-kpis .finance-stat-card__value {display:flex!important;align-items:baseline!important;justify-content:flex-start!important;flex-wrap:wrap;gap:4px!important;width:auto!important;}
 body.theme-app .maison-app .finance-page--cash .finance-cash-kpis .finance-stat-card__value > :is(bdi,.finance-stat-card__unit) {margin:0!important;padding:0!important;}
+
+#cash-method-summary {display:flex!important;flex-wrap:wrap;align-items:stretch;box-sizing:border-box;min-height:44px!important;padding:0!important;gap:0!important;background:#fff!important;border:1px solid #e5e2df!important;border-radius:9px!important;box-shadow:none!important;}
+#cash-method-summary > div {display:flex;flex:1 1 0;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:42px;box-sizing:border-box;padding:6px 10px;background:transparent!important;}
+#cash-method-summary > div + div {border-inline-start:1px solid #e5e2df;}
+#cash-method-summary > div.finance-method-net {flex:1.6 1 0;}
+#cash-method-summary > div > span {font-size:11px;line-height:1.5;color:#756b66;}
+#cash-method-summary > div > strong {display:inline-flex;align-items:baseline;gap:4px;font-size:14px;font-weight:700;line-height:1.5;color:#51443f;font-variant-numeric:tabular-nums;white-space:nowrap;}
+#cash-method-summary > div > strong small {font-size:10px;font-weight:400;color:#756b66;}
+@media(max-width:760px){#cash-method-summary > div {flex:1 1 45%;flex-wrap:wrap;}#cash-method-summary > div.finance-method-net {flex:1 1 45%;}#cash-method-summary > div:nth-child(odd){border-inline-start:0;}#cash-method-summary > div:nth-child(n+3){border-top:1px solid #e5e2df;}}
 </style>
 
 {% if tab == 'debts' %}<style>
@@ -239,7 +248,7 @@ body.theme-app .maison-app.luna-finance-shell .finance-page--debts .debt-filter>
       <article class="finance-stat-card" style="background:#FFFFFF!important;background-image:none!important;"><p class="finance-stat-card__label"><span class="luna-finance-stat-icon"><i data-lucide="users-round" aria-hidden="true"></i></span>مطالبات باز</p><p class="finance-stat-card__value"><bdi>{{ dashboard.receivable_total|fa_money }}</bdi> <span class="finance-stat-card__unit">تومان</span></p><p class="finance-stat-card__hint">مانده خدمات انجام‌شده</p></article>
       <article class="finance-stat-card finance-stat-card--warning" style="background:#FFFFFF!important;background-image:none!important;"><p class="finance-stat-card__label"><span class="luna-finance-stat-icon"><i data-lucide="arrow-down-to-line" aria-hidden="true"></i></span>بدهی باز سالن</p><p class="finance-stat-card__value"><bdi>{{ dashboard.debt_total|fa_money }}</bdi> <span class="finance-stat-card__unit">تومان</span></p><p class="finance-stat-card__hint">مانده فعلی بدهی‌ها</p></article>
     </div>
-    <section class="finance-method-strip" aria-label="تفکیک دریافتی ثبت‌شده">
+    <section id="cash-method-summary" class="cash-method-summary" aria-label="تفکیک دریافتی ثبت‌شده" style="background:#FFFFFF!important;background-image:none!important;">
       {% for method in dashboard.methods %}<div><span>{{ method.name }}</span><strong><bdi>{{ method.amount|fa_money }}</bdi> <small>تومان</small></strong></div>{% endfor %}
       <div class="finance-method-net"><span>خالص دریافتی پس از استرداد</span><strong><bdi>{{ dashboard.net_received|fa_money }}</bdi> <small>تومان</small></strong></div>
     </section>
