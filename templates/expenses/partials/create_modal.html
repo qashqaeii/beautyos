@@ -1,8 +1,15 @@
 {% if expense_form %}
+<style>
+.luna-modal--expense[data-bo-icon-style="line"] :is(.luna-modal-emblem,.jalali-date__inline-trigger){background-image:none!important;}
+.luna-modal--expense[data-bo-icon-style="line"] .luna-modal-emblem{background:transparent!important;color:#756b66!important;box-shadow:none!important;}
+.luna-modal--expense[data-bo-icon-style="line"] :is(.luna-modal-emblem,.jalali-date, .luna-service-field-card) svg{width:16px!important;height:16px!important;stroke-width:1.6!important;stroke:currentColor!important;fill:none!important;color:#756b66!important;background:none!important;filter:none!important;}
+.luna-modal--expense[data-bo-icon-style="line"] :is(.luna-modal-emblem,.jalali-date,.luna-service-field-card) svg>*{opacity:1!important;visibility:visible!important;}
+</style>
+
 <template x-teleport="body">
   <div class="inventory-create-modal-root luna-modal-root" x-cloak x-show="expenseOpen" x-transition.opacity role="presentation">
     <button type="button" class="inventory-create-modal__backdrop" tabindex="-1" aria-label="بستن" @click="expenseOpen = false; $dispatch('beautyos-close-create-modal')"></button>
-    <div class="inventory-create-modal inventory-create-modal--wide luna-modal luna-modal--expense" role="dialog" aria-modal="true" aria-labelledby="expense-modal-title" aria-describedby="expense-modal-description" @click.stop>
+    <div class="inventory-create-modal inventory-create-modal--wide luna-modal luna-modal--expense" data-bo-icon-style="line" role="dialog" aria-modal="true" aria-labelledby="expense-modal-title" aria-describedby="expense-modal-description" @click.stop>
       <header class="inventory-create-modal__head">
         <div class="luna-modal-heading">
           <span class="luna-modal-emblem" aria-hidden="true"><i data-lucide="receipt"></i></span>
