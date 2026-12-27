@@ -138,6 +138,18 @@
 #cash-simple-header svg>*{opacity:1!important;visibility:visible!important;}
 @media(max-width:600px){#cash-simple-header{flex-wrap:wrap;padding:12px;}#cash-simple-header h1{font-size:16px;}}
 @media print{#cash-simple-header .cash-simple-return{display:none!important;}}
+
+@media print {
+  @page { margin: 15mm; }
+  body:has(#cash-close-print-report) *:not(#cash-close-print-report):not(#cash-close-print-report *):not(:has(#cash-close-print-report)){display:none!important;}
+  html:has(#cash-close-print-report),body:has(#cash-close-print-report),body:has(#cash-close-print-report) *:has(#cash-close-print-report){display:block!important;position:static!important;inset:auto!important;width:auto!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;margin:0!important;padding:0!important;background:#fff!important;background-image:none!important;box-shadow:none!important;transform:none!important;border:0!important;}
+  #cash-close-print-report{display:block!important;position:static!important;width:100%!important;box-sizing:border-box;height:auto!important;max-height:none!important;overflow:visible!important;margin:0!important;padding:12px!important;background:#fff!important;background-image:none!important;color:#222!important;border:1px solid #ddd!important;box-shadow:none!important;direction:rtl;}
+  #cash-close-print-report .cash-print-button{display:none!important;}
+  #cash-close-print-report .fin-panel-head{display:flex!important;justify-content:space-between;align-items:center;}
+  #cash-close-print-report .fin-line{display:flex!important;justify-content:space-between;break-inside:avoid;}
+  #cash-close-print-report .fin-received-total{background:#fff!important;border:1px solid #ddd!important;break-inside:avoid;}
+  #cash-close-print-report :is(h2,p,span,bdi,small,strong){color:#222!important;}
+}
 </style>
 <section class="cash-close-summary"><div id="cash-close-neutral-kpis" class="cash-close-metrics" data-bo-icon-style="line">
 <div class="cash-close-metric"><div class="cash-close-kpi-copy"><span class="cash-close-kpi-label"><i data-lucide="wallet" aria-hidden="true"></i>خالص دریافتی نقدی</span><strong><bdi>{{ totals.cash|fa_money }}</bdi><small>تومان</small></strong></div></div>
@@ -149,7 +161,7 @@
   {% if invalid_day %}<p role="alert" class="luna-modal-errors">تاریخ معتبر نیست.</p>{% endif %}
   {% if form.errors %}<div class="luna-modal-errors" role="alert">{{ form.errors }}</div>{% endif %}
   {% if close %}
-  <section class="fin-panel cash-close-result">
+  <section id="cash-close-print-report" class="fin-panel cash-close-result">
     <header class="fin-panel-head"><h2><i data-lucide="lock" aria-hidden="true"></i>صندوق بسته شده</h2><span>{{ close.created_at|fa_jalali_datetime }}</span><button type="button" class="btn-secondary cash-print-button" onclick="window.print()">چاپ گزارش پایان روز</button></header>
     <div class="fin-line"><span>موجودی آغاز روز</span><bdi>{{ close.opening_toman|fa_money }} تومان</bdi></div>
     <div class="fin-line"><span>دریافتی نقدی هنگام بستن</span><bdi>{{ close.cash_received_toman|fa_money }} تومان</bdi></div>
