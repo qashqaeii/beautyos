@@ -1,4 +1,12 @@
-  <nav class="finance-page__tabs finance-phase2-tabs" aria-label="بخش‌های مالی">
+<style>
+body.theme-app .maison-app .finance-phase2-tabs[data-bo-icon-style="line"] .finance-page__tab svg {
+ width:19px!important;height:19px!important;flex:0 0 19px;
+ color:inherit!important;stroke:currentColor!important;stroke-width:1.6!important;
+ fill:none!important;background:none!important;filter:none!important;padding:0!important;
+}
+body.theme-app .maison-app .finance-phase2-tabs[data-bo-icon-style="line"] .finance-page__tab svg > * {opacity:1!important;visibility:visible!important;}
+</style>
+  <nav data-bo-icon-style="line" class="finance-page__tabs finance-phase2-tabs" aria-label="بخش‌های مالی">
     <a href="{% url 'finance:overview' %}?tab=income" class="finance-page__tab {% if tab == 'income' %}is-active{% endif %}" {% if tab == 'income' %}aria-current="page"{% endif %}><i data-lucide="layout-dashboard" aria-hidden="true"></i><span>نمای کلی</span></a>
     <a href="{% url 'finance:overview' %}?tab=cash" class="finance-page__tab {% if tab == 'cash' %}is-active{% endif %}" {% if tab == 'cash' %}aria-current="page"{% endif %}><i data-lucide="wallet" aria-hidden="true"></i><span>صندوق</span></a>
     <a href="{% url 'finance:overview' %}?tab=receipts" class="finance-page__tab {% if tab == 'receipts' %}is-active{% endif %}" {% if tab == 'receipts' %}aria-current="page"{% endif %}><i data-lucide="receipt-text" aria-hidden="true"></i><span>فاکتورها و رسیدها</span></a>
