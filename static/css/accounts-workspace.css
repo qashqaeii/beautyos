@@ -43,3 +43,27 @@ body .maison-app .accounts-modal select.input-field,body .maison-app .accounts-f
 /* Keep native select text centered regardless of the finance suite defaults. */
 html body dialog.accounts-modal select.input-field,html body .finance-page--accounts .accounts-filter select.input-field{height:38px!important;min-height:38px!important;max-height:38px!important;box-sizing:border-box!important;padding:0 12px 0 26px!important;line-height:normal!important;font-size:13px!important;display:block!important;appearance:auto!important;text-align:right;direction:rtl;background-image:none!important;overflow:visible!important}
 html body dialog.accounts-modal>form>footer .btn-primary{width:auto!important;flex:0 0 auto!important;min-width:105px}dialog.accounts-modal>form{flex:1 1 auto;min-height:0}dialog.accounts-modal .accounts-modal-body{flex:1 1 auto;min-height:0}dialog.accounts-modal footer{flex:0 0 auto}.accounts-default-heading{display:flex;align-items:center;gap:10px}.accounts-default-heading>svg{width:36px;height:36px;flex:none}.accounts-default-heading p{margin:2px 0 0;font-size:11px;color:#857771}.accounts-default-fields{grid-template-columns:minmax(0,1fr);gap:12px}.accounts-default-fields label .accounts-method-label{display:flex;align-items:center;gap:6px;margin-bottom:5px}.accounts-method-label svg{width:23px;height:23px}.accounts-default-fields label small{display:block;color:#857771;font-weight:400;margin-top:4px}.accounts-new-from-default{justify-self:start}.accounts-default-fields select:disabled{opacity:.65}.accounts-modal .accounts-doc-table td{vertical-align:middle}.accounts-modal .accounts-doc-table td small{line-height:1.5}
+
+/* Neutral Minimal: all account dialogs, including management and allocation. */
+html body dialog.accounts-modal{background:#fff!important;color:#51443f!important;border:1px solid #e5e2df!important;border-radius:10px!important;}
+html body dialog.accounts-modal>header,html body dialog.accounts-modal>form,html body dialog.accounts-modal .accounts-modal-body,html body dialog.accounts-modal footer{background:#fff!important;color:#51443f!important;}
+html body dialog.accounts-modal>header{padding:12px 16px!important;border-bottom:1px solid #e5e2df!important;}
+html body dialog.accounts-modal>header h2{font-size:16px!important;font-weight:700;gap:8px;}
+html body dialog.accounts-modal svg.lucide{width:16px!important;height:16px!important;min-width:16px;flex:none;stroke-width:1.6!important;stroke:currentColor!important;fill:none!important;color:#756b66!important;background:none!important;filter:none!important;box-shadow:none!important;}
+html body dialog.accounts-modal svg.lucide>*{opacity:1!important;visibility:visible!important;}
+html body dialog.accounts-modal .accounts-modal-body{gap:8px!important;padding:12px 16px!important;}
+html body dialog.accounts-modal .accounts-modal-body label{font-size:12px!important;color:#51443f!important;}
+html body dialog.accounts-modal :is(.input-field,.jalali-date__control,.jalali-date__display,.jalali-date__calendar-btn,.jalali-date__inline-trigger,.toman-amount__control,.toman-amount__display){height:40px!important;min-height:40px!important;box-sizing:border-box;border-radius:8px!important;background-color:#fff!important;border-color:#e5e2df!important;color:#51443f!important;box-shadow:none!important;}
+html body dialog.accounts-modal select.input-field{max-height:40px!important;}
+html body dialog.accounts-modal :is(.jalali-date__calendar-btn,.jalali-date__inline-trigger){background-image:none!important;}
+html body dialog.accounts-modal :is(.accounts-help,.accounts-preview){background:#f7f6f5!important;border:1px solid #e5e2df!important;border-radius:8px!important;padding:8px!important;font-size:12px!important;box-shadow:none!important;}
+html body dialog.accounts-modal .accounts-doc-table :is(th,td){border-color:#e5e2df!important;background:#fff!important;}
+html body dialog.accounts-modal .accounts-doc-table th{color:#756b66!important;font-weight:600;}
+html body dialog.accounts-modal footer{border-top:1px solid #e5e2df!important;padding:12px 16px!important;gap:8px!important;}
+html body dialog.accounts-modal footer button{min-height:38px!important;border-radius:8px!important;font-size:13px!important;box-shadow:none!important;}
+html body dialog.accounts-modal footer .btn-primary{background:#98766f!important;border-color:#98766f!important;color:#fff!important;}
+html body dialog.accounts-modal footer .btn-primary:hover:not(:disabled){background:#896961!important;}
+html body dialog.accounts-modal footer .btn-primary:disabled{background:#e5e2df!important;border-color:#e5e2df!important;color:#756b66!important;}
+html body dialog.accounts-modal :is(.btn-secondary,.debt-dialog-close){background:#fff!important;border-color:#e5e2df!important;color:#51443f!important;border-radius:8px!important;box-shadow:none!important;}
+html body dialog.accounts-modal .debt-dialog-close{width:34px!important;height:34px!important;}
+@media(max-width:480px){html body dialog.accounts-modal .accounts-form-grid{grid-template-columns:minmax(0,1fr)!important;}}
