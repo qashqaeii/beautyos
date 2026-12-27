@@ -1,5 +1,11 @@
 {% load format_tags l10n %}
-<dialog id="{{ dialog_kind }}-{{ target_id }}" class="bo-action-dialog bo-payment-dialog" data-fa-validation data-payment-balance="{{ balance|unlocalize }}" {% if retry_action == action and retry_id == target_id %}data-bo-auto-dialog{% endif %} aria-labelledby="{{ dialog_kind }}-title-{{ target_id }}">
+{% if action == "pay_debt" %}
+<style>
+.bo-payment-dialog[data-bo-icon-style="line"] .bo-payment-heading>svg,.bo-payment-dialog[data-bo-icon-style="line"] .debt-dialog-close svg{width:16px!important;height:16px!important;min-width:16px!important;stroke-width:1.6!important;stroke:currentColor!important;fill:none!important;color:#756b66!important;background:none!important;filter:none!important;box-shadow:none!important;}
+.bo-payment-dialog[data-bo-icon-style="line"] :is(.bo-payment-heading,.debt-dialog-close) svg>*{opacity:1!important;visibility:visible!important;}
+</style>
+{% endif %}
+<dialog id="{{ dialog_kind }}-{{ target_id }}" class="bo-action-dialog bo-payment-dialog" {% if action == "pay_debt" %}data-bo-icon-style="line"{% endif %} data-fa-validation data-payment-balance="{{ balance|unlocalize }}" {% if retry_action == action and retry_id == target_id %}data-bo-auto-dialog{% endif %} aria-labelledby="{{ dialog_kind }}-title-{{ target_id }}">
 <header><div class="bo-payment-heading"><i data-lucide="wallet" aria-hidden="true"></i><div><h2 id="{{ dialog_kind }}-title-{{ target_id }}">{% if action == 'pay_debt' %}پرداخت بدهی{% else %}تسویه پورسانت{% endif %}</h2><p>{{ person }}</p></div></div><button type="button" class="debt-dialog-close" onclick="this.closest('dialog').close()" aria-label="بستن"><i data-lucide="x" aria-hidden="true"></i></button></header>
 <div class="bo-payment-balance"><span>مانده فعلی</span><strong><bdi>{{ balance|fa_money }}</bdi> <small>تومان</small></strong></div>
 <form method="post" action="{% if payment_url %}{{ payment_url }}{% else %}{% url 'finance:overview' %}?tab=debts{% endif %}" data-payment-form {% if guest_request_key %}data-guest-commission-form{% endif %}>
