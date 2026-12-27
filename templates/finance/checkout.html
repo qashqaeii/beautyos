@@ -29,6 +29,29 @@
 #checkout-neutral-invoice-head .checkout-neutral-draft{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:6px;background:#f0eeec;color:#51443f;font-size:12px;font-weight:600;line-height:1.5;}
 #checkout-neutral-invoice-head .checkout-neutral-draft>span{width:6px;height:6px;border-radius:50%;background:#756b66;flex:none;}
 @media(max-width:480px){#checkout-neutral-invoice-head .checkout-neutral-invoice-brand{flex-basis:100%;}#checkout-neutral-invoice-head .checkout-neutral-invoice-meta{align-items:flex-start;}}
+
+#checkout-neutral-services{display:grid;gap:8px!important;min-width:0;background:#fff!important;}
+#checkout-neutral-services .checkout-workspace__section-heading{gap:8px!important;}
+#checkout-neutral-services h2{font-size:14px!important;font-weight:600;color:#51443f!important;}
+#checkout-neutral-services .checkout-workspace__section-heading p{font-size:12px!important;color:#756b66!important;}
+#checkout-neutral-services .checkout-workspace__count{background:#f0eeec!important;color:#756b66!important;border:0!important;border-radius:6px!important;font-size:12px!important;padding:4px 8px!important;}
+#checkout-neutral-services .checkout-workspace__table-wrap{overflow-x:auto;min-width:0;}
+#checkout-neutral-services .checkout-workspace__table{width:100%;min-width:480px;border:1px solid #e5e2df!important;border-radius:8px!important;background:#fff!important;font-size:13px!important;}
+#checkout-neutral-services .checkout-workspace__table :is(thead,tbody,tr,th,td){background:#fff!important;background-image:none!important;}
+#checkout-neutral-services th{font-size:12px!important;font-weight:600;color:#756b66!important;padding:10px 8px!important;border-bottom:1px solid #e5e2df!important;}
+#checkout-neutral-services td{font-size:13px!important;color:#51443f!important;padding:8px!important;height:auto!important;border-bottom:1px solid #e5e2df!important;}
+#checkout-neutral-services tbody tr:last-child td{border-bottom:0!important;}
+#checkout-neutral-services td strong{font-size:13px!important;font-weight:600;color:#51443f!important;}
+#checkout-neutral-services td small{font-size:12px!important;color:#756b66!important;}
+#checkout-neutral-services td bdi,#checkout-neutral-services td.checkout-workspace__due{font-size:14px!important;font-weight:700;color:#51443f!important;font-variant-numeric:tabular-nums;}
+#checkout-neutral-services .checkout-workspace__check input{accent-color:#98766f;}
+#checkout-neutral-services .checkout-workspace__table-row--empty td{padding:0!important;}
+#checkout-neutral-services .checkout-workspace__empty--table{min-height:0!important;height:auto!important;padding:14px 10px!important;gap:4px!important;background:#fff!important;}
+#checkout-neutral-services .checkout-workspace__empty--table strong{font-size:13px!important;font-weight:600;color:#51443f!important;}
+#checkout-neutral-services .checkout-workspace__empty--table span{font-size:12px!important;color:#756b66!important;max-width:none!important;}
+#checkout-neutral-services svg{width:16px!important;height:16px!important;stroke-width:1.6!important;stroke:currentColor!important;fill:none!important;color:#756b66!important;background:none!important;filter:none!important;}
+#checkout-neutral-services .checkout-workspace__empty--table svg{width:24px!important;height:24px!important;}
+#checkout-neutral-services svg>*{opacity:1!important;visibility:visible!important;}
 </style>
   <div class="checkout-workspace__layout">
     <form method="post" class="checkout-workspace__paper checkout-workspace__invoice"
@@ -64,7 +87,7 @@
         <div class="checkout-neutral-invoice-brand"><strong>{{ active_salon.name }}</strong><small>فاکتور خدمات زیبایی</small></div>
         <div class="checkout-neutral-invoice-meta"><span class="checkout-neutral-draft"><span aria-hidden="true"></span>پیش‌نویس فاکتور</span><small>شماره پس از ثبت ایجاد می‌شود</small></div>
       </div>
-      <section class="checkout-workspace__services" aria-labelledby="checkout-items-heading">
+      <section id="checkout-neutral-services" class="checkout-workspace__services" data-bo-icon-style="line" aria-labelledby="checkout-items-heading">
         <div class="checkout-workspace__section-heading">
           <div><h2 id="checkout-items-heading"><i data-lucide="scissors" aria-hidden="true"></i>خدمات قابل‌صدور</h2>
             <p>خدمات انجام‌شده را انتخاب کنید؛ بیعانه و تخفیف قبلی لحاظ شده است.</p></div>
