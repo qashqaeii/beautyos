@@ -1,14 +1,23 @@
 {% load format_tags %}
 {% if can_view_invoices %}
 <aside class="checkout-workspace__sidebar" aria-label="خلاصه فاکتورهای سالن">
-  <section class="checkout-workspace__sidebar-card">
+  {% if neutral_checkout_today %}
+  <section id="checkout-neutral-today" class="checkout-workspace__sidebar-card" data-bo-icon-style="line">
+    <h2><i data-lucide="chart-no-axes-column" aria-hidden="true"></i>فاکتورهای امروز</h2>
+    <div class="checkout-neutral-stats">
+      <div><small>تعداد مشتریان</small><strong>{{ today_customer_count|fa_num }}</strong></div>
+      <div><small>تعداد فاکتورها</small><strong>{{ today_invoice_count|fa_num }}</strong></div>
+    </div>
+    <div class="checkout-neutral-total"><span>جمع مبلغ فاکتورهای امروز</span><strong><bdi>{{ today_gross_toman|fa_money }}</bdi><small>تومان</small></strong></div>
+  </section>
+  {% else %}<section class="checkout-workspace__sidebar-card">
     <h2><i data-lucide="chart-no-axes-column" aria-hidden="true"></i>فاکتورهای امروز</h2>
     <div class="checkout-workspace__stats">
       <div><i data-lucide="users-round" aria-hidden="true"></i><strong>{{ today_customer_count|fa_num }}</strong><small>مشتری</small></div>
       <div><i data-lucide="receipt" aria-hidden="true"></i><strong>{{ today_invoice_count|fa_num }}</strong><small>فاکتور</small></div>
     </div>
     <div class="checkout-workspace__today-total"><span>جمع مبلغ فاکتورهای امروز</span><strong><bdi>{{ today_gross_toman|fa_money }}</bdi> <small>تومان</small></strong></div>
-  </section>
+  </section>{% endif %}
   <section class="checkout-workspace__sidebar-card checkout-workspace__recent">
     <h2><i data-lucide="history" aria-hidden="true"></i>فاکتورهای اخیر</h2>
     {% for previous in latest_invoices %}
