@@ -18,7 +18,23 @@
     </div>
     <div class="checkout-workspace__today-total"><span>جمع مبلغ فاکتورهای امروز</span><strong><bdi>{{ today_gross_toman|fa_money }}</bdi> <small>تومان</small></strong></div>
   </section>{% endif %}
-  <section class="checkout-workspace__sidebar-card checkout-workspace__recent">
+  {% if neutral_checkout_today %}<style>
+#checkout-neutral-recent{background:#fff!important;background-image:none!important;border:1px solid #e5e2df!important;border-radius:10px!important;box-shadow:none!important;padding:12px!important;gap:0!important;}
+#checkout-neutral-recent h2{display:flex;align-items:center;gap:6px;font-size:14px!important;font-weight:600;color:#51443f!important;margin:0 0 8px!important;}
+#checkout-neutral-recent>a:not(.checkout-workspace__recent-all){display:flex!important;align-items:center;justify-content:space-between;gap:8px;min-height:54px;padding:10px 0!important;margin:0!important;background:#fff!important;background-image:none!important;border:0!important;border-bottom:1px solid #e5e2df!important;border-radius:0!important;box-shadow:none!important;text-decoration:none;}
+#checkout-neutral-recent>a>span{display:flex;flex-direction:column;gap:4px;min-width:0;}
+#checkout-neutral-recent>a>span strong{font-size:14px!important;font-weight:600;color:#51443f!important;}
+#checkout-neutral-recent>a>span small{font-size:11px!important;color:#756b66!important;overflow-wrap:anywhere;}
+#checkout-neutral-recent>a>bdi{font-size:14px!important;font-weight:700;color:#51443f!important;font-variant-numeric:tabular-nums;white-space:nowrap;}
+#checkout-neutral-recent .checkout-workspace__recent-all{display:flex!important;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;min-height:34px!important;padding:0 8px!important;margin:8px 0 0!important;border:1px solid #e5e2df!important;border-radius:8px!important;background:#fff!important;color:#51443f!important;font-size:12px!important;font-weight:600;box-shadow:none!important;text-decoration:none;}
+#checkout-neutral-recent>a:hover{background:#f0eeec!important;}
+#checkout-neutral-recent>a:focus-visible{outline:2px solid #98766f;outline-offset:2px;}
+#checkout-neutral-recent svg{width:16px!important;height:16px!important;stroke-width:1.6!important;stroke:currentColor!important;fill:none!important;color:#756b66!important;background:none!important;filter:none!important;}
+#checkout-neutral-recent svg>*{opacity:1!important;visibility:visible!important;}
+#checkout-neutral-recent .checkout-workspace__sidebar-empty{background:#fff!important;color:#756b66!important;font-size:12px;}
+.maison-app.beautyos-checkout-shell #checkout-neutral-recent{gap:0!important;}
+</style>{% endif %}
+  <section {% if neutral_checkout_today %}id="checkout-neutral-recent" data-bo-icon-style="line"{% endif %} class="checkout-workspace__sidebar-card checkout-workspace__recent">
     <h2><i data-lucide="history" aria-hidden="true"></i>فاکتورهای اخیر</h2>
     {% for previous in latest_invoices %}
       <a href="{% url 'finance:invoice_detail' previous.pk %}">
