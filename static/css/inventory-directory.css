@@ -318,3 +318,22 @@ body.theme-app .maison-app #workspace-content .inventory-directory > header.inve
   }
   #workspace-content .inventory-directory .inventory-directory-actions .inventory-directory-icon-action{flex-basis:44px!important}
 }
+
+
+/* Quiet stock status: small semantic dot and label, no filled pill. */
+#workspace-content .inventory-directory .inventory-directory-status{
+  display:inline-flex!important;align-items:center!important;gap:6px!important;
+  padding:0!important;min-height:20px!important;
+  background:transparent!important;background-image:none!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+  font-size:11px!important;font-weight:500!important;line-height:1.5!important;
+  white-space:nowrap!important;
+}
+#workspace-content .inventory-directory .inventory-directory-status::before{
+  content:""!important;display:inline-block!important;flex:0 0 6px!important;
+  width:6px!important;height:6px!important;border-radius:50%!important;
+  background:currentColor!important;box-shadow:none!important;
+}
+#workspace-content .inventory-directory .inventory-directory-status--ok{color:#447a59!important}
+#workspace-content .inventory-directory .inventory-directory-status--low{color:#a27628!important}
+#workspace-content .inventory-directory .inventory-directory-status--out{color:#b05252!important}
