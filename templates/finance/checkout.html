@@ -6,7 +6,6 @@
 {% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/checkout-editorial.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">{% endblock %}
 {% block content %}
 <div class="checkout-workspace checkout-workspace--builder">
-  {% include "finance/partials/checkout_hero.html" with subtitle="تنظیم فاکتور خدمات انجام‌شده و ثبت دریافت‌ها" %}
   <div class="checkout-workspace__clientbar">
     <span class="checkout-workspace__avatar" aria-hidden="true"><i data-lucide="user-round"></i></span>
     <div><strong>{{ customer.full_name }}</strong><small dir="ltr">{{ customer.phone }}</small></div>
