@@ -150,3 +150,71 @@
   .pf-luxe > .pf-filter input[name="q"]{flex:1 1 100%!important;min-width:0!important}
   .pf-luxe > .pf-filter select{flex:1 1 120px!important;width:auto!important;min-width:0!important}
 }
+
+
+/* Portfolio directory surfaces: one neutral theme system, accent only on primary actions. */
+.pf-luxe{
+  background:var(--color-surface-muted,transparent);
+  color:var(--color-text-primary,#51443f);
+}
+.pf-luxe > .pf-hero{
+  background:#fff!important;
+}
+.pf-luxe > .pf-kpis article,
+.pf-luxe > .pf-gallery .pf-card,
+.pf-luxe > .pf-gallery .pf-empty{
+  background:var(--color-surface-elevated,#fff)!important;
+  border:1px solid var(--color-border,#e5e1dd)!important;
+  color:var(--color-text-primary,#51443f)!important;
+  box-shadow:none!important;
+}
+.pf-luxe > .pf-gallery .pf-card .pf-details{
+  background:transparent!important;
+}
+.pf-luxe > .pf-gallery .pf-card .pf-details p,
+.pf-luxe > .pf-gallery-heading span,
+.pf-luxe > .pf-gallery .pf-card .pf-edit-link,
+.pf-luxe > .pf-gallery .pf-card .pf-more{
+  color:var(--color-text-secondary,#79645b)!important;
+}
+.pf-luxe > .pf-gallery .pf-card .pf-details footer{
+  border-color:var(--color-border,#e5e1dd)!important;
+}
+.pf-luxe > .pf-gallery .pf-card .pf-edit-link:hover,
+.pf-luxe > .pf-gallery .pf-card .pf-more:hover{
+  background:var(--color-surface-muted,#f5f4f3)!important;
+  color:var(--color-text-primary,#51443f)!important;
+}
+.pf-luxe > .pf-gallery .pf-card .pf-media,
+.pf-luxe > .pf-gallery .pf-card .pf-media:has(.pf-placeholder){
+  background:var(--color-surface-muted,#f5f4f3)!important;
+  border-color:var(--color-border,#e5e1dd)!important;
+}
+.pf-luxe > .pf-gallery .pf-card .pf-placeholder,
+.pf-luxe > .pf-gallery .pf-card .pf-placeholder strong,
+.pf-luxe > .pf-gallery .pf-card .pf-placeholder small{
+  color:var(--color-text-secondary,#79645b)!important;
+}
+.pf-luxe > .pf-gallery .pf-card .pf-status{
+  background:var(--color-surface-muted,#f5f4f3)!important;
+  color:var(--color-text-secondary,#79645b)!important;
+}
+.pf-luxe > .pf-gallery .pf-card .pf-status.pf-live{
+  background:transparent!important;color:#447a59!important;
+}
+.pf-luxe > .pf-filter{
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+.pf-luxe > .pf-filter .input-field{
+  background:var(--color-surface-elevated,#fff)!important;
+  color:var(--color-text-primary,#51443f)!important;
+  border-color:var(--color-border,#e5e1dd)!important;
+}
+.pf-luxe > .pf-filter .pf-view-switch{
+  background:var(--color-surface-muted,#f5f4f3)!important;
+  border-color:var(--color-border,#e5e1dd)!important;
+}
+.pf-luxe > .pf-filter .pf-view-option.pf-selected{
+  background:var(--color-surface-elevated,#fff)!important;
+  color:var(--color-text-primary,#51443f)!important;
+}
