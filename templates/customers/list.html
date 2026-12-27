@@ -9,6 +9,21 @@
 {% block page_styles_after_suite %}
 <link rel="stylesheet" href="{% static 'css/customers-hero.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">
 <link rel="stylesheet" href="{% static 'css/customers-compact.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-editorial-crm-calendar-3">
+<style>
+.customers-neutral-minimal > .customers-list-page__header,
+.customers-neutral-minimal .customers-list-page__controls,
+.customers-neutral-minimal .customers-list-page__search,
+.customers-neutral-minimal .customers-list-card,
+.customers-neutral-minimal .customers-list-table-wrap,
+.customers-neutral-minimal .customers-list-table,
+.customers-neutral-minimal .customers-list-table :is(thead,tbody,tr,th,td){
+  background:#fff !important; background-image:none !important;
+  box-shadow:none !important; border-color:#e5e2df !important;
+}
+.customers-neutral-minimal > .customers-list-page__header{min-height:78px;padding:12px 18px;box-sizing:border-box;border-radius:10px}
+.customers-neutral-minimal > .customers-list-page__header::before,
+.customers-neutral-minimal > .customers-list-page__header::after{content:none !important}
+</style>
 {% endblock %}
 
 {% block content %}
@@ -111,7 +126,7 @@
   </div>
   {% endif %}
 
-  <header class="customers-list-page__header customers-hero">
+  <header class="customers-list-page__header customers-hero" style="background:#fff !important;background-image:none !important">
     <div class="customers-list-page__headline">
       <span class="customers-list-page__head-icon" aria-hidden="true">
         <i data-lucide="users-round" class="h-5 w-5"></i>
@@ -199,8 +214,8 @@
     <div class="customers-list-page__results" :aria-busy="searchBusy.toString()">
       {% if page.object_list %}
         {% if view_mode == 'table' %}
-        <div class="customers-list-table-wrap dashboard-enter" tabindex="0" role="region" aria-label="جدول مشتریان">
-          <table class="customers-list-table" dir="rtl">
+        <div class="customers-list-table-wrap dashboard-enter" style="background:#fff !important;background-image:none !important" tabindex="0" role="region" aria-label="جدول مشتریان">
+          <table class="customers-list-table" dir="rtl" style="background:#fff !important;background-image:none !important">
             <colgroup>
               <col class="customers-list-table__col--name">
               <col class="customers-list-table__col--phone">
@@ -245,7 +260,7 @@
         {% else %}
         <div class="customers-list-grid dashboard-enter" tabindex="0" role="region" aria-label="کارت‌های مشتریان">
           {% for c in page %}
-          <a href="{% url 'customers:detail' pk=c.pk %}" class="customers-list-card{% if c.is_vip %} customers-list-card--vip{% endif %}" style="--customer-index:{{ forloop.counter0 }}">
+          <a href="{% url 'customers:detail' pk=c.pk %}" class="customers-list-card{% if c.is_vip %} customers-list-card--vip{% endif %}" style="--customer-index:{{ forloop.counter0 }};background:#fff !important;background-image:none !important">
             <div class="customers-list-card__identity">
               {% if c.avatar %}
               <img src="{{ c.avatar.url }}" alt="" class="customers-list-card__avatar" width="48" height="48" loading="lazy" />
