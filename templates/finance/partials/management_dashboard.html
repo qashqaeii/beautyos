@@ -1,16 +1,35 @@
 {% load format_tags l10n %}
 {% if tab != 'cash' %}
+<style>
+body.theme-app .maison-app .finance-page .fin-summary-grid > article.fin-kpi {
+ box-sizing:border-box;min-height:90px!important;height:auto!important;
+ padding:9px 14px!important;display:grid!important;gap:3px!important;
+ align-content:center!important;text-align:right;
+ background:#FFFFFF!important;background-image:none!important;
+ border:1px solid #e5e2df!important;border-radius:10px!important;box-shadow:none!important;
+}
+body.theme-app .maison-app .finance-page .fin-summary-grid > article.fin-kpi > div {
+ font-size:12px!important;font-weight:500!important;line-height:1.4!important;
+}
+body.theme-app .maison-app .finance-page .fin-summary-grid > article.fin-kpi > strong {
+ font-size:clamp(20px,2vw,24px)!important;font-weight:700!important;line-height:1.3!important;
+ font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
+}
+body.theme-app .maison-app .finance-page .fin-summary-grid > article.fin-kpi > small {
+ font-size:10px!important;line-height:1.4!important;overflow-wrap:anywhere;
+}
+</style>
 <section class="fin-summary-grid" aria-label="خلاصه مالی">
   {% if dashboard.solo_finance %}
-  <article class="fin-kpi"><div><span>درآمد تحقق‌یافته</span><i data-lucide="trending-up" aria-hidden="true"></i></div><strong><bdi>{{ dashboard.total_earned|fa_money }}</bdi></strong><small>تومان · ارزش درآمد ثبت‌شده در بازه</small></article>
-  <article class="fin-kpi"><div><span>خالص دریافتی مشتریان</span><i data-lucide="wallet" aria-hidden="true"></i></div><strong><bdi>{{ dashboard.net_received|fa_money }}</bdi></strong><small>تومان · دریافتی پس از استرداد</small></article>
-  <article class="fin-kpi"><div><span>هزینه عملیاتی</span><i data-lucide="layers" aria-hidden="true"></i></div><strong><bdi>{{ dashboard.other_cost|add:dashboard.specialist_cost|fa_money }}</bdi></strong><small>تومان · هزینه عمومی، بهای مستقیم و همکاری</small></article>
-  <article class="fin-kpi"><div><span>سود عملیاتی برآوردی</span><i data-lucide="sprout" class="{% if dashboard.operating_estimate >= 0 %}fin-success{% endif %}" aria-hidden="true"></i></div><strong><bdi>{{ dashboard.operating_estimate|fa_money }}</bdi></strong><small>تومان · درآمد منهای هزینه عملیاتی</small></article>
+  <article class="fin-kpi" style="background:#FFFFFF!important;background-image:none!important;"><div><span>درآمد تحقق‌یافته</span></div><strong><bdi>{{ dashboard.total_earned|fa_money }}</bdi></strong><small>تومان · ارزش درآمد ثبت‌شده در بازه</small></article>
+  <article class="fin-kpi" style="background:#FFFFFF!important;background-image:none!important;"><div><span>خالص دریافتی مشتریان</span></div><strong><bdi>{{ dashboard.net_received|fa_money }}</bdi></strong><small>تومان · دریافتی پس از استرداد</small></article>
+  <article class="fin-kpi" style="background:#FFFFFF!important;background-image:none!important;"><div><span>هزینه عملیاتی</span></div><strong><bdi>{{ dashboard.other_cost|add:dashboard.specialist_cost|fa_money }}</bdi></strong><small>تومان · هزینه عمومی، بهای مستقیم و همکاری</small></article>
+  <article class="fin-kpi" style="background:#FFFFFF!important;background-image:none!important;"><div><span>سود عملیاتی برآوردی</span></div><strong><bdi>{{ dashboard.operating_estimate|fa_money }}</bdi></strong><small>تومان · درآمد منهای هزینه عملیاتی</small></article>
   {% else %}
-  <article class="fin-kpi"><div><span>درآمد تحقق‌یافته</span><i data-lucide="trending-up" aria-hidden="true"></i></div><strong><bdi>{{ dashboard.total_earned|fa_money }}</bdi></strong><small>تومان · درآمد ثبت‌شده؛ خدمات، کالا{% if not dashboard.solo_finance or dashboard.rent_total %} و اجاره{% endif %}</small></article>
-  <article class="fin-kpi"><div><span>هزینه‌ها</span><i data-lucide="layers" aria-hidden="true"></i></div><strong><bdi>{{ dashboard.other_cost|fa_money }}</bdi></strong><small>تومان · هزینه عمومی و بهای مستقیم</small></article>
-  {% if dashboard.show_staff_cost %}<article class="fin-kpi"><div><span>{% if dashboard.solo_finance %}هزینه همکاری{% else %}سهم متخصصان{% endif %}</span><i data-lucide="users-round" aria-hidden="true"></i></div><strong><bdi>{{ dashboard.specialist_cost|fa_money }}</bdi></strong><small>تومان · {% if dashboard.solo_finance %}هزینه همکاری ثبت‌شده{% else %}پورسانت و حقوق{% endif %}</small></article>{% endif %}
-  <article class="fin-kpi"><div><span>سود عملیاتی برآوردی</span><i data-lucide="sprout" class="{% if dashboard.operating_estimate >= 0 %}fin-success{% else %}fin-negative{% endif %}" aria-hidden="true"></i></div><strong><bdi>{{ dashboard.operating_estimate|fa_money }}</bdi></strong><small>تومان · {% if dashboard.solo_finance and not dashboard.show_staff_cost %}پس از هزینه‌های عمومی و بهای مستقیم{% else %}پس از هزینه، حقوق و بهای مستقیم{% endif %}</small></article>
+  <article class="fin-kpi" style="background:#FFFFFF!important;background-image:none!important;"><div><span>درآمد تحقق‌یافته</span></div><strong><bdi>{{ dashboard.total_earned|fa_money }}</bdi></strong><small>تومان · درآمد ثبت‌شده؛ خدمات، کالا{% if not dashboard.solo_finance or dashboard.rent_total %} و اجاره{% endif %}</small></article>
+  <article class="fin-kpi" style="background:#FFFFFF!important;background-image:none!important;"><div><span>هزینه‌ها</span></div><strong><bdi>{{ dashboard.other_cost|fa_money }}</bdi></strong><small>تومان · هزینه عمومی و بهای مستقیم</small></article>
+  {% if dashboard.show_staff_cost %}<article class="fin-kpi" style="background:#FFFFFF!important;background-image:none!important;"><div><span>{% if dashboard.solo_finance %}هزینه همکاری{% else %}سهم متخصصان{% endif %}</span></div><strong><bdi>{{ dashboard.specialist_cost|fa_money }}</bdi></strong><small>تومان · {% if dashboard.solo_finance %}هزینه همکاری ثبت‌شده{% else %}پورسانت و حقوق{% endif %}</small></article>{% endif %}
+  <article class="fin-kpi" style="background:#FFFFFF!important;background-image:none!important;"><div><span>سود عملیاتی برآوردی</span></div><strong><bdi>{{ dashboard.operating_estimate|fa_money }}</bdi></strong><small>تومان · {% if dashboard.solo_finance and not dashboard.show_staff_cost %}پس از هزینه‌های عمومی و بهای مستقیم{% else %}پس از هزینه، حقوق و بهای مستقیم{% endif %}</small></article>
   {% endif %}
 </section>
 {% endif %}
