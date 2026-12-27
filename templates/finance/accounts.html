@@ -110,6 +110,29 @@
 #accounts-neutral-history .accounts-pagination{display:flex;align-items:center;justify-content:center;gap:8px;padding-top:10px;font-size:12px;color:#756b66;}
 #accounts-neutral-history .accounts-pagination a{min-height:32px;}
 @media print{#accounts-neutral-history .accounts-table-scroll{overflow:visible!important;}#accounts-neutral-history .accounts-table{min-width:0;}#accounts-neutral-history .accounts-report-actions{display:none!important;}#accounts-neutral-history tr{break-inside:avoid;}}
+
+/* Shared alignment grid for the accounts workspace; rows grow with content. */
+.finance-page--accounts .accounts-workspace{width:100%;max-width:none;gap:8px!important;grid-template-columns:minmax(0,1fr);}
+.finance-page--accounts .accounts-upper{grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px;align-items:stretch;}
+#accounts-neutral-quick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:stretch;}
+#accounts-neutral-quick .accounts-quick-action{width:100%;min-width:0;height:auto!important;min-height:38px!important;padding:6px 8px!important;white-space:normal;}
+#accounts-neutral-directory,#accounts-neutral-pending{display:flex;flex-direction:column;align-self:stretch!important;gap:8px;height:auto!important;min-height:0!important;}
+#accounts-neutral-directory .fin-panel-head,#accounts-neutral-pending .fin-panel-head,#accounts-neutral-history .fin-panel-head{box-sizing:border-box;min-height:38px;margin:0 0 8px;padding:0 0 8px;border-bottom:1px solid #e5e2df;align-items:center;}
+#accounts-neutral-directory .fin-panel-head h2,#accounts-neutral-pending .fin-panel-head h2,#accounts-neutral-history .fin-panel-head h2{margin:0;font-size:14px;line-height:1.5;}
+#accounts-neutral-pending .fin-panel-head svg{width:16px!important;height:16px!important;}
+#accounts-neutral-directory .accounts-card-scroll{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch;}
+#accounts-neutral-directory .fin-account-card{gap:8px!important;height:auto;align-self:stretch;}
+#accounts-neutral-directory .fin-account-card__top{min-height:22px;}
+#accounts-neutral-directory .accounts-card-stats>div{justify-items:start;text-align:start;}
+#accounts-neutral-directory .account-card-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+#accounts-neutral-directory .accounts-card-link{width:100%;min-width:0;min-height:34px;box-sizing:border-box;text-align:center;line-height:1.4;padding:4px 6px;white-space:normal;}
+#accounts-neutral-directory .accounts-card-link svg{flex:0 0 16px;}
+#accounts-neutral-directory .accounts-note{margin:0;}
+#accounts-neutral-pending .pending-content{flex:1;align-content:center;padding:8px 0;gap:8px;}
+#accounts-simple-header,#accounts-neutral-directory,#accounts-neutral-pending,#accounts-neutral-history{border-radius:10px!important;border:1px solid #e5e2df!important;}
+@media(max-width:1100px){#accounts-neutral-quick{grid-template-columns:repeat(3,minmax(0,1fr));}.finance-page--accounts .accounts-upper{grid-template-columns:minmax(0,1fr);}}
+@media(max-width:600px){#accounts-neutral-quick{grid-template-columns:repeat(2,minmax(0,1fr));}#accounts-neutral-directory .accounts-card-scroll{grid-template-columns:minmax(0,1fr);}}
+@media print{#accounts-neutral-quick{display:none!important;}}
 </style>
 <div class="finance-page finance-page--accounts {% if print_mode %}accounts-print-mode{% endif %}" dir="rtl">
 <header id="accounts-simple-header" data-bo-icon-style="line" style="background:#FFFFFF!important;background-image:none!important;">
@@ -143,6 +166,11 @@ html body #accounts-neutral-filter select.input-field{flex:0 1 135px;padding:0 1
 #accounts-neutral-filter :is(input,select,button):focus-visible{outline:2px solid #a58b80;outline-offset:-2px;}
 @media(max-width:600px){#accounts-neutral-filter .account-filter-search{flex-basis:100%;}html body #accounts-neutral-filter select.input-field{flex:1 1 120px;}}
 @media print{#accounts-neutral-filter{display:none!important;}}
+
+#accounts-neutral-filter{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));align-items:center;gap:8px!important;}
+#accounts-neutral-filter:has(select[name="range"] option[value="day"]:checked){grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr)) auto;}
+#accounts-neutral-filter .account-filter-search,html body #accounts-neutral-filter select.input-field{width:100%!important;min-width:0;}
+@media(max-width:760px){#accounts-neutral-filter,#accounts-neutral-filter:has(select[name="range"] option[value="day"]:checked){grid-template-columns:repeat(2,minmax(0,1fr));}#accounts-neutral-filter .account-filter-search{grid-column:1/-1;}}
 </style><form method="get" class="accounts-filter" id="accounts-neutral-filter" data-bo-icon-style="line"><div class="account-filter-search"><input type="search" class="input-field" name="q" value="{{ q }}" placeholder="جستجوی حساب یا توضیحات..." aria-label="جستجو"><button class="account-filter-submit" type="submit" aria-label="جستجو"><i data-lucide="search" aria-hidden="true"></i></button></div><select class="input-field" name="account" aria-label="حساب"><option value="">همه حساب‌ها</option>{% for row in accounts %}<option value="{{ row.account.pk|unlocalize }}" {% if selected_account == row.account.pk|stringformat:"s" %}selected{% endif %}>{{ row.account.name }}</option>{% endfor %}</select><select class="input-field" name="kind" aria-label="نوع گردش"><option value="">همه گردش‌ها</option><option value="transfer" {% if movement_kind == 'transfer' %}selected{% endif %}>انتقال</option><option value="in" {% if movement_kind == 'in' %}selected{% endif %}>ورودی</option><option value="out" {% if movement_kind == 'out' %}selected{% endif %}>خروجی</option></select><select class="input-field" name="range" aria-label="بازه تاریخ"><option value="all">همه تاریخ‌ها</option><option value="today" {% if range_key == "today" %}selected{% endif %}>امروز</option><option value="week" {% if range_key == "week" %}selected{% endif %}>این هفته</option><option value="month" {% if range_key == "month" %}selected{% endif %}>ماه جاری</option><option value="day" {% if range_key == "day" %}selected{% endif %}>روز انتخابی</option></select><div class="accounts-day">{% include "partials/jalali_day_field.html" with iso_day=range_ctx.selected_day|date:"Y-m-d" fallback_jalali=range_ctx.day_jalali %}</div></form>
 <div class="accounts-table-scroll" data-bo-icon-style="line"><table class="accounts-table"><thead><tr><th>تاریخ</th><th>نوع گردش</th><th>مبدأ</th><th>مقصد</th><th>مبلغ (تومان)</th><th>مانده پس از گردش</th><th>جزئیات</th></tr></thead><tbody>{% for row in movements %}<tr><td>{{ row.day|fa_jalali }}</td><td>{% if row.from_account and row.to_account %}انتقال{% elif row.to_account %}ورودی{% else %}خروجی{% endif %}</td><td>{{ row.from_account.name|default:"—" }}</td><td>{{ row.to_account.name|default:"—" }}</td><td class="account-history-amount"><bdi>{{ row.amount_toman|fa_money }}</bdi></td><td class="account-history-balance">{% if row.from_account_id %}<div>مبدأ: <bdi>{{ row.from_balance_after|fa_money }}</bdi></div>{% endif %}{% if row.to_account_id %}<div>مقصد: <bdi>{{ row.to_balance_after|fa_money }}</bdi></div>{% endif %}</td><td><details><summary>مشاهده <i data-lucide="chevron-down" aria-hidden="true"></i></summary>{{ row.note|default:"بدون توضیح" }}{% if row.source_id %} · سند {{ row.source_id|fa_num }}{% endif %}</details></td></tr>{% empty %}<tr><td colspan="7"><div class="accounts-empty"><i data-lucide="receipt" aria-hidden="true"></i>گردشی در این فهرست وجود ندارد.</div></td></tr>{% endfor %}</tbody></table></div>
 {% if not print_mode %}<nav data-bo-icon-style="line" class="accounts-pagination" aria-label="صفحه‌بندی">{% if page.has_previous %}<a href="?{{ filter_query }}&amp;page={{ page.previous_page_number|unlocalize }}">قبلی</a>{% endif %}<span>{{ page.number|fa_num }} از {{ page.paginator.num_pages|fa_num }}</span>{% if page.has_next %}<a href="?{{ filter_query }}&amp;page={{ page.next_page_number|unlocalize }}">بعدی</a>{% endif %}</nav>{% endif %}</section>
