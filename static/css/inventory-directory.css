@@ -33,3 +33,43 @@
 .inventory-history-list{display:grid;gap:8px;max-height:50dvh;overflow:auto}.inventory-history-list article{padding:10px;border:1px solid var(--color-border);border-radius:8px}.inventory-history-list small{display:block;color:var(--color-text-secondary)}
 @media(max-width:1050px){.inventory-directory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.inventory-directory-grid{grid-template-columns:1fr}.inventory-directory-filter-controls{flex-basis:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.inventory-directory-filters .members-search{flex-basis:100%}.inventory-directory-table .members-table td:first-child{width:100%}.inventory-directory-actions .members-action,.inventory-more summary{min-height:44px}.inventory-directory-hero .members-heading>svg{width:28px;height:28px}}
+
+
+/* Inventory header: image-free, compact, and aligned with Neutral Minimal pages. */
+#workspace-content .inventory-directory > header.inventory-directory-hero,
+body.theme-app .maison-app #workspace-content .inventory-directory > header.inventory-directory-hero{
+  display:flex!important;flex-direction:row!important;align-items:center!important;
+  justify-content:space-between!important;gap:16px!important;
+  min-height:0!important;height:auto!important;padding:6px 4px 12px!important;
+  margin:0!important;background:transparent!important;background-image:none!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+#workspace-content .inventory-directory-hero::before,
+#workspace-content .inventory-directory-hero::after{
+  content:none!important;display:none!important;background:none!important;
+}
+#workspace-content .inventory-directory-hero .members-heading{
+  display:flex;align-items:center;gap:0;min-width:0;margin:0!important;
+}
+#workspace-content .inventory-directory-hero .members-heading>svg{
+  display:none!important;
+}
+#workspace-content .inventory-directory-hero .members-heading h1{
+  margin:0;font-size:clamp(17px,1.5vw,21px);line-height:1.5;color:var(--color-text-primary);
+}
+#workspace-content .inventory-directory-hero .members-heading p{
+  margin:2px 0 0;font-size:12px;line-height:1.6;color:var(--color-text-secondary);
+}
+#workspace-content .inventory-directory-hero .btn-primary{
+  display:inline-flex!important;align-items:center;justify-content:center;gap:7px;
+  min-height:38px!important;padding:8px 14px!important;flex:0 0 auto!important;
+}
+#workspace-content .inventory-directory-hero .btn-primary svg{
+  width:16px!important;height:16px!important;stroke-width:1.6;
+}
+@media(max-width:650px){
+  #workspace-content .inventory-directory > header.inventory-directory-hero{
+    flex-wrap:wrap!important;gap:10px!important;padding:4px 0 10px!important;
+  }
+  #workspace-content .inventory-directory-hero .btn-primary{min-height:36px!important}
+}
