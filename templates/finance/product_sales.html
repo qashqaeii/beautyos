@@ -35,6 +35,21 @@
 #retail-neutral-kpis strong small{font-size:10px!important;font-weight:400!important;color:#756b66!important;margin:0!important;}
 @media(max-width:760px){#retail-neutral-kpis{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:360px){#retail-neutral-kpis{grid-template-columns:minmax(0,1fr);}}
+
+#retail-neutral-filter{display:grid!important;grid-template-columns:minmax(180px,2fr) minmax(120px,1fr) minmax(140px,1fr) max-content;align-items:center;gap:8px!important;width:100%;box-sizing:border-box;padding:0!important;margin:0!important;background:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;}
+#retail-neutral-filter :is(.retail-live-search,select,.jalali-date__inline-trigger,.retail-reset){box-sizing:border-box;width:100%;min-width:0;height:40px!important;min-height:40px!important;max-height:none!important;border:1px solid #e5e2df!important;border-radius:8px!important;background:#fff!important;background-image:none!important;box-shadow:none!important;color:#51443f!important;font-size:12px!important;}
+#retail-neutral-filter .retail-live-search{display:flex;align-items:center;gap:6px;padding:0 10px!important;}
+#retail-neutral-filter .retail-live-search input{height:38px!important;min-height:0!important;min-width:0;flex:1;background:transparent!important;border:0!important;box-shadow:none!important;}
+#retail-neutral-filter select{padding-inline:10px;}
+#retail-neutral-filter .jalali-date{width:100%!important;min-width:0;}
+#retail-neutral-filter .jalali-date__inline-trigger{display:flex;align-items:center;justify-content:center;gap:6px;padding:0 10px!important;white-space:nowrap;}
+#retail-neutral-filter .retail-reset{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px!important;white-space:nowrap!important;width:auto!important;cursor:pointer;}
+#retail-neutral-filter .retail-reset:hover,#retail-neutral-filter .jalali-date__inline-trigger:hover{background:#f0eeec!important;}
+#retail-neutral-filter :is(.retail-live-search,.jalali-date__inline-trigger,.retail-reset) svg{width:16px!important;height:16px!important;flex:0 0 16px;stroke-width:1.6!important;stroke:currentColor!important;fill:none!important;color:#756b66!important;background:none!important;filter:none!important;}
+#retail-neutral-filter :is(.retail-live-search,.jalali-date__inline-trigger,.retail-reset) svg>*{opacity:1!important;visibility:visible!important;}
+#retail-neutral-filter .retail-live-search:focus-within,#retail-neutral-filter :is(select,button):focus-visible{outline:2px solid #a58b80;outline-offset:1px;}
+@media(max-width:760px){#retail-neutral-filter{grid-template-columns:repeat(2,minmax(0,1fr));}#retail-neutral-filter .retail-reset{width:100%!important;}}
+@media(max-width:360px){#retail-neutral-filter{grid-template-columns:minmax(0,1fr);}}
 </style>
   {% if can_report %}
   {% include "finance/partials/workspace_tabs.html" with tab="cash" %}
@@ -44,7 +59,7 @@
     <article class="retail-kpi"><div class="retail-kpi-copy"><span class="retail-kpi-label"><i data-lucide="boxes" aria-hidden="true"></i>تنوع محصولات</span><strong>{{ totals.products|fa_num }}</strong></div></article>
     <article class="retail-kpi"><div class="retail-kpi-copy"><span class="retail-kpi-label"><i data-lucide="{% if totals.profit < 0 %}trending-down{% else %}trending-up{% endif %}" aria-hidden="true"></i>سود ناخالص فروش</span><strong><bdi>{{ totals.profit|fa_money }}</bdi> <small>تومان</small></strong></div></article>
   </section>
-  <form method="get" action="{% url 'finance:product_sales' %}" class="retail-filter finance-compact-filter retail-live-filter" role="search" autocomplete="off">
+  <form method="get" action="{% url 'finance:product_sales' %}" id="retail-neutral-filter" class="retail-filter retail-live-filter" data-bo-icon-style="line" role="search" autocomplete="off">
     <div class="members-search bo-search-control retail-live-search"><i data-lucide="search" aria-hidden="true"></i><input name="q" type="search" value="{{ q }}" placeholder="جست‌وجوی نام محصول یا مشتری" aria-label="جست‌وجوی فروش" autocomplete="off" maxlength="100"><button type="button" class="bo-search-clear" data-retail-clear-query aria-label="پاک کردن عبارت جست‌وجو"><i data-lucide="x" aria-hidden="true"></i></button></div>
     <select name="range" class="input-field" aria-label="بازه فروش"><option value="all">همه تاریخ‌ها</option><option value="today" {% if sales_range == 'today' %}selected{% endif %}>امروز</option><option value="month" {% if sales_range == 'month' %}selected{% endif %}>ماه انتخابی</option><option value="day" {% if sales_range == 'day' %}selected{% endif %}>روز انتخابی</option></select>
     {% include "partials/jalali_day_field.html" with iso_day=selected_day|date:'Y-m-d' fallback_jalali=day_jalali %}
