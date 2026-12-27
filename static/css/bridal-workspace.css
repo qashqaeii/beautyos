@@ -300,3 +300,50 @@ body.theme-app .maison-app.bridal-shell .bridal-package-card{min-height:0;height
 .bridal-package-edit{align-self:flex-start;width:auto!important;min-height:32px;padding:5px 11px;margin-top:9px;font-size:11px}
 @media(max-width:1050px){body.theme-app .maison-app.bridal-shell .bridal-package-grid{grid-template-columns:repeat(2,minmax(0,320px))}}
 @media(max-width:650px){body.theme-app .maison-app.bridal-shell .bridal-package-grid{grid-template-columns:minmax(0,1fr)}body.theme-app .maison-app.bridal-shell .bridal-package-card{padding:13px;max-width:320px}.bridal-package-price{padding:9px 0}.bridal-package-services{padding:9px 0 4px}}
+
+
+/* Bridal KPIs: compact editorial tiles matching inventory's neutral card system. */
+body.theme-app .maison-app.bridal-shell .bridal-workspace .bridal-stats .members-kpis{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:10px!important;padding:0!important;margin:0!important;
+  background:transparent!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;
+}
+body.theme-app .maison-app.bridal-shell .bridal-workspace .bridal-stats .members-kpis > article{
+  display:flex!important;align-items:flex-start!important;justify-content:center!important;
+  min-height:92px!important;padding:15px 16px!important;gap:0!important;
+  background:var(--color-surface-elevated)!important;
+  border:1px solid var(--color-border)!important;border-radius:12px!important;
+  box-shadow:none!important;text-align:right!important;
+}
+body.theme-app .maison-app.bridal-shell .bridal-workspace .bridal-stats .members-kpis > article + article{
+  border-inline-start:1px solid var(--color-border)!important;
+}
+body.theme-app .maison-app.bridal-shell .bridal-workspace .bridal-stats .members-kpis > article > svg{
+  display:none!important;
+}
+body.theme-app .maison-app.bridal-shell .bridal-workspace .bridal-stats .members-kpis > article > div{
+  display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+  width:100%;gap:9px!important;min-width:0;
+}
+body.theme-app .maison-app.bridal-shell .bridal-workspace .bridal-stats .members-kpis small{
+  font-size:12px!important;font-weight:500!important;line-height:1.4!important;
+  color:var(--color-text-secondary)!important;text-align:right!important;
+}
+body.theme-app .maison-app.bridal-shell .bridal-workspace .bridal-stats .members-kpis strong{
+  font-size:clamp(18px,1.7vw,24px)!important;font-weight:700!important;
+  line-height:1.25!important;color:var(--color-text-primary)!important;text-align:right!important;
+  font-variant-numeric:tabular-nums;
+}
+@media(max-width:650px){
+  body.theme-app .maison-app.bridal-shell .bridal-workspace .bridal-stats .members-kpis{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;
+  }
+  body.theme-app .maison-app.bridal-shell .bridal-workspace .bridal-stats .members-kpis > article{
+    min-height:82px!important;padding:12px!important;
+    border:1px solid var(--color-border)!important;
+  }
+  body.theme-app .maison-app.bridal-shell .bridal-workspace .bridal-stats .members-kpis > article:last-child{
+    grid-column:1/-1!important;border-block-start:1px solid var(--color-border)!important;
+  }
+}
