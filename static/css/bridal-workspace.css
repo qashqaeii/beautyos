@@ -275,3 +275,28 @@ body.theme-app .maison-app.bridal-shell .bridal-package-card{gap:0;padding:20px;
 .bridal-package-description{padding:12px 0;margin:0;border-top:1px solid var(--color-border);line-height:1.8;color:var(--color-text-secondary)}
 .bridal-package-edit{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;margin-top:12px}
 @media(max-width:650px){body.theme-app .maison-app.bridal-shell .bridal-package-card{padding:16px}.bridal-package-price{padding:16px 0}.bridal-package-services{padding:16px 0}}
+
+
+/* Compact package cards: content-sized, never stretched to the grid row. */
+body.theme-app .maison-app.bridal-shell .bridal-package-grid{grid-template-columns:repeat(3,minmax(0,320px));gap:12px;align-items:start;justify-content:start}
+body.theme-app .maison-app.bridal-shell .bridal-package-card{min-height:0;height:auto;align-self:start;padding:14px;gap:0}
+.bridal-package-head{align-items:center!important;gap:8px!important}
+.bridal-package-heading{gap:8px}
+.bridal-package-icon{width:30px;height:30px;flex-basis:30px;border-radius:7px}
+.bridal-package-icon svg{width:16px;height:16px}
+.bridal-package-heading h2{font-size:14px;margin-top:0;line-height:1.5}
+.bridal-package-card .bridal-tier{font-size:10px}
+.bridal-package-card .bridal-state{padding:3px 7px;font-size:10px}
+.bridal-package-price{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:10px;padding:10px 0;border-bottom:1px solid var(--color-border)}
+.bridal-package-price>span{font-size:11px}
+.bridal-package-price .bridal-price{margin:0;font-size:19px;line-height:1.4;white-space:nowrap}
+.bridal-package-price .bridal-price small{font-size:10px}
+.bridal-package-services{padding:10px 0 4px;flex:0 0 auto}
+.bridal-package-services>strong{font-size:11px}
+.bridal-package-services ul{display:flex;flex-wrap:wrap;gap:4px 12px;margin:7px 0 0}
+.bridal-package-services li{font-size:11px;line-height:1.6;gap:4px}
+.bridal-package-services li svg{width:12px!important;height:12px!important;margin-top:3px}
+.bridal-package-description{padding:8px 0;font-size:11px;line-height:1.6}
+.bridal-package-edit{align-self:flex-start;width:auto!important;min-height:32px;padding:5px 11px;margin-top:9px;font-size:11px}
+@media(max-width:1050px){body.theme-app .maison-app.bridal-shell .bridal-package-grid{grid-template-columns:repeat(2,minmax(0,320px))}}
+@media(max-width:650px){body.theme-app .maison-app.bridal-shell .bridal-package-grid{grid-template-columns:minmax(0,1fr)}body.theme-app .maison-app.bridal-shell .bridal-package-card{padding:13px;max-width:320px}.bridal-package-price{padding:9px 0}.bridal-package-services{padding:9px 0 4px}}
