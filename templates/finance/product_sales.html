@@ -50,6 +50,16 @@
 #retail-neutral-filter .retail-live-search:focus-within,#retail-neutral-filter :is(select,button):focus-visible{outline:2px solid #a58b80;outline-offset:1px;}
 @media(max-width:760px){#retail-neutral-filter{grid-template-columns:repeat(2,minmax(0,1fr));}#retail-neutral-filter .retail-reset{width:100%!important;}}
 @media(max-width:360px){#retail-neutral-filter{grid-template-columns:minmax(0,1fr);}}
+
+#retail-neutral-results{background:#fff!important;background-image:none!important;border:1px solid #e5e2df!important;border-radius:10px!important;box-shadow:none!important;padding:12px!important;min-width:0;}
+#retail-neutral-results>header{display:flex!important;align-items:center;justify-content:space-between;gap:8px;min-height:34px;margin:0 0 8px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;}
+#retail-neutral-results>header h2{display:flex;align-items:center;gap:6px;margin:0!important;font-size:14px!important;font-weight:600;color:#51443f!important;}
+#retail-neutral-results>header svg{width:16px!important;height:16px!important;flex:0 0 16px;stroke-width:1.6!important;stroke:currentColor!important;fill:none!important;color:#756b66!important;background:none!important;filter:none!important;}
+#retail-neutral-results>header svg>*{opacity:1!important;visibility:visible!important;}
+#retail-neutral-results .retail-cost-link{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:34px!important;min-height:34px!important;padding:0 10px!important;border:1px solid #e5e2df!important;border-radius:8px!important;background:#fff!important;background-image:none!important;color:#51443f!important;box-shadow:none!important;font-size:12px!important;white-space:nowrap;text-decoration:none;}
+#retail-neutral-results .retail-cost-link:hover{background:#f0eeec!important;}
+#retail-neutral-results .retail-cost-link:focus-visible{outline:2px solid #a58b80;outline-offset:2px;}
+#retail-neutral-results .retail-table-wrap{border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;padding:0!important;margin:0!important;overflow-x:auto;}
 </style>
   {% if can_report %}
   {% include "finance/partials/workspace_tabs.html" with tab="cash" %}
@@ -67,7 +77,7 @@
     <noscript><button type="submit" class="btn-secondary">جست‌وجو</button></noscript>
   </form>
   <p class="retail-filter-feedback" data-retail-feedback role="status" hidden></p>
-  <section class="retail-panel" data-retail-results>
+  <section id="retail-neutral-results" class="retail-panel" data-retail-results data-bo-icon-style="line">
     <header><h2><i data-lucide="receipt-text" aria-hidden="true"></i>فروش‌های ثبت‌شده</h2>{% if can_manage_inventory %}<a href="{% url 'finance:materials' %}" class="btn-secondary retail-cost-link">تنظیم بهای خرید</a>{% endif %}</header>
     <div class="retail-table-wrap" tabindex="0" role="region" aria-label="جدول فروش محصولات">
       <table class="retail-table"><thead><tr><th>محصول</th><th>مشتری</th><th>مقدار</th><th>مبلغ (تومان)</th><th>تاریخ</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>
