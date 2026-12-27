@@ -81,6 +81,21 @@
 #checkout-neutral-actions button svg{width:16px!important;height:16px!important;stroke-width:1.6!important;stroke:currentColor!important;fill:none!important;color:inherit!important;background:none!important;filter:none!important;}
 #checkout-neutral-actions button svg>*{opacity:1!important;visibility:visible!important;}
 @media(max-width:480px){#checkout-neutral-actions button.checkout-workspace__btn--primary{width:100%;margin-inline-start:0!important;}}
+
+.checkout-workspace--builder #checkout-neutral-today{background:#fff!important;background-image:none!important;border:1px solid #e5e2df!important;border-radius:10px!important;box-shadow:none!important;padding:12px!important;}
+#checkout-neutral-today h2{display:flex;align-items:center;gap:6px;font-size:14px!important;font-weight:600;color:#51443f!important;margin:0 0 8px!important;}
+#checkout-neutral-today h2 svg{width:16px!important;height:16px!important;stroke-width:1.6!important;stroke:currentColor!important;fill:none!important;color:#756b66!important;background:none!important;}
+#checkout-neutral-today h2 svg>*{opacity:1!important;visibility:visible!important;}
+#checkout-neutral-today .checkout-neutral-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;padding:8px 0;}
+#checkout-neutral-today .checkout-neutral-stats>div{display:flex;flex-direction:column;align-items:center;gap:4px;background:none!important;border:0!important;box-shadow:none!important;}
+#checkout-neutral-today .checkout-neutral-stats>div+div{border-inline-start:1px solid #e5e2df!important;}
+#checkout-neutral-today .checkout-neutral-stats small{font-size:12px!important;color:#756b66!important;}
+#checkout-neutral-today .checkout-neutral-stats strong{font-size:23px!important;font-weight:700;color:#51443f!important;line-height:1.4;}
+#checkout-neutral-today .checkout-neutral-total{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #e5e2df;padding-top:10px;margin-top:4px;}
+#checkout-neutral-today .checkout-neutral-total>span{font-size:12px;color:#756b66;}
+#checkout-neutral-today .checkout-neutral-total strong{display:flex;align-items:baseline;gap:4px;font-size:18px!important;font-weight:700;color:#51443f!important;font-variant-numeric:tabular-nums;}
+#checkout-neutral-today .checkout-neutral-total small{font-size:10px!important;font-weight:400;color:#756b66;}
+.maison-app.beautyos-checkout-shell .checkout-workspace--builder #checkout-neutral-today{gap:8px!important;}
 </style>
   <div class="checkout-workspace__layout">
     <form method="post" class="checkout-workspace__paper checkout-workspace__invoice"
@@ -176,7 +191,7 @@
       </div>
       <div class="checkout-workspace__gratitude"><i data-lucide="flower-2" aria-hidden="true"></i><p>از اعتماد شما سپاسگزاریم؛ زیبایی شما افتخار ماست.</p></div>
     </form>
-    {% include "finance/partials/checkout_sidebar.html" %}
+    {% include "finance/partials/checkout_sidebar.html" with neutral_checkout_today=True %}
   </div>
 </div>
 {% endblock %}
