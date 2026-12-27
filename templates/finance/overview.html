@@ -24,6 +24,27 @@ body.theme-app .maison-app .finance-page .finance-neutral-range .finance-page__r
 body.theme-app .maison-app .finance-page .finance-neutral-range .finance-page__range-pill:focus-visible{outline:2px solid #96766c;outline-offset:-2px;}
 body.theme-app .maison-app .finance-page .finance-neutral-range .jalali-date__inline-trigger{box-sizing:border-box;height:40px!important;min-height:40px!important;background:#fff!important;border:1px solid #e5e2df!important;border-radius:8px!important;box-shadow:none!important;}
 body.theme-app .maison-app .finance-page .finance-neutral-range .jalali-date__inline-trigger svg{width:18px!important;height:18px!important;stroke:currentColor!important;stroke-width:1.6!important;fill:none!important;background:none!important;filter:none!important;}
+
+body.theme-app .maison-app .finance-page--cash .finance-cash-kpis > article.finance-stat-card {
+ box-sizing:border-box;position:relative;min-height:90px!important;height:auto!important;
+ padding:9px 12px!important;display:grid!important;align-content:center!important;justify-items:start!important;gap:3px!important;
+ background:#FFFFFF!important;background-image:none!important;color:#51443f!important;
+ border:1px solid #e5e2df!important;border-radius:10px!important;box-shadow:none!important;
+}
+body.theme-app .maison-app .finance-page--cash .finance-cash-kpis > article.finance-cash-kpi--total {border-color:#c9bdb6!important;border-inline-start:2px solid #a58b80!important;}
+body.theme-app .maison-app .finance-page--cash .finance-cash-kpis > article.finance-stat-card::after {content:none!important;}
+body.theme-app .maison-app .finance-page--cash .finance-cash-kpis .luna-finance-stat-icon {
+ position:absolute!important;inset-inline-end:10px!important;inset-block-start:10px!important;width:18px!important;height:18px!important;
+ background:none!important;border:0!important;box-shadow:none!important;color:#756b66!important;
+}
+body.theme-app .maison-app .finance-page--cash .finance-cash-kpis .luna-finance-stat-icon svg {
+ width:18px!important;height:18px!important;stroke:currentColor!important;stroke-width:1.6!important;fill:none!important;
+ background:none!important;filter:none!important;padding:0!important;
+}
+body.theme-app .maison-app .finance-page--cash .finance-cash-kpis .finance-stat-card__label {margin:0!important;padding-inline-end:24px!important;font-size:12px!important;font-weight:500!important;line-height:1.5!important;color:#655b56!important;}
+body.theme-app .maison-app .finance-page--cash .finance-cash-kpis .finance-stat-card__value {margin:0!important;font-size:clamp(18px,1.65vw,23px)!important;font-weight:700!important;line-height:1.35!important;color:#51443f!important;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+body.theme-app .maison-app .finance-page--cash .finance-cash-kpis :is(.finance-stat-card__hint,.finance-stat-card__unit) {margin:0!important;font-size:10px!important;line-height:1.4!important;color:#756b66!important;}
+@media(max-width:700px){body.theme-app .maison-app .finance-page--cash .finance-cash-kpis > article.finance-cash-kpi--total {grid-column:1/-1;}}
 </style>
 
 {% if tab == 'debts' %}<style>
@@ -181,12 +202,12 @@ body.theme-app .maison-app.luna-finance-shell .finance-page--debts .debt-filter>
   {% if tab == 'income' or tab == 'cash' %}
   <section class="finance-page__panel luna-finance-layout dashboard-enter" aria-label="دریافتی‌ها">
     {% if tab == 'cash' %}
-    <div class="finance-stat-grid finance-cash-kpis">
-      <article class="finance-stat-card luna-finance-featured"><span class="luna-finance-stat-icon"><i data-lucide="wallet" aria-hidden="true"></i></span><p class="finance-stat-card__label">دریافتی کل</p><p class="finance-stat-card__value"><bdi>{{ income.total_received|fa_money }}</bdi> <span class="finance-stat-card__unit">تومان</span></p><p class="finance-stat-card__hint">دریافتی ثبت‌شده در بازه</p></article>
-      <article class="finance-stat-card"><span class="luna-finance-stat-icon"><i data-lucide="coins" aria-hidden="true"></i></span><p class="finance-stat-card__label">پرداخت بخشی</p><p class="finance-stat-card__value"><bdi>{{ cash_partial_total|fa_money }}</bdi> <span class="finance-stat-card__unit">تومان</span></p><p class="finance-stat-card__hint">{{ income.deposit_customer_count|fa_num }} مشتری</p></article>
-      <article class="finance-stat-card finance-stat-card--success"><span class="luna-finance-stat-icon"><i data-lucide="circle-check" aria-hidden="true"></i></span><p class="finance-stat-card__label">پرداخت کامل</p><p class="finance-stat-card__value"><bdi>{{ cash_paid_total|fa_money }}</bdi> <span class="finance-stat-card__unit">تومان</span></p><p class="finance-stat-card__hint">{{ income.settled_customer_count|fa_num }} مشتری</p></article>
-      <article class="finance-stat-card"><span class="luna-finance-stat-icon"><i data-lucide="users-round" aria-hidden="true"></i></span><p class="finance-stat-card__label">مطالبات باز</p><p class="finance-stat-card__value"><bdi>{{ dashboard.receivable_total|fa_money }}</bdi> <span class="finance-stat-card__unit">تومان</span></p><p class="finance-stat-card__hint">مانده خدمات انجام‌شده</p></article>
-      <article class="finance-stat-card finance-stat-card--warning"><span class="luna-finance-stat-icon"><i data-lucide="arrow-down-to-line" aria-hidden="true"></i></span><p class="finance-stat-card__label">بدهی باز سالن</p><p class="finance-stat-card__value"><bdi>{{ dashboard.debt_total|fa_money }}</bdi> <span class="finance-stat-card__unit">تومان</span></p><p class="finance-stat-card__hint">مانده فعلی بدهی‌ها</p></article>
+    <div class="finance-stat-grid finance-cash-kpis" data-bo-icon-style="line">
+      <article class="finance-stat-card finance-cash-kpi--total" style="background:#FFFFFF!important;background-image:none!important;"><span class="luna-finance-stat-icon"><i data-lucide="wallet" aria-hidden="true"></i></span><p class="finance-stat-card__label">دریافتی کل</p><p class="finance-stat-card__value"><bdi>{{ income.total_received|fa_money }}</bdi> <span class="finance-stat-card__unit">تومان</span></p><p class="finance-stat-card__hint">دریافتی ثبت‌شده در بازه</p></article>
+      <article class="finance-stat-card" style="background:#FFFFFF!important;background-image:none!important;"><span class="luna-finance-stat-icon"><i data-lucide="coins" aria-hidden="true"></i></span><p class="finance-stat-card__label">پرداخت بخشی</p><p class="finance-stat-card__value"><bdi>{{ cash_partial_total|fa_money }}</bdi> <span class="finance-stat-card__unit">تومان</span></p><p class="finance-stat-card__hint">{{ income.deposit_customer_count|fa_num }} مشتری</p></article>
+      <article class="finance-stat-card finance-stat-card--success" style="background:#FFFFFF!important;background-image:none!important;"><span class="luna-finance-stat-icon"><i data-lucide="circle-check" aria-hidden="true"></i></span><p class="finance-stat-card__label">پرداخت کامل</p><p class="finance-stat-card__value"><bdi>{{ cash_paid_total|fa_money }}</bdi> <span class="finance-stat-card__unit">تومان</span></p><p class="finance-stat-card__hint">{{ income.settled_customer_count|fa_num }} مشتری</p></article>
+      <article class="finance-stat-card" style="background:#FFFFFF!important;background-image:none!important;"><span class="luna-finance-stat-icon"><i data-lucide="users-round" aria-hidden="true"></i></span><p class="finance-stat-card__label">مطالبات باز</p><p class="finance-stat-card__value"><bdi>{{ dashboard.receivable_total|fa_money }}</bdi> <span class="finance-stat-card__unit">تومان</span></p><p class="finance-stat-card__hint">مانده خدمات انجام‌شده</p></article>
+      <article class="finance-stat-card finance-stat-card--warning" style="background:#FFFFFF!important;background-image:none!important;"><span class="luna-finance-stat-icon"><i data-lucide="arrow-down-to-line" aria-hidden="true"></i></span><p class="finance-stat-card__label">بدهی باز سالن</p><p class="finance-stat-card__value"><bdi>{{ dashboard.debt_total|fa_money }}</bdi> <span class="finance-stat-card__unit">تومان</span></p><p class="finance-stat-card__hint">مانده فعلی بدهی‌ها</p></article>
     </div>
     <section class="finance-method-strip" aria-label="تفکیک دریافتی ثبت‌شده">
       {% for method in dashboard.methods %}<div><span>{{ method.name }}</span><strong><bdi>{{ method.amount|fa_money }}</bdi> <small>تومان</small></strong></div>{% endfor %}
