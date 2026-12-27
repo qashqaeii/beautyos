@@ -1,20 +1,12 @@
 {% extends "layouts/app_shell.html" %}
 {% load static format_tags l10n %}
 {% block title %}مدیریت عروس{% endblock %}
-{% block shell_modifier %}management-suite{% endblock %}
+{% block shell_modifier %}management-suite bridal-shell{% endblock %}
 {% block workspace_header %}{% endblock %}
-{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/bridal-workspace.css' %}?v=4"><style>
-body.theme-app .maison-app .bridal-workspace > header.bridal-hero {
- --bridal-header-surface:#fcf9f5;
- background:var(--bridal-header-surface)!important;
- background-image:none!important;
-}
-:is(.dark,[data-theme="dark"]) body.theme-app .maison-app .bridal-workspace > header.bridal-hero,
-body.theme-app:is(.dark,[data-theme="dark"]) .maison-app .bridal-workspace > header.bridal-hero,
-body.theme-app .maison-app :is(.dark,[data-theme="dark"]) .bridal-workspace > header.bridal-hero { --bridal-header-surface:#292422; }
-body.theme-app .maison-app .bridal-workspace > header.bridal-hero::before,
-body.theme-app .maison-app .bridal-workspace > header.bridal-hero::after { content:none!important;display:none!important;background:none!important; }
-</style>{% endblock %}
+{% block final_visual_overrides %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/bridal-workspace.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-neutral5">
+{% endblock %}
 {% block content %}
 <div class="members-directory bridal-workspace" dir="rtl" x-data="{
  timer:null,controller:null,busy:false,failed:false,

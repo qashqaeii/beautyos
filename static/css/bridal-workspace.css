@@ -1,4 +1,4 @@
- .bridal-workspace{display:grid;gap:12px;min-width:0}.bridal-hero{display:flex;align-items:center;justify-content:space-between;gap:10px}.bridal-hero .members-heading>svg{flex:none;color:#a77d70}.bridal-hero .btn-primary{width:auto!important;white-space:nowrap}.bridal-panel{display:grid;gap:12px}.bridal-tabs{display:flex;gap:6px;border-bottom:1px solid #e7d9d1;padding-bottom:10px;flex-wrap:wrap}.bridal-tabs a{display:flex;align-items:center;gap:7px;padding:10px 14px;border-radius:8px;color:#65443d;text-decoration:none}.bridal-tabs a[aria-current=page]{background:#ead7ce;font-weight:650}.bridal-tabs svg,.bridal-card svg{width:19px;height:19px;color:#997168}.bridal-filter{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bridal-filter .members-search{flex:1 1 230px}.bridal-filter :is(select,.btn-secondary,.members-reset){min-height:42px}.bridal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.bridal-grid>.members-empty{grid-column:1/-1}.bridal-card{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid #e1d1c8;border-radius:12px;background:var(--color-surface-elevated,#fffbf7);min-width:0}.bridal-card header{display:flex;gap:8px;align-items:center}.bridal-card h2{font-size:15px;flex:1;overflow-wrap:anywhere}.bridal-state{font-size:11px;padding:4px 7px;border-radius:6px;background:#f0e4db;color:#79554b}.bridal-state.is-active{background:#e5eee4;color:#416b49}.bridal-price{font-size:20px;font-weight:700;color:#65443d}.bridal-price small{font-size:11px;font-weight:400}.bridal-card ul{padding-inline-start:20px;margin:0;font-size:13px}.bridal-card p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}.bridal-card>a{margin-top:auto;text-align:center}.bridal-avatar{display:grid;place-items:center;background:#efded6;border-radius:50%;width:34px;height:34px;flex:none}.bridal-line{display:flex;justify-content:space-between;gap:6px;border-top:1px solid #ecdfd7;padding-top:8px;font-size:12px}.bridal-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:16px}.bridal-field{display:grid;gap:6px;min-width:0}.bridal-field.wide{grid-column:1/-1}.bridal-field>label{font-weight:600;font-size:13px}.bridal-field input[type=checkbox]{width:18px;height:18px}.bridal-editor footer{display:flex;gap:8px;padding:12px}.bridal-editor footer .btn-primary{flex:1}@media(max-width:1050px){.bridal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:650px){.bridal-grid,.bridal-fields{grid-template-columns:1fr}.bridal-hero{flex-wrap:wrap}.bridal-filter .members-search{flex-basis:100%}}
+.bridal-workspace{display:grid;gap:12px;min-width:0}.bridal-hero{display:flex;align-items:center;justify-content:space-between;gap:10px}.bridal-hero .members-heading>svg{flex:none;color:var(--bridal-muted)}.bridal-hero .btn-primary{width:auto!important;white-space:nowrap}.bridal-panel{display:grid;gap:12px}.bridal-tabs{display:flex;gap:6px;border-bottom:1px solid var(--bridal-border);padding-bottom:10px;flex-wrap:wrap}.bridal-tabs a{display:flex;align-items:center;gap:7px;padding:10px 14px;border-radius:8px;color:var(--bridal-ink);text-decoration:none}.bridal-tabs a[aria-current=page]{background:var(--bridal-selected);font-weight:650}.bridal-tabs svg,.bridal-card svg{width:19px;height:19px;color:var(--bridal-accent)}.bridal-filter{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bridal-filter .members-search{flex:1 1 230px}.bridal-filter :is(select,.btn-secondary,.members-reset){min-height:42px}.bridal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.bridal-grid>.members-empty{grid-column:1/-1}.bridal-card{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--bridal-border);border-radius:12px;background:var(--bridal-surface);min-width:0}.bridal-card header{display:flex;gap:8px;align-items:center}.bridal-card h2{font-size:15px;flex:1;overflow-wrap:anywhere}.bridal-state{font-size:11px;padding:4px 7px;border-radius:6px;background:var(--bridal-muted-surface);color:var(--bridal-muted)}.bridal-state.is-active{background:var(--color-success-background,#e5eee4);color:var(--color-success-text,#416b49)}.bridal-price{font-size:20px;font-weight:700;color:var(--bridal-ink)}.bridal-price small{font-size:11px;font-weight:400}.bridal-card ul{padding-inline-start:20px;margin:0;font-size:13px}.bridal-card p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}.bridal-card>a{margin-top:auto;text-align:center}.bridal-avatar{display:grid;place-items:center;background:var(--bridal-selected);border-radius:50%;width:34px;height:34px;flex:none}.bridal-line{display:flex;justify-content:space-between;gap:6px;border-top:1px solid var(--bridal-border);padding-top:8px;font-size:12px}.bridal-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:16px}.bridal-field{display:grid;gap:6px;min-width:0}.bridal-field.wide{grid-column:1/-1}.bridal-field>label{font-weight:600;font-size:13px}.bridal-field input[type=checkbox]{width:18px;height:18px}.bridal-editor footer{display:flex;gap:8px;padding:12px}.bridal-editor footer .btn-primary{flex:1}@media(max-width:1050px){.bridal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:650px){.bridal-grid,.bridal-fields{grid-template-columns:1fr}.bridal-hero{flex-wrap:wrap}.bridal-filter .members-search{flex-basis:100%}}
 body.theme-app .maison-app .bridal-hero .members-heading>svg{width:30px;height:30px;flex:0 0 30px}
 .bridal-stats:empty{display:none}.bridal-stats .members-kpis{grid-template-columns:repeat(3,minmax(0,1fr));margin:0}
 body.theme-app .maison-app .bridal-filter{padding:0;border:0;background:transparent;box-shadow:none}
@@ -6,10 +6,10 @@ body.theme-app .maison-app .bridal-filter{padding:0;border:0;background:transpar
 .bridal-filter .members-search input{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important}
 .bridal-filter input::-webkit-search-cancel-button{display:none;-webkit-appearance:none}
 .bridal-filter :is(select,.members-reset){height:42px;min-height:42px;box-sizing:border-box}
-.bridal-view-switch{display:flex;align-items:center;gap:4px;border:1px solid #e1d1c8;border-radius:8px;padding:3px;height:42px;box-sizing:border-box}
-.bridal-view-switch label{position:relative;display:grid;place-items:center;width:34px;height:34px;border-radius:6px;color:#997168;cursor:pointer}
-.bridal-view-switch label:has(input:checked){background:#997168;color:white}
-.bridal-view-switch label:has(input:focus-visible){outline:2px solid #997168}
+.bridal-view-switch{display:flex;align-items:center;gap:4px;border:1px solid var(--bridal-border);border-radius:8px;padding:3px;height:42px;box-sizing:border-box}
+.bridal-view-switch label{position:relative;display:grid;place-items:center;width:34px;height:34px;border-radius:6px;color:var(--bridal-accent);cursor:pointer}
+.bridal-view-switch label:has(input:checked){background:var(--bridal-accent);color:var(--bridal-on-accent)}
+.bridal-view-switch label:has(input:focus-visible){outline:2px solid var(--bridal-accent)}
 .bridal-view-switch input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 .bridal-view-switch svg{width:18px;height:18px;pointer-events:none}
 .bridal-results{display:grid;gap:10px;min-width:0}
@@ -19,11 +19,11 @@ body.theme-app .maison-app .bridal-filter{padding:0;border:0;background:transpar
 @media(max-width:650px){.bridal-stats .members-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.bridal-stats .members-kpis article:last-child{grid-column:1/-1}}
 
 /* Native top-layer dialog uses the shared Luna form styling. */
-body.theme-app dialog.bridal-editor{position:fixed!important;inset:0!important;margin:auto!important;width:min(640px,calc(100vw - 24px))!important;max-width:none;max-height:calc(100dvh - 28px)!important;padding:0!important;overflow:hidden!important;border-radius:15px;box-sizing:border-box;box-shadow:0 18px 52px #432b2726;background:#fffdfa}
+body.theme-app dialog.bridal-editor{position:fixed!important;inset:0!important;margin:auto!important;width:min(640px,calc(100vw - 24px))!important;max-width:none;max-height:calc(100dvh - 28px)!important;padding:0!important;overflow:hidden!important;border-radius:15px;box-sizing:border-box;box-shadow:0 18px 52px #0000001f;background:var(--bridal-surface)}
 body.theme-app dialog.bridal-editor:not([open]){display:none!important}
 body.theme-app dialog.bridal-editor[open]{display:flex!important;flex-direction:column}
-dialog.bridal-editor::backdrop{background:#35282659;backdrop-filter:blur(2px)}
-body.theme-app dialog.bridal-editor>header{flex:none;margin:0;padding:13px 16px;border-bottom:1px solid #eadbd3}
+dialog.bridal-editor::backdrop{background:#00000059;backdrop-filter:blur(2px)}
+body.theme-app dialog.bridal-editor>header{flex:none;margin:0;padding:13px 16px;border-bottom:1px solid var(--bridal-border)}
 body.theme-app dialog.bridal-editor>form{display:flex;flex-direction:column;gap:0;min-height:0;flex:1 1 auto;margin:0;padding:0}
 body.theme-app dialog.bridal-editor .bridal-editor-body{display:grid;align-content:start;gap:10px;min-height:0;overflow:auto;padding:12px 16px}
 body.theme-app dialog.bridal-editor footer{flex:none;margin:0;padding:10px 16px}
@@ -32,16 +32,239 @@ body.theme-app dialog.bridal-editor footer .btn-primary{flex:0 1 auto;min-width:
 .bridal-editor .bridal-field{align-content:start;gap:4px}
 .bridal-editor .bridal-field>label{margin:0}
 body.theme-app dialog.bridal-editor .bridal-field :is(input:not([type=checkbox]):not([type=hidden]),select,textarea){width:100%;min-width:0;max-width:100%;box-sizing:border-box}
-.bridal-editor .bridal-help{font-size:12px;color:#78645b;margin:0}
+.bridal-editor .bridal-help{font-size:12px;color:var(--bridal-muted);margin:0}
 .bridal-editor .bridal-service-options #id_services{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:none;overflow:visible}
 .bridal-editor .bridal-service-options #id_services>div{min-width:0}
-.bridal-editor .bridal-service-options label{display:flex;align-items:center;gap:7px;margin:0;padding:8px;border:1px solid #eadbd3;border-radius:8px;font-size:12px;line-height:1.65;min-height:38px;cursor:pointer;overflow-wrap:anywhere}
-.bridal-editor .bridal-service-options label:has(input:checked){background:#f1e3dc;border-color:#b58a80}
-.bridal-editor .bridal-service-options input[type=checkbox]{width:17px!important;height:17px!important;min-height:17px!important;flex:0 0 17px;accent-color:#997168;margin:0}
+.bridal-editor .bridal-service-options label{display:flex;align-items:center;gap:7px;margin:0;padding:8px;border:1px solid var(--bridal-border);border-radius:8px;font-size:12px;line-height:1.65;min-height:38px;cursor:pointer;overflow-wrap:anywhere}
+.bridal-editor .bridal-service-options label:has(input:checked){background:var(--bridal-selected);border-color:var(--bridal-focus)}
+.bridal-editor .bridal-service-options input[type=checkbox]{width:17px!important;height:17px!important;min-height:17px!important;flex:0 0 17px;accent-color:var(--bridal-accent);margin:0}
 .bridal-editor .bridal-active{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0;padding:6px 0}
-.bridal-editor .bridal-active input[type=checkbox]{appearance:none!important;width:42px!important;height:24px!important;min-height:24px!important;flex:0 0 42px;border:0;border-radius:999px;background:#cbbdb6;position:relative;cursor:pointer;margin:0}
-.bridal-editor .bridal-active input:checked{background:#997168}
+.bridal-editor .bridal-active input[type=checkbox]{appearance:none!important;width:42px!important;height:24px!important;min-height:24px!important;flex:0 0 42px;border:0;border-radius:999px;background:var(--bridal-border-strong);position:relative;cursor:pointer;margin:0}
+.bridal-editor .bridal-active input:checked{background:var(--bridal-accent)}
 .bridal-editor .bridal-active input::before{content:"";position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:white}
 .bridal-editor .bridal-active input:checked::before{transform:translateX(-18px)}
-.bridal-editor .bridal-active input:focus-visible{outline:2px solid #997168;outline-offset:3px}
+.bridal-editor .bridal-active input:focus-visible{outline:2px solid var(--bridal-accent);outline-offset:3px}
 @media(max-width:639px){body.theme-app dialog.bridal-editor{width:calc(100vw - 16px)!important;max-height:calc(100dvh - 16px)!important}.bridal-editor .bridal-service-options #id_services{grid-template-columns:1fr}.bridal-editor .bridal-fields{grid-template-columns:1fr}}
+
+
+/* Neutral Minimal — local palette, loaded after the legacy Petal Rose theme.
+   The body scope also covers dropdown popovers mounted outside the shell.
+   Only the bridal screen gets these colors; other workspace pages are unchanged. */
+@media screen {
+  body.theme-app.beautyos-main-bg:has(.maison-app.bridal-shell) {
+    --bridal-bg:#f6f5f2;
+    --bridal-surface:#fff;
+    --bridal-muted-surface:#f5f4f1;
+    --bridal-selected:#ebe9e5;
+    --bridal-border:#e5e3df;
+    --bridal-border-strong:#aaa7a2;
+    --bridal-ink:#302d2b;
+    --bridal-muted:#696560;
+    --bridal-accent:#393531;
+    --bridal-accent-hover:#514c47;
+    --bridal-on-accent:#fff;
+    --bridal-focus:#716b64;
+    --color-primary:var(--bridal-accent);
+    --color-primary-hover:var(--bridal-accent-hover);
+    --color-primary-foreground:var(--bridal-on-accent);
+    --color-text-on-primary:var(--bridal-on-accent);
+    --color-text-primary:var(--bridal-ink);
+    --color-text-heading:var(--bridal-ink);
+    --color-text-secondary:var(--bridal-muted);
+    --color-text-muted:var(--bridal-muted);
+    --color-background:var(--bridal-bg);
+    --color-surface:var(--bridal-surface);
+    --color-surface-elevated:var(--bridal-surface);
+    --color-surface-muted:var(--bridal-muted-surface);
+    --color-border:var(--bridal-border);
+    --color-border-strong:var(--bridal-border-strong);
+    --color-divider:var(--bridal-border);
+    --color-focus:var(--bridal-focus);
+    --color-accent:var(--bridal-muted);
+    --color-accent-soft:var(--bridal-selected);
+    --color-blush:var(--bridal-muted-surface);
+    --color-surface-lavender:var(--bridal-selected);
+    --color-sidebar:var(--bridal-surface);
+    --color-sidebar-text:var(--bridal-ink);
+    --color-sidebar-muted:var(--bridal-muted);
+    --color-sidebar-hover:var(--bridal-muted-surface);
+    --color-sidebar-active:var(--bridal-selected);
+    --bo-focus:var(--bridal-focus);
+    --bo-button-ink:var(--bridal-on-accent);
+    background:var(--bridal-bg)!important;
+    color:var(--bridal-ink);
+  }
+  :is(.dark,[data-theme="dark"]) body.theme-app.beautyos-main-bg:has(.maison-app.bridal-shell),
+  body.theme-app.beautyos-main-bg:is(.dark,[data-theme="dark"]):has(.maison-app.bridal-shell),
+  body.theme-app.beautyos-main-bg:has(.maison-app.bridal-shell:is(.dark,[data-theme="dark"])) {
+    --bridal-bg:#1e1e1d;
+    --bridal-surface:#262625;
+    --bridal-muted-surface:#30302e;
+    --bridal-selected:#3a3936;
+    --bridal-border:#444340;
+    --bridal-border-strong:#77736d;
+    --bridal-ink:#f2f1ee;
+    --bridal-muted:#b9b6b0;
+    --bridal-accent:#dedad3;
+    --bridal-accent-hover:#c7c2ba;
+    --bridal-on-accent:#292724;
+    --bridal-focus:#b9b4ab;
+  }
+
+  body.theme-app .maison-app.bridal-shell.beautyos-main-bg__shell {
+    background:var(--bridal-bg)!important;
+    color:var(--bridal-ink);
+  }
+  body.theme-app .maison-app.bridal-shell .bridal-workspace > header.bridal-hero,
+  body.theme-app .maison-app.bridal-shell .bridal-workspace :is(.bridal-panel,.members-kpis article,.bridal-card) {
+    background:var(--bridal-surface)!important;
+    border-color:var(--bridal-border)!important;
+    color:var(--bridal-ink);
+    box-shadow:none;
+  }
+  body.theme-app .maison-app.bridal-shell .bridal-workspace > header.bridal-hero::before,
+  body.theme-app .maison-app.bridal-shell .bridal-workspace > header.bridal-hero::after {
+    content:none!important;
+    display:none!important;
+    background:none!important;
+  }
+  body.theme-app .maison-app.bridal-shell .bridal-workspace :is(h1,h2,.members-kpis strong,.members-empty strong) {
+    color:var(--bridal-ink);
+  }
+  body.theme-app .maison-app.bridal-shell .bridal-workspace :is(.members-heading p,.members-kpis small,.members-result-meta,.members-empty small) {
+    color:var(--bridal-muted);
+  }
+  body.theme-app .maison-app.bridal-shell .bridal-workspace .bridal-tabs a {
+    color:var(--bridal-muted);
+  }
+  body.theme-app .maison-app.bridal-shell .bridal-workspace .bridal-tabs a:hover,
+  body.theme-app .maison-app.bridal-shell .bridal-workspace .bridal-tabs a[aria-current="page"] {
+    background:var(--bridal-selected);
+    color:var(--bridal-ink);
+  }
+  body.theme-app .maison-app.bridal-shell .bridal-workspace :is(.members-search,.members-filter select,.members-reset,.members-action,.members-pagination a,.members-table-wrap) {
+    background:var(--bridal-surface);
+    border-color:var(--bridal-border);
+    color:var(--bridal-ink);
+  }
+  body.theme-app .maison-app.bridal-shell .bridal-workspace :is(.members-reset,.members-action,.members-pagination a):hover {
+    background:var(--bridal-muted-surface);
+  }
+  body.theme-app .maison-app.bridal-shell .bridal-workspace :is(.members-table th,.members-table tbody tr:hover) {
+    background:var(--bridal-muted-surface);
+  }
+  body.theme-app .maison-app.bridal-shell .bridal-workspace :is(.members-search):focus-within {
+    border-color:var(--bridal-focus);
+    outline:1px solid var(--bridal-focus);
+  }
+
+  /* Shared rose overrides use !important, so keep the local action colors explicit. */
+  body.theme-app .maison-app.bridal-shell :is(.bridal-workspace,.bridal-editor) .btn-primary,
+  body.theme-app .maison-app.bridal-shell :is(.bridal-workspace,.bridal-editor) .btn-primary:active:not(:disabled) {
+    background:var(--bridal-accent)!important;
+    border-color:var(--bridal-accent)!important;
+    color:var(--bridal-on-accent)!important;
+    box-shadow:none;
+  }
+  body.theme-app .maison-app.bridal-shell :is(.bridal-workspace,.bridal-editor) .btn-primary:hover:not(:disabled):not([aria-disabled="true"]) {
+    background:var(--bridal-accent-hover)!important;
+    border-color:var(--bridal-accent-hover)!important;
+  }
+  body.theme-app .maison-app.bridal-shell :is(.bridal-workspace,.bridal-editor) .btn-primary:is(:disabled,[aria-disabled="true"]) {
+    background:var(--bridal-selected)!important;
+    border-color:var(--bridal-border)!important;
+    color:var(--bridal-muted)!important;
+  }
+  body.theme-app .maison-app.bridal-shell :is(.bridal-workspace,.bridal-editor) .btn-secondary {
+    background:var(--bridal-surface)!important;
+    border-color:var(--bridal-border)!important;
+    color:var(--bridal-ink)!important;
+    box-shadow:none;
+  }
+  body.theme-app .maison-app.bridal-shell :is(.bridal-workspace,.bridal-editor) .btn-secondary:hover {
+    background:var(--bridal-selected)!important;
+  }
+
+  /* Keep navigation visually consistent on this page without changing its layout. */
+  body.theme-app .maison-app.bridal-shell > .executive-sidebar.maison-sidebar--premium {
+    background:var(--bridal-surface)!important;
+    border-color:var(--bridal-border);
+  }
+  body.theme-app .maison-app.bridal-shell > .executive-sidebar .nav-link-active {
+    background:var(--bridal-selected)!important;
+    color:var(--bridal-ink)!important;
+  }
+  body.theme-app .maison-app.bridal-shell > .executive-sidebar .nav-link-active::before {
+    background:var(--bridal-accent);
+  }
+  body.theme-app .maison-app.bridal-shell > .executive-sidebar .nav-link:not(.nav-link-active):hover,
+  body.theme-app .maison-app.bridal-shell > .executive-sidebar .executive-bottom-bar {
+    background:var(--bridal-muted-surface)!important;
+    color:var(--bridal-ink);
+  }
+
+  /* Native editor: preserve form geometry, validation, and semantic status colors. */
+  body.theme-app .maison-app.bridal-shell dialog.bridal-editor {
+    --modal-ink:var(--bridal-ink);
+    --modal-heading:var(--bridal-ink);
+    --modal-muted:var(--bridal-muted);
+    --modal-rose:var(--bridal-accent);
+    --modal-line:var(--bridal-border);
+    --modal-paper:var(--bridal-surface);
+    --dialog-ink:var(--bridal-ink);
+    --dialog-title:var(--bridal-ink);
+    --dialog-muted:var(--bridal-muted);
+    --dialog-accent:var(--bridal-accent);
+    --dialog-line:var(--bridal-border);
+    --dialog-cream:var(--bridal-surface);
+    background:var(--bridal-surface)!important;
+    border-color:var(--bridal-border);
+    color:var(--bridal-ink);
+  }
+  body.theme-app .maison-app.bridal-shell .bridal-editor :is(.inventory-create-modal__head,.inventory-create-modal__foot,.luna-form-section) {
+    background:var(--bridal-surface);
+    border-color:var(--bridal-border);
+    box-shadow:none;
+  }
+  body.theme-app .maison-app.bridal-shell .bridal-editor :is(.luna-modal-emblem,.inventory-create-modal__close) {
+    background:var(--bridal-muted-surface);
+    border-color:var(--bridal-border);
+    color:var(--bridal-accent);
+  }
+  body.theme-app .maison-app.bridal-shell .bridal-editor :is(input,select,textarea).input-field {
+    background:var(--bridal-surface);
+    border-color:var(--bridal-border);
+    color:var(--bridal-ink);
+  }
+  body.theme-app .maison-app.bridal-shell .bridal-editor :is(input,select,textarea).input-field:focus {
+    border-color:var(--bridal-focus);
+    box-shadow:0 0 0 2px var(--bridal-selected);
+  }
+  body.theme-app .maison-app.bridal-shell .bridal-editor [aria-invalid="true"].input-field {
+    border-color:var(--color-danger,#b65350);
+  }
+  body.theme-app .maison-app.bridal-shell .bridal-editor input[type="checkbox"] {
+    accent-color:var(--bridal-accent);
+  }
+  body.theme-app:has(.maison-app.bridal-shell) .bo-select-menu {
+    --bo-choice-ink:var(--bridal-ink);
+    --bo-choice-line:var(--bridal-border);
+    --bo-choice-accent:var(--bridal-accent);
+    background:var(--bridal-surface);
+    box-shadow:0 12px 28px #0000001f;
+    scrollbar-color:var(--bridal-border-strong) transparent;
+  }
+  body.theme-app:has(.maison-app.bridal-shell) .bo-select-option[aria-selected="true"],
+  body.theme-app:has(.maison-app.bridal-shell) .bo-select-option:not([aria-disabled="true"]):is(:hover,:focus-visible) {
+    background:var(--bridal-selected);
+    color:var(--bridal-ink);
+    outline-color:var(--bridal-focus);
+  }
+  body.theme-app:has(.maison-app.bridal-shell) .bo-select-group {
+    color:var(--bridal-muted);
+  }
+  body.theme-app .maison-app.bridal-shell select[aria-expanded="true"] {
+    border-color:var(--bridal-focus)!important;
+    outline-color:var(--bridal-focus);
+  }
+}
