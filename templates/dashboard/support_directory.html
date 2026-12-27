@@ -6,7 +6,7 @@
 <style>
 .support-directory > .members-hero {
   background-image: none !important;
-  background-color: #fcf9f5 !important;
+  background-color: #FFFFFF !important;
 }
 .support-directory > .members-hero::before,
 .support-directory > .members-hero::after {
@@ -44,7 +44,7 @@
 .support-directory .support-line-icon * { fill: none !important; stroke: currentColor !important; stroke-width: 1.6 !important; filter: none !important; }
 .support-directory .members-empty > .support-line-icon { width: 24px !important; height: 24px !important; }
 .support-directory > .support-neutral-header {
- --support-header-surface: #fcf9f5;
+ --support-header-surface: #FFFFFF;
  background: var(--support-header-surface) !important;
  box-shadow: none !important;
 }
@@ -61,7 +61,7 @@
  display: flex !important; align-items: center !important; justify-content: flex-start !important;
  gap: 10px !important; min-width: 0; min-height: 58px !important; height: auto !important;
  padding: 8px 12px !important; border: 1px solid #e6ded7 !important;
- border-radius: 10px !important; background: #fcf9f5 !important; box-shadow: none !important;
+ border-radius: 10px !important; background: #FFFFFF !important; box-shadow: none !important;
  color: #51443e !important;
 }
 .support-directory > .support-kpis > article::before,
@@ -97,7 +97,7 @@
 .support-directory .members-table thead,
 .support-directory .members-table thead tr,
 .support-directory .members-table thead th {
- background: #f3efea !important;
+ background: #FFFFFF !important;
  color: #655b55 !important;
  box-shadow: none !important;
 }
@@ -148,7 +148,7 @@
 }
 
 /* Support directory: shared neutral surfaces, scoped to this workspace. */
-.support-directory { --sd-surface:#fcf9f5; --sd-muted:#f1ece6; --sd-border:#e5ddd5; --sd-text:#51443e; --sd-secondary:#75665f; --sd-accent:#88665f; }
+.support-directory { --sd-surface:#FFFFFF; --sd-muted:#f1ece6; --sd-border:#e5ddd5; --sd-text:#51443e; --sd-secondary:#75665f; --sd-accent:#88665f; }
 :is(.dark,[data-theme="dark"]) .support-directory { --sd-surface:#292422; --sd-muted:#332e2a; --sd-border:#493e39; --sd-text:#f1e7df; --sd-secondary:#c8b3a8; --sd-accent:#d0aaa0; }
 .support-directory .members-tabs { display:flex; align-items:center; flex-wrap:wrap; gap:8px; border:0; padding:0 0 12px; }
 .support-directory .support-segments { display:inline-flex; gap:3px; padding:3px; border:1px solid var(--sd-border); border-radius:10px; background:var(--sd-muted); max-width:100%; }
@@ -191,6 +191,19 @@
  .support-directory .support-invite-panel .inventory-create-modal__foot > button { flex:1; min-width:0; }
 }
 
+
+/* Directory surfaces only; preserve the existing dark palette. */
+.support-directory > .members-directory-panel,
+.support-directory .support-results,
+.support-directory .members-table-wrap,
+.support-directory .members-table,
+.support-directory .members-table :is(thead,tbody,tr,th,td),
+.support-directory .support-results .members-empty {
+ background:var(--sd-surface,#FFFFFF)!important;
+ background-image:none!important;
+}
+.support-directory .members-table :is(th,td){border-color:var(--sd-border)!important;}
+.support-directory .members-table tbody tr:hover td{background:var(--sd-muted)!important;}
 </style>
 
 <div class="members-directory support-directory" dir="rtl" x-data="{
@@ -199,7 +212,7 @@
  search(form,immediate=false){clearTimeout(this.timer);this.controller?.abort();this.busy=true;const url=new URL(form.action,location.href);url.search=new URLSearchParams(new FormData(form)).toString();if(immediate)this.load(url);else this.timer=setTimeout(()=>this.load(url),300)},
  async load(url){clearTimeout(this.timer);this.controller?.abort();const ctrl=new AbortController();this.controller=ctrl;this.busy=true;this.failed=false;try{const response=await fetch(url,{signal:ctrl.signal,credentials:'same-origin',cache:'no-store'});if(!response.ok||response.redirected)throw Error('directory');const doc=new DOMParser().parseFromString(await response.text(),'text/html');const next=doc.querySelector('.support-results');if(ctrl.signal.aborted||!this.$root.isConnected)return;if(!next)throw Error('directory');this.$root.querySelector('.support-results').replaceWith(document.importNode(next,true));history.replaceState(history.state,'',url.href);window.lucide?.createIcons();window.beautyosInitIcons?.()}catch(e){if(!ctrl.signal.aborted)this.failed=true}finally{if(this.controller===ctrl){this.busy=false;this.controller=null}}}
  }" @click="const a=$event.target.closest('.members-pagination a');if(a && !$event.ctrlKey && !$event.metaKey && !$event.shiftKey && !$event.altKey && $event.button===0){$event.preventDefault();load(new URL(a.href))}">
-<header class="members-hero support-neutral-header" style="background:var(--support-header-surface, #fcf9f5)!important;"><div class="members-heading"><svg class="support-heading-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.4-9.7"/></svg><div><h1>نیروهای خدماتی</h1><p>مدیریت کارکنان، وظایف، شیفت و حقوق</p></div></div></header>
+<header class="members-hero support-neutral-header" style="background:var(--support-header-surface, #FFFFFF)!important;"><div class="members-heading"><svg class="support-heading-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.4-9.7"/></svg><div><h1>نیروهای خدماتی</h1><p>مدیریت کارکنان، وظایف، شیفت و حقوق</p></div></div></header>
 <section class="members-kpis support-kpis" aria-label="خلاصه نیروهای خدماتی">
 <article><svg class="support-line-icon" data-support-icon="users-round" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.4-9.7"/></svg><div><small>نیروهای فعال</small><strong>{{ counts.active|fa_num }}</strong></div></article>
 <article><svg class="support-line-icon" data-support-icon="clock" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><small>در شیفت</small><strong>{{ counts.shift|fa_num }}</strong></div></article>
