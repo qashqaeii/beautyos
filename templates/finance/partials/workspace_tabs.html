@@ -29,6 +29,34 @@ body.theme-app .maison-app nav.finance-page__tabs.finance-phase2-tabs[data-bo-ic
 }
 body.theme-app .maison-app nav.finance-page__tabs.finance-phase2-tabs[data-bo-icon-style="line"] > a.finance-page__tab::before,
 body.theme-app .maison-app nav.finance-page__tabs.finance-phase2-tabs[data-bo-icon-style="line"] > a.finance-page__tab::after {content:none!important;}
+
+/* White neutral content surfaces across the shared finance workspace tabs. */
+body.theme-app .maison-app :is(.finance-page,.expenses-workspace) :is(
+ .fin-panel,.fin-balance-group,.finance-page__panel,.luna-finance-panel,
+ .finance-comm-panel,.debt-panel,.finance-stat-card,.debt-metric,
+ .accounts-kpi,.fin-account-card,.expenses-kpis>article,.expenses-list
+){
+ background:#FFFFFF!important;background-image:none!important;
+ border:1px solid #e5e2df!important;box-shadow:none!important;
+}
+body.theme-app .maison-app :is(.finance-page,.expenses-workspace) :is(
+ .finance-table-wrap,.accounts-table-scroll,.expenses-table-scroll,.fin-report-table
+){
+ background:#FFFFFF!important;background-image:none!important;box-shadow:none!important;
+ border-color:#e5e2df!important;
+}
+body.theme-app .maison-app :is(.finance-page,.expenses-workspace) :is(
+ .finance-table,.accounts-table,.expenses-table
+),
+body.theme-app .maison-app :is(.finance-page,.expenses-workspace) :is(
+ .finance-table,.accounts-table,.expenses-table
+) :is(thead,tbody,tr,th,td){
+ background:#FFFFFF!important;background-image:none!important;
+ border-color:#e5e2df!important;box-shadow:none!important;
+}
+body.theme-app .maison-app :is(.finance-page,.expenses-workspace) :is(.fin-empty,.debt-empty,.expense-empty){
+ background:#FFFFFF!important;background-image:none!important;box-shadow:none!important;
+}
 </style>
   <nav data-bo-icon-style="line" class="finance-page__tabs finance-phase2-tabs" aria-label="بخش‌های مالی">
     <a href="{% url 'finance:overview' %}?tab=income" class="finance-page__tab {% if tab == 'income' %}is-active{% endif %}" {% if tab == 'income' %}aria-current="page"{% endif %}><i data-lucide="layout-dashboard" aria-hidden="true"></i><span>نمای کلی</span></a>
