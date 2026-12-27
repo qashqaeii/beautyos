@@ -49,12 +49,51 @@ body.theme-app dialog.bridal-editor .bridal-field :is(input:not([type=checkbox])
 /* Use the shared BeautyOS palette, like the members directory.
    Do not redefine theme tokens, shell/sidebar surfaces, or shared buttons. */
 @media screen {
-  body.theme-app .maison-app.bridal-shell .bridal-workspace > header.bridal-hero,
-  body.theme-app .maison-app.bridal-shell .bridal-workspace :is(.bridal-panel,.members-kpis article,.bridal-card) {
+  /* Flat page hierarchy: heading, one summary surface, then the content. */
+  body.theme-app .maison-app.bridal-shell .bridal-workspace > header.bridal-hero {
+    background:transparent!important;
+    border:0!important;
+    border-radius:0;
+    color:var(--color-text-primary);
+    box-shadow:none;
+    padding-inline:4px;
+  }
+  body.theme-app .maison-app.bridal-shell .bridal-workspace .bridal-panel {
+    background:var(--color-surface-elevated)!important;
+    border:0!important;
+    color:var(--color-text-primary);
+    box-shadow:none;
+  }
+  body.theme-app .maison-app.bridal-shell .bridal-workspace .bridal-card {
     background:var(--color-surface-elevated)!important;
     border-color:var(--color-border)!important;
     color:var(--color-text-primary);
     box-shadow:none;
+  }
+  /* Summary values share one borderless strip rather than three boxed cards. */
+  body.theme-app .maison-app.bridal-shell .bridal-workspace .members-kpis {
+    background:var(--color-surface-elevated);
+    border:0;
+    border-radius:12px;
+    gap:0!important;
+    box-shadow:none;
+  }
+  body.theme-app .maison-app.bridal-shell .bridal-workspace .members-kpis article {
+    background:transparent!important;
+    border:0!important;
+    border-radius:0;
+    color:var(--color-text-primary);
+    box-shadow:none;
+    min-width:0;
+  }
+  body.theme-app .maison-app.bridal-shell .bridal-workspace .members-kpis article + article {
+    border-inline-start:1px solid var(--color-border)!important;
+  }
+  @media(max-width:650px) {
+    body.theme-app .maison-app.bridal-shell .bridal-workspace .members-kpis article:last-child {
+      border-inline-start:0!important;
+      border-block-start:1px solid var(--color-border)!important;
+    }
   }
   /* Preserve the image-free header even when the shared floral stylesheet is active. */
   body.theme-app .maison-app.bridal-shell .bridal-workspace > header.bridal-hero::before,
@@ -63,16 +102,63 @@ body.theme-app dialog.bridal-editor .bridal-field :is(input:not([type=checkbox])
     display:none!important;
     background:none!important;
   }
+  /* Underlined tabs use one shared divider, not separate pills. */
+  body.theme-app .maison-app.bridal-shell .bridal-workspace .bridal-tabs {
+    gap:12px;
+    padding-bottom:0;
+    border:0;
+    border-block-end:1px solid var(--color-border);
+    background:transparent;
+  }
   body.theme-app .maison-app.bridal-shell .bridal-workspace .bridal-tabs a {
     color:var(--color-text-secondary);
+    border:0;
+    border-block-end:2px solid transparent;
+    border-radius:0;
+    background:transparent!important;
+    padding:9px 6px;
+    margin-block-end:-1px;
+    min-height:40px;
+    box-sizing:border-box;
   }
   body.theme-app .maison-app.bridal-shell .bridal-workspace .bridal-tabs a:is(:hover,[aria-current="page"]) {
-    background:var(--color-accent-soft);
     color:var(--color-text-primary);
   }
-  body.theme-app .maison-app.bridal-shell .bridal-workspace :is(.members-search,.members-filter select,.members-reset) {
+  body.theme-app .maison-app.bridal-shell .bridal-workspace .bridal-tabs a[aria-current="page"] {
+    border-block-end-color:var(--color-primary);
+    font-weight:650;
+  }
+  /* Keep input boundaries for discoverability; remove redundant toolbar frames. */
+  body.theme-app .maison-app.bridal-shell .bridal-workspace :is(.members-search,.members-filter select) {
     background:var(--color-surface-elevated);
     border-color:var(--color-border);
+    box-shadow:none;
+  }
+  body.theme-app .maison-app.bridal-shell .bridal-workspace .bridal-view-switch {
+    border:0;
+    background:var(--color-surface-muted);
+    box-shadow:none;
+  }
+  body.theme-app .maison-app.bridal-shell .bridal-workspace .members-reset {
+    background:transparent!important;
+    border:0!important;
+    color:var(--color-text-secondary);
+    box-shadow:none;
+  }
+  body.theme-app .maison-app.bridal-shell .bridal-workspace .members-reset:hover {
+    color:var(--color-primary);
+    text-decoration:underline;
+    text-underline-offset:3px;
+  }
+  body.theme-app .maison-app.bridal-shell .bridal-workspace :is(.bridal-tabs a,.members-reset):focus-visible {
+    outline:2px solid var(--color-focus);
+    outline-offset:2px;
+  }
+  /* Row separators already define desktop tables. Actual record cards retain
+     their outline so adjacent records remain distinguishable. */
+  body.theme-app .maison-app.bridal-shell .bridal-workspace .members-table-wrap {
+    border:0;
+    border-radius:0;
     box-shadow:none;
   }
 
