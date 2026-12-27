@@ -73,3 +73,48 @@ body.theme-app .maison-app #workspace-content .inventory-directory > header.inve
   }
   #workspace-content .inventory-directory-hero .btn-primary{min-height:36px!important}
 }
+
+
+/* Neutral Minimal inventory statistics: one restrained, responsive strip. */
+#workspace-content .inventory-directory > .members-kpis{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:0!important;align-items:stretch!important;padding:0!important;
+  background:var(--color-surface-elevated,transparent)!important;
+  border:1px solid var(--color-border)!important;border-radius:10px!important;
+  box-shadow:none!important;overflow:hidden;
+}
+#workspace-content .inventory-directory > .members-kpis > article{
+  position:relative;display:flex!important;align-items:center!important;
+  justify-content:center!important;min-width:0!important;min-height:76px!important;
+  padding:12px 10px!important;margin:0!important;gap:0!important;
+  background:transparent!important;background-image:none!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+  text-align:center!important;
+}
+#workspace-content .inventory-directory > .members-kpis > article:not(:last-child)::after{
+  content:"";position:absolute;inset-inline-end:0;top:18px;bottom:18px;
+  width:1px;background:var(--color-border);
+}
+#workspace-content .inventory-directory > .members-kpis > article > svg{
+  display:none!important;
+}
+#workspace-content .inventory-directory > .members-kpis > article > div{
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  justify-content:center!important;gap:5px!important;min-width:0;
+}
+#workspace-content .inventory-directory > .members-kpis > article small{
+  color:var(--color-text-secondary)!important;font-size:11px!important;
+  font-weight:400!important;line-height:1.5!important;
+}
+#workspace-content .inventory-directory > .members-kpis > article strong,
+#workspace-content .inventory-directory > .members-kpis > article:last-child strong{
+  color:var(--color-text-primary)!important;font-size:clamp(15px,1.5vw,20px)!important;
+  font-weight:650!important;line-height:1.45!important;font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+}
+@media(max-width:650px){
+  #workspace-content .inventory-directory > .members-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #workspace-content .inventory-directory > .members-kpis > article{min-height:70px!important;padding:10px 7px!important}
+  #workspace-content .inventory-directory > .members-kpis > article:nth-child(2)::after{display:none}
+  #workspace-content .inventory-directory > .members-kpis > article:nth-child(-n+2){border-bottom:1px solid var(--color-border)!important}
+}
