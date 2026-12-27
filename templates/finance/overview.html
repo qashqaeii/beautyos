@@ -45,6 +45,25 @@ body.theme-app .maison-app .finance-page--cash .finance-cash-kpis .finance-stat-
 body.theme-app .maison-app .finance-page--cash .finance-cash-kpis .finance-stat-card__value {margin:0!important;font-size:clamp(18px,1.65vw,23px)!important;font-weight:700!important;line-height:1.35!important;color:#51443f!important;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
 body.theme-app .maison-app .finance-page--cash .finance-cash-kpis :is(.finance-stat-card__hint,.finance-stat-card__unit) {margin:0!important;font-size:10px!important;line-height:1.4!important;color:#756b66!important;}
 @media(max-width:700px){body.theme-app .maison-app .finance-page--cash .finance-cash-kpis > article.finance-cash-kpi--total {grid-column:1/-1;}}
+
+/* Cash search and date controls: one compact, neutral toolbar. */
+body.theme-app .maison-app .finance-page--cash .finance-cash-filter {
+ display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:10px!important;
+ padding:0!important;background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;overflow:visible!important;
+}
+body.theme-app .maison-app .finance-page--cash .finance-cash-filter .finance-cash-search {display:flex!important;flex:1 1 260px!important;width:auto!important;min-width:0;margin:0!important;gap:4px;}
+body.theme-app .maison-app .finance-page--cash .finance-cash-filter .finance-comm-search__wrap {position:relative;flex:1 1 auto!important;width:100%!important;min-width:0;height:40px!important;min-height:40px!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;}
+body.theme-app .maison-app .finance-page--cash .finance-cash-filter #cash-search {box-sizing:border-box;width:100%!important;height:40px!important;min-height:40px!important;margin:0!important;padding:0 12px 0 40px!important;background:#fff!important;border:1px solid #e5e2df!important;border-radius:8px!important;box-shadow:none!important;font-size:12px!important;}
+body.theme-app .maison-app .finance-page--cash .finance-cash-filter .staff-board-search__submit {width:32px!important;height:32px!important;background:transparent!important;color:#756b66!important;}
+body.theme-app .maison-app .finance-page--cash .finance-cash-filter .finance-comm-date {display:flex!important;flex:0 0 auto!important;align-items:center!important;gap:0!important;margin:0!important;box-sizing:border-box;height:40px!important;border:1px solid #e5e2df!important;border-radius:8px!important;background:#fff!important;overflow:visible!important;}
+body.theme-app .maison-app .finance-page--cash .finance-cash-filter .finance-comm-date .finance-page__range-pill {display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box;height:38px!important;min-height:38px!important;padding:0 12px!important;margin:0!important;border:0!important;border-radius:0 7px 7px 0!important;background:transparent!important;color:#756b66!important;box-shadow:none!important;}
+body.theme-app .maison-app .finance-page--cash .finance-cash-filter .finance-comm-date .finance-page__range-pill.is-active {background:#f0eeec!important;color:#51443f!important;}
+body.theme-app .maison-app .finance-page--cash .finance-cash-filter .finance-page__day-picker {margin:0!important;border-inline-start:1px solid #e5e2df!important;}
+body.theme-app .maison-app .finance-page--cash .finance-cash-filter .jalali-date__inline-trigger {box-sizing:border-box;height:38px!important;min-height:38px!important;padding:0 12px!important;border:0!important;border-radius:7px 0 0 7px!important;background:#fff!important;box-shadow:none!important;}
+body.theme-app .maison-app .finance-page--cash .finance-cash-filter :is(.jalali-date__inline-trigger,.staff-board-search__submit,.finance-comm-clear) svg {width:16px!important;height:16px!important;stroke-width:1.6!important;stroke:currentColor!important;fill:none!important;background:none!important;filter:none!important;}
+body.theme-app .maison-app .finance-page--cash .finance-cash-filter .finance-comm-clear {box-sizing:border-box;height:40px!important;min-height:40px!important;}
+body.theme-app .maison-app .finance-page--cash .finance-cash-filter :is(#cash-search,.finance-page__range-pill,.jalali-date__inline-trigger,.staff-board-search__submit):focus-visible {outline:2px solid #a58b80!important;outline-offset:-2px;}
+@media(max-width:600px){body.theme-app .maison-app .finance-page--cash .finance-cash-filter .finance-cash-search {flex-basis:100%!important;}}
 </style>
 
 {% if tab == 'debts' %}<style>
@@ -136,7 +155,7 @@ body.theme-app .maison-app.luna-finance-shell .finance-page--debts .debt-filter>
     </div>
   </section>
   {% elif tab == 'cash' %}
-  <section class="finance-page__range-bar finance-comm-filter finance-cash-filter" aria-label="جستجو و تاریخ صندوق">
+  <section class="finance-page__range-bar finance-comm-filter finance-cash-filter" data-bo-icon-style="line" aria-label="جستجو و تاریخ صندوق">
     <form method="get" class="suite-filter-form finance-comm-search finance-cash-search" role="search">
       <input type="hidden" name="tab" value="cash">
       <input type="hidden" name="range" value="{{ range_key }}">
