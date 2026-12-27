@@ -249,3 +249,67 @@ body.theme-app .maison-app .services-directory .services-pagination [aria-curren
  .services-directory .service-directory-filters {padding:5px}
  .services-directory .services-pagination {padding:3px 0;min-height:36px}
 }
+
+
+/* Services directory header — clean Neutral Minimal surface, no decorative hero. */
+body.theme-app .maison-app .services-directory > header.service-directory-hero{
+  position:relative!important;isolation:auto!important;display:flex!important;
+  flex-direction:row!important;align-items:center!important;justify-content:space-between!important;
+  flex-wrap:nowrap!important;gap:16px!important;min-height:80px!important;height:auto!important;
+  padding:14px 18px!important;margin:0!important;overflow:visible!important;
+  background:var(--color-surface-elevated,#fff)!important;background-image:none!important;
+  border:1px solid var(--color-border,#e6e0db)!important;border-radius:12px!important;
+  box-shadow:none!important;filter:none!important;
+}
+body.theme-app .maison-app .services-directory > header.service-directory-hero::before,
+body.theme-app .maison-app .services-directory > header.service-directory-hero::after{
+  content:none!important;display:none!important;background:none!important;
+}
+body.theme-app .maison-app .services-directory > header.service-directory-hero .members-heading{
+  display:flex!important;align-items:center!important;flex:1 1 auto!important;
+  min-width:0!important;gap:0!important;text-align:right!important;
+}
+body.theme-app .maison-app .services-directory > header.service-directory-hero .members-heading > svg{
+  display:none!important;
+}
+body.theme-app .maison-app .services-directory > header.service-directory-hero .members-heading h1{
+  margin:0!important;font-size:19px!important;line-height:1.5!important;
+  color:var(--color-text-primary)!important;
+}
+body.theme-app .maison-app .services-directory > header.service-directory-hero .members-heading p{
+  margin:3px 0 0!important;font-size:12px!important;
+  color:var(--color-text-secondary)!important;
+}
+body.theme-app .maison-app .services-directory > header.service-directory-hero > .service-header-actions{
+  display:flex!important;flex:0 0 auto!important;align-items:center!important;
+  justify-content:flex-end!important;flex-wrap:wrap!important;gap:7px!important;
+}
+body.theme-app .maison-app .services-directory > header.service-directory-hero > .service-header-actions > .btn-primary{
+  order:3!important;min-height:38px!important;height:38px!important;
+  background:var(--color-primary,#997168)!important;color:#fff!important;
+  border:1px solid transparent!important;
+}
+body.theme-app .maison-app .services-directory > header.service-directory-hero > .service-header-actions > .btn-secondary{
+  min-height:38px!important;height:38px!important;padding-inline:10px!important;
+  background:transparent!important;color:var(--color-text-secondary)!important;
+  border:1px solid transparent!important;box-shadow:none!important;
+  font-weight:500!important;
+}
+body.theme-app .maison-app .services-directory > header.service-directory-hero > .service-header-actions > .btn-secondary:hover{
+  background:var(--color-surface-muted,#f5f4f3)!important;
+  color:var(--color-text-primary)!important;
+}
+body.theme-app .maison-app .services-directory > header.service-directory-hero > .service-header-actions > :is(a,button):focus-visible{
+  outline:2px solid var(--color-text-primary)!important;outline-offset:2px!important;
+}
+@media(max-width:760px){
+  body.theme-app .maison-app .services-directory > header.service-directory-hero{
+    flex-wrap:wrap!important;gap:10px!important;padding:12px!important;
+  }
+  body.theme-app .maison-app .services-directory > header.service-directory-hero > .service-header-actions{
+    width:100%!important;justify-content:flex-start!important;gap:5px!important;
+  }
+  body.theme-app .maison-app .services-directory > header.service-directory-hero > .service-header-actions > :is(a,button){
+    flex:0 1 auto!important;padding-inline:9px!important;font-size:11px!important;
+  }
+}
