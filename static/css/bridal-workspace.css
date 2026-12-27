@@ -347,3 +347,36 @@ body.theme-app .maison-app.bridal-shell .bridal-workspace .bridal-stats .members
     grid-column:1/-1!important;border-block-start:1px solid var(--color-border)!important;
   }
 }
+
+
+/* Bridal KPIs: compact, right-anchored tiles instead of full-width cards. */
+body.theme-app .maison-app.bridal-shell .bridal-workspace .bridal-stats .members-kpis{
+  grid-template-columns:repeat(3,minmax(0,240px))!important;
+  justify-content:start!important;gap:8px!important;
+}
+body.theme-app .maison-app.bridal-shell .bridal-workspace .bridal-stats .members-kpis > article{
+  min-height:70px!important;height:auto!important;padding:10px 12px!important;
+  border-radius:10px!important;
+}
+body.theme-app .maison-app.bridal-shell .bridal-workspace .bridal-stats .members-kpis > article > div{
+  gap:4px!important;
+}
+body.theme-app .maison-app.bridal-shell .bridal-workspace .bridal-stats .members-kpis small{
+  font-size:11px!important;
+}
+body.theme-app .maison-app.bridal-shell .bridal-workspace .bridal-stats .members-kpis strong{
+  font-size:19px!important;
+}
+@media(max-width:780px){
+  body.theme-app .maison-app.bridal-shell .bridal-workspace .bridal-stats .members-kpis{
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  }
+}
+@media(max-width:650px){
+  body.theme-app .maison-app.bridal-shell .bridal-workspace .bridal-stats .members-kpis{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+  body.theme-app .maison-app.bridal-shell .bridal-workspace .bridal-stats .members-kpis > article{
+    min-height:68px!important;padding:10px!important;
+  }
+}
