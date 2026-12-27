@@ -402,3 +402,48 @@ body.theme-app .maison-app #workspace-content .inventory-directory > header.inve
   #workspace-content .inventory-directory > .members-directory-panel{padding:0!important}
   #workspace-content .inventory-directory .inventory-directory-table{border:0!important}
 }
+
+
+/* Inventory KPI refresh: four compact editorial tiles instead of a flat divided strip. */
+#workspace-content .inventory-directory > .members-kpis{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:10px!important;padding:0!important;overflow:visible!important;
+  border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+}
+#workspace-content .inventory-directory > .members-kpis > article{
+  display:flex!important;align-items:flex-start!important;justify-content:center!important;
+  min-height:92px!important;padding:15px 16px!important;
+  border:1px solid var(--color-border)!important;border-radius:12px!important;
+  background:var(--color-surface-elevated)!important;
+  box-shadow:none!important;text-align:right!important;
+}
+#workspace-content .inventory-directory > .members-kpis > article::after{
+  content:none!important;display:none!important;
+}
+#workspace-content .inventory-directory > .members-kpis > article > div{
+  width:100%;display:flex!important;flex-direction:column!important;
+  align-items:flex-start!important;gap:9px!important;
+}
+#workspace-content .inventory-directory > .members-kpis > article small{
+  font-size:12px!important;font-weight:500!important;
+  line-height:1.4!important;color:var(--color-text-secondary)!important;
+  text-align:right!important;
+}
+#workspace-content .inventory-directory > .members-kpis > article strong,
+#workspace-content .inventory-directory > .members-kpis > article:last-child strong{
+  font-size:clamp(18px,1.7vw,24px)!important;font-weight:700!important;
+  line-height:1.25!important;letter-spacing:0!important;
+  color:var(--color-text-primary)!important;text-align:right!important;
+}
+@media(max-width:650px){
+  #workspace-content .inventory-directory > .members-kpis{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;
+  }
+  #workspace-content .inventory-directory > .members-kpis > article{
+    min-height:82px!important;padding:12px!important;border:1px solid var(--color-border)!important;
+  }
+  #workspace-content .inventory-directory > .members-kpis > article:nth-child(-n+2){
+    border-bottom:1px solid var(--color-border)!important;
+  }
+}
