@@ -226,6 +226,7 @@ class RecurringExpense(TenantModelMixin, TimeStampedModel):
     next_due = models.DateField()
     day_of_month = models.PositiveSmallIntegerField()
     is_active = models.BooleanField(default=True)
+    is_archived = models.BooleanField(default=False)
 
 
 class ExpenseOccurrence(TenantModelMixin, TimeStampedModel):

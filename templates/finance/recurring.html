@@ -3,10 +3,10 @@
 {% block extra_head %}<link rel="stylesheet" href="{% static 'css/luna-finance.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">{% endblock %}
 {% block workspace_header %}{% endblock %}
 {% block content %}
-<div x-data="{}">
+<div id="recurring-expense-workspace" x-data="{ deleteSchedule: '', deleteTitle: '' }">
 <header id="recurring-simple-header" data-bo-icon-style="line" style="background:#FFFFFF!important;background-image:none!important;">
   <div><h1>هزینه‌های دوره‌ای</h1><p>مدیریت سررسیدهای ماهانه شمسی</p></div>
-<button type="button" class="recurring-create-trigger" @click="$refs.recurringDialog.showModal()"><i data-lucide="plus" aria-hidden="true"></i>ثبت هزینه دوره‌ای</button>
+<button type="button" class="recurring-create-trigger" @click="document.getElementById('recurring-create-dialog').showModal()"><i data-lucide="plus" aria-hidden="true"></i>ثبت هزینه دوره‌ای</button>
 </header>
 <style>
 #recurring-simple-header{display:flex;align-items:center;justify-content:space-between;box-sizing:border-box;min-height:78px;padding:12px 16px;margin:0 0 8px;gap:8px;border:1px solid #e5e2df!important;border-radius:10px!important;background:#fff!important;background-image:none!important;box-shadow:none!important;}
@@ -19,14 +19,14 @@
 #recurring-simple-header .recurring-create-trigger svg{width:16px;height:16px;stroke-width:1.6;stroke:currentColor;}
 #recurring-management{display:block!important;width:100%;min-width:0;}
 #recurring-management>.fin-panel{width:100%;box-sizing:border-box;min-width:0;}
-#recurring-create-dialog{position:fixed;inset:0;margin:auto;width:min(520px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;box-sizing:border-box;padding:0;border:1px solid #e5e2df;border-radius:10px;background:#fff;color:#51443f;box-shadow:0 16px 48px #0002;direction:rtl;}
-#recurring-create-dialog::backdrop{background:#0006;}
-#recurring-create-dialog .recurring-modal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;border-bottom:1px solid #e5e2df;}
-#recurring-create-dialog h2{font-size:16px;font-weight:700;margin:0;}
-#recurring-create-dialog p{font-size:12px;color:#756b66;margin:4px 0 0;}
-#recurring-create-dialog .fin-tools-form{padding:12px 16px;gap:8px;}
-#recurring-create-dialog .recurring-modal-actions{display:flex;gap:8px;justify-content:flex-end;padding-top:12px;border-top:1px solid #e5e2df;}
-#recurring-create-dialog .recurring-modal-actions button{min-height:38px;border-radius:8px;width:auto;}
+#recurring-expense-workspace .recurring-dialog{position:fixed;inset:0;margin:auto;width:min(520px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;box-sizing:border-box;padding:0;border:1px solid #e5e2df;border-radius:10px;background:#fff;color:#51443f;box-shadow:0 16px 48px #0002;direction:rtl;}
+#recurring-expense-workspace .recurring-dialog::backdrop{background:#0006;}
+#recurring-expense-workspace .recurring-dialog .recurring-modal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;border-bottom:1px solid #e5e2df;}
+#recurring-expense-workspace .recurring-dialog h2{font-size:16px;font-weight:700;margin:0;}
+#recurring-expense-workspace .recurring-dialog p{font-size:12px;color:#756b66;margin:4px 0 0;}
+#recurring-expense-workspace .recurring-dialog .fin-tools-form{padding:12px 16px;gap:8px;}
+#recurring-expense-workspace .recurring-dialog .recurring-modal-actions{display:flex;gap:8px;justify-content:flex-end;padding-top:12px;border-top:1px solid #e5e2df;}
+#recurring-expense-workspace .recurring-dialog .recurring-modal-actions button{min-height:38px;border-radius:8px;width:auto;}
 
 #recurring-neutral-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 8px;min-width:0;}
 #recurring-neutral-kpis article{box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-width:0;min-height:90px;padding:12px;border:1px solid #e5e2df;border-radius:10px;background:#fff;box-shadow:none;}
@@ -38,22 +38,52 @@
 @media(max-width:900px){#recurring-neutral-kpis{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:380px){#recurring-neutral-kpis{grid-template-columns:minmax(0,1fr);}}
 
-#recurring-create-dialog{background:#fff!important;border:1px solid #e5e2df!important;border-radius:10px!important;}
-#recurring-create-dialog .recurring-modal-head{background:#fff!important;padding:12px!important;}
-#recurring-create-dialog .fin-tools-form{display:flex!important;flex-direction:column;gap:12px!important;padding:12px!important;background:#fff!important;}
-#recurring-create-dialog .recurring-modal-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
-#recurring-create-dialog .recurring-modal-field{display:flex;flex-direction:column;gap:4px;min-width:0;}
-#recurring-create-dialog .recurring-modal-field>label{font-size:12px!important;font-weight:500;color:#51443f!important;margin:0!important;padding:0!important;background:none!important;border:0!important;}
-#recurring-create-dialog .recurring-modal-field :is(input:not([type=hidden]),select,.jalali-date__trigger,.jalali-date__inline-trigger){box-sizing:border-box;width:100%;min-width:0;height:40px!important;min-height:40px!important;border:1px solid #e5e2df!important;border-radius:8px!important;background:#fff!important;color:#51443f!important;font-size:13px!important;box-shadow:none!important;}
-#recurring-create-dialog .recurring-modal-field :is(.toman-amount,.toman-amount-field,.toman-input-wrap,.money-input-wrap){min-width:0;max-width:100%;background:#fff!important;border-color:#e5e2df!important;border-radius:8px!important;}
-#recurring-create-dialog .recurring-modal-field :is(input,select):focus-visible{outline:2px solid #98766f;outline-offset:1px;}
-#recurring-create-dialog svg{width:16px!important;height:16px!important;stroke-width:1.6!important;stroke:currentColor!important;fill:none!important;color:#756b66!important;background:none!important;filter:none!important;}
-#recurring-create-dialog svg>*{opacity:1!important;visibility:visible!important;}
-#recurring-create-dialog .recurring-modal-actions{gap:8px!important;padding-top:12px!important;}
-#recurring-create-dialog .recurring-modal-actions button{height:38px!important;min-height:38px!important;width:auto!important;flex:none!important;padding:0 12px!important;border-radius:8px!important;font-size:13px!important;}
-#recurring-create-dialog .recurring-modal-actions .btn-primary{background:#98766f!important;border-color:#98766f!important;color:#fff!important;}
-#recurring-create-dialog .recurring-modal-actions .btn-primary svg{color:#fff!important;}
-@media(max-width:420px){#recurring-create-dialog .recurring-modal-fields{grid-template-columns:minmax(0,1fr);}}
+#recurring-expense-workspace .recurring-dialog{background:#fff!important;border:1px solid #e5e2df!important;border-radius:10px!important;}
+#recurring-expense-workspace .recurring-dialog .recurring-modal-head{background:#fff!important;padding:12px!important;}
+#recurring-expense-workspace .recurring-dialog .fin-tools-form{display:flex!important;flex-direction:column;gap:12px!important;padding:12px!important;background:#fff!important;}
+#recurring-expense-workspace .recurring-dialog .recurring-modal-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+#recurring-expense-workspace .recurring-dialog .recurring-modal-field{display:flex;flex-direction:column;gap:4px;min-width:0;}
+#recurring-expense-workspace .recurring-dialog .recurring-modal-field>label{font-size:12px!important;font-weight:500;color:#51443f!important;margin:0!important;padding:0!important;background:none!important;border:0!important;}
+#recurring-expense-workspace .recurring-dialog .recurring-modal-field :is(input:not([type=hidden]),select,.jalali-date__trigger,.jalali-date__inline-trigger){box-sizing:border-box;width:100%;min-width:0;height:40px!important;min-height:40px!important;border:1px solid #e5e2df!important;border-radius:8px!important;background:#fff!important;color:#51443f!important;font-size:13px!important;box-shadow:none!important;}
+#recurring-expense-workspace .recurring-dialog .recurring-modal-field :is(.toman-amount,.toman-amount-field,.toman-input-wrap,.money-input-wrap){min-width:0;max-width:100%;background:#fff!important;border-color:#e5e2df!important;border-radius:8px!important;}
+#recurring-expense-workspace .recurring-dialog .recurring-modal-field :is(input,select):focus-visible{outline:2px solid #98766f;outline-offset:1px;}
+#recurring-expense-workspace .recurring-dialog svg{width:16px!important;height:16px!important;stroke-width:1.6!important;stroke:currentColor!important;fill:none!important;color:#756b66!important;background:none!important;filter:none!important;}
+#recurring-expense-workspace .recurring-dialog svg>*{opacity:1!important;visibility:visible!important;}
+#recurring-expense-workspace .recurring-dialog .recurring-modal-actions{gap:8px!important;padding-top:12px!important;}
+#recurring-expense-workspace .recurring-dialog .recurring-modal-actions button{height:38px!important;min-height:38px!important;width:auto!important;flex:none!important;padding:0 12px!important;border-radius:8px!important;font-size:13px!important;}
+#recurring-expense-workspace .recurring-dialog .recurring-modal-actions .btn-primary{background:#98766f!important;border-color:#98766f!important;color:#fff!important;}
+#recurring-expense-workspace .recurring-dialog .recurring-modal-actions .btn-primary svg{color:#fff!important;}
+@media(max-width:420px){#recurring-expense-workspace .recurring-dialog .recurring-modal-fields{grid-template-columns:minmax(0,1fr);}}
+
+#recurring-management>.fin-panel{display:grid;gap:8px;padding:12px;background:#fff!important;border:1px solid #e5e2df!important;border-radius:10px!important;box-shadow:none!important;}
+#recurring-management .recurring-table-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+#recurring-management .recurring-table-head h2{display:flex;align-items:center;gap:6px;margin:0;font-size:14px;font-weight:700;color:#51443f;}
+#recurring-management :is(.recurring-table-head,.recurring-actions,.recurring-empty) svg,#recurring-expense-workspace .recurring-dialog svg{width:16px!important;height:16px!important;stroke-width:1.6!important;fill:none!important;color:#756b66!important;stroke:currentColor!important;flex:none;filter:none!important;background:none!important;}
+#recurring-management .recurring-table-scroll{overflow-x:auto;max-width:100%;min-width:0;}
+#recurring-management .recurring-table{width:100%;min-width:780px;border-collapse:collapse;border-spacing:0;background:#fff!important;color:#51443f;table-layout:auto;}
+#recurring-management .recurring-table :is(th,td){text-align:start;vertical-align:middle;padding:10px 8px;background:#fff!important;border:0;border-bottom:1px solid #e5e2df;}
+#recurring-management .recurring-table th{font-size:12px;font-weight:600;color:#756b66;white-space:nowrap;}
+#recurring-management .recurring-table td{font-size:13px;height:54px;}
+#recurring-management .recurring-table tbody tr:last-child td{border-bottom:0;}
+#recurring-management .recurring-table .recurring-title{font-size:14px;font-weight:600;overflow-wrap:anywhere;min-width:112px;}
+#recurring-management .recurring-money{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;}
+#recurring-management .recurring-money small{font-size:11px;font-weight:400;color:#756b66;}
+#recurring-management .recurring-status{display:inline-flex;align-items:center;white-space:nowrap;border-radius:6px;padding:3px 8px;font-size:11px;font-weight:500;background:#f1efed;color:#756b66;}
+#recurring-management .recurring-status--active{background:#edf4ee;color:#45674f;}
+#recurring-management .recurring-status--due{background:#fff4e5;color:#946021;}
+#recurring-management .recurring-status--overdue{background:#fbeeed;color:#9b514a;}
+#recurring-management .recurring-actions{display:flex;align-items:center;gap:4px;white-space:nowrap;margin:0;}
+#recurring-management :is(.recurring-action,.recurring-overview-link){display:inline-flex;align-items:center;justify-content:center;gap:4px;height:34px;min-width:34px;padding:0 8px;border:1px solid #e5e2df;border-radius:8px;background:#fff;color:#51443f;font-size:12px;font-weight:500;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap;}
+#recurring-management .recurring-action--icon{width:34px;padding:0;}
+#recurring-management :is(.recurring-action,.recurring-overview-link):hover:not(:disabled){background:#f7f5f3;border-color:#bba9a3;}
+#recurring-management .recurring-action:focus-visible,#recurring-management .recurring-overview-link:focus-visible{outline:2px solid #98766f;outline-offset:2px;}
+#recurring-management .recurring-action:disabled{opacity:.46;cursor:not-allowed;}
+#recurring-management .recurring-action--delete svg{color:#9b514a!important;}
+#recurring-management .recurring-empty{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;min-height:108px;text-align:center;color:#756b66;font-size:13px;}
+#recurring-management .recurring-empty svg{width:24px!important;height:24px!important;}
+#recurring-management .recurring-table-alert{margin:0;padding:8px;color:#9b514a;font-size:12px;background:#fbeeed;border-radius:8px;}
+#recurring-expense-workspace .recurring-dialog .recurring-delete-body{display:grid;gap:8px;padding:12px;}
+#recurring-expense-workspace .recurring-dialog .recurring-delete-body p{font-size:13px;line-height:1.8;margin:0;}
 </style>
 <section id="recurring-neutral-kpis" data-bo-icon-style="line" aria-label="خلاصه هزینه‌های دوره‌ای">
 <article><div class="recurring-kpi-label"><i data-lucide="repeat" aria-hidden="true"></i><span>هزینه‌های دوره‌ای فعال</span></div><strong><bdi>{{ recurring_stats.active|fa_num }}</bdi></strong></article>
@@ -61,13 +91,89 @@
 <article><div class="recurring-kpi-label"><i data-lucide="calendar-days" aria-hidden="true"></i><span>سررسید این ماه</span></div><strong><bdi>{{ recurring_stats.due_this_month|fa_num }}</bdi></strong></article>
 <article><div class="recurring-kpi-label"><i data-lucide="clock-alert" aria-hidden="true"></i><span>سررسیدهای معوق</span></div><strong><bdi>{{ recurring_stats.overdue|fa_num }}</bdi></strong></article>
 </section>
-<div id="recurring-management">
-
-<section class="fin-panel"><header class="fin-panel-head"><h2>سررسیدها</h2><a href="{% url 'expenses:overview' %}">هزینه‌ها</a></header><p class="fin-muted">در زمان سررسید هزینه را تأیید کنید تا فقط یک بار به هزینه‌های سالن اضافه شود. تاریخ سررسید بعدی خودکار محاسبه می‌شود.</p>{% if error %}<p role="alert">{{ error }}</p>{% endif %}
-{% for row in schedules %}<article class="fin-account-card"><strong>{{ row.title }}</strong><span>{{ row.amount_toman|fa_money }} تومان · {{ row.next_due|fa_jalali }}</span>{% if row.is_active %}<form method="post" class="flex flex-wrap gap-2">{% csrf_token %}<input type="hidden" name="schedule" value="{{ row.pk }}"><input type="hidden" name="due" value="{{ row.next_due|date:'Y-m-d' }}">{% if row.next_due <= today %}<button class="btn-primary" name="action" value="record">ثبت هزینه سررسید</button>{% endif %}<button class="btn-secondary" name="action" value="pause">توقف</button></form>{% else %}<small>متوقف‌شده</small>{% endif %}</article>{% empty %}<p class="fin-muted">یادآوری ثبت نشده است.</p>{% endfor %}</section>
+<div id="recurring-management" data-bo-icon-style="line">
+  <section class="fin-panel" aria-labelledby="recurring-table-title">
+    <header class="recurring-table-head">
+      <h2 id="recurring-table-title"><i data-lucide="list" aria-hidden="true"></i>مدیریت هزینه‌های دوره‌ای</h2>
+      <a class="recurring-overview-link" href="{% url 'expenses:overview' %}">مشاهده هزینه‌ها</a>
+    </header>
+    {% if error %}<p class="recurring-table-alert" role="alert">{{ error }}</p>{% endif %}
+    <div class="recurring-table-scroll" tabindex="0" role="region" aria-label="فهرست هزینه‌های دوره‌ای">
+      <table class="recurring-table" aria-labelledby="recurring-table-title">
+        <thead>
+          <tr>
+            <th scope="col">عنوان هزینه</th>
+            <th scope="col">دسته‌بندی</th>
+            <th scope="col">مبلغ ماهانه</th>
+            <th scope="col">سررسید بعدی</th>
+            <th scope="col">وضعیت</th>
+            <th scope="col">عملیات</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in schedules %}
+          <tr>
+            <td class="recurring-title">{{ row.title }}</td>
+            <td>{{ row.category_label }}</td>
+            <td><span class="recurring-money"><bdi>{{ row.amount_toman|fa_money }}</bdi><small>تومان</small></span></td>
+            <td><bdi>{{ row.next_due|fa_jalali }}</bdi></td>
+            <td>
+              {% if not row.is_active %}<span class="recurring-status">متوقف‌شده</span>
+              {% elif row.next_due < today %}<span class="recurring-status recurring-status--overdue">معوق</span>
+              {% elif row.next_due == today %}<span class="recurring-status recurring-status--due">سررسید امروز</span>
+              {% else %}<span class="recurring-status recurring-status--active">فعال</span>{% endif %}
+            </td>
+            <td>
+              <form method="post" class="recurring-actions">
+                {% csrf_token %}
+                <input type="hidden" name="schedule" value="{{ row.pk }}">
+                <input type="hidden" name="due" value="{{ row.next_due|date:'Y-m-d' }}">
+                <button type="submit" class="recurring-action" name="action" value="record"{% if not row.is_active or row.next_due > today %} disabled title="هنوز قابل تأیید نیست"{% endif %}>
+                  <i data-lucide="check" aria-hidden="true"></i>تأیید هزینه
+                </button>
+                <button type="button" class="recurring-action recurring-action--icon" aria-label="ویرایش {{ row.title }}" title="ویرایش" @click="document.getElementById('{{ row.edit_dialog_id }}').showModal()">
+                  <i data-lucide="pencil" aria-hidden="true"></i>
+                </button>
+                {% if row.is_active %}
+                <button type="submit" class="recurring-action recurring-action--icon" name="action" value="pause" aria-label="توقف یادآوری {{ row.title }}" title="توقف یادآوری">
+                  <i data-lucide="pause" aria-hidden="true"></i>
+                </button>
+                {% else %}
+                <button type="submit" class="recurring-action recurring-action--icon" name="action" value="resume" aria-label="فعال‌سازی یادآوری {{ row.title }}" title="فعال‌سازی یادآوری">
+                  <i data-lucide="play" aria-hidden="true"></i>
+                </button>
+                {% endif %}
+                <button type="button" class="recurring-action recurring-action--icon recurring-action--delete" data-schedule="{{ row.pk }}" data-title="{{ row.title }}" aria-label="حذف {{ row.title }}" title="حذف یادآور" @click="deleteSchedule = $el.dataset.schedule; deleteTitle = $el.dataset.title; $refs.deleteDialog.showModal()">
+                  <i data-lucide="trash-2" aria-hidden="true"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if not schedules %}<div class="recurring-empty"><i data-lucide="calendar-clock" aria-hidden="true"></i><span>هنوز هزینه دوره‌ای ثبت نشده است.</span></div>{% endif %}
+  </section>
 </div>
-<dialog x-ref="recurringDialog" id="recurring-create-dialog" aria-labelledby="recurring-dialog-title" data-bo-icon-style="line" @click.self="$refs.recurringDialog.close()" x-init="{% if form.errors %}$nextTick(() => $el.showModal()){% endif %}">
-<header class="recurring-modal-head"><div><h2 id="recurring-dialog-title">هزینه تکرارشونده جدید</h2><p>مشخصات یادآور ماهانه را وارد کنید.</p></div><button type="button" aria-label="بستن" class="btn-secondary" @click="$refs.recurringDialog.close()"><i data-lucide="x" aria-hidden="true"></i></button></header>
-<form method="post" class="fin-tools-form"><input type="hidden" name="action" value="create">{% csrf_token %}{% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}{{ form.non_field_errors }}<div class="recurring-modal-fields">{% for field in form.visible_fields %}<div class="recurring-modal-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}</div><footer class="recurring-modal-actions"><button type="submit" class="btn-primary">ثبت یادآور ماهانه</button><button type="button" class="btn-secondary" @click="$refs.recurringDialog.close()">انصراف</button></footer></form>
+{% include "finance/partials/recurring_form_dialog.html" with dialog_id="recurring-create-dialog" modal_form=form editing=False %}
+{% for row in schedules %}
+  {% include "finance/partials/recurring_form_dialog.html" with dialog_id=row.edit_dialog_id modal_form=row.edit_form editing=True schedule=row %}
+{% endfor %}
+<dialog id="recurring-delete-dialog" x-ref="deleteDialog" class="recurring-dialog" aria-labelledby="recurring-delete-title" data-bo-icon-style="line" @click.self="$el.close()">
+  <header class="recurring-modal-head">
+    <h2 id="recurring-delete-title">حذف یادآور هزینه دوره‌ای</h2>
+    <button type="button" aria-label="بستن" class="btn-secondary" @click="$refs.deleteDialog.close()"><i data-lucide="x" aria-hidden="true"></i></button>
+  </header>
+  <form method="post" class="recurring-delete-body">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="delete">
+    <input type="hidden" name="schedule" :value="deleteSchedule">
+    <p>یادآور «<strong x-text="deleteTitle"></strong>» حذف شود؟ هزینه‌های قبلاً ثبت‌شده حفظ می‌شوند.</p>
+    <footer class="recurring-modal-actions">
+      <button type="submit" class="btn-primary">حذف یادآور</button>
+      <button type="button" class="btn-secondary" @click="$refs.deleteDialog.close()">انصراف</button>
+    </footer>
+  </form>
 </dialog>
 </div>{% endblock %}

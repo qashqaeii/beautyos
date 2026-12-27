@@ -1,0 +1,25 @@
+<dialog id="{{ dialog_id }}" class="recurring-dialog" aria-labelledby="{{ dialog_id }}-title" data-bo-icon-style="line" @click.self="$el.close()" x-init="{% if modal_form.errors %}$nextTick(() => $el.showModal()){% endif %}">
+  <header class="recurring-modal-head">
+    <div><h2 id="{{ dialog_id }}-title">{% if editing %}ویرایش هزینه دوره‌ای{% else %}هزینه تکرارشونده جدید{% endif %}</h2></div>
+    <button type="button" aria-label="بستن" class="btn-secondary" @click="$el.closest('dialog').close()"><i data-lucide="x" aria-hidden="true"></i></button>
+  </header>
+  <form method="post" class="fin-tools-form">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="{% if editing %}edit{% else %}create{% endif %}">
+    {% if editing %}
+      <input type="hidden" name="schedule" value="{{ schedule.pk }}">
+      <input type="hidden" name="due" value="{{ schedule.next_due|date:'Y-m-d' }}">
+    {% endif %}
+    {% for hidden in modal_form.hidden_fields %}{{ hidden }}{% endfor %}
+    {{ modal_form.non_field_errors }}
+    <div class="recurring-modal-fields">
+      {% for field in modal_form.visible_fields %}
+        <div class="recurring-modal-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>
+      {% endfor %}
+    </div>
+    <footer class="recurring-modal-actions">
+      <button type="submit" class="btn-primary">{% if editing %}ذخیره تغییرات{% else %}ثبت یادآور ماهانه{% endif %}</button>
+      <button type="button" class="btn-secondary" @click="$el.closest('dialog').close()">انصراف</button>
+    </footer>
+  </form>
+</dialog>

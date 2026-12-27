@@ -95,7 +95,7 @@ def record_recurring_expense(*,salon,schedule_id,expected_due,actor):
     if not schedule: raise ValidationError("هزینه دوره‌ای یافت نشد.")
     previous=ExpenseOccurrence.scoped(salon).filter(schedule=schedule,due_day=expected_due).first()
     if previous:return previous
-    if not schedule.is_active or schedule.next_due!=expected_due or expected_due>timezone.localdate():
+    if schedule.is_archived or not schedule.is_active or schedule.next_due!=expected_due or expected_due>timezone.localdate():
         raise ValidationError("این سررسید قابل ثبت نیست.")
     _positive(schedule.amount_toman)
     expense=Expense.objects.create(salon=salon,category=schedule.category,amount_toman=schedule.amount_toman,
