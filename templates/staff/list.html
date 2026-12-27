@@ -39,7 +39,7 @@
   </div>
   {% endif %}
 
-  <header class="staff-team-page__header staff-editorial-hero">
+  <header class="staff-team-page__header staff-editorial-hero" style="background:#FFFFFF !important; background-image:none !important;">
     <div class="staff-team-page__headline">
       <span class="staff-team-page__head-icon" aria-hidden="true">
         <i data-lucide="users-round" class="staff-team-page__lucide"></i>
@@ -60,10 +60,10 @@
 
 
   <section class="suite-kpis staff-board-kpis" aria-label="خلاصه تیم سالن">
-    <article class="suite-kpi staff-kpi-featured"><span class="suite-icon"><i data-lucide="users-round" aria-hidden="true"></i></span><div><small>کل اعضای تیم</small><strong>{{ directory_stats.total|fa_num }}</strong></div></article>
-    <article class="suite-kpi"><span class="suite-icon suite-icon--sage"><i data-lucide="user-round-check" aria-hidden="true"></i></span><div><small>اعضای فعال</small><strong>{{ directory_stats.active|fa_num }}</strong></div></article>
-    <article class="suite-kpi"><span class="suite-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-12 6 2 2 4-4"/></svg></span><div><small>تعداد نوبت امروز</small><strong>{{ directory_stats.today|fa_num }}</strong></div></article>
-    <article class="suite-kpi staff-kpi-bookable"><span class="suite-icon suite-icon--sage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-12 6 2 2 4-4"/></svg></span><div><small>متخصصان قابل رزرو</small><strong>{{ directory_stats.bookable|fa_num }}</strong></div></article>
+    <article class="suite-kpi staff-kpi-featured" style="background:#FFFFFF !important; background-image:none !important;"><span class="suite-icon"><i data-lucide="users-round" aria-hidden="true"></i></span><div><small>کل اعضای تیم</small><strong>{{ directory_stats.total|fa_num }}</strong></div></article>
+    <article class="suite-kpi" style="background:#FFFFFF !important; background-image:none !important;"><span class="suite-icon suite-icon--sage"><i data-lucide="user-round-check" aria-hidden="true"></i></span><div><small>اعضای فعال</small><strong>{{ directory_stats.active|fa_num }}</strong></div></article>
+    <article class="suite-kpi" style="background:#FFFFFF !important; background-image:none !important;"><span class="suite-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-12 6 2 2 4-4"/></svg></span><div><small>تعداد نوبت امروز</small><strong>{{ directory_stats.today|fa_num }}</strong></div></article>
+    <article class="suite-kpi staff-kpi-bookable" style="background:#FFFFFF !important; background-image:none !important;"><span class="suite-icon suite-icon--sage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-12 6 2 2 4-4"/></svg></span><div><small>متخصصان قابل رزرو</small><strong>{{ directory_stats.bookable|fa_num }}</strong></div></article>
   </section>
 
   <div class="staff-team-page__toolbar suite-toolbar staff-board-toolbar suite-filter-bar suite-filter-bar--row">
