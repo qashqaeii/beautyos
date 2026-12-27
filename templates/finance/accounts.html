@@ -19,6 +19,19 @@
 #accounts-simple-header .accounts-simple-action svg{width:16px!important;height:16px!important;stroke-width:1.6!important;stroke:currentColor!important;fill:none!important;background:none!important;}
 .accounts-print-mode #accounts-simple-header{display:none!important;}
 @media print{#accounts-simple-header .accounts-create{display:none!important;}}
+
+#accounts-neutral-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0;flex:0 0 auto;}
+#accounts-neutral-kpis > .accounts-kpi{display:flex!important;align-items:flex-start!important;justify-content:flex-start!important;box-sizing:border-box;min-width:0;min-height:90px!important;padding:14px 12px!important;border:1px solid #e5e2df!important;border-radius:10px!important;background:#fff!important;background-image:none!important;color:#51443f!important;box-shadow:none!important;}
+#accounts-neutral-kpis > .accounts-kpi::before,#accounts-neutral-kpis > .accounts-kpi::after{content:none!important;}
+#accounts-neutral-kpis .accounts-kpi-copy{display:grid;gap:3px;width:100%;min-width:0;}
+#accounts-neutral-kpis .accounts-kpi-label{display:flex!important;align-items:center;gap:6px;margin:0;font-size:12px!important;font-weight:500!important;line-height:1.5;color:#655b56!important;}
+#accounts-neutral-kpis .accounts-kpi-label svg{position:static!important;width:16px!important;height:16px!important;flex:0 0 16px;stroke-width:1.6!important;stroke:currentColor!important;fill:none!important;color:#756b66!important;background:none!important;filter:none!important;padding:0!important;}
+#accounts-neutral-kpis .accounts-kpi-label svg > *{opacity:1!important;visibility:visible!important;}
+#accounts-neutral-kpis strong{display:flex!important;align-items:baseline;justify-content:flex-start;flex-wrap:wrap;gap:4px;margin:0;font-size:clamp(18px,1.65vw,23px)!important;font-weight:700!important;line-height:1.35;color:#51443f!important;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+#accounts-neutral-kpis strong > :is(bdi,small){margin:0!important;padding:0!important;}
+#accounts-neutral-kpis strong small{font-size:10px!important;font-weight:400!important;color:#756b66!important;line-height:1.4;}
+@media(max-width:760px){#accounts-neutral-kpis{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:360px){#accounts-neutral-kpis{grid-template-columns:1fr;}}
 </style>
 <div class="finance-page finance-page--accounts {% if print_mode %}accounts-print-mode{% endif %}" dir="rtl">
 <header id="accounts-simple-header" data-bo-icon-style="line" style="background:#FFFFFF!important;background-image:none!important;">
@@ -27,11 +40,11 @@
 </header>
 {% with tab="accounts" can_manage_expenses=True %}{% if "expense.manage" in membership_permissions %}{% include "finance/partials/workspace_tabs.html" %}{% else %}{% include "finance/partials/workspace_tabs.html" with can_manage_expenses=False %}{% endif %}{% endwith %}
 <div class="fin-accounts-workspace accounts-workspace" dir="rtl">
-<div class="accounts-kpis">
-<article class="accounts-kpi accounts-kpi--primary"><i data-lucide="wallet-cards" aria-hidden="true"></i><div><span>مجموع موجودی حساب‌ها</span><strong>{% if accounts %}{{ balance_total|fa_money }} <small>تومان</small>{% else %}— <small>تعریف نشده</small>{% endif %}</strong></div></article>
-<article class="accounts-kpi"><i data-lucide="banknote" aria-hidden="true"></i><div><span>موجودی نقدی</span><strong>{% if has_cash %}{{ cash_total|fa_money }} <small>تومان</small>{% else %}— <small>تعریف نشده</small>{% endif %}</strong></div></article>
-<article class="accounts-kpi"><i data-lucide="landmark" aria-hidden="true"></i><div><span>موجودی بانکی</span><strong>{% if has_bank %}{{ bank_total|fa_money }} <small>تومان</small>{% else %}— <small>تعریف نشده</small>{% endif %}</strong></div></article>
-<article class="accounts-kpi {% if unposted_count %}accounts-kpi--pending{% endif %}"><i data-lucide="file-check" aria-hidden="true"></i><div><span>اسناد تخصیص‌نیافته</span><strong>{{ unposted_count|fa_num }} <small>سند</small></strong></div></article>
+<div id="accounts-neutral-kpis" class="accounts-kpis" data-bo-icon-style="line">
+<article class="accounts-kpi"><div class="accounts-kpi-copy"><span class="accounts-kpi-label"><i data-lucide="wallet-cards" aria-hidden="true"></i>مجموع موجودی حساب‌ها</span><strong>{% if accounts %}<bdi>{{ balance_total|fa_money }}</bdi><small>تومان</small>{% else %}— <small>تعریف نشده</small>{% endif %}</strong></div></article>
+<article class="accounts-kpi"><div class="accounts-kpi-copy"><span class="accounts-kpi-label"><i data-lucide="banknote" aria-hidden="true"></i>موجودی نقدی</span><strong>{% if has_cash %}<bdi>{{ cash_total|fa_money }}</bdi><small>تومان</small>{% else %}— <small>تعریف نشده</small>{% endif %}</strong></div></article>
+<article class="accounts-kpi"><div class="accounts-kpi-copy"><span class="accounts-kpi-label"><i data-lucide="landmark" aria-hidden="true"></i>موجودی بانکی</span><strong>{% if has_bank %}<bdi>{{ bank_total|fa_money }}</bdi><small>تومان</small>{% else %}— <small>تعریف نشده</small>{% endif %}</strong></div></article>
+<article class="accounts-kpi {% if unposted_count %}accounts-kpi--pending{% endif %}"><div class="accounts-kpi-copy"><span class="accounts-kpi-label"><i data-lucide="file-check" aria-hidden="true"></i>اسناد تخصیص‌نیافته</span><strong><bdi>{{ unposted_count|fa_num }}</bdi><small>سند</small></strong></div></article>
 </div>
 <div class="accounts-quick"><button type="button" class="btn-secondary" data-account-open="account-defaults-dialog"><i data-lucide="settings" aria-hidden="true"></i>تنظیم حساب‌ها</button><button type="button" class="btn-secondary" data-account-open="account-movement-dialog" data-movement-kind="transfer" {% if active_accounts|length < 2 %}disabled title="برای انتقال، دو حساب تعریف کنید"{% endif %}><i data-lucide="arrow-left-right" aria-hidden="true"></i>انتقال وجه</button><button type="button" class="btn-secondary" data-account-open="account-movement-dialog" data-movement-kind="other_in" {% if not active_accounts %}disabled{% endif %}><i data-lucide="coins" aria-hidden="true"></i>ثبت گردش وجه</button><button type="button" class="btn-secondary" data-account-open="account-posting-dialog" {% if not active_accounts or not unposted_count %}disabled{% endif %}><i data-lucide="file-check" aria-hidden="true"></i>تخصیص سند</button><button type="button" class="btn-secondary" data-account-open="account-smart-dialog" {% if not defaults or not active_accounts %}disabled title="ابتدا حساب پیش‌فرض تعیین کنید"{% endif %}><i data-lucide="sparkles"></i>تخصیص هوشمند</button><button type="button" class="btn-secondary" data-account-open="account-bulk-dialog" {% if not active_accounts or not unposted_count %}disabled title="حساب فعال و سند تخصیص‌نیافته لازم است"{% endif %}><i data-lucide="files"></i>تخصیص گروهی</button></div>
 <div class="accounts-upper"><section class="fin-panel accounts-panel"><header class="fin-panel-head"><h2><i data-lucide="landmark" aria-hidden="true"></i>حساب‌های سالن</h2><small>{{ accounts|length|fa_num }} حساب</small></header><div class="fin-account-grid accounts-card-scroll">
