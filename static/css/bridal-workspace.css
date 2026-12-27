@@ -248,3 +248,30 @@ body.theme-app .maison-app.bridal-shell .bridal-workspace .luna-modal-emblem > s
   width:20px!important;
   height:20px!important;
 }
+
+
+/* Package cards: restrained editorial hierarchy using shared BeautyOS tokens. */
+body.theme-app .maison-app.bridal-shell .bridal-package-grid{gap:14px;align-items:stretch}
+body.theme-app .maison-app.bridal-shell .bridal-package-card{gap:0;padding:20px;border:1px solid var(--color-border)!important;border-radius:12px;min-height:100%;box-shadow:none}
+.bridal-package-head{justify-content:space-between;align-items:flex-start!important;gap:12px!important}
+.bridal-package-heading{display:flex;align-items:center;gap:11px;min-width:0}
+.bridal-package-icon{display:grid;place-items:center;width:36px;height:36px;flex:0 0 36px;border-radius:9px;background:var(--color-surface-muted);color:var(--color-text-secondary)}
+.bridal-package-icon svg{width:19px;height:19px}
+.bridal-package-heading>div{min-width:0}
+.bridal-package-heading h2{margin:3px 0 0;font-size:16px;line-height:1.6;font-weight:650;color:var(--color-text-primary)}
+.bridal-package-card .bridal-tier{display:block;font-size:11px;font-weight:500;color:var(--color-text-secondary)}
+.bridal-package-card .bridal-state{flex:none;display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 9px;background:var(--color-surface-muted);color:var(--color-text-secondary)}
+.bridal-package-card .bridal-state::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.6}
+.bridal-package-card .bridal-state.is-active{background:var(--color-success-background,#e5eee4);color:var(--color-success-text,#416b49)}
+.bridal-package-price{padding:20px 0 18px;margin-top:12px;border-bottom:1px solid var(--color-border)}
+.bridal-package-price>span{font-size:12px;color:var(--color-text-secondary)}
+.bridal-package-price .bridal-price{margin-top:4px;font-size:25px;line-height:1.5;font-variant-numeric:tabular-nums}
+.bridal-package-price .bridal-price small{font-size:12px;color:var(--color-text-secondary)}
+.bridal-package-services{padding:18px 0;flex:1}
+.bridal-package-services>strong{font-size:12px;font-weight:650;color:var(--color-text-primary)}
+.bridal-package-services ul{display:grid;gap:9px;list-style:none;margin:12px 0 0;padding:0}
+.bridal-package-services li{display:flex;align-items:flex-start;gap:9px;font-size:12px;line-height:1.8;color:var(--color-text-secondary)}
+.bridal-package-services li svg{width:15px!important;height:15px!important;margin-top:3px;color:var(--color-text-secondary)!important;flex:none}
+.bridal-package-description{padding:12px 0;margin:0;border-top:1px solid var(--color-border);line-height:1.8;color:var(--color-text-secondary)}
+.bridal-package-edit{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;margin-top:12px}
+@media(max-width:650px){body.theme-app .maison-app.bridal-shell .bridal-package-card{padding:16px}.bridal-package-price{padding:16px 0}.bridal-package-services{padding:16px 0}}
