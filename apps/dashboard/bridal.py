@@ -56,7 +56,7 @@ class BridalCaseForm(forms.ModelForm):
     class Meta:
         model = BridalCase
         fields = ["customer", "lead", "package", "event_date", "ready_time", "consultation_date", "follow_up_on", "contract_reference", "contract_signed_on", "planned_deposit_toman", "deposit_due_on", "agreed_price_toman", "status", "notes"]
-        labels = {"customer":"مشتری", "lead":"متقاضی مرتبط (اختیاری)", "package":"پکیج عروس", "event_date":"تاریخ مراسم", "ready_time":"ساعت آماده بودن", "planned_deposit_toman":"بیعانه مورد توافق (تومان)", "deposit_due_on":"سررسید بیعانه", "contract_reference":"شماره یا شناسه قرارداد", "contract_signed_on":"تاریخ امضای قرارداد", "consultation_date":"تاریخ مشاوره", "follow_up_on":"تاریخ پیگیری بعدی", "status":"مرحله پرونده", "notes":"یادداشت و سلیقه عروس"}
+        labels = {"customer":"مشتری", "lead":"درخواست پذیرش مرتبط (اختیاری)", "package":"پکیج عروس", "event_date":"تاریخ مراسم", "ready_time":"ساعت آماده بودن", "planned_deposit_toman":"بیعانه مورد توافق (تومان)", "deposit_due_on":"سررسید بیعانه", "contract_reference":"شماره یا شناسه قرارداد", "contract_signed_on":"تاریخ امضای قرارداد", "consultation_date":"تاریخ مشاوره", "follow_up_on":"تاریخ پیگیری بعدی", "status":"مرحله پرونده", "notes":"یادداشت و سلیقه عروس"}
         widgets = {"event_date":JalaliDateWidget(attrs={"portal_target":"#bridal-editor"}), "consultation_date":JalaliDateWidget(attrs={"portal_target":"#bridal-editor"}), "follow_up_on":JalaliDateWidget(attrs={"portal_target":"#bridal-editor"}), "contract_signed_on":JalaliDateWidget(attrs={"portal_target":"#bridal-editor"}), "deposit_due_on":JalaliDateWidget(attrs={"portal_target":"#bridal-editor"}), "ready_time":forms.TimeInput(format="%H:%M", attrs={"type":"time"}), "notes":forms.Textarea(attrs={"rows":3})}
 
     def __init__(self, *args, salon, **kwargs):
@@ -66,6 +66,7 @@ class BridalCaseForm(forms.ModelForm):
         self.fields["package"].queryset = BridalPackage.scoped(salon).filter(Q(is_active=True)|Q(pk=self.instance.package_id))
         self.fields["lead"].queryset = ReceptionLead.scoped(salon).filter(Q(bridal_case__isnull=True)|Q(pk=self.instance.lead_id)).exclude(status=ReceptionLead.Status.CLOSED)
         self.fields["lead"].label_from_instance = lambda l: f"{l.name} — {l.requested_service}"
+        self.fields["lead"].help_text = "برای اتصال پرونده به درخواست اولیه همین مشتری است؛ متخصص هر خدمت در برنامه خدمات مراسم انتخاب می‌شود."
         if self.instance.pk:
             self.fields["customer"].disabled = True
             self.fields["package"].disabled = True
