@@ -337,3 +337,68 @@ body.theme-app .maison-app #workspace-content .inventory-directory > header.inve
 #workspace-content .inventory-directory .inventory-directory-status--ok{color:#447a59!important}
 #workspace-content .inventory-directory .inventory-directory-status--low{color:#a27628!important}
 #workspace-content .inventory-directory .inventory-directory-status--out{color:#b05252!important}
+
+
+/* Inventory page composition: one visual surface, shared theme tokens only. */
+#workspace-content .inventory-directory{
+  --inventory-surface:var(--color-surface-elevated);
+  --inventory-muted:var(--color-surface-muted);
+  --inventory-line:var(--color-border);
+  gap:12px!important;
+}
+#workspace-content .inventory-directory > .members-directory-panel{
+  display:grid!important;gap:8px!important;padding:0!important;
+  border:0!important;border-radius:0!important;
+  background:transparent!important;background-image:none!important;
+  box-shadow:none!important;
+}
+#workspace-content .inventory-directory .inventory-directory-results{
+  gap:8px!important;
+}
+#workspace-content .inventory-directory .members-result-meta{
+  padding:0!important;margin:0!important;line-height:1.5!important;
+  color:var(--color-text-secondary)!important;
+}
+#workspace-content .inventory-directory .inventory-directory-table{
+  border:1px solid var(--inventory-line)!important;border-radius:10px!important;
+  background:var(--inventory-surface)!important;box-shadow:none!important;
+}
+#workspace-content .inventory-directory .inventory-directory-table .members-table thead,
+#workspace-content .inventory-directory .inventory-directory-table .members-table thead tr{
+  background:var(--inventory-muted)!important;
+}
+#workspace-content .inventory-directory .inventory-directory-table .members-table th,
+#workspace-content .inventory-directory .inventory-directory-table .members-table td{
+  border-color:var(--inventory-line)!important;
+}
+#workspace-content .inventory-directory .inventory-directory-filters{
+  margin:0!important;padding:0!important;gap:8px!important;
+}
+#workspace-content .inventory-directory .inventory-directory-filters .members-search,
+#workspace-content .inventory-directory .inventory-directory-filter-controls select{
+  background:var(--inventory-surface)!important;
+}
+#workspace-content .inventory-directory .inventory-directory-filters .inventory-view-switch{
+  background:var(--inventory-muted)!important;
+}
+#workspace-content .inventory-directory .inventory-directory-filters .inventory-view-switch label:has(input:checked){
+  background:var(--inventory-surface)!important;
+}
+#workspace-content .inventory-directory .inventory-directory-pagination [aria-current=page]{
+  background:var(--inventory-muted)!important;color:var(--color-text-primary)!important;
+  border:1px solid var(--inventory-line)!important;border-radius:8px!important;
+}
+#workspace-content .inventory-directory .inventory-directory-pagination a{
+  background:transparent!important;color:var(--color-text-secondary)!important;
+}
+#workspace-content .inventory-directory .inventory-directory-pagination a:hover{
+  background:var(--inventory-muted)!important;color:var(--color-text-primary)!important;
+}
+#workspace-content .inventory-directory .inventory-directory-card{
+  background:var(--inventory-surface)!important;border-color:var(--inventory-line)!important;
+  box-shadow:none!important;
+}
+@media(max-width:650px){
+  #workspace-content .inventory-directory > .members-directory-panel{padding:0!important}
+  #workspace-content .inventory-directory .inventory-directory-table{border:0!important}
+}
