@@ -27,7 +27,23 @@
 #recurring-create-dialog .fin-tools-form{padding:12px 16px;gap:8px;}
 #recurring-create-dialog .recurring-modal-actions{display:flex;gap:8px;justify-content:flex-end;padding-top:12px;border-top:1px solid #e5e2df;}
 #recurring-create-dialog .recurring-modal-actions button{min-height:38px;border-radius:8px;width:auto;}
+
+#recurring-neutral-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 8px;min-width:0;}
+#recurring-neutral-kpis article{box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-width:0;min-height:90px;padding:12px;border:1px solid #e5e2df;border-radius:10px;background:#fff;box-shadow:none;}
+#recurring-neutral-kpis .recurring-kpi-label{display:flex;align-items:center;gap:6px;font-size:12px;color:#756b66;}
+#recurring-neutral-kpis svg{width:16px!important;height:16px!important;stroke-width:1.6!important;stroke:currentColor!important;fill:none!important;color:#756b66!important;background:none!important;filter:none!important;flex:none;}
+#recurring-neutral-kpis svg>*{opacity:1!important;visibility:visible!important;}
+#recurring-neutral-kpis strong{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px;font-size:clamp(18px,1.7vw,23px);font-weight:700;color:#51443f;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+#recurring-neutral-kpis small{font-size:11px;font-weight:400;color:#756b66;}
+@media(max-width:900px){#recurring-neutral-kpis{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:380px){#recurring-neutral-kpis{grid-template-columns:minmax(0,1fr);}}
 </style>
+<section id="recurring-neutral-kpis" data-bo-icon-style="line" aria-label="خلاصه هزینه‌های دوره‌ای">
+<article><div class="recurring-kpi-label"><i data-lucide="repeat" aria-hidden="true"></i><span>هزینه‌های دوره‌ای فعال</span></div><strong><bdi>{{ recurring_stats.active|fa_num }}</bdi></strong></article>
+<article><div class="recurring-kpi-label"><i data-lucide="wallet" aria-hidden="true"></i><span>مجموع تعهد ماهانه</span></div><strong><bdi>{{ recurring_stats.monthly_total|fa_money }}</bdi><small>تومان</small></strong></article>
+<article><div class="recurring-kpi-label"><i data-lucide="calendar-days" aria-hidden="true"></i><span>سررسید این ماه</span></div><strong><bdi>{{ recurring_stats.due_this_month|fa_num }}</bdi></strong></article>
+<article><div class="recurring-kpi-label"><i data-lucide="clock-alert" aria-hidden="true"></i><span>سررسیدهای معوق</span></div><strong><bdi>{{ recurring_stats.overdue|fa_num }}</bdi></strong></article>
+</section>
 <div id="recurring-management">
 
 <section class="fin-panel"><header class="fin-panel-head"><h2>سررسیدها</h2><a href="{% url 'expenses:overview' %}">هزینه‌ها</a></header><p class="fin-muted">در زمان سررسید هزینه را تأیید کنید تا فقط یک بار به هزینه‌های سالن اضافه شود. تاریخ سررسید بعدی خودکار محاسبه می‌شود.</p>{% if error %}<p role="alert">{{ error }}</p>{% endif %}
