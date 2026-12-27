@@ -206,3 +206,65 @@ body.theme-app .maison-app #workspace-content .inventory-directory > header.inve
     width:100%!important;min-width:0!important;
   }
 }
+
+
+/* Compact neutral product table — no changes to row actions or data. */
+#workspace-content .inventory-directory .inventory-directory-table{
+  background:var(--color-surface-elevated,#fff)!important;
+  background-image:none!important;border:1px solid var(--color-border)!important;
+  border-radius:10px!important;box-shadow:none!important;overflow-x:auto;
+}
+#workspace-content .inventory-directory .inventory-directory-table .members-table{
+  width:100%;border-collapse:collapse!important;border-spacing:0!important;
+  background:transparent!important;box-shadow:none!important;
+}
+#workspace-content .inventory-directory .inventory-directory-table .members-table thead,
+#workspace-content .inventory-directory .inventory-directory-table .members-table thead tr{
+  background:var(--color-surface-muted,#f7f7f7)!important;
+  background-image:none!important;box-shadow:none!important;
+}
+#workspace-content .inventory-directory .inventory-directory-table .members-table th{
+  padding:10px 12px!important;border:0!important;
+  border-bottom:1px solid var(--color-border)!important;
+  background:transparent!important;color:var(--color-text-secondary)!important;
+  font-size:11px!important;font-weight:600!important;line-height:1.5!important;
+  text-align:right!important;white-space:nowrap!important;
+}
+#workspace-content .inventory-directory .inventory-directory-table .members-table tbody tr{
+  background:transparent!important;background-image:none!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+#workspace-content .inventory-directory .inventory-directory-table .members-table tbody tr:hover{
+  background:var(--color-surface-muted,#f7f7f7)!important;
+}
+#workspace-content .inventory-directory .inventory-directory-table .members-table td{
+  padding:9px 12px!important;min-height:0!important;
+  background:transparent!important;background-image:none!important;
+  border:0!important;border-bottom:1px solid var(--color-border)!important;
+  border-radius:0!important;box-shadow:none!important;
+  color:var(--color-text-primary)!important;font-size:12px!important;
+  line-height:1.55!important;vertical-align:middle!important;text-align:right!important;
+}
+#workspace-content .inventory-directory .inventory-directory-table .members-table tbody tr:last-child td{
+  border-bottom:0!important;
+}
+#workspace-content .inventory-directory .inventory-directory-table .members-table td:first-child{
+  width:20%;min-width:145px;text-align:right!important;
+}
+#workspace-content .inventory-directory .inventory-directory-table .members-table td:first-child strong{
+  font-weight:600!important;text-align:right!important;
+}
+#workspace-content .inventory-directory .inventory-directory-table .members-table :is(th:nth-child(3),th:nth-child(4),th:nth-child(6),th:nth-child(7),td:nth-child(3),td:nth-child(4),td:nth-child(6),td:nth-child(7)){
+  font-variant-numeric:tabular-nums;text-align:end!important;
+}
+#workspace-content .inventory-directory .inventory-directory-table .members-table .inventory-price{
+  font-weight:600!important;font-variant-numeric:tabular-nums;
+}
+@media(max-width:650px){
+  #workspace-content .inventory-directory .inventory-directory-table{
+    border:0!important;background:transparent!important;overflow:visible;
+  }
+  #workspace-content .inventory-directory .inventory-directory-table .members-table td{
+    padding:9px 10px!important;
+  }
+}
