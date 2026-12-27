@@ -71,6 +71,16 @@
 #checkout-neutral-totals .checkout-workspace__balance{border-bottom:0!important;padding:12px 0 0!important;}
 #checkout-neutral-totals .checkout-workspace__balance>span{font-weight:600;color:#51443f!important;}
 #checkout-neutral-totals .checkout-workspace__balance strong{font-size:20px!important;font-weight:700!important;color:#51443f!important;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+
+#checkout-neutral-actions{display:flex!important;align-items:center;flex-wrap:wrap;gap:8px!important;padding:8px 0 0!important;margin:0!important;}
+#checkout-neutral-actions p{font-size:12px!important;color:#756b66!important;margin:0!important;flex:1;min-width:120px;}
+#checkout-neutral-actions button.checkout-workspace__btn--primary{display:inline-flex!important;align-items:center;justify-content:center;gap:6px!important;box-sizing:border-box;height:38px!important;min-height:38px!important;padding:0 14px!important;border:1px solid #98766f!important;border-radius:8px!important;background:#98766f!important;background-image:none!important;color:#fff!important;font-size:13px!important;font-weight:600;white-space:nowrap;box-shadow:none!important;margin-inline-start:auto!important;}
+#checkout-neutral-actions button.checkout-workspace__btn--primary:not(:disabled):hover{background:#896961!important;border-color:#896961!important;}
+#checkout-neutral-actions button.checkout-workspace__btn--primary:disabled{background:#e5e2df!important;border-color:#e5e2df!important;color:#756b66!important;opacity:1!important;cursor:not-allowed!important;}
+#checkout-neutral-actions button.checkout-workspace__btn--primary:focus-visible{outline:2px solid #98766f;outline-offset:2px;}
+#checkout-neutral-actions button svg{width:16px!important;height:16px!important;stroke-width:1.6!important;stroke:currentColor!important;fill:none!important;color:inherit!important;background:none!important;filter:none!important;}
+#checkout-neutral-actions button svg>*{opacity:1!important;visibility:visible!important;}
+@media(max-width:480px){#checkout-neutral-actions button.checkout-workspace__btn--primary{width:100%;margin-inline-start:0!important;}}
 </style>
   <div class="checkout-workspace__layout">
     <form method="post" class="checkout-workspace__paper checkout-workspace__invoice"
@@ -159,10 +169,10 @@
           <div class="checkout-workspace__balance"><span>مانده پس از ثبت</span><strong x-text="format(remaining) + ' تومان'"></strong></div>
         </section>
       </div>
-      <div class="checkout-workspace__invoice-actions">
+      <div id="checkout-neutral-actions" class="checkout-workspace__invoice-actions">
         {% if can_view_invoices %}<a href="{% url 'finance:invoices' %}" class="checkout-workspace__btn checkout-workspace__btn--outline"><i data-lucide="files" aria-hidden="true"></i>فاکتورهای قبلی</a>{% endif %}
         <p>پرداخت‌نشده‌ها به‌عنوان مطالبه باقی می‌مانند.</p>
-        <button type="submit" class="checkout-workspace__btn checkout-workspace__btn--primary" {% if not rows %}disabled{% endif %} :disabled="selected.length===0"><i data-lucide="check" aria-hidden="true"></i>ثبت فاکتور و پرداخت</button>
+        <button type="submit" data-bo-icon-style="line" class="checkout-workspace__btn checkout-workspace__btn--primary" {% if not rows %}disabled{% endif %} :disabled="selected.length===0"><i data-lucide="check" aria-hidden="true"></i>ثبت فاکتور و پرداخت</button>
       </div>
       <div class="checkout-workspace__gratitude"><i data-lucide="flower-2" aria-hidden="true"></i><p>از اعتماد شما سپاسگزاریم؛ زیبایی شما افتخار ماست.</p></div>
     </form>
