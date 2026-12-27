@@ -30,6 +30,22 @@
 #expenses-neutral-kpis article.expense-negative strong {color:#963f36!important;}
 @media(max-width:760px){#expenses-neutral-kpis {grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:360px){#expenses-neutral-kpis {grid-template-columns:1fr;}}
+
+#expenses-neutral-toolbar {display:flex!important;align-items:center;flex-wrap:wrap;gap:8px;flex:0 0 auto;margin:0!important;padding:0!important;background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;overflow:visible!important;}
+#expenses-neutral-toolbar .expense-filter-form {display:flex;align-items:center;flex:1 1 340px;min-width:0;gap:8px;margin:0;}
+#expenses-neutral-toolbar .expense-search-wrap {position:relative;flex:1;min-width:0;}
+#expenses-neutral-toolbar :is(.expense-search-input,.expense-category-select,.expense-filter-action,.expense-filter-clear,.jalali-date__inline-trigger) {box-sizing:border-box;height:40px!important;min-height:40px!important;border:1px solid #e5e2df!important;border-radius:8px!important;background:#fff!important;background-image:none!important;box-shadow:none!important;color:#51443f!important;font-size:12px!important;}
+#expenses-neutral-toolbar .expense-search-input {width:100%;padding:0 12px 0 40px!important;}
+#expenses-neutral-toolbar .expense-search-submit {position:absolute;inset-inline-end:4px;top:4px;display:grid;place-items:center;width:32px;height:32px;border:0;background:transparent!important;color:#756b66;cursor:pointer;}
+#expenses-neutral-toolbar .expense-category-select {min-width:120px;max-width:45%;padding:0 10px;appearance:auto;}
+#expenses-neutral-toolbar .expense-filter-actions {display:flex;align-items:center;flex-wrap:wrap;gap:8px;}
+#expenses-neutral-toolbar .expense-filter-date {margin:0;padding:0;}
+#expenses-neutral-toolbar :is(.expense-filter-action,.expense-filter-clear,.jalali-date__inline-trigger) {display:inline-flex!important;align-items:center;justify-content:center;gap:6px;padding:0 12px!important;white-space:nowrap;text-decoration:none;font-weight:500;cursor:pointer;}
+#expenses-neutral-toolbar :is(.expense-filter-action,.expense-filter-clear):hover {background:#f0eeec!important;}
+#expenses-neutral-toolbar :is(.expense-search-submit,.expense-filter-action,.jalali-date__inline-trigger) svg {width:16px!important;height:16px!important;stroke-width:1.6!important;stroke:currentColor!important;fill:none!important;background:none!important;filter:none!important;color:#756b66!important;}
+#expenses-neutral-toolbar .jalali-date__inline-trigger svg > * {opacity:1!important;visibility:visible!important;}
+#expenses-neutral-toolbar :is(input,select,button,a):focus-visible {outline:2px solid #a58b80!important;outline-offset:-2px;}
+@media(max-width:600px){#expenses-neutral-toolbar .expense-filter-form {flex-basis:100%;flex-wrap:wrap;}#expenses-neutral-toolbar .expense-search-wrap {flex-basis:100%;}#expenses-neutral-toolbar .expense-category-select {max-width:100%;flex:1;}#expenses-neutral-toolbar .expense-filter-actions {width:100%;}}
 </style>
 
 <div class="expenses-workspace" x-data="{expenseOpen: {{ expense_modal_open|yesno:'true,false' }}}" x-effect="document.documentElement.classList.toggle('app-modal-open', expenseOpen)" @keydown.escape.window="if (!window.__beautyosJalaliCalendarOpen) expenseOpen=false">
@@ -45,20 +61,20 @@
   <article {% if operating_estimate < 0 %}class="expense-negative"{% endif %}><div class="expense-kpi-content"><p><span class="expense-kpi-line-icon"><i data-lucide="chart-no-axes-column-increasing" aria-hidden="true"></i></span>{% if solo_finance %}دریافتی منهای هزینه ثبت‌شده{% else %}دریافتی منهای هزینه{% endif %}</p><strong><bdi>{{ operating_estimate|fa_money }}</bdi> <small>تومان</small></strong><small>{% if solo_finance %}بدون احتساب همه تعهدات و مانده حساب‌ها{% else %}جریان ثبت‌شده؛ نه سود خالص{% endif %}</small></div></article>
 <article><div class="expense-kpi-content"><p><span class="expense-kpi-line-icon"><i data-lucide="file-check" aria-hidden="true"></i></span>تعداد هزینه‌ها</p><strong>{{ expense_count|fa_num }}</strong><small>ماه انتخاب‌شده</small></div></article>
 </section>
-<div class="expenses-toolbar suite-toolbar suite-filter-bar">
-  <form method="get" class="suite-filter-form staff-board-filters expenses-search" role="search">
+<div id="expenses-neutral-toolbar" data-bo-icon-style="line">
+  <form method="get" class="expense-filter-form" role="search">
     <input type="hidden" name="day" value="{{ selected_day|date:'Y-m-d' }}">
-    <div class="suite-search staff-board-search">
-      <input class="input-field" type="search" name="q" value="{{ q }}" placeholder="جست‌وجوی عنوان یا توضیحات هزینه..." aria-label="جست‌وجوی هزینه" autocomplete="off">
-      <button type="submit" class="staff-board-search__submit" aria-label="جست‌وجو" title="جست‌وجو"><i data-lucide="search" aria-hidden="true"></i></button>
+    <div class="expense-search-wrap">
+      <input class="expense-search-input" type="search" name="q" value="{{ q }}" placeholder="جست‌وجوی عنوان یا توضیحات هزینه..." aria-label="جست‌وجوی هزینه" autocomplete="off">
+      <button type="submit" class="expense-search-submit" aria-label="جست‌وجو" title="جست‌وجو"><i data-lucide="search" aria-hidden="true"></i></button>
     </div>
-    <select name="category" class="input-field expense-category-filter" aria-label="دسته‌بندی هزینه" onchange="this.form.submit()"><option value="">همه دسته‌ها</option>{% for key,label in categories %}<option value="{{ key }}" {% if category == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
-    {% if q %}<a class="suite-clear" href="?day={{ selected_day|date:'Y-m-d' }}">پاک کردن</a>{% endif %}
+    <select name="category" class="expense-category-select" aria-label="دسته‌بندی هزینه" onchange="this.form.submit()"><option value="">همه دسته‌ها</option>{% for key,label in categories %}<option value="{{ key }}" {% if category == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    {% if q %}<a class="expense-filter-clear" href="?day={{ selected_day|date:'Y-m-d' }}">پاک کردن</a>{% endif %}
   </form>
-  <div class="expenses-toolbar__actions">
-    <form method="get" class="expenses-date"><input type="hidden" name="q" value="{{ q }}"><input type="hidden" name="category" value="{{ category }}">{% include "partials/jalali_day_field.html" with iso_day=selected_day|date:'Y-m-d' fallback_jalali=day_jalali %}</form>
-    <a href="{% url 'finance:recurring' %}" class="btn-secondary"><i data-lucide="repeat" aria-hidden="true"></i>هزینه‌های دوره‌ای</a>
-    <button type="button" class="btn-secondary" onclick="document.getElementById('expense-report').showModal()"><i data-lucide="chart-pie"></i>گزارش</button>
+  <div class="expense-filter-actions">
+    <form method="get" class="expense-filter-date"><input type="hidden" name="q" value="{{ q }}"><input type="hidden" name="category" value="{{ category }}">{% include "partials/jalali_day_field.html" with iso_day=selected_day|date:'Y-m-d' fallback_jalali=day_jalali %}</form>
+    <a href="{% url 'finance:recurring' %}" class="expense-filter-action"><i data-lucide="repeat" aria-hidden="true"></i>هزینه‌های دوره‌ای</a>
+    <button type="button" class="expense-filter-action" onclick="document.getElementById('expense-report').showModal()"><i data-lucide="chart-pie"></i>گزارش</button>
   </div>
 </div>
 <section class="expenses-list" aria-labelledby="expense-list-heading">
