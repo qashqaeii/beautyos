@@ -54,6 +54,18 @@
 #cash-close-neutral-date .jalali-date__inline-trigger:focus-visible{outline:2px solid #a58b80;outline-offset:2px;}
 #cash-close-neutral-date .jalali-date__inline-trigger svg{width:16px!important;height:16px!important;flex:0 0 16px;stroke-width:1.6!important;stroke:currentColor!important;fill:none!important;color:#756b66!important;background:none!important;filter:none!important;}
 #cash-close-neutral-date .jalali-date__inline-trigger svg>*{opacity:1!important;visibility:visible!important;}
+
+/* Keep the closing form independent of legacy finance button and field skins. */
+#cash-close-submit-form .cash-close-field .toman-amount__control{display:flex;align-items:center;overflow:hidden;}
+#cash-close-submit-form .cash-close-field .toman-amount__suffix{height:100%;display:flex;align-items:center;justify-content:center;box-shadow:none!important;background-image:none!important;}
+#cash-close-submit-form .cash-close-field input.toman-amount__display{flex:1;min-width:0;}
+#cash-close-submit-form .cash-close-field--wide{grid-column:1/-1;}
+#cash-close-submit-form .cash-close-actions{flex-wrap:wrap;justify-content:flex-end;}
+#cash-close-submit-form .cash-close-actions .cash-close-submit-action{background:#98766f!important;color:#fff!important;border:1px solid #98766f!important;font-weight:600;cursor:pointer;}
+#cash-close-submit-form .cash-close-actions .cash-close-submit-action:hover{background:#896961!important;}
+#cash-close-submit-form .cash-close-actions .cash-close-cancel-action{background:#fff!important;color:#51443f!important;border:1px solid #e5e2df!important;text-decoration:none;}
+#cash-close-submit-form .cash-close-actions .cash-close-cancel-action:hover{background:#f0eeec!important;}
+#cash-close-submit-form .cash-close-actions :is(button,a):focus-visible{outline:2px solid #a58b80;outline-offset:2px;}
 </style>
 <section class="cash-close-summary"><div id="cash-close-neutral-kpis" class="cash-close-metrics" data-bo-icon-style="line">
 <div class="cash-close-metric"><div class="cash-close-kpi-copy"><span class="cash-close-kpi-label"><i data-lucide="wallet" aria-hidden="true"></i>خالص دریافتی نقدی</span><strong><bdi>{{ totals.cash|fa_money }}</bdi><small>تومان</small></strong></div></div>
@@ -81,7 +93,7 @@
     <header class="fin-panel-head"><h2><i data-lucide="calculator" aria-hidden="true"></i>ثبت وضعیت پایان روز</h2></header>
 
     <div class="cash-close-fields">{% for field in form %}<div class="cash-close-field{% if field.name == 'note' %} cash-close-field--wide{% endif %}"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.errors %}<div role="alert">{{ field.errors }}</div>{% endif %}</div>{% endfor %}</div>
-    <div class="cash-close-actions"><button type="button" class="btn-primary" @click="if($el.form.reportValidity()) confirmClose=true"><i data-lucide="lock-keyhole" aria-hidden="true"></i>بررسی و بستن صندوق</button><a class="btn-secondary" href="{% url 'finance:overview' %}?tab=cash">انصراف</a></div>
+    <div class="cash-close-actions"><button type="button" class="cash-close-submit-action" @click="if($el.form.reportValidity()) confirmClose=true"><i data-lucide="lock-keyhole" aria-hidden="true"></i>بررسی و بستن صندوق</button><a class="cash-close-cancel-action" href="{% url 'finance:overview' %}?tab=cash">انصراف</a></div>
 
   </form>
   <div class="cash-close-confirm-root" x-cloak x-show="confirmClose" x-transition.opacity role="presentation" @click.self="confirmClose=false"><div class="cash-close-confirm" role="dialog" aria-modal="true" aria-labelledby="cash-close-confirm-title" aria-describedby="cash-close-confirm-description" @click.stop><div class="cash-close-confirm__icon"><i data-lucide="lock-keyhole" aria-hidden="true"></i></div><h2 id="cash-close-confirm-title">تأیید نهایی بستن صندوق</h2><p id="cash-close-confirm-description">پس از ثبت، صورت‌وضعیت این روز قابل ویرایش نیست. مبلغ شمارش‌شده و توضیحات را پیش از تأیید بررسی کنید.</p><div class="cash-close-confirm__actions"><button type="submit" form="cash-close-submit-form" class="btn-primary">تأیید و ثبت نهایی</button><button type="button" class="btn-secondary" @click="confirmClose=false">بازگشت به فرم</button></div></div></div>
