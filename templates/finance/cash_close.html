@@ -83,6 +83,24 @@
 #cash-live .cash-live-difference[data-state=short]{background:#fbf2f0!important;color:#963f36!important;border-color:#ead4ce;}
 #cash-live .cash-live-difference[data-state=over]{background:#faf6ed!important;color:#805b26!important;border-color:#e9dfcb;}
 #cash-live .fin-muted{margin:8px 0 0!important;font-size:12px!important;line-height:1.7;color:#756b66!important;}
+
+#cash-close-neutral-history{width:100%;box-sizing:border-box;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;background:#fff!important;background-image:none!important;border:1px solid #e5e2df!important;border-radius:10px!important;padding:12px!important;box-shadow:none!important;}
+#cash-close-neutral-history .fin-panel-head{margin:0 0 8px;padding:0 0 8px;}
+#cash-close-neutral-history .fin-panel-head h2{font-size:14px;color:#51443f;gap:6px;margin:0;}
+#cash-close-neutral-history svg{width:16px!important;height:16px!important;stroke-width:1.6!important;stroke:currentColor!important;fill:none!important;color:#756b66!important;background:none!important;filter:none!important;}
+#cash-close-neutral-history svg>*{opacity:1!important;visibility:visible!important;}
+#cash-close-neutral-history .cash-history-table-wrap{overflow-x:auto;max-height:none!important;height:auto!important;}
+#cash-close-neutral-history .cash-history-table{width:100%;min-width:440px;border-collapse:collapse;background:#fff!important;text-align:right;table-layout:auto;}
+#cash-close-neutral-history :is(th,td){padding:10px 12px;border-bottom:1px solid #e5e2df;background:#fff!important;color:#51443f;font-size:13px;vertical-align:middle;}
+#cash-close-neutral-history th{font-size:12px;font-weight:600;color:#756b66;}
+#cash-close-neutral-history tbody tr:last-child td{border-bottom:0;}
+#cash-close-neutral-history td bdi{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;}
+#cash-close-neutral-history td a{color:#51443f;text-decoration:none;}
+#cash-close-neutral-history .cash-history-action{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;border:1px solid #e5e2df;border-radius:8px;background:#fff;font-size:12px;white-space:nowrap;}
+#cash-close-neutral-history .cash-history-action:hover{background:#f0eeec;}
+#cash-close-neutral-history .cash-history-empty{text-align:center;padding:24px 12px;color:#756b66;}
+.cash-close-page .cash-close-layout:has(.cash-close-result){grid-template-columns:minmax(0,1fr);}
+.cash-close-page .cash-close-aside:empty{display:none;}
 </style>
 <section class="cash-close-summary"><div id="cash-close-neutral-kpis" class="cash-close-metrics" data-bo-icon-style="line">
 <div class="cash-close-metric"><div class="cash-close-kpi-copy"><span class="cash-close-kpi-label"><i data-lucide="wallet" aria-hidden="true"></i>خالص دریافتی نقدی</span><strong><bdi>{{ totals.cash|fa_money }}</bdi><small>تومان</small></strong></div></div>
@@ -115,6 +133,13 @@
   </form>
   <div class="cash-close-confirm-root" x-cloak x-show="confirmClose" x-transition.opacity role="presentation" @click.self="confirmClose=false"><div class="cash-close-confirm" role="dialog" aria-modal="true" aria-labelledby="cash-close-confirm-title" aria-describedby="cash-close-confirm-description" @click.stop><div class="cash-close-confirm__icon"><i data-lucide="lock-keyhole" aria-hidden="true"></i></div><h2 id="cash-close-confirm-title">تأیید نهایی بستن صندوق</h2><p id="cash-close-confirm-description">پس از ثبت، صورت‌وضعیت این روز قابل ویرایش نیست. مبلغ شمارش‌شده و توضیحات را پیش از تأیید بررسی کنید.</p><div class="cash-close-confirm__actions"><button type="submit" form="cash-close-submit-form" class="btn-primary">تأیید و ثبت نهایی</button><button type="button" class="btn-secondary" @click="confirmClose=false">بازگشت به فرم</button></div></div></div>
   {% endif %}
-  </div><aside class="cash-close-aside">{% if not close %}<section class="fin-panel cash-live" id="cash-live" data-bo-icon-style="line" data-cash="{{ totals.cash|unlocalize }}"><header class="fin-panel-head"><h2><i data-lucide="calculator" aria-hidden="true"></i>خلاصه وضعیت صندوق</h2></header><div class="cash-live-lines"><div><span>موجودی ابتدای روز</span><bdi data-cash-value="opening">—</bdi></div><div><span>خالص دریافتی نقدی</span><bdi>{{ totals.cash|fa_money }}</bdi></div><div><span>سایر ورود نقدی</span><bdi data-cash-value="other_in">—</bdi></div><div><span>خروج نقدی</span><bdi data-cash-value="cash_out">—</bdi></div></div><div class="cash-live-total"><small>موجودی مورد انتظار</small><strong data-cash-value="expected">—</strong></div><div class="cash-live-difference" data-state="pending" aria-live="polite"><small data-cash-status>وجه شمارش‌شده را وارد کنید</small><strong data-cash-value="difference">—</strong></div><p class="fin-muted">مبالغ به تومان؛ محاسبه نهایی هنگام ثبت در سرور انجام می‌شود.</p></section>{% endif %}<section class="fin-panel cash-close-history"><header class="fin-panel-head"><h2><i data-lucide="history" aria-hidden="true"></i>صندوق‌های بسته‌شده اخیر</h2></header>{% for record in history %}<div class="fin-line"><a href="?day={{ record.day|date:'Y-m-d' }}">{{ record.day|fa_jalali }}</a><bdi>{{ record.counted_toman|fa_money }} تومان</bdi></div>{% empty %}<p class="fin-muted">هنوز صندوقی بسته نشده است.</p>{% endfor %}</section></aside></div></div>
+  </div><aside class="cash-close-aside">{% if not close %}<section class="fin-panel cash-live" id="cash-live" data-bo-icon-style="line" data-cash="{{ totals.cash|unlocalize }}"><header class="fin-panel-head"><h2><i data-lucide="calculator" aria-hidden="true"></i>خلاصه وضعیت صندوق</h2></header><div class="cash-live-lines"><div><span>موجودی ابتدای روز</span><bdi data-cash-value="opening">—</bdi></div><div><span>خالص دریافتی نقدی</span><bdi>{{ totals.cash|fa_money }}</bdi></div><div><span>سایر ورود نقدی</span><bdi data-cash-value="other_in">—</bdi></div><div><span>خروج نقدی</span><bdi data-cash-value="cash_out">—</bdi></div></div><div class="cash-live-total"><small>موجودی مورد انتظار</small><strong data-cash-value="expected">—</strong></div><div class="cash-live-difference" data-state="pending" aria-live="polite"><small data-cash-status>وجه شمارش‌شده را وارد کنید</small><strong data-cash-value="difference">—</strong></div><p class="fin-muted">مبالغ به تومان؛ محاسبه نهایی هنگام ثبت در سرور انجام می‌شود.</p></section>{% endif %}</aside></div>
+<section id="cash-close-neutral-history" class="fin-panel cash-close-history" data-bo-icon-style="line" aria-labelledby="cash-close-history-title">
+  <header class="fin-panel-head"><h2 id="cash-close-history-title"><i data-lucide="history" aria-hidden="true"></i>صندوق‌های بسته‌شده اخیر</h2></header>
+  <div class="cash-history-table-wrap"><table class="cash-history-table">
+    <thead><tr><th scope="col">تاریخ</th><th scope="col">وضعیت</th><th scope="col">وجه شمارش‌شده (تومان)</th><th scope="col">عملیات</th></tr></thead>
+    <tbody>{% for record in history %}<tr><td><a href="?day={{ record.day|date:'Y-m-d' }}">{{ record.day|fa_jalali }}</a></td><td>بسته‌شده</td><td><bdi>{{ record.counted_toman|fa_money }}</bdi></td><td><a class="cash-history-action" href="?day={{ record.day|date:'Y-m-d' }}">مشاهده گزارش<i data-lucide="chevron-left" aria-hidden="true"></i></a></td></tr>{% empty %}<tr><td colspan="4" class="cash-history-empty">هنوز صندوقی بسته نشده است.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section></div>
 <script defer src="{% static 'js/cash-close-live.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
 {% endblock %}
