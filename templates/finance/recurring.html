@@ -37,6 +37,23 @@
 #recurring-neutral-kpis small{font-size:11px;font-weight:400;color:#756b66;}
 @media(max-width:900px){#recurring-neutral-kpis{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:380px){#recurring-neutral-kpis{grid-template-columns:minmax(0,1fr);}}
+
+#recurring-create-dialog{background:#fff!important;border:1px solid #e5e2df!important;border-radius:10px!important;}
+#recurring-create-dialog .recurring-modal-head{background:#fff!important;padding:12px!important;}
+#recurring-create-dialog .fin-tools-form{display:flex!important;flex-direction:column;gap:12px!important;padding:12px!important;background:#fff!important;}
+#recurring-create-dialog .recurring-modal-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+#recurring-create-dialog .recurring-modal-field{display:flex;flex-direction:column;gap:4px;min-width:0;}
+#recurring-create-dialog .recurring-modal-field>label{font-size:12px!important;font-weight:500;color:#51443f!important;margin:0!important;padding:0!important;background:none!important;border:0!important;}
+#recurring-create-dialog .recurring-modal-field :is(input:not([type=hidden]),select,.jalali-date__trigger,.jalali-date__inline-trigger){box-sizing:border-box;width:100%;min-width:0;height:40px!important;min-height:40px!important;border:1px solid #e5e2df!important;border-radius:8px!important;background:#fff!important;color:#51443f!important;font-size:13px!important;box-shadow:none!important;}
+#recurring-create-dialog .recurring-modal-field :is(.toman-amount,.toman-amount-field,.toman-input-wrap,.money-input-wrap){min-width:0;max-width:100%;background:#fff!important;border-color:#e5e2df!important;border-radius:8px!important;}
+#recurring-create-dialog .recurring-modal-field :is(input,select):focus-visible{outline:2px solid #98766f;outline-offset:1px;}
+#recurring-create-dialog svg{width:16px!important;height:16px!important;stroke-width:1.6!important;stroke:currentColor!important;fill:none!important;color:#756b66!important;background:none!important;filter:none!important;}
+#recurring-create-dialog svg>*{opacity:1!important;visibility:visible!important;}
+#recurring-create-dialog .recurring-modal-actions{gap:8px!important;padding-top:12px!important;}
+#recurring-create-dialog .recurring-modal-actions button{height:38px!important;min-height:38px!important;width:auto!important;flex:none!important;padding:0 12px!important;border-radius:8px!important;font-size:13px!important;}
+#recurring-create-dialog .recurring-modal-actions .btn-primary{background:#98766f!important;border-color:#98766f!important;color:#fff!important;}
+#recurring-create-dialog .recurring-modal-actions .btn-primary svg{color:#fff!important;}
+@media(max-width:420px){#recurring-create-dialog .recurring-modal-fields{grid-template-columns:minmax(0,1fr);}}
 </style>
 <section id="recurring-neutral-kpis" data-bo-icon-style="line" aria-label="خلاصه هزینه‌های دوره‌ای">
 <article><div class="recurring-kpi-label"><i data-lucide="repeat" aria-hidden="true"></i><span>هزینه‌های دوره‌ای فعال</span></div><strong><bdi>{{ recurring_stats.active|fa_num }}</bdi></strong></article>
@@ -51,6 +68,6 @@
 </div>
 <dialog x-ref="recurringDialog" id="recurring-create-dialog" aria-labelledby="recurring-dialog-title" data-bo-icon-style="line" @click.self="$refs.recurringDialog.close()" x-init="{% if form.errors %}$nextTick(() => $el.showModal()){% endif %}">
 <header class="recurring-modal-head"><div><h2 id="recurring-dialog-title">هزینه تکرارشونده جدید</h2><p>مشخصات یادآور ماهانه را وارد کنید.</p></div><button type="button" aria-label="بستن" class="btn-secondary" @click="$refs.recurringDialog.close()"><i data-lucide="x" aria-hidden="true"></i></button></header>
-<form method="post" class="fin-tools-form"><input type="hidden" name="action" value="create">{% include "finance/partials/tool_form.html" %}<footer class="recurring-modal-actions"><button type="submit" class="btn-primary">ثبت یادآور ماهانه</button><button type="button" class="btn-secondary" @click="$refs.recurringDialog.close()">انصراف</button></footer></form>
+<form method="post" class="fin-tools-form"><input type="hidden" name="action" value="create">{% csrf_token %}{% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}{{ form.non_field_errors }}<div class="recurring-modal-fields">{% for field in form.visible_fields %}<div class="recurring-modal-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}</div><footer class="recurring-modal-actions"><button type="submit" class="btn-primary">ثبت یادآور ماهانه</button><button type="button" class="btn-secondary" @click="$refs.recurringDialog.close()">انصراف</button></footer></form>
 </dialog>
 </div>{% endblock %}
