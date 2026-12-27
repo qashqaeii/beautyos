@@ -7,11 +7,26 @@
 {% block extra_head %}<link rel="stylesheet" href="{% static 'css/luna-finance.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}"><link rel="stylesheet" href="{% static 'css/cash-close-polish.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-v4">{% endblock %}
 {% block content %}
 <div class="cash-close-page" dir="rtl" x-data="{ confirmClose:false }" @keydown.escape.window="confirmClose=false"><header class="cash-close-hero cash-close-hero--editorial"><div class="cash-close-hero__icon"><i data-lucide="wallet" aria-hidden="true"></i></div><div><h1>بستن صندوق روزانه</h1><p>کنترل دریافت‌ها و ثبت وضعیت پایان روز</p></div><a href="{% url 'finance:overview' %}?tab=cash&amp;day={{ day|date:'Y-m-d' }}" class="cash-close-back"><i data-lucide="arrow-right" aria-hidden="true"></i>بازگشت به صندوق</a></header>
-<section class="cash-close-summary"><div class="cash-close-metrics">
-<div class="cash-close-metric cash-close-metric--cash"><i data-lucide="wallet" aria-hidden="true"></i><div><span>خالص دریافتی نقدی</span><strong><bdi>{{ totals.cash|fa_money }}</bdi> <small>تومان</small></strong></div></div>
-<div class="cash-close-metric"><i data-lucide="credit-card" aria-hidden="true"></i><div><span>کارت‌خوان</span><strong><bdi>{{ totals.card|fa_money }}</bdi> <small>تومان</small></strong></div></div>
-<div class="cash-close-metric"><i data-lucide="landmark" aria-hidden="true"></i><div><span>انتقال بانکی</span><strong><bdi>{{ totals.transfer|fa_money }}</bdi> <small>تومان</small></strong></div></div>
-<div class="cash-close-metric {% if close %}cash-close-metric--closed{% endif %}"><i data-lucide="{% if close %}lock{% else %}lock-open{% endif %}" aria-hidden="true"></i><div><span>وضعیت پایان روز</span><strong class="cash-close-status">{% if close %}ثبت شده{% else %}ثبت نشده{% endif %}</strong></div></div>
+<style>
+#cash-close-neutral-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0;flex:0 0 auto;}
+#cash-close-neutral-kpis > .cash-close-metric{display:flex!important;align-items:flex-start!important;justify-content:flex-start!important;box-sizing:border-box;min-width:0;min-height:90px!important;padding:14px 12px!important;border:1px solid #e5e2df!important;border-radius:10px!important;background:#fff!important;background-image:none!important;color:#51443f!important;box-shadow:none!important;}
+#cash-close-neutral-kpis > .cash-close-metric::before,#cash-close-neutral-kpis > .cash-close-metric::after{content:none!important;}
+#cash-close-neutral-kpis .cash-close-kpi-copy{display:grid;gap:3px;width:100%;min-width:0;}
+#cash-close-neutral-kpis .cash-close-kpi-label{display:flex!important;align-items:center;gap:6px;margin:0;font-size:12px!important;font-weight:500!important;line-height:1.5;color:#655b56!important;}
+#cash-close-neutral-kpis .cash-close-kpi-label svg{position:static!important;width:16px!important;height:16px!important;flex:0 0 16px;stroke-width:1.6!important;stroke:currentColor!important;fill:none!important;color:#756b66!important;background:none!important;filter:none!important;padding:0!important;}
+#cash-close-neutral-kpis .cash-close-kpi-label svg > *{opacity:1!important;visibility:visible!important;}
+#cash-close-neutral-kpis strong{display:flex!important;align-items:baseline;justify-content:flex-start;flex-wrap:wrap;gap:4px;margin:0;font-size:clamp(18px,1.65vw,23px)!important;font-weight:700!important;line-height:1.35;color:#51443f!important;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+#cash-close-neutral-kpis strong > :is(bdi,small){margin:0!important;padding:0!important;}
+#cash-close-neutral-kpis > .cash-close-metric{flex-direction:column!important;}
+#cash-close-neutral-kpis .cash-close-status{font-size:15px!important;}
+@media(max-width:760px){#cash-close-neutral-kpis{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:360px){#cash-close-neutral-kpis{grid-template-columns:1fr;}}
+</style>
+<section class="cash-close-summary"><div id="cash-close-neutral-kpis" class="cash-close-metrics" data-bo-icon-style="line">
+<div class="cash-close-metric"><div class="cash-close-kpi-copy"><span class="cash-close-kpi-label"><i data-lucide="wallet" aria-hidden="true"></i>خالص دریافتی نقدی</span><strong><bdi>{{ totals.cash|fa_money }}</bdi><small>تومان</small></strong></div></div>
+<div class="cash-close-metric"><div class="cash-close-kpi-copy"><span class="cash-close-kpi-label"><i data-lucide="credit-card" aria-hidden="true"></i>کارت‌خوان</span><strong><bdi>{{ totals.card|fa_money }}</bdi><small>تومان</small></strong></div></div>
+<div class="cash-close-metric"><div class="cash-close-kpi-copy"><span class="cash-close-kpi-label"><i data-lucide="landmark" aria-hidden="true"></i>انتقال بانکی</span><strong><bdi>{{ totals.transfer|fa_money }}</bdi><small>تومان</small></strong></div></div>
+<div class="cash-close-metric"><div class="cash-close-kpi-copy"><span class="cash-close-kpi-label"><i data-lucide="{% if close %}lock{% else %}lock-open{% endif %}" aria-hidden="true"></i>وضعیت پایان روز</span><strong class="cash-close-status">{% if close %}ثبت شده{% else %}ثبت نشده{% endif %}</strong></div></div>
 </div></section>
 <div class="cash-close-datebar"><span>تاریخ گزارش مالی</span><form method="get">{% include "partials/jalali_day_field.html" with iso_day=day|date:'Y-m-d' fallback_jalali=day_jalali %}</form></div><div class="cash-close-layout"><div class="cash-close-main">
   {% if invalid_day %}<p role="alert" class="luna-modal-errors">تاریخ معتبر نیست.</p>{% endif %}
