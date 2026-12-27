@@ -6,14 +6,14 @@
 {% block content %}
 <style>
 /* Employee requests · Neutral Minimal header, scoped to this page only. */
-.employee-requests .er-plain-header{background:#fffcf9!important;background-image:none!important;box-shadow:none!important;position:relative;overflow:hidden;}
+.employee-requests .er-plain-header{background:#FFFFFF!important;background-image:none!important;box-shadow:none!important;position:relative;overflow:hidden;}
 .employee-requests .er-plain-header::before,.employee-requests .er-plain-header::after{content:none!important;display:none!important;}
 .employee-requests .er-plain-header .members-heading{display:flex;align-items:center;gap:11px;}
 .employee-requests .er-plain-header .members-heading h1{font-size:19px;line-height:1.5;}
 .employee-requests .er-plain-header .members-heading p{font-size:12px;line-height:1.7;}
 .employee-requests .er-plain-header svg{width:21px;height:21px;fill:none;stroke-width:1.6;}
 .employee-requests .members-hero {
-  background:var(--color-surface-elevated,#fffcf9)!important;
+  background:#FFFFFF!important;
   background-image:none!important;
   border:1px solid var(--color-border,#e5ddd8)!important;
   border-radius:13px!important;
@@ -57,7 +57,7 @@
   display:flex!important;align-items:center!important;justify-content:flex-start!important;
   gap:12px!important;min-height:66px!important;height:auto!important;
   padding:12px 16px!important;border-radius:12px!important;
-  background:#fffcf9!important;background-image:none!important;
+  background:#FFFFFF!important;background-image:none!important;
   border:1px solid #e5ddd8!important;box-shadow:none!important;
   color:var(--color-text-primary,#493b37)!important;
 }
@@ -114,7 +114,7 @@
  box-shadow:none!important;filter:none!important;white-space:nowrap!important;
 }
 .employee-requests .members-tabs>a[aria-current="page"]{
- background:#fffcf9!important;border-color:#e7dfda!important;
+ background:#FFFFFF!important;border-color:#e7dfda!important;
  color:#493b37!important;font-weight:650!important;box-shadow:0 1px 2px rgba(50,35,30,.035)!important;
 }
 .employee-requests .members-tabs>a:hover:not([aria-current="page"]){background:#eee8e3!important;}
@@ -138,16 +138,16 @@
 }
 .employee-requests .er-filters:has([name="status"]){grid-template-columns:minmax(180px,2fr) repeat(3,minmax(105px,1fr)) repeat(2,minmax(125px,1fr)) auto!important;}
 .employee-requests .er-filters>label{display:flex!important;flex-direction:column!important;justify-content:flex-end!important;gap:5px!important;min-width:0!important;margin:0!important;position:relative!important;color:#746660!important;font-size:11px!important;line-height:1.4!important;font-weight:500!important;}
-.employee-requests .er-filters .members-search{height:40px!important;min-height:40px!important;min-width:0!important;margin:0!important;border:1px solid #e6ddd7!important;border-radius:9px!important;background:#fffcf9!important;padding:0 11px!important;box-shadow:none!important;}
+.employee-requests .er-filters .members-search{height:40px!important;min-height:40px!important;min-width:0!important;margin:0!important;border:1px solid #e6ddd7!important;border-radius:9px!important;background:#FFFFFF!important;padding:0 11px!important;box-shadow:none!important;}
 .employee-requests .er-filters .members-search input{height:100%!important;font-size:12px!important;}
 .employee-requests .er-filters>label select,
-.employee-requests .er-filters>label input{box-sizing:border-box!important;display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;height:40px!important;min-height:40px!important;margin:0!important;padding:0 10px!important;border:1px solid #e6ddd7!important;border-radius:9px!important;background-color:#fffcf9!important;color:#574843!important;font-size:12px!important;box-shadow:none!important;}
+.employee-requests .er-filters>label input{box-sizing:border-box!important;display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;height:40px!important;min-height:40px!important;margin:0!important;padding:0 10px!important;border:1px solid #e6ddd7!important;border-radius:9px!important;background-color:#FFFFFF!important;color:#574843!important;font-size:12px!important;box-shadow:none!important;}
 .employee-requests .er-filters>label:focus-within select,
 .employee-requests .er-filters>label:focus-within input{border-color:#a58a80!important;outline:2px solid #a58a8026!important;outline-offset:0!important;}
 .employee-requests .er-filters .er-date-filter input{padding-inline-start:32px!important;background-image:none!important;}
 .employee-requests .er-filters .er-date-filter>svg{position:absolute!important;inset-inline-start:10px!important;bottom:12px!important;width:16px!important;height:16px!important;stroke:#74635e!important;stroke-width:1.6!important;fill:none!important;pointer-events:none!important;filter:none!important;}
 .employee-requests .er-filters .er-date-filter input::-webkit-calendar-picker-indicator{opacity:0!important;position:absolute!important;inset-inline-start:0!important;width:30px!important;height:38px!important;cursor:pointer!important;}
-.employee-requests .er-filters .members-reset{display:inline-flex!important;align-items:center!important;justify-content:center!important;height:40px!important;min-height:40px!important;padding:0 12px!important;margin:0!important;border:1px solid #e6ddd7!important;border-radius:9px!important;background:#fffcf9!important;color:#746660!important;white-space:nowrap!important;font-size:11px!important;text-decoration:none!important;}
+.employee-requests .er-filters .members-reset{display:inline-flex!important;align-items:center!important;justify-content:center!important;height:40px!important;min-height:40px!important;padding:0 12px!important;margin:0!important;border:1px solid #e6ddd7!important;border-radius:9px!important;background:#FFFFFF!important;color:#746660!important;white-space:nowrap!important;font-size:11px!important;text-decoration:none!important;}
 .employee-requests .er-filters .members-reset:hover{background:#f4eee9!important;}
 @media(max-width:1100px){.employee-requests .er-filters,.employee-requests .er-filters:has([name="status"]){grid-template-columns:repeat(3,minmax(0,1fr)) auto!important;}.employee-requests .er-filters .members-search{grid-column:1/-1!important;}}
 @media(max-width:650px){.employee-requests .er-filters,.employee-requests .er-filters:has([name="status"]){grid-template-columns:repeat(2,minmax(0,1fr))!important;}.employee-requests .er-filters .members-search{grid-column:1/-1!important;}.employee-requests .er-filters .members-reset{align-self:end!important;}}
@@ -180,7 +180,7 @@
 /* Popovers are teleported to body, so page-root selectors cannot reach them. */
 body:has(.employee-requests)>.jalali-date__popover,
 body:has(.employee-requests) .jalali-date__popover--portal{
- background:#fffcf9!important;background-image:none!important;border:1px solid #e5ddd8!important;
+ background:#FFFFFF!important;background-image:none!important;border:1px solid #e5ddd8!important;
  border-radius:13px!important;box-shadow:0 14px 36px #3c2b241c!important;
  color:#51423d!important;filter:none!important;
 }
@@ -201,6 +201,12 @@ body:has(.employee-requests) .jalali-date__popover--portal .jalali-date__today-l
  color:#67534d!important;background:transparent!important;box-shadow:none!important;
 }
 
+/* Pure white request directory surfaces in both pending and history views. */
+body.theme-app .employee-requests .members-table :is(thead,tbody,tr,th,td){
+ background:#FFFFFF!important;background-image:none!important;
+}
+body.theme-app .employee-requests .members-table tbody tr:hover td{background:#f7f7f7!important;}
+body.theme-app .employee-requests .members-directory-panel{background:#FFFFFF!important;background-image:none!important;box-shadow:none!important;}
 </style>
 <div class="members-directory employee-requests" dir="rtl" x-data="{
  timer:null, controller:null, busy:false, failed:false,
@@ -208,14 +214,14 @@ body:has(.employee-requests) .jalali-date__popover--portal .jalali-date__today-l
  search(form, immediate=false){clearTimeout(this.timer);this.controller?.abort();this.busy=true;const url=new URL(form.action,location.href);url.search=new URLSearchParams(new FormData(form)).toString();if(immediate)this.load(url);else this.timer=setTimeout(()=>this.load(url),300)},
  async load(url){clearTimeout(this.timer);this.controller?.abort();const ctrl=new AbortController();this.controller=ctrl;this.busy=true;this.failed=false;try{const response=await fetch(url,{signal:ctrl.signal,credentials:'same-origin',cache:'no-store'});if(!response.ok||response.redirected)throw Error('request');const doc=new DOMParser().parseFromString(await response.text(),'text/html');const next=doc.querySelector('.employee-results');if(ctrl.signal.aborted||!this.$root.isConnected)return;if(!next)throw Error('request');this.$root.querySelector('.employee-results').replaceWith(document.importNode(next,true));history.replaceState(history.state,'',url.href);window.lucide?.createIcons();window.beautyosInitIcons?.()}catch(e){if(!ctrl.signal.aborted)this.failed=true}finally{if(this.controller===ctrl){this.busy=false;this.controller=null}}}
  }" @click="const a=$event.target.closest('.members-pagination a');if(a && !$event.ctrlKey && !$event.metaKey && !$event.shiftKey && !$event.altKey && $event.button===0){$event.preventDefault();load(new URL(a.href))}">
-<header class="er-plain-header" style="background:#fffcf9!important;background-image:none!important;border:1px solid #e5ddd8;border-radius:13px;box-shadow:none;min-height:78px;padding:16px 20px;display:flex;align-items:center"><div class="members-heading"><i data-lucide="file-check-2" aria-hidden="true"></i><div><h1>درخواست‌های کارکنان</h1><p>مدیریت و بررسی درخواست‌های کاری کارکنان سالن</p></div></div></header>
+<header class="er-plain-header" style="background:#FFFFFF!important;background-image:none!important;border:1px solid #e5ddd8;border-radius:13px;box-shadow:none;min-height:78px;padding:16px 20px;display:flex;align-items:center"><div class="members-heading"><i data-lucide="file-check-2" aria-hidden="true"></i><div><h1>درخواست‌های کارکنان</h1><p>مدیریت و بررسی درخواست‌های کاری کارکنان سالن</p></div></div></header>
 <section class="members-kpis" aria-label="آمار درخواست‌ها">
-<article><i data-lucide="list-checks" aria-hidden="true"></i><div><small>کل درخواست‌ها</small><strong>{{ counts.total|fa_num }}</strong></div></article>
-<article class="er-kpi-pending"><i data-lucide="clock"></i><div><small>در انتظار بررسی</small><strong>{{ counts.pending|fa_num }}</strong></div></article>
-<article class="er-kpi-approved"><i data-lucide="circle-check"></i><div><small>تأیید شده</small><strong>{{ counts.approved|fa_num }}</strong></div></article>
-<article class="er-kpi-rejected"><i data-lucide="circle-x"></i><div><small>رد شده</small><strong>{{ counts.rejected|fa_num }}</strong></div></article>
+<article style="background:#FFFFFF!important;background-image:none!important;"><i data-lucide="list-checks" aria-hidden="true"></i><div><small>کل درخواست‌ها</small><strong>{{ counts.total|fa_num }}</strong></div></article>
+<article class="er-kpi-pending" style="background:#FFFFFF!important;background-image:none!important;"><i data-lucide="clock"></i><div><small>در انتظار بررسی</small><strong>{{ counts.pending|fa_num }}</strong></div></article>
+<article class="er-kpi-approved" style="background:#FFFFFF!important;background-image:none!important;"><i data-lucide="circle-check"></i><div><small>تأیید شده</small><strong>{{ counts.approved|fa_num }}</strong></div></article>
+<article class="er-kpi-rejected" style="background:#FFFFFF!important;background-image:none!important;"><i data-lucide="circle-x"></i><div><small>رد شده</small><strong>{{ counts.rejected|fa_num }}</strong></div></article>
 </section>
-<section class="members-panel members-directory-panel">
+<section class="members-panel members-directory-panel" style="background:#FFFFFF!important;background-image:none!important;">
 <nav class="members-tabs" aria-label="بخش درخواست‌ها"><a href="?tab=pending" {% if tab == 'pending' %}aria-current="page"{% endif %}><i data-lucide="clock"></i>در انتظار بررسی <span>{{ counts.pending|fa_num }}</span></a><a href="?tab=history" {% if tab == 'history' %}aria-current="page"{% endif %}><i data-lucide="history"></i>تاریخچه</a></nav>
 <form class="members-filter er-filters" method="get" action="{% url 'dashboard:specialist_requests_review' %}" @submit.prevent="search($el,true)" @change="search($el,true)">
 <input type="hidden" name="tab" value="{{ tab }}">
@@ -224,7 +230,7 @@ body:has(.employee-requests) .jalali-date__popover--portal .jalali-date__today-l
 </form>
 <p x-cloak x-show="busy" role="status" class="members-feedback">در حال دریافت نتایج…</p><p x-cloak x-show="failed" role="alert" class="members-feedback">دریافت نتایج ناموفق بود.</p>
 <div class="employee-results" :aria-busy="busy.toString()"><div class="members-result-meta">{{ page.paginator.count|fa_num }} درخواست</div>
-{% if page.object_list %}<div class="members-table-wrap"><table class="members-table"><thead><tr><th>کارمند</th><th>نوع درخواست</th><th>تاریخ ثبت</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>
+{% if page.object_list %}<div class="members-table-wrap" style="background:#FFFFFF!important;"><table class="members-table" style="background:#FFFFFF!important;"><thead><tr><th>کارمند</th><th>نوع درخواست</th><th>تاریخ ثبت</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>
 {% for row in page %}<tr><td data-label="کارمند"><div class="members-identity"><span class="members-avatar">{{ row.name|slice:":1" }}</span><div class="members-person"><strong>{{ row.name }}</strong><small>{{ row.role_label }}</small></div></div></td><td data-label="نوع درخواست">{{ row.kind_label }}</td><td data-label="تاریخ ثبت">{{ row.created|fa_jalali_datetime }}</td><td data-label="وضعیت"><span class="er-status er-status--{{ row.status }}">{{ row.status_label }}</span></td><td data-label="عملیات"><button class="{% if row.status == 'pending' %}btn-primary{% else %}members-action{% endif %}" type="button" onclick="document.getElementById('er-{{ row.source }}-{{ row.id|unlocalize }}').showModal()">{% if row.status == 'pending' %}بررسی{% else %}جزئیات{% endif %}</button>
 <dialog class="members-dialog er-dialog" id="er-{{ row.source }}-{{ row.id|unlocalize }}" aria-labelledby="er-title-{{ row.source }}-{{ row.id|unlocalize }}"><header class="members-dialog-head"><h2 id="er-title-{{ row.source }}-{{ row.id|unlocalize }}">بررسی درخواست</h2><button type="button" aria-label="بستن" onclick="this.closest('dialog').close()"><i data-lucide="x"></i></button></header><div class="er-details"><strong>{{ row.name }} · {{ row.role_label }}</strong><span>{{ row.kind_label }} · {{ row.status_label }}</span><span>{{ row.created|fa_jalali_datetime }}</span>{% if row.start %}<span>از {{ row.start|fa_jalali }} {% if row.start_time %}{{ row.start_time|time:"H:i"|fa_num }}{% endif %} {% if row.end %}تا {{ row.end|fa_jalali }}{% endif %} {% if row.end_time %}{{ row.end_time|time:"H:i"|fa_num }}{% endif %}</span>{% endif %}<p>{{ row.description|linebreaksbr }}</p>{% if row.note %}<p>پاسخ مدیر: {{ row.note|linebreaksbr }}</p>{% endif %}</div>
 {% if row.status == 'pending' %}<form method="post" action="{% url 'dashboard:specialist_requests_review' %}">{% csrf_token %}<input type="hidden" name="source" value="{{ row.source }}"><input type="hidden" name="request_id" value="{{ row.id|unlocalize }}"><label>پاسخ مدیر<textarea class="input-field" name="review_note" rows="3" maxlength="500"></textarea></label>{% if row.source == 'specialist' %}<small>تأیید به معنای ثبت موافقت است؛ اعمال عملیاتی از بخش مربوطه انجام می‌شود.</small>{% endif %}<div class="members-dialog-actions"><button class="btn-primary" name="decision" value="approved">تأیید</button><button class="btn-secondary" name="decision" value="rejected">رد درخواست</button></div></form>{% endif %}</dialog></td></tr>{% endfor %}
