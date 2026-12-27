@@ -6,11 +6,20 @@
 {% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/checkout-editorial.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">{% endblock %}
 {% block content %}
 <div class="checkout-workspace checkout-workspace--builder">
-  <div class="checkout-workspace__clientbar">
-    <span class="checkout-workspace__avatar" aria-hidden="true"><i data-lucide="user-round"></i></span>
-    <div><strong>{{ customer.full_name }}</strong><small dir="ltr">{{ customer.phone }}</small></div>
+  <div id="checkout-neutral-clientbar" data-bo-icon-style="line">
+    <div class="checkout-neutral-client"><strong>{{ customer.full_name }}</strong>{% if customer.phone|slice:":2" == "QA" or not customer.phone %}<small dir="rtl">شماره موبایل ثبت نشده</small>{% else %}<small dir="ltr">{{ customer.phone }}</small>{% endif %}</div>
     <a href="{% url 'finance:checkout_customers' %}"><i data-lucide="arrow-right-left" aria-hidden="true"></i>تغییر مشتری</a>
   </div>
+  <style>
+#checkout-neutral-clientbar{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:56px;min-width:0;box-sizing:border-box;padding:8px 12px;border:1px solid #e5e2df!important;border-radius:8px!important;background:#fff!important;background-image:none!important;box-shadow:none!important;}
+#checkout-neutral-clientbar .checkout-neutral-client{display:flex;flex-direction:column;align-items:flex-start;gap:4px;flex:1;min-width:0;}
+#checkout-neutral-clientbar strong{font-size:14px!important;font-weight:600;color:#51443f!important;overflow-wrap:anywhere;line-height:1.5;}
+#checkout-neutral-clientbar small{font-size:12px!important;color:#756b66!important;line-height:1.5;font-variant-numeric:tabular-nums;}
+#checkout-neutral-clientbar a{display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;height:34px!important;min-height:34px!important;padding:0 12px;border:1px solid #e5e2df!important;border-radius:8px!important;background:#fff!important;color:#51443f!important;font-size:12px!important;font-weight:600;white-space:nowrap;text-decoration:none;box-shadow:none!important;}
+#checkout-neutral-clientbar a:hover{background:#f0eeec!important;}
+#checkout-neutral-clientbar svg{width:16px!important;height:16px!important;stroke-width:1.6!important;stroke:currentColor!important;fill:none!important;color:#756b66!important;background:none!important;filter:none!important;}
+#checkout-neutral-clientbar svg>*{opacity:1!important;visibility:visible!important;}
+</style>
   <div class="checkout-workspace__layout">
     <form method="post" class="checkout-workspace__paper checkout-workspace__invoice"
       x-data="{
