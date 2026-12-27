@@ -63,6 +63,14 @@
 #checkout-neutral-payment input[type="hidden"]{display:none!important;}
 #checkout-neutral-payment :is(input[type="text"],select):focus-visible{outline:2px solid #98766f;outline-offset:1px;}
 @media(max-width:380px){#checkout-neutral-payment .checkout-workspace__payment-fields{grid-template-columns:minmax(0,1fr)!important;}}
+
+#checkout-neutral-totals{display:grid!important;align-content:start!important;gap:0!important;min-width:0;padding:12px!important;background:#fff!important;background-image:none!important;border:1px solid #e5e2df!important;border-radius:8px!important;box-shadow:none!important;}
+#checkout-neutral-totals>div{display:flex!important;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px!important;min-width:0;padding:10px 0!important;margin:0!important;border:0!important;border-bottom:1px solid #e5e2df!important;border-radius:0!important;background:#fff!important;background-image:none!important;box-shadow:none!important;line-height:1.5;}
+#checkout-neutral-totals>div>span{font-size:12px!important;font-weight:500;color:#756b66!important;}
+#checkout-neutral-totals bdi{font-size:14px!important;font-weight:700;color:#51443f!important;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+#checkout-neutral-totals .checkout-workspace__balance{border-bottom:0!important;padding:12px 0 0!important;}
+#checkout-neutral-totals .checkout-workspace__balance>span{font-weight:600;color:#51443f!important;}
+#checkout-neutral-totals .checkout-workspace__balance strong{font-size:20px!important;font-weight:700!important;color:#51443f!important;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
 </style>
   <div class="checkout-workspace__layout">
     <form method="post" class="checkout-workspace__paper checkout-workspace__invoice"
@@ -144,7 +152,7 @@
             {% endif %}{% endfor %}
           </div>
         </section>
-        <section class="checkout-workspace__totals" aria-label="خلاصه مبالغ">
+        <section id="checkout-neutral-totals" class="checkout-workspace__totals" aria-label="خلاصه مبالغ">
           <div><span>مانده خدمات انتخابی</span><bdi x-text="format(owed) + ' تومان'"></bdi></div>
           <div><span>تخفیف و اعتبار جدید</span><bdi x-text="format(number(discount)+voucherAmount) + ' تومان'"></bdi></div>
           <div><span>دریافتی هنگام ثبت</span><bdi x-text="format(received) + ' تومان'"></bdi></div>
