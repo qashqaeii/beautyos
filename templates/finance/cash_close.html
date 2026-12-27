@@ -21,6 +21,29 @@
 #cash-close-neutral-kpis .cash-close-status{font-size:15px!important;}
 @media(max-width:760px){#cash-close-neutral-kpis{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:360px){#cash-close-neutral-kpis{grid-template-columns:1fr;}}
+
+#cash-close-submit-form{background:#fff!important;background-image:none!important;border:1px solid #e5e2df!important;border-radius:10px!important;box-shadow:none!important;padding:12px!important;min-width:0;}
+#cash-close-submit-form .fin-panel-head{margin:0 0 12px;padding:0 0 8px;border-bottom:1px solid #e5e2df;}
+#cash-close-submit-form .fin-panel-head h2{display:flex;align-items:center;gap:6px;font-size:14px;color:#51443f;}
+#cash-close-submit-form .cash-close-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important;}
+#cash-close-submit-form .cash-close-field{gap:4px;min-width:0;}
+#cash-close-submit-form .cash-close-field label{font-size:12px;color:#51443f;}
+#cash-close-submit-form .toman-amount__control,#cash-close-submit-form .cash-close-field textarea,#cash-close-submit-form .cash-close-field input:not([type=hidden]):not(.toman-amount__display){box-sizing:border-box;background:#fff!important;background-image:none!important;border:1px solid #e5e2df!important;border-radius:8px!important;box-shadow:none!important;color:#51443f;}
+#cash-close-submit-form .toman-amount__control,#cash-close-submit-form .cash-close-field input:not([type=hidden]){height:40px!important;min-height:40px!important;}
+#cash-close-submit-form input.toman-amount__display{background:#fff!important;border:0!important;box-shadow:none!important;border-radius:8px!important;height:38px!important;min-height:38px!important;}
+#cash-close-submit-form .toman-amount__suffix{background:#fff!important;color:#756b66!important;border-color:#e5e2df!important;}
+#cash-close-submit-form .cash-close-field textarea{min-height:64px!important;height:64px;resize:vertical;padding:8px;}
+#cash-close-submit-form .toman-amount__control:focus-within,#cash-close-submit-form textarea:focus-visible,#cash-close-submit-form input:focus-visible{outline:2px solid #a58b80;outline-offset:1px;}
+#cash-close-submit-form .cash-close-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px!important;margin-top:12px!important;padding-top:8px;border-top:1px solid #e5e2df;}
+#cash-close-submit-form .cash-close-actions :is(button,a){flex:0 0 auto!important;width:auto!important;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px!important;min-height:38px!important;padding:0 12px!important;border-radius:8px!important;font-size:12px;box-shadow:none!important;background-image:none!important;}
+#cash-close-submit-form .cash-close-actions .btn-primary{background:#98766f!important;color:#fff!important;border:1px solid #98766f!important;}
+#cash-close-submit-form .cash-close-actions .btn-primary:hover{background:#896961!important;}
+#cash-close-submit-form .cash-close-actions .btn-secondary{background:#fff!important;color:#51443f!important;border:1px solid #e5e2df!important;}
+#cash-close-submit-form .cash-close-actions .btn-secondary:hover{background:#f0eeec!important;}
+#cash-close-submit-form :is(.fin-panel-head,.cash-close-actions) svg{width:16px!important;height:16px!important;flex:0 0 16px;stroke-width:1.6!important;stroke:currentColor!important;fill:none!important;background:none!important;filter:none!important;}
+#cash-close-submit-form .fin-panel-head svg{color:#756b66!important;}
+#cash-close-submit-form :is(.fin-panel-head,.cash-close-actions) svg>*{opacity:1!important;visibility:visible!important;}
+@media(max-width:600px){#cash-close-submit-form .cash-close-fields{grid-template-columns:minmax(0,1fr);}}
 </style>
 <section class="cash-close-summary"><div id="cash-close-neutral-kpis" class="cash-close-metrics" data-bo-icon-style="line">
 <div class="cash-close-metric"><div class="cash-close-kpi-copy"><span class="cash-close-kpi-label"><i data-lucide="wallet" aria-hidden="true"></i>خالص دریافتی نقدی</span><strong><bdi>{{ totals.cash|fa_money }}</bdi><small>تومان</small></strong></div></div>
@@ -44,7 +67,7 @@
     {% if late_cash_delta or late_card_delta or late_transfer_delta %}<p role="status" class="luna-modal-errors">بعد از بستن صندوق، گردش ثبت‌شده تغییر کرده است: نقد {{ late_cash_delta|fa_money }}، کارت {{ late_card_delta|fa_money }}، انتقال {{ late_transfer_delta|fa_money }} تومان. صورت‌وضعیت بسته‌شده تغییر نکرده است.</p>{% endif %}
   </section>
   {% else %}
-  <form method="post" id="cash-close-submit-form" class="fin-panel cash-close-form">{% csrf_token %}<input type="hidden" name="day" value="{{ day|date:'Y-m-d' }}">
+  <form method="post" id="cash-close-submit-form" class="fin-panel cash-close-form" data-bo-icon-style="line">{% csrf_token %}<input type="hidden" name="day" value="{{ day|date:'Y-m-d' }}">
     <header class="fin-panel-head"><h2><i data-lucide="calculator" aria-hidden="true"></i>ثبت وضعیت پایان روز</h2></header>
 
     <div class="cash-close-fields">{% for field in form %}<div class="cash-close-field{% if field.name == 'note' %} cash-close-field--wide{% endif %}"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.errors %}<div role="alert">{{ field.errors }}</div>{% endif %}</div>{% endfor %}</div>
