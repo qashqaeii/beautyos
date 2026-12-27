@@ -6,7 +6,7 @@
 {% block page_actions %}<a href="{% url 'finance:overview' %}?tab=cash" class="cash-close-back"><i data-lucide="arrow-right" aria-hidden="true"></i>بازگشت به صندوق</a>{% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="{% static 'css/luna-finance.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}"><link rel="stylesheet" href="{% static 'css/cash-close-polish.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-v4">{% endblock %}
 {% block content %}
-<div class="cash-close-page" dir="rtl" x-data="{ confirmClose:false }" @keydown.escape.window="confirmClose=false"><header class="cash-close-hero cash-close-hero--editorial"><div class="cash-close-hero__icon"><i data-lucide="wallet" aria-hidden="true"></i></div><div><h1>بستن صندوق روزانه</h1><p>کنترل دریافت‌ها و ثبت وضعیت پایان روز</p></div><a href="{% url 'finance:overview' %}?tab=cash&amp;day={{ day|date:'Y-m-d' }}" class="cash-close-back"><i data-lucide="arrow-right" aria-hidden="true"></i>بازگشت به صندوق</a></header>
+<div class="cash-close-page" dir="rtl" x-data="{ confirmClose:false }" @keydown.escape.window="confirmClose=false"><div class="cash-close-return" data-bo-icon-style="line"><a href="{% url 'finance:overview' %}?tab=cash&amp;day={{ day|date:'Y-m-d' }}" class="cash-close-back"><i data-lucide="arrow-right" aria-hidden="true"></i>بازگشت به صندوق</a></div>
 <style>
 #cash-close-neutral-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0;flex:0 0 auto;}
 #cash-close-neutral-kpis > .cash-close-metric{display:flex!important;align-items:flex-start!important;justify-content:flex-start!important;box-sizing:border-box;min-width:0;min-height:90px!important;padding:14px 12px!important;border:1px solid #e5e2df!important;border-radius:10px!important;background:#fff!important;background-image:none!important;color:#51443f!important;box-shadow:none!important;}
@@ -127,7 +127,7 @@
 .cash-close-page .cash-close-hero .cash-close-back svg{width:16px!important;height:16px!important;stroke-width:1.6!important;stroke:currentColor!important;fill:none!important;}
 .cash-close-page .cash-close-hero .cash-close-back:hover{background:#f0eeec!important;}
 @media(max-width:600px){.cash-close-page .cash-close-hero--editorial{height:auto!important;min-height:78px!important;flex-wrap:wrap;padding:12px!important;}.cash-close-page .cash-close-hero .cash-close-back{margin-inline-start:0;}}
-</style>
+ .cash-close-return{display:flex;justify-content:flex-end;background:none!important;border:0!important;padding:0;}.cash-close-return .cash-close-back{display:inline-flex;align-items:center;gap:6px;background:#fff!important;border:1px solid #e5e2df;border-radius:8px;min-height:36px;padding:0 10px;box-sizing:border-box;}.cash-close-return svg{width:16px!important;height:16px!important;stroke-width:1.6!important;} @media print{.cash-close-return{display:none!important;}} </style>
 <section class="cash-close-summary"><div id="cash-close-neutral-kpis" class="cash-close-metrics" data-bo-icon-style="line">
 <div class="cash-close-metric"><div class="cash-close-kpi-copy"><span class="cash-close-kpi-label"><i data-lucide="wallet" aria-hidden="true"></i>خالص دریافتی نقدی</span><strong><bdi>{{ totals.cash|fa_money }}</bdi><small>تومان</small></strong></div></div>
 <div class="cash-close-metric"><div class="cash-close-kpi-copy"><span class="cash-close-kpi-label"><i data-lucide="credit-card" aria-hidden="true"></i>کارت‌خوان</span><strong><bdi>{{ totals.card|fa_money }}</bdi><small>تومان</small></strong></div></div>
