@@ -150,6 +150,15 @@
   #cash-close-print-report .fin-received-total{background:#fff!important;border:1px solid #ddd!important;break-inside:avoid;}
   #cash-close-print-report :is(h2,p,span,bdi,small,strong){color:#222!important;}
 }
+
+#cash-close-neutral-history .cash-history-toggle{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px;margin:0!important;padding:0!important;}
+#cash-close-neutral-history .cash-history-toggle::-webkit-details-marker{display:none;}
+#cash-close-neutral-history .cash-history-toggle::marker{content:"";}
+#cash-close-neutral-history[open] .cash-history-toggle{margin-bottom:8px!important;padding-bottom:8px!important;border-bottom:1px solid #e5e2df;}
+#cash-close-neutral-history .cash-history-chevron{transition:transform .15s ease;}
+#cash-close-neutral-history[open] .cash-history-chevron{transform:rotate(180deg);}
+#cash-close-neutral-history:not([open]) .cash-history-table-wrap{display:none!important;}
+#cash-close-neutral-history .cash-history-toggle:focus-visible{outline:2px solid #a58b80;outline-offset:3px;border-radius:4px;}
 </style>
 <section class="cash-close-summary"><div id="cash-close-neutral-kpis" class="cash-close-metrics" data-bo-icon-style="line">
 <div class="cash-close-metric"><div class="cash-close-kpi-copy"><span class="cash-close-kpi-label"><i data-lucide="wallet" aria-hidden="true"></i>خالص دریافتی نقدی</span><strong><bdi>{{ totals.cash|fa_money }}</bdi><small>تومان</small></strong></div></div>
@@ -183,12 +192,12 @@
   <div class="cash-close-confirm-root" x-cloak x-show="confirmClose" x-transition.opacity role="presentation" @click.self="confirmClose=false"><div class="cash-close-confirm" role="dialog" aria-modal="true" aria-labelledby="cash-close-confirm-title" aria-describedby="cash-close-confirm-description" @click.stop><div class="cash-close-confirm__icon"><i data-lucide="lock-keyhole" aria-hidden="true"></i></div><h2 id="cash-close-confirm-title">تأیید نهایی بستن صندوق</h2><p id="cash-close-confirm-description">پس از ثبت، صورت‌وضعیت این روز قابل ویرایش نیست. مبلغ شمارش‌شده و توضیحات را پیش از تأیید بررسی کنید.</p><div class="cash-close-confirm__actions"><button type="submit" form="cash-close-submit-form" class="btn-primary">تأیید و ثبت نهایی</button><button type="button" class="btn-secondary" @click="confirmClose=false">بازگشت به فرم</button></div></div></div>
   {% endif %}
   </div><aside class="cash-close-aside">{% if not close %}<section class="fin-panel cash-live" id="cash-live" data-bo-icon-style="line" data-cash="{{ totals.cash|unlocalize }}"><header class="fin-panel-head"><h2><i data-lucide="calculator" aria-hidden="true"></i>خلاصه وضعیت صندوق</h2></header><div class="cash-live-lines"><div><span>موجودی ابتدای روز</span><bdi data-cash-value="opening">—</bdi></div><div><span>خالص دریافتی نقدی</span><bdi>{{ totals.cash|fa_money }}</bdi></div><div><span>سایر ورود نقدی</span><bdi data-cash-value="other_in">—</bdi></div><div><span>خروج نقدی</span><bdi data-cash-value="cash_out">—</bdi></div></div><div class="cash-live-total"><small>موجودی مورد انتظار</small><strong data-cash-value="expected">—</strong></div><div class="cash-live-difference" data-state="pending" aria-live="polite"><small data-cash-status>وجه شمارش‌شده را وارد کنید</small><strong data-cash-value="difference">—</strong></div><p class="fin-muted">مبالغ به تومان؛ محاسبه نهایی هنگام ثبت در سرور انجام می‌شود.</p></section>{% endif %}</aside></div>
-<section id="cash-close-neutral-history" class="fin-panel cash-close-history" data-bo-icon-style="line" aria-labelledby="cash-close-history-title">
-  <header class="fin-panel-head"><h2 id="cash-close-history-title"><i data-lucide="history" aria-hidden="true"></i>صندوق‌های بسته‌شده اخیر</h2></header>
+<details id="cash-close-neutral-history" class="fin-panel cash-close-history" data-bo-icon-style="line" aria-labelledby="cash-close-history-title">
+  <summary class="fin-panel-head cash-history-toggle"><h2 id="cash-close-history-title"><i data-lucide="history" aria-hidden="true"></i>صندوق‌های بسته‌شده اخیر</h2><i data-lucide="chevron-down" class="cash-history-chevron" aria-hidden="true"></i></summary>
   <div class="cash-history-table-wrap"><table class="cash-history-table">
     <thead><tr><th scope="col">تاریخ</th><th scope="col">وضعیت</th><th scope="col">وجه شمارش‌شده (تومان)</th><th scope="col">عملیات</th></tr></thead>
     <tbody>{% for record in history %}<tr><td><a href="?day={{ record.day|date:'Y-m-d' }}">{{ record.day|fa_jalali }}</a></td><td>بسته‌شده</td><td><bdi>{{ record.counted_toman|fa_money }}</bdi></td><td><a class="cash-history-action" href="?day={{ record.day|date:'Y-m-d' }}">مشاهده گزارش<i data-lucide="chevron-left" aria-hidden="true"></i></a></td></tr>{% empty %}<tr><td colspan="4" class="cash-history-empty">هنوز صندوقی بسته نشده است.</td></tr>{% endfor %}</tbody>
   </table></div>
-</section></div>
+</details></div>
 <script defer src="{% static 'js/cash-close-live.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
 {% endblock %}
