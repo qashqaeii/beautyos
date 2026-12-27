@@ -115,3 +115,50 @@ body.theme-app dialog.bridal-editor .bridal-field :is(input:not([type=checkbox])
     accent-color:var(--color-primary);
   }
 }
+
+
+/* Match the members directory: real Lucide strokes, no decorative artwork.
+   The CSS fallback also covers icons painted by a cached legacy icon script. */
+body.theme-app .maison-app.bridal-shell .bridal-workspace[data-bo-icon-style="line"] :is(svg.lucide,svg[data-lucide],svg.beautyos-art-icon) {
+  color:inherit!important;
+  stroke:currentColor!important;
+  stroke-width:1.6!important;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  fill:none!important;
+  background:none!important;
+  filter:none!important;
+  opacity:1!important;
+  flex-shrink:0;
+}
+body.theme-app .maison-app.bridal-shell .bridal-workspace[data-bo-icon-style="line"] svg.beautyos-art-icon > * {
+  opacity:1!important;
+  visibility:visible!important;
+}
+body.theme-app .maison-app.bridal-shell .bridal-workspace .members-heading > svg {
+  width:22px!important;
+  height:22px!important;
+  flex:0 0 22px!important;
+}
+body.theme-app .maison-app.bridal-shell .bridal-workspace[data-bo-icon-style="line"] .members-kpis article > svg {
+  width:20px!important;
+  height:20px!important;
+  flex:0 0 20px;
+  color:var(--color-text-secondary)!important;
+}
+body.theme-app .maison-app.bridal-shell .bridal-workspace :is(.bridal-tabs,.bridal-filter,.bridal-card,.bridal-editor) svg.lucide {
+  width:18px!important;
+  height:18px!important;
+}
+body.theme-app .maison-app.bridal-shell .bridal-workspace :is(.btn-primary,.btn-secondary) svg.lucide {
+  width:16px!important;
+  height:16px!important;
+}
+body.theme-app .maison-app.bridal-shell .bridal-workspace .members-empty > svg {
+  width:26px!important;
+  height:26px!important;
+}
+body.theme-app .maison-app.bridal-shell .bridal-workspace .luna-modal-emblem > svg {
+  width:20px!important;
+  height:20px!important;
+}

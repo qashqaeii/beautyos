@@ -73,6 +73,13 @@
   });
   function paintBrandIcons() {
     document.querySelectorAll("svg[data-lucide], svg.lucide").forEach(function (svg) {
+      // Opt-in regions keep real Lucide paths across initial render, swaps and artwork repaints.
+      if (svg.closest('[data-bo-icon-style="line"]')) {
+        svg.classList.remove("beautyos-art-icon", "beautyos-luxury-icon");
+        svg.style.removeProperty("--beautyos-art");
+        svg.setAttribute("stroke-width", "1.6");
+        return;
+      }
       var name = svg.getAttribute("data-lucide");
       if (!name) {
         var cls = (svg.getAttribute("class") || "").match(/(?:^|\s)lucide-([\w-]+)/);

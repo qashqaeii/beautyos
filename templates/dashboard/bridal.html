@@ -5,10 +5,10 @@
 {% block workspace_header %}{% endblock %}
 {% block final_visual_overrides %}
 {{ block.super }}
-<link rel="stylesheet" href="{% static 'css/bridal-workspace.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-shared-theme6">
+<link rel="stylesheet" href="{% static 'css/bridal-workspace.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-line-icons7">
 {% endblock %}
 {% block content %}
-<div class="members-directory bridal-workspace" dir="rtl" x-data="{
+<div class="members-directory bridal-workspace" data-bo-icon-style="line" dir="rtl" x-data="{
  timer:null,controller:null,busy:false,failed:false,
  destroy(){clearTimeout(this.timer);this.controller?.abort()},
  search(form,instant=false){clearTimeout(this.timer);this.controller?.abort();const url=new URL(location.pathname,location.origin);url.search=new URLSearchParams(new FormData(form));if(instant)this.load(url,false);else this.timer=setTimeout(()=>this.load(url,false),300)},
