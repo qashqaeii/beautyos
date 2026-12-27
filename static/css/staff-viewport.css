@@ -1082,3 +1082,14 @@ body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-team-t
 body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-team-table .staff-team-card__profile-link:hover{
   background:var(--color-surface-muted,#f7f4f1)!important;
 }
+
+
+/* Explicit white KPI surfaces for the team directory, independent of theme cream tokens. */
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-kpis .suite-kpi,
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-kpis .staff-kpi-featured,
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-kpis .staff-kpi-bookable{
+  background:#fff!important;
+  background-image:none!important;
+  border:1px solid var(--color-border,#e8e2dc)!important;
+  box-shadow:none!important;
+}
