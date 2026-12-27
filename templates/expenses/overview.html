@@ -8,10 +8,22 @@
 <link rel="stylesheet" href="{% static 'css/expenses-workspace.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-directory2">
 {% endblock %}
 {% block content %}
+<style>
+#expenses-simple-header {display:flex!important;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;direction:rtl;box-sizing:border-box;width:100%;min-height:78px;padding:12px 18px;margin:0;border:1px solid #e5e2df;border-radius:12px;box-shadow:none!important;background:#fff!important;background-image:none!important;}
+#expenses-simple-header::before,#expenses-simple-header::after {content:none!important;display:none!important;}
+#expenses-simple-header .expenses-simple-copy {flex:1 1 200px;min-width:0;}
+#expenses-simple-header h1 {margin:0;font-size:19px;font-weight:700;line-height:1.5;color:#51443f;}
+#expenses-simple-header p {margin:3px 0 0;font-size:12px;line-height:1.6;color:#756b66;}
+#expenses-simple-header .expenses-simple-action {display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;height:38px;padding:0 12px;border:1px solid #98766f;border-radius:8px;background:#98766f!important;color:#fff!important;box-shadow:none!important;font-size:12px;font-weight:600;cursor:pointer;}
+#expenses-simple-header .expenses-simple-action:hover {background:#896961!important;}
+#expenses-simple-header .expenses-simple-action:focus-visible {outline:2px solid #a58b80;outline-offset:2px;}
+#expenses-simple-header .expenses-simple-action svg {width:16px!important;height:16px!important;stroke-width:1.6!important;stroke:currentColor!important;fill:none!important;background:none!important;}
+</style>
+
 <div class="expenses-workspace" x-data="{expenseOpen: {{ expense_modal_open|yesno:'true,false' }}}" x-effect="document.documentElement.classList.toggle('app-modal-open', expenseOpen)" @keydown.escape.window="if (!window.__beautyosJalaliCalendarOpen) expenseOpen=false">
-<header class="expenses-hero">
-  <div class="expenses-hero__identity"><span class="expenses-hero__icon"><i data-lucide="coins" aria-hidden="true"></i></span><div><h1>هزینه‌های سالن</h1><p>{% if solo_finance %}مدیریت هزینه‌های ثابت و متغیر کسب‌وکار شما{% else %}ثبت و مدیریت هزینه‌های جاری سالن{% endif %}</p></div></div>
-  <div class="expenses-hero__art" aria-hidden="true"><img src="{% static 'images/finance-hero-approved.webp' %}" alt=""></div><button type="button" @click="expenseOpen=true" class="btn-primary expense-hero-action"><i data-lucide="plus" aria-hidden="true"></i>ثبت هزینه</button>
+<header id="expenses-simple-header" data-bo-icon-style="line" style="background:#FFFFFF!important;background-image:none!important;">
+  <div class="expenses-simple-copy"><h1>هزینه‌های سالن</h1><p>{% if solo_finance %}مدیریت هزینه‌های ثابت و متغیر کسب‌وکار شما{% else %}ثبت و مدیریت هزینه‌های جاری سالن{% endif %}</p></div>
+  <button type="button" @click="expenseOpen=true" class="expenses-simple-action"><i data-lucide="plus" aria-hidden="true"></i>ثبت هزینه</button>
 </header>
 {% include "finance/partials/workspace_tabs.html" with tab="expenses" can_manage_expenses=True %}
 {% if messages %}<div role="status">{% for message in messages %}<p class="inventory-page__flash text-sm">{{ message }}</p>{% endfor %}</div>{% endif %}
