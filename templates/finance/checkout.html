@@ -19,6 +19,16 @@
 #checkout-neutral-clientbar a:hover{background:#f0eeec!important;}
 #checkout-neutral-clientbar svg{width:16px!important;height:16px!important;stroke-width:1.6!important;stroke:currentColor!important;fill:none!important;color:#756b66!important;background:none!important;filter:none!important;}
 #checkout-neutral-clientbar svg>*{opacity:1!important;visibility:visible!important;}
+
+#checkout-neutral-invoice-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;min-width:0;padding:0 0 10px;margin:0;border-bottom:1px solid #e5e2df;background:#fff!important;}
+#checkout-neutral-invoice-head .checkout-neutral-invoice-brand,#checkout-neutral-invoice-head .checkout-neutral-invoice-meta{display:flex;flex-direction:column;gap:4px;min-width:0;}
+#checkout-neutral-invoice-head .checkout-neutral-invoice-brand{align-items:flex-start;flex:1;}
+#checkout-neutral-invoice-head .checkout-neutral-invoice-meta{align-items:flex-end;}
+#checkout-neutral-invoice-head strong{font-size:16px!important;font-weight:700;color:#51443f!important;line-height:1.5;overflow-wrap:anywhere;}
+#checkout-neutral-invoice-head small{font-size:12px!important;color:#756b66!important;line-height:1.5;}
+#checkout-neutral-invoice-head .checkout-neutral-draft{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:6px;background:#f0eeec;color:#51443f;font-size:12px;font-weight:600;line-height:1.5;}
+#checkout-neutral-invoice-head .checkout-neutral-draft>span{width:6px;height:6px;border-radius:50%;background:#756b66;flex:none;}
+@media(max-width:480px){#checkout-neutral-invoice-head .checkout-neutral-invoice-brand{flex-basis:100%;}#checkout-neutral-invoice-head .checkout-neutral-invoice-meta{align-items:flex-start;}}
 </style>
   <div class="checkout-workspace__layout">
     <form method="post" class="checkout-workspace__paper checkout-workspace__invoice"
@@ -50,10 +60,9 @@
         voucherAmount = Number($refs.voucher?.selectedOptions[0]?.dataset.amount || 0);
       })">
       {% csrf_token %}{{ form.request_key }}
-      <div class="checkout-workspace__invoice-head">
-        <span class="checkout-workspace__invoice-ref"><i data-lucide="receipt-text" aria-hidden="true"></i>پیش‌نویس فاکتور</span>
-        <div class="checkout-workspace__invoice-brand"><i data-lucide="flower-2" aria-hidden="true"></i><strong>{{ active_salon.name }}</strong><small>فاکتور خدمات زیبایی</small></div>
-        <span class="checkout-workspace__invoice-status">شماره پس از ثبت ایجاد می‌شود</span>
+      <div id="checkout-neutral-invoice-head">
+        <div class="checkout-neutral-invoice-brand"><strong>{{ active_salon.name }}</strong><small>فاکتور خدمات زیبایی</small></div>
+        <div class="checkout-neutral-invoice-meta"><span class="checkout-neutral-draft"><span aria-hidden="true"></span>پیش‌نویس فاکتور</span><small>شماره پس از ثبت ایجاد می‌شود</small></div>
       </div>
       <section class="checkout-workspace__services" aria-labelledby="checkout-items-heading">
         <div class="checkout-workspace__section-heading">
