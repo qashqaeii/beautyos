@@ -41,6 +41,10 @@
 #staff-claims-panel .staff-claim-action:focus-visible {outline:2px solid #a58b80;outline-offset:2px;}
 .debt-panel-head h2[data-bo-icon-style="line"] svg {width:18px!important;height:18px!important;stroke-width:1.6!important;stroke:currentColor!important;fill:none!important;color:#756b66!important;background:none!important;filter:none!important;padding:0!important;}
 .debt-panel-head h2[data-bo-icon-style="line"] svg > * {opacity:1!important;visibility:visible!important;}
+
+#debt-add-dialog :is(#debt-add-title,.jalali-date__calendar-btn,.jalali-date__inline-trigger) svg{width:16px!important;height:16px!important;stroke-width:1.6!important;stroke:currentColor!important;fill:none!important;color:#756b66!important;background:none!important;filter:none!important;}
+#debt-add-dialog :is(#debt-add-title,.jalali-date__calendar-btn,.jalali-date__inline-trigger) svg>*{opacity:1!important;visibility:visible!important;}
+#debt-add-dialog :is(.jalali-date__calendar-btn,.jalali-date__inline-trigger){background-image:none!important;}
 </style>
 <div id="debt-neutral-kpis" data-bo-icon-style="line">
 {% if dashboard.solo_finance %}<article class="debt-metric"><div class="debt-kpi-content"><p><i data-lucide="hand-coins" aria-hidden="true"></i>مطالبات مشتریان</p><strong><bdi>{{ dashboard.receivable_total|fa_money }}</bdi><small>تومان</small></strong><span>{{ dashboard.receivable_count|fa_num }} خدمت دارای مانده</span></div></article>{% else %}<article class="debt-metric debt-metric--payable"><div class="debt-kpi-content"><p><i data-lucide="wallet" aria-hidden="true"></i>مطالبات متخصصان</p><strong><bdi>{{ staff_claim_total|fa_money }}</bdi><small>تومان</small></strong><span>{{ staff_claim_count|fa_num }} متخصص دارای مانده</span></div></article>{% endif %}
@@ -70,7 +74,7 @@
 <details><summary>جزئیات و سوابق پرداخت</summary><p>اصل بدهی: {{ debt.principal_toman|fa_money }} تومان · پرداخت‌شده: {{ debt.paid_toman|fa_money }} تومان</p>{% for payment in debt.payments.all %}<p>{{ payment.created_at|fa_jalali }} · {{ payment.amount_toman|fa_money }} تومان · {{ payment.note }}</p>{% empty %}<p>پرداختی ثبت نشده است.</p>{% endfor %}</details></article>
 {% if can_manage_debt and not debt.is_closed %}{% include "finance/partials/debt_payment_dialog.html" with dialog_kind="debt-pay" target_id=debt.pk person=debt.creditor_name balance=debt.balance_toman action="pay_debt" %}{% endif %}
 {% empty %}<div class="debt-empty"><i data-lucide="receipt-text" aria-hidden="true"></i><strong>بدهی‌ای در این فهرست وجود ندارد</strong></div>{% endfor %}</div></section></div>
-{% if can_manage_debt %}<dialog id="debt-add-dialog" class="bo-action-dialog bo-debt-add-dialog" data-fa-validation {% if debt_form_open %}data-bo-auto-dialog{% endif %} aria-labelledby="debt-add-title"><header><h2 id="debt-add-title"><i data-lucide="receipt-text" aria-hidden="true"></i>ثبت بدهی جدید</h2><button type="button" class="debt-dialog-close" onclick="this.closest('dialog').close()" aria-label="بستن"><i data-lucide="x" aria-hidden="true"></i></button></header><form method="post" action="{% url 'finance:overview' %}?tab=debts" class="finance-debt-form">
+{% if can_manage_debt %}<dialog id="debt-add-dialog" class="bo-action-dialog bo-debt-add-dialog" data-bo-icon-style="line" data-fa-validation {% if debt_form_open %}data-bo-auto-dialog{% endif %} aria-labelledby="debt-add-title"><header><h2 id="debt-add-title"><i data-lucide="receipt-text" aria-hidden="true"></i>ثبت بدهی جدید</h2><button type="button" class="debt-dialog-close" onclick="this.closest('dialog').close()" aria-label="بستن"><i data-lucide="x" aria-hidden="true"></i></button></header><form method="post" action="{% url 'finance:overview' %}?tab=debts" class="finance-debt-form">
         {% csrf_token %}
         <input type="hidden" name="action" value="add_debt">
         {{ debt_form.non_field_errors }}
