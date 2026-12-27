@@ -59,7 +59,7 @@ body.theme-app dialog.bridal-editor .bridal-field :is(input:not([type=checkbox])
     padding-inline:4px;
   }
   body.theme-app .maison-app.bridal-shell .bridal-workspace .bridal-panel {
-    background:var(--color-surface-elevated)!important;
+    background:#FFFFFF!important;background-image:none!important;
     border:0!important;
     color:var(--color-text-primary);
     box-shadow:none;
@@ -312,7 +312,7 @@ body.theme-app .maison-app.bridal-shell .bridal-workspace .bridal-stats .members
 body.theme-app .maison-app.bridal-shell .bridal-workspace .bridal-stats .members-kpis > article{
   display:flex!important;align-items:flex-start!important;justify-content:center!important;
   min-height:92px!important;padding:15px 16px!important;gap:0!important;
-  background:var(--color-surface-elevated)!important;
+  background:#FFFFFF!important;background-image:none!important;
   border:1px solid var(--color-border)!important;border-radius:12px!important;
   box-shadow:none!important;text-align:right!important;
 }
@@ -347,3 +347,9 @@ body.theme-app .maison-app.bridal-shell .bridal-workspace .bridal-stats .members
     grid-column:1/-1!important;border-block-start:1px solid var(--color-border)!important;
   }
 }
+
+/* White table surfaces for all bridal tabs. */
+body.theme-app .maison-app.bridal-shell .bridal-workspace .members-table-wrap,
+body.theme-app .maison-app.bridal-shell .bridal-workspace .members-table,
+body.theme-app .maison-app.bridal-shell .bridal-workspace .members-table :is(thead,tbody,tr,th,td){background:#FFFFFF!important;background-image:none!important;border-color:var(--color-border)!important;}
+body.theme-app .maison-app.bridal-shell .bridal-workspace .members-table tbody tr:hover td{background:#f7f7f7!important;}
