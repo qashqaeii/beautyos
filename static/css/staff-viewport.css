@@ -1018,3 +1018,34 @@ body.theme-app .luna-modal--staff-invite :is(input,select,button,a):focus-visibl
     font-size:16px!important;
   }
 }
+
+
+/* Staff directory: unified white Neutral Minimal surfaces. */
+body.theme-app .maison-app.management-suite .staff-neutral-minimal{
+  --staff-white:#fff;
+  --staff-line:var(--color-border,#e8e2dc);
+}
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-team-page__header,
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-editorial-hero,
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-kpis .suite-kpi,
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-toolbar.suite-filter-bar,
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-card{
+  background:var(--staff-white)!important;
+  background-image:none!important;
+  border-color:var(--staff-line)!important;
+  box-shadow:none!important;
+}
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-toolbar :is(.suite-search,.staff-board-search,.staff-filter-field,.input-field,select),
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-toolbar .list-view-switch,
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-toolbar .list-view-switch__btn{
+  background:var(--staff-white)!important;
+  background-image:none!important;
+  border-color:var(--staff-line)!important;
+  box-shadow:none!important;
+}
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-toolbar .list-view-switch__btn.is-active,
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-toolbar .list-view-switch__btn[aria-pressed="true"],
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-toolbar .list-view-switch__btn[aria-current="true"]{
+  background:var(--color-surface-muted,#f7f4f1)!important;
+  color:var(--color-text-primary,#423936)!important;
+}
