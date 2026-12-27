@@ -7,8 +7,24 @@
 {% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/luna-finance.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">{% endblock %}
 {% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/accounts-workspace.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-modal5">{% endblock %}
 {% block content %}
+<style>
+#accounts-simple-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;box-sizing:border-box;width:100%;min-height:78px;padding:12px 18px;margin:0;border:1px solid #e5e2df;border-radius:12px;box-shadow:none!important;background:#fff!important;background-image:none!important;}
+#accounts-simple-header::before,#accounts-simple-header::after{content:none!important;display:none!important;}
+#accounts-simple-header .accounts-simple-copy{flex:1 1 200px;min-width:0;}
+#accounts-simple-header h1{margin:0;font-size:19px;font-weight:700;line-height:1.5;color:#51443f;}
+#accounts-simple-header p{margin:3px 0 0;font-size:12px;line-height:1.6;color:#756b66;}
+#accounts-simple-header .accounts-simple-action{display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;height:38px;min-height:38px;padding:0 12px;border:1px solid #98766f;border-radius:8px;background:#98766f!important;color:#fff!important;box-shadow:none!important;font-size:12px;font-weight:600;cursor:pointer;}
+#accounts-simple-header .accounts-simple-action:hover{background:#896961!important;}
+#accounts-simple-header .accounts-simple-action:focus-visible{outline:2px solid #a58b80;outline-offset:2px;}
+#accounts-simple-header .accounts-simple-action svg{width:16px!important;height:16px!important;stroke-width:1.6!important;stroke:currentColor!important;fill:none!important;background:none!important;}
+.accounts-print-mode #accounts-simple-header{display:none!important;}
+@media print{#accounts-simple-header .accounts-create{display:none!important;}}
+</style>
 <div class="finance-page finance-page--accounts {% if print_mode %}accounts-print-mode{% endif %}" dir="rtl">
-<header class="finance-page__header finance-page__header--premium"><div class="luna-finance-hero-art" aria-hidden="true"><img src="{% static 'images/finance-hero-approved.webp' %}?v={{ BEAUTYOS_ASSET_VERSION }}" alt=""></div><div class="finance-page__headline"><span class="finance-page__head-icon"><i data-lucide="wallet-cards" aria-hidden="true"></i></span><div class="finance-page__heading-copy"><h1 class="finance-page__title">حساب‌های مالی</h1><p class="luna-finance-subtitle">مدیریت موجودی، حساب‌ها و گردش وجوه سالن</p></div></div><button type="button" class="btn-primary accounts-create" data-account-open="account-create-dialog"><i data-lucide="plus" aria-hidden="true"></i>حساب جدید</button></header>
+<header id="accounts-simple-header" data-bo-icon-style="line" style="background:#FFFFFF!important;background-image:none!important;">
+<div class="accounts-simple-copy"><h1>حساب‌های مالی</h1><p>مدیریت موجودی، حساب‌ها و گردش وجوه سالن</p></div>
+<button type="button" class="accounts-create accounts-simple-action" data-account-open="account-create-dialog"><i data-lucide="plus" aria-hidden="true"></i>حساب جدید</button>
+</header>
 {% with tab="accounts" can_manage_expenses=True %}{% if "expense.manage" in membership_permissions %}{% include "finance/partials/workspace_tabs.html" %}{% else %}{% include "finance/partials/workspace_tabs.html" with can_manage_expenses=False %}{% endif %}{% endwith %}
 <div class="fin-accounts-workspace accounts-workspace" dir="rtl">
 <div class="accounts-kpis">
