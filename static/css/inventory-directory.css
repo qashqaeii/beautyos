@@ -484,3 +484,28 @@ body.theme-app .maison-app #workspace-content .inventory-directory > header.inve
     font-size:16px!important;
   }
 }
+
+
+/* Compact inventory KPIs: preserve four-column layout and existing values. */
+#workspace-content .inventory-directory > .members-kpis{
+  gap:8px!important;
+}
+#workspace-content .inventory-directory > .members-kpis > article{
+  min-height:68px!important;height:auto!important;
+  padding:10px 12px!important;border-radius:10px!important;
+}
+#workspace-content .inventory-directory > .members-kpis > article > div{
+  gap:4px!important;
+}
+#workspace-content .inventory-directory > .members-kpis > article small{
+  font-size:11px!important;line-height:1.4!important;
+}
+#workspace-content .inventory-directory > .members-kpis > article strong,
+#workspace-content .inventory-directory > .members-kpis > article:last-child strong{
+  font-size:clamp(16px,1.4vw,19px)!important;line-height:1.25!important;
+}
+@media(max-width:650px){
+  #workspace-content .inventory-directory > .members-kpis > article{
+    min-height:64px!important;padding:9px 10px!important;
+  }
+}
