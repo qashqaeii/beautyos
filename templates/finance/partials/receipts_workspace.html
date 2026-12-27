@@ -21,6 +21,21 @@
 #receipt-service-panel .receipt-service-actions .receipt-service-primary:hover {background:#655b56!important;}
 #receipt-service-panel .receipt-service-actions a:focus-visible {outline:2px solid #a58b80;outline-offset:2px;}
 #receipt-service-panel .receipt-service-actions svg {width:16px!important;height:16px!important;stroke-width:1.6!important;stroke:currentColor!important;fill:none!important;background:none!important;}
+
+#receipt-directory {background:#fff!important;background-image:none!important;border:1px solid #e5e2df!important;border-radius:10px!important;box-shadow:none!important;padding:12px!important;}
+#receipt-directory .luna-finance-panel-title {display:flex;align-items:center;gap:8px;}
+#receipt-directory .luna-finance-panel-title > svg {width:18px!important;height:18px!important;flex:none;stroke-width:1.6!important;stroke:currentColor!important;fill:none!important;color:#756b66!important;background:none!important;filter:none!important;padding:0!important;}
+#receipt-directory .luna-finance-panel-title > svg > * {opacity:1!important;visibility:visible!important;}
+#receipt-directory .receipt-directory-create {display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;height:38px;padding:0 12px;border:1px solid #e5e2df!important;border-radius:8px;background:#fff!important;color:#51443f!important;box-shadow:none!important;font-size:12px;font-weight:600;text-decoration:none;}
+#receipt-directory .receipt-directory-create:hover {background:#f0eeec!important;}
+#receipt-directory .receipt-directory-create:focus-visible {outline:2px solid #a58b80;outline-offset:2px;}
+#receipt-directory .receipt-directory-create svg {width:16px!important;height:16px!important;stroke-width:1.6!important;}
+#receipt-directory :is(.finance-table-wrap,.finance-table) {border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;}
+#receipt-directory .finance-table-wrap {overflow-x:auto;padding:0!important;}
+#receipt-directory .finance-table :is(th,td) {background:#fff!important;border-color:#e5e2df!important;}
+#receipt-directory .luna-finance-empty {min-height:86px!important;padding:12px!important;background:#fff!important;border:0!important;box-shadow:none!important;}
+#receipt-directory .luna-finance-empty strong {font-size:12px!important;}
+#receipt-directory .luna-finance-empty p {font-size:11px!important;color:#756b66;}
 </style>
 {% load format_tags l10n static %}
 <section id="receipt-kpis" class="finance-stat-grid finance-receipt-kpis" data-bo-icon-style="line" aria-label="خلاصه فاکتورها">
@@ -32,8 +47,8 @@
   <div class="receipt-service-copy"><h2>فاکتور خدمات</h2><p>صدور فاکتور برای خدمات ارائه‌شده به مشتریان و ثبت جزئیات خدمات، مبلغ و پرداخت.</p></div><div class="receipt-service-actions">{% if can_payment_create %}<a class="receipt-service-primary" href="{% url 'finance:checkout_customers' %}"><i data-lucide="plus" aria-hidden="true"></i>صدور فاکتور جدید</a>{% endif %}<a class="receipt-service-secondary" href="{% url 'finance:invoices' %}">همه فاکتورها</a></div>
   
 </section>
-<section class="luna-finance-panel finance-receipt-list">
-  <div class="finance-section-head"><div class="luna-finance-panel-title"><i data-lucide="receipt-text" aria-hidden="true"></i><div><h2 class="finance-section-head__title">فهرست فاکتورها و رسیدها</h2><p>فاکتورهای صادرشده و جزئیات مالی هنگام صدور</p></div></div>{% if can_payment_create %}<a href="{{ payment_return_url }}&amp;payment=1" class="btn-primary finance-section-head__cta"><i data-lucide="plus" aria-hidden="true"></i>ثبت پرداخت مشتری</a>{% endif %}</div>
+<section id="receipt-directory" class="luna-finance-panel finance-receipt-list" data-bo-icon-style="line">
+  <div class="finance-section-head"><div class="luna-finance-panel-title"><i data-lucide="receipt-text" aria-hidden="true"></i><div><h2 class="finance-section-head__title">فهرست فاکتورها و رسیدها</h2><p>فاکتورهای صادرشده و جزئیات مالی هنگام صدور</p></div></div>{% if can_payment_create %}<a href="{{ payment_return_url }}&amp;payment=1" class="receipt-directory-create"><i data-lucide="plus" aria-hidden="true"></i>ثبت پرداخت مشتری</a>{% endif %}</div>
   <div class="finance-table-wrap"><table class="finance-table"><thead><tr><th>نام گیرنده</th><th>مبلغ فاکتور</th><th>وضعیت هنگام صدور</th><th>شماره فاکتور</th><th>تاریخ</th></tr></thead><tbody>
   {% for invoice in invoice_page %}<tr><td data-label="نام گیرنده"><span class="luna-finance-customer"><span class="luna-finance-customer-icon"><i data-lucide="user-round" aria-hidden="true"></i></span>{{ invoice.customer_name }}</span></td><td data-label="مبلغ"><bdi>{{ invoice.gross_toman|fa_money }}</bdi> تومان</td><td data-label="وضعیت">{% if not invoice.balance_at_issue_toman %}<span class="luna-finance-status luna-finance-status--paid">تسویه</span>{% elif invoice.received_toman or invoice.prior_paid_toman %}<span class="luna-finance-status luna-finance-status--partial">پرداخت بخشی</span>{% else %}<span class="luna-finance-status luna-finance-status--pending">در انتظار پرداخت</span>{% endif %}</td><td data-label="شماره فاکتور"><a class="finance-invoice-number" href="{% url 'finance:invoice_detail' invoice.pk %}"><bdi dir="ltr">{{ invoice.invoice_number }}</bdi></a></td><td data-label="تاریخ">{{ invoice.created_at|fa_jalali }}</td></tr>
   {% empty %}<tr><td colspan="5"><div class="luna-finance-empty"><strong>فاکتوری یافت نشد</strong><p>تاریخ یا عبارت جستجو را تغییر دهید.</p></div></td></tr>{% endfor %}
