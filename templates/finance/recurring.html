@@ -1,7 +1,18 @@
 {% extends "layouts/app_shell.html" %}{% load static format_tags %}
 {% block page_title %}هزینه‌های دوره‌ای{% endblock %}{% block page_subtitle %}مدیریت سررسیدهای ماهانه شمسی{% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="{% static 'css/luna-finance.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">{% endblock %}
-{% block content %}<div class="fin-tools-grid">
+{% block workspace_header %}{% endblock %}
+{% block content %}
+<header id="recurring-simple-header" data-bo-icon-style="line" style="background:#FFFFFF!important;background-image:none!important;">
+  <div><h1>هزینه‌های دوره‌ای</h1><p>مدیریت سررسیدهای ماهانه شمسی</p></div>
+</header>
+<style>
+#recurring-simple-header{display:flex;align-items:center;justify-content:space-between;box-sizing:border-box;min-height:78px;padding:12px 16px;margin:0 0 8px;gap:8px;border:1px solid #e5e2df!important;border-radius:10px!important;background:#fff!important;background-image:none!important;box-shadow:none!important;}
+#recurring-simple-header::before,#recurring-simple-header::after{content:none!important;display:none!important;background:none!important;}
+#recurring-simple-header h1{font-size:19px!important;font-weight:700;color:#51443f!important;line-height:1.5;margin:0!important;}
+#recurring-simple-header p{font-size:12px!important;color:#756b66!important;line-height:1.5;margin:4px 0 0!important;}
+</style>
+<div class="fin-tools-grid">
 <section class="fin-panel"><header class="fin-panel-head"><h2>هزینه تکرارشونده جدید</h2><a href="{% url 'expenses:overview' %}">هزینه‌ها</a></header><form method="post" class="fin-tools-form"><input type="hidden" name="action" value="create">{% include "finance/partials/tool_form.html" %}<button class="btn-primary">ثبت یادآور ماهانه</button></form></section>
 <section class="fin-panel"><header class="fin-panel-head"><h2>سررسیدها</h2></header><p class="fin-muted">در زمان سررسید هزینه را تأیید کنید تا فقط یک بار به هزینه‌های سالن اضافه شود. تاریخ سررسید بعدی خودکار محاسبه می‌شود.</p>{% if error %}<p role="alert">{{ error }}</p>{% endif %}
 {% for row in schedules %}<article class="fin-account-card"><strong>{{ row.title }}</strong><span>{{ row.amount_toman|fa_money }} تومان · {{ row.next_due|fa_jalali }}</span>{% if row.is_active %}<form method="post" class="flex flex-wrap gap-2">{% csrf_token %}<input type="hidden" name="schedule" value="{{ row.pk }}"><input type="hidden" name="due" value="{{ row.next_due|date:'Y-m-d' }}">{% if row.next_due <= today %}<button class="btn-primary" name="action" value="record">ثبت هزینه سررسید</button>{% endif %}<button class="btn-secondary" name="action" value="pause">توقف</button></form>{% else %}<small>متوقف‌شده</small>{% endif %}</article>{% empty %}<p class="fin-muted">یادآوری ثبت نشده است.</p>{% endfor %}</section>
