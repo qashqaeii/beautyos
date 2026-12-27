@@ -51,6 +51,29 @@
 #invoice-neutral-filter :is(.invoice-neutral-submit,.invoice-neutral-clear,.jalali-date__inline-trigger) svg>*{opacity:1!important;visibility:visible!important;}
 #invoice-neutral-filter .invoice-neutral-search:focus-within,#invoice-neutral-filter :is(select,button,a):focus-visible{outline:2px solid #a58b80;outline-offset:1px;}
 @media(max-width:760px){#invoice-neutral-filter .invoice-neutral-search{flex-basis:100%;}#invoice-neutral-filter select{flex-basis:calc(50% - 4px);}}
+
+#invoice-neutral-directory{background:#fff!important;background-image:none!important;border:1px solid #e5e2df!important;border-radius:10px!important;box-shadow:none!important;padding:12px!important;min-width:0;}
+#invoice-neutral-directory>header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px!important;padding:0!important;min-height:34px;background:#fff!important;border:0!important;}
+#invoice-neutral-directory>header h2{display:flex;align-items:center;gap:6px;font-size:14px!important;font-weight:600;color:#51443f!important;margin:0;}
+#invoice-neutral-directory>header>span{font-size:12px;color:#756b66!important;}
+#invoice-neutral-directory .invoice-directory-table-wrap{background:#fff!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow-x:auto;}
+#invoice-neutral-directory .invoice-directory-table{width:100%;border-collapse:collapse;background:#fff!important;border:0!important;}
+#invoice-neutral-directory .invoice-directory-table :is(thead,tbody,tr,th,td){background:#fff!important;background-image:none!important;box-shadow:none!important;}
+#invoice-neutral-directory .invoice-directory-table :is(th,td){padding:8px 12px!important;border:0!important;border-bottom:1px solid #e5e2df!important;text-align:start;vertical-align:middle;font-size:13px!important;color:#51443f!important;}
+#invoice-neutral-directory .invoice-directory-table th{font-size:12px!important;font-weight:600;color:#756b66!important;white-space:nowrap;}
+#invoice-neutral-directory .invoice-customer{display:flex;align-items:center;gap:0;}
+#invoice-neutral-directory .invoice-customer strong{font-size:13px!important;font-weight:600;}
+#invoice-neutral-directory .invoice-neutral-amount bdi{font-size:14px!important;font-weight:700!important;font-variant-numeric:tabular-nums;white-space:nowrap;}
+#invoice-neutral-directory .invoice-row-actions{display:flex;align-items:center;gap:6px;}
+#invoice-neutral-directory .invoice-row-actions a{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:34px!important;height:34px!important;border:1px solid #e5e2df!important;border-radius:8px!important;background:#fff!important;color:#756b66!important;box-shadow:none!important;}
+#invoice-neutral-directory .invoice-row-actions a:hover{background:#f0eeec!important;}
+#invoice-neutral-directory :is(header,.invoice-row-actions,.invoice-directory-empty) svg{width:16px!important;height:16px!important;stroke-width:1.6!important;stroke:currentColor!important;fill:none!important;color:#756b66!important;background:none!important;filter:none!important;}
+#invoice-neutral-directory svg>*{opacity:1!important;visibility:visible!important;}
+#invoice-neutral-directory .invoice-state{display:inline-flex;align-items:center;gap:5px;padding:4px 8px!important;border:1px solid #e5e2df!important;border-radius:6px!important;background:#f5f4f3!important;color:#756b66!important;font-size:11px!important;font-weight:500;white-space:nowrap;}
+#invoice-neutral-directory .invoice-state::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none;}
+#invoice-neutral-directory .invoice-state--settled{background:#edf4ee!important;color:#365f43!important;border-color:#dce8df!important;}
+#invoice-neutral-directory .invoice-state--outstanding{background:#faf6ed!important;color:#805b26!important;border-color:#e9dfcb!important;}
+#invoice-neutral-directory .invoice-directory-empty,#invoice-neutral-directory>footer{background:#fff!important;background-image:none!important;box-shadow:none!important;}
 </style>
   {% if can_view_finance %}{% include "finance/partials/workspace_tabs.html" with tab="receipts" %}{% endif %}
   <section id="invoice-neutral-kpis" class="invoice-directory-kpis" data-bo-icon-style="line" aria-label="خلاصه فاکتورهای انتخاب‌شده">
@@ -67,12 +90,12 @@
     
     {% if q or status or invoice_range != 'all' %}<a href="{% url 'finance:invoices' %}" class="invoice-clear invoice-neutral-clear" aria-label="پاک کردن فیلترها" title="پاک کردن فیلترها"><i data-lucide="x" aria-hidden="true"></i></a>{% endif %}
   </form>
-  <section class="invoice-directory-panel">
+  <section id="invoice-neutral-directory" class="invoice-directory-panel" data-bo-icon-style="line">
     <header><h2><i data-lucide="receipt-text" aria-hidden="true"></i>فهرست فاکتورها</h2><span>{{ totals.count|fa_num }} فاکتور</span></header>
     <div class="invoice-directory-table-wrap" tabindex="0" role="region" aria-label="جدول فاکتورهای خدمات">
       <table class="invoice-directory-table"><thead><tr><th>نام مشتری</th><th>شماره فاکتور</th><th>تاریخ صدور</th><th>مبلغ خدمات (تومان)</th><th>مانده (تومان)</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>
       {% for row in page %}
-      <tr><td><div class="invoice-customer"><span class="invoice-customer-avatar" aria-hidden="true">{{ row.invoice.customer_name|slice:":1" }}</span><strong>{{ row.invoice.customer_name }}</strong></div></td><td><bdi dir="ltr">{{ row.invoice.invoice_number }}</bdi></td><td>{{ row.invoice.created_at|fa_jalali }}</td><td><bdi>{{ row.invoice.gross_toman|fa_money }}</bdi></td><td><bdi>{{ row.balance|fa_money }}</bdi></td><td><span class="invoice-state invoice-state--{{ row.state }}">{% if row.state == 'settled' %}تسویه‌شده{% elif row.state == 'outstanding' %}دارای مانده{% else %}بدون خدمت فعال{% endif %}</span></td><td><div class="invoice-row-actions"><a href="{% url 'finance:invoice_detail' row.invoice.pk %}" title="مشاهده فاکتور" aria-label="مشاهده فاکتور {{ row.invoice.invoice_number }}"><i data-lucide="eye" aria-hidden="true"></i></a><a href="{% url 'finance:invoice_detail' row.invoice.pk %}?print=1" target="_blank" rel="noopener" title="چاپ فاکتور" aria-label="چاپ فاکتور {{ row.invoice.invoice_number }}"><i data-lucide="printer" aria-hidden="true"></i></a></div></td></tr>
+      <tr><td><div class="invoice-customer"><strong>{{ row.invoice.customer_name }}</strong></div></td><td><bdi dir="ltr">{{ row.invoice.invoice_number }}</bdi></td><td>{{ row.invoice.created_at|fa_jalali }}</td><td class="invoice-neutral-amount"><bdi>{{ row.invoice.gross_toman|fa_money }}</bdi></td><td class="invoice-neutral-amount"><bdi>{{ row.balance|fa_money }}</bdi></td><td><span class="invoice-state invoice-state--{{ row.state }}">{% if row.state == 'settled' %}تسویه‌شده{% elif row.state == 'outstanding' %}دارای مانده{% else %}بدون خدمت فعال{% endif %}</span></td><td><div class="invoice-row-actions"><a href="{% url 'finance:invoice_detail' row.invoice.pk %}" title="مشاهده فاکتور" aria-label="مشاهده فاکتور {{ row.invoice.invoice_number }}"><i data-lucide="eye" aria-hidden="true"></i></a><a href="{% url 'finance:invoice_detail' row.invoice.pk %}?print=1" target="_blank" rel="noopener" title="چاپ فاکتور" aria-label="چاپ فاکتور {{ row.invoice.invoice_number }}"><i data-lucide="printer" aria-hidden="true"></i></a></div></td></tr>
       {% empty %}<tr><td colspan="7"><div class="invoice-directory-empty"><i data-lucide="receipt-text" aria-hidden="true"></i><strong>فاکتوری یافت نشد</strong><small>فیلترها را تغییر دهید یا فاکتور جدید صادر کنید.</small></div></td></tr>{% endfor %}
       </tbody></table>
     </div>
