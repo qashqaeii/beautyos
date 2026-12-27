@@ -144,7 +144,7 @@
   </header>
 
   <section class="customers-list-page__workspace" aria-label="فهرست مشتریان" @click="followFilter($event)">
-    <div class="customers-list-page__controls suite-customer-filters suite-filter-bar customers-filter-bar">
+    <div class="customers-list-page__controls suite-customer-filters suite-filter-bar customers-filter-bar" style="background:#FFFFFF !important;background-image:none !important;">
       <div class="customers-filter-bar__primary">
         <form method="get" action="{% url 'customers:list' %}" class="customers-list-page__search-form suite-filter-form" role="search" @submit.prevent="queueSearch($el, true)">
           <input type="hidden" name="view" value="{{ view_mode }}">
