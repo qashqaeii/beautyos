@@ -9,6 +9,14 @@
 {% block page_subtitle %}{% endblock %}
 
 {% block content %}
+<style>
+.finance-page > .finance-simple-header{display:flex;align-items:center;justify-content:flex-start;direction:rtl;text-align:right;box-sizing:border-box;width:100%;min-height:78px;padding:12px 18px;margin:0;border:1px solid var(--color-border,#e5e2df);border-radius:12px;box-shadow:none;background:#FFFFFF!important;background-image:none!important;}
+.finance-page > .finance-simple-header::before,.finance-page > .finance-simple-header::after{content:none!important;display:none!important;}
+.finance-simple-header__headline,.finance-simple-header__copy{min-width:0;}
+.finance-simple-header__title{margin:0;font-size:19px;font-weight:700;line-height:1.5;color:var(--color-text-primary,#51443f);}
+.finance-simple-header__subtitle{margin:3px 0 0;font-size:12px;line-height:1.6;color:var(--color-text-secondary,#75635b);}
+</style>
+
 {% if tab == 'debts' %}<style>
 .luna-finance-shell .finance-page.finance-page--debts{display:flex;flex-direction:column;align-items:stretch;gap:9px;min-height:0;height:auto}
 .luna-finance-shell .finance-page--debts .finance-page__header--premium{box-sizing:border-box;min-height:88px;height:88px;padding:10px 16px;flex:none}
@@ -70,12 +78,11 @@ body.theme-app .maison-app.luna-finance-shell .finance-page--debts .debt-filter>
   @beautyos-close-create-modal.window="paymentOpen ? closePayment() : null"
   @keydown.escape.window="if (!window.__beautyosJalaliCalendarOpen) { if (expenseOpen) expenseOpen=false; else if (paymentOpen) closePayment() }"
 >
-  <header class="finance-page__header finance-page__header--premium">
-    <div class="finance-page__headline">
-      <span class="finance-page__head-icon" aria-hidden="true"><i data-lucide="wallet"></i></span>
-      <div class="finance-page__heading-copy">
-        <h1 class="finance-page__title">مدیریت مالی</h1>
-        <p class="luna-finance-subtitle">{% if solo_navigation %}درآمد، هزینه‌ها، مطالبات و عملکرد مالی کسب‌وکار من{% else %}مدیریت درآمد، هزینه‌ها، حقوق و سود سالن{% endif %}</p>
+  <header class="finance-simple-header" style="background:#FFFFFF!important;background-image:none!important;">
+    <div class="finance-simple-header__headline">
+      <div class="finance-simple-header__copy">
+        <h1 class="finance-simple-header__title">مدیریت مالی</h1>
+        <p class="finance-simple-header__subtitle">{% if solo_navigation %}درآمد، هزینه‌ها، مطالبات و عملکرد مالی کسب‌وکار من{% else %}مدیریت درآمد، هزینه‌ها، حقوق و سود سالن{% endif %}</p>
       </div>
     </div>
   </header>
