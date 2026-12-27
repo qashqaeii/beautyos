@@ -96,6 +96,16 @@
 #checkout-neutral-today .checkout-neutral-total strong{display:flex;align-items:baseline;gap:4px;font-size:18px!important;font-weight:700;color:#51443f!important;font-variant-numeric:tabular-nums;}
 #checkout-neutral-today .checkout-neutral-total small{font-size:10px!important;font-weight:400;color:#756b66;}
 .maison-app.beautyos-checkout-shell .checkout-workspace--builder #checkout-neutral-today{gap:8px!important;}
+
+.maison-app.beautyos-checkout-shell .checkout-workspace--builder{gap:8px!important;min-width:0;}
+.maison-app.beautyos-checkout-shell .checkout-workspace--builder .checkout-workspace__layout{display:grid!important;grid-template-columns:minmax(0,3fr) minmax(0,1fr)!important;gap:8px!important;align-items:start!important;min-width:0;}
+.maison-app.beautyos-checkout-shell .checkout-workspace--builder .checkout-workspace__paper{min-width:0;height:auto!important;min-height:0!important;align-self:start;gap:8px!important;padding:12px!important;background:#fff!important;background-image:none!important;border:1px solid #e5e2df!important;border-radius:10px!important;box-shadow:none!important;}
+.maison-app.beautyos-checkout-shell .checkout-workspace--builder .checkout-workspace__sidebar{display:flex!important;flex-direction:column;gap:8px!important;width:auto!important;min-width:0;height:auto!important;align-self:start;}
+.maison-app.beautyos-checkout-shell .checkout-workspace--builder .checkout-workspace__sidebar-card{min-width:0;height:auto!important;min-height:0!important;padding:12px!important;border-radius:10px!important;}
+.maison-app.beautyos-checkout-shell .checkout-workspace--builder .checkout-workspace__settlement{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;align-items:start!important;min-width:0;background:none!important;border:0!important;padding:0!important;box-shadow:none!important;}
+.maison-app.beautyos-checkout-shell .checkout-workspace--builder .checkout-workspace__settlement>section{height:auto!important;min-height:0!important;min-width:0;padding:12px!important;align-self:start;}
+@media(max-width:1100px){.maison-app.beautyos-checkout-shell .checkout-workspace--builder .checkout-workspace__layout{grid-template-columns:minmax(0,1fr)!important;}}
+@media(max-width:640px){.maison-app.beautyos-checkout-shell .checkout-workspace--builder .checkout-workspace__settlement{grid-template-columns:minmax(0,1fr)!important;}}
 </style>
   <div class="checkout-workspace__layout">
     <form method="post" class="checkout-workspace__paper checkout-workspace__invoice"
