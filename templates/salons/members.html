@@ -6,7 +6,7 @@
 
 <style>
 /* Members directory · Neutral Minimal — intentionally scoped to /members/. */
-.members-directory {gap:14px;--members-line:var(--color-border,#e5ddd8);--members-paper:var(--color-surface-elevated,#fffcf9);--members-ink:var(--color-text-primary,#493b37);}
+.members-directory {gap:14px;--members-line:var(--color-border,#e5ddd8);--members-paper:#FFFFFF;--members-ink:var(--color-text-primary,#493b37);}
 .members-directory .members-hero {
   min-height:78px!important;padding:16px 20px!important;
   background:var(--members-paper)!important;background-image:none!important;
@@ -56,7 +56,7 @@
 @media(prefers-reduced-motion:reduce){.members-directory * {scroll-behavior:auto!important;}}
 
 /* Dedicated image-free header: intentionally avoids legacy .members-hero theme rules. */
-.members-directory .members-plain-header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:78px;padding:16px 20px;border:1px solid var(--members-line,#e5ddd8);border-radius:13px;background:#fffcf9!important;background-image:none!important;box-shadow:none!important;}
+.members-directory .members-plain-header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:78px;padding:16px 20px;border:1px solid var(--members-line,#e5ddd8);border-radius:13px;background:#FFFFFF!important;background-image:none!important;box-shadow:none!important;}
 .members-directory .members-plain-header::before,.members-directory .members-plain-header::after{content:none!important;display:none!important;}
 .members-directory .members-plain-header .btn-primary{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:8px 14px;border-radius:9px;box-shadow:none;}
 .members-directory .members-plain-header .btn-primary svg{width:16px;height:16px;stroke-width:1.6;fill:none;}
@@ -138,13 +138,13 @@
  white-space:nowrap!important;
 }
 .members-directory .members-segmented>a[aria-current="page"]{
- background:var(--members-paper,#fffcf9)!important;
+ background:var(--members-paper,#FFFFFF)!important;
  border-color:var(--members-line,#e5ddd8)!important;
  color:var(--members-ink,#493b37)!important;
  font-weight:650!important;box-shadow:0 1px 2px #2d1f170b!important;
 }
 .members-directory .members-segmented>a:hover:not([aria-current="page"]){
- background:var(--members-paper,#fffcf9)!important;
+ background:var(--members-paper,#FFFFFF)!important;
 }
 .members-directory .members-segmented svg{
  display:block!important;flex:none!important;width:16px!important;height:16px!important;
@@ -279,6 +279,11 @@
  filter:none!important;box-shadow:none!important;
 }
 .members-directory .members-kpis .members-kpi-icon{opacity:1!important;visibility:visible!important;}
+/* White directory table surfaces, including invitations and mobile rows. */
+body.theme-app .members-directory .members-table :is(thead,tbody,tr,th,td){
+ background:#FFFFFF!important;background-image:none!important;
+}
+body.theme-app .members-directory .members-table tbody tr:hover td{background:#f7f7f7!important;}
 </style>
 
 <div class="members-directory" dir="rtl"
@@ -311,17 +316,17 @@
   }"
   @click="const link = $event.target.closest('.members-pagination a, .members-reset'); if (link && !$event.ctrlKey && !$event.metaKey && !$event.shiftKey && !$event.altKey && $event.button === 0) { $event.preventDefault(); clearTimeout(timer); controller?.abort(); if (link.classList.contains('members-reset')) { const form = $root.querySelector('.members-filter'); form.reset(); form.elements.q.value = ''; form.elements.role.value = ''; search(form, true); } else { load(new URL(link.href)); } }"
 >
-  <header class="members-plain-header" style="background:#fffcf9!important;background-image:none!important;">
+  <header class="members-plain-header" style="background:#FFFFFF!important;background-image:none!important;">
     <div class="members-heading"><i data-lucide="users" aria-hidden="true"></i><div><h1>اعضا و دسترسی‌ها</h1><p>مدیریت اعضا، دعوت‌ها و نقش‌های سالن</p></div></div>
     {% if not is_solo %}<button type="button" class="btn-primary" onclick="document.getElementById('member-invite-dialog').showModal()"><svg class="members-kpi-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M19 8v8M15 12h8"/></svg>دعوت عضو جدید</button>{% endif %}
   </header>
   <section class="members-kpis" aria-label="خلاصه اعضای سالن">
-    <article><svg class="members-kpi-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2"/><path d="M16 5a3 3 0 0 1 0 6M17 14a5 5 0 0 1 4 5v1"/></svg><div><small>اعضای فعال</small><strong>{{ member_total|fa_num }}</strong></div></article>
-    <article><svg class="members-kpi-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 20M14 10l6-6M8.1 15.9l3.9-3.9"/></svg><div><small>متخصصان</small><strong>{{ specialist_total|fa_num }}</strong></div></article>
-    <article><svg class="members-kpi-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M19 8v8M15 12h8"/></svg><div><small>دعوت‌های معتبر</small><strong>{{ pending_total|fa_num }}</strong></div></article>
-    <article><svg class="members-kpi-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg><div><small>نقش‌های فعال</small><strong>{{ role_total|fa_num }}</strong></div></article>
+    <article style="background:#FFFFFF!important;background-image:none!important;"><svg class="members-kpi-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2"/><path d="M16 5a3 3 0 0 1 0 6M17 14a5 5 0 0 1 4 5v1"/></svg><div><small>اعضای فعال</small><strong>{{ member_total|fa_num }}</strong></div></article>
+    <article style="background:#FFFFFF!important;background-image:none!important;"><svg class="members-kpi-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 20M14 10l6-6M8.1 15.9l3.9-3.9"/></svg><div><small>متخصصان</small><strong>{{ specialist_total|fa_num }}</strong></div></article>
+    <article style="background:#FFFFFF!important;background-image:none!important;"><svg class="members-kpi-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M19 8v8M15 12h8"/></svg><div><small>دعوت‌های معتبر</small><strong>{{ pending_total|fa_num }}</strong></div></article>
+    <article style="background:#FFFFFF!important;background-image:none!important;"><svg class="members-kpi-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg><div><small>نقش‌های فعال</small><strong>{{ role_total|fa_num }}</strong></div></article>
   </section>
-  <section class="members-panel members-directory-panel" aria-label="مدیریت اعضا">
+  <section class="members-panel members-directory-panel" style="background:#FFFFFF!important;background-image:none!important;" aria-label="مدیریت اعضا">
     <nav class="members-tabs members-segmented" aria-label="بخش‌های مدیریت اعضا">
       <a href="{% url 'salons_members:home' %}?tab=members" {% if tab == 'members' %}aria-current="page"{% endif %}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="members-segmented-label">اعضای سالن</span><span class="members-segmented-count">{{ member_total|fa_num }}</span></a>
       <a href="{% url 'salons_members:home' %}?tab=invites" {% if tab == 'invites' %}aria-current="page"{% endif %}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span class="members-segmented-label">دعوت‌ها</span><span class="members-segmented-count">{{ pending_total|fa_num }}</span></a>
@@ -341,7 +346,7 @@
       {% if tab == 'members' %}
       <div class="members-result-meta" aria-live="polite">{{ member_page.paginator.count|fa_num }} عضو</div>
       {% if members.object_list %}
-      <div class="members-table-wrap"><table class="members-table">
+      <div class="members-table-wrap" style="background:#FFFFFF!important;"><table class="members-table" style="background:#FFFFFF!important;">
         <thead><tr><th scope="col">عضو سالن</th><th scope="col">شماره موبایل</th><th scope="col">نقش</th><th scope="col">وضعیت</th><th scope="col">عملیات</th></tr></thead>
         <tbody>{% for m in members %}
         <tr>
@@ -366,7 +371,7 @@
       {% with page=member_page %}{% if page.has_other_pages %}<nav class="members-pagination" aria-label="صفحه‌بندی">{% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}">قبلی</a>{% endif %}<span>صفحه {{ page.number|fa_num }} از {{ page.paginator.num_pages|fa_num }}</span>{% if page.has_next %}<a href="{% querystring page=page.next_page_number %}">بعدی</a>{% endif %}</nav>{% endif %}{% endwith %}
       {% else %}
       {% if pending_invites.object_list %}
-      <div class="members-table-wrap"><table class="members-table"><thead><tr><th scope="col">شماره موبایل</th><th scope="col">نقش</th><th scope="col">وضعیت</th><th scope="col">عملیات</th></tr></thead><tbody>
+      <div class="members-table-wrap" style="background:#FFFFFF!important;"><table class="members-table" style="background:#FFFFFF!important;"><thead><tr><th scope="col">شماره موبایل</th><th scope="col">نقش</th><th scope="col">وضعیت</th><th scope="col">عملیات</th></tr></thead><tbody>
       {% for inv in pending_invites %}<tr>
         <td data-label="شماره موبایل"><bdi dir="ltr">{{ inv.phone }}</bdi></td>
         <td data-label="نقش"><span class="members-role members-role--{{ inv.role }}">{{ inv.get_role_display }}</span></td>
