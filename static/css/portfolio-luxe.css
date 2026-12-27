@@ -51,3 +51,54 @@
 .pf-editor-modern .pf-editor-footer svg{width:17px;height:17px}
 .pf-editor-modern .errorlist{font-size:11px;margin:5px 0;color:#a13c35}
 @media(max-width:600px){.pf-editor-modern{width:calc(100vw - 16px);max-height:calc(100dvh - 16px);border-radius:14px!important}.pf-editor-modern .pf-editor-header{padding:14px 16px!important}.pf-editor-modern .pf-editor-body{grid-template-columns:1fr;gap:12px;padding:14px 16px}.pf-editor-modern .pf-editor-footer{padding:12px 16px!important}.pf-editor-modern .pf-editor-footer :is(a,button){flex:1;padding:0 10px}.pf-editor-modern .pf-upload-zone{min-height:126px}}
+
+
+/* Neutral Minimal portfolio management header — consistent with services and inventory. */
+body.theme-app .maison-app .pf-luxe > .pf-hero{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  flex-direction:row!important;gap:16px!important;box-sizing:border-box!important;
+  height:auto!important;min-height:78px!important;padding:14px 18px!important;
+  background:var(--color-surface-elevated,#fff)!important;background-image:none!important;
+  border:1px solid var(--color-border,#e6e0db)!important;border-radius:12px!important;
+  box-shadow:none!important;overflow:visible!important;isolation:auto!important;
+}
+body.theme-app .maison-app .pf-luxe > .pf-hero::before,
+body.theme-app .maison-app .pf-luxe > .pf-hero::after,
+body.theme-app .maison-app .pf-luxe > .pf-hero .pf-hero-art{
+  content:none!important;display:none!important;background:none!important;
+}
+body.theme-app .maison-app .pf-luxe > .pf-hero .pf-heading{
+  display:flex!important;align-items:center!important;flex:1 1 auto!important;
+  min-width:0!important;gap:0!important;text-align:right!important;
+}
+body.theme-app .maison-app .pf-luxe > .pf-hero .pf-heading > :is(img,svg){
+  display:none!important;
+}
+body.theme-app .maison-app .pf-luxe > .pf-hero .pf-heading h1{
+  margin:0!important;font-size:19px!important;font-weight:700!important;
+  line-height:1.5!important;color:var(--color-text-primary,#51443f)!important;
+}
+body.theme-app .maison-app .pf-luxe > .pf-hero .pf-heading p{
+  margin:3px 0 0!important;font-size:12px!important;
+  color:var(--color-text-secondary,#79645b)!important;
+}
+body.theme-app .maison-app .pf-luxe > .pf-hero > .btn-primary{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 auto!important;gap:7px!important;height:38px!important;min-height:38px!important;
+  padding-inline:13px!important;box-shadow:none!important;
+}
+body.theme-app .maison-app .pf-luxe > .pf-hero > .btn-primary :is(svg,i){
+  width:16px!important;height:16px!important;stroke-width:1.6!important;
+}
+body.theme-app .maison-app .pf-luxe > .pf-hero > .btn-primary:focus-visible{
+  outline:2px solid var(--color-text-primary,#51443f)!important;outline-offset:2px!important;
+}
+@media(max-width:550px){
+  body.theme-app .maison-app .pf-luxe > .pf-hero{
+    min-height:78px!important;padding:12px!important;gap:10px!important;
+    flex-wrap:wrap!important;
+  }
+  body.theme-app .maison-app .pf-luxe > .pf-hero .pf-heading h1{
+    font-size:17px!important;
+  }
+}
