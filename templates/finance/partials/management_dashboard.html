@@ -19,8 +19,8 @@ body.theme-app .maison-app .finance-page .fin-summary-grid > article.fin-kpi > s
  font-size:10px!important;line-height:1.4!important;overflow-wrap:anywhere;
 }
 
-body.theme-app .maison-app .finance-page .fin-insights-grid--minimal {align-items:start!important;}
-body.theme-app .maison-app .finance-page .fin-insights-grid--minimal > .fin-panel {height:auto!important;min-height:0!important;align-self:start!important;}
+body.theme-app .maison-app .finance-page .fin-insights-grid--minimal {align-items:stretch!important;}
+body.theme-app .maison-app .finance-page .fin-insights-grid--minimal > .fin-panel {height:auto!important;min-height:0!important;align-self:stretch!important;}
 body.theme-app .maison-app .finance-page .fin-insights-grid--minimal .fin-chart-empty {
  display:flex!important;flex:0 0 auto!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;
  min-height:0!important;height:auto!important;gap:9px!important;padding:9px 4px!important;text-align:right!important;
@@ -33,7 +33,12 @@ body.theme-app .maison-app .finance-page .fin-chart-empty svg {
 body.theme-app .maison-app .finance-page .fin-chart-empty__copy {display:grid;gap:3px;min-width:0;}
 body.theme-app .maison-app .finance-page .fin-chart-empty__copy strong {font-size:12px!important;font-weight:650!important;line-height:1.5!important;}
 body.theme-app .maison-app .finance-page .fin-chart-empty__copy small {font-size:11px!important;line-height:1.5!important;}
-body.theme-app .maison-app .finance-page .fin-insight-panel--mix .fin-method-layout--no-ring {grid-template-columns:minmax(0,1fr)!important;flex:0 0 auto!important;}
+body.theme-app .maison-app .finance-page .fin-trend--empty {position:relative;min-height:110px!important;}
+body.theme-app .maison-app .finance-page .fin-trend--empty > svg {height:110px!important;width:100%;}
+body.theme-app .maison-app .finance-page .fin-trend--empty .fin-chart-empty {position:absolute;inset:0;justify-content:center!important;background:transparent!important;}
+body.theme-app .maison-app .finance-page .fin-method-ring--empty {background:#e9e6e3!important;}
+body.theme-app .maison-app .finance-page .fin-method-ring--empty > div {background:#fff!important;}
+body.theme-app .maison-app .finance-page .fin-mix-empty-note {font-size:10px;line-height:1.5;margin:3px 0 0;color:#756b66;}
 </style>
 <section class="fin-summary-grid" aria-label="خلاصه مالی">
   {% if dashboard.solo_finance %}
@@ -70,18 +75,26 @@ body.theme-app .maison-app .finance-page .fin-insight-panel--mix .fin-method-lay
       <div class="fin-trend-labels" dir="ltr">{% for row in dashboard.chart.rows %}<small title="{{ row.day|fa_jalali }} تا {{ row.end|fa_jalali }}">{{ row.day|fa_jalali }}</small>{% endfor %}</div>
     </div>
     <details class="fin-chart-details"><summary>مقادیر نمودار</summary>{% for row in dashboard.chart.rows %}<div class="fin-line"><span>{{ row.day|fa_jalali }} تا {{ row.end|fa_jalali }}</span>{% if dashboard.solo_finance %}<div class="text-sm"><div>دریافتی: <bdi>{{ row.received|fa_money }}</bdi></div><div>استرداد: <bdi>{{ row.refunded|fa_money }}</bdi></div><div>خالص دریافتی: <bdi>{{ row.net_received|fa_money }}</bdi></div><div>هزینه ثبت‌شده: <bdi>{{ row.expense|fa_money }}</bdi></div></div>{% else %}<bdi>{{ row.received|fa_money }} / {{ row.expense|fa_money }}</bdi>{% endif %}</div>{% endfor %}</details>
-    {% else %}<div class="fin-empty fin-chart-empty" data-bo-icon-style="line"><i data-lucide="chart-no-axes-combined" aria-hidden="true"></i><div class="fin-chart-empty__copy"><strong>داده‌ای برای نمایش نیست</strong><small>در این بازه دریافتی یا هزینه‌ای ثبت نشده است.</small></div></div>{% endif %}
+    {% else %}
+    <div class="fin-trend fin-trend--empty">
+      <svg viewBox="0 0 400 132" aria-hidden="true" preserveAspectRatio="none">
+        <g stroke="#e5e2df" stroke-width="1" stroke-dasharray="3 3"><path d="M15 18H385 M15 52H385 M15 86H385"/></g>
+        <path d="M15 12V120H385" fill="none" stroke="#d8d4d0" stroke-width="1"/>
+      </svg>
+      <div class="fin-empty fin-chart-empty" data-bo-icon-style="line"><i data-lucide="chart-no-axes-combined" aria-hidden="true"></i><div class="fin-chart-empty__copy"><strong>داده‌ای برای نمایش نیست</strong><small>در این بازه دریافتی یا هزینه‌ای ثبت نشده است.</small></div></div>
+    </div>
+    <div class="fin-trend-labels" dir="ltr">{% for row in dashboard.chart.rows %}<small>{{ row.day|fa_jalali }}</small>{% endfor %}</div>
+    {% endif %}
     <details class="fin-insight-caveat"><summary>درباره نمودار</summary><p class="fin-muted">{% if dashboard.solo_finance %}دریافتی و استرداد بر اساس تاریخ ثبت سند و هزینه بر اساس تاریخ هزینه است. این نمودار تمام گردش حساب‌های بانکی، فروش پکیج و پرداخت تعهدات را پوشش نمی‌دهد و معادل سود یا مانده نقدی نیست.{% else %}مقایسه دریافتی‌های مشتریان با هزینه‌های ثبت‌شده؛ نه سود حسابداری.{% endif %}</p></details>
   </article>
   <article class="fin-panel fin-insight-panel--mix">
     {% if tab != 'cash' %}
     <header class="fin-panel-head"><h2><i data-lucide="layers" aria-hidden="true"></i>ترکیب درآمد</h2><span class="fin-muted">{{ range_label }}</span></header>
-    {% if not dashboard.revenue_mix_valid %}<div class="fin-empty fin-chart-empty" data-bo-icon-style="line"><i data-lucide="chart-pie" aria-hidden="true"></i><div class="fin-chart-empty__copy"><strong>نمودار ترکیب درآمد در دسترس نیست</strong><small>درآمد این بازه برای نمایش سهم‌ها کافی یا معتبر نیست.</small></div></div>{% endif %}
-    <div class="fin-method-layout{% if not dashboard.revenue_mix_valid %} fin-method-layout--no-ring{% endif %}">
-      {% if dashboard.revenue_mix_valid %}<div class="fin-method-ring" style="--cut1:{{ dashboard.revenue_cut1|unlocalize }}%;--cut2:{{ dashboard.revenue_cut2|unlocalize }}%">
+    <div class="fin-method-layout">
+      <div class="fin-method-ring {% if not dashboard.revenue_mix_valid %}fin-method-ring--empty{% endif %}" style="--cut1:{{ dashboard.revenue_cut1|unlocalize }}%;--cut2:{{ dashboard.revenue_cut2|unlocalize }}%">
         <div><small>کل درآمد</small><strong>{{ dashboard.total_earned|fa_money }}</strong><small>تومان</small></div>
-      </div>{% endif %}
-      <div class="fin-method-list">{% for item in dashboard.revenue_mix %}<div class="fin-line"><span><i class="fin-dot fin-method-{{ forloop.counter }}"></i>{{ item.name }}</span><bdi>{{ item.amount|fa_money }}</bdi></div>{% endfor %}</div>
+      </div>
+      <div class="fin-method-list">{% for item in dashboard.revenue_mix %}<div class="fin-line"><span><i class="fin-dot fin-method-{{ forloop.counter }}"></i>{{ item.name }}</span><bdi>{{ item.amount|fa_money }}</bdi></div>{% endfor %}{% if not dashboard.revenue_mix_valid %}<p class="fin-mix-empty-note">سهم قابل نمایش در این بازه وجود ندارد.</p>{% endif %}</div>
     </div>
     {% if dashboard.solo_finance %}<div class="fin-line"><span>دریافتی ناخالص مشتریان</span><bdi>{{ dashboard.received|fa_money }} تومان</bdi></div><div class="fin-line"><span>استرداد در بازه</span><bdi>{{ dashboard.refunded|fa_money }} تومان</bdi></div>{% endif %}
     <div class="fin-line"><span>خالص دریافتی مشتریان</span><bdi>{{ dashboard.net_received|fa_money }} تومان</bdi></div>
