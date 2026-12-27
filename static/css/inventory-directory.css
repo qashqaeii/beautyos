@@ -268,3 +268,53 @@ body.theme-app .maison-app #workspace-content .inventory-directory > header.inve
     padding:9px 10px!important;
   }
 }
+
+
+/* Compact stock actions: borderless icons with accessible interaction feedback. */
+#workspace-content .inventory-directory .inventory-directory-actions{
+  display:flex;align-items:center;flex-wrap:wrap;gap:4px;
+}
+#workspace-content .inventory-directory .inventory-directory-actions .inventory-directory-icon-action{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;
+  padding:0!important;gap:0!important;flex:0 0 36px!important;
+  border:1px solid transparent!important;border-radius:8px!important;
+  background:transparent!important;background-image:none!important;box-shadow:none!important;
+  color:var(--color-text-secondary)!important;text-decoration:none!important;
+  transition:background-color .15s ease,color .15s ease,border-color .15s ease;
+}
+#workspace-content .inventory-directory .inventory-directory-actions .inventory-directory-icon-action svg{
+  width:18px!important;height:18px!important;stroke-width:1.6!important;
+}
+#workspace-content .inventory-directory .inventory-directory-actions .inventory-directory-icon-action:hover,
+#workspace-content .inventory-directory .inventory-directory-actions .inventory-more summary:hover{
+  background:var(--color-surface-muted,#f4f4f4)!important;
+  color:var(--color-text-primary)!important;
+}
+#workspace-content .inventory-directory .inventory-directory-actions .inventory-directory-icon-action:focus-visible,
+#workspace-content .inventory-directory .inventory-directory-actions .inventory-more summary:focus-visible{
+  outline:2px solid var(--color-text-secondary)!important;outline-offset:2px!important;
+}
+#workspace-content .inventory-directory .inventory-directory-actions .inventory-more{
+  flex:0 0 auto!important;min-width:36px;
+}
+#workspace-content .inventory-directory .inventory-directory-actions .inventory-more summary{
+  display:grid!important;place-items:center!important;
+  width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;
+  padding:0!important;border:1px solid transparent!important;border-radius:8px!important;
+  background:transparent!important;box-shadow:none!important;color:var(--color-text-secondary)!important;
+  transition:background-color .15s ease,color .15s ease;
+}
+#workspace-content .inventory-directory .inventory-directory-actions .inventory-more summary svg{
+  width:18px!important;height:18px!important;stroke-width:1.6!important;
+}
+#workspace-content .inventory-directory .inventory-directory-actions .inventory-more[open] summary{
+  background:var(--color-surface-muted,#f4f4f4)!important;color:var(--color-text-primary)!important;
+}
+@media(max-width:650px){
+  #workspace-content .inventory-directory .inventory-directory-actions .inventory-directory-icon-action,
+  #workspace-content .inventory-directory .inventory-directory-actions .inventory-more summary{
+    width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+  }
+  #workspace-content .inventory-directory .inventory-directory-actions .inventory-directory-icon-action{flex-basis:44px!important}
+}
