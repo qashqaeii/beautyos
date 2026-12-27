@@ -3,17 +3,38 @@
 {% block extra_head %}<link rel="stylesheet" href="{% static 'css/luna-finance.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">{% endblock %}
 {% block workspace_header %}{% endblock %}
 {% block content %}
+<div x-data="{}">
 <header id="recurring-simple-header" data-bo-icon-style="line" style="background:#FFFFFF!important;background-image:none!important;">
   <div><h1>هزینه‌های دوره‌ای</h1><p>مدیریت سررسیدهای ماهانه شمسی</p></div>
+<button type="button" class="recurring-create-trigger" @click="$refs.recurringDialog.showModal()"><i data-lucide="plus" aria-hidden="true"></i>ثبت هزینه دوره‌ای</button>
 </header>
 <style>
 #recurring-simple-header{display:flex;align-items:center;justify-content:space-between;box-sizing:border-box;min-height:78px;padding:12px 16px;margin:0 0 8px;gap:8px;border:1px solid #e5e2df!important;border-radius:10px!important;background:#fff!important;background-image:none!important;box-shadow:none!important;}
 #recurring-simple-header::before,#recurring-simple-header::after{content:none!important;display:none!important;background:none!important;}
 #recurring-simple-header h1{font-size:19px!important;font-weight:700;color:#51443f!important;line-height:1.5;margin:0!important;}
 #recurring-simple-header p{font-size:12px!important;color:#756b66!important;line-height:1.5;margin:4px 0 0!important;}
+
+#recurring-simple-header .recurring-create-trigger{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 12px;border:0;border-radius:8px;background:#98766f;color:#fff;font-size:13px;font-weight:600;}
+#recurring-simple-header .recurring-create-trigger:hover{background:#896961;}
+#recurring-simple-header .recurring-create-trigger svg{width:16px;height:16px;stroke-width:1.6;stroke:currentColor;}
+#recurring-management{display:block!important;width:100%;min-width:0;}
+#recurring-management>.fin-panel{width:100%;box-sizing:border-box;min-width:0;}
+#recurring-create-dialog{position:fixed;inset:0;margin:auto;width:min(520px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;box-sizing:border-box;padding:0;border:1px solid #e5e2df;border-radius:10px;background:#fff;color:#51443f;box-shadow:0 16px 48px #0002;direction:rtl;}
+#recurring-create-dialog::backdrop{background:#0006;}
+#recurring-create-dialog .recurring-modal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;border-bottom:1px solid #e5e2df;}
+#recurring-create-dialog h2{font-size:16px;font-weight:700;margin:0;}
+#recurring-create-dialog p{font-size:12px;color:#756b66;margin:4px 0 0;}
+#recurring-create-dialog .fin-tools-form{padding:12px 16px;gap:8px;}
+#recurring-create-dialog .recurring-modal-actions{display:flex;gap:8px;justify-content:flex-end;padding-top:12px;border-top:1px solid #e5e2df;}
+#recurring-create-dialog .recurring-modal-actions button{min-height:38px;border-radius:8px;width:auto;}
 </style>
-<div class="fin-tools-grid">
-<section class="fin-panel"><header class="fin-panel-head"><h2>هزینه تکرارشونده جدید</h2><a href="{% url 'expenses:overview' %}">هزینه‌ها</a></header><form method="post" class="fin-tools-form"><input type="hidden" name="action" value="create">{% include "finance/partials/tool_form.html" %}<button class="btn-primary">ثبت یادآور ماهانه</button></form></section>
-<section class="fin-panel"><header class="fin-panel-head"><h2>سررسیدها</h2></header><p class="fin-muted">در زمان سررسید هزینه را تأیید کنید تا فقط یک بار به هزینه‌های سالن اضافه شود. تاریخ سررسید بعدی خودکار محاسبه می‌شود.</p>{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+<div id="recurring-management">
+
+<section class="fin-panel"><header class="fin-panel-head"><h2>سررسیدها</h2><a href="{% url 'expenses:overview' %}">هزینه‌ها</a></header><p class="fin-muted">در زمان سررسید هزینه را تأیید کنید تا فقط یک بار به هزینه‌های سالن اضافه شود. تاریخ سررسید بعدی خودکار محاسبه می‌شود.</p>{% if error %}<p role="alert">{{ error }}</p>{% endif %}
 {% for row in schedules %}<article class="fin-account-card"><strong>{{ row.title }}</strong><span>{{ row.amount_toman|fa_money }} تومان · {{ row.next_due|fa_jalali }}</span>{% if row.is_active %}<form method="post" class="flex flex-wrap gap-2">{% csrf_token %}<input type="hidden" name="schedule" value="{{ row.pk }}"><input type="hidden" name="due" value="{{ row.next_due|date:'Y-m-d' }}">{% if row.next_due <= today %}<button class="btn-primary" name="action" value="record">ثبت هزینه سررسید</button>{% endif %}<button class="btn-secondary" name="action" value="pause">توقف</button></form>{% else %}<small>متوقف‌شده</small>{% endif %}</article>{% empty %}<p class="fin-muted">یادآوری ثبت نشده است.</p>{% endfor %}</section>
+</div>
+<dialog x-ref="recurringDialog" id="recurring-create-dialog" aria-labelledby="recurring-dialog-title" data-bo-icon-style="line" @click.self="$refs.recurringDialog.close()" x-init="{% if form.errors %}$nextTick(() => $el.showModal()){% endif %}">
+<header class="recurring-modal-head"><div><h2 id="recurring-dialog-title">هزینه تکرارشونده جدید</h2><p>مشخصات یادآور ماهانه را وارد کنید.</p></div><button type="button" aria-label="بستن" class="btn-secondary" @click="$refs.recurringDialog.close()"><i data-lucide="x" aria-hidden="true"></i></button></header>
+<form method="post" class="fin-tools-form"><input type="hidden" name="action" value="create">{% include "finance/partials/tool_form.html" %}<footer class="recurring-modal-actions"><button type="submit" class="btn-primary">ثبت یادآور ماهانه</button><button type="button" class="btn-secondary" @click="$refs.recurringDialog.close()">انصراف</button></footer></form>
+</dialog>
 </div>{% endblock %}
