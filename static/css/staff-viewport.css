@@ -487,7 +487,7 @@ body.theme-app .maison-app .staff-neutral-minimal .editorial-directory-copy p {
 }
 body.theme-app .maison-app .staff-neutral-minimal .staff-board-kpis .suite-kpi {
   border:1px solid var(--staff-line);
-  background:var(--staff-paper) !important;
+  background:#fff !important;
   background-image:none !important;
   box-shadow:none !important;
   border-radius:12px;
