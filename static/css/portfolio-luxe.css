@@ -219,7 +219,31 @@
   color:var(--color-text-primary,#51443f)!important;
 }
 
-/* Standalone primary action after removing the portfolio page header. */
-.pf-luxe > .pf-page-action{display:flex;justify-content:flex-start;align-items:center;min-height:40px;margin:0;padding:0;background:transparent;border:0;box-shadow:none}
-.pf-luxe > .pf-page-action > .btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 14px;box-shadow:none}
-.pf-luxe > .pf-page-action > .btn-primary svg{width:16px;height:16px;stroke-width:1.6}
+/* Simple white portfolio header: no imagery, gradients, or decoration. */
+.pf-luxe > .pf-simple-header{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  box-sizing:border-box;min-height:78px;padding:12px 18px;
+  background:#fff;border:0;border-radius:10px;box-shadow:none;
+}
+.pf-luxe > .pf-simple-header .pf-simple-header__heading{
+  min-width:0;flex:1;text-align:right;
+}
+.pf-luxe > .pf-simple-header h1{
+  margin:0;font-size:19px;font-weight:700;line-height:1.5;
+  color:var(--color-text-primary,#51443f);
+}
+.pf-luxe > .pf-simple-header p{
+  margin:3px 0 0;font-size:12px;line-height:1.6;
+  color:var(--color-text-secondary,#79645b);
+}
+.pf-luxe > .pf-simple-header > .btn-primary{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  flex:0 0 auto;min-height:40px;padding:0 14px;box-shadow:none;
+}
+.pf-luxe > .pf-simple-header > .btn-primary svg{
+  width:16px;height:16px;stroke-width:1.6;
+}
+@media(max-width:550px){
+  .pf-luxe > .pf-simple-header{padding:12px;flex-wrap:wrap;gap:10px}
+  .pf-luxe > .pf-simple-header h1{font-size:17px}
+}
