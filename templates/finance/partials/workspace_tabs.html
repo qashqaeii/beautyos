@@ -5,6 +5,30 @@ body.theme-app .maison-app .finance-phase2-tabs[data-bo-icon-style="line"] .fina
  fill:none!important;background:none!important;filter:none!important;padding:0!important;
 }
 body.theme-app .maison-app .finance-phase2-tabs[data-bo-icon-style="line"] .finance-page__tab svg > * {opacity:1!important;visibility:visible!important;}
+/* Shared finance navigation: neutral segmented control. */
+body.theme-app .maison-app nav.finance-page__tabs.finance-phase2-tabs[data-bo-icon-style="line"] {
+ display:flex!important;align-items:center;gap:4px!important;padding:4px!important;
+ background:#f5f4f3!important;background-image:none!important;border:1px solid #e7e3e0!important;
+ border-radius:10px!important;box-shadow:none!important;overflow-x:auto;flex-wrap:nowrap!important;
+}
+body.theme-app .maison-app nav.finance-page__tabs.finance-phase2-tabs[data-bo-icon-style="line"] > a.finance-page__tab {
+ display:flex!important;align-items:center;justify-content:center;gap:7px!important;
+ flex:1 0 auto;min-height:38px!important;padding:7px 12px!important;white-space:nowrap;
+ background:transparent!important;background-image:none!important;color:var(--color-text-secondary,#75635b)!important;
+ border:1px solid transparent!important;border-radius:7px!important;box-shadow:none!important;font-weight:500!important;
+}
+body.theme-app .maison-app nav.finance-page__tabs.finance-phase2-tabs[data-bo-icon-style="line"] > a.finance-page__tab:hover {
+ background:#ebe8e5!important;color:var(--color-text-primary,#51443f)!important;
+}
+body.theme-app .maison-app nav.finance-page__tabs.finance-phase2-tabs[data-bo-icon-style="line"] > a.finance-page__tab:is(.is-active,[aria-current="page"]) {
+ background:#fff!important;color:var(--color-text-primary,#51443f)!important;
+ border-color:#e2dedb!important;box-shadow:none!important;font-weight:650!important;
+}
+body.theme-app .maison-app nav.finance-page__tabs.finance-phase2-tabs[data-bo-icon-style="line"] > a.finance-page__tab:focus-visible {
+ outline:2px solid var(--color-focus,#96766c);outline-offset:-2px;
+}
+body.theme-app .maison-app nav.finance-page__tabs.finance-phase2-tabs[data-bo-icon-style="line"] > a.finance-page__tab::before,
+body.theme-app .maison-app nav.finance-page__tabs.finance-phase2-tabs[data-bo-icon-style="line"] > a.finance-page__tab::after {content:none!important;}
 </style>
   <nav data-bo-icon-style="line" class="finance-page__tabs finance-phase2-tabs" aria-label="بخش‌های مالی">
     <a href="{% url 'finance:overview' %}?tab=income" class="finance-page__tab {% if tab == 'income' %}is-active{% endif %}" {% if tab == 'income' %}aria-current="page"{% endif %}><i data-lucide="layout-dashboard" aria-hidden="true"></i><span>نمای کلی</span></a>
