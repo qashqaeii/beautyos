@@ -103,5 +103,19 @@ def recurring_expenses(request):
             except (ValueError,ValidationError) as exc:
                 error=str(exc)
             else:return redirect("finance:recurring")
-    return render(request,"finance/recurring.html",{"form":form,"error":error,
-        "schedules":RecurringExpense.scoped(salon).order_by("next_due","pk"),"today":timezone.localdate()})
+    today = timezone.localdate()
+    jalali_today = jdatetime.date.fromgregorian(date=today)
+    month_start = jalali_today.replace(day=1).togregorian()
+    next_year = jalali_today.year + (jalali_today.month == 12)
+    next_month = jalali_today.month % 12 + 1
+    month_end = jdatetime.date(next_year, next_month, 1).togregorian()
+    schedules = list(RecurringExpense.scoped(salon).order_by("next_due", "pk"))
+    active = [row for row in schedules if row.is_active]
+    stats = {
+        "active": len(active),
+        "monthly_total": sum(row.amount_toman for row in active),
+        "due_this_month": sum(month_start <= row.next_due < month_end for row in active),
+        "overdue": sum(row.next_due < today for row in active),
+    }
+    return render(request, "finance/recurring.html", {"form": form, "error": error,
+        "schedules": schedules, "today": today, "recurring_stats": stats})
