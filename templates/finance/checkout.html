@@ -52,6 +52,17 @@
 #checkout-neutral-services svg{width:16px!important;height:16px!important;stroke-width:1.6!important;stroke:currentColor!important;fill:none!important;color:#756b66!important;background:none!important;filter:none!important;}
 #checkout-neutral-services .checkout-workspace__empty--table svg{width:24px!important;height:24px!important;}
 #checkout-neutral-services svg>*{opacity:1!important;visibility:visible!important;}
+
+#checkout-neutral-payment{display:grid!important;align-content:start;gap:8px!important;min-width:0;padding:12px!important;background:#fff!important;background-image:none!important;border:1px solid #e5e2df!important;border-radius:8px!important;box-shadow:none!important;}
+#checkout-neutral-payment h2{display:flex;align-items:center;gap:6px;font-size:14px!important;font-weight:600;color:#51443f!important;margin:0!important;}
+#checkout-neutral-payment h2 svg{width:16px!important;height:16px!important;stroke-width:1.6!important;stroke:currentColor!important;fill:none!important;color:#756b66!important;background:none!important;filter:none!important;}
+#checkout-neutral-payment h2 svg>*{opacity:1!important;visibility:visible!important;}
+#checkout-neutral-payment .checkout-workspace__payment-fields{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;min-width:0;background:none!important;border:0!important;padding:0!important;box-shadow:none!important;}
+#checkout-neutral-payment :is(.checkout-workspace__field,.checkout-workspace__voucher){display:flex!important;flex-direction:column;gap:4px!important;min-width:0;font-size:12px!important;font-weight:500;color:#51443f!important;background:none!important;border:0!important;padding:0!important;box-shadow:none!important;}
+#checkout-neutral-payment :is(input[type="text"],select){box-sizing:border-box;display:block;width:100%;min-width:0;height:40px!important;min-height:40px!important;padding:0 10px!important;border:1px solid #e5e2df!important;border-radius:8px!important;background:#fff!important;color:#51443f!important;font-size:13px!important;box-shadow:none!important;}
+#checkout-neutral-payment input[type="hidden"]{display:none!important;}
+#checkout-neutral-payment :is(input[type="text"],select):focus-visible{outline:2px solid #98766f;outline-offset:1px;}
+@media(max-width:380px){#checkout-neutral-payment .checkout-workspace__payment-fields{grid-template-columns:minmax(0,1fr)!important;}}
 </style>
   <div class="checkout-workspace__layout">
     <form method="post" class="checkout-workspace__paper checkout-workspace__invoice"
@@ -114,7 +125,7 @@
       </section>
       {% if form.errors %}<div class="checkout-workspace__form-errors" role="alert">{{ form.errors }}</div>{% endif %}
       <div class="checkout-workspace__settlement">
-        <section class="checkout-workspace__payment" aria-labelledby="checkout-payment-heading">
+        <section id="checkout-neutral-payment" class="checkout-workspace__payment" data-bo-icon-style="line" aria-labelledby="checkout-payment-heading">
           <h2 id="checkout-payment-heading"><i data-lucide="wallet" aria-hidden="true"></i>تسویه فاکتور</h2>
           {% if vouchers %}
           <label class="checkout-workspace__voucher"><span>اعتبار اختصاصی باشگاه مشتریان</span>
