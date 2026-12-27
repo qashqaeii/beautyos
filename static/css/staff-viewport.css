@@ -1049,3 +1049,36 @@ body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-board-
   background:var(--color-surface-muted,#f7f4f1)!important;
   color:var(--color-text-primary,#423936)!important;
 }
+
+
+/* Staff table: white surfaces and restrained neutral row actions. */
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-team-table,
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-team-table .maison-table,
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-team-table .maison-table thead,
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-team-table .maison-table thead tr,
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-team-table .maison-table tbody,
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-team-table .maison-table tbody tr,
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-team-table .maison-table :is(th,td){
+  background:#fff!important;
+  background-image:none!important;
+  box-shadow:none!important;
+}
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-team-table{
+  border:1px solid var(--color-border,#e8e2dc)!important;
+}
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-team-table .maison-table :is(th,td){
+  border-color:var(--color-border,#e8e2dc)!important;
+}
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-team-table .maison-table tbody tr:hover :is(td){
+  background:var(--color-surface-muted,#f7f4f1)!important;
+}
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-team-table .staff-team-card__profile-link{
+  background:#fff!important;
+  background-image:none!important;
+  color:var(--color-text-primary,#423936)!important;
+  border:1px solid var(--color-border,#e8e2dc)!important;
+  box-shadow:none!important;
+}
+body.theme-app .maison-app.management-suite .staff-neutral-minimal .staff-team-table .staff-team-card__profile-link:hover{
+  background:var(--color-surface-muted,#f7f4f1)!important;
+}
