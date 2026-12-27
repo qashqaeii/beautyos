@@ -77,6 +77,18 @@
 #checkout-neutral-paging>span{display:inline-flex;align-items:center;min-height:32px;font-size:12px!important;color:#756b66!important;background:none!important;border:0!important;padding:0 4px!important;white-space:nowrap;}
 #checkout-neutral-paging svg{width:16px!important;height:16px!important;stroke-width:1.6!important;stroke:currentColor!important;fill:none!important;color:#756b66!important;background:none!important;filter:none!important;}
 #checkout-neutral-paging svg>*{opacity:1!important;visibility:visible!important;}
+
+/* Customer selection only: shared 8px grid, natural panel heights. */
+.maison-app.beautyos-checkout-shell .checkout-workspace--search{gap:8px!important;}
+.maison-app.beautyos-checkout-shell .checkout-workspace--search .checkout-workspace__layout{display:grid!important;grid-template-columns:minmax(0,3fr) minmax(280px,1fr)!important;gap:8px!important;align-items:start!important;min-width:0;width:100%;}
+.maison-app.beautyos-checkout-shell .checkout-workspace--search .checkout-workspace__sidebar{display:flex!important;flex-direction:column;gap:8px!important;align-self:start!important;min-width:0;width:100%;margin:0!important;}
+.maison-app.beautyos-checkout-shell .checkout-workspace--search :is(.checkout-workspace__customers,.checkout-workspace__sidebar-card){box-sizing:border-box;width:100%;min-width:0;height:auto!important;min-height:0!important;max-height:none!important;align-self:start!important;margin:0!important;padding:12px!important;}
+.maison-app.beautyos-checkout-shell .checkout-workspace--search .checkout-workspace__customers{gap:8px!important;}
+.maison-app.beautyos-checkout-shell .checkout-workspace--search #checkout-neutral-today{gap:8px!important;}
+.maison-app.beautyos-checkout-shell .checkout-workspace--search .checkout-workspace__recent{gap:0!important;}
+@media(max-width:900px){
+.maison-app.beautyos-checkout-shell .checkout-workspace--search .checkout-workspace__layout{grid-template-columns:minmax(0,1fr)!important;}
+}
 </style>
   <form id="checkout-neutral-search" data-bo-icon-style="line" action="{% url 'finance:checkout_customers' %}" method="get" role="search">
     <label for="checkout-search" class="sr-only">نام یا شماره موبایل مشتری</label>
