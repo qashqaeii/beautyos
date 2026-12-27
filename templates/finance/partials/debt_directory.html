@@ -22,6 +22,23 @@
 #debt-neutral-filter .debt-search-submit svg {width:16px!important;height:16px!important;stroke-width:1.6!important;stroke:currentColor!important;fill:none!important;background:none!important;filter:none!important;}
 #debt-neutral-filter :is(input,select,button):focus-visible {outline:2px solid #a58b80;outline-offset:-2px;}
 @media(max-width:600px){#debt-neutral-filter .debt-neutral-search {flex-basis:100%;}#debt-neutral-filter select {flex:1 1 100%;}}
+
+#staff-claims-panel {background:#fff!important;border:1px solid #e5e2df!important;border-radius:10px!important;box-shadow:none!important;padding:12px!important;}
+#staff-claims-panel > .debt-panel-head {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 0 10px!important;border-bottom:1px solid #e5e2df!important;}
+#staff-claims-panel > .debt-panel-head h2 {display:flex;align-items:center;gap:6px;font-size:14px!important;color:#51443f!important;margin:0;}
+#staff-claims-panel > .debt-panel-head small {font-size:12px!important;color:#756b66!important;}
+#staff-claims-panel > .debt-panel-head svg {width:18px!important;height:18px!important;stroke-width:1.6!important;stroke:currentColor!important;fill:none!important;color:#756b66!important;background:none!important;filter:none!important;}
+#staff-claims-panel > .debt-scroll > .debt-entry {padding:10px 0!important;border-bottom:1px solid #e5e2df!important;}
+#staff-claims-panel .staff-claim-row {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;min-height:44px;}
+#staff-claims-panel .staff-claim-person {display:grid;gap:4px;flex:1 1 140px;min-width:0;}
+#staff-claims-panel .staff-claim-person a {font-size:13px;font-weight:600;color:#51443f;text-decoration:none;}
+#staff-claims-panel .staff-claim-person small {font-size:11px!important;line-height:1.6;color:#756b66!important;}
+#staff-claims-panel .staff-claim-settlement {display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;}
+#staff-claims-panel .staff-claim-amount {display:inline-flex;align-items:baseline;gap:4px;font-size:14px;font-weight:700;color:#51443f;white-space:nowrap;}
+#staff-claims-panel .staff-claim-amount small {font-size:10px;font-weight:400;color:#756b66;}
+#staff-claims-panel .staff-claim-action {display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:34px;padding:0 9px;border:1px solid #e5e2df!important;border-radius:8px;background:#fff!important;color:#51443f!important;font-size:11px;font-weight:600;box-shadow:none!important;text-decoration:none;cursor:pointer;}
+#staff-claims-panel .staff-claim-action:hover {background:#f0eeec!important;}
+#staff-claims-panel .staff-claim-action:focus-visible {outline:2px solid #a58b80;outline-offset:2px;}
 </style>
 <div id="debt-neutral-kpis" data-bo-icon-style="line">
 {% if dashboard.solo_finance %}<article class="debt-metric"><div class="debt-kpi-content"><p><i data-lucide="hand-coins" aria-hidden="true"></i>مطالبات مشتریان</p><strong><bdi>{{ dashboard.receivable_total|fa_money }}</bdi><small>تومان</small></strong><span>{{ dashboard.receivable_count|fa_num }} خدمت دارای مانده</span></div></article>{% else %}<article class="debt-metric debt-metric--payable"><div class="debt-kpi-content"><p><i data-lucide="wallet" aria-hidden="true"></i>مطالبات متخصصان</p><strong><bdi>{{ staff_claim_total|fa_money }}</bdi><small>تومان</small></strong><span>{{ staff_claim_count|fa_num }} متخصص دارای مانده</span></div></article>{% endif %}
@@ -39,9 +56,9 @@
 </div><nav class="flex flex-wrap items-center justify-center gap-2 p-2" aria-label="صفحه‌بندی مطالبات">{% if receivable_page.has_previous %}<a class="btn-secondary" href="?tab=debts&amp;q={{ debt_q|urlencode }}&amp;state={{ debt_state|urlencode }}&amp;receivable_page={{ receivable_page.previous_page_number|unlocalize }}">قبلی</a>{% endif %}<small>{{ receivable_page.number|fa_num }} از {{ receivable_page.paginator.num_pages|fa_num }}</small>{% if receivable_page.has_next %}<a class="btn-secondary" href="?tab=debts&amp;q={{ debt_q|urlencode }}&amp;state={{ debt_state|urlencode }}&amp;receivable_page={{ receivable_page.next_page_number|unlocalize }}">بعدی</a>{% endif %}</nav></section>
 {% endif %}
 {% if not dashboard.solo_finance or staff_claim_count %}
-<section class="debt-panel"><header class="debt-panel-head"><h2><i data-lucide="wallet" aria-hidden="true"></i>مطالبات متخصصان</h2><small>{{ staff_claim_rows|length|fa_num }} متخصص</small></header><div class="debt-scroll">
+<section id="staff-claims-panel" class="debt-panel" data-bo-icon-style="line"><header class="debt-panel-head"><h2><i data-lucide="wallet" aria-hidden="true"></i>مطالبات متخصصان</h2><small>{{ staff_claim_rows|length|fa_num }} متخصص</small></header><div class="debt-scroll">
 {% for row in staff_claim_rows %}
-<article class="debt-entry"><div class="debt-receivable-row"><div><a href="{% url 'staff:detail' row.staff_id %}">{{ row.name }}</a><small>پورسانت: {{ row.commission|fa_money }} · حقوق: {{ row.salary|fa_money }} تومان</small></div><div><bdi>{{ row.amount|fa_money }} تومان</bdi>{% if can_settle_commission and row.commission %}<button class="btn-secondary debt-action" type="button" onclick="document.getElementById('staff-claim-{{ row.staff_id }}').showModal()">تسویه پورسانت</button>{% endif %}{% if row.salary and can_settle_commission %}<a class="btn-secondary debt-action" href="{% url 'finance:staff_finance' %}">تسویه حقوق</a>{% endif %}</div></div></article>
+<article class="debt-entry"><div class="staff-claim-row"><div class="staff-claim-person"><a href="{% url 'staff:detail' row.staff_id %}">{{ row.name }}</a><small>پورسانت: {{ row.commission|fa_money }} · حقوق: {{ row.salary|fa_money }} تومان</small></div><div class="staff-claim-settlement"><span class="staff-claim-amount"><bdi>{{ row.amount|fa_money }}</bdi><small>تومان</small></span>{% if can_settle_commission and row.commission %}<button class="staff-claim-action" type="button" onclick="document.getElementById('staff-claim-{{ row.staff_id }}').showModal()">تسویه پورسانت</button>{% endif %}{% if row.salary and can_settle_commission %}<a class="staff-claim-action" href="{% url 'finance:staff_finance' %}">تسویه حقوق</a>{% endif %}</div></div></article>
 {% if can_settle_commission and row.commission %}{% include "finance/partials/debt_payment_dialog.html" with dialog_kind="staff-claim" target_id=row.staff_id person=row.name balance=row.commission action="settle_staff" %}{% endif %}
 {% empty %}<div class="debt-empty"><i data-lucide="users-round" aria-hidden="true"></i><strong>مطالبه‌ای از متخصصان در این فهرست وجود ندارد</strong><p>مانده پورسانت و حقوق ثبت‌شده متخصصان اینجا نمایش داده می‌شود.</p></div>{% endfor %}
 </div></section>
