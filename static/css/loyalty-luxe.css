@@ -1595,3 +1595,94 @@ html body .maison-app .club-luxe .club-feature-nav > a span{
     grid-template-columns:repeat(2,minmax(0,1fr))!important;
   }
 }
+
+/* Unified dashboard surface: reserve outlined containers for the two main data panels. */
+html body .maison-app .club-luxe{
+  gap:14px!important;
+}
+html body .maison-app .club-luxe .club-workspace{
+  gap:14px!important;
+}
+html body .maison-app .club-luxe .club-hero{
+  border:0!important;
+  border-bottom:1px solid #eae5e1!important;
+  border-radius:0!important;
+  background:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+}
+html body .maison-app .club-luxe .club-feature-nav{
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  padding:0!important;
+}
+html body .maison-app .club-luxe .club-kpis{
+  gap:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+html body .maison-app .club-luxe .club-kpis > .loyalty-stat,
+html body .maison-app .club-luxe .club-kpis > .loyalty-stat:first-child{
+  border:0!important;
+  border-radius:0!important;
+  border-inline-end:1px solid #eae5e1!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+html body .maison-app .club-luxe .club-kpis > .loyalty-stat:last-child{
+  border-inline-end:0!important;
+}
+html body .maison-app .club-luxe .club-tiers{
+  border:0!important;
+  border-radius:0!important;
+  padding:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+html body .maison-app .club-luxe .loyalty-tier-grid{
+  gap:0!important;
+}
+html body .maison-app .club-luxe .loyalty-tier-grid > .loyalty-tier-chip,
+html body .maison-app .club-luxe .loyalty-tier-grid > .loyalty-tier-chip[class*="--"]{
+  border:0!important;
+  border-radius:0!important;
+  border-inline-end:1px solid #eae5e1!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+html body .maison-app .club-luxe .loyalty-tier-grid > .loyalty-tier-chip:last-child{
+  border-inline-end:0!important;
+}
+html body .maison-app .club-luxe :is(.loyalty-members-panel,.loyalty-activity-panel){
+  border:1px solid #eae5e1!important;
+  border-radius:10px!important;
+  background:#fff!important;
+  box-shadow:none!important;
+}
+html body .maison-app .club-luxe .club-section-head{
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+@media(max-width:1050px){
+  html body .maison-app .club-luxe .club-kpis > .loyalty-stat:nth-child(2){
+    border-inline-end:0!important;
+  }
+  html body .maison-app .club-luxe .loyalty-tier-grid > .loyalty-tier-chip:nth-child(2){
+    border-inline-end:0!important;
+  }
+}
+@media(max-width:480px){
+  html body .maison-app .club-luxe .loyalty-tier-grid > .loyalty-tier-chip{
+    border-inline-end:0!important;
+    border-bottom:1px solid #eae5e1!important;
+  }
+  html body .maison-app .club-luxe .loyalty-tier-grid > .loyalty-tier-chip:last-child{
+    border-bottom:0!important;
+  }
+}
