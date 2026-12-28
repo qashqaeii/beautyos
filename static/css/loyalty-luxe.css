@@ -1686,3 +1686,69 @@ html body .maison-app .club-luxe .club-section-head{
     border-bottom:0!important;
   }
 }
+
+/* Recent activity: accessible native disclosure, collapsed by default. */
+html body .maison-app .club-luxe .loyalty-activity-panel{
+  min-height:0!important;
+  height:auto!important;
+  align-self:start!important;
+  padding:0!important;
+  overflow:hidden!important;
+}
+html body .maison-app .club-luxe .loyalty-activity-disclosure{
+  display:block;
+  width:100%;
+}
+html body .maison-app .club-luxe .loyalty-activity-disclosure__toggle{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-height:48px;
+  padding:10px 14px;
+  cursor:pointer;
+  list-style:none;
+  user-select:none;
+  color:#403a37;
+}
+html body .maison-app .club-luxe .loyalty-activity-disclosure__toggle::-webkit-details-marker{
+  display:none;
+}
+html body .maison-app .club-luxe .loyalty-activity-disclosure__toggle::marker{
+  content:"";
+}
+html body .maison-app .club-luxe .loyalty-activity-disclosure__toggle:hover{
+  background:#faf8f6;
+}
+html body .maison-app .club-luxe .loyalty-activity-disclosure__toggle:focus-visible{
+  outline:2px solid #b79b98;
+  outline-offset:-3px;
+}
+html body .maison-app .club-luxe .loyalty-activity-disclosure__toggle .loyalty-panel__heading{
+  display:inline-flex!important;
+  align-items:center!important;
+  gap:7px!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  font-size:13px!important;
+  font-weight:650!important;
+}
+html body .maison-app .club-luxe .loyalty-activity-disclosure__chevron{
+  width:16px;
+  height:16px;
+  flex:0 0 16px;
+  transition:transform .18s ease;
+}
+html body .maison-app .club-luxe .loyalty-activity-disclosure[open] .loyalty-activity-disclosure__chevron{
+  transform:rotate(180deg);
+}
+html body .maison-app .club-luxe .loyalty-activity-disclosure__content{
+  padding:0 14px 12px;
+  border-top:1px solid #eeeae7;
+}
+@media(prefers-reduced-motion:reduce){
+  html body .maison-app .club-luxe .loyalty-activity-disclosure__chevron{
+    transition:none;
+  }
+}
