@@ -69,6 +69,16 @@
   .maison-app .club-referrals-reset { display:inline-flex; align-items:center; gap:4px; color:#756B66; font-size:12px; }
   .maison-app .club-referrals-filters :is(button,a):focus-visible,.maison-app .club-referrals-search:focus-within { outline:2px solid #B79B98; outline-offset:2px; }
   @media(max-width:650px) { .maison-app .club-referrals-search { max-width:none; flex-basis:100%; } .maison-app .club-referrals-segments { flex:1 1 auto; } .maison-app .club-referrals-segments button { flex:1; } }
+  .maison-app .club-referrals-panel { padding:16px!important; }
+  .maison-app .club-referrals-panel .fin-panel-head { margin:0 0 12px; gap:12px; }
+  .maison-app .club-referrals-panel .fin-panel-head h2 { font-size:14px!important; font-weight:700; line-height:1.6; color:#403A37; }
+  .maison-app .club-referrals-panel .fin-muted { font-size:12px!important; line-height:1.7; color:#756B66; margin:0; }
+  .maison-app .club-referrals-table th { font-size:12px; font-weight:600; padding:12px 16px; }
+  .maison-app .club-referrals-table td { padding:12px 16px; font-size:12px; line-height:1.6; }
+  .maison-app .club-referrals-table td:nth-child(-n+2):not([colspan]) { font-size:13px; font-weight:600; color:#403A37; }
+  .maison-app .club-referrals-table td:last-child bdi { font-size:13px; font-weight:600; }
+  .maison-app .club-referrals-panel .club-referral-status { font-size:11px; }
+  @media(max-width:650px) { .maison-app .club-referrals-panel { padding:12px!important; } .maison-app .club-referrals-table :is(th,td) { padding:12px; } }
 </style>
 {% endblock %}
 {% block content %}
@@ -76,7 +86,7 @@
 <div class="club-referrals-body" data-bo-icon-style="line">{{ block.super }}</div>
 {% endblock %}
 
-{% block club_content %}<div class="space-y-3"><section class="fin-panel"><header class="fin-panel-head"><h2><i data-lucide="users-round" aria-hidden="true"></i>معرفی‌های اخیر</h2></header><p class="fin-muted">پاداش معرفی پس از اولین مراجعه انجام‌شده مشتری جدید ثبت می‌شود.</p><form method="get" action="{% url 'loyalty:referrals' %}" class="club-referrals-filters" role="search" aria-label="جستجو و فیلتر معرفی‌ها">
+{% block club_content %}<div class="space-y-3"><section class="fin-panel club-referrals-panel"><header class="fin-panel-head"><h2><i data-lucide="users-round" aria-hidden="true"></i>معرفی‌های اخیر</h2></header><p class="fin-muted">پاداش معرفی پس از اولین مراجعه انجام‌شده مشتری جدید ثبت می‌شود.</p><form method="get" action="{% url 'loyalty:referrals' %}" class="club-referrals-filters" role="search" aria-label="جستجو و فیلتر معرفی‌ها">
 <div class="club-referrals-search"><i data-lucide="search" aria-hidden="true"></i><input type="search" name="q" value="{{ referral_query }}" maxlength="150" placeholder="جستجوی نام مشتری..." aria-label="نام معرف یا مشتری معرفی‌شده"><button type="submit" name="status" value="{{ referral_status|default:'all' }}">جستجو</button></div>
 <div class="club-referrals-segments" role="group" aria-label="وضعیت معرفی">
 <button type="submit" name="status" value="all" aria-pressed="{% if referral_status == 'all' %}true{% else %}false{% endif %}">همه</button>
