@@ -666,3 +666,32 @@ html body .cr-directory .cr-dir-pagination > a:focus-visible{
   html body .cr-directory{gap:12px!important}
   html body .cr-directory .cr-results{gap:12px!important}
 }
+
+/* Rule editor: consistent 16px monochrome line icons, no decorative glyphs. */
+html body dialog.bo-commission-rule .cr-heading > svg,
+html body dialog.bo-commission-rule .cr-kind-options label > svg{
+  display:inline-block!important;
+  flex:0 0 16px!important;
+  width:16px!important;
+  height:16px!important;
+  min-width:16px!important;
+  min-height:16px!important;
+  fill:none!important;
+  stroke:#756b66!important;
+  stroke-width:1.6!important;
+  color:#756b66!important;
+  vertical-align:middle;
+  background:none!important;
+  box-shadow:none!important;
+}
+html body dialog.bo-commission-rule .cr-heading > svg{
+  width:18px!important;
+  height:18px!important;
+  flex-basis:18px!important;
+}
+html body dialog.bo-commission-rule .cr-heading::before,
+html body dialog.bo-commission-rule .cr-heading::after,
+html body dialog.bo-commission-rule .cr-kind-options label::before,
+html body dialog.bo-commission-rule .cr-kind-options label::after{
+  content:none!important;
+}
