@@ -1158,3 +1158,121 @@ html body .maison-app .club-luxe .club-kpis .loyalty-stat small{
     font-size:11px!important;
   }
 }
+
+/* Membership tiers: balanced icon / tier details / member count composition. */
+html body .maison-app .club-luxe .loyalty-tier-grid{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:10px!important;
+  align-items:stretch!important;
+}
+html body .maison-app .club-luxe .loyalty-tier-grid > .loyalty-tier-chip,
+html body .maison-app .club-luxe .loyalty-tier-grid > .loyalty-tier-chip[class*="--"]{
+  display:grid!important;
+  grid-template-columns:20px minmax(0,1fr) auto!important;
+  align-items:center!important;
+  column-gap:10px!important;
+  box-sizing:border-box!important;
+  height:80px!important;
+  min-height:80px!important;
+  padding:12px 14px!important;
+  background:#fff!important;
+  background-image:none!important;
+  border:1px solid #eae5e1!important;
+  border-radius:10px!important;
+  box-shadow:none!important;
+  color:#403a37!important;
+}
+html body .maison-app .club-luxe .loyalty-tier-grid .club-tier-icon{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:20px!important;
+  height:20px!important;
+  min-width:20px!important;
+  min-height:20px!important;
+  padding:0!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  filter:none!important;
+}
+html body .maison-app .club-luxe .loyalty-tier-grid .club-tier-icon svg.club-line-icon{
+  display:block!important;
+  width:16px!important;
+  height:16px!important;
+  min-width:16px!important;
+  min-height:16px!important;
+  flex:0 0 16px!important;
+  stroke:#756b66!important;
+  stroke-width:1.6!important;
+  fill:none!important;
+}
+html body .maison-app .club-luxe .loyalty-tier-grid .loyalty-tier-chip > div{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:center!important;
+  gap:4px!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
+  text-align:start!important;
+}
+html body .maison-app .club-luxe .loyalty-tier-grid .loyalty-tier-chip__label{
+  display:block!important;
+  margin:0!important;
+  color:#403a37!important;
+  font-size:13px!important;
+  font-weight:650!important;
+  line-height:1.3!important;
+}
+html body .maison-app .club-luxe .loyalty-tier-grid .loyalty-tier-chip__min{
+  display:block!important;
+  margin:0!important;
+  color:#817975!important;
+  font-size:11px!important;
+  font-weight:400!important;
+  line-height:1.35!important;
+}
+html body .maison-app .club-luxe .loyalty-tier-grid .loyalty-tier-chip__count{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:3px!important;
+  justify-self:end!important;
+  min-width:34px!important;
+  margin:0!important;
+  padding:0!important;
+  text-align:center!important;
+  white-space:nowrap!important;
+}
+html body .maison-app .club-luxe .loyalty-tier-grid .loyalty-tier-chip__count::before{
+  content:none!important;
+  display:none!important;
+}
+html body .maison-app .club-luxe .loyalty-tier-grid .loyalty-tier-chip__count b{
+  font-size:20px!important;
+  font-weight:750!important;
+  line-height:1.1!important;
+  color:#403a37!important;
+}
+html body .maison-app .club-luxe .loyalty-tier-grid .loyalty-tier-chip__count small{
+  font-size:10px!important;
+  line-height:1.2!important;
+  color:#817975!important;
+}
+@media(max-width:1050px){
+  html body .maison-app .club-luxe .loyalty-tier-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+}
+@media(max-width:480px){
+  html body .maison-app .club-luxe .loyalty-tier-grid{
+    grid-template-columns:1fr!important;
+  }
+}
