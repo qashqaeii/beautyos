@@ -145,3 +145,54 @@ html body .maison-app .club-luxe .club-toolbar__actions svg{
   html body .maison-app .club-luxe .club-hero-actions{width:100%}
   html body .maison-app .club-luxe .club-toolbar__actions{flex-wrap:wrap}
 }
+
+/* Unified Neutral Minimal Lucide iconography across loyalty overview. */
+html body .maison-app .club-luxe :is(
+  .club-feature-nav,.club-kpis,.club-tiers,.loyalty-members-panel,
+  .loyalty-activity-panel,.club-hero
+) :is(svg,[data-lucide]){
+  width:16px!important;
+  height:16px!important;
+  min-width:16px;
+  min-height:16px;
+  stroke:#756b66!important;
+  stroke-width:1.6!important;
+  color:#756b66!important;
+  fill:none!important;
+  filter:none!important;
+  box-shadow:none!important;
+}
+html body .maison-app .club-luxe .club-kpi-icon,
+html body .maison-app .club-luxe .club-tier-icon{
+  display:inline-flex!important;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 28px!important;
+  width:28px!important;
+  height:28px!important;
+  min-width:28px!important;
+  min-height:28px!important;
+  background:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  filter:none!important;
+}
+html body .maison-app .club-luxe .club-kpi-icon svg,
+html body .maison-app .club-luxe .club-tier-icon svg{
+  width:18px!important;
+  height:18px!important;
+  stroke:#756b66!important;
+  stroke-width:1.6!important;
+  color:#756b66!important;
+  fill:none!important;
+}
+html body .maison-app .club-luxe .club-tier-icon img{
+  display:none!important;
+}
+html body .maison-app .club-luxe .club-feature-nav a.club-current svg,
+html body .maison-app .club-luxe .club-feature-nav a.club-current [data-lucide]{
+  stroke:#756b66!important;
+  color:#756b66!important;
+}
