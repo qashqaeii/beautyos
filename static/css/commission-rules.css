@@ -394,3 +394,119 @@ html body .cr-directory .cr-dir-card footer > :is(button,a) svg{
   stroke-width:1.6!important;
   color:currentColor!important;
 }
+
+/* Neutral Minimal: balanced 40px filter toolbar for rules directory. */
+html body .cr-directory .cr-dir-filter{
+  display:flex!important;
+  align-items:center!important;
+  flex-wrap:wrap;
+  gap:8px!important;
+  padding:8px!important;
+  margin:0!important;
+  background:#fff!important;
+  border:1px solid #eae5e1!important;
+  border-radius:10px;
+  box-shadow:none!important;
+}
+html body .cr-directory .cr-dir-filter .cr-search{
+  display:flex;
+  align-items:center;
+  flex:2 1 230px;
+  min-width:180px;
+  height:40px!important;
+  min-height:40px!important;
+  box-sizing:border-box;
+  border:1px solid #eae5e1!important;
+  border-radius:8px;
+  background:#fff!important;
+  box-shadow:none!important;
+}
+html body .cr-directory .cr-dir-filter .cr-search input{
+  flex:1 1 auto;
+  min-width:0;
+  height:38px!important;
+  min-height:38px!important;
+  padding-block:0!important;
+  font-size:12px;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+html body .cr-directory .cr-dir-filter select.input-field,
+html body .cr-directory .cr-dir-filter select[name="staff"]{
+  flex:1 1 130px!important;
+  width:auto!important;
+  min-width:125px!important;
+  max-width:220px;
+  height:40px!important;
+  min-height:40px!important;
+  padding-block:0!important;
+  border:1px solid #eae5e1!important;
+  border-radius:8px!important;
+  background-color:#fff!important;
+  color:#403a37!important;
+  box-shadow:none!important;
+  font-size:12px!important;
+  font-weight:500!important;
+}
+html body .cr-directory .cr-dir-filter .cr-clear-filter{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 auto;
+  width:auto!important;
+  height:40px!important;
+  min-height:40px!important;
+  padding:0 12px!important;
+  border:1px solid #eae5e1!important;
+  border-radius:8px;
+  background:#fff!important;
+  color:#756b66!important;
+  box-shadow:none!important;
+  font-size:12px;
+  white-space:nowrap;
+}
+html body .cr-directory .cr-dir-filter .cr-view-switch{
+  display:inline-flex;
+  align-items:center;
+  flex:0 0 auto;
+  gap:3px!important;
+  padding:3px;
+  height:40px;
+  box-sizing:border-box;
+  background:#f5f2f0;
+  border:1px solid #eae5e1;
+  border-radius:8px;
+}
+html body .cr-directory .cr-dir-filter .cr-view-switch a{
+  display:grid!important;
+  place-items:center;
+  flex:0 0 32px!important;
+  width:32px!important;
+  min-width:32px!important;
+  height:32px!important;
+  min-height:32px!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:6px;
+  background:transparent!important;
+  color:#756b66!important;
+  box-shadow:none!important;
+}
+html body .cr-directory .cr-dir-filter .cr-view-switch a[aria-current]{
+  background:#fff!important;
+  color:#403a37!important;
+  box-shadow:0 0 0 1px #eae5e1!important;
+}
+html body .cr-directory .cr-dir-filter :is(.cr-search,.cr-view-switch,.cr-clear-filter) svg{
+  width:16px!important;
+  height:16px!important;
+  stroke-width:1.6!important;
+  color:currentColor!important;
+}
+@media(max-width:650px){
+  html body .cr-directory .cr-dir-filter{gap:8px!important}
+  html body .cr-directory .cr-dir-filter .cr-search{flex:1 1 100%;min-width:0}
+  html body .cr-directory .cr-dir-filter select.input-field,
+  html body .cr-directory .cr-dir-filter select[name="staff"]{flex:1 1 calc(50% - 4px)!important;min-width:0!important;max-width:none}
+}
