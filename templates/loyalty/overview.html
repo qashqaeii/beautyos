@@ -7,7 +7,7 @@
 {% block page_title %}{% endblock %}
 {% block page_subtitle %}{% endblock %}
 {% block mobile_header %}{% endblock %}
-{% block extra_head %}{% include "loyalty/partials/assets.html" %}<link rel="stylesheet" href="{% static 'css/loyalty-luxe.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-plain-hero2">{% endblock %}
+{% block extra_head %}{% include "loyalty/partials/assets.html" %}<link rel="stylesheet" href="{% static 'css/loyalty-luxe.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-line-icons1">{% endblock %}
 {% block content %}
 <div class="loyalty-page club-dashboard club-luxe">
   <header class="club-hero club-hero--plain" style="background:#fff!important;background-image:none!important;box-shadow:none!important;">
@@ -35,7 +35,7 @@
       <header class="club-section-head"><h2><i data-lucide="layers" aria-hidden="true"></i>سطوح عضویت</h2><span>براساس موجودی امتیاز{% if not policy.enabled %} · توقف امتیازدهی خودکار، امتیازهای قبلی معتبرند{% endif %}</span></header>
       <div class="loyalty-tier-grid">
       {% for row in tier_rows %}
-      <article class="loyalty-tier-chip loyalty-tier-chip--{{ row.key }}"><span class="club-tier-icon"><img src="{% static 'icons/loyalty-tiers/' %}{{ row.key }}.svg" alt="" width="32" height="32"></span><div><span class="loyalty-tier-chip__label">{{ row.label }}</span><span class="loyalty-tier-chip__min">از {{ row.min_points|fa_num }} امتیاز</span></div><span class="loyalty-tier-chip__count tabular-nums"><b>{{ row.count|fa_num }}</b><small>عضو</small></span></article>
+      <article class="loyalty-tier-chip loyalty-tier-chip--{{ row.key }}"><span class="club-tier-icon">{% if row.key == "platinum" %}<i data-lucide="gem" aria-hidden="true"></i>{% elif row.key == "gold" %}<i data-lucide="crown" aria-hidden="true"></i>{% elif row.key == "silver" %}<i data-lucide="star" aria-hidden="true"></i>{% else %}<i data-lucide="heart" aria-hidden="true"></i>{% endif %}</span><div><span class="loyalty-tier-chip__label">{{ row.label }}</span><span class="loyalty-tier-chip__min">از {{ row.min_points|fa_num }} امتیاز</span></div><span class="loyalty-tier-chip__count tabular-nums"><b>{{ row.count|fa_num }}</b><small>عضو</small></span></article>
       {% endfor %}
       </div>
     </section>
