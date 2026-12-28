@@ -7,7 +7,7 @@
 {% block page_title %}{% endblock %}
 {% block page_subtitle %}{% endblock %}
 {% block mobile_header %}{% endblock %}
-{% block extra_head %}{% include "loyalty/partials/assets.html" %}<link rel="stylesheet" href="{% static 'css/loyalty-luxe.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-line-icons1">{% endblock %}
+{% block extra_head %}{% include "loyalty/partials/assets.html" %}<link rel="stylesheet" href="{% static 'css/loyalty-luxe.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-activity-simple1">{% endblock %}
 {% block content %}
 <div class="loyalty-page club-dashboard club-luxe">
   <header class="club-hero club-hero--plain" style="background:#fff!important;background-image:none!important;box-shadow:none!important;">
@@ -124,7 +124,7 @@
       {% for row in recent_rows %}
       {% with tx=row.tx %}
       <li class="loyalty-activity-list__item">
-        <div class="loyalty-activity-row"><span class="club-timeline-icon {% if row.signed_points < 0 %}is-debit{% endif %}" aria-hidden="true">{% if row.signed_points < 0 %}−{% else %}+{% endif %}</span>
+        <div class="loyalty-activity-row">
           <div class="loyalty-activity-row__copy">
             <a href="{% url 'customers:detail' pk=tx.account.customer_id %}" class="loyalty-activity-row__name">{{ tx.account.customer.full_name }}</a>
             <p class="loyalty-activity-row__meta">
