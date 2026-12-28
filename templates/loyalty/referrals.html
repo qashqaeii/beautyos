@@ -79,6 +79,30 @@
   .maison-app .club-referrals-table td:last-child bdi { font-size:13px; font-weight:600; }
   .maison-app .club-referrals-panel .club-referral-status { font-size:11px; }
   @media(max-width:650px) { .maison-app .club-referrals-panel { padding:12px!important; } .maison-app .club-referrals-table :is(th,td) { padding:12px; } }
+  .maison-app dialog#club-referral[open] {
+    position:fixed!important; inset:0!important; margin:auto!important; transform:none!important;
+    align-self:center!important; justify-self:center!important; height:fit-content!important;
+    width:440px!important; max-width:calc(100vw - 32px)!important; max-height:calc(100dvh - 32px)!important;
+    overflow-y:auto; box-sizing:border-box; padding:0!important; direction:rtl;
+    background:#fff!important; border:1px solid #EAE5E1!important; border-radius:12px!important; color:#403A37;
+  }
+  .maison-app #club-referral::backdrop { background:rgba(48,41,39,.35); }
+  .maison-app #club-referral .club-dialog__form { margin:0; gap:0; }
+  .maison-app #club-referral .club-dialog__header { padding:16px; gap:12px; background:#fff!important; border-bottom:1px solid #EAE5E1; }
+  .maison-app #club-referral .club-dialog__header h2 { font-size:16px; font-weight:700; color:#403A37; }
+  .maison-app #club-referral .club-dialog__icon { background:none!important; border:0!important; box-shadow:none!important; }
+  .maison-app #club-referral .club-dialog__close { width:32px; height:32px; border:1px solid #EAE5E1; border-radius:8px; background:#fff!important; }
+  .maison-app #club-referral .club-dialog__body { display:grid; gap:12px; padding:16px; background:#fff!important; }
+  .maison-app #club-referral .club-form-help { margin:0; padding:10px 12px; background:#FAF8F6; border:1px solid #EAE5E1; border-radius:8px; font-size:12px; color:#756B66; line-height:1.7; }
+  .maison-app #club-referral .club-form-field { display:grid; gap:6px; min-width:0; }
+  .maison-app #club-referral .club-form-field label { font-size:12px; font-weight:600; color:#403A37; }
+  .maison-app #club-referral .club-form-field :is(select,input:not([type=hidden])) { box-sizing:border-box; width:100%; min-height:38px; border:1px solid #EAE5E1; border-radius:8px; background-color:#fff; color:#403A37; font-size:13px; padding-inline:12px; }
+  .maison-app #club-referral .club-form-field :is(select,input):focus-visible { outline:2px solid #B79B98; outline-offset:1px; }
+  .maison-app #club-referral .club-dialog__footer { display:flex; justify-content:flex-end; gap:8px; padding:12px 16px; background:#fff!important; border-top:1px solid #EAE5E1; }
+  .maison-app #club-referral .club-dialog__footer :is(.btn-primary,.btn-secondary) { min-height:38px!important; height:38px!important; padding:0 14px!important; border-radius:8px!important; font-size:12px!important; box-shadow:none!important; }
+  .maison-app #club-referral .club-dialog__footer .btn-primary { background:#B79B98!important; color:#302927!important; border:1px solid #B79B98!important; }
+  .maison-app #club-referral .club-dialog__footer .btn-secondary { background:#fff!important; color:#403A37!important; border:1px solid #EAE5E1!important; }
+  .maison-app #club-referral svg.lucide { width:16px!important; height:16px!important; stroke:#756B66!important; stroke-width:1.6!important; fill:none!important; }
 </style>
 {% endblock %}
 {% block content %}
