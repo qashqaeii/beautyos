@@ -76,6 +76,36 @@
   .maison-app .club-voucher-reset { font-size:12px; color:#756B66; text-decoration:underline; }
   .maison-app .club-voucher-filters :is(button,a):focus-visible { outline:2px solid #756B66; outline-offset:2px; }
   @media(max-width:650px) { .maison-app .club-voucher-search { max-width:none; flex-basis:100%; } .maison-app .club-voucher-segments { flex:1 1 100%; } }
+  /* Keep the list unframed; each record has its own quiet surface. */
+  .maison-app .club-vouchers-body .fin-panel.club-vouchers-panel {
+    background:transparent!important; border:0!important; box-shadow:none!important;
+    padding:0!important; border-radius:0!important; min-width:0;
+  }
+  .maison-app .club-vouchers-body .club-vouchers-table-wrap {
+    border:0; border-radius:0; background:transparent; margin-top:4px;
+  }
+  .maison-app .club-vouchers-body .club-vouchers-table {
+    border-collapse:separate; border-spacing:0 8px; background:transparent;
+  }
+  .maison-app .club-vouchers-body .club-vouchers-table th {
+    background:transparent; border:0; padding-block:4px;
+  }
+  .maison-app .club-vouchers-body .club-vouchers-table tbody td {
+    height:64px; padding-block:10px; background:#FFFFFF;
+    border-top:1px solid #EAE5E1; border-bottom:1px solid #EAE5E1;
+    border-inline:0;
+  }
+  .maison-app .club-vouchers-body .club-vouchers-table tbody td:first-child {
+    border-inline-start:1px solid #EAE5E1;
+    border-start-start-radius:10px; border-end-start-radius:10px;
+  }
+  .maison-app .club-vouchers-body .club-vouchers-table tbody td:last-child {
+    border-inline-end:1px solid #EAE5E1;
+    border-start-end-radius:10px; border-end-end-radius:10px;
+  }
+  .maison-app .club-vouchers-body .club-vouchers-table tbody td[colspan="6"] {
+    border:1px solid #EAE5E1; border-radius:10px;
+  }
 </style>
 {% endblock %}
 {% block content %}
@@ -83,7 +113,7 @@
 <div class="club-vouchers-body">{{ block.super }}</div>
 {% endblock %}
 
-{% block club_content %}<div class="space-y-3"><section class="fin-panel"><header class="fin-panel-head"><h2><i data-lucide="ticket-percent" aria-hidden="true"></i>اعتبارهای اخیر</h2><button class="btn-primary" type="button" data-club-open="club-voucher"><i data-lucide="plus" aria-hidden="true"></i>صدور اعتبار</button></header><p class="fin-muted">تخفیف شخصی یک‌بارمصرف، قابل استفاده در صندوق خدمات.</p><form method="get" action="{% url 'loyalty:vouchers' %}" class="club-voucher-filters" role="search" aria-label="جستجو و فیلتر اعتبارها" data-bo-icon-style="line">
+{% block club_content %}<div class="space-y-3"><section class="fin-panel club-vouchers-panel"><header class="fin-panel-head"><h2><i data-lucide="ticket-percent" aria-hidden="true"></i>اعتبارهای اخیر</h2><button class="btn-primary" type="button" data-club-open="club-voucher"><i data-lucide="plus" aria-hidden="true"></i>صدور اعتبار</button></header><p class="fin-muted">تخفیف شخصی یک‌بارمصرف، قابل استفاده در صندوق خدمات.</p><form method="get" action="{% url 'loyalty:vouchers' %}" class="club-voucher-filters" role="search" aria-label="جستجو و فیلتر اعتبارها" data-bo-icon-style="line">
   <div class="club-voucher-search">
     <label class="club-voucher-search-field"><i data-lucide="search" aria-hidden="true"></i><input type="search" name="q" value="{{ voucher_query }}" maxlength="150" placeholder="نام مشتری یا عنوان اعتبار" aria-label="نام مشتری یا عنوان اعتبار"></label>
     <button type="submit" name="status" value="{{ voucher_status }}" class="club-voucher-search-submit">جستجو</button>
