@@ -1,4 +1,28 @@
 {% extends "loyalty/base.html" %}{% load static format_tags l10n %}
 {% block page_title %}تخفیف اختصاصی{% endblock %}{% block page_subtitle %}اعتبار شخصی مشتری، متصل به صندوق{% endblock %}
 
+{% block title %}تخفیف اختصاصی{% endblock %}
+{% block workspace_header %}{% endblock %}
+{% block mobile_header %}{% endblock %}
+{% block final_visual_overrides %}
+{{ block.super }}
+<style>
+  .maison-app .club-vouchers-header {
+    box-sizing:border-box; display:flex; align-items:center; width:100%;
+    max-width:100rem; min-height:72px; margin:0 auto 12px; padding:12px 16px;
+    direction:rtl; background:#FFFFFF!important; background-image:none!important;
+    box-shadow:none!important; border:1px solid #EAE5E1; border-radius:12px;
+  }
+  .maison-app .club-vouchers-header::before,
+  .maison-app .club-vouchers-header::after { content:none!important; display:none!important; }
+  .maison-app .club-vouchers-header h1 { margin:0; color:#403A37; font-size:18px; font-weight:700; line-height:1.5; }
+  .maison-app .club-vouchers-header p { margin:2px 0 0; color:#756B66; font-size:12px; line-height:1.6; }
+  @media(max-width:650px) { .maison-app .club-vouchers-header { padding:12px; } }
+</style>
+{% endblock %}
+{% block content %}
+<header class="club-vouchers-header"><div><h1>تخفیف اختصاصی</h1><p>اعتبار شخصی مشتری، متصل به صندوق</p></div></header>
+{{ block.super }}
+{% endblock %}
+
 {% block club_content %}<div class="space-y-3"><section class="fin-panel"><header class="fin-panel-head"><h2><i data-lucide="ticket-percent" aria-hidden="true"></i>اعتبارهای اخیر</h2><button class="btn-primary" type="button" data-club-open="club-voucher"><i data-lucide="plus" aria-hidden="true"></i>صدور اعتبار</button></header><p class="fin-muted">تخفیف شخصی یک‌بارمصرف، قابل استفاده در صندوق خدمات.</p><div class="club-record-grid">{% for row in rows %}<div class="fin-account-card"><strong>{{ row.title }}</strong><span>{{ row.customer.full_name }} · {{ row.amount_toman|fa_money }} تومان</span><small>تا {{ row.expires_on|fa_jalali }}</small>{% if row.invoice %}<a href="{% url 'finance:invoice_detail' row.invoice_id %}">مصرف‌شده · فاکتور</a>{% elif not row.is_active %}<small>غیرفعال</small>{% elif row.expires_on < today %}<small>منقضی</small>{% else %}<form method="post">{% csrf_token %}<input type="hidden" name="pk" value="{{ row.pk|unlocalize }}"><button class="btn-secondary" name="action" value="pause">غیرفعال‌سازی</button></form>{% endif %}</div>{% empty %}<p class="fin-muted">اعتباری صادر نشده است.</p>{% endfor %}</div></section>{% include "loyalty/partials/form_dialog.html" with form=form dialog_id="club-voucher" heading="صدور تخفیف اختصاصی" glyph="ticket-percent" action="create" description="اعتبار مبلغ ثابت، غیرقابل انتقال و قابل استفاده در یک فاکتور خدمات است." submit="صدور اعتبار" %}</div>{% endblock %}
