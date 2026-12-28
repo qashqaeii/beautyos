@@ -140,6 +140,45 @@
     .maison-app .club-reward-row__points { grid-column: 2; grid-row: 1; }
     .maison-app .club-reward-row__actions { grid-column: 1 / -1; }
   }
+  /* Rewards page actions: one primary entry point, neutral outlined secondary actions. */
+  .maison-app :is(.club-rewards-header,.club-rewards-body) :is(button.btn-primary,button.btn-secondary) {
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    padding: 0 12px !important;
+    border: 1px solid #DCD5D0 !important;
+    border-radius: 8px !important;
+    background: #FFFFFF !important;
+    color: #756B66 !important;
+    box-shadow: none !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+  }
+  .maison-app :is(.club-rewards-header,.club-rewards-body) :is(button.btn-primary,button.btn-secondary):hover:not(:disabled) {
+    background: #FAF8F6 !important;
+    border-color: #B79B98 !important;
+  }
+  .maison-app .club-rewards-header button[data-club-open="club-reward"] {
+    background: #B79B98 !important;
+    border-color: #B79B98 !important;
+    color: #302927 !important;
+  }
+  .maison-app .club-rewards-header button[data-club-open="club-reward"]:hover:not(:disabled) {
+    background: #AD908D !important;
+    border-color: #AD908D !important;
+  }
+  .maison-app :is(.club-rewards-header,.club-rewards-body) :is(button.btn-primary,button.btn-secondary):focus-visible {
+    outline: 2px solid #756B66 !important;
+    outline-offset: 2px;
+  }
+  .maison-app :is(.club-rewards-header,.club-rewards-body) :is(button.btn-primary,button.btn-secondary):disabled {
+    opacity: .5;
+    cursor: not-allowed;
+  }
 </style>
 {% endblock %}
 
