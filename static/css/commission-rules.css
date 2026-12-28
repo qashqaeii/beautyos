@@ -591,3 +591,78 @@ html body .cr-directory .cr-dir-card .cr-rule-status.is-active{
 html body .cr-directory .cr-dir-card .cr-rule-status.is-active::before{
   background:#6b9977;
 }
+
+/* Final vertical rhythm and compact, accessible pagination. */
+html body .cr-directory{
+  gap:14px!important;
+}
+html body .cr-directory .cr-results{
+  display:grid;
+  gap:12px!important;
+  margin:0!important;
+  padding:0!important;
+}
+html body .cr-directory .cr-dir-header,
+html body .cr-directory .cr-dir-filter,
+html body .cr-directory .cr-results,
+html body .cr-directory .cr-dir-grid,
+html body .cr-directory .cr-dir-table-wrap{
+  margin-block:0!important;
+}
+html body .cr-directory .cr-dir-pagination{
+  display:flex!important;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:8px!important;
+  padding:4px 0!important;
+  margin:0!important;
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:#817975;
+  font-size:11px!important;
+  line-height:1.4;
+}
+html body .cr-directory .cr-dir-pagination > span{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:32px;
+  padding:0 8px;
+  color:#817975!important;
+  font-size:11px;
+  white-space:nowrap;
+}
+html body .cr-directory .cr-dir-pagination > a{
+  display:inline-flex!important;
+  align-items:center;
+  justify-content:center;
+  box-sizing:border-box;
+  min-width:54px;
+  height:32px!important;
+  min-height:32px!important;
+  padding:0 12px!important;
+  border:1px solid #eae5e1!important;
+  border-radius:7px!important;
+  background:#fff!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  color:#756b66!important;
+  font-size:11px!important;
+  font-weight:500;
+  text-decoration:none!important;
+  transition:background-color .15s ease,border-color .15s ease;
+}
+html body .cr-directory .cr-dir-pagination > a:hover{
+  background:#f8f5f3!important;
+  border-color:#d9cbc7!important;
+}
+html body .cr-directory .cr-dir-pagination > a:focus-visible{
+  outline:2px solid #b79b98;
+  outline-offset:2px;
+}
+@media(max-width:550px){
+  html body .cr-directory{gap:12px!important}
+  html body .cr-directory .cr-results{gap:12px!important}
+}
