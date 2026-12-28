@@ -73,18 +73,35 @@
     .maison-app .club-rewards-header .club-toolbar__actions { width: 100%; }
     .maison-app .club-rewards-header .club-toolbar__actions button { flex: 1; }
   }
+  /* Opt out of decorative artwork for this page, including breadcrumb and dialogs. */
+  .maison-app :is(.club-rewards-header,.club-rewards-body) svg.lucide {
+    width: 16px !important;
+    height: 16px !important;
+    min-width: 16px !important;
+    flex: none;
+    color: #756B66 !important;
+    stroke: #756B66 !important;
+    stroke-width: 1.6 !important;
+    fill: none !important;
+    background: none !important;
+    mask: none !important;
+  }
+  .maison-app .club-rewards-body .club-dialog__icon {
+    background: transparent !important;
+    box-shadow: none !important;
+  }
 </style>
 {% endblock %}
 
 {% block content %}
-<header class="club-rewards-header">
+<header class="club-rewards-header" data-bo-icon-style="line">
   <div class="club-rewards-header__copy">
     <h1>جوایز باشگاه</h1>
     <p>تعریف پاداش، مصرف امتیاز و تحویل هدیه</p>
   </div>
   <div class="club-toolbar__actions"><button class="btn-secondary" type="button" data-club-open="club-redeem"><i data-lucide="gift" aria-hidden="true"></i>مصرف امتیاز</button><button class="btn-primary" type="button" data-club-open="club-reward"><i data-lucide="plus" aria-hidden="true"></i>پاداش جدید</button></div>
 </header>
-{{ block.super }}
+<div class="club-rewards-body" data-bo-icon-style="line">{{ block.super }}</div>
 {% endblock %}
 
 {% block club_content %}<div class="space-y-3">
