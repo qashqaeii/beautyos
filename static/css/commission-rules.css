@@ -286,3 +286,56 @@ html body .cr-directory .cr-dir-card footer :is(a,button){
   box-shadow:none!important;
   background-image:none!important;
 }
+
+/* Neutral Minimal: hierarchy for specialist share, quiet salon share. */
+html body .cr-directory .cr-dir-card .cr-share-pair{
+  align-items:center;
+  gap:10px;
+}
+html body .cr-directory .cr-dir-card .cr-share-pair div{
+  min-width:0;
+  gap:2px;
+}
+html body .cr-directory .cr-dir-card .cr-share-pair div small{
+  color:#817975!important;
+  font-size:10px;
+  font-weight:400;
+}
+html body .cr-directory .cr-dir-card .cr-share-pair div:first-child strong{
+  color:#403a37!important;
+  font-size:21px!important;
+  font-weight:750!important;
+  line-height:1.3;
+  font-variant-numeric:tabular-nums;
+}
+html body .cr-directory .cr-dir-card .cr-share-pair div+div strong{
+  color:#817975!important;
+  font-size:16px!important;
+  font-weight:550!important;
+  line-height:1.4;
+  font-variant-numeric:tabular-nums;
+}
+html body .cr-directory .cr-dir-card .cr-share-pair div+div{
+  border-inline-start:1px solid #eeeae7!important;
+}
+html body .cr-directory .cr-dir-card .cr-rule-bar{
+  height:3px!important;
+  margin:2px 0!important;
+  background:#eae5e1!important;
+  border:0!important;
+  border-radius:999px;
+  box-shadow:none!important;
+  overflow:hidden;
+}
+html body .cr-directory .cr-dir-card .cr-rule-bar span{
+  display:block;
+  height:100%;
+  background:#b79b98!important;
+  border-radius:999px;
+  box-shadow:none!important;
+}
+html body .cr-directory .cr-dir-card .cr-rule-amount strong{
+  color:#403a37!important;
+  font-size:21px!important;
+  font-weight:700;
+}
