@@ -263,3 +263,76 @@ body.theme-app .maison-app .commission-directory .members-table tbody tr:last-ch
   body.theme-app .maison-app .commission-directory .members-directory-panel{padding:12px}
   body.theme-app .maison-app .commission-directory .commission-filter{padding:10px 0}
 }
+
+/* Neutral Minimal: compact segmented navigation for commission views. */
+body.theme-app .maison-app .commission-directory .commission-tab-controls{
+  display:inline-flex;
+  flex:0 1 auto;
+  width:max-content;
+  max-width:100%;
+  align-items:center;
+  justify-content:flex-start;
+  gap:3px;
+  padding:4px!important;
+  margin:0 0 12px;
+  background:#f5f2f0!important;
+  border:1px solid #eae5e1!important;
+  border-radius:10px;
+  box-shadow:none!important;
+}
+body.theme-app .maison-app .commission-directory .commission-tab-controls a{
+  display:inline-flex;
+  flex:0 0 auto;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-height:34px;
+  padding:7px 11px;
+  border:1px solid transparent;
+  border-radius:7px;
+  background:transparent!important;
+  color:#817975;
+  font-size:12px;
+  font-weight:500;
+  line-height:1.4;
+  white-space:nowrap;
+  box-shadow:none!important;
+  transition:background-color .15s ease,color .15s ease;
+}
+body.theme-app .maison-app .commission-directory .commission-tab-controls a[aria-current="page"]{
+  background:#fff!important;
+  border-color:#eae5e1;
+  color:#403a37;
+  font-weight:600;
+  box-shadow:none!important;
+}
+body.theme-app .maison-app .commission-directory .commission-tab-controls a:hover:not([aria-current="page"]){
+  background:#ebe6e3!important;
+  color:#403a37;
+}
+body.theme-app .maison-app .commission-directory .commission-tab-controls a:focus-visible{
+  outline:2px solid #b79b98;
+  outline-offset:2px;
+}
+body.theme-app .maison-app .commission-directory .commission-tab-controls a svg{
+  width:16px!important;
+  height:16px!important;
+  flex:none;
+  stroke-width:1.6!important;
+  color:currentColor!important;
+}
+@media(max-width:650px){
+  body.theme-app .maison-app .commission-directory .commission-tab-controls{
+    display:flex;
+    width:100%;
+    box-sizing:border-box;
+    gap:2px;
+  }
+  body.theme-app .maison-app .commission-directory .commission-tab-controls a{
+    flex:1 1 0;
+    min-width:0;
+    padding:7px 5px;
+    font-size:11px;
+    gap:4px;
+  }
+}
