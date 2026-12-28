@@ -7,7 +7,7 @@
 {% block page_title %}{% endblock %}
 {% block page_subtitle %}{% endblock %}
 {% block mobile_header %}{% endblock %}
-{% block extra_head %}{% include "loyalty/partials/assets.html" %}<link rel="stylesheet" href="{% static 'css/loyalty-luxe.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-activity-simple1">{% endblock %}
+{% block extra_head %}{% include "loyalty/partials/assets.html" %}<link rel="stylesheet" href="{% static 'css/loyalty-luxe.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-all-line-icons2">{% endblock %}
 {% block content %}
 <div class="loyalty-page club-dashboard club-luxe">
   <header class="club-hero club-hero--plain" style="background:#fff!important;background-image:none!important;box-shadow:none!important;">
@@ -47,7 +47,7 @@
         {% if search_q %}
         <span class="loyalty-members-panel__filtered">· نتیجه جستجو</span>
         {% endif %}
-      </h2><a class="club-export btn-secondary" href="?{{ filter_query }}&amp;export=csv" aria-label="خروجی اکسل" title="خروجی اکسل (CSV)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>خروجی</span></a></div>
+      </h2><a class="club-export btn-secondary" href="?{{ filter_query }}&amp;export=csv" aria-label="خروجی اکسل" title="خروجی اکسل (CSV)"><i data-lucide="download" aria-hidden="true"></i><span>خروجی</span></a></div>
       <form method="get" class="loyalty-search-form" role="search">
         <label class="sr-only" for="loyalty-search-q">جستجوی مشتری</label>
         <input
