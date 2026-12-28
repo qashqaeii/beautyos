@@ -100,6 +100,58 @@
   vertical-align:middle;
   margin-inline-end:6px;
 }
+/* Compact membership records: full-width horizontal rows with aligned columns. */
+.maison-app.club-memberships-shell .club-subpage .fin-account-grid {
+  display:flex!important;
+  flex-direction:column!important;
+  gap:8px!important;
+  width:100%;
+}
+.maison-app.club-memberships-shell .club-subpage .fin-account-grid > .fin-account-card {
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  min-height:80px;
+  padding:12px 16px!important;
+  display:grid!important;
+  grid-template-columns:minmax(150px,1.3fr) minmax(160px,1.5fr) minmax(110px,1fr) minmax(145px,1fr);
+  align-items:center;
+  gap:8px 16px!important;
+  text-align:right;
+}
+.maison-app.club-memberships-shell .fin-account-card > :is(strong,span,small) {
+  min-width:0;
+  margin:0!important;
+  overflow-wrap:anywhere;
+}
+.maison-app.club-memberships-shell .fin-account-card > strong {
+  font-size:14px!important;
+  font-weight:600;
+}
+.maison-app.club-memberships-shell .fin-account-card > span {
+  font-size:12px!important;
+}
+.maison-app.club-memberships-shell .fin-account-card > small {
+  font-size:11px!important;
+  line-height:1.6;
+}
+.maison-app.club-memberships-shell .fin-account-card > form {
+  grid-column:1/-1;
+  justify-self:start;
+  margin:0;
+}
+@media(max-width:850px) {
+  .maison-app.club-memberships-shell .club-subpage .fin-account-grid > .fin-account-card {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    min-height:80px;
+  }
+}
+@media(max-width:480px) {
+  .maison-app.club-memberships-shell .club-subpage .fin-account-grid > .fin-account-card {
+    padding:12px!important;
+    gap:6px 10px!important;
+  }
+}
 </style>
 {% endblock %}
 
