@@ -49,6 +49,16 @@
   .maison-app .club-referrals-table td:last-child bdi { font-weight:600; font-variant-numeric:tabular-nums; }
   .maison-app .club-referrals-table .club-referrals-empty { text-align:center; color:#756B66; }
   .maison-app .club-referrals-table-wrap:focus-visible { outline:2px solid #756B66; outline-offset:2px; }
+  .maison-app .club-referral-status {
+    display:inline-flex; align-items:center; gap:6px; max-width:100%; box-sizing:border-box;
+    padding:4px 8px; border-radius:6px; background:#F1EFED; color:#756B66;
+    font-size:11px; font-weight:500; line-height:1.5;
+  }
+  .maison-app .club-referral-status__dot { width:6px; height:6px; border-radius:50%; flex:0 0 6px; background:#948B85; }
+  .maison-app .club-referral-status--awarded { background:#F0F5F0; color:#49634D; }
+  .maison-app .club-referral-status--awarded .club-referral-status__dot { background:#64846A; }
+  .maison-app .club-referral-status--pending { background:#F6F1E8; color:#80683F; }
+  .maison-app .club-referral-status--pending .club-referral-status__dot { background:#AD956C; }
 </style>
 {% endblock %}
 {% block content %}
@@ -61,6 +71,6 @@
 <thead><tr><th scope="col">معرف</th><th scope="col">مشتری معرفی‌شده</th><th scope="col">وضعیت</th><th scope="col">امتیاز پاداش</th></tr></thead>
 <tbody>
 {% for row in rows %}
-<tr><td>{{ row.referrer.full_name }}</td><td>{{ row.referred.full_name }}</td><td>{{ row.get_status_display }}</td><td><bdi>{{ row.points_snapshot|fa_num }} امتیاز</bdi></td></tr>
+<tr><td>{{ row.referrer.full_name }}</td><td>{{ row.referred.full_name }}</td><td><span class="club-referral-status{% if row.status == 'awarded' %} club-referral-status--awarded{% elif row.status == 'pending' %} club-referral-status--pending{% endif %}"><span class="club-referral-status__dot" aria-hidden="true"></span>{{ row.get_status_display }}</span></td><td><bdi>{{ row.points_snapshot|fa_num }} امتیاز</bdi></td></tr>
 {% empty %}<tr><td colspan="4" class="club-referrals-empty">معرفی ثبت نشده است.</td></tr>{% endfor %}
 </tbody></table></div></section>{% include "loyalty/partials/form_dialog.html" with form=form dialog_id="club-referral" heading="ثبت معرفی دوستان" glyph="users-round" compact=True description="معرف باید حداقل یک مراجعه انجام‌شده داشته باشد؛ معرفی پیش از اولین مراجعه مشتری جدید ثبت می‌شود." submit="ثبت معرفی" %}</div>{% endblock %}
