@@ -106,6 +106,24 @@
   .maison-app .club-vouchers-body .club-vouchers-table tbody td[colspan="6"] {
     border:1px solid #EAE5E1; border-radius:10px;
   }
+  /* Voucher list typography: compact, consistent and readable. */
+  .maison-app .club-vouchers-body .club-vouchers-panel .fin-panel-head { gap:12px; margin-bottom:4px; }
+  .maison-app .club-vouchers-body .club-vouchers-panel .fin-panel-head h2 { font-size:14px!important; font-weight:700; line-height:1.6; margin:0; }
+  .maison-app .club-vouchers-body .club-vouchers-panel > .fin-muted { font-size:12px; line-height:1.7; margin:0; }
+  .maison-app .club-vouchers-body .club-vouchers-table :is(th,td) { padding-inline:12px; line-height:1.6; }
+  .maison-app .club-vouchers-body .club-vouchers-table th { font-size:12px; font-weight:500; }
+  .maison-app .club-vouchers-body .club-vouchers-table tbody td { padding-block:12px; }
+  .maison-app .club-vouchers-body .club-vouchers-table tbody td:nth-child(1),
+  .maison-app .club-vouchers-body .club-vouchers-table tbody td:nth-child(1) strong,
+  .maison-app .club-vouchers-body .club-vouchers-table tbody td:nth-child(2) { font-size:13px!important; font-weight:600; color:#403A37; }
+  .maison-app .club-vouchers-body .club-vouchers-table tbody td:nth-child(3),
+  .maison-app .club-vouchers-body .club-vouchers-table tbody td:nth-child(3) bdi { font-size:14px!important; font-weight:600; color:#403A37; }
+  .maison-app .club-vouchers-body .club-vouchers-table tbody td:nth-child(4) { font-size:12px; font-weight:400; color:#756B66; }
+  .maison-app .club-vouchers-body .club-vouchers-table .club-voucher-status,
+  .maison-app .club-vouchers-body .club-vouchers-table .btn-secondary,
+  .maison-app .club-vouchers-body .club-vouchers-table .club-voucher-invoice { font-size:11px; }
+  .maison-app .club-vouchers-body .club-voucher-filters { gap:12px; margin-top:12px; }
+  @media(min-width:1100px) { .maison-app .club-vouchers-body .club-vouchers-table :is(th,td) { padding-inline:16px; } }
 </style>
 {% endblock %}
 {% block content %}
