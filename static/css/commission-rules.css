@@ -551,3 +551,43 @@ html body .cr-directory .cr-dir-card .cr-rule-scope svg{
   color:#756b66!important;
   stroke-width:1.6!important;
 }
+
+/* Subtle active/inactive status: tiny dot, quiet surface, compact label. */
+html body .cr-directory .cr-dir-card .cr-rule-status{
+  display:inline-flex!important;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 auto;
+  gap:5px!important;
+  min-height:21px!important;
+  height:21px!important;
+  padding:2px 7px!important;
+  border:1px solid #e9e7e4!important;
+  border-radius:999px!important;
+  background:#f7f7f6!important;
+  background-image:none!important;
+  color:#817975!important;
+  font-size:10px!important;
+  font-weight:500!important;
+  line-height:1.2!important;
+  box-shadow:none!important;
+  white-space:nowrap;
+}
+html body .cr-directory .cr-dir-card .cr-rule-status::before{
+  content:"";
+  display:block;
+  flex:0 0 6px;
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:#a6a6a3;
+  box-shadow:none;
+}
+html body .cr-directory .cr-dir-card .cr-rule-status.is-active{
+  border-color:#e3ede5!important;
+  background:#f4f8f4!important;
+  color:#52705b!important;
+}
+html body .cr-directory .cr-dir-card .cr-rule-status.is-active::before{
+  background:#6b9977;
+}
