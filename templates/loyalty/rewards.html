@@ -285,6 +285,20 @@
     .maison-app .club-rewards-body .club-recent-requests,
     .maison-app .club-rewards-catalog .club-reward-row { padding: 12px !important; }
   }
+  /* Center both native reward dialogs in the viewport, not the workspace. */
+  .maison-app dialog#club-reward[open],
+  .maison-app dialog#club-redeem[open] {
+    position: fixed !important;
+    inset: 0 !important;
+    margin: auto !important;
+    transform: none !important;
+    align-self: center !important;
+    justify-self: center !important;
+    height: fit-content !important;
+    max-height: calc(100dvh - 32px) !important;
+    max-width: calc(100vw - 32px) !important;
+    overflow-y: auto;
+  }
 </style>
 {% endblock %}
 
