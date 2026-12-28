@@ -26,11 +26,22 @@
   .maison-app .club-referrals-body .club-dialog__icon {
     background:transparent!important; box-shadow:none!important;
   }
+  .maison-app .club-referrals-header { justify-content:space-between; flex-wrap:wrap; gap:12px; }
+  .maison-app .club-referrals-header button[data-club-open="club-referral"] {
+    display:inline-flex!important; align-items:center; justify-content:center; gap:6px;
+    box-sizing:border-box; height:38px!important; min-height:38px!important;
+    padding:0 12px!important; border:1px solid #B79B98!important;
+    border-radius:8px!important; background:#B79B98!important; color:#302927!important;
+    font-size:12px!important; font-weight:600; box-shadow:none!important; white-space:nowrap;
+  }
+  .maison-app .club-referrals-header button[data-club-open="club-referral"]:hover { background:#AD908D!important; }
+  .maison-app .club-referrals-header button[data-club-open="club-referral"]:focus-visible { outline:2px solid #756B66; outline-offset:2px; }
+  @media(max-width:480px) { .maison-app .club-referrals-header button[data-club-open="club-referral"] { width:100%; } }
 </style>
 {% endblock %}
 {% block content %}
-<header class="club-referrals-header" data-bo-icon-style="line"><div><h1>معرفی دوستان</h1><p>جذب مشتری با پاداش معرفی</p></div></header>
+<header class="club-referrals-header" data-bo-icon-style="line"><div><h1>معرفی دوستان</h1><p>جذب مشتری با پاداش معرفی</p></div><button class="btn-primary" type="button" data-club-open="club-referral"><i data-lucide="plus" aria-hidden="true"></i>ثبت معرفی</button></header>
 <div class="club-referrals-body" data-bo-icon-style="line">{{ block.super }}</div>
 {% endblock %}
 
-{% block club_content %}<div class="space-y-3"><section class="fin-panel"><header class="fin-panel-head"><h2><i data-lucide="users-round" aria-hidden="true"></i>معرفی‌های اخیر</h2><button class="btn-primary" type="button" data-club-open="club-referral"><i data-lucide="plus" aria-hidden="true"></i>ثبت معرفی</button></header><p class="fin-muted">پاداش معرفی پس از اولین مراجعه انجام‌شده مشتری جدید ثبت می‌شود.</p>{% for row in rows %}<div class="fin-line"><span>{{ row.referrer.full_name }} ← {{ row.referred.full_name }}<small>{{ row.get_status_display }}</small></span><bdi>{{ row.points_snapshot|fa_num }} امتیاز</bdi></div>{% empty %}<p class="fin-muted">معرفی ثبت نشده است.</p>{% endfor %}</section>{% include "loyalty/partials/form_dialog.html" with form=form dialog_id="club-referral" heading="ثبت معرفی دوستان" glyph="users-round" compact=True description="معرف باید حداقل یک مراجعه انجام‌شده داشته باشد؛ معرفی پیش از اولین مراجعه مشتری جدید ثبت می‌شود." submit="ثبت معرفی" %}</div>{% endblock %}
+{% block club_content %}<div class="space-y-3"><section class="fin-panel"><header class="fin-panel-head"><h2><i data-lucide="users-round" aria-hidden="true"></i>معرفی‌های اخیر</h2></header><p class="fin-muted">پاداش معرفی پس از اولین مراجعه انجام‌شده مشتری جدید ثبت می‌شود.</p>{% for row in rows %}<div class="fin-line"><span>{{ row.referrer.full_name }} ← {{ row.referred.full_name }}<small>{{ row.get_status_display }}</small></span><bdi>{{ row.points_snapshot|fa_num }} امتیاز</bdi></div>{% empty %}<p class="fin-muted">معرفی ثبت نشده است.</p>{% endfor %}</section>{% include "loyalty/partials/form_dialog.html" with form=form dialog_id="club-referral" heading="ثبت معرفی دوستان" glyph="users-round" compact=True description="معرف باید حداقل یک مراجعه انجام‌شده داشته باشد؛ معرفی پیش از اولین مراجعه مشتری جدید ثبت می‌شود." submit="ثبت معرفی" %}</div>{% endblock %}
