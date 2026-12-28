@@ -1,6 +1,37 @@
 {% extends "loyalty/base.html" %}{% load static format_tags l10n %}
 {% block page_title %}تولد مشتریان{% endblock %}{% block page_subtitle %}هدیه وفاداری در ماه تولد شمسی{% endblock %}
 
+{% block title %}تولد مشتریان{% endblock %}
+{% block workspace_header %}{% endblock %}
+{% block mobile_header %}{% endblock %}
+{% block final_visual_overrides %}
+{{ block.super }}
+<style>
+  .maison-app .club-birthdays-header {
+    box-sizing: border-box; display: flex; align-items: center;
+    width: 100%; max-width: 100rem; min-height: 72px;
+    margin: 0 auto 12px; padding: 12px 16px; direction: rtl;
+    background: #FFFFFF !important; background-image: none !important;
+    box-shadow: none !important; border: 1px solid #EAE5E1; border-radius: 12px;
+  }
+  .maison-app .club-birthdays-header::before,
+  .maison-app .club-birthdays-header::after { content: none !important; display: none !important; }
+  .maison-app .club-birthdays-header h1 {
+    margin: 0; color: #403A37; font-size: 18px; font-weight: 700; line-height: 1.5;
+  }
+  .maison-app .club-birthdays-header p {
+    margin: 2px 0 0; color: #756B66; font-size: 12px; line-height: 1.6;
+  }
+  @media(max-width: 650px) { .maison-app .club-birthdays-header { padding: 12px; } }
+</style>
+{% endblock %}
+{% block content %}
+<header class="club-birthdays-header">
+  <div><h1>تولد مشتریان</h1><p>هدیه وفاداری در ماه تولد شمسی</p></div>
+</header>
+{{ block.super }}
+{% endblock %}
+
 {% block club_content %}<div class="space-y-3"><section class="fin-panel"><header class="fin-panel-head"><h2><i data-lucide="cake" aria-hidden="true"></i>تولدهای این ماه</h2><a href="{% url 'loyalty:program' %}">تنظیم هدیه تولد</a></header>
 {% if policy.birthday_points %}<p class="fin-muted">هدیه تولد {{ policy.birthday_points|fa_num }} امتیاز؛ هر سال فقط یک‌بار برای هر مشتری با تأیید مدیر.</p>{% else %}<p class="fin-muted">هدیه تولد غیرفعال است. برای فعال‌سازی به تنظیمات باشگاه بروید.</p>{% endif %}
 {% if messages %}{% for message in messages %}<p role="status" class="fin-muted">{{ message }}</p>{% endfor %}{% endif %}
