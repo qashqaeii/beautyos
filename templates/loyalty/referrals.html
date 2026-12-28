@@ -37,6 +37,18 @@
   .maison-app .club-referrals-header button[data-club-open="club-referral"]:hover { background:#AD908D!important; }
   .maison-app .club-referrals-header button[data-club-open="club-referral"]:focus-visible { outline:2px solid #756B66; outline-offset:2px; }
   @media(max-width:480px) { .maison-app .club-referrals-header button[data-club-open="club-referral"] { width:100%; } }
+  .maison-app .club-referrals-table-wrap { width:100%; min-width:0; overflow-x:auto; margin-top:12px; border:1px solid #EAE5E1; border-radius:10px; background:#fff; }
+  .maison-app .club-referrals-table { width:100%; min-width:540px; table-layout:fixed; border-collapse:collapse; direction:rtl; color:#403A37; font-size:13px; }
+  .maison-app .club-referrals-table th,.maison-app .club-referrals-table td { text-align:start; padding:12px 16px; vertical-align:middle; overflow-wrap:anywhere; }
+  .maison-app .club-referrals-table th { background:#FAF8F6; color:#756B66; font-size:12px; font-weight:600; }
+  .maison-app .club-referrals-table th:nth-child(1),.maison-app .club-referrals-table th:nth-child(2) { width:29%; }
+  .maison-app .club-referrals-table th:nth-child(3) { width:24%; }
+  .maison-app .club-referrals-table th:nth-child(4) { width:18%; }
+  .maison-app .club-referrals-table td { height:64px; box-sizing:border-box; border-top:1px solid #EAE5E1; }
+  .maison-app .club-referrals-table :is(th,td):last-child { text-align:center; }
+  .maison-app .club-referrals-table td:last-child bdi { font-weight:600; font-variant-numeric:tabular-nums; }
+  .maison-app .club-referrals-table .club-referrals-empty { text-align:center; color:#756B66; }
+  .maison-app .club-referrals-table-wrap:focus-visible { outline:2px solid #756B66; outline-offset:2px; }
 </style>
 {% endblock %}
 {% block content %}
@@ -44,4 +56,11 @@
 <div class="club-referrals-body" data-bo-icon-style="line">{{ block.super }}</div>
 {% endblock %}
 
-{% block club_content %}<div class="space-y-3"><section class="fin-panel"><header class="fin-panel-head"><h2><i data-lucide="users-round" aria-hidden="true"></i>معرفی‌های اخیر</h2></header><p class="fin-muted">پاداش معرفی پس از اولین مراجعه انجام‌شده مشتری جدید ثبت می‌شود.</p>{% for row in rows %}<div class="fin-line"><span>{{ row.referrer.full_name }} ← {{ row.referred.full_name }}<small>{{ row.get_status_display }}</small></span><bdi>{{ row.points_snapshot|fa_num }} امتیاز</bdi></div>{% empty %}<p class="fin-muted">معرفی ثبت نشده است.</p>{% endfor %}</section>{% include "loyalty/partials/form_dialog.html" with form=form dialog_id="club-referral" heading="ثبت معرفی دوستان" glyph="users-round" compact=True description="معرف باید حداقل یک مراجعه انجام‌شده داشته باشد؛ معرفی پیش از اولین مراجعه مشتری جدید ثبت می‌شود." submit="ثبت معرفی" %}</div>{% endblock %}
+{% block club_content %}<div class="space-y-3"><section class="fin-panel"><header class="fin-panel-head"><h2><i data-lucide="users-round" aria-hidden="true"></i>معرفی‌های اخیر</h2></header><p class="fin-muted">پاداش معرفی پس از اولین مراجعه انجام‌شده مشتری جدید ثبت می‌شود.</p><div class="club-referrals-table-wrap" tabindex="0" role="region" aria-label="فهرست معرفی‌ها">
+<table class="club-referrals-table" aria-label="معرفی‌های اخیر">
+<thead><tr><th scope="col">معرف</th><th scope="col">مشتری معرفی‌شده</th><th scope="col">وضعیت</th><th scope="col">امتیاز پاداش</th></tr></thead>
+<tbody>
+{% for row in rows %}
+<tr><td>{{ row.referrer.full_name }}</td><td>{{ row.referred.full_name }}</td><td>{{ row.get_status_display }}</td><td><bdi>{{ row.points_snapshot|fa_num }} امتیاز</bdi></td></tr>
+{% empty %}<tr><td colspan="4" class="club-referrals-empty">معرفی ثبت نشده است.</td></tr>{% endfor %}
+</tbody></table></div></section>{% include "loyalty/partials/form_dialog.html" with form=form dialog_id="club-referral" heading="ثبت معرفی دوستان" glyph="users-round" compact=True description="معرف باید حداقل یک مراجعه انجام‌شده داشته باشد؛ معرفی پیش از اولین مراجعه مشتری جدید ثبت می‌شود." submit="ثبت معرفی" %}</div>{% endblock %}
