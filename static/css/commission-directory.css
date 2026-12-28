@@ -192,3 +192,74 @@ body.theme-app .maison-app .commission-directory .commission-kpis article strong
   body.theme-app .maison-app .commission-directory .commission-kpis article.commission-kpi-due{padding:10px;gap:7px}
   body.theme-app .maison-app .commission-directory .commission-kpis article strong{font-size:15px}
 }
+
+/* Neutral Minimal: one quiet content surface instead of nested panels. */
+body.theme-app .maison-app .commission-directory .members-directory-panel{
+  display:block;
+  min-width:0;
+  padding:14px 16px;
+  background:#fff!important;
+  background-image:none!important;
+  border:1px solid #eae5e1!important;
+  border-radius:12px;
+  box-shadow:none!important;
+}
+body.theme-app .maison-app .commission-directory .commission-tab-controls{
+  margin:0;
+  padding:0 0 10px;
+  background:transparent!important;
+  border:0!important;
+  border-bottom:1px solid #eeeae7!important;
+  border-radius:0;
+  box-shadow:none!important;
+}
+body.theme-app .maison-app .commission-directory .commission-filter{
+  margin:0;
+  padding:12px 0;
+  background:transparent!important;
+  border:0!important;
+  border-bottom:1px solid #eeeae7!important;
+  border-radius:0;
+  box-shadow:none!important;
+}
+body.theme-app .maison-app .commission-directory .commission-results{
+  margin:0;
+  padding:12px 0 0;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0;
+  box-shadow:none!important;
+}
+body.theme-app .maison-app .commission-directory .commission-panel-head{
+  margin:0 0 10px;
+  padding:0;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+body.theme-app .maison-app .commission-directory .members-table-wrap{
+  margin:0;
+  padding:0;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0;
+  box-shadow:none!important;
+}
+body.theme-app .maison-app .commission-directory .members-table{
+  width:100%;
+  border:0!important;
+  border-collapse:collapse;
+  box-shadow:none!important;
+}
+body.theme-app .maison-app .commission-directory .members-table :is(th,td){
+  border-inline:0!important;
+  border-top:0!important;
+  border-bottom:1px solid #f0edeb!important;
+}
+body.theme-app .maison-app .commission-directory .members-table tbody tr:last-child td{
+  border-bottom:0!important;
+}
+@media(max-width:650px){
+  body.theme-app .maison-app .commission-directory .members-directory-panel{padding:12px}
+  body.theme-app .maison-app .commission-directory .commission-filter{padding:10px 0}
+}
