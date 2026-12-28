@@ -336,3 +336,91 @@ body.theme-app .maison-app .commission-directory .commission-tab-controls a svg{
     gap:4px;
   }
 }
+
+/* Neutral Minimal: compact, consistently sized commission filter toolbar. */
+body.theme-app .maison-app .commission-directory .commission-filter{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+  min-width:0;
+  padding:10px 0!important;
+  margin:0!important;
+}
+body.theme-app .maison-app .commission-directory .commission-filter .members-search{
+  display:flex;
+  align-items:center;
+  flex:2 1 220px;
+  min-width:170px;
+  height:40px!important;
+  min-height:40px!important;
+  box-sizing:border-box;
+  border:1px solid #eae5e1;
+  border-radius:8px;
+  background:#fff;
+  box-shadow:none!important;
+}
+body.theme-app .maison-app .commission-directory .commission-filter .members-search input{
+  height:100%!important;
+  min-height:0!important;
+  min-width:0;
+  padding-block:0!important;
+  background:transparent;
+  border:0!important;
+  box-shadow:none!important;
+  font-size:12px;
+}
+body.theme-app .maison-app .commission-directory .commission-filter select.input-field{
+  flex:1 1 145px;
+  min-width:130px;
+  max-width:240px;
+  height:40px!important;
+  min-height:40px!important;
+  padding-block:0!important;
+  border:1px solid #eae5e1;
+  border-radius:8px;
+  background-color:#fff;
+  box-shadow:none!important;
+  font-size:12px;
+}
+body.theme-app .maison-app .commission-directory .commission-filter .members-reset{
+  display:inline-flex;
+  flex:0 0 auto;
+  align-items:center;
+  justify-content:center;
+  height:40px!important;
+  min-height:40px!important;
+  box-sizing:border-box;
+  padding:0 12px;
+  border:1px solid #eae5e1;
+  border-radius:8px;
+  background:#fff!important;
+  color:#756b66;
+  box-shadow:none!important;
+  font-size:12px;
+  white-space:nowrap;
+}
+body.theme-app .maison-app .commission-directory .commission-filter :is(svg.lucide,.members-search svg,.bo-search-clear svg){
+  width:16px!important;
+  height:16px!important;
+  flex:none;
+  stroke-width:1.6!important;
+  color:#756b66!important;
+}
+body.theme-app .maison-app .commission-directory .commission-filter .commission-date{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  min-height:40px;
+}
+body.theme-app .maison-app .commission-directory .commission-filter .commission-date :is(input,button,.jalali-date__inline-trigger){
+  height:40px!important;
+  min-height:40px!important;
+  box-sizing:border-box;
+}
+@media(max-width:650px){
+  body.theme-app .maison-app .commission-directory .commission-filter{gap:8px}
+  body.theme-app .maison-app .commission-directory .commission-filter .members-search{flex:1 1 100%;min-width:0}
+  body.theme-app .maison-app .commission-directory .commission-filter select.input-field{flex:1 1 calc(50% - 4px);min-width:0;max-width:none}
+  body.theme-app .maison-app .commission-directory .commission-filter .commission-date{flex:1 1 auto;min-width:0}
+}
