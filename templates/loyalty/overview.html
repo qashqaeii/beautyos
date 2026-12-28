@@ -7,7 +7,7 @@
 {% block page_title %}{% endblock %}
 {% block page_subtitle %}{% endblock %}
 {% block mobile_header %}{% endblock %}
-{% block extra_head %}{% include "loyalty/partials/assets.html" %}<link rel="stylesheet" href="{% static 'css/loyalty-luxe.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-inline-line-icons3">{% endblock %}
+{% block extra_head %}{% include "loyalty/partials/assets.html" %}<link rel="stylesheet" href="{% static 'css/loyalty-luxe.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-activity-readable4">{% endblock %}
 {% block content %}
 <div class="loyalty-page club-dashboard club-luxe">
   <header class="club-hero club-hero--plain" style="background:#fff!important;background-image:none!important;box-shadow:none!important;">
@@ -127,10 +127,7 @@
         <div class="loyalty-activity-row">
           <div class="loyalty-activity-row__copy">
             <a href="{% url 'customers:detail' pk=tx.account.customer_id %}" class="loyalty-activity-row__name">{{ tx.account.customer.full_name }}</a>
-            <p class="loyalty-activity-row__meta">
-              {{ tx.get_kind_display }}
-              {% if tx.note %}· {{ tx.note }}{% endif %}
-            </p>
+            <p class="loyalty-activity-row__meta"><span class="loyalty-activity-row__kind">{{ tx.get_kind_display }}</span>{% if tx.note %}<span class="loyalty-activity-row__note" title="{{ tx.note }}"> · {{ tx.note }}</span>{% endif %}</p>
           </div>
           <div class="loyalty-activity-row__aside">
             <span class="loyalty-activity-row__points tabular-nums{% if row.signed_points < 0 %} loyalty-activity-row__points--down{% else %} loyalty-activity-row__points--up{% endif %}">
