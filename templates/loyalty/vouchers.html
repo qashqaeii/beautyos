@@ -54,6 +54,15 @@
   .maison-app .club-vouchers-table .btn-secondary,.maison-app .club-voucher-invoice { display:inline-flex; align-items:center; justify-content:center; min-height:32px; padding:4px 8px; border:1px solid #EAE5E1!important; border-radius:8px; background:#fff!important; color:#403A37!important; font-size:11px; box-shadow:none!important; text-decoration:none; }
   .maison-app .club-vouchers-table .club-vouchers-empty { text-align:center; color:#756B66; }
   .maison-app .club-vouchers-table-wrap:focus-visible { outline:2px solid #756B66; outline-offset:2px; }
+  .maison-app .club-voucher-status { display:inline-flex; align-items:center; gap:6px; max-width:100%; box-sizing:border-box; padding:4px 8px; border-radius:6px; font-size:11px; font-weight:500; line-height:1.5; background:#F1EFED; color:#756B66; }
+  .maison-app .club-voucher-status__dot { width:6px; height:6px; flex:0 0 6px; border-radius:50%; background:#948B85; }
+  .maison-app .club-voucher-status--active { background:#F0F5F0; color:#49634D; }
+  .maison-app .club-voucher-status--active .club-voucher-status__dot { background:#64846A; }
+  .maison-app .club-voucher-status--used { background:#EEF2F5; color:#526777; }
+  .maison-app .club-voucher-status--used .club-voucher-status__dot { background:#8094A3; }
+  .maison-app .club-voucher-status--expired { background:#F7EEEB; color:#855B51; }
+  .maison-app .club-voucher-status--expired .club-voucher-status__dot { background:#B88C80; }
+  .maison-app .club-voucher-status--inactive { background:#F1EFED; color:#756B66; }
 </style>
 {% endblock %}
 {% block content %}
@@ -71,7 +80,7 @@
 <td>{{ row.customer.full_name }}</td>
 <td><bdi>{{ row.amount_toman|fa_money }}</bdi></td>
 <td><bdi>{{ row.expires_on|fa_jalali }}</bdi></td>
-<td>{% if row.invoice %}مصرف‌شده{% elif not row.is_active %}غیرفعال{% elif row.expires_on < today %}منقضی{% else %}فعال{% endif %}</td>
+<td><span class="club-voucher-status {% if row.invoice %}club-voucher-status--used{% elif not row.is_active %}club-voucher-status--inactive{% elif row.expires_on < today %}club-voucher-status--expired{% else %}club-voucher-status--active{% endif %}"><span class="club-voucher-status__dot" aria-hidden="true"></span>{% if row.invoice %}استفاده‌شده{% elif not row.is_active %}غیرفعال{% elif row.expires_on < today %}منقضی{% else %}فعال{% endif %}</span></td>
 <td>{% if row.invoice %}<a class="club-voucher-invoice" href="{% url 'finance:invoice_detail' row.invoice_id %}">مشاهده فاکتور</a>{% elif row.is_active and row.expires_on >= today %}<form method="post">{% csrf_token %}<input type="hidden" name="pk" value="{{ row.pk|unlocalize }}"><button class="btn-secondary" name="action" value="pause">غیرفعال‌سازی</button></form>{% else %}<span aria-label="بدون عملیات">—</span>{% endif %}</td>
 </tr>
 {% empty %}<tr><td colspan="6" class="club-vouchers-empty">اعتباری صادر نشده است.</td></tr>{% endfor %}
