@@ -1506,3 +1506,92 @@ html body .maison-app .club-luxe .loyalty-activity-row__time{
     min-width:78px!important;
   }
 }
+
+/* Loyalty navigation: consistent 40px tabs and understated Dusty Rose selection. */
+html body .maison-app .club-luxe .club-feature-nav{
+  display:grid!important;
+  grid-template-columns:repeat(8,minmax(0,1fr))!important;
+  align-items:stretch!important;
+  gap:4px!important;
+  padding:4px!important;
+  background:#fff!important;
+  border:1px solid #eae5e1!important;
+  border-radius:10px!important;
+  box-shadow:none!important;
+}
+html body .maison-app .club-luxe .club-feature-nav > a,
+html body .maison-app .club-luxe .club-feature-nav > a.club-feature-nav__highlight,
+html body .maison-app .club-luxe .club-feature-nav > a.club-current{
+  display:inline-flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:6px!important;
+  box-sizing:border-box!important;
+  min-width:0!important;
+  height:40px!important;
+  min-height:40px!important;
+  max-height:40px!important;
+  padding:0 8px!important;
+  margin:0!important;
+  background:transparent!important;
+  background-image:none!important;
+  border:1px solid transparent!important;
+  border-radius:7px!important;
+  box-shadow:none!important;
+  color:#756b66!important;
+  font-size:11px!important;
+  font-weight:500!important;
+  line-height:1.3!important;
+  text-decoration:none!important;
+}
+html body .maison-app .club-luxe .club-feature-nav > a:hover{
+  background:#faf8f6!important;
+  border-color:#eae5e1!important;
+}
+html body .maison-app .club-luxe .club-feature-nav > a.club-current,
+html body .maison-app .club-luxe .club-feature-nav > a[aria-current="page"]{
+  background:#f7efee!important;
+  background-image:none!important;
+  border-color:#efe2e0!important;
+  box-shadow:none!important;
+  color:#665956!important;
+  font-weight:650!important;
+}
+html body .maison-app .club-luxe .club-feature-nav > a svg.club-line-icon,
+html body .maison-app .club-luxe .club-feature-nav > a.club-current svg.club-line-icon,
+html body .maison-app .club-luxe .club-feature-nav > a.club-feature-nav__highlight svg.club-line-icon{
+  display:block!important;
+  flex:0 0 16px!important;
+  width:16px!important;
+  height:16px!important;
+  min-width:16px!important;
+  min-height:16px!important;
+  margin:0!important;
+  padding:0!important;
+  color:#756b66!important;
+  stroke:#756b66!important;
+  stroke-width:1.6!important;
+  fill:none!important;
+  background:none!important;
+  filter:none!important;
+}
+html body .maison-app .club-luxe .club-feature-nav > a span{
+  display:inline-block!important;
+  margin:0!important;
+  padding:0!important;
+  min-width:0!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  white-space:nowrap!important;
+}
+@media(max-width:1100px){
+  html body .maison-app .club-luxe .club-feature-nav{
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  }
+}
+@media(max-width:600px){
+  html body .maison-app .club-luxe .club-feature-nav{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+}
