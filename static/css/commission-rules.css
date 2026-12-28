@@ -510,3 +510,44 @@ html body .cr-directory .cr-dir-filter :is(.cr-search,.cr-view-switch,.cr-clear-
   html body .cr-directory .cr-dir-filter select.input-field,
   html body .cr-directory .cr-dir-filter select[name="staff"]{flex:1 1 calc(50% - 4px)!important;min-width:0!important;max-width:none}
 }
+
+/* Clear rule-card hierarchy: title, metadata, specialist and service. */
+html body .cr-directory .cr-dir-card header>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+html body .cr-directory .cr-dir-card .cr-rule-title{
+  margin:0;
+  color:#403a37!important;
+  font-size:13px!important;
+  font-weight:700!important;
+  line-height:1.45;
+  overflow-wrap:anywhere;
+}
+html body .cr-directory .cr-dir-card .cr-rule-meta{
+  display:block;
+  color:#817975!important;
+  font-size:10px!important;
+  font-weight:450!important;
+  line-height:1.4;
+}
+html body .cr-directory .cr-dir-card .cr-rule-code{
+  display:block;
+  color:#a39b97!important;
+  font-size:9px!important;
+  font-weight:400!important;
+  line-height:1.3;
+  direction:ltr;
+  text-align:right;
+  overflow-wrap:anywhere;
+}
+html body .cr-directory .cr-dir-card .cr-rule-scope span{
+  color:#665e5a!important;
+  font-size:11px!important;
+  font-weight:450!important;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+html body .cr-directory .cr-dir-card .cr-rule-scope svg{
+  width:14px!important;
+  height:14px!important;
+  color:#756b66!important;
+  stroke-width:1.6!important;
+}
