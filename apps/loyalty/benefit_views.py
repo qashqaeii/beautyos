@@ -2,6 +2,7 @@ from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import Q
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
@@ -51,7 +52,16 @@ def referrals(request):
         try:register_referral(salon=request.salon,referrer_id=d["referrer"].pk,referred_id=d["referred"].pk,actor=request.user)
         except ValidationError as exc:form.add_error(None,exc)
         else:return redirect("loyalty:referrals")
-    return render(request,"loyalty/referrals.html",{"form":form,"rows":Referral.scoped(request.salon).select_related("referrer","referred").order_by("-pk")[:100]})
+    query=request.GET.get("q","").strip()[:150]
+    status=request.GET.get("status","all")
+    if status not in {"all","pending","awarded"}:
+        status="all"
+    rows=Referral.scoped(request.salon).select_related("referrer","referred").order_by("-pk")
+    if query:
+        rows=rows.filter(Q(referrer__full_name__icontains=query)|Q(referred__full_name__icontains=query))
+    if status!="all":
+        rows=rows.filter(status=status)
+    return render(request,"loyalty/referrals.html",{"form":form,"rows":rows[:100],"referral_query":query,"referral_status":status})
 
 
 @salon_required
