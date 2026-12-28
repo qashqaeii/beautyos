@@ -1905,3 +1905,42 @@ html body .maison-app .club-luxe .club-overview-columns > .loyalty-members-panel
     scrollbar-color:#d8cfca transparent;
   }
 }
+
+/* Ranking preview: at most three member rows visible; remaining rows scroll internally. */
+html body .maison-app .club-luxe .loyalty-members-panel .loyalty-members-list{
+  box-sizing:border-box!important;
+  display:block!important;
+  flex:0 0 auto!important;
+  max-height:171px!important;
+  min-height:0!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  scrollbar-width:thin;
+  scrollbar-color:#d8cfca transparent;
+  overscroll-behavior:contain;
+}
+html body .maison-app .club-luxe .loyalty-members-panel .loyalty-members-list__item{
+  box-sizing:border-box!important;
+  height:57px!important;
+  min-height:57px!important;
+  max-height:57px!important;
+  overflow:hidden!important;
+}
+html body .maison-app .club-luxe .loyalty-members-panel .loyalty-members-table__row--body{
+  box-sizing:border-box!important;
+  height:57px!important;
+  min-height:57px!important;
+  max-height:57px!important;
+}
+@media(min-width:901px){
+  html body .maison-app .club-luxe .club-overview-columns{
+    grid-template-rows:320px!important;
+    grid-auto-rows:320px!important;
+  }
+  html body .maison-app .club-luxe .club-overview-columns > section,
+  html body .maison-app .club-luxe .club-overview-columns > .loyalty-members-panel,
+  html body .maison-app .club-luxe .club-overview-columns > .loyalty-activity-panel{
+    height:320px!important;
+    max-height:320px!important;
+  }
+}
