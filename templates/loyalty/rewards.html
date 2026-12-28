@@ -179,6 +179,38 @@
     opacity: .5;
     cursor: not-allowed;
   }
+  .maison-app .club-rewards-catalog { --reward-columns: minmax(0, 2fr) minmax(90px, 1fr) minmax(80px, 1fr) minmax(120px, 1fr); }
+  .maison-app .club-rewards-catalog .club-reward-columns,
+  .maison-app .club-rewards-catalog .club-reward-row {
+    grid-template-columns: var(--reward-columns);
+    gap: 16px !important;
+  }
+  .maison-app .club-rewards-catalog .club-reward-columns {
+    display: grid;
+    padding: 8px 16px;
+    color: #756B66;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+  }
+  .maison-app .club-reward-columns > :first-child { text-align: start; }
+  .maison-app .club-reward-columns > :last-child { text-align: end; }
+  .maison-app .club-reward-row__status { display: flex; justify-content: center; }
+  .maison-app .club-reward-status {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 9px; border-radius: 6px; background: #F4F1EF;
+    color: #756B66; font-size: 12px; white-space: nowrap;
+  }
+  .maison-app .club-reward-status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #938A85; }
+  .maison-app .club-reward-status.is-active { background: #F0F5F0; color: #49634D; }
+  .maison-app .club-reward-status.is-active::before { background: #64846A; }
+  @media (max-width: 850px) {
+    .maison-app .club-rewards-catalog .club-reward-columns { display: none; }
+    .maison-app .club-rewards-catalog .club-reward-row { grid-template-columns: minmax(0,1fr) auto; gap: 10px !important; }
+    .maison-app .club-reward-row__points { grid-column: 2; grid-row: 1; }
+    .maison-app .club-reward-row__status { grid-column: 1; grid-row: 2; justify-content: start; }
+    .maison-app .club-reward-row__actions { grid-column: 2; grid-row: 2; }
+  }
 </style>
 {% endblock %}
 
@@ -197,7 +229,7 @@
   <section class="fin-panel club-rewards-catalog"><header class="fin-panel-head"><h2><i data-lucide="gift" aria-hidden="true"></i>کاتالوگ پاداش‌ها</h2></header>
   <p class="fin-muted">هدیه، خدمت رایگان یا مزیت اختصاصی را تعریف کنید. مصرف امتیاز جدا از پرداخت مالی است؛ تخفیف فاکتور یا خروج کالا در این مرحله خودکار اعمال نمی‌شود.</p>
   {% if messages %}{% for message in messages %}<p role="status" class="fin-muted">{{ message }}</p>{% endfor %}{% endif %}
-  <div class="fin-account-grid">{% for reward in rewards %}<article class="loyalty-reward-card club-reward-row"><div class="club-reward-row__copy"><h3>{{ reward.title }}</h3>{% if reward.description %}<p class="fin-muted">{{ reward.description }}</p>{% endif %}</div><div class="club-reward-row__points"><strong>{{ reward.points_cost|fa_num }}</strong><span>امتیاز موردنیاز</span></div><form method="post" class="club-reward-row__actions">{% csrf_token %}<input type="hidden" name="pk" value="{{ reward.pk|unlocalize }}">{% if reward.is_active %}<button class="btn-secondary" name="action" value="pause">غیرفعال کردن</button>{% else %}<button class="btn-secondary" name="action" value="activate">فعال کردن</button>{% endif %}</form></article>{% empty %}<p class="fin-muted">هنوز پاداشی تعریف نشده است.</p>{% endfor %}</div></section>
+  {% if rewards %}<div class="club-reward-columns" aria-hidden="true"><span>عنوان پاداش</span><span>امتیاز موردنیاز</span><span>وضعیت</span><span>عملیات</span></div>{% endif %}<div class="fin-account-grid">{% for reward in rewards %}<article class="loyalty-reward-card club-reward-row"><div class="club-reward-row__copy"><h3>{{ reward.title }}</h3>{% if reward.description %}<p class="fin-muted">{{ reward.description }}</p>{% endif %}</div><div class="club-reward-row__points"><strong>{{ reward.points_cost|fa_num }}</strong><span>امتیاز موردنیاز</span></div><div class="club-reward-row__status"><span class="club-reward-status{% if reward.is_active %} is-active{% endif %}">{% if reward.is_active %}فعال{% else %}غیرفعال{% endif %}</span></div><form method="post" class="club-reward-row__actions">{% csrf_token %}<input type="hidden" name="pk" value="{{ reward.pk|unlocalize }}">{% if reward.is_active %}<button class="btn-secondary" name="action" value="pause">غیرفعال کردن</button>{% else %}<button class="btn-secondary" name="action" value="activate">فعال کردن</button>{% endif %}</form></article>{% empty %}<p class="fin-muted">هنوز پاداشی تعریف نشده است.</p>{% endfor %}</div></section>
   <section class="fin-panel"><header class="fin-panel-head"><h2><i data-lucide="history" aria-hidden="true"></i>درخواست‌های اخیر</h2></header>
   {% for row in redemptions %}<article class="loyalty-reward-card"><div class="fin-line"><span><strong>{{ row.title_snapshot }}</strong> · {{ row.account.customer.full_name }}</span><bdi>{{ row.points_cost|fa_num }} امتیاز</bdi></div><span class="loyalty-reward-status">{{ row.get_status_display }} · {{ row.created_at|fa_jalali }}</span>{% if row.status == 'pending' %}<form method="post" class="flex gap-2 flex-wrap">{% csrf_token %}<input type="hidden" name="pk" value="{{ row.pk|unlocalize }}"><button class="btn-primary" name="action" value="fulfilled">تأیید تحویل</button><button class="btn-secondary" name="action" value="cancelled">لغو و بازگشت امتیاز</button></form>{% endif %}</article>{% empty %}<p class="fin-muted">درخواستی ثبت نشده است.</p>{% endfor %}</section>
 {% include "loyalty/partials/form_dialog.html" with form=create_form dialog_id="club-reward" heading="تعریف پاداش جدید" glyph="gift" action="create" compact=True submit="ثبت پاداش" %}
