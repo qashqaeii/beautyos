@@ -2,16 +2,7 @@
 {% block page_title %}عضویت‌های دوره‌ای{% endblock %}{% block page_subtitle %}پکیج‌های قابل تمدید و جلسات مشتریان{% endblock %}
 
 {# Explicit header avoids inherited decorative salon artwork and owner badge. #}
-{% block workspace_header %}
-<header class="maison-unified-header club-memberships-header" aria-labelledby="club-memberships-title">
-  <div class="maison-unified-header__primary">
-    <div class="maison-unified-header__copy">
-      <h1 id="club-memberships-title" class="maison-page-title">عضویت‌های دوره‌ای</h1>
-      <p class="maison-page-subtitle">پکیج‌های قابل تمدید و جلسات مشتریان</p>
-    </div>
-  </div>
-</header>
-{% endblock workspace_header %}
+{% block workspace_header %}{% endblock workspace_header %}
 
 {% block shell_modifier %}{{ block.super }} club-memberships-shell{% endblock %}
 {% block final_visual_overrides %}
