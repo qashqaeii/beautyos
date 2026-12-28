@@ -523,3 +523,132 @@ html body .maison-app .club-luxe .club-feature-nav > a.club-current svg{
     padding-inline:10px!important;
   }
 }
+
+/* Neutral Minimal ranking table: compact rows, hairline separators, outline actions. */
+html body .maison-app .club-luxe .loyalty-members-panel,
+html body .maison-app .club-luxe .loyalty-members-table,
+html body .maison-app .club-luxe .loyalty-members-list{
+  background:#fff!important;
+  background-image:none!important;
+  box-shadow:none!important;
+}
+html body .maison-app .club-luxe .loyalty-members-table__head{
+  box-sizing:border-box;
+  min-height:36px!important;
+  padding:6px 10px!important;
+  background:#faf8f6!important;
+  background-image:none!important;
+  border:0!important;
+  border-bottom:1px solid #eae5e1!important;
+  border-radius:0!important;
+  color:#817975!important;
+  font-size:10px!important;
+  font-weight:600!important;
+}
+html body .maison-app .club-luxe .loyalty-members-list__item{
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-bottom:1px solid #eeeae7!important;
+  border-radius:0!important;
+  background:#fff!important;
+  box-shadow:none!important;
+}
+html body .maison-app .club-luxe .loyalty-members-list__item:last-child{
+  border-bottom:0!important;
+}
+html body .maison-app .club-luxe .loyalty-members-table__row--body{
+  box-sizing:border-box!important;
+  min-height:52px!important;
+  height:auto!important;
+  padding:6px 10px!important;
+  margin:0!important;
+  background:#fff!important;
+  background-image:none!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  color:#403a37!important;
+}
+html body .maison-app .club-luxe .loyalty-members-table__row--body:hover{
+  background:#faf8f6!important;
+}
+html body .maison-app .club-luxe .loyalty-member-cell__avatar{
+  background:#f4f1ef!important;
+  background-image:none!important;
+  color:#756b66!important;
+  border:1px solid #eae5e1!important;
+  box-shadow:none!important;
+}
+html body .maison-app .club-luxe .loyalty-members-table__cell--points{
+  color:#403a37!important;
+  font-size:13px!important;
+  font-weight:700!important;
+}
+html body .maison-app .club-luxe .loyalty-tier-badge,
+html body .maison-app .club-luxe .loyalty-tier-badge[class*="--"]{
+  background:#f6f4f2!important;
+  background-image:none!important;
+  border:1px solid #eae5e1!important;
+  color:#756b66!important;
+  box-shadow:none!important;
+}
+html body .maison-app .club-luxe progress.club-tier-progress{
+  display:block;
+  width:100%!important;
+  height:3px!important;
+  max-height:3px!important;
+  border:0!important;
+  border-radius:99px!important;
+  appearance:none;
+  -webkit-appearance:none;
+  overflow:hidden;
+  background:#eeeae7!important;
+}
+html body .maison-app .club-luxe progress.club-tier-progress::-webkit-progress-bar{
+  background:#eeeae7!important;
+  border-radius:99px!important;
+}
+html body .maison-app .club-luxe progress.club-tier-progress::-webkit-progress-value{
+  background:#b79b98!important;
+  background-image:none!important;
+  border-radius:99px!important;
+}
+html body .maison-app .club-luxe progress.club-tier-progress::-moz-progress-bar{
+  background:#b79b98!important;
+  border-radius:99px!important;
+}
+html body .maison-app .club-luxe .club-row-actions{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  gap:5px!important;
+}
+html body .maison-app .club-luxe .club-row-actions :is(a,button){
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex:0 0 28px!important;
+  box-sizing:border-box!important;
+  width:28px!important;
+  height:28px!important;
+  min-width:28px!important;
+  min-height:28px!important;
+  padding:0!important;
+  background:#fff!important;
+  background-image:none!important;
+  border:1px solid #eae5e1!important;
+  border-radius:7px!important;
+  color:#756b66!important;
+  box-shadow:none!important;
+}
+html body .maison-app .club-luxe .club-row-actions :is(a,button):hover{
+  background:#faf8f6!important;
+  border-color:#cfc5c0!important;
+}
+html body .maison-app .club-luxe .club-row-actions :is(a,button) svg{
+  width:16px!important;
+  height:16px!important;
+  stroke:#756b66!important;
+  stroke-width:1.6!important;
+}
