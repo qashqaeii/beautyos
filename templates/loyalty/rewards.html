@@ -90,6 +90,27 @@
     background: transparent !important;
     box-shadow: none !important;
   }
+  /* Keep reward cards independent without a second enclosing card. */
+  .maison-app .club-rewards-body .club-rewards-catalog {
+    background: transparent !important;
+    background-image: none !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+  .maison-app .club-rewards-catalog > .fin-panel-head {
+    background: transparent !important;
+    border: 0 !important;
+    padding-inline: 0 !important;
+    box-shadow: none !important;
+  }
+  .maison-app .club-rewards-catalog .loyalty-reward-card {
+    background: #fff !important;
+    border: 1px solid #EAE5E1 !important;
+    border-radius: 10px !important;
+    box-shadow: none !important;
+  }
 </style>
 {% endblock %}
 
@@ -105,7 +126,7 @@
 {% endblock %}
 
 {% block club_content %}<div class="space-y-3">
-  <section class="fin-panel"><header class="fin-panel-head"><h2><i data-lucide="gift" aria-hidden="true"></i>کاتالوگ پاداش‌ها</h2></header>
+  <section class="fin-panel club-rewards-catalog"><header class="fin-panel-head"><h2><i data-lucide="gift" aria-hidden="true"></i>کاتالوگ پاداش‌ها</h2></header>
   <p class="fin-muted">هدیه، خدمت رایگان یا مزیت اختصاصی را تعریف کنید. مصرف امتیاز جدا از پرداخت مالی است؛ تخفیف فاکتور یا خروج کالا در این مرحله خودکار اعمال نمی‌شود.</p>
   {% if messages %}{% for message in messages %}<p role="status" class="fin-muted">{{ message }}</p>{% endfor %}{% endif %}
   <div class="fin-account-grid">{% for reward in rewards %}<article class="loyalty-reward-card"><h3>{{ reward.title }}</h3><span>{{ reward.points_cost|fa_num }} امتیاز</span><p class="fin-muted">{{ reward.description }}</p><form method="post">{% csrf_token %}<input type="hidden" name="pk" value="{{ reward.pk|unlocalize }}">{% if reward.is_active %}<button class="btn-secondary" name="action" value="pause">غیرفعال کردن</button>{% else %}<button class="btn-secondary" name="action" value="activate">فعال کردن</button>{% endif %}</form></article>{% empty %}<p class="fin-muted">هنوز پاداشی تعریف نشده است.</p>{% endfor %}</div></section>
