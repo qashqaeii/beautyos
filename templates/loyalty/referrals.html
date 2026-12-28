@@ -1,4 +1,28 @@
 {% extends "loyalty/base.html" %}{% load static format_tags %}
 {% block page_title %}معرفی دوستان{% endblock %}{% block page_subtitle %}جذب مشتری با پاداش معرفی{% endblock %}
 
+{% block title %}معرفی دوستان{% endblock %}
+{% block workspace_header %}{% endblock %}
+{% block mobile_header %}{% endblock %}
+{% block final_visual_overrides %}
+{{ block.super }}
+<style>
+  .maison-app .club-referrals-header {
+    box-sizing:border-box; display:flex; align-items:center; width:100%;
+    max-width:100rem; min-height:72px; margin:0 auto 12px; padding:12px 16px;
+    direction:rtl; background:#FFFFFF!important; background-image:none!important;
+    box-shadow:none!important; border:1px solid #EAE5E1; border-radius:12px;
+  }
+  .maison-app .club-referrals-header::before,
+  .maison-app .club-referrals-header::after { content:none!important; display:none!important; }
+  .maison-app .club-referrals-header h1 { margin:0; color:#403A37; font-size:18px; font-weight:700; line-height:1.5; }
+  .maison-app .club-referrals-header p { margin:2px 0 0; color:#756B66; font-size:12px; line-height:1.6; }
+  @media(max-width:650px) { .maison-app .club-referrals-header { padding:12px; } }
+</style>
+{% endblock %}
+{% block content %}
+<header class="club-referrals-header"><div><h1>معرفی دوستان</h1><p>جذب مشتری با پاداش معرفی</p></div></header>
+{{ block.super }}
+{% endblock %}
+
 {% block club_content %}<div class="space-y-3"><section class="fin-panel"><header class="fin-panel-head"><h2><i data-lucide="users-round" aria-hidden="true"></i>معرفی‌های اخیر</h2><button class="btn-primary" type="button" data-club-open="club-referral"><i data-lucide="plus" aria-hidden="true"></i>ثبت معرفی</button></header><p class="fin-muted">پاداش معرفی پس از اولین مراجعه انجام‌شده مشتری جدید ثبت می‌شود.</p>{% for row in rows %}<div class="fin-line"><span>{{ row.referrer.full_name }} ← {{ row.referred.full_name }}<small>{{ row.get_status_display }}</small></span><bdi>{{ row.points_snapshot|fa_num }} امتیاز</bdi></div>{% empty %}<p class="fin-muted">معرفی ثبت نشده است.</p>{% endfor %}</section>{% include "loyalty/partials/form_dialog.html" with form=form dialog_id="club-referral" heading="ثبت معرفی دوستان" glyph="users-round" compact=True description="معرف باید حداقل یک مراجعه انجام‌شده داشته باشد؛ معرفی پیش از اولین مراجعه مشتری جدید ثبت می‌شود." submit="ثبت معرفی" %}</div>{% endblock %}
