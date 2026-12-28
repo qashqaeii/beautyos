@@ -1802,3 +1802,57 @@ html body .maison-app .club-luxe .loyalty-activity-disclosure__content .loyalty-
     max-height:260px!important;
   }
 }
+
+/* Bottom panels share one aligned grid row and equal-height outer surfaces. */
+html body .maison-app .club-luxe .club-overview-columns{
+  display:grid!important;
+  grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)!important;
+  grid-auto-rows:minmax(230px,auto)!important;
+  align-items:stretch!important;
+  gap:14px!important;
+}
+html body .maison-app .club-luxe .club-overview-columns > section{
+  box-sizing:border-box!important;
+  min-width:0!important;
+  min-height:230px!important;
+  height:100%!important;
+  align-self:stretch!important;
+  margin:0!important;
+}
+html body .maison-app .club-luxe .club-overview-columns > .loyalty-activity-panel{
+  display:flex!important;
+  flex-direction:column!important;
+  padding:0!important;
+}
+html body .maison-app .club-luxe .loyalty-activity-disclosure{
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+}
+html body .maison-app .club-luxe .loyalty-activity-disclosure[open]{
+  display:flex!important;
+  flex-direction:column!important;
+}
+html body .maison-app .club-luxe .loyalty-activity-disclosure[open] .loyalty-activity-disclosure__content{
+  flex:1 1 auto!important;
+  max-height:320px!important;
+  overflow-y:auto!important;
+}
+html body .maison-app .club-luxe .club-overview-columns > .loyalty-members-panel{
+  min-height:230px!important;
+  height:100%!important;
+}
+@media(max-width:900px){
+  html body .maison-app .club-luxe .club-overview-columns{
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-auto-rows:auto!important;
+  }
+  html body .maison-app .club-luxe .club-overview-columns > section{
+    height:auto!important;
+    min-height:0!important;
+  }
+  html body .maison-app .club-luxe .club-overview-columns > .loyalty-members-panel{
+    height:auto!important;
+    min-height:0!important;
+  }
+}
