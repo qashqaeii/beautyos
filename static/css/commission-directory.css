@@ -577,3 +577,56 @@ body.theme-app .maison-app .commission-directory .members-table tbody td[data-la
   opacity:.5;
   cursor:not-allowed;
 }
+
+/* Neutral Minimal: consistent vertical rhythm without compressing text. */
+body.theme-app .maison-app .commission-directory{
+  display:grid;
+  align-content:start;
+  gap:14px!important;
+  height:auto!important;
+  min-height:0!important;
+}
+body.theme-app .maison-app .commission-directory .commission-hero.members-hero{
+  min-height:0!important;
+  height:auto!important;
+  padding-block:12px!important;
+  margin:0!important;
+}
+body.theme-app .maison-app .commission-directory .commission-summary-label{
+  margin:0!important;
+  padding:0 2px!important;
+  line-height:1.5;
+}
+body.theme-app .maison-app .commission-directory .commission-kpis{
+  margin:0!important;
+  row-gap:10px;
+}
+body.theme-app .maison-app .commission-directory .members-directory-panel{
+  margin:0!important;
+  padding:12px 16px!important;
+}
+body.theme-app .maison-app .commission-directory .commission-tab-controls{
+  margin:0 0 12px!important;
+}
+body.theme-app .maison-app .commission-directory .commission-filter{
+  margin:0!important;
+  padding:10px 0!important;
+}
+body.theme-app .maison-app .commission-directory .commission-results{
+  gap:12px!important;
+  margin:0!important;
+  padding:12px 0 0!important;
+}
+body.theme-app .maison-app .commission-directory .commission-panel-head{
+  margin:0 0 10px!important;
+  min-height:0!important;
+}
+body.theme-app .maison-app .commission-directory .members-result-meta{
+  margin:0!important;
+  padding:0 2px!important;
+  line-height:1.6;
+}
+@media(max-width:650px){
+  body.theme-app .maison-app .commission-directory{gap:12px!important}
+  body.theme-app .maison-app .commission-directory .members-directory-panel{padding:12px!important}
+}
