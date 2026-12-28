@@ -7,12 +7,12 @@
 {% block page_title %}{% endblock %}
 {% block page_subtitle %}{% endblock %}
 {% block mobile_header %}{% endblock %}
-{% block extra_head %}{% include "loyalty/partials/assets.html" %}<link rel="stylesheet" href="{% static 'css/loyalty-luxe.css' %}?v=1">{% endblock %}
+{% block extra_head %}{% include "loyalty/partials/assets.html" %}<link rel="stylesheet" href="{% static 'css/loyalty-luxe.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-plain-hero1">{% endblock %}
 {% block content %}
 <div class="loyalty-page club-dashboard club-luxe">
   <header class="club-hero">
-    <picture class="club-hero__art" aria-hidden="true"><img src="{% static 'icons/loyalty-luxe-hero.svg' %}?v={{ BEAUTYOS_ASSET_VERSION }}" alt="" width="665" height="199" decoding="async"></picture>
-    <div class="club-hero__copy"><span class="club-hero__icon"><i data-lucide="users-round" aria-hidden="true"></i></span><div><h1>باشگاه مشتریان</h1><p>امتیاز وفاداری، سطوح عضویت و فعالیت اخیر سالن</p></div></div>
+    
+    <div class="club-hero__copy"><div><h1>باشگاه مشتریان</h1><p>امتیاز وفاداری، سطوح عضویت و فعالیت اخیر سالن</p></div></div>
     <div class="club-hero-actions"><a class="club-status {% if policy.enabled %}club-status--on{% endif %}" href="{% url 'loyalty:program' %}" data-club-open="club-program" title="تنظیم امتیازدهی"><i></i>امتیازدهی {% if policy.enabled %}فعال{% else %}متوقف{% endif %}</a><div class="club-toolbar__actions"><a href="{% url 'loyalty:program' %}" data-club-open="club-program" class="btn-secondary"><i data-lucide="settings-2" aria-hidden="true"></i>تنظیمات</a><button type="button" class="btn-primary" data-club-open="club-adjust"><i data-lucide="plus-circle" aria-hidden="true"></i>ثبت تغییر امتیاز</button></div></div>
   </header>
   <div class="club-workspace">
