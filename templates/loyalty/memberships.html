@@ -1,5 +1,54 @@
 {% extends "loyalty/base.html" %}{% load static format_tags l10n %}
 {% block page_title %}عضویت‌های دوره‌ای{% endblock %}{% block page_subtitle %}پکیج‌های قابل تمدید و جلسات مشتریان{% endblock %}
 
+{% block shell_modifier %}{{ block.super }} club-memberships-shell{% endblock %}
+{% block final_visual_overrides %}
+{{ block.super }}
+<style>
+/* Memberships: plain 72px Neutral Minimal header, without decorative artwork. */
+.maison-app.club-memberships-shell .maison-unified-header {
+  box-sizing:border-box!important;
+  min-height:72px!important;
+  height:72px!important;
+  padding:12px 16px!important;
+  display:flex!important;
+  align-items:center!important;
+  background:#fff!important;
+  background-image:none!important;
+  border:1px solid #EAE5E1!important;
+  border-radius:12px!important;
+  box-shadow:none!important;
+}
+.maison-app.club-memberships-shell .maison-unified-header::before,
+.maison-app.club-memberships-shell .maison-unified-header::after,
+.maison-app.club-memberships-shell .maison-unified-header__primary::before,
+.maison-app.club-memberships-shell .maison-unified-header__primary::after {
+  content:none!important;
+  display:none!important;
+  background:none!important;
+}
+.maison-app.club-memberships-shell .maison-unified-header :is(
+  .maison-header-art,.maison-unified-header__art,.sm-header-art,
+  .sp-editorial-art,.salon-header-art,.header-art
+) { display:none!important; }
+.maison-app.club-memberships-shell .maison-page-title {
+  margin:0!important;
+  font-size:18px!important;
+  line-height:1.5!important;
+  font-weight:700!important;
+  color:#403A37!important;
+}
+.maison-app.club-memberships-shell .maison-page-subtitle {
+  margin:2px 0 0!important;
+  font-size:12px!important;
+  line-height:1.5!important;
+  color:#756B66!important;
+}
+@media(max-width:650px) {
+  .maison-app.club-memberships-shell .maison-unified-header { padding:12px!important; }
+}
+</style>
+{% endblock %}
+
 {% block club_content %}<div class="space-y-3">{% if messages %}{% for message in messages %}<p role="status" class="club-form-help">{{ message }}</p>{% endfor %}{% endif %}
 <section class="fin-panel"><header class="fin-panel-head"><h2><i data-lucide="credit-card" aria-hidden="true"></i>عضویت‌های اخیر</h2><div class="club-toolbar__actions"><a class="btn-secondary" href="{% url 'packages:list' %}">تعریف پکیج</a><button type="button" class="btn-primary" data-club-open="club-membership"><i data-lucide="plus" aria-hidden="true"></i>عضویت جدید</button></div></header><p class="fin-muted">تمدید پس از پایان اعتبار یا جلسات و دریافت کامل مبلغ انجام می‌شود.</p><div class="fin-account-grid">{% for row in rows %}{% with cycle=row.cycle purchase=row.cycle.purchase %}<article class="fin-account-card"><strong>{{ purchase.customer.full_name }}</strong><span>{{ purchase.package.name }} · {{ purchase.sessions_remaining|fa_num }} جلسه باقی‌مانده</span><small>اعتبار تا {{ purchase.expires_at|fa_jalali }}</small><small>{{ purchase.price_paid_toman|fa_money }} تومان · {% if row.expiring %}نزدیک انقضا{% elif row.active %}فعال{% else %}پایان دوره{% endif %}</small>{% if row.can_renew %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="renew"><input type="hidden" name="cycle" value="{{ cycle.pk|unlocalize }}"><input type="hidden" name="request_key" value="{{ row.request_key }}"><button class="btn-secondary">ثبت تمدید پس از دریافت وجه</button></form>{% elif cycle.renewal %}<small>تمدید شده</small>{% endif %}</article>{% endwith %}{% empty %}<p class="fin-muted">عضویتی ثبت نشده است.</p>{% endfor %}</div></section>{% include "loyalty/partials/form_dialog.html" with form=form dialog_id="club-membership" heading="فروش عضویت جدید" glyph="credit-card" action="buy" compact=True description="پس از دریافت کامل وجه ثبت کنید. برداشت بانکی خودکار انجام نمی‌شود." submit="ثبت عضویت پرداخت‌شده" %}</div>{% endblock %}
