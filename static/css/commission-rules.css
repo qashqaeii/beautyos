@@ -130,3 +130,37 @@ body.theme-app .maison-app .cr-directory .cr-dir-actions svg{
   body.theme-app .maison-app .cr-directory .cr-dir-identity h1{font-size:16px}
   body.theme-app .maison-app .cr-directory .cr-dir-actions{margin-inline-start:0}
 }
+
+/* Neutral Minimal: monochrome Lucide line icons throughout commission rules. */
+body.theme-app .maison-app .cr-directory :is(.cr-dir-card,.cr-dir-filter,.cr-priority-note,.cr-dir-actions,.cr-view-switch) svg.lucide,
+body.theme-app .maison-app .cr-directory :is(.cr-dir-card,.cr-dir-filter,.cr-priority-note,.cr-dir-actions,.cr-view-switch)>svg{
+  width:16px!important;
+  height:16px!important;
+  min-width:16px;
+  flex:0 0 16px;
+  padding:0!important;
+  color:#756b66!important;
+  stroke:currentColor!important;
+  stroke-width:1.6!important;
+  fill:none!important;
+  background:none!important;
+  border:0!important;
+  box-shadow:none!important;
+  filter:none!important;
+}
+body.theme-app .maison-app .cr-directory .cr-dir-card header>svg,
+body.theme-app .maison-app .cr-directory .cr-rule-scope svg,
+body.theme-app .maison-app .cr-directory .cr-dir-card footer svg{
+  width:16px!important;
+  height:16px!important;
+  min-width:16px;
+  flex:0 0 16px;
+  padding:0!important;
+  color:#756b66!important;
+  stroke:currentColor!important;
+  stroke-width:1.6!important;
+  fill:none!important;
+  background:none!important;
+  border:0!important;
+  box-shadow:none!important;
+}
