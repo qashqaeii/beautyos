@@ -36,6 +36,24 @@
   .maison-app .club-vouchers-body .club-breadcrumb a { color:#756B66!important; }
   .maison-app .club-vouchers-body .fin-panel .btn-primary { background:#B79B98!important; border-color:#B79B98!important; color:#302927!important; box-shadow:none!important; }
   .maison-app .club-vouchers-body .fin-account-card .btn-secondary { background:#fff!important; border-color:#EAE5E1!important; color:#403A37!important; box-shadow:none!important; }
+  .maison-app .club-vouchers-table-wrap { width:100%; min-width:0; overflow-x:auto; margin-top:12px; border:1px solid #EAE5E1; border-radius:10px; background:#fff; }
+  .maison-app .club-vouchers-table { width:100%; min-width:780px; table-layout:fixed; border-collapse:collapse; direction:rtl; color:#403A37; font-size:13px; }
+  .maison-app .club-vouchers-table :is(th,td) { text-align:start; padding:12px; vertical-align:middle; overflow-wrap:anywhere; }
+  .maison-app .club-vouchers-table th { background:#FAF8F6; color:#756B66; font-size:12px; font-weight:600; }
+  .maison-app .club-vouchers-table th:nth-child(1) { width:23%; }
+  .maison-app .club-vouchers-table th:nth-child(2) { width:18%; }
+  .maison-app .club-vouchers-table th:nth-child(3) { width:16%; }
+  .maison-app .club-vouchers-table th:nth-child(4) { width:15%; }
+  .maison-app .club-vouchers-table th:nth-child(5) { width:12%; }
+  .maison-app .club-vouchers-table th:nth-child(6) { width:16%; }
+  .maison-app .club-vouchers-table td { height:64px; box-sizing:border-box; border-top:1px solid #EAE5E1; background:#fff; }
+  .maison-app .club-vouchers-table td strong,.maison-app .club-vouchers-table td:nth-child(3) { font-weight:600; }
+  .maison-app .club-vouchers-table :is(th,td):nth-child(n+3) { text-align:center; }
+  .maison-app .club-vouchers-table td bdi { font-variant-numeric:tabular-nums; }
+  .maison-app .club-vouchers-table td form { margin:0; }
+  .maison-app .club-vouchers-table .btn-secondary,.maison-app .club-voucher-invoice { display:inline-flex; align-items:center; justify-content:center; min-height:32px; padding:4px 8px; border:1px solid #EAE5E1!important; border-radius:8px; background:#fff!important; color:#403A37!important; font-size:11px; box-shadow:none!important; text-decoration:none; }
+  .maison-app .club-vouchers-table .club-vouchers-empty { text-align:center; color:#756B66; }
+  .maison-app .club-vouchers-table-wrap:focus-visible { outline:2px solid #756B66; outline-offset:2px; }
 </style>
 {% endblock %}
 {% block content %}
@@ -43,4 +61,18 @@
 <div class="club-vouchers-body">{{ block.super }}</div>
 {% endblock %}
 
-{% block club_content %}<div class="space-y-3"><section class="fin-panel"><header class="fin-panel-head"><h2><i data-lucide="ticket-percent" aria-hidden="true"></i>اعتبارهای اخیر</h2><button class="btn-primary" type="button" data-club-open="club-voucher"><i data-lucide="plus" aria-hidden="true"></i>صدور اعتبار</button></header><p class="fin-muted">تخفیف شخصی یک‌بارمصرف، قابل استفاده در صندوق خدمات.</p><div class="club-record-grid">{% for row in rows %}<div class="fin-account-card"><strong>{{ row.title }}</strong><span>{{ row.customer.full_name }} · {{ row.amount_toman|fa_money }} تومان</span><small>تا {{ row.expires_on|fa_jalali }}</small>{% if row.invoice %}<a href="{% url 'finance:invoice_detail' row.invoice_id %}">مصرف‌شده · فاکتور</a>{% elif not row.is_active %}<small>غیرفعال</small>{% elif row.expires_on < today %}<small>منقضی</small>{% else %}<form method="post">{% csrf_token %}<input type="hidden" name="pk" value="{{ row.pk|unlocalize }}"><button class="btn-secondary" name="action" value="pause">غیرفعال‌سازی</button></form>{% endif %}</div>{% empty %}<p class="fin-muted">اعتباری صادر نشده است.</p>{% endfor %}</div></section>{% include "loyalty/partials/form_dialog.html" with form=form dialog_id="club-voucher" heading="صدور تخفیف اختصاصی" glyph="ticket-percent" action="create" description="اعتبار مبلغ ثابت، غیرقابل انتقال و قابل استفاده در یک فاکتور خدمات است." submit="صدور اعتبار" %}</div>{% endblock %}
+{% block club_content %}<div class="space-y-3"><section class="fin-panel"><header class="fin-panel-head"><h2><i data-lucide="ticket-percent" aria-hidden="true"></i>اعتبارهای اخیر</h2><button class="btn-primary" type="button" data-club-open="club-voucher"><i data-lucide="plus" aria-hidden="true"></i>صدور اعتبار</button></header><p class="fin-muted">تخفیف شخصی یک‌بارمصرف، قابل استفاده در صندوق خدمات.</p><div class="club-vouchers-table-wrap" tabindex="0" role="region" aria-label="فهرست اعتبارها">
+<table class="club-vouchers-table" aria-label="اعتبارهای اخیر">
+<thead><tr><th scope="col">عنوان اعتبار</th><th scope="col">مشتری</th><th scope="col">مبلغ (تومان)</th><th scope="col">تاریخ انقضا</th><th scope="col">وضعیت</th><th scope="col">عملیات</th></tr></thead>
+<tbody>
+{% for row in rows %}
+<tr>
+<td><strong>{{ row.title }}</strong></td>
+<td>{{ row.customer.full_name }}</td>
+<td><bdi>{{ row.amount_toman|fa_money }}</bdi></td>
+<td><bdi>{{ row.expires_on|fa_jalali }}</bdi></td>
+<td>{% if row.invoice %}مصرف‌شده{% elif not row.is_active %}غیرفعال{% elif row.expires_on < today %}منقضی{% else %}فعال{% endif %}</td>
+<td>{% if row.invoice %}<a class="club-voucher-invoice" href="{% url 'finance:invoice_detail' row.invoice_id %}">مشاهده فاکتور</a>{% elif row.is_active and row.expires_on >= today %}<form method="post">{% csrf_token %}<input type="hidden" name="pk" value="{{ row.pk|unlocalize }}"><button class="btn-secondary" name="action" value="pause">غیرفعال‌سازی</button></form>{% else %}<span aria-label="بدون عملیات">—</span>{% endif %}</td>
+</tr>
+{% empty %}<tr><td colspan="6" class="club-vouchers-empty">اعتباری صادر نشده است.</td></tr>{% endfor %}
+</tbody></table></div></section>{% include "loyalty/partials/form_dialog.html" with form=form dialog_id="club-voucher" heading="صدور تخفیف اختصاصی" glyph="ticket-percent" action="create" description="اعتبار مبلغ ثابت، غیرقابل انتقال و قابل استفاده در یک فاکتور خدمات است." submit="صدور اعتبار" %}</div>{% endblock %}
