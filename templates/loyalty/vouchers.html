@@ -63,6 +63,19 @@
   .maison-app .club-voucher-status--expired { background:#F7EEEB; color:#855B51; }
   .maison-app .club-voucher-status--expired .club-voucher-status__dot { background:#B88C80; }
   .maison-app .club-voucher-status--inactive { background:#F1EFED; color:#756B66; }
+  .maison-app .club-voucher-filters { display:flex; align-items:center; flex-wrap:wrap; gap:12px; margin-top:12px; }
+  .maison-app .club-voucher-search { display:flex; align-items:center; gap:6px; flex:1 1 270px; max-width:420px; min-width:0; }
+  .maison-app .club-voucher-search-field { display:flex; align-items:center; gap:8px; flex:1; min-width:0; height:38px; box-sizing:border-box; padding:0 10px; border:1px solid #EAE5E1; border-radius:8px; background:#fff; }
+  .maison-app .club-voucher-search-field svg { width:16px!important; height:16px!important; flex:none; color:#756B66; stroke-width:1.6; }
+  .maison-app .club-voucher-search-field input { min-width:0; width:100%; height:100%; padding:0; border:0!important; background:transparent!important; box-shadow:none!important; font-size:12px; color:#403A37; }
+  .maison-app .club-voucher-search-field:focus-within { border-color:#B79B98; }
+  .maison-app .club-voucher-search-submit { height:38px; padding:0 12px; border:1px solid #EAE5E1; border-radius:8px; background:#fff; color:#403A37; font-size:12px; }
+  .maison-app .club-voucher-segments { display:flex; align-items:center; gap:2px; padding:3px; min-width:0; max-width:100%; overflow-x:auto; background:#F1EFED; border:1px solid #EAE5E1; border-radius:8px; }
+  .maison-app .club-voucher-segments button { flex:none; min-height:30px; padding:4px 10px; border:1px solid transparent; border-radius:6px; background:transparent; color:#756B66; font-size:12px; white-space:nowrap; }
+  .maison-app .club-voucher-segments button[aria-pressed="true"] { background:#fff; color:#403A37; border-color:#EAE5E1; font-weight:600; }
+  .maison-app .club-voucher-reset { font-size:12px; color:#756B66; text-decoration:underline; }
+  .maison-app .club-voucher-filters :is(button,a):focus-visible { outline:2px solid #756B66; outline-offset:2px; }
+  @media(max-width:650px) { .maison-app .club-voucher-search { max-width:none; flex-basis:100%; } .maison-app .club-voucher-segments { flex:1 1 100%; } }
 </style>
 {% endblock %}
 {% block content %}
@@ -70,7 +83,17 @@
 <div class="club-vouchers-body">{{ block.super }}</div>
 {% endblock %}
 
-{% block club_content %}<div class="space-y-3"><section class="fin-panel"><header class="fin-panel-head"><h2><i data-lucide="ticket-percent" aria-hidden="true"></i>اعتبارهای اخیر</h2><button class="btn-primary" type="button" data-club-open="club-voucher"><i data-lucide="plus" aria-hidden="true"></i>صدور اعتبار</button></header><p class="fin-muted">تخفیف شخصی یک‌بارمصرف، قابل استفاده در صندوق خدمات.</p><div class="club-vouchers-table-wrap" tabindex="0" role="region" aria-label="فهرست اعتبارها">
+{% block club_content %}<div class="space-y-3"><section class="fin-panel"><header class="fin-panel-head"><h2><i data-lucide="ticket-percent" aria-hidden="true"></i>اعتبارهای اخیر</h2><button class="btn-primary" type="button" data-club-open="club-voucher"><i data-lucide="plus" aria-hidden="true"></i>صدور اعتبار</button></header><p class="fin-muted">تخفیف شخصی یک‌بارمصرف، قابل استفاده در صندوق خدمات.</p><form method="get" action="{% url 'loyalty:vouchers' %}" class="club-voucher-filters" role="search" aria-label="جستجو و فیلتر اعتبارها" data-bo-icon-style="line">
+  <div class="club-voucher-search">
+    <label class="club-voucher-search-field"><i data-lucide="search" aria-hidden="true"></i><input type="search" name="q" value="{{ voucher_query }}" maxlength="150" placeholder="نام مشتری یا عنوان اعتبار" aria-label="نام مشتری یا عنوان اعتبار"></label>
+    <button type="submit" name="status" value="{{ voucher_status }}" class="club-voucher-search-submit">جستجو</button>
+  </div>
+  <div class="club-voucher-segments" role="group" aria-label="وضعیت اعتبار">
+    {% for value,label in voucher_status_options %}<button type="submit" name="status" value="{{ value }}" aria-pressed="{% if voucher_status == value %}true{% else %}false{% endif %}">{{ label }}</button>{% endfor %}
+  </div>
+  {% if voucher_query or voucher_status != 'all' %}<a class="club-voucher-reset" href="{% url 'loyalty:vouchers' %}">پاک کردن فیلترها</a>{% endif %}
+</form>
+<div class="club-vouchers-table-wrap" tabindex="0" role="region" aria-label="فهرست اعتبارها">
 <table class="club-vouchers-table" aria-label="اعتبارهای اخیر">
 <thead><tr><th scope="col">عنوان اعتبار</th><th scope="col">مشتری</th><th scope="col">مبلغ (تومان)</th><th scope="col">تاریخ انقضا</th><th scope="col">وضعیت</th><th scope="col">عملیات</th></tr></thead>
 <tbody>
@@ -83,5 +106,5 @@
 <td><span class="club-voucher-status {% if row.invoice %}club-voucher-status--used{% elif not row.is_active %}club-voucher-status--inactive{% elif row.expires_on < today %}club-voucher-status--expired{% else %}club-voucher-status--active{% endif %}"><span class="club-voucher-status__dot" aria-hidden="true"></span>{% if row.invoice %}استفاده‌شده{% elif not row.is_active %}غیرفعال{% elif row.expires_on < today %}منقضی{% else %}فعال{% endif %}</span></td>
 <td>{% if row.invoice %}<a class="club-voucher-invoice" href="{% url 'finance:invoice_detail' row.invoice_id %}">مشاهده فاکتور</a>{% elif row.is_active and row.expires_on >= today %}<form method="post">{% csrf_token %}<input type="hidden" name="pk" value="{{ row.pk|unlocalize }}"><button class="btn-secondary" name="action" value="pause">غیرفعال‌سازی</button></form>{% else %}<span aria-label="بدون عملیات">—</span>{% endif %}</td>
 </tr>
-{% empty %}<tr><td colspan="6" class="club-vouchers-empty">اعتباری صادر نشده است.</td></tr>{% endfor %}
+{% empty %}<tr><td colspan="6" class="club-vouchers-empty">{% if voucher_query or voucher_status != "all" %}اعتباری مطابق جستجو و فیلتر یافت نشد.{% else %}اعتباری صادر نشده است.{% endif %}</td></tr>{% endfor %}
 </tbody></table></div></section>{% include "loyalty/partials/form_dialog.html" with form=form dialog_id="club-voucher" heading="صدور تخفیف اختصاصی" glyph="ticket-percent" action="create" description="اعتبار مبلغ ثابت، غیرقابل انتقال و قابل استفاده در یک فاکتور خدمات است." submit="صدور اعتبار" %}</div>{% endblock %}
