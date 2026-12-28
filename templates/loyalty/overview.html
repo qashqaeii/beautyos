@@ -7,7 +7,7 @@
 {% block page_title %}{% endblock %}
 {% block page_subtitle %}{% endblock %}
 {% block mobile_header %}{% endblock %}
-{% block extra_head %}{% include "loyalty/partials/assets.html" %}<link rel="stylesheet" href="{% static 'css/loyalty-luxe.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-activity-readable4">{% endblock %}
+{% block extra_head %}{% include "loyalty/partials/assets.html" %}<link rel="stylesheet" href="{% static 'css/loyalty-luxe.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-activity-collapse5">{% endblock %}
 {% block content %}
 <div class="loyalty-page club-dashboard club-luxe">
   <header class="club-hero club-hero--plain" style="background:#fff!important;background-image:none!important;box-shadow:none!important;">
@@ -118,7 +118,9 @@
   </section>
 
   <section class="loyalty-activity-panel dashboard-enter">
-    <h2 class="loyalty-panel__heading"><svg class="lucide lucide-history club-line-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#756B66" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5M12 7v5l3 2"/></svg> فعالیت اخیر</h2>
+    <details class="loyalty-activity-disclosure">
+    <summary class="loyalty-activity-disclosure__toggle"><span class="loyalty-panel__heading"><svg class="lucide lucide-history club-line-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#756B66" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5M12 7v5l3 2"/></svg> فعالیت اخیر</span><svg class="loyalty-activity-disclosure__chevron" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#756B66" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+    <div class="loyalty-activity-disclosure__content">
     {% if recent_rows %}
     <ul class="loyalty-activity-list">
       {% for row in recent_rows %}
@@ -143,6 +145,8 @@
     {% else %}
     <p class="loyalty-panel__empty"><svg class="lucide lucide-history club-line-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#756B66" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5M12 7v5l3 2"/></svg>تراکنش امتیازی ثبت نشده است.</p>
     {% endif %}
+    </div>
+    </details>
   </section></div>
 
   </div>
