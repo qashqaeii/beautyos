@@ -424,3 +424,105 @@ body.theme-app .maison-app .commission-directory .commission-filter .commission-
   body.theme-app .maison-app .commission-directory .commission-filter select.input-field{flex:1 1 calc(50% - 4px);min-width:0;max-width:none}
   body.theme-app .maison-app .commission-directory .commission-filter .commission-date{flex:1 1 auto;min-width:0}
 }
+
+/* Neutral Minimal: restrained, readable financial tables. */
+body.theme-app .maison-app .commission-directory .members-table{
+  width:100%;
+  border-collapse:collapse;
+  background:#fff!important;
+  table-layout:auto;
+}
+body.theme-app .maison-app .commission-directory .members-table thead,
+body.theme-app .maison-app .commission-directory .members-table thead tr,
+body.theme-app .maison-app .commission-directory .members-table thead th{
+  background:#f8f7f6!important;
+  background-image:none!important;
+  box-shadow:none!important;
+}
+body.theme-app .maison-app .commission-directory .members-table thead th{
+  height:40px;
+  padding:9px 12px!important;
+  border-bottom:1px solid #eae5e1!important;
+  color:#817975!important;
+  font-size:11px;
+  font-weight:600;
+  line-height:1.5;
+  text-align:start;
+  white-space:nowrap;
+}
+body.theme-app .maison-app .commission-directory .members-table tbody tr{
+  height:50px;
+  background:#fff!important;
+  box-shadow:none!important;
+}
+body.theme-app .maison-app .commission-directory .members-table tbody td{
+  height:50px;
+  box-sizing:border-box;
+  padding:8px 12px!important;
+  border-bottom:1px solid #f0edeb!important;
+  color:#5d5652;
+  font-size:12px;
+  line-height:1.5;
+  vertical-align:middle;
+  text-align:start;
+}
+body.theme-app .maison-app .commission-directory .members-table tbody tr:last-child td{
+  border-bottom:0!important;
+}
+body.theme-app .maison-app .commission-directory .members-table tbody td[data-label="کل پورسانت"],
+body.theme-app .maison-app .commission-directory .members-table tbody td[data-label="پرداخت‌شده"],
+body.theme-app .maison-app .commission-directory .members-table tbody td[data-label="مانده"],
+body.theme-app .maison-app .commission-directory .members-table tbody td[data-label="پورسانت"],
+body.theme-app .maison-app .commission-directory .members-table tbody td[data-label="مبلغ"]{
+  font-variant-numeric:tabular-nums;
+  font-feature-settings:"tnum";
+  white-space:nowrap;
+  direction:ltr;
+  text-align:right;
+  unicode-bidi:plaintext;
+  color:#403a37;
+  font-weight:600;
+}
+body.theme-app .maison-app .commission-directory .members-table tbody td[data-label="مانده"] strong,
+body.theme-app .maison-app .commission-directory .members-table tbody td[data-label="پورسانت"] strong,
+body.theme-app .maison-app .commission-directory .members-table tbody td[data-label="مبلغ"] strong{
+  font-size:13px;
+  font-weight:700;
+  color:#403a37;
+}
+body.theme-app .maison-app .commission-directory .commission-person{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+}
+body.theme-app .maison-app .commission-directory .commission-avatar{
+  display:grid;
+  place-items:center;
+  width:26px!important;
+  height:26px!important;
+  min-width:26px;
+  flex:0 0 26px;
+  border-radius:50%;
+  background:#f2efed!important;
+  color:#756b66!important;
+  font-size:11px;
+  font-weight:600;
+}
+body.theme-app .maison-app .commission-directory .commission-person strong{
+  color:#403a37;
+  font-size:12px;
+  font-weight:650;
+  line-height:1.5;
+}
+@media(max-width:650px){
+  body.theme-app .maison-app .commission-directory .members-table tbody tr{
+    height:auto;
+    min-height:50px;
+  }
+  body.theme-app .maison-app .commission-directory .members-table tbody td{
+    height:auto;
+    min-height:36px;
+    padding:7px 10px!important;
+  }
+}
