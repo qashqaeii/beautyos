@@ -35,6 +35,27 @@
   .maison-app .club-birthday-policy__action:hover { background:#FAF8F6; border-color:#B79B98; }
   .maison-app .club-birthday-policy svg.lucide { width:16px!important; height:16px!important; flex:none; stroke:#756B66!important; stroke-width:1.6!important; fill:none!important; background:none!important; mask:none!important; }
   @media(max-width:480px) { .maison-app .club-birthday-policy__action { width:100%; } }
+  .maison-app .club-birthday-list { display:grid; gap:8px; }
+  .maison-app .club-birthday-columns, .maison-app .club-birthday-list .club-birthday-row {
+    display:grid !important; grid-template-columns:minmax(0,2fr) minmax(90px,1fr) minmax(100px,1fr) minmax(100px,1fr); align-items:center; gap:12px;
+  }
+  .maison-app .club-birthday-columns { padding:8px 16px; color:#756B66; font-size:12px; text-align:center; }
+  .maison-app .club-birthday-columns span:first-child { text-align:start; }
+  .maison-app .club-birthday-columns span:last-child { text-align:end; }
+  .maison-app .club-birthday-list .club-birthday-row { min-height:72px!important; height:auto!important; box-sizing:border-box; padding:12px 16px!important; background:#fff!important; border:1px solid #EAE5E1!important; border-radius:10px!important; box-shadow:none!important; }
+  .maison-app .club-birthday-name { color:#403A37; font-size:13px; font-weight:650; overflow-wrap:anywhere; }
+  .maison-app .club-birthday-date { display:grid; gap:2px; text-align:center; color:#403A37; font-size:12px; }
+  .maison-app .club-birthday-date small { color:#756B66; font-size:11px; }
+  .maison-app .club-birthday-row-status { display:flex; justify-content:center; }
+  .maison-app .club-birthday-row-actions { justify-self:end; color:#756B66; }
+  .maison-app .club-birthday-row-actions form { margin:0; }
+  .maison-app .club-birthday-row-actions button { min-height:38px; font-size:12px; white-space:nowrap; }
+  .maison-app .club-birthday-empty { padding:16px; text-align:center; }
+  @media(max-width:850px) {
+    .maison-app .club-birthday-columns { display:none!important; }
+    .maison-app .club-birthday-list .club-birthday-row { grid-template-columns:minmax(0,1fr) auto; gap:10px; }
+    .maison-app .club-birthday-row-status { justify-content:start; }
+  }
 </style>
 {% endblock %}
 {% block content %}
@@ -47,5 +68,13 @@
 {% block club_content %}<div class="space-y-3"><section class="fin-panel"><header class="fin-panel-head"><h2><i data-lucide="cake" aria-hidden="true"></i>تولدهای این ماه</h2></header>
 <div class="club-birthday-policy" data-bo-icon-style="line"><div class="club-birthday-policy__copy"><div class="club-birthday-policy__title"><i data-lucide="gift" aria-hidden="true"></i><strong>هدیه تولد</strong><span class="club-birthday-policy__status{% if policy.birthday_points %} is-active{% endif %}">{% if policy.birthday_points %}فعال{% else %}غیرفعال{% endif %}</span></div><p>{% if policy.birthday_points %}{{ policy.birthday_points|fa_num }} امتیاز؛ هر سال فقط یک‌بار برای هر مشتری با تأیید مدیر.{% else %}برای فعال‌سازی هدیه تولد، تنظیمات باشگاه را تغییر دهید.{% endif %}</p></div><a class="club-birthday-policy__action" href="{% url 'loyalty:program' %}"><i data-lucide="settings-2" aria-hidden="true"></i>تنظیم هدیه تولد</a></div>
 {% if messages %}{% for message in messages %}<p role="status" class="fin-muted">{{ message }}</p>{% endfor %}{% endif %}
-{% for row in rows %}<article class="loyalty-reward-card"><div class="fin-line"><span><a href="{% url 'customers:detail' row.customer.pk %}">{{ row.customer.full_name }}</a><small>{{ row.customer.birth_date|fa_jalali }}</small></span>{% if row.claimed %}<span class="loyalty-reward-status">هدیه ثبت شده</span>{% elif policy.birthday_points %}<form method="post">{% csrf_token %}<input type="hidden" name="customer" value="{{ row.customer.pk|unlocalize }}"><button class="btn-primary">اعطای هدیه</button></form>{% endif %}</div></article>{% empty %}<p class="fin-muted">برای این ماه تولد ثبت‌شده‌ای وجود ندارد.</p>{% endfor %}
+{% if rows %}<div class="club-birthday-columns" aria-hidden="true"><span>نام مشتری</span><span>تاریخ تولد</span><span>وضعیت هدیه</span><span>عملیات</span></div>{% endif %}
+<div class="club-birthday-list">{% for row in rows %}
+<article class="loyalty-reward-card club-birthday-row">
+  <a class="club-birthday-name" href="{% url 'customers:detail' row.customer.pk %}">{{ row.customer.full_name }}</a>
+  <div class="club-birthday-date"><small>تاریخ تولد</small><span>{{ row.customer.birth_date|fa_jalali }}</span></div>
+  <div class="club-birthday-row-status"><span class="club-birthday-policy__status{% if row.claimed %} is-active{% endif %}">{% if row.claimed %}هدیه ثبت شده{% elif policy.birthday_points %}در انتظار اعطا{% else %}غیرفعال{% endif %}</span></div>
+  <div class="club-birthday-row-actions">{% if not row.claimed and policy.birthday_points %}<form method="post">{% csrf_token %}<input type="hidden" name="customer" value="{{ row.customer.pk|unlocalize }}"><button class="btn-primary">اعطای هدیه</button></form>{% else %}<span aria-label="بدون عملیات">—</span>{% endif %}</div>
+</article>
+{% empty %}<p class="fin-muted club-birthday-empty">برای این ماه تولد ثبت‌شده‌ای وجود ندارد.</p>{% endfor %}</div>
 <p class="fin-muted">پیامک یا پیام تبلیغاتی خودکار ارسال نمی‌شود.</p></section></div>{% endblock %}
