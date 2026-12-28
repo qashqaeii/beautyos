@@ -1856,3 +1856,52 @@ html body .maison-app .club-luxe .club-overview-columns > .loyalty-members-panel
     min-height:0!important;
   }
 }
+
+/* Compact paired panels: fixed shared desktop height with independently scrolling lists. */
+@media(min-width:901px){
+  html body .maison-app .club-luxe .club-overview-columns{
+    grid-template-rows:390px!important;
+    grid-auto-rows:390px!important;
+    align-items:stretch!important;
+  }
+  html body .maison-app .club-luxe .club-overview-columns > section,
+  html body .maison-app .club-luxe .club-overview-columns > .loyalty-members-panel,
+  html body .maison-app .club-luxe .club-overview-columns > .loyalty-activity-panel{
+    box-sizing:border-box!important;
+    height:390px!important;
+    min-height:0!important;
+    max-height:390px!important;
+    align-self:stretch!important;
+    overflow:hidden!important;
+  }
+  html body .maison-app .club-luxe .loyalty-members-panel{
+    display:flex!important;
+    flex-direction:column!important;
+  }
+  html body .maison-app .club-luxe .loyalty-members-panel .loyalty-members-table{
+    flex:1 1 auto!important;
+    min-height:0!important;
+    max-height:100%!important;
+    overflow-y:auto!important;
+    overflow-x:auto!important;
+    scrollbar-width:thin;
+    scrollbar-color:#d8cfca transparent;
+  }
+  html body .maison-app .club-luxe .loyalty-activity-disclosure{
+    display:flex!important;
+    flex-direction:column!important;
+    min-height:0!important;
+    height:100%!important;
+  }
+  html body .maison-app .club-luxe .loyalty-activity-disclosure__toggle{
+    flex:0 0 auto!important;
+  }
+  html body .maison-app .club-luxe .loyalty-activity-disclosure[open] .loyalty-activity-disclosure__content{
+    flex:1 1 auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow-y:auto!important;
+    scrollbar-width:thin;
+    scrollbar-color:#d8cfca transparent;
+  }
+}
