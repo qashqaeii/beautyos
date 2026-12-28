@@ -59,6 +59,16 @@
   .maison-app .club-referral-status--awarded .club-referral-status__dot { background:#64846A; }
   .maison-app .club-referral-status--pending { background:#F6F1E8; color:#80683F; }
   .maison-app .club-referral-status--pending .club-referral-status__dot { background:#AD956C; }
+  .maison-app .club-referrals-filters { display:flex; align-items:center; flex-wrap:wrap; gap:12px; margin-top:12px; }
+  .maison-app .club-referrals-search { display:flex; align-items:center; gap:8px; flex:1 1 240px; max-width:420px; min-width:0; height:38px; padding:0 10px; box-sizing:border-box; border:1px solid #EAE5E1; border-radius:8px; background:#fff; }
+  .maison-app .club-referrals-search input { flex:1; min-width:0; width:100%; height:100%; border:0!important; padding:0!important; background:transparent!important; box-shadow:none!important; color:#403A37; font-size:12px; }
+  .maison-app .club-referrals-search button,.maison-app .club-referrals-segments button { border:0; background:transparent; color:#756B66; font-size:12px; white-space:nowrap; cursor:pointer; }
+  .maison-app .club-referrals-segments { display:flex; align-items:center; gap:3px; padding:3px; min-height:38px; box-sizing:border-box; background:#F5F2EF; border:1px solid #EAE5E1; border-radius:8px; max-width:100%; overflow-x:auto; }
+  .maison-app .club-referrals-segments button { min-height:30px; padding:4px 10px; border:1px solid transparent; border-radius:6px; }
+  .maison-app .club-referrals-segments button[aria-pressed="true"] { background:#fff; border-color:#EAE5E1; color:#403A37; font-weight:600; }
+  .maison-app .club-referrals-reset { display:inline-flex; align-items:center; gap:4px; color:#756B66; font-size:12px; }
+  .maison-app .club-referrals-filters :is(button,a):focus-visible,.maison-app .club-referrals-search:focus-within { outline:2px solid #B79B98; outline-offset:2px; }
+  @media(max-width:650px) { .maison-app .club-referrals-search { max-width:none; flex-basis:100%; } .maison-app .club-referrals-segments { flex:1 1 auto; } .maison-app .club-referrals-segments button { flex:1; } }
 </style>
 {% endblock %}
 {% block content %}
@@ -66,11 +76,20 @@
 <div class="club-referrals-body" data-bo-icon-style="line">{{ block.super }}</div>
 {% endblock %}
 
-{% block club_content %}<div class="space-y-3"><section class="fin-panel"><header class="fin-panel-head"><h2><i data-lucide="users-round" aria-hidden="true"></i>معرفی‌های اخیر</h2></header><p class="fin-muted">پاداش معرفی پس از اولین مراجعه انجام‌شده مشتری جدید ثبت می‌شود.</p><div class="club-referrals-table-wrap" tabindex="0" role="region" aria-label="فهرست معرفی‌ها">
+{% block club_content %}<div class="space-y-3"><section class="fin-panel"><header class="fin-panel-head"><h2><i data-lucide="users-round" aria-hidden="true"></i>معرفی‌های اخیر</h2></header><p class="fin-muted">پاداش معرفی پس از اولین مراجعه انجام‌شده مشتری جدید ثبت می‌شود.</p><form method="get" action="{% url 'loyalty:referrals' %}" class="club-referrals-filters" role="search" aria-label="جستجو و فیلتر معرفی‌ها">
+<div class="club-referrals-search"><i data-lucide="search" aria-hidden="true"></i><input type="search" name="q" value="{{ referral_query }}" maxlength="150" placeholder="جستجوی نام مشتری..." aria-label="نام معرف یا مشتری معرفی‌شده"><button type="submit" name="status" value="{{ referral_status|default:'all' }}">جستجو</button></div>
+<div class="club-referrals-segments" role="group" aria-label="وضعیت معرفی">
+<button type="submit" name="status" value="all" aria-pressed="{% if referral_status == 'all' %}true{% else %}false{% endif %}">همه</button>
+<button type="submit" name="status" value="pending" aria-pressed="{% if referral_status == 'pending' %}true{% else %}false{% endif %}">در انتظار مراجعه</button>
+<button type="submit" name="status" value="awarded" aria-pressed="{% if referral_status == 'awarded' %}true{% else %}false{% endif %}">پاداش ثبت‌شده</button>
+</div>
+{% if referral_query or referral_status != 'all' %}<a class="club-referrals-reset" href="{% url 'loyalty:referrals' %}"><i data-lucide="x" aria-hidden="true"></i>پاک کردن فیلترها</a>{% endif %}
+</form>
+<div class="club-referrals-table-wrap" tabindex="0" role="region" aria-label="فهرست معرفی‌ها">
 <table class="club-referrals-table" aria-label="معرفی‌های اخیر">
 <thead><tr><th scope="col">معرف</th><th scope="col">مشتری معرفی‌شده</th><th scope="col">وضعیت</th><th scope="col">امتیاز پاداش</th></tr></thead>
 <tbody>
 {% for row in rows %}
 <tr><td>{{ row.referrer.full_name }}</td><td>{{ row.referred.full_name }}</td><td><span class="club-referral-status{% if row.status == 'awarded' %} club-referral-status--awarded{% elif row.status == 'pending' %} club-referral-status--pending{% endif %}"><span class="club-referral-status__dot" aria-hidden="true"></span>{{ row.get_status_display }}</span></td><td><bdi>{{ row.points_snapshot|fa_num }} امتیاز</bdi></td></tr>
-{% empty %}<tr><td colspan="4" class="club-referrals-empty">معرفی ثبت نشده است.</td></tr>{% endfor %}
+{% empty %}<tr><td colspan="4" class="club-referrals-empty">{% if referral_query or referral_status != "all" %}معرفی مطابق جستجو و فیلتر یافت نشد.{% else %}معرفی ثبت نشده است.{% endif %}</td></tr>{% endfor %}
 </tbody></table></div></section>{% include "loyalty/partials/form_dialog.html" with form=form dialog_id="club-referral" heading="ثبت معرفی دوستان" glyph="users-round" compact=True description="معرف باید حداقل یک مراجعه انجام‌شده داشته باشد؛ معرفی پیش از اولین مراجعه مشتری جدید ثبت می‌شود." submit="ثبت معرفی" %}</div>{% endblock %}
