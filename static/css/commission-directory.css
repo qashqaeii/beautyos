@@ -46,3 +46,70 @@ body.theme-app .maison-app .commission-kpis article.commission-kpi-due{backgroun
 .commission-directory .members-action svg,.commission-directory .btn-primary svg{width:15px;height:15px;flex:none}
 body.theme-app .maison-app .commission-pagination :is(a,span[aria-current=page]){display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:38px;border-radius:999px;box-sizing:border-box;padding:0 12px}
 @media(max-width:650px){.commission-tab-controls a{flex:1;min-width:0;font-size:11px;padding:6px}.commission-date{flex:1 1 auto}.commission-kpis strong{font-size:17px}.commission-avatar{width:28px;height:28px}}
+
+/* Neutral Minimal: compact, image-free commission page header. */
+body.theme-app .maison-app .commission-directory .commission-hero.members-hero{
+  background:#faf8f6!important;
+  background-image:none!important;
+  min-height:68px;
+  height:auto;
+  padding:12px 16px;
+  border:1px solid #eae5e1;
+  border-radius:12px;
+  box-shadow:none!important;
+  gap:12px;
+}
+body.theme-app .maison-app .commission-directory .commission-hero::before,
+body.theme-app .maison-app .commission-directory .commission-hero::after{
+  background-image:none!important;
+  box-shadow:none!important;
+}
+body.theme-app .maison-app .commission-directory .commission-hero .members-heading{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+}
+body.theme-app .maison-app .commission-directory .commission-hero .members-heading>svg{
+  width:18px!important;
+  height:18px!important;
+  flex:none;
+  padding:0!important;
+  background:none!important;
+  border:0!important;
+  color:#756b66!important;
+}
+body.theme-app .maison-app .commission-directory .commission-hero h1{
+  margin:0;
+  color:#403a37;
+  font-size:18px;
+  line-height:1.5;
+}
+body.theme-app .maison-app .commission-directory .commission-hero p{
+  margin:2px 0 0;
+  color:#817975;
+  font-size:12px;
+  line-height:1.5;
+}
+body.theme-app .maison-app .commission-directory .commission-hero .commission-actions{
+  margin-inline-start:auto;
+  flex:none;
+}
+body.theme-app .maison-app .commission-directory .commission-hero .commission-actions .btn-secondary{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  min-height:36px;
+  padding:7px 12px;
+  border:1px solid #eae5e1;
+  border-radius:8px;
+  background:#fff;
+  color:#403a37;
+  box-shadow:none;
+  font-size:12px;
+}
+@media(max-width:650px){
+  body.theme-app .maison-app .commission-directory .commission-hero.members-hero{padding:12px;gap:10px}
+  body.theme-app .maison-app .commission-directory .commission-hero h1{font-size:16px}
+  body.theme-app .maison-app .commission-directory .commission-hero .commission-actions{margin-inline-start:0}
+}
