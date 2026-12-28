@@ -47,6 +47,25 @@
 @media(max-width:650px) {
   .maison-app.club-memberships-shell .maison-unified-header { padding:12px!important; }
 }
+/* Membership list: remove the enclosing panel, keep each membership as its own surface. */
+.maison-app.club-memberships-shell .club-subpage > .space-y-3 > .fin-panel {
+  background:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  padding:0!important;
+}
+.maison-app.club-memberships-shell .club-subpage .fin-account-grid {
+  gap:12px;
+}
+.maison-app.club-memberships-shell .club-subpage .fin-account-grid > .fin-account-card {
+  background:#FFFFFF!important;
+  background-image:none!important;
+  border:1px solid #EAE5E1!important;
+  border-radius:10px!important;
+  box-shadow:none!important;
+}
 </style>
 {% endblock %}
 
