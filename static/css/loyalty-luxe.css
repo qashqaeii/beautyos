@@ -1781,3 +1781,24 @@ html body .maison-app .club-luxe .loyalty-tier-grid > .loyalty-tier-chip:last-ch
     border:1px solid #eae5e1!important;
   }
 }
+
+/* Keep expanded recent activity compact; scroll the entries instead of stretching the page. */
+html body .maison-app .club-luxe .loyalty-activity-disclosure[open] .loyalty-activity-disclosure__content{
+  box-sizing:border-box!important;
+  max-height:320px!important;
+  min-height:0!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:#d8cfca transparent;
+}
+html body .maison-app .club-luxe .loyalty-activity-disclosure__content .loyalty-activity-list{
+  margin:0!important;
+  padding:0!important;
+}
+@media(max-width:600px){
+  html body .maison-app .club-luxe .loyalty-activity-disclosure[open] .loyalty-activity-disclosure__content{
+    max-height:260px!important;
+  }
+}
