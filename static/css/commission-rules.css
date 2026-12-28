@@ -185,3 +185,54 @@ html body .cr-directory > header.cr-dir-header .cr-header-art{
   display:none!important;
   background:none!important;
 }
+
+/* Compact rule cards: retain every field while reducing vertical footprint. */
+html body .cr-directory .cr-dir-grid{gap:8px!important;align-items:stretch}
+html body .cr-directory .cr-dir-card{
+  display:grid;
+  grid-template-rows:auto auto auto auto auto;
+  align-content:start;
+  gap:5px!important;
+  padding:9px 10px!important;
+  min-height:0!important;
+  height:auto!important;
+  box-shadow:none!important;
+}
+html body .cr-directory .cr-dir-card header{gap:6px;min-height:0}
+html body .cr-directory .cr-dir-card header>svg{width:16px!important;height:16px!important}
+html body .cr-directory .cr-dir-card h2{font-size:12px;line-height:1.4;margin:0}
+html body .cr-directory .cr-dir-card small{font-size:10px;line-height:1.35}
+html body .cr-directory .cr-rule-status{padding:2px 6px;font-size:10px;line-height:1.4}
+html body .cr-directory .cr-share-pair{gap:6px;align-items:center}
+html body .cr-directory .cr-share-pair div{gap:0}
+html body .cr-directory .cr-share-pair strong{font-size:20px;line-height:1.25}
+html body .cr-directory .cr-rule-amount strong{font-size:20px;line-height:1.3}
+html body .cr-directory .cr-rule-bar{height:4px!important;margin:1px 0}
+html body .cr-directory .cr-rule-scope{
+  display:grid;
+  gap:3px;
+  padding:5px 0!important;
+  margin:0;
+  background:transparent!important;
+  border:0!important;
+  border-top:1px solid #eeeae7!important;
+  border-radius:0!important;
+  font-size:11px;
+  line-height:1.35;
+}
+html body .cr-directory .cr-rule-scope span{gap:5px;min-height:16px}
+html body .cr-directory .cr-rule-scope svg{width:14px!important;height:14px!important}
+html body .cr-directory .cr-dir-card footer{gap:5px;margin-top:0}
+html body .cr-directory .cr-dir-card footer>*{
+  box-sizing:border-box;
+  min-height:29px!important;
+  height:29px!important;
+  padding:4px 8px!important;
+  font-size:11px!important;
+  line-height:1.3;
+}
+html body .cr-directory .cr-dir-card footer svg{width:15px!important;height:15px!important}
+@media(max-width:550px){
+  html body .cr-directory .cr-dir-card{padding:10px!important;gap:6px!important}
+  html body .cr-directory .cr-dir-card footer>*{min-height:32px!important;height:32px!important}
+}
