@@ -18,11 +18,19 @@
   .maison-app .club-referrals-header h1 { margin:0; color:#403A37; font-size:18px; font-weight:700; line-height:1.5; }
   .maison-app .club-referrals-header p { margin:2px 0 0; color:#756B66; font-size:12px; line-height:1.6; }
   @media(max-width:650px) { .maison-app .club-referrals-header { padding:12px; } }
+  .maison-app :is(.club-referrals-header,.club-referrals-body) svg.lucide {
+    width:16px!important; height:16px!important; min-width:16px!important;
+    flex:none; color:#756B66!important; stroke:#756B66!important;
+    stroke-width:1.6!important; fill:none!important; background:none!important; mask:none!important;
+  }
+  .maison-app .club-referrals-body .club-dialog__icon {
+    background:transparent!important; box-shadow:none!important;
+  }
 </style>
 {% endblock %}
 {% block content %}
-<header class="club-referrals-header"><div><h1>معرفی دوستان</h1><p>جذب مشتری با پاداش معرفی</p></div></header>
-{{ block.super }}
+<header class="club-referrals-header" data-bo-icon-style="line"><div><h1>معرفی دوستان</h1><p>جذب مشتری با پاداش معرفی</p></div></header>
+<div class="club-referrals-body" data-bo-icon-style="line">{{ block.super }}</div>
 {% endblock %}
 
 {% block club_content %}<div class="space-y-3"><section class="fin-panel"><header class="fin-panel-head"><h2><i data-lucide="users-round" aria-hidden="true"></i>معرفی‌های اخیر</h2><button class="btn-primary" type="button" data-club-open="club-referral"><i data-lucide="plus" aria-hidden="true"></i>ثبت معرفی</button></header><p class="fin-muted">پاداش معرفی پس از اولین مراجعه انجام‌شده مشتری جدید ثبت می‌شود.</p>{% for row in rows %}<div class="fin-line"><span>{{ row.referrer.full_name }} ← {{ row.referred.full_name }}<small>{{ row.get_status_display }}</small></span><bdi>{{ row.points_snapshot|fa_num }} امتیاز</bdi></div>{% empty %}<p class="fin-muted">معرفی ثبت نشده است.</p>{% endfor %}</section>{% include "loyalty/partials/form_dialog.html" with form=form dialog_id="club-referral" heading="ثبت معرفی دوستان" glyph="users-round" compact=True description="معرف باید حداقل یک مراجعه انجام‌شده داشته باشد؛ معرفی پیش از اولین مراجعه مشتری جدید ثبت می‌شود." submit="ثبت معرفی" %}</div>{% endblock %}
