@@ -91,4 +91,27 @@ def vouchers(request):
                     AuditLog.objects.create(salon=request.salon,actor=request.user,action=AuditLog.Action.UPDATE,entity_type="loyalty_voucher",entity_id=str(row.pk),message="غیرفعال کردن اعتبار")
         except (ValueError,TypeError): messages.error(request,"اعتبار معتبر نیست.")
         return redirect("loyalty:vouchers")
-    return render(request,"loyalty/vouchers.html",{"form":form,"rows":LoyaltyVoucher.scoped(request.salon).select_related("customer","invoice").order_by("-pk")[:100],"today":timezone.localdate()})
+    today = timezone.localdate()
+    query = request.GET.get("q", "").strip()[:150]
+    status = request.GET.get("status", "all")
+    status_options = (
+        ("all", "همه"), ("active", "فعال"), ("used", "استفاده‌شده"),
+        ("expired", "منقضی"), ("inactive", "غیرفعال"),
+    )
+    if status not in dict(status_options):
+        status = "all"
+    rows = LoyaltyVoucher.scoped(request.salon).select_related("customer", "invoice").order_by("-pk")
+    if query:
+        rows = rows.filter(Q(customer__full_name__icontains=query) | Q(title__icontains=query))
+    if status == "used":
+        rows = rows.filter(invoice__isnull=False)
+    elif status == "inactive":
+        rows = rows.filter(invoice__isnull=True, is_active=False)
+    elif status == "expired":
+        rows = rows.filter(invoice__isnull=True, is_active=True, expires_on__lt=today)
+    elif status == "active":
+        rows = rows.filter(invoice__isnull=True, is_active=True, expires_on__gte=today)
+    return render(request, "loyalty/vouchers.html", {
+        "form": form, "rows": rows[:100], "today": today,
+        "voucher_query": query, "voucher_status": status, "voucher_status_options": status_options,
+    })
