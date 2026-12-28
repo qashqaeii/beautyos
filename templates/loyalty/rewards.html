@@ -246,6 +246,45 @@
   @media(max-width: 480px) {
     .maison-app .club-request-actions { justify-content: start; }
   }
+  /* Shared typography and vertical rhythm for the rewards workspace. */
+  .maison-app .club-rewards-body .club-rewards-sections {
+    display: grid; gap: 16px !important;
+  }
+  .maison-app .club-rewards-sections > section { margin: 0 !important; }
+  .maison-app .club-rewards-sections .fin-panel-head {
+    min-height: 0 !important; margin: 0 0 8px !important;
+    padding: 0 !important;
+  }
+  .maison-app .club-rewards-sections .fin-panel-head h2 {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 14px !important; font-weight: 700 !important;
+    line-height: 1.6 !important; color: #403A37 !important; margin: 0 !important;
+  }
+  .maison-app .club-rewards-catalog > p.fin-muted {
+    font-size: 12px !important; line-height: 1.8 !important;
+    color: #756B66 !important; margin: 0 0 12px !important;
+  }
+  .maison-app .club-rewards-catalog .club-reward-row__copy h3,
+  .maison-app .club-recent-requests .club-request-copy strong {
+    font-size: 13px !important; font-weight: 650 !important;
+    line-height: 1.6 !important; color: #403A37 !important;
+  }
+  .maison-app .club-rewards-catalog .club-reward-row__copy p {
+    font-size: 12px !important; line-height: 1.7 !important;
+    color: #756B66 !important; margin: 4px 0 0 !important;
+  }
+  .maison-app .club-reward-row__points span,
+  .maison-app .club-recent-requests .club-request-copy span,
+  .maison-app .club-recent-requests .loyalty-reward-status {
+    font-size: 11px !important; line-height: 1.6 !important; color: #756B66 !important;
+  }
+  .maison-app .club-rewards-body .club-recent-requests { padding: 12px 16px !important; }
+  .maison-app .club-recent-requests .club-request-row { padding: 12px !important; }
+  .maison-app .club-rewards-catalog .club-reward-row { padding: 12px 16px !important; }
+  @media(max-width: 600px) {
+    .maison-app .club-rewards-body .club-recent-requests,
+    .maison-app .club-rewards-catalog .club-reward-row { padding: 12px !important; }
+  }
 </style>
 {% endblock %}
 
@@ -260,7 +299,7 @@
 <div class="club-rewards-body" data-bo-icon-style="line">{{ block.super }}</div>
 {% endblock %}
 
-{% block club_content %}<div class="space-y-3">
+{% block club_content %}<div class="space-y-3 club-rewards-sections">
   <section class="fin-panel club-rewards-catalog"><header class="fin-panel-head"><h2><i data-lucide="gift" aria-hidden="true"></i>کاتالوگ پاداش‌ها</h2></header>
   <p class="fin-muted">هدیه، خدمت رایگان یا مزیت اختصاصی را تعریف کنید. مصرف امتیاز جدا از پرداخت مالی است؛ تخفیف فاکتور یا خروج کالا در این مرحله خودکار اعمال نمی‌شود.</p>
   {% if messages %}{% for message in messages %}<p role="status" class="fin-muted">{{ message }}</p>{% endfor %}{% endif %}
