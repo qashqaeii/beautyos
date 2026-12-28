@@ -111,6 +111,35 @@
     border-radius: 10px !important;
     box-shadow: none !important;
   }
+  .maison-app .club-rewards-catalog .fin-account-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 10px !important;
+  }
+  .maison-app .club-rewards-catalog .club-reward-row {
+    box-sizing: border-box;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(100px, 1fr) minmax(0, 1fr);
+    align-items: center !important;
+    gap: 16px !important;
+    min-height: 88px !important;
+    height: auto !important;
+    padding: 12px 16px !important;
+    direction: rtl;
+  }
+  .maison-app .club-reward-row__copy { min-width: 0; overflow-wrap: anywhere; }
+  .maison-app .club-reward-row__copy h3 { margin: 0 !important; font-size: 14px; line-height: 1.6; color: #403A37; }
+  .maison-app .club-reward-row__copy p { margin: 3px 0 0 !important; font-size: 12px; line-height: 1.6; }
+  .maison-app .club-reward-row__points { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+  .maison-app .club-reward-row__points strong { font-size: 20px; line-height: 1.4; color: #403A37; font-variant-numeric: tabular-nums; }
+  .maison-app .club-reward-row__points span { font-size: 11px; color: #756B66; }
+  .maison-app .club-reward-row__actions { justify-self: end; margin: 0 !important; }
+  .maison-app .club-reward-row__actions button { min-height: 36px; white-space: nowrap; }
+  @media (max-width: 600px) {
+    .maison-app .club-rewards-catalog .club-reward-row { grid-template-columns: minmax(0,1fr) auto; gap: 8px 12px !important; padding: 12px !important; }
+    .maison-app .club-reward-row__points { grid-column: 2; grid-row: 1; }
+    .maison-app .club-reward-row__actions { grid-column: 1 / -1; }
+  }
 </style>
 {% endblock %}
 
@@ -129,7 +158,7 @@
   <section class="fin-panel club-rewards-catalog"><header class="fin-panel-head"><h2><i data-lucide="gift" aria-hidden="true"></i>کاتالوگ پاداش‌ها</h2></header>
   <p class="fin-muted">هدیه، خدمت رایگان یا مزیت اختصاصی را تعریف کنید. مصرف امتیاز جدا از پرداخت مالی است؛ تخفیف فاکتور یا خروج کالا در این مرحله خودکار اعمال نمی‌شود.</p>
   {% if messages %}{% for message in messages %}<p role="status" class="fin-muted">{{ message }}</p>{% endfor %}{% endif %}
-  <div class="fin-account-grid">{% for reward in rewards %}<article class="loyalty-reward-card"><h3>{{ reward.title }}</h3><span>{{ reward.points_cost|fa_num }} امتیاز</span><p class="fin-muted">{{ reward.description }}</p><form method="post">{% csrf_token %}<input type="hidden" name="pk" value="{{ reward.pk|unlocalize }}">{% if reward.is_active %}<button class="btn-secondary" name="action" value="pause">غیرفعال کردن</button>{% else %}<button class="btn-secondary" name="action" value="activate">فعال کردن</button>{% endif %}</form></article>{% empty %}<p class="fin-muted">هنوز پاداشی تعریف نشده است.</p>{% endfor %}</div></section>
+  <div class="fin-account-grid">{% for reward in rewards %}<article class="loyalty-reward-card club-reward-row"><div class="club-reward-row__copy"><h3>{{ reward.title }}</h3>{% if reward.description %}<p class="fin-muted">{{ reward.description }}</p>{% endif %}</div><div class="club-reward-row__points"><strong>{{ reward.points_cost|fa_num }}</strong><span>امتیاز موردنیاز</span></div><form method="post" class="club-reward-row__actions">{% csrf_token %}<input type="hidden" name="pk" value="{{ reward.pk|unlocalize }}">{% if reward.is_active %}<button class="btn-secondary" name="action" value="pause">غیرفعال کردن</button>{% else %}<button class="btn-secondary" name="action" value="activate">فعال کردن</button>{% endif %}</form></article>{% empty %}<p class="fin-muted">هنوز پاداشی تعریف نشده است.</p>{% endfor %}</div></section>
   <section class="fin-panel"><header class="fin-panel-head"><h2><i data-lucide="history" aria-hidden="true"></i>درخواست‌های اخیر</h2></header>
   {% for row in redemptions %}<article class="loyalty-reward-card"><div class="fin-line"><span><strong>{{ row.title_snapshot }}</strong> · {{ row.account.customer.full_name }}</span><bdi>{{ row.points_cost|fa_num }} امتیاز</bdi></div><span class="loyalty-reward-status">{{ row.get_status_display }} · {{ row.created_at|fa_jalali }}</span>{% if row.status == 'pending' %}<form method="post" class="flex gap-2 flex-wrap">{% csrf_token %}<input type="hidden" name="pk" value="{{ row.pk|unlocalize }}"><button class="btn-primary" name="action" value="fulfilled">تأیید تحویل</button><button class="btn-secondary" name="action" value="cancelled">لغو و بازگشت امتیاز</button></form>{% endif %}</article>{% empty %}<p class="fin-muted">درخواستی ثبت نشده است.</p>{% endfor %}</section>
 {% include "loyalty/partials/form_dialog.html" with form=create_form dialog_id="club-reward" heading="تعریف پاداش جدید" glyph="gift" action="create" compact=True submit="ثبت پاداش" %}
