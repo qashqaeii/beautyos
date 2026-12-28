@@ -1018,3 +1018,39 @@ html body .maison-app .club-luxe .club-dialog__icon{
   height:32px!important;
   border-radius:8px!important;
 }
+
+/* Definitive icon fix: explicit inline Lucide SVGs, unaffected by icon replacement scripts. */
+html body .maison-app .club-luxe svg.club-line-icon{
+  display:inline-block!important;
+  width:16px!important;
+  height:16px!important;
+  min-width:16px!important;
+  min-height:16px!important;
+  flex:0 0 16px!important;
+  vertical-align:middle!important;
+  fill:none!important;
+  stroke:#756b66!important;
+  stroke-width:1.6!important;
+  stroke-linecap:round!important;
+  stroke-linejoin:round!important;
+  color:#756b66!important;
+  background:transparent!important;
+  filter:none!important;
+  box-shadow:none!important;
+}
+html body .maison-app .club-luxe :is(.club-kpi-icon,.club-tier-icon){
+  background:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  box-shadow:none!important;
+  filter:none!important;
+}
+html body .maison-app .club-luxe :is(.club-kpi-icon,.club-tier-icon)::before,
+html body .maison-app .club-luxe :is(.club-kpi-icon,.club-tier-icon)::after{
+  content:none!important;
+  display:none!important;
+}
+html body .maison-app .club-luxe .loyalty-panel__empty svg.club-line-icon{
+  width:16px!important;
+  height:16px!important;
+}
