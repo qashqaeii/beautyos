@@ -952,3 +952,69 @@ html body .maison-app .club-luxe .loyalty-members-list{
     padding:10px!important;
   }
 }
+
+/* Single Lucide line-icon language across loyalty overview, buttons and dialogs. */
+html body .maison-app .club-luxe :is(
+  .club-hero-actions,.club-feature-nav,.club-kpis,.club-tiers,
+  .club-section-head,.loyalty-members-panel,.loyalty-activity-panel,
+  .club-row-actions,.club-export,.loyalty-panel__empty,.club-dialog
+) svg.lucide,
+html body .maison-app .club-luxe .club-dialog svg.lucide{
+  width:16px!important;
+  height:16px!important;
+  min-width:16px!important;
+  min-height:16px!important;
+  flex:0 0 16px!important;
+  stroke:#756b66!important;
+  stroke-width:1.6!important;
+  fill:none!important;
+  color:#756b66!important;
+  filter:none!important;
+  box-shadow:none!important;
+}
+html body .maison-app .club-luxe :is(
+  .club-kpi-icon,.club-tier-icon,.club-dialog__icon
+){
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  background:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  box-shadow:none!important;
+  color:#756b66!important;
+}
+html body .maison-app .club-luxe :is(
+  .club-section-head h2,.loyalty-panel__heading,.club-export,
+  .club-hero-actions a,.club-hero-actions button
+) svg.lucide{
+  width:17px!important;
+  height:17px!important;
+  flex-basis:17px!important;
+}
+html body .maison-app .club-luxe .club-export{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:6px!important;
+}
+html body .maison-app .club-luxe .club-export svg.lucide{
+  display:block!important;
+  visibility:visible!important;
+}
+html body .maison-app .club-luxe :is(
+  .club-feature-nav a,.club-hero-actions a,.club-hero-actions button,
+  .club-export,.club-row-actions a,.club-row-actions button
+) svg.lucide{
+  stroke:currentColor!important;
+  color:inherit!important;
+}
+html body .maison-app .club-luxe .club-feature-nav a svg.lucide{
+  color:#756b66!important;
+  stroke:#756b66!important;
+}
+html body .maison-app .club-luxe .club-dialog__icon{
+  width:32px!important;
+  height:32px!important;
+  border-radius:8px!important;
+}
