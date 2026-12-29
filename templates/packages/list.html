@@ -67,6 +67,48 @@
  width:16px!important;height:16px!important;flex:0 0 16px!important;
  color:inherit!important;stroke:currentColor!important;stroke-width:1.6!important;fill:none!important;
 }
+/* Two equal, compact KPI cards rather than a single empty summary strip. */
+.phase1-directory--packages > .phase1-directory__summary {
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:8px!important;
+ padding:0!important;
+ margin-inline:0!important;
+ background:none!important;
+ border:0!important;
+ box-shadow:none!important;
+ min-height:0!important;
+}
+.phase1-directory--packages .phase1-directory__summary > .phase1-directory__summary-item {
+ box-sizing:border-box!important;
+ display:grid!important;
+ grid-template-columns:16px minmax(0,1fr);
+ grid-template-rows:auto auto;
+ align-items:center!important;
+ gap:4px 8px!important;
+ min-height:64px!important;
+ padding:10px 12px!important;
+ margin:0!important;
+ width:100%!important;
+ background:#FFFFFF!important;
+ background-image:none!important;
+ border:1px solid #EAE5E1!important;
+ border-radius:10px!important;
+ box-shadow:none!important;
+}
+.phase1-directory--packages .phase1-directory__summary-item > :is(svg,i) {
+ grid-column:1;grid-row:1;width:16px!important;height:16px!important;
+ color:#756B66!important;stroke:currentColor!important;stroke-width:1.6!important;
+}
+.phase1-directory--packages .phase1-directory__summary-item > span {
+ grid-column:2;grid-row:1;font-size:12px!important;color:#756B66!important;
+}
+.phase1-directory--packages .phase1-directory__summary-item > strong {
+ grid-column:1 / -1;grid-row:2;font-size:20px!important;font-weight:600!important;
+ line-height:1.25!important;color:#403A37!important;
+}
+.phase1-directory--packages .phase1-directory__summary-item::before,
+.phase1-directory--packages .phase1-directory__summary-item::after {content:none!important;display:none!important;}
 </style>
 {% endblock %}
 {% block content %}
