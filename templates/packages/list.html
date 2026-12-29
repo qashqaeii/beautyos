@@ -33,6 +33,40 @@
   flex-wrap:wrap!important;
  }
 }
+/* Match the shared Neutral Minimal primary and secondary actions. */
+.phase1-directory--packages .phase1-directory__actions > .phase1-directory__button {
+ box-sizing:border-box!important;
+ display:inline-flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ gap:6px!important;
+ height:36px!important;
+ min-height:36px!important;
+ padding:0 12px!important;
+ border-radius:8px!important;
+ font-size:12px!important;
+ font-weight:600!important;
+ box-shadow:none!important;
+ background-image:none!important;
+ text-decoration:none!important;
+}
+.phase1-directory--packages .phase1-directory__actions > .phase1-directory__button--outline {
+ background:#FFFFFF!important;
+ border:1px solid #EAE5E1!important;
+ color:#403A37!important;
+}
+.phase1-directory--packages .phase1-directory__actions > .phase1-directory__button--primary {
+ background:#B79B98!important;
+ border:1px solid #B79B98!important;
+ color:#302927!important;
+}
+.phase1-directory--packages .phase1-directory__actions > .phase1-directory__button--outline:hover {background:#F8F5F2!important;}
+.phase1-directory--packages .phase1-directory__actions > .phase1-directory__button--primary:hover {background:#AD908D!important;}
+.phase1-directory--packages .phase1-directory__actions > .phase1-directory__button:focus-visible {outline:2px solid #756B66;outline-offset:2px;}
+.phase1-directory--packages .phase1-directory__actions .phase1-directory__button :is(svg,i[data-lucide]) {
+ width:16px!important;height:16px!important;flex:0 0 16px!important;
+ color:inherit!important;stroke:currentColor!important;stroke-width:1.6!important;fill:none!important;
+}
 </style>
 {% endblock %}
 {% block content %}
