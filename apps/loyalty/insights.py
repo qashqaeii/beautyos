@@ -33,6 +33,10 @@ def loyalty_insights(salon):
     cycles=MembershipCycle.scoped(salon)
     first,last=jalali_month_bounds()
     points=LoyaltyTransaction.scoped(salon).filter(created_at__date__range=(first,last))
+    at_risk = list(rows.filter(last_visit__lt=now-timedelta(days=30)).order_by("-last_visit","pk")[:20])
+    for customer in at_risk:
+        customer.days_since_visit = (now - customer.last_visit).days
+        customer.followup_inactive = customer.last_visit < now-timedelta(days=60)
     return {
         "total":total,"segments":segments,"visited":visited,"repeat":repeat,
         "repeat_rate":round(100*repeat/visited,1) if visited else 0,
@@ -44,5 +48,5 @@ def loyalty_insights(salon):
         "earned_month":points.filter(kind="earn").aggregate(value=Sum("points"))["value"] or 0,
         "spent_month":points.filter(kind="redeem").aggregate(value=Sum("points"))["value"] or 0,
         "top":rows.filter(visit_count__gt=0).order_by("-total_spent_toman","-visit_count","pk")[:10],
-        "at_risk":rows.filter(last_visit__lt=now-timedelta(days=30)).order_by("-last_visit","pk")[:20],
+        "at_risk":at_risk,
     }
