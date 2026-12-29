@@ -86,11 +86,12 @@
       var selected=form.querySelector('[data-pf-selected-files]');
       var progress=form.querySelector('[data-pf-progress]');
       var xhr=null;
+      var uploadFinished=false;
       function chosenFiles(){return Array.from(form.querySelectorAll('input[type=file]')).flatMap(function(input){return Array.from(input.files||[]);});}
       function formatSize(n){return (n/1048576).toLocaleString('fa-IR',{maximumFractionDigits:1})+' مگابایت';}
       function showSelection(){var files=chosenFiles();selected.hidden=!files.length;if(!files.length){selected.textContent='';return;}var total=files.reduce(function(n,f){return n+f.size;},0);selected.textContent=files.length.toLocaleString('fa-IR')+' تصویر انتخاب شده · مجموع '+formatSize(total);}
       var dialog=form.closest('dialog');
-      function reset(){form.dataset.submitting='';submit.disabled=false;submit.innerHTML=original;status.hidden=true;progress.hidden=true;progress.value=0;}
+      function reset(){uploadFinished=false;form.dataset.submitting='';submit.disabled=false;submit.innerHTML=original;status.hidden=true;progress.hidden=true;progress.value=0;}
       form.addEventListener('change',function(){error.hidden=true;form.querySelectorAll('[aria-invalid=true]').forEach(function(el){el.removeAttribute('aria-invalid');});showSelection();});
       showSelection();
       form.addEventListener('submit',function(event){
@@ -121,17 +122,19 @@
           text.textContent=pct<100?'در حال ارسال تصاویر: '+pct.toLocaleString('fa-IR')+'٪':'تصاویر ارسال شدند؛ در حال ذخیره‌سازی…';
         };
         function fail(message){xhr=null;reset();error.textContent=message;error.hidden=false;}
+        function uncertain(){fail('وضعیت ذخیره‌سازی مشخص نیست. قبل از ارسال مجدد، فهرست نمونه‌کارها را بررسی کنید تا تصویر تکراری ثبت نشود.');}
         function showServerErrors(doc){
           var messages=Array.from(doc.querySelectorAll('.errorlist,.pf-form-errors,[role=alert]')).map(function(el){return el.textContent.trim();}).filter(Boolean);
           var fields=doc.querySelectorAll('[aria-invalid=true]');
           fields.forEach(function(el){var target=form.elements.namedItem(el.name);if(target && target.setAttribute)target.setAttribute('aria-invalid','true');});
           fail(messages.length?messages.join(' · '):'اطلاعات فرم معتبر نیست. فیلدهای ضروری را بررسی کنید.');
         }
-        request.onerror=function(){fail('ارتباط با سرور برقرار نشد. تصاویر انتخاب‌شده حفظ شده‌اند؛ دوباره تلاش کنید.');};
-        request.ontimeout=function(){fail('زمان ارسال به پایان رسید. اتصال اینترنت را بررسی و دوباره تلاش کنید.');};
-        request.onabort=function(){reset();};
+        request.onerror=function(){uncertain();};
+        request.ontimeout=function(){uncertain();};
+        request.onabort=function(){if(!uploadFinished)reset();};
         request.onload=function(){
           xhr=null;
+          uploadFinished=true;
           var parsed=new DOMParser().parseFromString(request.responseText||'','text/html');
           var returnedForm=parsed.querySelector('form[data-pf-upload-form]');
           var hasErrors=!!parsed.querySelector('.errorlist,.pf-form-errors,[aria-invalid=true]');
@@ -145,6 +148,7 @@
           if(returnedForm || finalPath===originalPath){
             fail('نتیجه ذخیره‌سازی مشخص نیست. برای جلوگیری از ثبت تکراری، پیش از تلاش مجدد فهرست نمونه‌کارها را بررسی کنید.');return;
           }
+          if(new URL(finalUrl,location.href).origin!==location.origin){uncertain();return;}
           window.location.assign(finalUrl);
         };
         try{request.send(new FormData(form));}catch(e){fail('ارسال تصاویر ممکن نشد. دوباره تلاش کنید.');}
