@@ -530,3 +530,79 @@ body.theme-app .maison-app .ld-header :is(.btn-primary,.btn-secondary){
   width:100%!important;justify-content:center!important;
  }
 }
+
+/* Final layout rhythm: 12px between sections, 16px card padding, no decorative shadows. */
+#workspace-content .ld-page,
+.maison-app .ld-page{
+ display:grid!important;gap:12px!important;align-content:start!important;
+ margin-block:0!important;
+}
+#workspace-content .ld-page > .ld-kpis,
+.maison-app .ld-page > .ld-kpis{
+ margin:0!important;gap:12px!important;
+}
+#workspace-content .ld-page .ld-kpis > .ld-kpi,
+.maison-app .ld-page .ld-kpis > .ld-kpi{
+ padding:12px 16px!important;border-radius:9px!important;
+ box-shadow:none!important;gap:10px!important;
+}
+#workspace-content .ld-page > .ld-panel,
+.maison-app .ld-page > .ld-panel{
+ padding:16px!important;margin:0!important;border-radius:10px!important;
+ box-shadow:none!important;
+}
+#workspace-content .ld-page .ld-panel .ld-toolbar,
+.maison-app .ld-page .ld-panel .ld-toolbar{
+ margin:0!important;padding:0!important;gap:12px!important;
+}
+#workspace-content .ld-page .ld-panel .ld-toolbar > div,
+.maison-app .ld-page .ld-panel .ld-toolbar > div{
+ display:grid!important;gap:2px!important;min-width:0!important;
+}
+#workspace-content .ld-page .ld-panel .ld-toolbar p,
+.maison-app .ld-page .ld-panel .ld-toolbar p{
+ margin:0!important;
+}
+#workspace-content .ld-page .ld-panel .ld-filter,
+.maison-app .ld-page .ld-panel .ld-filter{
+ margin:12px 0!important;padding:0!important;gap:8px!important;
+ background:transparent!important;box-shadow:none!important;
+}
+#workspace-content .ld-page .ld-panel .ld-filter :is(input,select,button),
+.maison-app .ld-page .ld-panel .ld-filter :is(input,select,button){
+ border-radius:8px!important;box-shadow:none!important;
+}
+#workspace-content .ld-page .ld-panel .ld-table-wrap,
+.maison-app .ld-page .ld-panel .ld-table-wrap{
+ margin:0!important;padding:0!important;box-shadow:none!important;
+}
+#workspace-content .ld-page .ld-panel .ld-table :is(th,td),
+.maison-app .ld-page .ld-panel .ld-table :is(th,td){
+ box-shadow:none!important;
+}
+#workspace-content .ld-page .ld-board,
+.maison-app .ld-page .ld-board{
+ gap:12px!important;margin:0!important;
+}
+#workspace-content .ld-page .ld-board > section,
+.maison-app .ld-page .ld-board > section{
+ padding:16px!important;border-radius:10px!important;box-shadow:none!important;
+}
+#workspace-content .ld-page .ld-board article,
+.maison-app .ld-page .ld-board article{
+ border-radius:8px!important;box-shadow:none!important;
+}
+@media(max-width:700px){
+ #workspace-content .ld-page > .ld-panel,
+ .maison-app .ld-page > .ld-panel{
+  padding:16px!important;
+ }
+ #workspace-content .ld-page .ld-kpis > .ld-kpi,
+ .maison-app .ld-page .ld-kpis > .ld-kpi{
+  padding:10px 12px!important;
+ }
+ #workspace-content .ld-page .ld-board > section,
+ .maison-app .ld-page .ld-board > section{
+  padding:12px!important;
+ }
+}
