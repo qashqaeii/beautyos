@@ -716,3 +716,51 @@ body.theme-app .maison-app.luna-reception-shell .reception-calendar-layout .rc-f
   border-bottom:0!important;
  }
 }
+
+/* Compact empty appointments: quiet icon, short copy and subtle booking action. */
+body.theme-app .maison-app.luna-reception-shell .reception-calendar-layout .rc-table-empty{
+ box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
+ align-items:center!important;justify-content:center!important;
+ gap:7px!important;width:100%!important;height:160px!important;
+ min-height:150px!important;max-height:170px!important;
+ padding:12px!important;margin:0!important;text-align:center!important;
+ background:#fff!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+body.theme-app .maison-app.luna-reception-shell .reception-calendar-layout .rc-table-empty > svg{
+ display:block!important;flex:0 0 24px!important;width:24px!important;height:24px!important;
+ margin:0!important;padding:0!important;background:none!important;
+ color:#756b66!important;stroke:#756b66!important;stroke-width:1.6!important;
+ fill:none!important;box-shadow:none!important;
+}
+body.theme-app .maison-app.luna-reception-shell .reception-calendar-layout .rc-table-empty > strong{
+ margin:0!important;font-size:13px!important;font-weight:600!important;
+ line-height:1.35!important;color:#51443f!important;
+}
+body.theme-app .maison-app.luna-reception-shell .reception-calendar-layout .rc-table-empty > p{
+ margin:0!important;font-size:11px!important;font-weight:400!important;
+ line-height:1.5!important;color:#756b66!important;
+}
+body.theme-app .maison-app.luna-reception-shell .reception-calendar-layout .rc-table-empty .rc-empty-booking{
+ box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;
+ justify-content:center!important;gap:6px!important;
+ width:auto!important;height:32px!important;min-height:32px!important;
+ margin:2px 0 0!important;padding:0 12px!important;
+ background:#fff!important;border:1px solid #eae5e1!important;border-radius:7px!important;
+ box-shadow:none!important;text-decoration:none!important;
+ color:#51443f!important;font-size:11px!important;font-weight:500!important;
+}
+body.theme-app .maison-app.luna-reception-shell .reception-calendar-layout .rc-table-empty .rc-empty-booking:hover{
+ background:#faf8f6!important;border-color:#dcd4ce!important;
+}
+body.theme-app .maison-app.luna-reception-shell .reception-calendar-layout .rc-table-empty .rc-empty-booking:focus-visible{
+ outline:2px solid #b79b98!important;outline-offset:2px!important;
+}
+body.theme-app .maison-app.luna-reception-shell .reception-calendar-layout .rc-table-empty .rc-empty-booking svg{
+ width:14px!important;height:14px!important;color:#756b66!important;
+ stroke:#756b66!important;stroke-width:1.6!important;fill:none!important;
+}
+@media(max-width:700px){
+ body.theme-app .maison-app.luna-reception-shell .reception-calendar-layout .rc-table-empty{
+  height:auto!important;min-height:150px!important;max-height:none!important;
+ }
+}
