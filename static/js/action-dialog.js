@@ -25,6 +25,34 @@ function initCommissionRule(d){
 function setup(d,remote){if(!d||d.open)return;d.addEventListener("click",e=>{const close=e.target.closest("[data-bo-close]");if(close&&remote){e.preventDefault();d.close();}});d.addEventListener("cancel",e=>{if(!remote){const a=d.querySelector("[data-bo-close]");if(a){e.preventDefault();location.assign(a.href);}}});if(remote)d.addEventListener("close",()=>d.remove(),{once:true});d.showModal();if(d.matches(".bo-commission-rule"))initCommissionRule(d);if(d.matches(".pf-editor")){const input=d.querySelector("input[type=file]"),preview=d.querySelector("[data-pf-preview]");let objectUrl;input?.addEventListener("change",()=>{if(objectUrl)URL.revokeObjectURL(objectUrl);if(input.files[0]){objectUrl=URL.createObjectURL(input.files[0]);preview.src=objectUrl;preview.hidden=false;}});d.addEventListener("close",()=>{if(objectUrl)URL.revokeObjectURL(objectUrl);});}if(window.beautyosInitIcons)window.beautyosInitIcons();}
 function init(){document.querySelectorAll("dialog[data-bo-auto-dialog]").forEach(d=>setup(d,false));}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
-const routes=/\/(?:support\/new|commissions\/rules\/(?:new|\d+\/(?:edit|duplicate))|packages\/new|portfolio\/(?:new|\d+\/edit)|staff\/\d+\/time-off|finance\/(?:product-sales\/\d+\/return|payments\/\d+\/refund))\/$/;
-let busy=false;document.addEventListener("click",async e=>{const a=e.target.closest("a[href]");if(!a||e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||a.target||a.hasAttribute("download")||a.closest("dialog"))return;const url=new URL(a.href,location.href);if(url.origin!==location.origin||!routes.test(url.pathname))return;e.preventDefault();if(busy)return;busy=true;try{const response=await fetch(url.href,{credentials:"same-origin"});if(!response.ok||response.redirected)throw Error();const doc=new DOMParser().parseFromString(await response.text(),"text/html");const source=doc.querySelector("dialog[data-bo-remote-dialog]");if(!source)throw Error();const d=document.importNode(source,true);d.removeAttribute("data-bo-auto-dialog");d.querySelectorAll("script:not([type=\"application/json\"])").forEach(s=>s.remove());d.querySelectorAll("form").forEach(f=>f.action=url.href);document.body.append(d);setup(d,true);}catch(err){location.assign(url.href);}finally{busy=false;}});
+const routes=/\/(?:support\/new|commissions\/rules\/(?:new|\d+\/(?:edit|duplicate))|packages\/(?:new|sell|\d+(?:\/edit)?)|portfolio\/(?:new|\d+\/edit)|staff\/\d+\/time-off|finance\/(?:product-sales\/\d+\/return|payments\/\d+\/refund))\/$/;
+// Package forms stay in the remote dialog on validation errors.
+function bindPackageSubmit(d,url){
+ if(!/^\/packages\/(?:new|sell|\d+\/edit)\/$/.test(url.pathname))return;
+ let submitting=false;
+ d.addEventListener("submit",async e=>{
+  const form=e.target;if(!(form instanceof HTMLFormElement)||e.defaultPrevented)return;
+  e.preventDefault();if(submitting)return;submitting=true;
+  const button=e.submitter;const data=new FormData(form);
+  if(button?.name)data.append(button.name,button.value);
+  if(button)button.disabled=true;
+  d.setAttribute("aria-busy","true");
+  try{
+   const response=await fetch(form.action,{method:"POST",body:data,credentials:"same-origin"});
+   if(response.redirected){location.reload();return;}
+   if(!response.ok&&response.status!==422&&response.status!==400)throw Error();
+   const doc=new DOMParser().parseFromString(await response.text(),"text/html");
+   const source=doc.querySelector("dialog[data-bo-remote-dialog]");if(!source)throw Error();
+   if(!d.open)return;
+   const next=document.importNode(source,true);
+   next.removeAttribute("data-bo-auto-dialog");
+   next.querySelectorAll("script:not([type='application/json'])").forEach(s=>s.remove());
+   next.querySelectorAll("form").forEach(f=>f.action=url.href);
+   d.close();document.body.append(next);bindPackageSubmit(next,url);setup(next,true);
+  }catch(err){
+   if(d.open){let error=d.querySelector("[data-package-submit-error]");if(!error){error=document.createElement("p");error.dataset.packageSubmitError="";error.setAttribute("role","alert");d.querySelector(".bo-action-body")?.prepend(error);}error.textContent="نتیجه ثبت مشخص نیست. پیش از تلاش مجدد، وضعیت را بررسی کنید.";}
+  }finally{submitting=false;d.removeAttribute("aria-busy");if(button)button.disabled=false;}
+ });
+}
+let busy=false;document.addEventListener("click",async e=>{const a=e.target.closest("a[href]");if(!a||e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||a.target||a.hasAttribute("download")||a.closest("dialog"))return;const url=new URL(a.href,location.href);if(url.origin!==location.origin||!routes.test(url.pathname))return;e.preventDefault();if(busy)return;busy=true;try{const response=await fetch(url.href,{credentials:"same-origin"});if(!response.ok||response.redirected)throw Error();const doc=new DOMParser().parseFromString(await response.text(),"text/html");const source=doc.querySelector("dialog[data-bo-remote-dialog]");if(!source)throw Error();const d=document.importNode(source,true);d.removeAttribute("data-bo-auto-dialog");d.querySelectorAll("script:not([type=\"application/json\"])").forEach(s=>s.remove());d.querySelectorAll("form").forEach(f=>f.action=url.href);document.body.append(d);bindPackageSubmit(d,url);setup(d,true);}catch(err){location.assign(url.href);}finally{busy=false;}});
 })();
