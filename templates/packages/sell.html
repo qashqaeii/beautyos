@@ -1,5 +1,24 @@
 {% extends "layouts/app_shell.html" %}
 {% block page_title %}فروش پکیج{% endblock %}
+{% block workspace_header %}{% endblock %}
 {% block content %}
-<form method="post" class="card max-w-md space-y-4">{% csrf_token %}{{ form.non_field_errors }}{% for field in form %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}<button class="btn-primary">ثبت فروش</button></form>
+{% if request.membership.role == 'receptionist' %}{% url 'reception:desk' as close_url %}{% else %}{% url 'packages:list' as close_url %}{% endif %}
+<dialog class="bo-action-dialog package-compact-dialog" data-bo-auto-dialog data-bo-remote-dialog aria-labelledby="bo-action-title" dir="rtl">
+  <header>
+    <h2 id="bo-action-title">فروش پکیج به مشتری</h2>
+    <a href="{{ close_url }}" data-bo-close aria-label="بستن"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></a>
+  </header>
+  <div class="bo-action-body">
+    <form id="package-sale-form" method="post" action="{% url 'packages:sell' %}" class="package-dialog-form" style="grid-template-columns:minmax(0,1fr)">
+      {% csrf_token %}{{ form.non_field_errors }}
+      {% for field in form %}
+        <div class="package-dialog-field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+      {% endfor %}
+    </form>
+  </div>
+  <footer>
+    <button type="submit" form="package-sale-form" class="btn-primary">ثبت فروش</button>
+    <a class="btn-secondary" href="{{ close_url }}" data-bo-close>انصراف</a>
+  </footer>
+</dialog>
 {% endblock %}
