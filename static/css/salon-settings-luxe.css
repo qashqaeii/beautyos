@@ -209,3 +209,28 @@
  #workspace-content .salon-settings-board .ss-profile,
  #workspace-content .salon-settings-board .ss-extra{gap:10px!important}
 }
+
+/* Settings-only Lucide icon system: neutral, unboxed and consistent. */
+#workspace-content .salon-settings-board :is(.ss-hero,.ss-profile,.ss-extra,.ss-tabs,.salon-onboarding-settings-banner) svg.lucide,
+#workspace-content .salon-settings-board :is(.ss-hero,.ss-profile,.ss-extra,.ss-tabs,.salon-onboarding-settings-banner) [data-lucide]{
+ width:17px!important;height:17px!important;min-width:17px!important;
+ stroke:#756b66!important;stroke-width:1.6!important;
+ color:#756b66!important;fill:none!important;
+ background:none!important;border:0!important;box-shadow:none!important;
+ border-radius:0!important;padding:0!important;
+}
+#workspace-content .salon-settings-board :is(.ss-profile h3,.ss-extra h3,.ss-heading,.ss-public-menu summary) svg.lucide{
+ width:18px!important;height:18px!important;min-width:18px!important;
+}
+#workspace-content .salon-settings-board .ss-logo span svg.lucide{
+ width:18px!important;height:18px!important;
+}
+#workspace-content .salon-settings-board :is(.ss-heading>svg,.ss-logo span,.salon-onboarding-settings-banner__icon){
+ background:transparent!important;border:0!important;box-shadow:none!important;
+}
+#workspace-content .salon-settings-board .ss-header-actions .btn-primary svg.lucide{
+ stroke:#fff!important;color:#fff!important;
+}
+#workspace-content .salon-settings-board .ss-public-menu-panel svg.lucide{
+ width:16px!important;height:16px!important;stroke:#756b66!important;stroke-width:1.6!important;
+}
