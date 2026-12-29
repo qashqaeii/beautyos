@@ -109,32 +109,53 @@
 }
 .phase1-directory--packages .phase1-directory__summary-item::before,
 .phase1-directory--packages .phase1-directory__summary-item::after {content:none!important;display:none!important;}
+/* Page-local outline icons: bypass decorative icon replacement and colored wrappers. */
+.maison-app .phase1-directory--packages :is(svg.package-outline-icon,svg.lucide,svg[data-lucide],i[data-lucide]) {
+ display:inline-block!important;width:16px!important;height:16px!important;
+ min-width:16px!important;min-height:16px!important;flex:0 0 16px!important;
+ color:#756B66!important;stroke:currentColor!important;stroke-width:1.6!important;
+ fill:none!important;opacity:1!important;visibility:visible!important;
+ background:none!important;box-shadow:none!important;filter:none!important;
+}
+.maison-app .phase1-directory--packages svg.package-outline-icon :is(path,circle,rect,line,polyline,polygon) {
+ stroke:currentColor!important;stroke-width:1.6!important;fill:none!important;
+}
+.maison-app .phase1-directory--packages :is(.phase1-directory__hero-icon,.phase1-directory__card-icon,.phase1-directory__sales-icon) {
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ width:16px!important;height:16px!important;flex:0 0 16px!important;
+ padding:0!important;background:none!important;border:0!important;box-shadow:none!important;
+ color:#756B66!important;
+}
+.maison-app .phase1-directory--packages :is(.phase1-directory__hero-icon,.phase1-directory__card-icon,.phase1-directory__sales-icon)::before,
+.maison-app .phase1-directory--packages :is(.phase1-directory__hero-icon,.phase1-directory__card-icon,.phase1-directory__sales-icon)::after {
+ content:none!important;display:none!important;
+}
 </style>
 {% endblock %}
 {% block content %}
 <div class="phase1-directory phase1-directory--packages">
   <header class="phase1-directory__hero">
     <div class="phase1-directory__identity">
-      <span class="phase1-directory__hero-icon" aria-hidden="true"><i data-lucide="package-check"></i></span>
+      <span class="phase1-directory__hero-icon" aria-hidden="true"><svg class="lucide lucide-package-check package-outline-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m7.5 4.27 9 5.15M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l1-.57M3.3 7 12 12l8.7-5M12 22V12m4 6 2 2 4-4"/></svg></span>
       <div class="phase1-directory__heading">
         <h1>پکیج‌های خدمات</h1>
         <p>تعریف پکیج، فروش و پیگیری جلسات مشتریان</p>
       </div>
     </div>
     <div class="phase1-directory__actions">
-      <a href="{% url 'packages:create' %}" class="phase1-directory__button phase1-directory__button--outline"><i data-lucide="plus" aria-hidden="true"></i>تعریف پکیج</a>
-      <a href="{% url 'packages:sell' %}" class="phase1-directory__button phase1-directory__button--primary"><i data-lucide="shopping-bag" aria-hidden="true"></i>فروش به مشتری</a>
+      <a href="{% url 'packages:create' %}" class="phase1-directory__button phase1-directory__button--outline"><svg class="lucide lucide-plus package-outline-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M12 5v14"/></svg>تعریف پکیج</a>
+      <a href="{% url 'packages:sell' %}" class="phase1-directory__button phase1-directory__button--primary"><svg class="lucide lucide-shopping-bag package-outline-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 3 3 7v13a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V7l-3-4ZM3 7h18M16 11a4 4 0 0 1-8 0"/></svg>فروش به مشتری</a>
     </div>
   </header>
 
   <div class="phase1-directory__summary" aria-label="خلاصه پکیج‌ها">
     <div class="phase1-directory__summary-item">
-      <i data-lucide="layers-3" aria-hidden="true"></i>
+      <svg class="lucide lucide-layers-3 package-outline-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 2 10 5-10 5L2 7l10-5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>
       <span>پکیج‌های تعریف‌شده</span>
       <strong>{{ packages|length|fa_num }}</strong>
     </div>
     <div class="phase1-directory__summary-item">
-      <i data-lucide="history" aria-hidden="true"></i>
+      <svg class="lucide lucide-history package-outline-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8m0-5v5h5m4-1v5l4 2"/></svg>
       <span>فروش‌های اخیر</span>
       <strong>{{ sales|length|fa_num }}</strong>
     </div>
@@ -142,7 +163,7 @@
 
   <section class="phase1-directory__section" aria-labelledby="package-list-heading">
     <div class="phase1-directory__section-head">
-      <h2 id="package-list-heading"><i data-lucide="layers" aria-hidden="true"></i>پکیج‌های سالن</h2>
+      <h2 id="package-list-heading"><svg class="lucide lucide-layers package-outline-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 2 10 5-10 5L2 7l10-5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>پکیج‌های سالن</h2>
       <p>تعرفه و تعداد جلسات هر پکیج</p>
     </div>
     {% if packages %}
@@ -150,13 +171,13 @@
         {% for p in packages %}
           <article class="phase1-directory__card">
             <div class="phase1-directory__card-top">
-              <span class="phase1-directory__card-icon" aria-hidden="true"><i data-lucide="package"></i></span>
+              <span class="phase1-directory__card-icon" aria-hidden="true"><svg class="lucide lucide-package package-outline-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m7.5 4.27 9 5.15M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16ZM3.3 7 12 12l8.7-5M12 22V12"/></svg></span>
               <span class="phase1-directory__status {% if p.is_active %}phase1-directory__status--active{% else %}phase1-directory__status--inactive{% endif %}">{% if p.is_active %}فعال{% else %}غیرفعال{% endif %}</span>
             </div>
             <h3 class="phase1-directory__card-title">{{ p.name }}</h3>
             <div class="phase1-directory__meta">
-              <span><i data-lucide="calendar-check" aria-hidden="true"></i>{{ p.session_count|fa_num }} جلسه</span>
-              <span><i data-lucide="clock-3" aria-hidden="true"></i>{{ p.validity_days|fa_num }} روز اعتبار</span>
+              <span><svg class="lucide lucide-calendar-check package-outline-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18m-12 5 2 2 4-4"/></svg>{{ p.session_count|fa_num }} جلسه</span>
+              <span><svg class="lucide lucide-clock-3 package-outline-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5h4"/></svg>{{ p.validity_days|fa_num }} روز اعتبار</span>
             </div>
             {% if p.description %}<p class="phase1-directory__description">{{ p.description }}</p>{% endif %}
             <div class="phase1-directory__price"><span>قیمت پکیج</span><strong><bdi>{{ p.price_toman|fa_money }}</bdi> <small>تومان</small></strong></div>
@@ -171,14 +192,14 @@
 
   <section class="phase1-directory__section" aria-labelledby="package-sales-heading">
     <div class="phase1-directory__section-head">
-      <h2 id="package-sales-heading"><i data-lucide="receipt-text" aria-hidden="true"></i>فروش اخیر</h2>
+      <h2 id="package-sales-heading"><svg class="lucide lucide-receipt-text package-outline-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3l2 1 2-1 2 1 2-1 2 1 2-1 2 1 2-1v18l-2-1-2 1-2-1-2 1-2-1-2 1-2-1-2 1V3Zm4 6h8m-8 4h8m-8 4h5"/></svg>فروش اخیر</h2>
       <p>آخرین ثبت‌های واقعی پکیج</p>
     </div>
     {% if sales %}
       <ul class="phase1-directory__sales">
         {% for s in sales %}
           <li>
-            <span class="phase1-directory__sales-icon" aria-hidden="true"><i data-lucide="user-round"></i></span>
+            <span class="phase1-directory__sales-icon" aria-hidden="true"><svg class="lucide lucide-user-round package-outline-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></span>
             <div class="phase1-directory__sales-copy"><strong>{{ s.customer.full_name }}</strong><span>{{ s.package.name }}</span></div>
             <span class="phase1-directory__sales-remaining"><bdi>{{ s.sessions_remaining|fa_num }}</bdi> جلسه باقی‌مانده</span>
           </li>
