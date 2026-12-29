@@ -91,7 +91,7 @@
       function showSelection(){var files=chosenFiles();selected.hidden=!files.length;if(!files.length){selected.textContent='';return;}var total=files.reduce(function(n,f){return n+f.size;},0);selected.textContent=files.length.toLocaleString('fa-IR')+' تصویر انتخاب شده · مجموع '+formatSize(total);}
       var dialog=form.closest('dialog');
       function reset(){form.dataset.submitting='';submit.disabled=false;submit.innerHTML=original;status.hidden=true;progress.hidden=true;progress.value=0;}
-      form.addEventListener('change',function(){error.hidden=true;showSelection();});
+      form.addEventListener('change',function(){error.hidden=true;form.querySelectorAll('[aria-invalid=true]').forEach(function(el){el.removeAttribute('aria-invalid');});showSelection();});
       showSelection();
       form.addEventListener('submit',function(event){
         if(form.dataset.submitting==='1'){event.preventDefault();return;}
@@ -112,7 +112,8 @@
         xhr=new XMLHttpRequest();
         var request=xhr;
         request.open('POST',form.action || window.location.href,true);
-        request.setRequestHeader('X-Requested-With','XMLHttpRequest');
+        // Keep the request equivalent to the regular Django form POST; some views
+        // distinguish AJAX requests and return JSON or fragments instead of redirects.
         request.upload.onprogress=function(e){
           if(!e.lengthComputable)return;
           var pct=Math.min(100,Math.round(e.loaded/e.total*100));
@@ -120,20 +121,29 @@
           text.textContent=pct<100?'در حال ارسال تصاویر: '+pct.toLocaleString('fa-IR')+'٪':'تصاویر ارسال شدند؛ در حال ذخیره‌سازی…';
         };
         function fail(message){xhr=null;reset();error.textContent=message;error.hidden=false;}
+        function showServerErrors(doc){
+          var messages=Array.from(doc.querySelectorAll('.errorlist,.pf-form-errors,[role=alert]')).map(function(el){return el.textContent.trim();}).filter(Boolean);
+          var fields=doc.querySelectorAll('[aria-invalid=true]');
+          fields.forEach(function(el){var target=form.elements.namedItem(el.name);if(target && target.setAttribute)target.setAttribute('aria-invalid','true');});
+          fail(messages.length?messages.join(' · '):'اطلاعات فرم معتبر نیست. فیلدهای ضروری را بررسی کنید.');
+        }
         request.onerror=function(){fail('ارتباط با سرور برقرار نشد. تصاویر انتخاب‌شده حفظ شده‌اند؛ دوباره تلاش کنید.');};
         request.ontimeout=function(){fail('زمان ارسال به پایان رسید. اتصال اینترنت را بررسی و دوباره تلاش کنید.');};
         request.onabort=function(){reset();};
         request.onload=function(){
           xhr=null;
-          if(request.status<200 || request.status>=300){fail('ذخیره تصاویر انجام نشد (خطای '+request.status+'). دوباره تلاش کنید.');return;}
-          var finalUrl=request.responseURL || form.action || window.location.href;
-          var parsed=new DOMParser().parseFromString(request.responseText,'text/html');
+          var parsed=new DOMParser().parseFromString(request.responseText||'','text/html');
           var returnedForm=parsed.querySelector('form[data-pf-upload-form]');
-          if(returnedForm && (parsed.querySelector('.errorlist,.pf-form-errors,[aria-invalid=true]'))){
-            fail('برخی اطلاعات فرم معتبر نیستند. فیلدها را بررسی کنید و دوباره تلاش کنید.');return;
+          var hasErrors=!!parsed.querySelector('.errorlist,.pf-form-errors,[aria-invalid=true]');
+          if(hasErrors){showServerErrors(parsed);return;}
+          if(request.status<200 || request.status>=300){
+            fail('ذخیره تصاویر انجام نشد (خطای '+request.status+'). پیش از ارسال دوباره، وضعیت نمونه‌کار را بررسی کنید.');return;
           }
-          if(returnedForm && new URL(finalUrl,location.href).pathname===new URL(form.action||location.href,location.href).pathname){
-            fail('پاسخ ذخیره‌سازی تأیید نشد. پیش از تلاش مجدد، وضعیت نمونه‌کار را بررسی کنید.');return;
+          var finalUrl=request.responseURL || form.action || window.location.href;
+          var originalPath=new URL(form.action||location.href,location.href).pathname;
+          var finalPath=new URL(finalUrl,location.href).pathname;
+          if(returnedForm || finalPath===originalPath){
+            fail('نتیجه ذخیره‌سازی مشخص نیست. برای جلوگیری از ثبت تکراری، پیش از تلاش مجدد فهرست نمونه‌کارها را بررسی کنید.');return;
           }
           window.location.assign(finalUrl);
         };
