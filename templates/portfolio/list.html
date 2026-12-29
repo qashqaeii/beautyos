@@ -28,5 +28,13 @@ body .pf-luxe .pf-view-option.pf-selected {background:#F1EBE8!important;color:#4
 body .pf-luxe .btn-primary {background:#B79B98!important;background-image:none!important;color:#403A37!important;border-color:#B79B98!important;box-shadow:none!important;}
 body .pf-luxe .btn-primary:hover {background:#AB8E8B!important;}
 body .pf-luxe .pf-placeholder {background:#F8F5F2!important;background-image:none!important;color:#756B66!important;}
+/* Standard compact workspace header; retain the existing page gutters. */
+body .pf-luxe .pf-simple-header {box-sizing:border-box;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;height:72px!important;min-height:72px!important;padding:12px 16px!important;border:1px solid #EAE5E1!important;border-radius:12px!important;}
+body .pf-luxe .pf-simple-header__heading {min-width:0;display:flex!important;flex-direction:column;gap:4px!important;}
+body .pf-luxe .pf-simple-header__heading h1 {font-size:18px!important;font-weight:600!important;line-height:1.5!important;margin:0!important;padding:0!important;}
+body .pf-luxe .pf-simple-header__heading p {font-size:11px!important;font-weight:400!important;line-height:1.5!important;margin:0!important;padding:0!important;}
+body .pf-luxe .pf-simple-header > .btn-primary {box-sizing:border-box;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;height:36px!important;min-height:36px!important;padding:0 12px!important;border-radius:8px!important;font-size:12px!important;font-weight:500!important;white-space:nowrap;flex-shrink:0;background:#B79B98!important;color:#403A37!important;}
+body .pf-luxe .pf-simple-header > .btn-primary :is(svg,i) {width:16px!important;height:16px!important;stroke-width:1.6!important;}
+@media(max-width:480px){body .pf-luxe .pf-simple-header {height:auto!important;flex-wrap:wrap;}}
 </style>
 {% endblock %}
