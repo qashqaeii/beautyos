@@ -2,11 +2,11 @@
 {% load format_tags %}
 {% block page_title %}جزئیات پکیج{% endblock %}
 {% block content %}
-<dialog class="bo-action-dialog" data-bo-auto-dialog data-bo-remote-dialog aria-labelledby="bo-action-title" dir="rtl">
-  <header><h2 id="bo-action-title">جزئیات پکیج</h2><a href="{% url 'packages:list' %}" data-bo-close aria-label="بستن"><i data-lucide="x" aria-hidden="true"></i></a></header>
+<dialog class="bo-action-dialog package-compact-dialog" data-bo-auto-dialog data-bo-remote-dialog aria-labelledby="bo-action-title" dir="rtl">
+  <header><h2 id="bo-action-title">جزئیات پکیج</h2><a href="{% url 'packages:list' %}" data-bo-close aria-label="بستن"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></a></header>
   <div class="bo-action-body">
     <h3>{{ package.name }}</h3>
-    <dl style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0;font-size:13px">
+    <dl class="package-dialog-details">
       <dt>وضعیت</dt><dd>{% if package.is_active %}فعال{% else %}غیرفعال{% endif %}</dd>
       <dt>تعداد جلسات</dt><dd>{{ package.session_count|fa_num }}</dd>
       <dt>روز اعتبار</dt><dd>{{ package.validity_days|fa_num }}</dd>
