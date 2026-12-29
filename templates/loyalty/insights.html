@@ -171,6 +171,21 @@ body .loyalty-insights-page .loyalty-panel-help-text {position:absolute;inset-in
 body .loyalty-insights-page .loyalty-panel-help:hover .loyalty-panel-help-text,body .loyalty-insights-page .loyalty-panel-help:focus-within .loyalty-panel-help-text {visibility:visible;opacity:1;pointer-events:auto;}
 body .loyalty-insights-page .loyalty-panel-short-note {font-size:11px!important;color:#756B66!important;line-height:1.5;margin:8px 0 0!important;padding:0!important;}
 @media(max-width:600px){body .loyalty-insights-page .loyalty-panel-help {position:static;}body .loyalty-insights-page .fin-panel-head {position:relative;}body .loyalty-insights-page .loyalty-panel-help-text {inset-inline-start:0;}}
+/* Final scoped typography scale for loyalty insights. */
+body .loyalty-insights-header h1 {font-size:18px!important;font-weight:600!important;line-height:1.5!important;}
+body .loyalty-insights-page .fin-panel-head h2.loyalty-panel-title {font-size:14px!important;font-weight:600!important;line-height:1.5!important;}
+body .loyalty-insights-page .loyalty-insight-kpi > strong {font-size:22px!important;font-weight:600!important;line-height:1.35!important;font-variant-numeric:tabular-nums;}
+body .loyalty-insights-page .loyalty-followup-name,
+body .loyalty-insights-page .loyalty-value-table tbody th[scope="row"],
+body .loyalty-insights-page .loyalty-value-table tbody th[scope="row"] a {font-size:13px!important;font-weight:500!important;line-height:1.5!important;}
+body .loyalty-insights-page .loyalty-activity-value {font-size:14px!important;font-weight:600!important;line-height:1.5!important;}
+body .loyalty-insights-page .loyalty-value-table .loyalty-value-amount,
+body .loyalty-insights-page .loyalty-value-table .loyalty-value-amount bdi {font-size:13px!important;font-weight:600!important;line-height:1.5!important;font-variant-numeric:tabular-nums;}
+body .loyalty-insights-header p,
+body .loyalty-insights-page :is(.loyalty-insight-kpi > small,.fin-muted,.loyalty-panel-short-note,.loyalty-panel-help-text,.loyalty-followup-meta,.loyalty-followup-status,.loyalty-value-empty) {font-size:11px!important;font-weight:400!important;line-height:1.6!important;}
+body .loyalty-insights-page .loyalty-kpi-label {font-size:12px!important;font-weight:500!important;line-height:1.5!important;}
+body .loyalty-insights-page .loyalty-value-table thead th {font-size:11px!important;font-weight:500!important;line-height:1.5!important;}
+body .loyalty-insights-page .loyalty-value-table :is(.loyalty-value-rank,.loyalty-value-visits) {font-size:12px!important;font-weight:400!important;font-variant-numeric:tabular-nums;}
 </style>
 {% endblock %}
 
