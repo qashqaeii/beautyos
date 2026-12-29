@@ -122,6 +122,10 @@ body .loyalty-insights-page .loyalty-independent-grid {display:grid!important;gr
 body .loyalty-insights-page .loyalty-independent-column {display:flex;flex-direction:column;align-items:stretch;gap:12px;min-width:0;}
 body .loyalty-insights-page .loyalty-independent-column > .fin-panel {box-sizing:border-box;flex:0 0 auto!important;min-width:0!important;min-height:0!important;height:auto!important;margin:0!important;padding:14px 16px!important;background:#fff!important;background-image:none!important;border:1px solid #EAE5E1!important;color:#403A37!important;box-shadow:none!important;}
 @media(max-width:900px){body .loyalty-insights-page .loyalty-independent-grid {grid-template-columns:minmax(0,1fr);}body .loyalty-insights-page .loyalty-independent-column > .fin-panel {padding:12px!important;}}
+/* Align the standalone header with the workspace content gutter. */
+body .loyalty-insights-header {width:auto!important;max-width:none!important;margin:16px 16px 0!important;min-height:72px!important;height:72px!important;padding:12px 16px!important;border-radius:12px!important;}
+body .loyalty-insights-page {padding-top:12px!important;}
+@media(max-width:480px){body .loyalty-insights-header {height:auto!important;min-height:72px!important;}}
 </style>
 {% endblock %}
 
