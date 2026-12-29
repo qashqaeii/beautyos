@@ -6,7 +6,7 @@
     <div><h2 id="bo-action-title">{% if item %}ویرایش نمونه‌کار{% else %}افزودن نمونه‌کار{% endif %}</h2><p>تصاویر خدمات سالن را برای نمایش به مشتریان مدیریت کنید.</p></div>
     <a href="{% url 'portfolio:list' %}" class="pf-editor-close" data-bo-close aria-label="بستن"><i data-lucide="x" aria-hidden="true"></i></a>
   </header>
-  <form id="pf-edit-form" method="post" enctype="multipart/form-data">{% csrf_token %}
+  <form id="pf-edit-form" method="post" enctype="multipart/form-data" onsubmit="if(this.dataset.submitting === '1') return false; this.dataset.submitting='1'; this.querySelector('[data-pf-submit]').disabled=true; this.querySelector('[data-pf-submit]').innerText='در حال ذخیره…'; this.querySelector('[data-pf-upload-status]').hidden=false;">{% csrf_token %}
     <div class="pf-editor-body">
       {% if form.non_field_errors %}<div class="pf-full pf-form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
       <div class="pf-field"><label for="{{ form.service.id_for_label }}">خدمت مرتبط</label>{{ form.service }}{{ form.service.errors }}</div>
@@ -35,7 +35,7 @@
       {% if saved_images %}
       <section class="pf-full pf-field" data-pf-saved-section>
         <h3 style="font-size:14px;font-weight:600;margin:0 0 6px">تصاویر ذخیره‌شده خدمت</h3>
-        <p style="font-size:11px;color:#756B66;margin:0 0 8px">تغییرات تصاویر این بخش بلافاصله ذخیره می‌شوند.</p>
+        <p style="font-size:11px;color:#756B66;margin:0 0 8px">عملیات روی تصاویر ذخیره‌شده فوراً اعمال می‌شود. پیش از حذف، تأیید دریافت خواهد شد.</p>
         <div class="pf-batch__previews">
           {% for saved in saved_images %}
           <figure{% if saved.is_folder_cover %} class="pf-saved-cover"{% endif %}>
@@ -45,7 +45,7 @@
               <button type="submit" form="pf-saved-{{ saved.pk|unlocalize }}" name="action" value="move_previous" title="انتقال به قبل" aria-label="انتقال به قبل" {% if forloop.first %}disabled{% endif %}><i data-lucide="arrow-up"></i></button>
               <button type="submit" form="pf-saved-{{ saved.pk|unlocalize }}" name="action" value="move_next" title="انتقال به بعد" aria-label="انتقال به بعد" {% if forloop.last %}disabled{% endif %}><i data-lucide="arrow-down"></i></button>
               {% if saved.is_published and saved.service_id and not saved.is_folder_cover %}<button type="submit" form="pf-saved-{{ saved.pk|unlocalize }}" name="action" value="set_cover" title="انتخاب کاور" aria-label="انتخاب کاور"><i data-lucide="star"></i></button>{% endif %}
-              <button type="submit" form="pf-saved-{{ saved.pk|unlocalize }}" name="action" value="delete" title="حذف نمونه‌کار" aria-label="حذف نمونه‌کار" onclick="return confirm('این نمونه‌کار حذف شود؟')"><i data-lucide="trash-2"></i></button>
+              <button type="submit" form="pf-saved-{{ saved.pk|unlocalize }}" name="action" value="delete" title="حذف نمونه‌کار" aria-label="حذف نمونه‌کار" onclick="return confirm('این تصویر و نمونه‌کار مربوط به آن حذف شود؟ این عملیات قابل بازگشت نیست.')"><i data-lucide="trash-2"></i></button>
             </div>
           </figure>
           {% endfor %}
@@ -53,9 +53,17 @@
       </section>
       {% endif %}
     </div>
-    <footer class="pf-editor-footer"><a class="btn-secondary" href="{% url 'portfolio:list' %}" data-bo-close>انصراف</a><button class="btn-primary" type="submit"><i data-lucide="check" aria-hidden="true"></i> ذخیره نمونه‌کار</button></footer>
+    <div class="pf-upload-status" data-pf-upload-status role="status" aria-live="polite" hidden><span class="pf-upload-spinner" aria-hidden="true"></span> در حال بارگذاری و ذخیره تصاویر؛ لطفاً منتظر بمانید.</div>
+    <footer class="pf-editor-footer"><a class="btn-secondary" href="{% url 'portfolio:list' %}" data-bo-close>انصراف</a><button class="btn-primary" type="submit" data-pf-submit><i data-lucide="check" aria-hidden="true"></i> ذخیره نمونه‌کار</button></footer>
   </form>
   {% for saved in saved_images %}<form id="pf-saved-{{ saved.pk|unlocalize }}" method="post" action="{% url 'portfolio:action' saved.pk %}" hidden>{% csrf_token %}<input type="hidden" name="return_editor" value="{{ item.pk|unlocalize }}"></form>{% endfor %}
 </dialog>
-
+<style>
+.pf-editor-modern .pf-upload-status{display:flex;align-items:center;gap:9px;margin:10px 18px 0;padding:10px 12px;border:1px solid #eae5e1;border-radius:8px;background:#faf6f2;color:#756b66;font-size:12px}
+.pf-editor-modern .pf-upload-status[hidden]{display:none!important}
+.pf-editor-modern .pf-upload-spinner{width:16px;height:16px;flex:none;border:2px solid #eae5e1;border-top-color:#b79b98;border-radius:50%;animation:pf-upload-spin .75s linear infinite}
+@keyframes pf-upload-spin{to{transform:rotate(360deg)}}
+.pf-editor-modern [data-pf-submit]:disabled{opacity:.7;cursor:wait}
+@media(prefers-reduced-motion:reduce){.pf-editor-modern .pf-upload-spinner{animation:none}}
+</style>
 {% endblock %}
