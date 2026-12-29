@@ -383,3 +383,59 @@ body.theme-app .maison-app.luna-reception-shell .reception-week__day:focus-visib
  body.theme-app .maison-app.luna-reception-shell .reception-week__day .rc-day-name{font-size:9px!important}
  body.theme-app .maison-app.luna-reception-shell .reception-week__day .rc-today-label{display:none!important}
 }
+
+/* Fix inflated reception header: override inherited editorial grid placement. */
+body.theme-app .maison-app.luna-reception-shell .reception-desk-page > header.reception-desk-header,
+body.theme-app .maison-app.rh-receptionist.luna-reception-shell .reception-desk-page > header.reception-desk-header.salon-editorial-header{
+ display:flex!important;flex-direction:row!important;align-items:center!important;
+ justify-content:stretch!important;align-self:start!important;
+ grid-template-columns:none!important;grid-template-rows:none!important;
+ height:72px!important;min-height:72px!important;max-height:72px!important;
+ padding:10px 16px!important;overflow:visible!important;
+}
+body.theme-app .maison-app.luna-reception-shell .reception-desk-page > header.reception-desk-header > .reception-desk-header__bar{
+ position:static!important;inset:auto!important;transform:none!important;
+ display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+ align-items:center!important;justify-content:space-between!important;
+ width:100%!important;height:auto!important;min-height:0!important;
+ padding:0!important;margin:0!important;gap:12px!important;
+}
+body.theme-app .maison-app.luna-reception-shell .reception-desk-header .reception-desk-header__brand{
+ position:static!important;inset:auto!important;transform:none!important;
+ flex:1 1 auto!important;justify-content:flex-start!important;text-align:start!important;
+ width:auto!important;margin:0!important;padding:0!important;
+}
+body.theme-app .maison-app.luna-reception-shell .reception-desk-header .reception-desk-header__copy{
+ position:static!important;transform:none!important;align-items:flex-start!important;
+ text-align:start!important;gap:2px!important;
+}
+body.theme-app .maison-app.luna-reception-shell .reception-desk-header .reception-desk-header__copy::after,
+body.theme-app .maison-app.luna-reception-shell .reception-desk-header .reception-desk-header__title::after{
+ content:none!important;display:none!important;
+}
+body.theme-app .maison-app.luna-reception-shell .reception-desk-header .rc-header-actions{
+ position:static!important;inset:auto!important;transform:none!important;
+ display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+ flex:0 0 auto!important;justify-content:flex-end!important;align-items:center!important;
+ width:auto!important;margin:0!important;padding:0!important;gap:8px!important;
+}
+@media(min-width:1180px){
+ body.theme-app .maison-app.luna-reception-shell .reception-desk-page{
+  grid-template-rows:72px auto auto minmax(0,1fr)!important;
+ }
+ body.theme-app .maison-app.luna-reception-shell .reception-desk-page:not(:has(>.reception-desk-quick)){
+  grid-template-rows:72px auto minmax(0,1fr)!important;
+ }
+}
+@media(max-width:700px){
+ body.theme-app .maison-app.luna-reception-shell .reception-desk-page > header.reception-desk-header{
+  height:auto!important;min-height:72px!important;max-height:none!important;
+  padding:12px!important;
+ }
+ body.theme-app .maison-app.luna-reception-shell .reception-desk-page > header.reception-desk-header > .reception-desk-header__bar{
+  flex-wrap:wrap!important;
+ }
+ body.theme-app .maison-app.luna-reception-shell .reception-desk-header .rc-header-actions{
+  flex:1 1 100%!important;flex-wrap:wrap!important;justify-content:flex-start!important;
+ }
+}
