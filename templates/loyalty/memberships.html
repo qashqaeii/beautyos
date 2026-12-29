@@ -389,6 +389,48 @@
   width:16px!important;height:16px!important;stroke-width:1.6!important;
   color:inherit!important;stroke:currentColor!important;fill:none!important;
 }
+/* One compact, visually unified RTL membership toolbar. */
+.maison-app.club-memberships-shell .club-subpage .membership-toolbar {
+  box-sizing:border-box!important;
+  direction:rtl;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  min-height:52px!important;
+  padding:6px 12px!important;
+  gap:8px 16px!important;
+  background:#FFFFFF!important;
+  background-image:none!important;
+  border:1px solid #EAE5E1!important;
+  border-radius:10px!important;
+  box-shadow:none!important;
+}
+.maison-app.club-memberships-shell .membership-toolbar > .membership-toolbar__copy {
+  display:flex!important;
+  flex:1 1 auto;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  gap:2px!important;
+  margin:0!important;
+  text-align:right;
+}
+.maison-app.club-memberships-shell .membership-toolbar > .club-toolbar__actions {
+  flex:0 0 auto;
+  margin:0!important;
+  margin-inline-start:auto!important;
+  justify-content:flex-end;
+}
+@media(max-width:600px) {
+  .maison-app.club-memberships-shell .club-subpage .membership-toolbar {
+    flex-wrap:wrap!important;
+    padding:8px 12px!important;
+  }
+  .maison-app.club-memberships-shell .membership-toolbar > .membership-toolbar__copy {
+    flex-basis:100%;
+  }
+}
 </style>
 {% endblock %}
 
