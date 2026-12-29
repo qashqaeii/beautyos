@@ -106,6 +106,17 @@ body .loyalty-insights-page .loyalty-followups {min-height:0!important;height:au
  body .loyalty-insights-page :is(.fin-insights-grid,.fin-tools-grid) {grid-template-columns:minmax(0,1fr)!important;}
  body .loyalty-insights-page :is(.fin-insights-grid,.fin-tools-grid) > .fin-panel {padding:12px!important;}
 }
+/* Neutral surfaces scoped to loyalty insights. */
+body .loyalty-insights-page {background:#FAF6F2!important;background-image:none!important;color:#403A37;}
+body .loyalty-insights-page :is(.fin-insights-grid,.fin-tools-grid) > .fin-panel {
+ background:#FFFFFF!important;background-image:none!important;border:1px solid #EAE5E1!important;color:#403A37!important;box-shadow:none!important;
+}
+body .loyalty-insights-page .fin-panel-head {background:transparent!important;background-image:none!important;color:#403A37!important;}
+body .loyalty-insights-page .fin-panel-head h2 {color:#403A37!important;}
+body .loyalty-insights-page .fin-panel .fin-line {background:transparent!important;color:#403A37!important;border-color:#EAE5E1!important;}
+body .loyalty-insights-page .fin-panel :is(.fin-muted,small) {color:#756B66!important;}
+body .loyalty-insights-page .fin-panel-head a {color:#756B66!important;}
+body .loyalty-insights-page .loyalty-period-control a.is-selected {border-color:#B79B98!important;}
 </style>
 {% endblock %}
 
