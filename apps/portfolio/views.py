@@ -112,7 +112,12 @@ def portfolio_edit(request, pk):
                 return redirect("portfolio:list")
     else:
         form = PortfolioItemForm(instance=item, salon=request.salon)
-    return render(request, "portfolio/form.html", {"form": form, "item": item})
+    saved_images = PortfolioItem.scoped(request.salon).filter(
+        is_deleted=False, service_id=item.service_id,
+    ).exclude(Q(image="") | Q(image__isnull=True)).order_by("sort_order", "-created_at", "pk")
+    if not item.service_id:
+        saved_images = saved_images.filter(pk=item.pk)
+    return render(request, "portfolio/form.html", {"form": form, "item": item, "saved_images": saved_images})
 
 @salon_required
 @require_role(SalonMembership.Role.MANAGER)
@@ -166,5 +171,9 @@ def portfolio_action(request, pk):
                 item.is_folder_cover = True
                 item.save(update_fields=["is_folder_cover", "updated_at"])
             messages.success(request, "کاور پوشه خدمت انتخاب شد.")
+    editor = request.POST.get("return_editor", "")
+    if editor.isascii() and editor.isdecimal() and len(editor) < 19:
+        if PortfolioItem.scoped(request.salon).filter(pk=int(editor), is_deleted=False, service_id=item.service_id).exists():
+            return redirect("portfolio:edit", pk=int(editor))
     params = urlencode({k: request.GET[k] for k in ("q","status","service","view","page") if k in request.GET})
     return redirect(reverse("portfolio:list") + ("?" + params if params else ""))
