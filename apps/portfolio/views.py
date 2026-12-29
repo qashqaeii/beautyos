@@ -127,6 +127,20 @@ def portfolio_action(request, pk):
         item.is_folder_cover = False
         item.save(update_fields=["is_deleted", "deleted_at", "is_published", "is_folder_cover", "updated_at"])
         messages.success(request, "نمونه‌کار حذف شد.")
+    elif action in ("move_previous", "move_next"):
+        with transaction.atomic():
+            siblings = list(PortfolioItem.scoped(request.salon).filter(
+                is_deleted=False, service_id=item.service_id,
+            ).select_for_update().order_by("sort_order", "-created_at", "pk"))
+            index = next((i for i, sibling in enumerate(siblings) if sibling.pk == item.pk), None)
+            if index is not None:
+                target = index + (-1 if action == "move_previous" else 1)
+                if 0 <= target < len(siblings):
+                    siblings[index], siblings[target] = siblings[target], siblings[index]
+                    for position, sibling in enumerate(siblings):
+                        sibling.sort_order = position
+                    PortfolioItem.objects.bulk_update(siblings, ["sort_order"])
+                    messages.success(request, "ترتیب نمونه‌کار تغییر کرد.")
     elif action == "unpublish":
         item.is_published = False
         item.is_folder_cover = False
