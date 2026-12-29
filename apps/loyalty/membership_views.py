@@ -68,4 +68,4 @@ def memberships(request):
 @require_permission(P_LOYALTY_MANAGE)
 @require_http_methods(["GET"])
 def insights(request):
-    return render(request,"loyalty/insights.html",{"data":loyalty_insights(request.salon)})
+    return render(request,"loyalty/insights.html",{"data":loyalty_insights(request.salon, period=request.GET.get("period", "month"))})
