@@ -436,3 +436,50 @@ body.theme-app .maison-app .ld-header :is(.btn-primary,.btn-secondary){
   min-height:36px!important;height:36px!important;
  }
 }
+
+/* Lead list empty state: quiet, centered, accessible and actionable. */
+#workspace-content .ld-page .ld-table .ld-empty,
+.maison-app .ld-page .ld-table .ld-empty{
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ justify-content:center!important;gap:8px!important;
+ min-height:160px!important;box-sizing:border-box!important;padding:24px 12px!important;
+ text-align:center!important;background:#fff!important;color:#756b66!important;
+ border:0!important;box-shadow:none!important;
+}
+#workspace-content .ld-page .ld-table .ld-empty > svg,
+.maison-app .ld-page .ld-table .ld-empty > svg{
+ width:24px!important;height:24px!important;stroke:#756b66!important;
+ color:#756b66!important;stroke-width:1.6!important;fill:none!important;
+ background:none!important;
+}
+#workspace-content .ld-page .ld-table .ld-empty > strong,
+.maison-app .ld-page .ld-table .ld-empty > strong{
+ font-size:13px!important;font-weight:600!important;line-height:1.6!important;
+ color:#51443f!important;
+}
+#workspace-content .ld-page .ld-table .ld-empty > p,
+.maison-app .ld-page .ld-table .ld-empty > p{
+ margin:0!important;font-size:11px!important;line-height:1.6!important;
+ color:#756b66!important;
+}
+#workspace-content .ld-page .ld-table .ld-empty .ld-empty-action,
+.maison-app .ld-page .ld-table .ld-empty .ld-empty-action{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ gap:6px!important;min-height:34px!important;padding:0 12px!important;margin-top:4px!important;
+ border:1px solid #e5e0dc!important;border-radius:8px!important;
+ background:#fff!important;box-shadow:none!important;text-decoration:none!important;
+ color:#51443f!important;font-size:12px!important;font-weight:500!important;
+}
+#workspace-content .ld-page .ld-table .ld-empty .ld-empty-action:hover,
+.maison-app .ld-page .ld-table .ld-empty .ld-empty-action:hover{
+ background:#faf8f6!important;border-color:#d8ceca!important;
+}
+#workspace-content .ld-page .ld-table .ld-empty .ld-empty-action:focus-visible,
+.maison-app .ld-page .ld-table .ld-empty .ld-empty-action:focus-visible{
+ outline:2px solid #b79b98!important;outline-offset:2px!important;
+}
+#workspace-content .ld-page .ld-table .ld-empty .ld-empty-action svg,
+.maison-app .ld-page .ld-table .ld-empty .ld-empty-action svg{
+ width:15px!important;height:15px!important;stroke:#756b66!important;
+ stroke-width:1.6!important;fill:none!important;
+}
