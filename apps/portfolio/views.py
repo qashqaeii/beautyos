@@ -67,11 +67,11 @@ def portfolio_create(request):
                     if item.is_folder_cover and item.service_id:
                         PortfolioItem.scoped(request.salon).filter(service_id=item.service_id, is_deleted=False, is_folder_cover=True).update(is_folder_cover=False)
                     item.save()
-                    for image in additional:
+                    for offset, image in enumerate(additional, start=1):
                         PortfolioItem.objects.create(
                             salon=request.salon, title=item.title, description=item.description,
                             image=image, category=item.category, service=item.service,
-                            sort_order=item.sort_order, is_published=item.is_published,
+                            sort_order=item.sort_order + offset, is_published=item.is_published,
                             is_folder_cover=False,
                         )
                 messages.success(request, "نمونه‌کار ذخیره شد.")
@@ -101,11 +101,11 @@ def portfolio_edit(request, pk):
                     if updated.is_folder_cover and updated.service_id:
                         PortfolioItem.scoped(request.salon).filter(service_id=updated.service_id, is_deleted=False, is_folder_cover=True).exclude(pk=updated.pk).update(is_folder_cover=False)
                     updated.save()
-                    for image in additional:
+                    for offset, image in enumerate(additional, start=1):
                         PortfolioItem.objects.create(
                             salon=request.salon, title=updated.title, description=updated.description,
                             image=image, category=updated.category, service=updated.service,
-                            sort_order=updated.sort_order, is_published=updated.is_published,
+                            sort_order=updated.sort_order + offset, is_published=updated.is_published,
                             is_folder_cover=False,
                         )
                 messages.success(request, "به‌روزرسانی شد.")
