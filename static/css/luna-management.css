@@ -397,3 +397,44 @@ body.theme-app .maison-app.luna-management-shell .dashboard-mgmt-page .managemen
 body.theme-app .maison-app.luna-management-shell .dashboard-mgmt-page .management-hub-heading{
  border-bottom-color:#eae5e1!important;
 }
+
+/* Native accessible management accordions. Open by default, independently collapsible. */
+body.theme-app .maison-app.luna-management-shell details.management-hub-panel{
+ display:block!important;overflow:hidden!important;
+}
+body.theme-app .maison-app.luna-management-shell details.management-hub-panel > summary.management-hub-heading{
+ display:flex!important;align-items:center!important;gap:8px!important;
+ cursor:pointer!important;list-style:none!important;user-select:none;
+ margin:0!important;min-height:40px!important;
+}
+body.theme-app .maison-app.luna-management-shell details.management-hub-panel > summary.management-hub-heading::-webkit-details-marker{
+ display:none!important;
+}
+body.theme-app .maison-app.luna-management-shell details.management-hub-panel > summary.management-hub-heading::marker{
+ content:"";
+}
+body.theme-app .maison-app.luna-management-shell details.management-hub-panel > summary.management-hub-heading:focus-visible{
+ outline:2px solid #b79b98!important;outline-offset:2px!important;border-radius:6px!important;
+}
+body.theme-app .maison-app.luna-management-shell details.management-hub-panel > summary .management-hub-toggle-icon{
+ width:16px!important;height:16px!important;min-width:16px!important;
+ margin-inline-start:auto!important;color:#756b66!important;
+ stroke-width:1.6!important;transition:transform .18s ease!important;
+}
+body.theme-app .maison-app.luna-management-shell details.management-hub-panel:not([open]) > summary .management-hub-toggle-icon{
+ transform:rotate(90deg)!important;
+}
+body.theme-app .maison-app.luna-management-shell details.management-hub-panel:not([open]) > summary.management-hub-heading{
+ border-bottom:0!important;padding-bottom:4px!important;
+}
+body.theme-app .maison-app.luna-management-shell details.management-hub-panel:not([open]) > .management-hub-links{
+ display:none!important;
+}
+body.theme-app .maison-app.luna-management-shell details.management-hub-panel[open] > .management-hub-links{
+ display:flex!important;margin-top:8px!important;
+}
+@media(prefers-reduced-motion:reduce){
+ body.theme-app .maison-app.luna-management-shell details.management-hub-panel > summary .management-hub-toggle-icon{
+  transition:none!important;
+ }
+}
