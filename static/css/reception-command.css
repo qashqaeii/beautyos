@@ -495,3 +495,37 @@ body.theme-app .maison-app.luna-reception-shell .reception-desk-page .rc-focused
   font-size:10px!important;
  }
 }
+
+/* Reception icon system: Lucide outlines across date, service, completion and empty states. */
+body.theme-app .maison-app.luna-reception-shell .reception-desk-page :is(
+ .reception-desk-header__brand,.rc-header-actions,.reception-week__heading,
+ .rc-focused-kpis,.reception-flow__heading,.rc-table-empty,.rc-empty,.rc-lane-head
+) svg{
+ color:#756b66!important;stroke:#756b66!important;stroke-width:1.6!important;
+ fill:none!important;filter:none!important;box-shadow:none!important;
+}
+body.theme-app .maison-app.luna-reception-shell .reception-desk-page :is(
+ .reception-desk-header__brand,.rc-header-actions,.reception-week__heading,
+ .reception-flow__heading,.rc-lane-head
+) svg{width:16px!important;height:16px!important}
+body.theme-app .maison-app.luna-reception-shell .reception-desk-page .rc-focused-kpis .reception-overview-kpi__icon svg{
+ width:16px!important;height:16px!important;
+}
+body.theme-app .maison-app.luna-reception-shell .reception-desk-page :is(.rc-table-empty,.rc-empty) > svg{
+ width:24px!important;height:24px!important;color:#756b66!important;
+ stroke:#756b66!important;stroke-width:1.6!important;fill:none!important;
+ background:transparent!important;
+}
+body.theme-app .maison-app.luna-reception-shell .reception-desk-page .rc-table-empty > svg{
+ margin:0!important;
+}
+body.theme-app .maison-app.luna-reception-shell .reception-desk-page .rc-lane-head > svg{
+ color:#756b66!important;stroke:#756b66!important;
+}
+body.theme-app .maison-app.luna-reception-shell .reception-desk-page .reception-overview-kpi.rc-completed .reception-overview-kpi__icon svg{
+ color:#756b66!important;stroke:#756b66!important;
+}
+/* Keep the booking action legible on its dark primary button. */
+body.theme-app .maison-app.luna-reception-shell .reception-desk-page .rc-book-button svg{
+ color:currentColor!important;stroke:currentColor!important;
+}
