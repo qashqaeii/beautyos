@@ -1,4 +1,4 @@
-{% extends "layouts/app_shell.html" %}{% load static %}
+{% extends "layouts/app_shell.html" %}{% load static l10n %}
 {% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/portfolio-luxe.css' %}?v=14">{% endblock %}
 {% block content %}
 <dialog class="bo-action-dialog pf-editor pf-editor-modern" data-bo-auto-dialog data-bo-remote-dialog data-fa-validation aria-labelledby="bo-action-title" dir="rtl">
@@ -6,7 +6,7 @@
     <div><h2 id="bo-action-title">{% if item %}ویرایش نمونه‌کار{% else %}افزودن نمونه‌کار{% endif %}</h2><p>تصاویر خدمات سالن را برای نمایش به مشتریان مدیریت کنید.</p></div>
     <a href="{% url 'portfolio:list' %}" class="pf-editor-close" data-bo-close aria-label="بستن"><i data-lucide="x" aria-hidden="true"></i></a>
   </header>
-  <form method="post" enctype="multipart/form-data">{% csrf_token %}
+  <form id="pf-edit-form" method="post" enctype="multipart/form-data">{% csrf_token %}
     <div class="pf-editor-body">
       {% if form.non_field_errors %}<div class="pf-full pf-form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
       <div class="pf-field"><label for="{{ form.service.id_for_label }}">خدمت مرتبط</label>{{ form.service }}{{ form.service.errors }}</div>
@@ -32,9 +32,30 @@
       <div class="pf-field"><label for="{{ form.sort_order.id_for_label }}">ترتیب نمایش</label>{{ form.sort_order }}{{ form.sort_order.errors }}</div>
       <div class="pf-field pf-check"><label for="{{ form.is_folder_cover.id_for_label }}">{{ form.is_folder_cover }}<span>استفاده به‌عنوان کاور پوشه خدمت</span></label>{{ form.is_folder_cover.errors }}</div>
       <div class="pf-field pf-check"><label for="{{ form.is_published.id_for_label }}">{{ form.is_published }}<span>انتشار در گالری عمومی سالن</span></label>{{ form.is_published.errors }}</div>
+      {% if saved_images %}
+      <section class="pf-full pf-field">
+        <h3 style="font-size:14px;font-weight:600;margin:0 0 6px">تصاویر ذخیره‌شده خدمت</h3>
+        <p style="font-size:11px;color:#756B66;margin:0 0 8px">عملیات این بخش مستقل از ذخیره فرم است؛ ابتدا تغییرات فرم را ذخیره کنید.</p>
+        <div class="pf-batch__previews">
+          {% for saved in saved_images %}
+          <figure>
+            <img src="{{ saved.image.url }}" alt="{{ saved.title }}" loading="lazy">
+            <figcaption>{{ saved.title }}{% if saved.is_folder_cover %} · کاور{% endif %}</figcaption>
+            <div class="pf-preview-controls">
+              <button form="pf-saved-{{ saved.pk|unlocalize }}" name="action" value="move_previous" title="انتقال به قبل" aria-label="انتقال به قبل" {% if forloop.first %}disabled{% endif %}><i data-lucide="arrow-up"></i></button>
+              <button form="pf-saved-{{ saved.pk|unlocalize }}" name="action" value="move_next" title="انتقال به بعد" aria-label="انتقال به بعد" {% if forloop.last %}disabled{% endif %}><i data-lucide="arrow-down"></i></button>
+              {% if saved.is_published and saved.service_id and not saved.is_folder_cover %}<button form="pf-saved-{{ saved.pk|unlocalize }}" name="action" value="set_cover" title="انتخاب کاور" aria-label="انتخاب کاور"><i data-lucide="star"></i></button>{% endif %}
+              <button form="pf-saved-{{ saved.pk|unlocalize }}" name="action" value="delete" title="حذف نمونه‌کار" aria-label="حذف نمونه‌کار" onclick="return confirm('این نمونه‌کار حذف شود؟')"><i data-lucide="trash-2"></i></button>
+            </div>
+          </figure>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
     </div>
     <footer class="pf-editor-footer"><a class="btn-secondary" href="{% url 'portfolio:list' %}" data-bo-close>انصراف</a><button class="btn-primary" type="submit"><i data-lucide="check" aria-hidden="true"></i> ذخیره نمونه‌کار</button></footer>
   </form>
+  {% for saved in saved_images %}<form id="pf-saved-{{ saved.pk|unlocalize }}" method="post" action="{% url 'portfolio:action' saved.pk %}" hidden>{% csrf_token %}<input type="hidden" name="return_editor" value="{{ item.pk|unlocalize }}"></form>{% endfor %}
 </dialog>
 
 {% endblock %}
