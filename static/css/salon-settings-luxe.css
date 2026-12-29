@@ -234,3 +234,43 @@
 #workspace-content .salon-settings-board .ss-public-menu-panel svg.lucide{
  width:16px!important;height:16px!important;stroke:#756b66!important;stroke-width:1.6!important;
 }
+
+/* Compact Neutral Minimal segmented navigation for salon settings. */
+#workspace-content .salon-settings-board > .ss-tabs{
+ display:flex!important;align-items:stretch!important;gap:3px!important;
+ width:100%!important;min-height:40px!important;padding:3px!important;
+ border:1px solid #eae5e1!important;border-radius:10px!important;
+ background:#f5f2ef!important;box-shadow:none!important;
+ box-sizing:border-box!important;
+}
+#workspace-content .salon-settings-board > .ss-tabs > button{
+ flex:1 1 0!important;min-width:0!important;height:34px!important;min-height:34px!important;
+ padding:5px 10px!important;margin:0!important;
+ border:1px solid transparent!important;border-radius:7px!important;
+ background:transparent!important;color:#756b66!important;
+ font-size:12px!important;font-weight:500!important;line-height:1.5!important;
+ box-shadow:none!important;transition:background-color .16s ease,border-color .16s ease,color .16s ease!important;
+ white-space:nowrap!important;
+}
+#workspace-content .salon-settings-board > .ss-tabs > button[aria-pressed="true"]{
+ background:#fff!important;color:#51443f!important;border-color:#eae5e1!important;
+ font-weight:600!important;box-shadow:0 1px 2px rgba(60,45,40,.035)!important;
+}
+#workspace-content .salon-settings-board > .ss-tabs > button:hover:not([aria-pressed="true"]){
+ background:#ede8e4!important;color:#51443f!important;
+}
+#workspace-content .salon-settings-board > .ss-tabs > button:focus-visible{
+ outline:2px solid #b79b98!important;outline-offset:-2px!important;
+}
+@media(max-width:600px){
+ #workspace-content .salon-settings-board > .ss-tabs{
+  display:flex!important;overflow-x:auto!important;scrollbar-width:thin!important;
+  -webkit-overflow-scrolling:touch!important;
+ }
+ #workspace-content .salon-settings-board > .ss-tabs > button{
+  flex:0 0 auto!important;padding-inline:12px!important;font-size:11px!important;
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ #workspace-content .salon-settings-board > .ss-tabs > button{transition:none!important}
+}
