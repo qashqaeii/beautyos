@@ -156,3 +156,56 @@
  #workspace-content .salon-settings-board > header.ss-hero{padding:10px 12px!important}
  .salon-settings-board .ss-header-actions{width:100%;gap:8px}
 }
+
+/* Neutral Minimal: independent white surfaces, no nested decorative frames. */
+#workspace-content .salon-settings-board{
+  --ss-surface:#fff;--ss-outline:#eae5e1;--ss-radius:9px;
+  background:transparent!important;
+}
+#workspace-content .salon-settings-board .premium-card,
+#workspace-content .salon-settings-board .ss-profile > section,
+#workspace-content .salon-settings-board .ss-extra > section{
+  background:var(--ss-surface)!important;
+  background-image:none!important;
+  border:1px solid var(--ss-outline)!important;
+  border-radius:var(--ss-radius)!important;
+  box-shadow:none!important;
+  outline:0!important;
+}
+#workspace-content .salon-settings-board .premium-card::before,
+#workspace-content .salon-settings-board .premium-card::after{
+  box-shadow:none!important;
+}
+#workspace-content .salon-settings-board .ss-profile,
+#workspace-content .salon-settings-board .ss-extra{
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  gap:12px!important;
+}
+#workspace-content .salon-settings-board .ss-profile .ss-fields,
+#workspace-content .salon-settings-board .ss-brand-row,
+#workspace-content .salon-settings-board .ss-public-grid,
+#workspace-content .salon-settings-board .ss-switches{
+  background:transparent!important;box-shadow:none!important;
+}
+#workspace-content .salon-settings-board .ss-profile .ss-subheading{
+  border-top-color:var(--ss-outline)!important;
+}
+#workspace-content .salon-settings-board .ss-tabs{
+  background:#faf8f6!important;border:1px solid var(--ss-outline)!important;
+  border-radius:var(--ss-radius)!important;box-shadow:none!important;
+}
+#workspace-content .salon-settings-board .ss-tabs button{
+  box-shadow:none!important;border-radius:8px!important;
+}
+#workspace-content .salon-settings-board .ss-cover,
+#workspace-content .salon-settings-board .ss-logo{
+  border-color:var(--ss-outline)!important;
+  border-radius:8px!important;background:#faf8f6!important;box-shadow:none!important;
+}
+#workspace-content .salon-settings-board .ss-completion progress{
+  border:0!important;box-shadow:none!important;
+}
+@media(max-width:600px){
+ #workspace-content .salon-settings-board .ss-profile,
+ #workspace-content .salon-settings-board .ss-extra{gap:10px!important}
+}
