@@ -33,9 +33,9 @@
       <div class="pf-field pf-check"><label for="{{ form.is_folder_cover.id_for_label }}">{{ form.is_folder_cover }}<span>استفاده به‌عنوان کاور پوشه خدمت</span></label>{{ form.is_folder_cover.errors }}</div>
       <div class="pf-field pf-check"><label for="{{ form.is_published.id_for_label }}">{{ form.is_published }}<span>انتشار در گالری عمومی سالن</span></label>{{ form.is_published.errors }}</div>
       {% if saved_images %}
-      <section class="pf-full pf-field">
+      <section class="pf-full pf-field" data-pf-saved-section>
         <h3 style="font-size:14px;font-weight:600;margin:0 0 6px">تصاویر ذخیره‌شده خدمت</h3>
-        <p style="font-size:11px;color:#756B66;margin:0 0 8px">عملیات این بخش مستقل از ذخیره فرم است؛ ابتدا تغییرات فرم را ذخیره کنید.</p>
+        <p style="font-size:11px;color:#756B66;margin:0 0 8px">تغییرات تصاویر این بخش بلافاصله ذخیره می‌شوند.</p>
         <div class="pf-batch__previews">
           {% for saved in saved_images %}
           <figure>
