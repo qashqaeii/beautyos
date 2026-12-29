@@ -483,3 +483,50 @@ body.theme-app .maison-app .ld-header :is(.btn-primary,.btn-secondary){
  width:15px!important;height:15px!important;stroke:#756b66!important;
  stroke-width:1.6!important;fill:none!important;
 }
+
+/* Due followups live beside the list title, not in a separate alert strip. */
+#workspace-content .ld-page .ld-panel .ld-toolbar,
+.maison-app .ld-page .ld-panel .ld-toolbar{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:10px!important;flex-wrap:wrap!important;
+}
+#workspace-content .ld-page .ld-panel .ld-due-indicator,
+.maison-app .ld-page .ld-panel .ld-due-indicator{
+ display:inline-flex!important;align-items:center!important;gap:6px!important;
+ min-height:28px!important;box-sizing:border-box!important;padding:4px 9px!important;
+ border:1px solid #eae5e1!important;border-radius:7px!important;
+ background:#faf8f6!important;color:#756b66!important;box-shadow:none!important;
+ text-decoration:none!important;font-size:11px!important;font-weight:500!important;
+ line-height:1.4!important;white-space:nowrap!important;
+}
+#workspace-content .ld-page .ld-panel .ld-due-indicator svg,
+.maison-app .ld-page .ld-panel .ld-due-indicator svg{
+ width:14px!important;height:14px!important;stroke:currentColor!important;
+ stroke-width:1.6!important;fill:none!important;
+}
+#workspace-content .ld-page .ld-panel .ld-due-indicator strong,
+.maison-app .ld-page .ld-panel .ld-due-indicator strong{
+ font-size:11px!important;font-weight:600!important;font-variant-numeric:tabular-nums!important;
+}
+#workspace-content .ld-page .ld-panel .ld-due-indicator--warning,
+.maison-app .ld-page .ld-panel .ld-due-indicator--warning{
+ border-color:#ead6b8!important;background:#fff9f0!important;color:#946a2e!important;
+}
+#workspace-content .ld-page .ld-panel .ld-due-indicator--active,
+.maison-app .ld-page .ld-panel .ld-due-indicator--active{
+ outline:1px solid currentColor!important;outline-offset:1px!important;
+}
+#workspace-content .ld-page .ld-panel .ld-due-indicator:hover,
+.maison-app .ld-page .ld-panel .ld-due-indicator:hover{
+ border-color:#cbbdb5!important;
+}
+#workspace-content .ld-page .ld-panel .ld-due-indicator:focus-visible,
+.maison-app .ld-page .ld-panel .ld-due-indicator:focus-visible{
+ outline:2px solid #b79b98!important;outline-offset:2px!important;
+}
+@media(max-width:420px){
+ #workspace-content .ld-page .ld-panel .ld-due-indicator,
+ .maison-app .ld-page .ld-panel .ld-due-indicator{
+  width:100%!important;justify-content:center!important;
+ }
+}
