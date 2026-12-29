@@ -1,5 +1,5 @@
 {% extends "layouts/app_shell.html" %}{% load static l10n %}
-{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/portfolio-luxe.css' %}?v=14">{% endblock %}
+{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/portfolio-luxe.css' %}?v=15">{% endblock %}
 {% block content %}
 <dialog class="bo-action-dialog pf-editor pf-editor-modern" data-bo-auto-dialog data-bo-remote-dialog data-fa-validation aria-labelledby="bo-action-title" dir="rtl">
   <header class="pf-editor-header">
@@ -20,7 +20,7 @@
           <small>JPG، PNG یا WebP · حداکثر ۱۰ مگابایت</small>
           {{ form.image }}
         </div>{{ form.image.errors }}
-        {% if item.image %}<small>برای جایگزینی تصویر ذخیره‌شده، تصویر جدید انتخاب کنید. حذف کامل نمونه‌کار از منوی گالری انجام می‌شود.</small>{% endif %}
+        {% if item.image %}<small>برای جایگزینی تصویر ذخیره‌شده، تصویر جدید انتخاب کنید. برای حذف نمونه‌کار از بخش تصاویر ذخیره‌شده استفاده کنید.</small>{% endif %}
       </div>
       <div class="pf-field pf-batch">
         <label for="{{ form.additional_images.id_for_label }}">تصاویر بیشتر</label>
@@ -38,14 +38,14 @@
         <p style="font-size:11px;color:#756B66;margin:0 0 8px">تغییرات تصاویر این بخش بلافاصله ذخیره می‌شوند.</p>
         <div class="pf-batch__previews">
           {% for saved in saved_images %}
-          <figure>
+          <figure{% if saved.is_folder_cover %} class="pf-saved-cover"{% endif %}>
             <img src="{{ saved.image.url }}" alt="{{ saved.title }}" loading="lazy">
-            <figcaption>{{ saved.title }}{% if saved.is_folder_cover %} · کاور{% endif %}</figcaption>
+            <div class="pf-image-meta"><figcaption title="{{ saved.title }}">{{ saved.title }}</figcaption>{% if saved.is_folder_cover %}<span class="pf-cover-label">کاور</span>{% endif %}</div>
             <div class="pf-preview-controls">
-              <button form="pf-saved-{{ saved.pk|unlocalize }}" name="action" value="move_previous" title="انتقال به قبل" aria-label="انتقال به قبل" {% if forloop.first %}disabled{% endif %}><i data-lucide="arrow-up"></i></button>
-              <button form="pf-saved-{{ saved.pk|unlocalize }}" name="action" value="move_next" title="انتقال به بعد" aria-label="انتقال به بعد" {% if forloop.last %}disabled{% endif %}><i data-lucide="arrow-down"></i></button>
-              {% if saved.is_published and saved.service_id and not saved.is_folder_cover %}<button form="pf-saved-{{ saved.pk|unlocalize }}" name="action" value="set_cover" title="انتخاب کاور" aria-label="انتخاب کاور"><i data-lucide="star"></i></button>{% endif %}
-              <button form="pf-saved-{{ saved.pk|unlocalize }}" name="action" value="delete" title="حذف نمونه‌کار" aria-label="حذف نمونه‌کار" onclick="return confirm('این نمونه‌کار حذف شود؟')"><i data-lucide="trash-2"></i></button>
+              <button type="submit" form="pf-saved-{{ saved.pk|unlocalize }}" name="action" value="move_previous" title="انتقال به قبل" aria-label="انتقال به قبل" {% if forloop.first %}disabled{% endif %}><i data-lucide="arrow-up"></i></button>
+              <button type="submit" form="pf-saved-{{ saved.pk|unlocalize }}" name="action" value="move_next" title="انتقال به بعد" aria-label="انتقال به بعد" {% if forloop.last %}disabled{% endif %}><i data-lucide="arrow-down"></i></button>
+              {% if saved.is_published and saved.service_id and not saved.is_folder_cover %}<button type="submit" form="pf-saved-{{ saved.pk|unlocalize }}" name="action" value="set_cover" title="انتخاب کاور" aria-label="انتخاب کاور"><i data-lucide="star"></i></button>{% endif %}
+              <button type="submit" form="pf-saved-{{ saved.pk|unlocalize }}" name="action" value="delete" title="حذف نمونه‌کار" aria-label="حذف نمونه‌کار" onclick="return confirm('این نمونه‌کار حذف شود؟')"><i data-lucide="trash-2"></i></button>
             </div>
           </figure>
           {% endfor %}
