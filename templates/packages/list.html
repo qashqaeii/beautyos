@@ -130,6 +130,52 @@
 .maison-app .phase1-directory--packages :is(.phase1-directory__hero-icon,.phase1-directory__card-icon,.phase1-directory__sales-icon)::after {
  content:none!important;display:none!important;
 }
+/* Compact, equal-width package cards with no unused third column for two packages. */
+.maison-app.management-suite .phase1-directory--packages .phase1-directory__cards {
+ display:grid!important;
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))!important;
+ gap:8px!important;align-items:stretch!important;width:100%!important;
+}
+.maison-app.management-suite .phase1-directory--packages .phase1-directory__card {
+ box-sizing:border-box!important;
+ min-height:136px!important;height:auto!important;
+ padding:12px 14px!important;gap:6px!important;
+ background:#FFFFFF!important;background-image:none!important;
+ border:1px solid #EAE5E1!important;border-radius:10px!important;
+ box-shadow:none!important;
+}
+.maison-app.management-suite .phase1-directory--packages .phase1-directory__card-top {
+ min-height:18px;gap:6px!important;
+}
+.maison-app.management-suite .phase1-directory--packages .phase1-directory__card-title {
+ font-size:13px!important;font-weight:600!important;line-height:1.5!important;color:#403A37!important;
+}
+.maison-app.management-suite .phase1-directory--packages .phase1-directory__meta {
+ gap:4px 12px!important;
+}
+.maison-app.management-suite .phase1-directory--packages .phase1-directory__meta span {
+ font-size:12px!important;color:#756B66!important;
+}
+.maison-app.management-suite .phase1-directory--packages .phase1-directory__status {
+ padding:2px 8px!important;border-radius:999px!important;font-size:11px!important;font-weight:500!important;
+}
+.maison-app.management-suite .phase1-directory--packages .phase1-directory__status::before {
+ content:"";display:inline-block;width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:currentColor;
+}
+.maison-app.management-suite .phase1-directory--packages .phase1-directory__status--active {background:#F0F5F0!important;color:#49634D!important;}
+.maison-app.management-suite .phase1-directory--packages .phase1-directory__status--inactive {background:#F1EFED!important;color:#756B66!important;}
+.maison-app.management-suite .phase1-directory--packages .phase1-directory__price {
+ padding-top:6px!important;border-top:1px solid #EAE5E1!important;color:#756B66!important;
+}
+.maison-app.management-suite .phase1-directory--packages .phase1-directory__price strong {
+ font-size:14px!important;font-weight:600!important;color:#403A37!important;
+}
+.maison-app.management-suite .phase1-directory--packages .phase1-directory__description {
+ color:#756B66!important;font-size:11px!important;line-height:1.5!important;
+}
+@media(max-width:600px) {
+ .maison-app.management-suite .phase1-directory--packages .phase1-directory__cards {grid-template-columns:minmax(0,1fr)!important;}
+}
 </style>
 {% endblock %}
 {% block content %}
