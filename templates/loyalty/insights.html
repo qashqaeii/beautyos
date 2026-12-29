@@ -146,6 +146,14 @@ body .loyalty-insights-page .fin-panel-head h2.loyalty-panel-title {display:flex
 body .loyalty-insights-page .fin-panel-head .loyalty-panel-title-icon {display:inline-flex!important;visibility:visible!important;opacity:1!important;align-items:center;justify-content:center;width:16px!important;height:16px!important;flex:0 0 16px!important;padding:0!important;margin:0!important;background:none!important;color:#756B66!important;overflow:visible!important;}
 body .loyalty-insights-page .fin-panel-head .loyalty-panel-title-icon svg {display:block!important;visibility:visible!important;opacity:1!important;position:static!important;transform:none!important;width:16px!important;height:16px!important;stroke:#756B66!important;stroke-width:1.6!important;fill:none!important;}
 body .loyalty-insights-page .fin-panel-head .loyalty-panel-title-icon svg :is(path,circle) {display:inline!important;visibility:visible!important;opacity:1!important;stroke:#756B66!important;stroke-width:1.6!important;fill:none!important;}
+/* Improve segment value hierarchy and alignment. */
+body .loyalty-insights-page .loyalty-segments {gap:10px!important;margin:0 0 10px!important;}
+body .loyalty-insights-page .loyalty-segment-meta {margin:0 0 4px!important;gap:8px!important;line-height:1.5!important;}
+body .loyalty-insights-page .loyalty-segment-label {font-size:12px!important;font-weight:500!important;color:#403A37!important;}
+body .loyalty-insights-page .loyalty-segment-values {display:grid!important;grid-template-columns:minmax(28px,auto) minmax(54px,auto);align-items:center;gap:8px!important;flex-shrink:0;font-variant-numeric:tabular-nums;}
+body .loyalty-insights-page .loyalty-segment-values > bdi {font-size:14px!important;font-weight:600!important;color:#403A37!important;line-height:1.5!important;text-align:center!important;}
+body .loyalty-insights-page .loyalty-segment-values > bdi.loyalty-segment-percent {font-size:12px!important;font-weight:500!important;color:#625954!important;text-align:end!important;}
+body .loyalty-insights-page .loyalty-segment .loyalty-insight-bar {height:6px!important;}
 </style>
 {% endblock %}
 
