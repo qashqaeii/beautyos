@@ -375,3 +375,81 @@
   align-items:flex-start!important;
  }
 }
+
+/* Neutral Minimal publication status: compact toggles and four-pixel progress. */
+#workspace-content .salon-settings-board .ss-status .ss-switches{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:10px!important;padding:0!important;border:0!important;
+ background:transparent!important;align-items:center!important;
+}
+#workspace-content .salon-settings-board .ss-status .ss-switch{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:10px!important;min-width:0!important;font-size:12px!important;
+ color:#625955!important;line-height:1.5!important;
+}
+#workspace-content .salon-settings-board .ss-status .ss-switch input[type="checkbox"]{
+ appearance:none!important;-webkit-appearance:none!important;
+ position:relative!important;flex:0 0 32px!important;width:32px!important;height:18px!important;
+ min-width:32px!important;min-height:18px!important;margin:0!important;padding:0!important;
+ border:1px solid #d5ceca!important;border-radius:999px!important;
+ background:#e8e4e1!important;box-shadow:none!important;cursor:pointer!important;
+ transition:background-color .15s ease,border-color .15s ease!important;
+}
+#workspace-content .salon-settings-board .ss-status .ss-switch input[type="checkbox"]::before{
+ content:""!important;position:absolute!important;top:2px!important;left:2px!important;
+ width:12px!important;height:12px!important;border-radius:50%!important;
+ background:#fff!important;box-shadow:0 1px 2px rgba(0,0,0,.09)!important;
+ transform:none!important;transition:transform .15s ease!important;
+}
+#workspace-content .salon-settings-board .ss-status .ss-switch input[type="checkbox"]:checked{
+ background:#8b8580!important;border-color:#8b8580!important;
+}
+#workspace-content .salon-settings-board .ss-status .ss-switch:first-child input[type="checkbox"]:checked{
+ background:#6b9374!important;border-color:#6b9374!important;
+}
+#workspace-content .salon-settings-board .ss-status .ss-switch input[type="checkbox"]:checked::before{
+ transform:translateX(14px)!important;
+}
+#workspace-content .salon-settings-board .ss-status .ss-switch input[type="checkbox"]:focus-visible{
+ outline:2px solid #b79b98!important;outline-offset:3px!important;
+}
+#workspace-content .salon-settings-board .ss-status .ss-switch input[type="checkbox"]:disabled{
+ opacity:.5!important;cursor:not-allowed!important;
+}
+#workspace-content .salon-settings-board .ss-status .ss-completion{
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;
+ gap:6px 10px!important;align-items:center!important;margin-top:12px!important;
+ padding-top:10px!important;border-top:1px solid #eae5e1!important;
+ color:#756b66!important;font-size:11px!important;
+}
+#workspace-content .salon-settings-board .ss-status .ss-completion strong{
+ font-size:12px!important;font-weight:600!important;color:#625955!important;
+ font-variant-numeric:tabular-nums!important;
+}
+#workspace-content .salon-settings-board .ss-status .ss-completion progress{
+ grid-column:1/-1!important;display:block!important;width:100%!important;
+ height:4px!important;min-height:4px!important;max-height:4px!important;
+ appearance:none!important;-webkit-appearance:none!important;
+ border:0!important;border-radius:999px!important;overflow:hidden!important;
+ background:#eeeae7!important;accent-color:#b79b98!important;box-shadow:none!important;
+}
+#workspace-content .salon-settings-board .ss-status .ss-completion progress::-webkit-progress-bar{
+ background:#eeeae7!important;border-radius:999px!important;
+}
+#workspace-content .salon-settings-board .ss-status .ss-completion progress::-webkit-progress-value{
+ background:#b79b98!important;border-radius:999px!important;
+}
+#workspace-content .salon-settings-board .ss-status .ss-completion progress::-moz-progress-bar{
+ background:#b79b98!important;border-radius:999px!important;
+}
+@media(max-width:600px){
+ #workspace-content .salon-settings-board .ss-status .ss-switches{
+  grid-template-columns:1fr!important;gap:12px!important;
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ #workspace-content .salon-settings-board .ss-status .ss-switch input[type="checkbox"],
+ #workspace-content .salon-settings-board .ss-status .ss-switch input[type="checkbox"]::before{
+  transition:none!important;
+ }
+}
