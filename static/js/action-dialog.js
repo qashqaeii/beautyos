@@ -69,10 +69,10 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 const routes=/\/(?:support\/new|commissions\/rules\/(?:new|\d+\/(?:edit|duplicate))|packages\/(?:new|sell|\d+(?:\/edit)?)|portfolio\/(?:new|\d+\/edit)|staff\/\d+\/time-off|finance\/(?:product-sales\/\d+\/return|payments\/\d+\/refund))\/$/;
 // Package forms stay in the remote dialog on validation errors.
 function bindPackageSubmit(d,url){
- if(!/^\/packages\/(?:new|sell|\d+\/edit)\/$/.test(url.pathname))return;
+ if(!/^\/(?:packages\/(?:new|sell|\d+\/edit)|portfolio\/(?:new|\d+\/edit))\/$/.test(url.pathname))return;
  let submitting=false;
  d.addEventListener("submit",async e=>{
-  const form=e.target;if(!(form instanceof HTMLFormElement)||e.defaultPrevented)return;
+  const form=e.target;if(!(form instanceof HTMLFormElement)||e.defaultPrevented||form.id.startsWith("pf-saved-"))return;
   e.preventDefault();if(submitting)return;submitting=true;
   const button=e.submitter;const data=new FormData(form);
   if(button?.name)data.append(button.name,button.value);
@@ -85,13 +85,20 @@ function bindPackageSubmit(d,url){
    const doc=new DOMParser().parseFromString(await response.text(),"text/html");
    const source=doc.querySelector("dialog[data-bo-remote-dialog]");if(!source)throw Error();
    if(!d.open)return;
+   if(d.matches(".pf-editor")){
+    d.querySelectorAll("[data-pf-server-errors]").forEach(n=>n.remove());
+    const errors=document.createElement("div");errors.dataset.pfServerErrors="";errors.className="pf-full pf-form-errors";errors.setAttribute("role","alert");
+    source.querySelectorAll(".errorlist").forEach(list=>{const field=list.closest(".pf-field");const label=field?.querySelector("label")?.textContent.trim();if(label){const heading=document.createElement("strong");heading.textContent=label;errors.append(heading);}errors.append(document.importNode(list,true));});
+    if(!errors.children.length)errors.textContent="ثبت انجام نشد؛ اطلاعات فرم را بررسی کنید.";
+    d.querySelector(".pf-editor-body").prepend(errors);errors.scrollIntoView({block:"nearest"});return;
+   }
    const next=document.importNode(source,true);
    next.removeAttribute("data-bo-auto-dialog");
    next.querySelectorAll("script:not([type='application/json'])").forEach(s=>s.remove());
    next.querySelectorAll("form:not([action])").forEach(f=>f.action=url.href);
    d.close();document.body.append(next);bindPackageSubmit(next,url);setup(next,true);
   }catch(err){
-   if(d.open){let error=d.querySelector("[data-package-submit-error]");if(!error){error=document.createElement("p");error.dataset.packageSubmitError="";error.setAttribute("role","alert");d.querySelector(".bo-action-body")?.prepend(error);}error.textContent="نتیجه ثبت مشخص نیست. پیش از تلاش مجدد، وضعیت را بررسی کنید.";}
+   if(d.open){let error=d.querySelector("[data-package-submit-error]");if(!error){error=document.createElement("p");error.dataset.packageSubmitError="";error.setAttribute("role","alert");d.querySelector(".bo-action-body,.pf-editor-body")?.prepend(error);}error.textContent="نتیجه ثبت مشخص نیست. پیش از تلاش مجدد، وضعیت را بررسی کنید.";}
   }finally{submitting=false;d.removeAttribute("aria-busy");if(button)button.disabled=false;}
  });
 }
