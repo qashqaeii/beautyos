@@ -1,6 +1,6 @@
 {% extends "layouts/app_shell.html" %}
 {% load static %}
-{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/salon-settings-luxe.css' %}?v=11">{% endblock %}
+{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/salon-settings-luxe.css' %}?v=12">{% endblock %}
 {% block title %}اطلاعات سالن{% endblock %}
 {% block page_title %}اطلاعات سالن{% endblock %}
 {% block page_subtitle %}مدیریت هویت، تماس، صفحه عمومی و ساعات فعالیت سالن شما{% endblock %}
@@ -137,7 +137,7 @@
   let coverUrl;
   cover.addEventListener("change",()=>{if(coverUrl)URL.revokeObjectURL(coverUrl);if(cover.files[0]){coverUrl=URL.createObjectURL(cover.files[0]);coverPreview.src=coverUrl;coverPreview.hidden=false;clearCover.value="";}});
   document.getElementById("ss-clear-cover")?.addEventListener("click",()=>{if(!confirm("کاور پس از ذخیره حذف شود؟"))return;clearCover.value="True";cover.value="";coverPreview.hidden=true;dirty=true;});
-  function completion(){const fields=["name","city","public_phone","address","tagline","description"];const n=fields.filter(k=>document.getElementById("id_"+k)?.value.trim()).length;const percent=Math.round(n/fields.length*100);document.getElementById("ss-completion").value=percent;document.getElementById("ss-completion-value").textContent=percent.toLocaleString("fa-IR")+"٪";}
+  function completion(){const fields=["name","city","public_phone","address","tagline","description"];const n=fields.filter(k=>document.getElementById("id_"+k)?.value.trim()).length;const percent=Math.round(n/fields.length*100);const bar=document.getElementById("ss-completion");bar.value=percent;bar.setAttribute("aria-valuetext",percent.toLocaleString("fa-IR")+" درصد");document.getElementById("ss-completion-value").textContent=percent.toLocaleString("fa-IR")+"٪";}
   form.addEventListener("input",completion);completion();
   document.querySelectorAll("[data-hours-closed]").forEach(function (cb) {
     function sync() {
