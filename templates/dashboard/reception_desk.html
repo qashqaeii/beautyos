@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="{% static 'css/reception-dashboard-v3.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">
 <link rel="stylesheet" href="{% static 'css/reception-calendar-polish.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">
 <script defer src="{% static 'js/reception-dashboard-v4.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}-editorial2"></script>
-<link rel="stylesheet" href="{% static 'css/reception-command.css' %}?v=table-14">
+<link rel="stylesheet" href="{% static 'css/reception-command.css' %}?v=empty-15">
 {% if can_book_appointment and appointment_form %}
 <script defer src="{% static 'js/appointment-customer-picker.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
 <script defer src="{% static 'js/time24-input.js' %}?v={{ BEAUTYOS_ASSET_VERSION }}"></script>
@@ -110,7 +110,7 @@
           <a class="reception-flow__details" href="{% url 'appointments:detail' pk=item.appointment.pk %}" aria-label="جزئیات نوبت {{ item.appointment.customer.full_name }}"><i data-lucide="arrow-up-left" aria-hidden="true"></i><span>جزئیات</span></a>
         </div>
 </td></tr>
-{% empty %}<tr><td colspan="6"><div class="rc-table-empty"><i data-lucide="calendar-x" aria-hidden="true"></i><strong>نوبتی یافت نشد</strong><p>{% if board_staff_id or board_service_id or board_status %}فیلترها را تغییر دهید یا پاک کنید.{% else %}برای روز انتخاب‌شده نوبتی ثبت نشده است.{% endif %}</p>{% if can_book_appointment %}<a class="btn-primary" {% if appointment_form %}@click.prevent="openBooking()"{% endif %} href="?book=1&amp;day={{ selected_day|date:'Y-m-d' }}&amp;view=list{% if board_status %}&amp;status={{ board_status }}{% endif %}{% if board_staff_id %}&amp;staff={{ board_staff_id|unlocalize }}{% endif %}{% if board_service_id %}&amp;service={{ board_service_id|unlocalize }}{% endif %}">ثبت نوبت جدید</a>{% endif %}</div></td></tr>{% endfor %}</tbody></table></div>
+{% empty %}<tr><td colspan="6"><div class="rc-table-empty"><i data-lucide="calendar-x" aria-hidden="true"></i><strong>نوبتی یافت نشد</strong><p>{% if board_staff_id or board_service_id or board_status %}فیلترها را تغییر دهید یا پاک کنید.{% else %}برای روز انتخاب‌شده نوبتی ثبت نشده است.{% endif %}</p>{% if can_book_appointment %}<a class="rc-empty-booking" {% if appointment_form %}@click.prevent="openBooking()"{% endif %} href="?book=1&amp;day={{ selected_day|date:'Y-m-d' }}&amp;view=list{% if board_status %}&amp;status={{ board_status }}{% endif %}{% if board_staff_id %}&amp;staff={{ board_staff_id|unlocalize }}{% endif %}{% if board_service_id %}&amp;service={{ board_service_id|unlocalize }}{% endif %}"><i data-lucide="calendar-plus" aria-hidden="true"></i><span>ثبت نوبت جدید</span></a>{% endif %}</div></td></tr>{% endfor %}</tbody></table></div>
 {% else %}<div class="reception-flow__list rc-board">
 {% for lane in reception_lanes %}<section class="rc-lane rc-lane--{{ lane.key }}"><header class="rc-lane-head"><i data-lucide="{{ lane.icon }}" aria-hidden="true"></i><h3>{{ lane.title }}</h3><span>{{ lane.rows|length|fa_num }}</span></header><div class="rc-lane-body">{% for item in lane.rows %}
       <article class="reception-flow__item" aria-label="نوبت {{ item.appointment.customer.full_name }}">
