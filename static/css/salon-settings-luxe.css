@@ -122,3 +122,37 @@
     grid-template-rows:auto;
   }
 }
+
+/* Settings page header: Neutral Minimal, intentionally opt out of shared floral header. */
+@media screen {
+ body.theme-app .maison-app.maison-app .salon-settings-board > header.ss-hero,
+ #workspace-content .salon-settings-board > header.ss-hero {
+  position:relative!important;isolation:auto!important;overflow:visible!important;
+  box-sizing:border-box!important;min-height:68px!important;height:auto!important;
+  padding:12px 16px!important;flex:0 0 auto!important;
+  border:1px solid #eae5e1!important;border-radius:10px!important;
+  background:#faf8f6!important;background-image:none!important;
+  box-shadow:none!important;gap:12px!important;
+ }
+ body.theme-app .maison-app.maison-app .salon-settings-board > header.ss-hero::before,
+ body.theme-app .maison-app.maison-app .salon-settings-board > header.ss-hero::after,
+ .salon-settings-board > header.ss-hero .ss-hero-art {
+  content:none!important;display:none!important;background:none!important;
+ }
+ .salon-settings-board .ss-heading>svg{width:20px!important;height:20px!important;color:#756b66!important;flex:none}
+ .salon-settings-board .ss-heading h1{font-size:18px!important;line-height:1.5;font-weight:600!important;color:#403b38!important}
+ .salon-settings-board .ss-heading p{font-size:11px!important;color:#756b66!important;margin:2px 0 0!important}
+ .salon-settings-board .ss-header-actions .btn-primary{
+  background:#756b66!important;color:#fff!important;border:1px solid #756b66!important;
+  box-shadow:none!important;border-radius:8px!important;font-size:12px!important;
+  font-weight:500!important;min-height:36px!important;padding:7px 13px!important;
+ }
+ .salon-settings-board .ss-header-actions .btn-primary:hover{background:#625955!important;border-color:#625955!important}
+ .salon-settings-board .ss-header-actions .btn-primary:focus-visible{outline:2px solid #b79b98!important;outline-offset:2px}
+ .salon-settings-board .ss-header-actions .btn-secondary{background:#fff!important;border:1px solid #eae5e1!important;color:#51443f!important;box-shadow:none!important;border-radius:8px!important}
+ .salon-settings-board .ss-header-actions svg{width:16px!important;height:16px!important;stroke-width:1.6}
+}
+@media(max-width:600px){
+ #workspace-content .salon-settings-board > header.ss-hero{padding:10px 12px!important}
+ .salon-settings-board .ss-header-actions{width:100%;gap:8px}
+}
