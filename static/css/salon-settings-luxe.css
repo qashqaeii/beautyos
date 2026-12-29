@@ -322,3 +322,56 @@
 @media(max-width:600px){
  #workspace-content .salon-settings-board :is(.ss-profile,.ss-extra) :is(.ss-fields,.ss-public-grid,.ss-rules-grid){gap:10px!important}
 }
+
+/* Public profile & social links: two-column, quiet hierarchy and copy feedback. */
+#workspace-content .salon-settings-board .ss-public .ss-public-grid{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:12px!important;align-items:start!important;
+}
+#workspace-content .salon-settings-board .ss-public .public-auth-field{
+ display:flex!important;flex-direction:column!important;gap:6px!important;min-width:0!important;
+}
+#workspace-content .salon-settings-board .ss-public .public-auth-field label{
+ color:#756b66!important;font-size:12px!important;font-weight:500!important;
+}
+#workspace-content .salon-settings-board .ss-public .ss-public-actions{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:10px!important;flex-wrap:wrap!important;margin-top:10px!important;
+ padding-top:10px!important;border-top:1px solid #eae5e1!important;
+}
+#workspace-content .salon-settings-board .ss-public .ss-public-actions small{
+ color:#817873!important;font-size:11px!important;line-height:1.6!important;
+}
+#workspace-content .salon-settings-board .ss-public .ss-copy-group{
+ display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+}
+#workspace-content .salon-settings-board .ss-public .ss-copy-button{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ gap:6px!important;min-height:34px!important;padding:6px 11px!important;
+ background:#fff!important;color:#625955!important;border:1px solid #eae5e1!important;
+ border-radius:8px!important;box-shadow:none!important;font-size:12px!important;
+ font-weight:500!important;cursor:pointer;
+}
+#workspace-content .salon-settings-board .ss-public .ss-copy-button:hover{
+ background:#faf8f6!important;border-color:#d6ccc7!important;
+}
+#workspace-content .salon-settings-board .ss-public .ss-copy-button:focus-visible{
+ outline:2px solid #b79b98!important;outline-offset:2px!important;
+}
+#workspace-content .salon-settings-board .ss-public .ss-copy-button svg{
+ width:16px!important;height:16px!important;stroke:#756b66!important;stroke-width:1.6!important;
+}
+#workspace-content .salon-settings-board .ss-public .ss-copy-feedback{
+ font-size:11px;line-height:1.6;color:#756b66;min-width:0;
+}
+#workspace-content .salon-settings-board .ss-public .ss-copy-feedback[data-state="success"]{
+ color:#587a61;
+}
+@media(max-width:600px){
+ #workspace-content .salon-settings-board .ss-public .ss-public-grid{
+  grid-template-columns:1fr!important;gap:10px!important;
+ }
+ #workspace-content .salon-settings-board .ss-public .ss-public-actions{
+  align-items:flex-start!important;
+ }
+}
