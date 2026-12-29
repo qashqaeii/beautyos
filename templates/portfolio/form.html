@@ -1,39 +1,5 @@
 {% extends "layouts/app_shell.html" %}{% load static l10n %}
-{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/portfolio-luxe.css' %}?v=15"><script>
-(function(){
-  function init(){
-    document.querySelectorAll('form[data-pf-upload-form]').forEach(function(form){
-      if(form.dataset.pfInitialized) return;
-      form.dataset.pfInitialized='1';
-      var submit=form.querySelector('[data-pf-submit]');
-      var status=form.querySelector('[data-pf-upload-status]');
-      var error=form.querySelector('[data-pf-upload-error]');
-      var text=form.querySelector('[data-pf-status-text]');
-      var original=submit.innerHTML;
-      function reset(){form.dataset.submitting='';submit.disabled=false;submit.innerHTML=original;status.hidden=true;}
-      form.addEventListener('change',function(){error.hidden=true;});
-      form.addEventListener('submit',function(event){
-        if(form.dataset.submitting==='1'){event.preventDefault();return;}
-        var files=Array.from(form.querySelectorAll('input[type=file]')).flatMap(function(input){return Array.from(input.files||[]);});
-        var invalid=files.find(function(file){return file.size>10*1024*1024 || !(/image\/(jpeg|png|webp)/.test(file.type));});
-        var additional=form.querySelector('input[name=additional_images]');
-        if(invalid || (additional && additional.files.length>12)){
-          event.preventDefault();
-          error.textContent=invalid?'فرمت تصویر باید JPG، PNG یا WebP باشد و حجم هر فایل از ۱۰ مگابایت بیشتر نباشد.':'حداکثر ۱۲ تصویر اضافی انتخاب کنید.';
-          error.hidden=false;error.scrollIntoView({block:'nearest',behavior:'smooth'});return;
-        }
-        error.hidden=true;form.dataset.submitting='1';submit.disabled=true;
-        submit.textContent='در حال ذخیره…';text.textContent='در حال بارگذاری و ذخیره تصاویر؛ لطفاً منتظر بمانید.';
-        status.hidden=false;
-      });
-      window.addEventListener('pageshow',reset);
-      form.addEventListener('invalid',reset,true);
-    });
-  }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
-  new MutationObserver(init).observe(document.body,{childList:true,subtree:true});
-})();
-</script>
+{% block page_styles_after_suite %}<link rel="stylesheet" href="{% static 'css/portfolio-luxe.css' %}?v=15">
 {% endblock %}
 {% block content %}
 <dialog class="bo-action-dialog pf-editor pf-editor-modern" data-bo-auto-dialog data-bo-remote-dialog data-fa-validation aria-labelledby="bo-action-title" dir="rtl">
@@ -102,4 +68,41 @@
 .pf-editor-modern [data-pf-submit]:disabled{opacity:.7;cursor:wait}
 @media(prefers-reduced-motion:reduce){.pf-editor-modern .pf-upload-spinner{animation:none}}
 </style>
+<script>
+(function(){
+  function init(){
+    document.querySelectorAll('form[data-pf-upload-form]').forEach(function(form){
+      if(form.dataset.pfInitialized) return;
+      form.dataset.pfInitialized='1';
+      var submit=form.querySelector('[data-pf-submit]');
+      var status=form.querySelector('[data-pf-upload-status]');
+      var error=form.querySelector('[data-pf-upload-error]');
+      var text=form.querySelector('[data-pf-status-text]');
+      var original=submit.innerHTML;
+      var dialog=form.closest('dialog');
+      function reset(){form.dataset.submitting='';submit.disabled=false;submit.innerHTML=original;status.hidden=true;}
+      form.addEventListener('change',function(){error.hidden=true;});
+      form.addEventListener('submit',function(event){
+        if(form.dataset.submitting==='1'){event.preventDefault();return;}
+        var files=Array.from(form.querySelectorAll('input[type=file]')).flatMap(function(input){return Array.from(input.files||[]);});
+        var invalid=files.find(function(file){return file.size>10*1024*1024 || !(/image\/(jpeg|png|webp)/.test(file.type));});
+        var additional=form.querySelector('input[name=additional_images]');
+        if(invalid || (additional && additional.files.length>12)){
+          event.preventDefault();
+          error.textContent=invalid?'فرمت تصویر باید JPG، PNG یا WebP باشد و حجم هر فایل از ۱۰ مگابایت بیشتر نباشد.':'حداکثر ۱۲ تصویر اضافی انتخاب کنید.';
+          error.hidden=false;error.scrollIntoView({block:'nearest',behavior:'smooth'});return;
+        }
+        error.hidden=true;form.dataset.submitting='1';submit.disabled=true;
+        submit.textContent='در حال ذخیره…';text.textContent='در حال بارگذاری و ذخیره تصاویر؛ لطفاً منتظر بمانید.';
+        status.hidden=false;
+      });
+      window.addEventListener('pageshow',reset);
+      if(dialog) dialog.addEventListener('close',reset);
+      form.addEventListener('invalid',reset,true);
+    });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+  if(document.body) new MutationObserver(init).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
 {% endblock %}
