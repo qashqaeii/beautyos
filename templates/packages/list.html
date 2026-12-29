@@ -225,7 +225,9 @@
               <span><svg class="lucide lucide-calendar-check package-outline-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18m-12 5 2 2 4-4"/></svg>{{ p.session_count|fa_num }} جلسه</span>
               <span><svg class="lucide lucide-clock-3 package-outline-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5h4"/></svg>{{ p.validity_days|fa_num }} روز اعتبار</span>
             </div>
-            {% if p.description %}<p class="phase1-directory__description">{{ p.description }}</p>{% endif %}
+            {% with description_key=p.description|lower|cut:" " %}
+              {% if p.description and description_key != "qa-owner-salon-v1" %}<p class="phase1-directory__description">{{ p.description }}</p>{% endif %}
+            {% endwith %}
             <div class="phase1-directory__price"><span>قیمت پکیج</span><strong><bdi>{{ p.price_toman|fa_money }}</bdi> <small>تومان</small></strong></div>
           </article>
         {% endfor %}
