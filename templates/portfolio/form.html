@@ -54,7 +54,7 @@
       </section>
       {% endif %}
     </div>
-    <div class="pf-upload-status" data-pf-upload-status role="status" aria-live="polite" hidden><span class="pf-upload-spinner" aria-hidden="true"></span><span data-pf-status-text>در حال ذخیره تصاویر…</span></div><div class="pf-upload-error" data-pf-upload-error role="alert" hidden></div>
+    <div class="pf-upload-status" data-pf-upload-status role="status" aria-live="polite" hidden><span class="pf-upload-spinner" aria-hidden="true"></span><span data-pf-status-text>در حال ذخیره تصاویر…</span></div><div class="pf-upload-error" data-pf-upload-error role="alert" hidden></div><div class="pf-selected-files" data-pf-selected-files aria-live="polite" hidden></div>
     <footer class="pf-editor-footer"><a class="btn-secondary" href="{% url 'portfolio:list' %}" data-bo-close>انصراف</a><button class="btn-primary" type="submit" data-pf-submit><i data-lucide="check" aria-hidden="true"></i> ذخیره نمونه‌کار</button></footer>
   </form>
   {% for saved in saved_images %}<form id="pf-saved-{{ saved.pk|unlocalize }}" method="post" action="{% url 'portfolio:action' saved.pk %}" hidden>{% csrf_token %}<input type="hidden" name="return_editor" value="{{ item.pk|unlocalize }}"></form>{% endfor %}
@@ -62,6 +62,9 @@
 <style>
 .pf-editor-modern .pf-upload-status{display:flex;align-items:center;gap:9px;margin:10px 18px 0;padding:10px 12px;border:1px solid #eae5e1;border-radius:8px;background:#faf6f2;color:#756b66;font-size:12px}
 .pf-editor-modern .pf-upload-status[hidden],.pf-editor-modern .pf-upload-error[hidden]{display:none!important}
+.pf-editor-modern .pf-selected-files{margin:8px 18px;padding:8px 12px;border:1px solid #eae5e1;border-radius:8px;color:#756b66;background:#fff;font-size:11px;line-height:1.8;overflow-wrap:anywhere}
+.pf-editor-modern .pf-selected-files[hidden]{display:none!important}
+@media(max-width:600px){.pf-editor-modern .pf-upload-status,.pf-editor-modern .pf-upload-error,.pf-editor-modern .pf-selected-files{margin-inline:10px}}
 .pf-editor-modern .pf-upload-error{margin:8px 18px;padding:10px 12px;border:1px solid #dcb9b6;border-radius:8px;color:#8b4242;background:#fff8f7;font-size:12px}
 .pf-editor-modern .pf-upload-spinner{width:16px;height:16px;flex:none;border:2px solid #eae5e1;border-top-color:#b79b98;border-radius:50%;animation:pf-upload-spin .75s linear infinite}
 @keyframes pf-upload-spin{to{transform:rotate(360deg)}}
@@ -79,12 +82,17 @@
       var error=form.querySelector('[data-pf-upload-error]');
       var text=form.querySelector('[data-pf-status-text]');
       var original=submit.innerHTML;
+      var selected=form.querySelector('[data-pf-selected-files]');
+      function chosenFiles(){return Array.from(form.querySelectorAll('input[type=file]')).flatMap(function(input){return Array.from(input.files||[]);});}
+      function formatSize(n){return (n/1048576).toLocaleString('fa-IR',{maximumFractionDigits:1})+' مگابایت';}
+      function showSelection(){var files=chosenFiles();selected.hidden=!files.length;if(!files.length){selected.textContent='';return;}var total=files.reduce(function(n,f){return n+f.size;},0);selected.textContent=files.length.toLocaleString('fa-IR')+' تصویر انتخاب شده · مجموع '+formatSize(total);}
       var dialog=form.closest('dialog');
       function reset(){form.dataset.submitting='';submit.disabled=false;submit.innerHTML=original;status.hidden=true;}
-      form.addEventListener('change',function(){error.hidden=true;});
+      form.addEventListener('change',function(){error.hidden=true;showSelection();});
+      showSelection();
       form.addEventListener('submit',function(event){
         if(form.dataset.submitting==='1'){event.preventDefault();return;}
-        var files=Array.from(form.querySelectorAll('input[type=file]')).flatMap(function(input){return Array.from(input.files||[]);});
+        var files=chosenFiles();
         var invalid=files.find(function(file){return file.size>10*1024*1024 || !(/image\/(jpeg|png|webp)/.test(file.type));});
         var additional=form.querySelector('input[name=additional_images]');
         if(invalid || (additional && additional.files.length>12)){
