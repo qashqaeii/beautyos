@@ -662,3 +662,57 @@ body.theme-app .maison-app.luna-reception-shell .reception-calendar-layout .rc-f
   margin-inline-start:auto!important;
  }
 }
+
+/* Reception appointments table: neutral header, compact rows, quiet separators. */
+@media(min-width:701px){
+ body.theme-app .maison-app.luna-reception-shell .reception-calendar-layout .rc-table{
+  width:100%!important;border-collapse:collapse!important;table-layout:auto!important;
+ }
+ body.theme-app .maison-app.luna-reception-shell .reception-calendar-layout .rc-table thead{
+  position:static!important;width:auto!important;height:auto!important;
+  overflow:visible!important;clip-path:none!important;
+ }
+ body.theme-app .maison-app.luna-reception-shell .reception-calendar-layout .rc-table th{
+  box-sizing:border-box!important;height:40px!important;
+  padding:9px 12px!important;background:#fafafa!important;background-image:none!important;
+  border:0!important;border-bottom:1px solid #f0ece9!important;
+  color:#756b66!important;font-size:12px!important;font-weight:500!important;
+  line-height:1.4!important;text-align:start!important;white-space:nowrap!important;
+  box-shadow:none!important;
+ }
+ body.theme-app .maison-app.luna-reception-shell .reception-calendar-layout .rc-table tbody tr{
+  height:50px!important;min-height:48px!important;max-height:52px!important;
+  background:#fff!important;
+ }
+ body.theme-app .maison-app.luna-reception-shell .reception-calendar-layout .rc-table td{
+  box-sizing:border-box!important;height:50px!important;min-height:48px!important;
+  padding:8px 12px!important;vertical-align:middle!important;
+  background:transparent!important;border:0!important;
+  border-bottom:1px solid #f0ece9!important;
+  color:#51443f!important;font-size:12px!important;font-weight:400!important;
+  line-height:1.4!important;box-shadow:none!important;
+ }
+ body.theme-app .maison-app.luna-reception-shell .reception-calendar-layout .rc-table tbody tr:last-child td{
+  border-bottom:0!important;
+ }
+ body.theme-app .maison-app.luna-reception-shell .reception-calendar-layout .rc-table tbody tr:hover td{
+  background:#faf8f6!important;
+ }
+}
+@media(max-width:700px){
+ body.theme-app .maison-app.luna-reception-shell .reception-calendar-layout .rc-table thead{
+  position:absolute!important;width:1px!important;height:1px!important;
+  overflow:hidden!important;clip-path:inset(50%)!important;
+ }
+ body.theme-app .maison-app.luna-reception-shell .reception-calendar-layout .rc-table tbody tr{
+  border-bottom:1px solid #f0ece9!important;background:#fff!important;
+ }
+ body.theme-app .maison-app.luna-reception-shell .reception-calendar-layout .rc-table td{
+  height:auto!important;min-height:36px!important;
+  padding:7px 8px!important;border:0!important;
+  color:#51443f!important;font-size:12px!important;
+ }
+ body.theme-app .maison-app.luna-reception-shell .reception-calendar-layout .rc-table tbody tr:last-child{
+  border-bottom:0!important;
+ }
+}
