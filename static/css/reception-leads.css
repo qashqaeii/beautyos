@@ -157,3 +157,73 @@
  #workspace-content .ld-page .ld-kpis > .ld-kpi,
  .maison-app .ld-page .ld-kpis > .ld-kpi{transition:none!important}
 }
+
+/* Leads filter toolbar: consistent 40px controls and understated clear action. */
+#workspace-content .ld-page .ld-filter,
+.maison-app .ld-page .ld-filter{
+ display:flex!important;flex-wrap:wrap!important;align-items:center!important;
+ gap:8px!important;margin:12px 0!important;padding:0!important;
+ background:transparent!important;border:0!important;box-shadow:none!important;
+}
+#workspace-content .ld-page .ld-filter .ld-search,
+.maison-app .ld-page .ld-filter .ld-search{
+ display:flex!important;align-items:center!important;gap:8px!important;
+ flex:2 1 240px!important;min-width:180px!important;
+ box-sizing:border-box!important;height:40px!important;min-height:40px!important;
+ padding:0 11px!important;border:1px solid #e5e0dc!important;
+ border-radius:8px!important;background:#fff!important;box-shadow:none!important;
+}
+#workspace-content .ld-page .ld-filter .ld-search:focus-within,
+.maison-app .ld-page .ld-filter .ld-search:focus-within{
+ border-color:#b79b98!important;box-shadow:0 0 0 2px #b79b9826!important;
+}
+#workspace-content .ld-page .ld-filter .ld-search input,
+.maison-app .ld-page .ld-filter .ld-search input{
+ flex:1 1 auto!important;min-width:0!important;width:100%!important;
+ box-sizing:border-box!important;height:38px!important;min-height:38px!important;
+ padding:0!important;margin:0!important;border:0!important;border-radius:0!important;
+ outline:0!important;box-shadow:none!important;background:transparent!important;
+ font-size:12px!important;color:#51443f!important;
+}
+#workspace-content .ld-page .ld-filter .ld-search svg,
+.maison-app .ld-page .ld-filter .ld-search svg{
+ width:16px!important;height:16px!important;flex:none!important;
+ stroke:#756b66!important;stroke-width:1.6!important;color:#756b66!important;
+}
+#workspace-content .ld-page .ld-filter select.input-field,
+.maison-app .ld-page .ld-filter select.input-field{
+ flex:1 1 145px!important;min-width:130px!important;width:auto!important;
+ box-sizing:border-box!important;height:40px!important;min-height:40px!important;
+ margin:0!important;padding:0 11px!important;border:1px solid #e5e0dc!important;
+ border-radius:8px!important;background-color:#fff!important;
+ color:#51443f!important;font-size:12px!important;font-weight:400!important;
+ box-shadow:none!important;
+}
+#workspace-content .ld-page .ld-filter select.input-field:focus-visible,
+.maison-app .ld-page .ld-filter select.input-field:focus-visible{
+ outline:2px solid #b79b98!important;outline-offset:1px!important;
+}
+#workspace-content .ld-page .ld-filter .ld-filter-clear,
+.maison-app .ld-page .ld-filter .ld-filter-clear{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ flex:0 0 auto!important;box-sizing:border-box!important;height:40px!important;
+ min-height:40px!important;padding:0 8px!important;margin:0!important;
+ border:0!important;border-radius:7px!important;background:transparent!important;
+ box-shadow:none!important;color:#756b66!important;
+ font-size:12px!important;font-weight:500!important;text-decoration:none!important;
+ white-space:nowrap!important;
+}
+#workspace-content .ld-page .ld-filter .ld-filter-clear:hover,
+.maison-app .ld-page .ld-filter .ld-filter-clear:hover{
+ background:#f5f2ef!important;color:#51443f!important;
+}
+#workspace-content .ld-page .ld-filter .ld-filter-clear:focus-visible,
+.maison-app .ld-page .ld-filter .ld-filter-clear:focus-visible{
+ outline:2px solid #b79b98!important;outline-offset:2px!important;
+}
+@media(max-width:600px){
+ #workspace-content .ld-page .ld-filter .ld-search,
+ .maison-app .ld-page .ld-filter .ld-search{flex-basis:100%!important}
+ #workspace-content .ld-page .ld-filter select.input-field,
+ .maison-app .ld-page .ld-filter select.input-field{flex:1 1 calc(50% - 8px)!important}
+}
