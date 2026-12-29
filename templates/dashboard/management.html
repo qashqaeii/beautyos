@@ -1,6 +1,6 @@
 {% extends "layouts/app_shell.html" %}
 {% load static %}
-{% block final_visual_overrides %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/phase2-dashboard-unification.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}"><link rel="stylesheet" href="{% static 'css/luna-management.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-neutral-mgmt2">{% endblock %}
+{% block final_visual_overrides %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/phase2-dashboard-unification.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}"><link rel="stylesheet" href="{% static 'css/luna-management.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}-neutral-mgmt3">{% endblock %}
 {% block shell_modifier %}luna-management-shell management-suite{% endblock %}
 {% block title %}مدیریت · {{ active_salon.name }}{% endblock %}
 {% block header_modifier %}dashboard-lite-app-header{% endblock %}
@@ -17,12 +17,13 @@
     {% for column in management_columns %}
     <div class="management-hub-column">
       {% for group in column %}
-    <section class="management-hub-panel" style="--hub-index:{{ forloop.counter0 }}" aria-labelledby="management-group-{{ forloop.parentloop.counter }}-{{ forloop.counter }}">
-      <div class="management-hub-heading">
+    <details class="management-hub-panel" style="--hub-index:{{ forloop.counter0 }}" open>
+      <summary class="management-hub-heading" aria-controls="management-links-{{ forloop.parentloop.counter }}-{{ forloop.counter }}">
         <span class="management-hub-emblem" aria-hidden="true"><i data-lucide="{{ group.icon }}"></i></span>
         <h2 id="management-group-{{ forloop.parentloop.counter }}-{{ forloop.counter }}">{{ group.title }}</h2>
-      </div>
-      <div class="management-hub-links">
+        <i data-lucide="chevron-down" class="management-hub-toggle-icon" aria-hidden="true"></i>
+      </summary>
+      <div class="management-hub-links" id="management-links-{{ forloop.parentloop.counter }}-{{ forloop.counter }}">
         {% for link in group.items %}
         <a class="management-hub-link" href="{{ link.url }}">
           <span class="management-hub-link-icon" aria-hidden="true"><i data-lucide="{{ link.icon }}"></i></span>
@@ -31,7 +32,7 @@
         </a>
         {% endfor %}
       </div>
-    </section>
+    </details>
       {% endfor %}
     </div>
     {% empty %}
