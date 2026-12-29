@@ -223,6 +223,17 @@
  .maison-app .phase1-directory--packages .package-sales-head {display:none;}
  .maison-app .phase1-directory--packages .package-sale-label {display:block;font-size:11px;color:#756B66;margin-bottom:3px;}
 }
+
+/* Compact package search and status segments. */
+.maison-app .phase1-directory--packages .package-filter-bar {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0 0 12px;}
+.maison-app .phase1-directory--packages .package-search {display:flex;align-items:center;gap:8px;flex:1 1 220px;max-width:360px;font-size:12px;color:#756B66;}
+.maison-app .phase1-directory--packages .package-search input {box-sizing:border-box;min-width:0;flex:1;height:36px;padding:0 10px;border:1px solid #EAE5E1;border-radius:8px;background:#fff;color:#403A37;font:inherit;box-shadow:none;}
+.maison-app .phase1-directory--packages .package-filter-segments {display:inline-flex;gap:2px;padding:3px;border:1px solid #EAE5E1;border-radius:8px;background:#F8F5F2;}
+.maison-app .phase1-directory--packages .package-filter-segments button {height:28px;padding:0 12px;border:1px solid transparent;border-radius:5px;background:transparent;color:#756B66;font:inherit;font-size:12px;cursor:pointer;box-shadow:none;}
+.maison-app .phase1-directory--packages .package-filter-segments button[aria-pressed="true"] {background:#fff;border-color:#EAE5E1;color:#403A37;font-weight:600;}
+.maison-app .phase1-directory--packages .package-filter-bar :is(input,button):focus-visible {outline:2px solid #756B66;outline-offset:2px;}
+.maison-app .phase1-directory--packages [data-package-state][hidden],.maison-app .phase1-directory--packages .package-filter-empty[hidden] {display:none!important;}
+.maison-app .phase1-directory--packages .package-filter-empty {padding:16px;text-align:center;color:#756B66;font-size:12px;}
 </style>
 {% endblock %}
 {% block content %}
@@ -260,9 +271,17 @@
       <p>تعرفه و تعداد جلسات هر پکیج</p>
     </div>
     {% if packages %}
-      <div class="phase1-directory__cards">
+      <div class="package-filter-bar">
+        <label class="package-search"><span>جستجوی پکیج</span><input type="search" id="package-search" placeholder="نام پکیج..." autocomplete="off" aria-controls="package-filter-results"></label>
+        <div class="package-filter-segments" role="group" aria-label="وضعیت پکیج">
+          <button type="button" data-package-filter="all" aria-pressed="true">همه</button>
+          <button type="button" data-package-filter="active" aria-pressed="false">فعال</button>
+          <button type="button" data-package-filter="inactive" aria-pressed="false">غیرفعال</button>
+        </div>
+      </div>
+      <div class="phase1-directory__cards" id="package-filter-results">
         {% for p in packages %}
-          <article class="phase1-directory__card">
+          <article class="phase1-directory__card" data-package-state="{% if p.is_active %}active{% else %}inactive{% endif %}">
             <div class="phase1-directory__card-top">
               <span class="phase1-directory__card-icon" aria-hidden="true"><svg class="lucide lucide-package package-outline-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m7.5 4.27 9 5.15M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16ZM3.3 7 12 12l8.7-5M12 22V12"/></svg></span>
               <div class="package-card-controls">
@@ -298,6 +317,37 @@
           </article>
         {% endfor %}
       </div>
+      <p class="package-filter-empty" role="status" hidden>پکیجی مطابق جستجو و فیلتر انتخاب‌شده یافت نشد.</p>
+      <script>
+      (() => {
+        const search = document.getElementById('package-search');
+        const root = search.closest('.phase1-directory__section');
+        const buttons = [...root.querySelectorAll('[data-package-filter]')];
+        const cards = [...root.querySelectorAll('[data-package-state]')];
+        const empty = root.querySelector('.package-filter-empty');
+        let state = 'all';
+        const normalize = value => value.normalize('NFKC').toLowerCase().replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\u200c\u200d]/g,' ').replace(/\s+/g,' ').trim();
+        function apply() {
+          const query = normalize(search.value);
+          let count = 0;
+          cards.forEach(card => {
+            const name = normalize(card.querySelector('.phase1-directory__card-title').textContent);
+            const visible = (state === 'all' || card.dataset.packageState === state) && name.includes(query);
+            card.hidden = !visible;
+            if (!visible) card.querySelectorAll('details[open]').forEach(menu => menu.open = false);
+            if (visible) count++;
+          });
+          empty.hidden = count !== 0;
+        }
+        search.addEventListener('input', apply);
+        buttons.forEach(button => button.addEventListener('click', () => {
+          state = button.dataset.packageFilter;
+          buttons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+          apply();
+        }));
+        apply();
+      })();
+      </script>
     {% else %}
       {% url 'packages:create' as create_url %}
       {% include "partials/empty_state.html" with icon="package" title="پکیجی تعریف نشده" description="برای فروش چند جلسه خدمات، یک پکیج تعریف کنید." cta_url=create_url cta_label="تعریف پکیج" %}
