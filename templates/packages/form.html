@@ -1,5 +1,19 @@
 {% extends "layouts/app_shell.html" %}
 {% block page_title %}{% if package %}ویرایش پکیج{% else %}پکیج جدید{% endif %}{% endblock %}
-{% block content %}<dialog class="bo-action-dialog" data-bo-auto-dialog data-bo-remote-dialog aria-labelledby="bo-action-title" dir="rtl"><header><h2 id="bo-action-title">{% if package %}ویرایش پکیج{% else %}پکیج جدید{% endif %}</h2><a href="{% url 'packages:list' %}" data-bo-close aria-label="بستن"><i data-lucide="x" aria-hidden="true"></i></a></header><div class="bo-action-body">
-<form method="post" action="{% if package %}{% url 'packages:edit' package.pk %}{% else %}{% url 'packages:create' %}{% endif %}" class="card max-w-lg space-y-4">{% csrf_token %}{{ form.non_field_errors }}{% for field in form %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}<button class="btn-primary">ذخیره</button></form>
-</div><footer><a class="btn-secondary" href="{% url 'packages:list' %}" data-bo-close>انصراف</a></footer></dialog>{% endblock %}
+{% block content %}
+<dialog class="bo-action-dialog package-compact-dialog" data-bo-auto-dialog data-bo-remote-dialog aria-labelledby="bo-action-title" dir="rtl">
+  <header><h2 id="bo-action-title">{% if package %}ویرایش پکیج{% else %}پکیج جدید{% endif %}</h2><a href="{% url 'packages:list' %}" data-bo-close aria-label="بستن"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></a></header>
+  <div class="bo-action-body">
+    <form id="package-definition-form" method="post" action="{% if package %}{% url 'packages:edit' package.pk %}{% else %}{% url 'packages:create' %}{% endif %}" class="package-dialog-form">
+      {% csrf_token %}{{ form.non_field_errors }}
+      {% for field in form %}
+        <div class="package-dialog-field package-dialog-field--{{ field.name }}">
+          {% if field.name == 'is_active' %}<label class="package-dialog-toggle">{{ field }}<span>پکیج فعال باشد</span></label>{% else %}{{ field.label_tag }}{{ field }}{% endif %}
+          {{ field.errors }}
+        </div>
+      {% endfor %}
+    </form>
+  </div>
+  <footer><button type="submit" form="package-definition-form" class="btn-primary">ذخیره پکیج</button><a class="btn-secondary" href="{% url 'packages:list' %}" data-bo-close>انصراف</a></footer>
+</dialog>
+{% endblock %}
