@@ -5,6 +5,36 @@
 {% block page_styles_after_suite %}
 <link rel="stylesheet" href="{% static 'css/phase1-catalog.css' %}?v={{ BEAUTYOS_ASSET_VERSION }}">
 {% endblock %}
+{% block final_visual_overrides %}
+{{ block.super }}
+<style>
+.phase1-directory--packages > .phase1-directory__hero {
+ box-sizing:border-box!important;
+ background:#FFFFFF!important;
+ background-image:none!important;
+ height:72px!important;
+ min-height:72px!important;
+ padding:12px 16px!important;
+ border:1px solid #EAE5E1!important;
+ border-radius:12px!important;
+ box-shadow:none!important;
+ align-items:center!important;
+}
+.phase1-directory--packages > .phase1-directory__hero::before,
+.phase1-directory--packages > .phase1-directory__hero::after,
+.phase1-directory--packages .phase1-directory__hero-decoration {
+ content:none!important;
+ display:none!important;
+}
+@media(max-width:600px) {
+ .phase1-directory--packages > .phase1-directory__hero {
+  height:auto!important;
+  min-height:72px!important;
+  flex-wrap:wrap!important;
+ }
+}
+</style>
+{% endblock %}
 {% block content %}
 <div class="phase1-directory phase1-directory--packages">
   <header class="phase1-directory__hero">
