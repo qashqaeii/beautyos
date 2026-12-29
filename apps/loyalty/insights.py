@@ -10,7 +10,11 @@ from apps.loyalty.models import LoyaltyAccount,LoyaltyTransaction,MembershipCycl
 from apps.core.utils.dates import jalali_month_bounds
 
 
-def loyalty_insights(salon):
+INSIGHT_PERIODS = (("month", "این ماه"), ("30", "۳۰ روز"), ("60", "۶۰ روز"), ("90", "۹۰ روز"), ("all", "کل دوره"))
+
+
+def loyalty_insights(salon, period="month"):
+    period = period if period in dict(INSIGHT_PERIODS) else "month"
     now=timezone.now()
     customers=Customer.scoped(salon).filter(is_deleted=False)
     completed=Q(appointments__salon=salon,appointments__status=Appointment.Status.COMPLETED)
@@ -32,12 +36,17 @@ def loyalty_insights(salon):
     confirmed=refs.filter(status="awarded").count()
     cycles=MembershipCycle.scoped(salon)
     first,last=jalali_month_bounds()
-    points=LoyaltyTransaction.scoped(salon).filter(created_at__date__range=(first,last))
+    points=LoyaltyTransaction.scoped(salon)
+    if period == "month":
+        points=points.filter(created_at__date__range=(first,last))
+    elif period != "all":
+        points=points.filter(created_at__gte=now-timedelta(days=int(period)), created_at__lte=now)
     at_risk = list(rows.filter(last_visit__lt=now-timedelta(days=30)).order_by("-last_visit","pk")[:20])
     for customer in at_risk:
         customer.days_since_visit = (now - customer.last_visit).days
         customer.followup_inactive = customer.last_visit < now-timedelta(days=60)
     return {
+        "period":period,"period_options":INSIGHT_PERIODS,"period_label":dict(INSIGHT_PERIODS)[period],
         "total":total,"segments":segments,"visited":visited,"repeat":repeat,
         "repeat_rate":round(100*repeat/visited,1) if visited else 0,
         "member_count":member_qs.count(),"vip_count":customers.filter(is_vip=True).count(),
