@@ -764,3 +764,46 @@ body.theme-app .maison-app.luna-reception-shell .reception-calendar-layout .rc-t
   height:auto!important;min-height:150px!important;max-height:none!important;
  }
 }
+
+/* Reception typography scale — Neutral Minimal, consistent visual hierarchy. */
+body.theme-app .maison-app.luna-reception-shell .reception-desk-page .reception-desk-header__title{
+ font-size:18px!important;font-weight:600!important;line-height:1.45!important;
+ letter-spacing:normal!important;color:#51443f!important;
+}
+body.theme-app .maison-app.luna-reception-shell .reception-desk-page :is(
+ .reception-flow__heading h2,.rc-lane-head h3
+){
+ font-size:14px!important;font-weight:600!important;line-height:1.5!important;
+ letter-spacing:normal!important;color:#51443f!important;
+}
+body.theme-app .maison-app.luna-reception-shell .reception-desk-page .rc-focused-kpis .reception-overview-kpi strong{
+ font-size:20px!important;font-weight:600!important;line-height:1.2!important;
+ letter-spacing:normal!important;
+}
+body.theme-app .maison-app.luna-reception-shell .reception-desk-page .rc-focused-kpis .reception-overview-kpi__label{
+ font-size:11px!important;font-weight:400!important;line-height:1.5!important;
+ letter-spacing:normal!important;
+}
+body.theme-app .maison-app.luna-reception-shell .reception-calendar-layout .rc-table th{
+ font-size:12px!important;font-weight:500!important;line-height:1.5!important;
+ letter-spacing:normal!important;
+}
+body.theme-app .maison-app.luna-reception-shell .reception-calendar-layout .rc-table td{
+ font-size:12px!important;font-weight:400!important;line-height:1.5!important;
+ letter-spacing:normal!important;
+}
+body.theme-app .maison-app.luna-reception-shell .reception-desk-page :is(
+ .rc-book-button,.reception-flow__button,.reception-flow__details,
+ .rc-filter button,.rc-empty-booking
+){
+ font-size:12px!important;font-weight:500!important;line-height:1.4!important;
+ letter-spacing:normal!important;
+}
+body.theme-app .maison-app.luna-reception-shell .reception-desk-page .rc-view-switch a{
+ font-size:12px!important;font-weight:500!important;line-height:1.4!important;
+}
+@media(max-width:700px){
+ body.theme-app .maison-app.luna-reception-shell .reception-desk-page .rc-focused-kpis .reception-overview-kpi__label{
+  font-size:11px!important;
+ }
+}
