@@ -350,3 +350,16 @@ body.theme-app .maison-app .ld-header :is(.btn-primary,.btn-secondary){
   font-size:11px!important;font-weight:500!important;color:#756b66!important;
  }
 }
+
+/* All lead pipeline KPI icons use the sidebar's neutral Lucide language. */
+#workspace-content .ld-page .ld-kpis > .ld-kpi > :is(svg.lucide,svg[data-lucide]),
+.maison-app .ld-page .ld-kpis > .ld-kpi > :is(svg.lucide,svg[data-lucide]){
+ width:16px!important;height:16px!important;min-width:16px!important;
+ color:#756b66!important;stroke:#756b66!important;stroke-width:1.6!important;
+ fill:none!important;flex-shrink:0!important;
+ background:transparent!important;border:0!important;box-shadow:none!important;
+}
+#workspace-content .ld-page .ld-kpis > .ld-kpi.ld-booked > :is(svg.lucide,svg[data-lucide]),
+.maison-app .ld-page .ld-kpis > .ld-kpi.ld-booked > :is(svg.lucide,svg[data-lucide]){
+ color:#756b66!important;stroke:#756b66!important;
+}
