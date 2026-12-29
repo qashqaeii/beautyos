@@ -205,6 +205,24 @@
 .phase1-directory--packages .package-actions-panel :is(a,button):hover,
 .phase1-directory--packages .package-actions > summary:hover {background:#F8F5F2;}
 .phase1-directory--packages .package-actions :is(summary,a,button):focus-visible {outline:2px solid #756B66;outline-offset:1px;}
+
+/* Recent sales: aligned independent rows, matching membership records. */
+.maison-app .phase1-directory--packages .package-sales-list {display:grid;gap:8px;width:100%;min-width:0;container-type:inline-size;}
+.maison-app .phase1-directory--packages .package-sales-row {box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.3fr) minmax(0,1fr) minmax(0,.9fr) minmax(0,1.2fr) minmax(0,.85fr);align-items:center;gap:8px 12px;min-height:68px;padding:10px 14px;background:#fff;border:1px solid #EAE5E1;border-radius:10px;color:#403A37;font-size:12px;box-shadow:none;}
+.maison-app .phase1-directory--packages .package-sales-row > * {min-width:0;overflow-wrap:anywhere;}
+.maison-app .phase1-directory--packages .package-sales-row strong {font-size:13px;font-weight:600;color:#403A37;}
+.maison-app .phase1-directory--packages .package-sales-row small {font-size:11px;color:#756B66;}
+.maison-app .phase1-directory--packages .package-sales-head {min-height:32px;padding-block:4px;background:transparent;border:0;font-size:11px;color:#756B66;}
+.maison-app .phase1-directory--packages .package-sale-label {display:none;}
+.maison-app .phase1-directory--packages .package-sale-status {display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;font-size:11px;line-height:1.5;white-space:nowrap;}
+.maison-app .phase1-directory--packages .package-sale-status::before {content:"";width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:currentColor;}
+.maison-app .phase1-directory--packages .package-sale-status--active {background:#F0F5F0;color:#49634D;}
+.maison-app .phase1-directory--packages .package-sale-status--ended {background:#F1EFED;color:#756B66;}
+@container (max-width:760px) {
+ .maison-app .phase1-directory--packages .package-sales-row {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;padding:12px;}
+ .maison-app .phase1-directory--packages .package-sales-head {display:none;}
+ .maison-app .phase1-directory--packages .package-sale-label {display:block;font-size:11px;color:#756B66;margin-bottom:3px;}
+}
 </style>
 {% endblock %}
 {% block content %}
@@ -292,15 +310,21 @@
       <p>آخرین ثبت‌های واقعی پکیج</p>
     </div>
     {% if sales %}
-      <ul class="phase1-directory__sales">
+      <div class="package-sales-list" role="table" aria-labelledby="package-sales-heading">
+        <div class="package-sales-row package-sales-head" role="row">
+          <span role="columnheader">نام مشتری</span><span role="columnheader">پکیج</span><span role="columnheader">جلسات باقی‌مانده</span><span role="columnheader">تاریخ خرید</span><span role="columnheader">مبلغ خرید</span><span role="columnheader">وضعیت</span>
+        </div>
         {% for s in sales %}
-          <li>
-            <span class="phase1-directory__sales-icon" aria-hidden="true"><svg class="lucide lucide-user-round package-outline-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></span>
-            <div class="phase1-directory__sales-copy"><strong>{{ s.customer.full_name }}</strong><span>{{ s.package.name }}</span></div>
-            <span class="phase1-directory__sales-remaining"><bdi>{{ s.sessions_remaining|fa_num }}</bdi> جلسه باقی‌مانده</span>
-          </li>
+          <div class="package-sales-row" role="row">
+            <div role="cell" class="package-sale-customer"><span class="package-sale-label">نام مشتری</span><strong>{{ s.customer.full_name }}</strong></div>
+            <div role="cell"><span class="package-sale-label">پکیج</span><span>{{ s.package.name }}</span></div>
+            <div role="cell"><span class="package-sale-label">جلسات باقی‌مانده</span><strong><bdi>{{ s.sessions_remaining|fa_num }}</bdi> جلسه</strong></div>
+            <div role="cell"><span class="package-sale-label">تاریخ خرید</span><bdi>{{ s.purchased_at|fa_jalali }}</bdi></div>
+            <div role="cell"><span class="package-sale-label">مبلغ خرید</span><strong><bdi>{{ s.price_paid_toman|fa_money }}</bdi> <small>تومان</small></strong></div>
+            <div role="cell"><span class="package-sale-label">وضعیت</span>{% if not s.sessions_remaining %}<span class="package-sale-status package-sale-status--ended">تکمیل‌شده</span>{% elif s.is_valid %}<span class="package-sale-status package-sale-status--active">فعال</span>{% else %}<span class="package-sale-status package-sale-status--ended">منقضی‌شده</span>{% endif %}</div>
+          </div>
         {% endfor %}
-      </ul>
+      </div>
     {% else %}
       <p class="phase1-directory__empty-inline">هنوز فروشی ثبت نشده است.</p>
     {% endif %}
