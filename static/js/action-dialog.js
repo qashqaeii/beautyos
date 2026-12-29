@@ -40,7 +40,30 @@ function initPortfolioEditor(d){
  const clear=document.createElement("button");clear.type="button";clear.className="btn-secondary pf-primary-clear";clear.textContent="لغو انتخاب تصویر اصلی";clear.addEventListener("click",()=>{primary.value="";render();});primary.closest(".pf-upload-zone").after(clear);
  primary.addEventListener("change",render);batch.addEventListener("change",render);d.addEventListener("close",cleanup,{once:true});render();
 }
-function setup(d,remote){if(!d||d.open)return;d.addEventListener("click",e=>{const close=e.target.closest("[data-bo-close]");if(close&&remote){e.preventDefault();d.close();}});d.addEventListener("cancel",e=>{if(!remote){const a=d.querySelector("[data-bo-close]");if(a){e.preventDefault();location.assign(a.href);}}});if(remote)d.addEventListener("close",()=>d.remove(),{once:true});d.showModal();if(d.matches(".bo-commission-rule"))initCommissionRule(d);if(d.matches(".pf-editor"))initPortfolioEditor(d);if(window.beautyosInitIcons)window.beautyosInitIcons();}
+function bindSavedPortfolioActions(d){
+ if(!d.matches(".pf-editor"))return;
+ let busy=false;
+ d.addEventListener("submit",async e=>{
+  const form=e.target;if(!form.id.startsWith("pf-saved-")||e.defaultPrevented)return;
+  e.preventDefault();if(busy)return;busy=true;
+  const button=e.submitter,data=new FormData(form);if(button?.name)data.append(button.name,button.value);
+  const controls=[...d.querySelectorAll(".pf-preview-controls button")],states=controls.map(b=>b.disabled);controls.forEach(b=>b.disabled=true);
+  try{
+   const response=await fetch(form.action,{method:"POST",body:data,credentials:"same-origin"});
+   if(!response.ok||!response.redirected)throw Error();
+   const doc=new DOMParser().parseFromString(await response.text(),"text/html");
+   const source=doc.querySelector("dialog.pf-editor");
+   if(!source){location.assign(response.url);return;}
+   const section=d.querySelector("[data-pf-saved-section]"),replacement=source.querySelector("[data-pf-saved-section]");
+   if(section&&replacement)section.replaceWith(document.importNode(replacement,true));else if(section)section.remove();
+   d.querySelectorAll('form[id^="pf-saved-"]').forEach(f=>f.remove());
+   source.querySelectorAll('form[id^="pf-saved-"]').forEach(f=>d.append(document.importNode(f,true)));
+   if(window.beautyosInitIcons)window.beautyosInitIcons();
+  }catch(err){let msg=d.querySelector("[data-pf-action-error]");if(!msg){msg=document.createElement("p");msg.dataset.pfActionError="";msg.setAttribute("role","alert");d.querySelector(".pf-editor-body").prepend(msg);}msg.textContent="نتیجه عملیات مشخص نیست؛ پیش از تلاش مجدد وضعیت گالری را بررسی کنید.";}
+  finally{busy=false;controls.forEach((b,i)=>b.disabled=states[i]);}
+ });
+}
+function setup(d,remote){if(!d||d.open)return;d.addEventListener("click",e=>{const close=e.target.closest("[data-bo-close]");if(close&&remote){e.preventDefault();d.close();}});d.addEventListener("cancel",e=>{if(!remote){const a=d.querySelector("[data-bo-close]");if(a){e.preventDefault();location.assign(a.href);}}});if(remote)d.addEventListener("close",()=>d.remove(),{once:true});d.showModal();if(d.matches(".bo-commission-rule"))initCommissionRule(d);if(d.matches(".pf-editor")){initPortfolioEditor(d);bindSavedPortfolioActions(d);}if(window.beautyosInitIcons)window.beautyosInitIcons();}
 function init(){document.querySelectorAll("dialog[data-bo-auto-dialog]").forEach(d=>setup(d,false));}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 const routes=/\/(?:support\/new|commissions\/rules\/(?:new|\d+\/(?:edit|duplicate))|packages\/(?:new|sell|\d+(?:\/edit)?)|portfolio\/(?:new|\d+\/edit)|staff\/\d+\/time-off|finance\/(?:product-sales\/\d+\/return|payments\/\d+\/refund))\/$/;
