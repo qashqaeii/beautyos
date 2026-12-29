@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.core.exceptions import ValidationError
+from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
 
@@ -36,9 +37,50 @@ def package_create(request):
 
 
 @salon_required
+@require_role(SalonMembership.Role.MANAGER)
+@require_http_methods(["GET"])
+def package_detail(request, pk):
+    package = get_object_or_404(ServicePackage.scoped(request.salon), pk=pk)
+    return render(request, "packages/detail.html", {"package": package})
+
+
+@salon_required
+@require_role(SalonMembership.Role.MANAGER)
+@require_http_methods(["GET", "POST"])
+def package_edit(request, pk):
+    package = get_object_or_404(ServicePackage.scoped(request.salon), pk=pk)
+    form = ServicePackageForm(request.POST if request.method == "POST" else None, instance=package)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "پکیج ویرایش شد.")
+        return redirect("packages:list")
+    return render(request, "packages/form.html", {"form": form, "package": package})
+
+
+@salon_required
+@require_role(SalonMembership.Role.MANAGER)
+@require_http_methods(["POST"])
+def package_set_active(request, pk):
+    package = get_object_or_404(ServicePackage.scoped(request.salon), pk=pk)
+    state = request.POST.get("is_active")
+    if state not in ("0", "1"):
+        return HttpResponseBadRequest("Invalid package status")
+    package.is_active = state == "1"
+    package.save(update_fields=["is_active", "updated_at"])
+    messages.success(request, "پکیج فعال شد." if package.is_active else "پکیج غیرفعال شد.")
+    return redirect("packages:list")
+
+
+@salon_required
 @require_role(SalonMembership.Role.RECEPTIONIST)
 def sell(request):
-    form = SellPackageForm(request.POST or None, salon=request.salon)
+    initial = {}
+    if request.method == "GET":
+        package_id = request.GET.get("package")
+        if package_id and package_id.isascii() and package_id.isdecimal() and len(package_id) <= 18:
+            package = get_object_or_404(ServicePackage.scoped(request.salon).filter(is_active=True), pk=int(package_id))
+            initial["package"] = package.pk
+    form = SellPackageForm(request.POST if request.method == "POST" else None, salon=request.salon, initial=initial)
     if request.method == "POST" and form.is_valid():
         form.save(request.salon)
         messages.success(request, "پکیج برای مشتری ثبت شد.")

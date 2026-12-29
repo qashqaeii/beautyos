@@ -1,0 +1,21 @@
+{% extends "layouts/app_shell.html" %}
+{% load format_tags %}
+{% block page_title %}جزئیات پکیج{% endblock %}
+{% block content %}
+<dialog class="bo-action-dialog" data-bo-auto-dialog data-bo-remote-dialog aria-labelledby="bo-action-title" dir="rtl">
+  <header><h2 id="bo-action-title">جزئیات پکیج</h2><a href="{% url 'packages:list' %}" data-bo-close aria-label="بستن"><i data-lucide="x" aria-hidden="true"></i></a></header>
+  <div class="bo-action-body">
+    <h3>{{ package.name }}</h3>
+    <dl style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0;font-size:13px">
+      <dt>وضعیت</dt><dd>{% if package.is_active %}فعال{% else %}غیرفعال{% endif %}</dd>
+      <dt>تعداد جلسات</dt><dd>{{ package.session_count|fa_num }}</dd>
+      <dt>روز اعتبار</dt><dd>{{ package.validity_days|fa_num }}</dd>
+      <dt>قیمت</dt><dd><bdi>{{ package.price_toman|fa_money }}</bdi> تومان</dd>
+    </dl>
+    {% with description_key=package.description|lower|cut:" " %}
+      {% if package.description and description_key != "qa-owner-salon-v1" %}<p>{{ package.description|linebreaksbr }}</p>{% endif %}
+    {% endwith %}
+  </div>
+  <footer><a class="btn-secondary" href="{% url 'packages:list' %}" data-bo-close>بستن</a></footer>
+</dialog>
+{% endblock %}

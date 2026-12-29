@@ -176,6 +176,35 @@
 @media(max-width:600px) {
  .maison-app.management-suite .phase1-directory--packages .phase1-directory__cards {grid-template-columns:minmax(0,1fr)!important;}
 }
+
+/* Native disclosure keeps the package actions accessible without JS initialization. */
+.maison-app.management-suite .phase1-directory--packages .phase1-directory__card {overflow:visible!important;}
+.phase1-directory--packages .package-actions {position:relative;margin-inline-start:4px;flex:0 0 auto;}
+.phase1-directory--packages .package-actions[open] {z-index:20;}
+.maison-app.management-suite .phase1-directory--packages .phase1-directory__card:has(.package-actions[open]) {position:relative;z-index:20;}
+.phase1-directory--packages .package-card-controls {display:flex;align-items:center;gap:6px;}
+.phase1-directory--packages .package-actions > summary {
+ display:flex;align-items:center;justify-content:center;list-style:none;cursor:pointer;
+ width:28px;height:28px;border:1px solid #EAE5E1;border-radius:7px;
+ background:#fff;color:#756B66;box-shadow:none;box-sizing:border-box;
+}
+.phase1-directory--packages .package-actions > summary::-webkit-details-marker {display:none;}
+.phase1-directory--packages .package-actions > summary::marker {content:"";}
+.phase1-directory--packages .package-actions-panel {
+ position:absolute;inset-inline-end:0;top:calc(100% + 4px);z-index:21;
+ width:174px;max-width:75vw;padding:4px;background:#fff;border:1px solid #EAE5E1;
+ border-radius:9px;box-shadow:none;box-sizing:border-box;
+}
+.phase1-directory--packages .package-actions-panel form {margin:0;padding:0;}
+.phase1-directory--packages .package-actions-panel :is(a,button) {
+ display:flex;align-items:center;gap:8px;width:100%;min-height:34px;
+ padding:6px 8px;border:0;border-radius:5px;background:transparent;
+ color:#403A37;font:inherit;font-size:12px;text-align:start;cursor:pointer;
+ box-sizing:border-box;text-decoration:none;box-shadow:none;
+}
+.phase1-directory--packages .package-actions-panel :is(a,button):hover,
+.phase1-directory--packages .package-actions > summary:hover {background:#F8F5F2;}
+.phase1-directory--packages .package-actions :is(summary,a,button):focus-visible {outline:2px solid #756B66;outline-offset:1px;}
 </style>
 {% endblock %}
 {% block content %}
@@ -218,7 +247,26 @@
           <article class="phase1-directory__card">
             <div class="phase1-directory__card-top">
               <span class="phase1-directory__card-icon" aria-hidden="true"><svg class="lucide lucide-package package-outline-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m7.5 4.27 9 5.15M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16ZM3.3 7 12 12l8.7-5M12 22V12"/></svg></span>
+              <div class="package-card-controls">
               <span class="phase1-directory__status {% if p.is_active %}phase1-directory__status--active{% else %}phase1-directory__status--inactive{% endif %}">{% if p.is_active %}فعال{% else %}غیرفعال{% endif %}</span>
+                <details class="package-actions" name="package-card-actions">
+                  <summary aria-label="عملیات پکیج {{ p.name }}" title="عملیات پکیج"><svg class="lucide lucide-ellipsis-vertical package-outline-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></summary>
+                  <div class="package-actions-panel">
+                    <a href="{% url 'packages:detail' p.pk %}"><svg class="lucide lucide-eye package-outline-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>مشاهده جزئیات</a>
+                    <a href="{% url 'packages:edit' p.pk %}"><svg class="lucide lucide-pencil package-outline-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m16 3 5 5M4 20l4-1 13-13a2.1 2.1 0 0 0-3-3L5 16l-1 4Z"/></svg>ویرایش</a>
+                    {% if p.is_active %}
+                      <a href="{% url 'packages:sell' %}?package={{ p.pk }}"><svg class="lucide lucide-shopping-bag package-outline-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 3 3 7v13a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V7l-3-4ZM3 7h18M16 11a4 4 0 0 1-8 0"/></svg>فروش به مشتری</a>
+                    {% endif %}
+                    <form method="post" action="{% url 'packages:set_active' p.pk %}">
+                      {% csrf_token %}
+                      <input type="hidden" name="is_active" value="{% if p.is_active %}0{% else %}1{% endif %}">
+                      <button type="submit">
+                        {% if p.is_active %}<svg class="lucide lucide-circle-minus package-outline-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>غیرفعال کردن{% else %}<svg class="lucide lucide-circle-check package-outline-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>فعال کردن{% endif %}
+                      </button>
+                    </form>
+                  </div>
+                </details>
+              </div>
             </div>
             <h3 class="phase1-directory__card-title">{{ p.name }}</h3>
             <div class="phase1-directory__meta">

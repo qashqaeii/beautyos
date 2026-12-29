@@ -51,6 +51,7 @@ class SellPackageForm(PersianForm):
         if salon:
             self.fields["customer"].queryset = Customer.scoped(salon).filter(is_deleted=False)
             self.fields["package"].queryset = ServicePackage.scoped(salon).filter(is_active=True)
+            self.fields["package"].label_from_instance = lambda package: package.name
 
     @transaction.atomic
     def save(self, salon):
