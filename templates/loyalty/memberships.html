@@ -462,6 +462,28 @@
     display:none;
   }
 }
+/* Compact desktop records; allow natural growth for renewal controls and long content. */
+.maison-app.club-memberships-shell .club-subpage .fin-account-grid {
+  gap:8px!important;
+}
+@media(min-width:851px) {
+  .maison-app.club-memberships-shell .club-subpage .fin-account-grid > .fin-account-card {
+    min-height:64px!important;
+    height:auto!important;
+    padding:12px!important;
+    gap:4px 16px!important;
+  }
+  .maison-app.club-memberships-shell .club-subpage .fin-account-grid > .membership-column-head {
+    padding-inline:12px;
+  }
+  .maison-app.club-memberships-shell .membership-finance {
+    gap:1px;
+  }
+  .maison-app.club-memberships-shell .membership-status {
+    padding-block:1px;
+    line-height:1.4;
+  }
+}
 </style>
 {% endblock %}
 
