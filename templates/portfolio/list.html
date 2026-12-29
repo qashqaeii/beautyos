@@ -16,3 +16,17 @@
 {% empty %}<div class="pf-empty"><i data-lucide="{% if q or status or service_filter %}search-x{% else %}images{% endif %}" aria-hidden="true"></i>{% if q or status or service_filter %}<h3>نمونه‌کاری مطابق فیلترها یافت نشد</h3><p>عبارت جست‌وجو یا فیلترهای انتخاب‌شده را تغییر دهید.</p>{% else %}<h3>هنوز نمونه‌کاری ثبت نشده است</h3><p>اولین نمونه‌کار خود را اضافه کنید تا گالری خدمات سالن شکل بگیرد.</p><a class="btn-primary" href="{% url 'portfolio:create' %}"><i data-lucide="plus" aria-hidden="true"></i>افزودن اولین نمونه‌کار</a>{% endif %}</div>{% endfor %}</div>
 {% if portfolio_page.paginator.num_pages > 1 %}<nav class="pf-pagination" aria-label="صفحه‌بندی">{% if portfolio_page.has_previous %}<a href="?{{ params }}&amp;view={{ mode }}&amp;page={{ portfolio_page.previous_page_number|unlocalize }}">قبلی</a>{% endif %}صفحه {{ portfolio_page.number|fa_num }} از {{ portfolio_page.paginator.num_pages|fa_num }}{% if portfolio_page.has_next %}<a href="?{{ params }}&amp;view={{ mode }}&amp;page={{ portfolio_page.next_page_number|unlocalize }}">بعدی</a>{% endif %}</nav>{% endif %}
 </div>{% endblock %}
+{% block final_visual_overrides %}{{ block.super }}
+<style>
+body:has(.pf-luxe) {background:#FAF6F2!important;background-image:none!important;}
+body .pf-luxe {background:#FAF6F2!important;background-image:none!important;color:#403A37!important;}
+body .pf-luxe :is(.pf-simple-header,.pf-kpis > article,.pf-filter .input-field,.pf-view-switch,.pf-empty,.pf-card,.pf-details) {background:#FFFFFF!important;background-image:none!important;border-color:#EAE5E1!important;box-shadow:none!important;color:#403A37!important;}
+body .pf-luxe :is(.pf-gallery,.pf-filter,.pf-gallery-heading) {background:transparent!important;background-image:none!important;box-shadow:none!important;}
+body .pf-luxe :is(.pf-simple-header p,.pf-gallery-heading span,.pf-empty p,.pf-details p,.pf-kpis article div) {color:#756B66!important;}
+body .pf-luxe :is(h1,h2,h3,.pf-kpis strong) {color:#403A37!important;}
+body .pf-luxe .pf-view-option.pf-selected {background:#F1EBE8!important;color:#403A37!important;}
+body .pf-luxe .btn-primary {background:#B79B98!important;background-image:none!important;color:#403A37!important;border-color:#B79B98!important;box-shadow:none!important;}
+body .pf-luxe .btn-primary:hover {background:#AB8E8B!important;}
+body .pf-luxe .pf-placeholder {background:#F8F5F2!important;background-image:none!important;color:#756B66!important;}
+</style>
+{% endblock %}
