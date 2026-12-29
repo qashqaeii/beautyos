@@ -544,3 +544,10 @@
 #workspace-content .salon-settings-board > .ss-hero .ss-hero-art{
  display:none!important;
 }
+
+/* Override the higher-specificity theme-app header rule (previously #faf8f6). */
+body.theme-app .maison-app.maison-app .salon-settings-board > header.ss-hero,
+body.theme-app #workspace-content .salon-settings-board > header.ss-hero,
+#workspace-content .salon-settings-board > header.ss-hero{
+ background-color:#fff!important;background:#fff!important;background-image:none!important;
+}
