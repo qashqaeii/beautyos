@@ -281,6 +281,33 @@
 .maison-app.club-memberships-shell .club-subpage .fin-account-grid > .fin-account-card {
   margin:0!important;
 }
+/* One shared horizontal gutter for the header and all membership content. */
+.maison-app.club-memberships-shell .maison-main > .club-memberships-header {
+  box-sizing:border-box!important;
+  margin-inline:16px!important;
+  width:calc(100% - 32px)!important;
+  max-width:none!important;
+}
+.maison-app.club-memberships-shell .maison-main > #workspace-content {
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:none!important;
+  margin-inline:0!important;
+  padding-inline:16px!important;
+}
+.maison-app.club-memberships-shell #workspace-content > .club-subpage,
+.maison-app.club-memberships-shell .club-subpage > .club-breadcrumb,
+.maison-app.club-memberships-shell .club-subpage > .space-y-3,
+.maison-app.club-memberships-shell .club-subpage > .space-y-3 > .fin-panel,
+.maison-app.club-memberships-shell .club-subpage .membership-toolbar,
+.maison-app.club-memberships-shell .club-subpage .fin-account-grid {
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0;
+  margin-inline:0!important;
+  padding-inline:0!important;
+}
 </style>
 {% endblock %}
 
