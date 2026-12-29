@@ -274,3 +274,51 @@
 @media(prefers-reduced-motion:reduce){
  #workspace-content .salon-settings-board > .ss-tabs > button{transition:none!important}
 }
+
+/* Salon settings form controls: compact, consistent and accessible. */
+#workspace-content .salon-settings-board{
+ --ss-input-border:#e5e0dc;
+ --ss-input-focus:#b79b98;
+}
+#workspace-content .salon-settings-board :is(.ss-profile,.ss-extra) :is(.public-auth-field,.ss-field){
+ display:flex;flex-direction:column;align-items:stretch;gap:6px!important;min-width:0;
+}
+#workspace-content .salon-settings-board :is(.ss-profile,.ss-extra) :is(.public-auth-field,.ss-field) > label,
+#workspace-content .salon-settings-board :is(.ss-profile,.ss-extra) .ss-fields label,
+#workspace-content .salon-settings-board :is(.ss-profile,.ss-extra) .ss-rules-grid label{
+ font-size:12px!important;font-weight:500!important;line-height:1.5!important;
+ color:#625955!important;margin:0!important;
+}
+#workspace-content .salon-settings-board :is(.ss-profile,.ss-extra) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),select,.input-field){
+ box-sizing:border-box!important;width:100%;min-height:40px!important;height:40px!important;
+ padding:7px 11px!important;border:1px solid var(--ss-input-border)!important;
+ border-radius:8px!important;background:#fff!important;color:#51443f!important;
+ font-size:13px!important;line-height:1.5!important;box-shadow:none!important;
+ outline:0!important;
+}
+#workspace-content .salon-settings-board :is(.ss-profile,.ss-extra) textarea,
+#workspace-content .salon-settings-board :is(.ss-profile,.ss-extra) textarea.input-field{
+ box-sizing:border-box!important;width:100%;height:auto!important;min-height:76px!important;
+ padding:9px 11px!important;line-height:1.7!important;resize:vertical;
+ border:1px solid var(--ss-input-border)!important;border-radius:8px!important;
+ background:#fff!important;box-shadow:none!important;
+}
+#workspace-content .salon-settings-board :is(.ss-profile,.ss-extra) :is(input,select,textarea):focus-visible{
+ border-color:var(--ss-input-focus)!important;outline:2px solid rgba(183,155,152,.22)!important;
+ outline-offset:0!important;
+}
+#workspace-content .salon-settings-board :is(.ss-profile,.ss-extra) :is(input,select,textarea):disabled{
+ background:#f7f5f3!important;color:#948a84!important;cursor:not-allowed;
+}
+#workspace-content .salon-settings-board :is(.ss-profile,.ss-extra) :is(input,select,textarea)[aria-invalid="true"]{
+ border-color:#c98983!important;
+}
+#workspace-content .salon-settings-board :is(.ss-profile,.ss-extra) :is(.ss-fields,.ss-public-grid,.ss-rules-grid){
+ gap:12px!important;align-items:start;
+}
+#workspace-content .salon-settings-board :is(.ss-profile,.ss-extra) .errorlist{
+ margin:2px 0 0!important;padding-inline-start:16px!important;font-size:11px!important;
+}
+@media(max-width:600px){
+ #workspace-content .salon-settings-board :is(.ss-profile,.ss-extra) :is(.ss-fields,.ss-public-grid,.ss-rules-grid){gap:10px!important}
+}
