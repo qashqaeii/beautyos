@@ -453,3 +453,81 @@
   transition:none!important;
  }
 }
+
+/* Final settings rhythm: typographic hierarchy and balanced two-column spacing. */
+#workspace-content .salon-settings-board{
+ gap:12px!important;font-size:13px!important;font-weight:400!important;line-height:1.6!important;
+}
+#workspace-content .salon-settings-board .ss-heading h1{
+ font-size:18px!important;font-weight:600!important;line-height:1.5!important;
+}
+#workspace-content .salon-settings-board :is(.ss-profile,.ss-extra) h3,
+#workspace-content .salon-settings-board .salon-onboarding-settings-banner h2{
+ font-size:14px!important;font-weight:600!important;line-height:1.5!important;
+ letter-spacing:normal!important;margin:0 0 8px!important;color:#51443f!important;
+}
+#workspace-content .salon-settings-board :is(.ss-profile,.ss-extra) :is(label,.public-auth-field label,.ss-fields label,.ss-rules-grid label){
+ font-size:12px!important;font-weight:500!important;line-height:1.5!important;
+}
+#workspace-content .salon-settings-board :is(.ss-profile,.ss-extra) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),select,textarea,.input-field){
+ font-size:13px!important;font-weight:400!important;
+}
+#workspace-content .salon-settings-board :is(small,.ss-heading p,.ss-copy-feedback,.ss-completion span),
+#workspace-content .salon-settings-board :is(.ss-profile,.ss-extra) :is(.helptext,.text-xs){
+ font-size:11px!important;font-weight:400!important;line-height:1.6!important;
+}
+#workspace-content .salon-settings-board :is(button,.btn-primary,.btn-secondary,.ss-copy-button){
+ font-size:12px!important;font-weight:500!important;
+}
+#workspace-content .salon-settings-board .ss-profile{
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+ gap:12px!important;align-items:start!important;
+ grid-template-areas:"general brand" "general public" "status public"!important;
+ grid-template-rows:auto auto auto!important;
+}
+#workspace-content .salon-settings-board :is(.ss-profile,.ss-extra){
+ row-gap:12px!important;column-gap:12px!important;
+}
+#workspace-content .salon-settings-board :is(.premium-card,.ss-profile > section,.ss-extra > section){
+ padding:16px!important;box-sizing:border-box!important;
+}
+#workspace-content .salon-settings-board .ss-profile section{
+ gap:10px!important;
+}
+#workspace-content .salon-settings-board :is(.ss-fields,.ss-public-grid,.ss-rules-grid){
+ gap:12px!important;
+}
+#workspace-content .salon-settings-board :is(.public-auth-field,.ss-field){
+ gap:6px!important;
+}
+#workspace-content .salon-settings-board .ss-status .ss-switches{
+ gap:12px!important;
+}
+#workspace-content .salon-settings-board .ss-status .ss-completion{
+ margin-top:12px!important;
+}
+#workspace-content .salon-settings-board .ss-hero{
+ min-height:68px!important;
+}
+@media(max-width:900px){
+ #workspace-content .salon-settings-board .ss-profile{
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-areas:"general" "brand" "public" "status"!important;
+  grid-template-rows:auto!important;
+ }
+ #workspace-content .salon-settings-board .ss-profile:has(.ss-errors){
+  grid-template-areas:"errors" "general" "brand" "public" "status"!important;
+ }
+}
+@media(min-width:901px){
+ #workspace-content .salon-settings-board .ss-profile:has(.ss-errors){
+  grid-template-areas:"errors errors" "general brand" "general public" "status public"!important;
+  grid-template-rows:auto auto auto auto!important;
+ }
+}
+@media(max-width:600px){
+ #workspace-content .salon-settings-board :is(.premium-card,.ss-profile > section,.ss-extra > section){
+  padding:14px!important;
+ }
+ #workspace-content .salon-settings-board{gap:10px!important}
+}
