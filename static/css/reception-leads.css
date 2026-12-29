@@ -300,3 +300,53 @@ body.theme-app .maison-app:has(.ld-page) .maison-main{
   border-bottom:0!important;
  }
 }
+
+/* Leads typography scale: clear hierarchy without decorative weights. */
+body.theme-app .maison-app.rh-receptionist .ld-header .maison-page-title,
+body.theme-app .maison-app .ld-header .maison-page-title,
+.maison-app .ld-header :is(.maison-page-title,h1){
+ font-size:18px!important;font-weight:600!important;line-height:1.5!important;
+ letter-spacing:normal!important;
+}
+#workspace-content .ld-page .ld-panel .ld-toolbar :is(h2,.maison-panel__title),
+.maison-app .ld-page .ld-panel .ld-toolbar :is(h2,.maison-panel__title){
+ font-size:14px!important;font-weight:600!important;line-height:1.5!important;
+ letter-spacing:normal!important;color:#51443f!important;
+}
+#workspace-content .ld-page .ld-kpis .ld-kpi strong,
+.maison-app .ld-page .ld-kpis .ld-kpi strong{
+ font-size:20px!important;font-weight:600!important;line-height:1.2!important;
+}
+#workspace-content .ld-page .ld-kpis .ld-kpi span,
+.maison-app .ld-page .ld-kpis .ld-kpi span{
+ font-size:11px!important;font-weight:400!important;line-height:1.5!important;
+}
+#workspace-content .ld-page .ld-panel .ld-table thead th,
+.maison-app .ld-page .ld-panel .ld-table thead th{
+ font-size:12px!important;font-weight:500!important;line-height:1.6!important;
+}
+#workspace-content .ld-page .ld-panel .ld-table tbody td,
+.maison-app .ld-page .ld-panel .ld-table tbody td{
+ font-size:12px!important;font-weight:400!important;line-height:1.6!important;
+ color:#51443f!important;
+}
+#workspace-content .ld-page :is(.ld-filter,.ld-panel) :is(button,.btn-primary,.btn-secondary,.ld-filter-clear),
+.maison-app .ld-page :is(.ld-filter,.ld-panel) :is(button,.btn-primary,.btn-secondary,.ld-filter-clear),
+body.theme-app .maison-app .ld-header :is(.btn-primary,.btn-secondary){
+ font-size:12px!important;font-weight:500!important;line-height:1.5!important;
+}
+#workspace-content .ld-page .ld-filter :is(input,select),
+.maison-app .ld-page .ld-filter :is(input,select){
+ font-size:12px!important;font-weight:400!important;line-height:1.5!important;
+}
+#workspace-content .ld-page .ld-panel .ld-toolbar p,
+.maison-app .ld-page .ld-panel .ld-toolbar p{
+ font-size:11px!important;font-weight:400!important;line-height:1.6!important;
+ color:#756b66!important;
+}
+@media(max-width:700px){
+ #workspace-content .ld-page .ld-panel .ld-table tbody td[data-label]::before,
+ .maison-app .ld-page .ld-panel .ld-table tbody td[data-label]::before{
+  font-size:11px!important;font-weight:500!important;color:#756b66!important;
+ }
+}
