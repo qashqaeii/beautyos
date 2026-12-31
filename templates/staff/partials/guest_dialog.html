@@ -1,8 +1,8 @@
 <template x-teleport="body">
-<div class="guest-hub-modal-root inventory-create-modal-root luna-modal-root {% if guest_action == 'visit' %}guest-hub-modal-root--visit{% else %}guest-hub-modal-root--provider{% endif %}" x-show.important="{{ open_var }}" x-cloak @keydown.escape.window="if(!window.__beautyosJalaliCalendarOpen){{ open_var }}=false">
+<div class="guest-hub-modal-root inventory-create-modal-root luna-modal-root {% if guest_action == 'visit' %}guest-hub-modal-root--visit{% else %}guest-hub-modal-root--provider{% endif %}" data-bo-icon-style="line" x-show.important="{{ open_var }}" x-cloak @keydown.escape.window="if(!window.__beautyosJalaliCalendarOpen){{ open_var }}=false">
   <button type="button" class="inventory-create-modal__backdrop" aria-label="بستن" tabindex="-1" @click="{{ open_var }}=false"></button>
   <div class="inventory-create-modal luna-modal guest-hub-modal {% if guest_action == 'visit' %}guest-hub-modal--visit{% endif %}" role="dialog" aria-modal="true" aria-label="{{ dialog_title }}" @click.stop>
-    <header class="inventory-create-modal__head inventory-create-modal__head--lavender">
+    <header class="inventory-create-modal__head">
       <div class="luna-modal-heading"><span class="luna-modal-emblem"><i data-lucide="{% if guest_action == 'visit' %}calendar-plus{% else %}user-round-plus{% endif %}" aria-hidden="true"></i></span><div class="luna-modal-heading__copy"><h2 class="inventory-create-modal__title">{{ dialog_title }}</h2><p class="luna-modal-subtitle">{% if guest_action == 'visit' %}تاریخ، ساعت و شرایط همکاری را مشخص کنید.{% else %}اطلاعات و خدمات قابل ارائه متخصص را وارد کنید.{% endif %}</p></div></div>
       <button type="button" class="inventory-create-modal__close" aria-label="بستن" @click="{{ open_var }}=false"><i data-lucide="x" aria-hidden="true"></i></button>
     </header>
@@ -17,7 +17,7 @@
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;direction:rtl"><label>ساعت<select class="input-field" x-model="h" style="width:100%"><template x-for="n in 24" :key="n"><option :value="String(n-1).padStart(2,'0')" x-text="String(n-1).padStart(2,'0')"></option></template></select></label><label>دقیقه<select class="input-field" x-model="m" style="width:100%"><template x-for="n in 60" :key="n"><option :value="String(n-1).padStart(2,'0')" x-text="String(n-1).padStart(2,'0')"></option></template></select></label></div>
 <div style="display:flex;gap:8px"><button type="button" class="btn-primary" @click="apply()">تأیید ساعت</button><button type="button" class="btn-secondary" @click="open=false">انصراف</button></div></div></div>{% else %}{{ field }}{% endif %}{% if field.errors %}<div class="customer-form-field__error" role="alert">{{ field.errors }}</div>{% endif %}</div>{% endfor %}
       </div>
-      <footer class="guest-hub-modal-footer"><button class="btn-primary" type="submit">{% if guest_action == 'visit' %}ثبت حضور{% else %}ثبت متخصص{% endif %}</button><button class="btn-secondary" type="button" @click="{{ open_var }}=false">انصراف</button></footer>
+      <footer class="guest-hub-modal-footer"><button class="btn-primary" type="submit"><i data-lucide="check" aria-hidden="true"></i>{% if guest_action == 'visit' %}ثبت حضور{% else %}ثبت متخصص{% endif %}</button><button class="btn-secondary" type="button" @click="{{ open_var }}=false"><i data-lucide="x" aria-hidden="true"></i>انصراف</button></footer>
     </form>
   </div>
 </div>
