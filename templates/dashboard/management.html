@@ -17,7 +17,7 @@
     {% for column in management_columns %}
     <div class="management-hub-column">
       {% for group in column %}
-    <details class="management-hub-panel" style="--hub-index:{{ forloop.counter0 }}" open>
+    <details class="management-hub-panel" style="--hub-index:{{ forloop.counter0 }}">
       <summary class="management-hub-heading" aria-controls="management-links-{{ forloop.parentloop.counter }}-{{ forloop.counter }}">
         <span class="management-hub-emblem" aria-hidden="true"><i data-lucide="{{ group.icon }}"></i></span>
         <h2 id="management-group-{{ forloop.parentloop.counter }}-{{ forloop.counter }}">{{ group.title }}</h2>
