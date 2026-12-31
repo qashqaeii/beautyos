@@ -861,3 +861,34 @@ body.theme-app .maison-app.luna-reception-shell .reception-calendar-layout :is(
   padding:12px!important;border-radius:10px!important;
  }
 }
+
+
+/* The desk opts into real Lucide outlines at body level, including teleported
+   booking dialogs, receipt dialogs and calendar popovers. Keep primary actions
+   legible by inheriting their text color; do not modify logos or status dots. */
+body.theme-app[data-bo-icon-style="line"] :is(svg.lucide,svg[data-lucide]){
+ stroke-width:1.6!important;fill:none!important;
+ background-image:none!important;filter:none!important;
+}
+body.theme-app[data-bo-icon-style="line"] svg.beautyos-art-icon > *{
+ opacity:1;
+}
+body.theme-app[data-bo-icon-style="line"] .executive-sidebar .executive-bottom-action svg{
+ color:var(--color-text-secondary,#756b66)!important;
+ stroke:currentColor!important;width:18px!important;height:18px!important;
+}
+body.theme-app[data-bo-icon-style="line"] :is(.luna-modal,.bo-receipt-dialog) :is(svg.lucide,svg[data-lucide]){
+ stroke:currentColor!important;
+}
+body.theme-app[data-bo-icon-style="line"] :is(.luna-modal-emblem,.receipt-heading) > svg{
+ width:20px!important;height:20px!important;
+ color:var(--color-text-secondary,#756b66)!important;stroke:currentColor!important;
+ stroke-width:1.6!important;fill:none!important;
+}
+body.theme-app[data-bo-icon-style="line"] .luna-modal .luna-modal-emblem{
+ background:transparent!important;box-shadow:none!important;
+ color:var(--color-text-secondary,#756b66)!important;
+}
+body.theme-app[data-bo-icon-style="line"] :is(.luna-modal,.bo-receipt-dialog) :is(button,a) > svg.lucide{
+ width:16px;height:16px;flex-shrink:0;
+}
