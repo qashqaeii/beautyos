@@ -12,6 +12,12 @@ body.theme-app .maison-app .guest-finance-hub > header.guest-finance-flat-header
 body.theme-app .maison-app .guest-finance-hub > header.guest-finance-flat-header::before,
 body.theme-app .maison-app .guest-finance-hub > header.guest-finance-flat-header::after{content:none!important;display:none!important;background:none!important}
 @media(max-width:640px){body.theme-app .maison-app .guest-finance-hub > header.guest-finance-flat-header.staff-team-page__header{min-height:64px!important;padding:10px 12px!important}}
+
+/* Monochrome Lucide icons across finance workspace and shared sidebar. */
+body.theme-app[data-bo-icon-style="line"] :is(.guest-finance-hub,.maison-sidebar) :is(svg.lucide,svg[data-lucide]){width:18px!important;height:18px!important;flex-shrink:0;color:#756b66!important;stroke:currentColor!important;stroke-width:1.6!important;fill:none!important;filter:none!important;background:none!important;box-shadow:none!important}
+body.theme-app[data-bo-icon-style="line"] .guest-finance-hub :is(button,a) :is(svg.lucide,svg[data-lucide]){width:16px!important;height:16px!important}
+body.theme-app[data-bo-icon-style="line"] .guest-finance-hub .btn-primary svg.lucide{color:inherit!important}
+body.theme-app[data-bo-icon-style="line"] .guest-finance-hub .staff-team-page__head-icon{width:24px!important;height:24px!important;min-width:24px!important;background:none!important;box-shadow:none!important;border:0!important}
 </style>
 <div class="staff-team-page staff-board-v2 staff-editorial-team guest-finance-hub" x-data="{tab: ['pending','fixed','commission','history'].includes(new URLSearchParams(location.search).get('tab')) ? new URLSearchParams(location.search).get('tab') : 'pending', selectTab(value) { this.tab=value; const url=new URL(location.href); url.searchParams.set('tab',value); history.replaceState(history.state,'',url); }}">
 <header class="staff-team-page__header guest-finance-flat-header">
