@@ -72,3 +72,9 @@ body.theme-app .maison-app .sl-page .sl-help details p{margin:0!important;paddin
 body.theme-app .maison-app .sl-page .sl-help .sl-help-note{display:block!important;text-align:start!important;padding:12px 0 0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 body.theme-app .maison-app .sl-page .sl-help .sl-help-note p{margin:0!important;color:#756b66!important;font-size:11px!important;line-height:1.8!important}
 @media(prefers-reduced-motion:reduce){body.theme-app .maison-app .sl-page .sl-help summary svg{transition:none}}
+
+
+/* Keep shared BeautyOS primary-button palette; normalize support CTA dimensions. */
+body.theme-app .maison-app .sl-page > .sl-hero .btn-primary.sl-cta{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;flex:0 0 auto;height:38px!important;min-height:38px!important;box-sizing:border-box;padding:0 12px!important;border-radius:8px!important;font-size:12px!important;font-weight:500!important;line-height:1.4!important;white-space:nowrap;text-decoration:none;box-shadow:none!important;background-image:none!important}
+body.theme-app[data-bo-icon-style="line"] .maison-app .sl-page > .sl-hero .sl-cta > :is(svg,i){width:16px!important;height:16px!important;flex:0 0 16px!important;color:inherit!important;stroke:currentColor!important;stroke-width:1.6!important;fill:none!important}
+body.theme-app .maison-app .sl-page > .sl-hero .btn-primary.sl-cta:focus-visible{outline:2px solid #986f68;outline-offset:2px}
