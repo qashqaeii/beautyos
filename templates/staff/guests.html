@@ -71,6 +71,16 @@ body.theme-app .maison-app .guest-hub-unified .guest-profile-empty p{font-size:1
 body.theme-app .maison-app .guest-hub-unified .guest-profile-empty form{margin:4px 0 0;max-width:100%}
 body.theme-app .maison-app .guest-hub-unified .guest-profile-empty .btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px!important;padding:8px 14px!important;border-radius:8px!important;font-size:12px!important;font-weight:500!important;white-space:normal;box-shadow:none!important}
 @media(max-width:640px){body.theme-app .maison-app .guest-hub-unified .guest-profile-empty{padding:20px 12px}}
+
+/* Consistent page rhythm; no empty workspace row on the profile tab. */
+body.theme-app .maison-app .guest-hub-unified.staff-team-page{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:none!important;grid-auto-rows:auto!important;align-content:start!important;align-items:start!important;gap:12px!important;min-height:0!important;height:auto!important;background:transparent!important}
+body.theme-app .maison-app .guest-hub-unified > :is(header,nav,section,.guest-hub-workspace){margin-block:0!important;min-width:0}
+body.theme-app .maison-app .guest-hub-unified :is(.guest-owner-layout,.guest-hub-workspace,.guest-profile-content){gap:12px!important;min-height:0!important;height:auto!important}
+body.theme-app .maison-app .guest-hub-unified .guest-profile-content{display:grid;align-content:start}
+body.theme-app .maison-app .guest-hub-unified :is(.guest-owner-panel,.guest-owner-layout .staff-team-card,.guest-hub-panel,.guest-profile-empty){padding:16px!important;border-radius:10px!important;box-sizing:border-box;background:#fff!important;border:1px solid #eae5e1!important;box-shadow:none!important;min-width:0}
+body.theme-app .maison-app .guest-hub-unified .guest-profile-content > form{margin:0;padding:16px;border:1px solid #eae5e1;border-radius:10px;background:#fff}
+body.theme-app .maison-app .guest-hub-unified > nav.guest-workspace-tabs::after{content:none!important;display:none!important}
+@media(max-width:640px){body.theme-app .maison-app .guest-hub-unified :is(.guest-owner-panel,.guest-owner-layout .staff-team-card,.guest-hub-panel,.guest-profile-empty){padding:12px!important}}
 </style>
 <div class="staff-team-page staff-board-v2 staff-editorial-team staff-specialist-pattern guest-hub guest-hub-unified" x-data="{tab:{{ visit_open|yesno:'true,false' }} ? 'schedule' : ({{ guest_open|yesno:'true,false' }} ? 'guests' : (new URLSearchParams(location.search).get('tab') || (new URLSearchParams(location.search).has('period') || new URLSearchParams(location.search).has('visits') ? 'schedule' : 'guests'))),guestOpen:{{ guest_open|yesno:'true,false' }},visitOpen:{{ visit_open|yesno:'true,false' }}}" x-effect="document.documentElement.classList.toggle('app-modal-open',guestOpen||visitOpen)" @keydown.escape.window="if(!window.__beautyosJalaliCalendarOpen){guestOpen=false;visitOpen=false}">
 <header class="staff-team-page__header staff-editorial-hero guest-hub-flat-header">
@@ -82,7 +92,7 @@ body.theme-app .maison-app .guest-hub-unified .guest-profile-empty .btn-primary{
 <button type="button" class="guest-segment" :aria-pressed="tab==='guests'" @click="tab='guests';const u=new URL(location.href);u.searchParams.set('tab',tab);history.replaceState(history.state,'',u)"><i data-lucide="users-round" aria-hidden="true"></i>همکاران مهمان</button>
 <button type="button" class="guest-segment" :aria-pressed="tab==='schedule'" @click="tab='schedule';const u=new URL(location.href);u.searchParams.set('tab',tab);history.replaceState(history.state,'',u)"><i data-lucide="calendar-days" aria-hidden="true"></i>برنامه حضور</button>
 </nav>
-<section x-show="tab==='profile'" x-cloak>
+<section x-show="tab==='profile'" x-cloak class="guest-profile-content">
 {% if owner_work_profile %}{% with s=owner_work_profile %}<div class="guest-owner-layout"><article class="staff-team-card suite-staff-card staff-board-card" style="--staff-card-index:0">
         <header class="staff-team-card__identity">
           {% if s.avatar %}<img src="{{ s.avatar.url }}" alt="" class="staff-team-avatar" width="54" height="54" loading="lazy">{% else %}<span class="staff-team-avatar staff-team-avatar--placeholder" aria-hidden="true">{{ s.initials }}</span>{% endif %}
@@ -124,7 +134,7 @@ body.theme-app .maison-app .guest-hub-unified .guest-profile-empty .btn-primary{
 <article class="suite-kpi "><span class="suite-icon"><i data-lucide="calendar-check" aria-hidden="true"></i></span><div><small>حضور امروز</small><strong>{{ guest_today|fa_num }}</strong></div></article>
 <article class="suite-kpi staff-kpi-bookable"><span class="suite-icon"><i data-lucide="calendar-clock" aria-hidden="true"></i></span><div><small>حضورهای آینده</small><strong>{{ guest_upcoming|fa_num }}</strong></div></article>
 </section>
-<div class="guest-hub-workspace" style="display:grid;grid-template-columns:minmax(0,1fr)">
+<div x-show="tab!=='profile'" x-cloak class="guest-hub-workspace" style="display:grid;grid-template-columns:minmax(0,1fr)">
 <section x-show="tab==='guests'" x-cloak class="overview-panel guest-hub-panel guest-hub-panel--compact" aria-labelledby="guest-hub-people-title">
   <div class="overview-panel-head guest-hub-panel-head"><div><h2 id="guest-hub-people-title">متخصصان مهمان</h2><p>مدیریت همکاران و خدمات قابل ارائه</p></div>{% if guest_total or search or guest_status != "all" %}<button class="btn-primary" type="button" @click="guestOpen=true"><i data-lucide="plus" aria-hidden="true"></i>افزودن متخصص</button>{% endif %}</div>
   {% if guest_total or search or guest_status != "all" %}
