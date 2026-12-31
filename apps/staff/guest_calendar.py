@@ -20,7 +20,7 @@ def guest_calendar_context(request, first, last, selected_day=None, staff_id=Non
     visits = GuestVisit.scoped(salon).filter(day__range=(first, last), cancelled=False,
         guest__salon=salon).select_related("guest", "guest__staff_profile", "guest__specialist_link").order_by("day", "start_time", "pk")
     if staff_id:
-        visits = visits.filter(guest__staff_profile__pk=staff_id)
+        visits = visits.filter(guest__staff_profile__pk__in=staff_id if isinstance(staff_id, (list, tuple, set)) else [staff_id])
     visits = list(visits)
     counts = defaultdict(int)
     by_day = defaultdict(list)
