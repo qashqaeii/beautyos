@@ -407,3 +407,35 @@ body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .cs-petal-c
 .cs-selected-swatches .appt-month-staff-filter__swatch,.cs-staff-multi .appt-month-staff-filter__swatch{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:var(--appt-staff-accent)}
 .cs-staff-reset{font-size:11px;color:#756b66;padding:4px 6px}
 .cs-staff-apply{height:36px;border:0;border-radius:7px;background:#986568;color:white;font-size:12px;font-weight:500;cursor:pointer}
+
+
+/* Compact empty day panel: do not stretch to the height of the month grid. */
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .editorial-calendar-empty-card{
+ align-self:start!important;height:auto!important;min-height:0!important;max-height:none!important;
+ padding:12px!important;background:#fff!important;border:1px solid #eae5e1!important;
+ border-radius:10px!important;box-shadow:none!important;
+}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .editorial-calendar-empty-card .editorial-calendar-empty{
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ flex:none!important;box-sizing:border-box!important;min-height:160px!important;height:auto!important;
+ padding:12px 8px!important;gap:8px!important;text-align:center;
+}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .editorial-calendar-empty__icon{
+ width:24px!important;height:24px!important;flex:none!important;stroke:#756b66!important;
+ stroke-width:1.6!important;fill:none!important;background:none!important;filter:none!important;
+}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .editorial-calendar-empty .appt-month-day-list__empty{
+ margin:0!important;padding:0!important;font-size:12px!important;font-weight:500!important;
+ line-height:1.6!important;color:#51443f!important;
+}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .editorial-calendar-empty .cs-empty-book{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ min-height:32px!important;height:32px!important;box-sizing:border-box!important;padding:0 10px!important;
+ gap:6px!important;margin:2px 0 0!important;background:#fff!important;color:#51443f!important;
+ border:1px solid #eae5e1!important;border-radius:7px!important;box-shadow:none!important;
+ font-size:12px!important;font-weight:500!important;
+}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .editorial-calendar-empty .cs-empty-book:hover{background:#faf8f6!important}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .editorial-calendar-empty .cs-empty-book svg{
+ width:16px!important;height:16px!important;stroke:#756b66!important;stroke-width:1.6!important;fill:none!important;
+}
