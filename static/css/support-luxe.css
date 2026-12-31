@@ -97,3 +97,19 @@ body.theme-app .maison-app .sl-page .sl-message{background:#faf8f6;border:1px so
 body.theme-app .maison-app .sl-page .sl-message.sl-own{background:#eedfda}
 body.theme-app .maison-app .sl-page .sl-reply{border-color:#eae5e1}
 body.theme-app .maison-app .sl-page .sl-reply .input-field{background:#fff;border-color:#eae5e1;color:#403a37}
+
+
+/* Neutral Minimal typography hierarchy: inherit the shared Persian UI font. */
+body.theme-app .maison-app .sl-page{font-size:12px;font-weight:400;line-height:1.6}
+body.theme-app .maison-app .sl-page .sl-hero .sl-heading h1{font-size:18px!important;font-weight:600!important;line-height:1.4!important}
+body.theme-app .maison-app .sl-page .sl-panel > header h2{font-size:14px!important;font-weight:600!important;line-height:1.5!important}
+body.theme-app .maison-app .sl-page > .sl-kpis > article{font-size:11px!important;font-weight:400!important;line-height:1.5!important}
+body.theme-app .maison-app .sl-page > .sl-kpis > article strong{font-size:20px!important;font-weight:600!important;line-height:1.25!important;font-variant-numeric:tabular-nums}
+body.theme-app .maison-app .sl-page .sl-ticket .sl-ticket-main strong{font-size:13px!important;font-weight:500!important;line-height:1.6!important}
+body.theme-app .maison-app .sl-page .sl-help details p{font-size:12px!important;font-weight:400!important;line-height:1.8!important}
+body.theme-app .maison-app .sl-page .sl-help summary{font-size:12px!important;font-weight:500!important}
+body.theme-app .maison-app .sl-page :is(.sl-heading p,.sl-ticket small,.sl-panel > header > span,.sl-help-note p,.sl-state,.sl-pagination){font-size:11px!important;font-weight:400!important;line-height:1.6!important}
+body.theme-app .maison-app .sl-page :is(.sl-cta,.sl-empty-action,.sl-filter button,.sl-filter > a,.sl-reply button){font-size:12px!important;font-weight:500!important}
+body.theme-app .maison-app .sl-page .sl-filter .input-field{font-size:12px!important;font-weight:400!important}
+body.theme-app .maison-app .sl-page .sl-empty h3{font-size:13px!important;font-weight:600!important}
+body.theme-app .maison-app .sl-page .sl-empty p{font-size:12px!important;font-weight:400!important}
