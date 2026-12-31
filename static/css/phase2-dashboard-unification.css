@@ -486,3 +486,14 @@ body.theme-app .luna-overview-shell .solo-workspace-overview .solo-growth-detail
 body.theme-app .luna-overview-shell .solo-workspace-overview .solo-growth-details > summary:focus-visible{outline:2px solid #986f68;outline-offset:2px;border-radius:4px}
 body.theme-app .luna-overview-shell .solo-workspace-overview .solo-growth-details > .dashboard-stat-grid{margin-top:8px}
 @media(prefers-reduced-motion:reduce){body.theme-app .luna-overview-shell .solo-workspace-overview .solo-growth-details > summary > :is(svg,i){transition:none}}
+
+
+/* Personal workspace typography: exact Neutral Minimal hierarchy. */
+body.theme-app .luna-overview-shell .solo-workspace-overview .dash-page-header__title{font-size:18px!important;font-weight:600!important;line-height:1.5!important}
+body.theme-app .luna-overview-shell .solo-workspace-overview :is(.overview-section-heading h2,.overview-panel h2){font-size:14px!important;font-weight:600!important;line-height:1.5!important}
+body.theme-app .luna-overview-shell .solo-workspace-overview :is(.dashboard-stat-mini__value,.dashboard-stat-mini__digits,.overview-customer-grid strong,.solo-guest-metrics strong,.overview-revenue-total strong,.overview-donut strong){font-size:20px!important;font-weight:600!important;line-height:1.3!important;font-variant-numeric:tabular-nums}
+body.theme-app .luna-overview-shell .solo-workspace-overview :is(.dashboard-stat-mini__label,.overview-customer-grid > div > span,.solo-guest-metrics > div > span){font-size:11px!important;font-weight:400!important;line-height:1.5!important}
+body.theme-app .luna-overview-shell .solo-workspace-overview :is(.solo-growth-copy strong,.solo-guest-empty-copy strong,.solo-growth-details > summary){font-size:13px!important;font-weight:500!important;line-height:1.5!important}
+body.theme-app .luna-overview-shell .solo-workspace-overview :is(.dash-page-header__subtitle,.overview-panel-head p,.solo-growth-copy p,.solo-guest-empty-copy p,.overview-empty p,.overview-chart-note){font-size:12px!important;font-weight:400!important;line-height:1.6!important}
+body.theme-app .luna-overview-shell .solo-workspace-overview :is(.overview-stat-scope,.dashboard-stat-mini__unit,.overview-team-period,.overview-eyebrow,.overview-chart-labels,.overview-revenue-total span,.overview-donut span,.overview-staff-title,.solo-guest-people small,.solo-growth-details > p){font-size:11px!important;font-weight:400!important;line-height:1.5!important}
+body.theme-app .luna-overview-shell .solo-workspace-overview :is(.btn-primary,.btn-secondary,.overview-range a,.overview-today,.solo-guest-manage){font-size:12px!important;font-weight:500!important;line-height:1.4!important}
