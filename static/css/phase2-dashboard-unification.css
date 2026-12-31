@@ -390,3 +390,16 @@ body.theme-app .luna-overview-shell :is(.dashboard-stat-mini__icon,.overview-pan
     transition:none;
   }
 }
+
+
+/* Personal workspace: consistent Lucide strokes including sidebar footer. */
+body.theme-app[data-bo-icon-style="line"] .luna-overview-shell .solo-workspace-overview :is(svg.lucide,svg[data-lucide]),
+body.theme-app[data-bo-icon-style="line"] .luna-overview-shell .maison-sidebar :is(svg.lucide,svg[data-lucide]) {
+ width:18px!important;height:18px!important;flex-shrink:0;color:#756b66!important;
+ stroke:currentColor!important;stroke-width:1.6!important;fill:none!important;
+ background:none!important;filter:none!important;box-shadow:none!important;
+}
+body.theme-app[data-bo-icon-style="line"] .luna-overview-shell .solo-workspace-overview :is(button,a).btn-primary svg {
+ width:16px!important;height:16px!important;color:inherit!important;
+}
+body.theme-app[data-bo-icon-style="line"] .luna-overview-shell .solo-workspace-overview :is(.dashboard-stat-mini__icon,.overview-panel-icon){color:#756b66!important;background:transparent!important;box-shadow:none!important}
