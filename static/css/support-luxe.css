@@ -17,3 +17,14 @@ body.theme-app .maison-app .sl-page > .sl-kpis > article::before,body.theme-app 
 body.theme-app .maison-app .sl-page > .sl-kpis > article strong{display:block;font-size:20px!important;font-weight:600!important;line-height:1.25!important;color:#403a37!important;font-variant-numeric:tabular-nums}
 body.theme-app .maison-app .sl-page > .sl-kpis > article > :is(svg,i){width:18px!important;height:18px!important;flex:0 0 18px!important;color:#756b66!important;stroke:currentColor!important;stroke-width:1.6!important;fill:none!important;background:none!important;filter:none!important;box-shadow:none!important}
 @media(max-width:640px){body.theme-app .maison-app .sl-page > .sl-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}body.theme-app .maison-app .sl-page > .sl-kpis > article{padding:10px!important;min-height:64px!important}}
+
+/* Support workspace: real monochrome Lucide icons, including sidebar actions. */
+body.theme-app[data-bo-icon-style="line"] .sl-page :is(svg.lucide,svg[data-lucide]),
+body.theme-app[data-bo-icon-style="line"] .executive-sidebar .executive-bottom-action svg{
+ width:18px!important;height:18px!important;flex-shrink:0;color:#756b66!important;
+ stroke:currentColor!important;stroke-width:1.6!important;fill:none!important;
+ background-image:none!important;filter:none!important;box-shadow:none!important;
+}
+body.theme-app[data-bo-icon-style="line"] .sl-page :is(.sl-cta,.sl-search) svg{color:inherit!important;stroke:currentColor!important}
+body.theme-app[data-bo-icon-style="line"] .sl-page .sl-ticket > svg{width:16px!important;height:16px!important}
+body.theme-app[data-bo-icon-style="line"] .sl-page :is(.sl-empty,.sl-help-note) > svg{display:block!important;margin:0!important}
