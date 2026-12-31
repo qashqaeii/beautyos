@@ -543,3 +543,12 @@ body.theme-app .luna-overview-shell .dashboard-overview.solo-workspace-overview 
  body.theme-app .luna-overview-shell .dashboard-overview.solo-workspace-overview .overview-revenue .overview-revenue-total > strong,
  body.theme-app .luna-overview-shell .dashboard-overview.solo-workspace-overview .overview-status .overview-donut > div > strong{font-size:20px!important}
 }
+
+
+/* Personal KPI: icon and label share the first RTL row, values span below. */
+body.theme-app .luna-overview-shell .dashboard-overview.solo-workspace-overview .dashboard-stat-grid .overview-neutral-stat .dashboard-stat-mini__stack{display:grid!important;grid-template-columns:18px minmax(0,1fr)!important;grid-template-rows:auto auto!important;align-content:center!important;align-items:center!important;justify-content:start!important;column-gap:6px!important;row-gap:3px!important;direction:rtl!important;text-align:start!important}
+body.theme-app .luna-overview-shell .dashboard-overview.solo-workspace-overview .dashboard-stat-grid .overview-neutral-stat .dashboard-stat-mini__stack > .dashboard-stat-mini__icon{grid-column:1!important;grid-row:1!important;position:static!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;width:18px!important;height:18px!important;margin:0!important;padding:0!important;transform:none!important}
+body.theme-app .luna-overview-shell .dashboard-overview.solo-workspace-overview .dashboard-stat-grid .overview-neutral-stat .dashboard-stat-mini__stack > .overview-stat-copy{display:contents!important}
+body.theme-app .luna-overview-shell .dashboard-overview.solo-workspace-overview .dashboard-stat-grid .overview-neutral-stat .overview-stat-copy > .dashboard-stat-mini__label{grid-column:2!important;grid-row:1!important;align-self:center!important;text-align:start!important;margin:0!important}
+body.theme-app .luna-overview-shell .dashboard-overview.solo-workspace-overview .dashboard-stat-grid .overview-neutral-stat .overview-stat-copy > .dashboard-stat-mini__value{grid-column:1/-1!important;grid-row:2!important;display:flex!important;align-items:baseline!important;justify-content:flex-start!important;gap:5px!important;margin:0!important;text-align:start!important;direction:rtl!important;flex-wrap:wrap!important}
+body.theme-app .luna-overview-shell .dashboard-overview.solo-workspace-overview .dashboard-stat-grid .overview-neutral-stat .overview-stat-copy > .overview-stat-scope{grid-column:1/-1!important;text-align:start!important;margin:0!important}
