@@ -54,3 +54,21 @@ body.theme-app .maison-app .sl-page .sl-empty-action{display:inline-flex;align-i
 body.theme-app .maison-app .sl-page .sl-empty-action:hover{background:#faf8f6}
 body.theme-app .maison-app .sl-page .sl-empty-action:focus-visible{outline:2px solid #986f68;outline-offset:2px}
 body.theme-app[data-bo-icon-style="line"] .maison-app .sl-page .sl-empty-action svg{width:16px!important;height:16px!important}
+
+
+/* Neutral Minimal quick help: native accessible disclosure rows. */
+body.theme-app .maison-app .sl-page .sl-help{align-self:start!important;gap:0!important;background:#fff!important;border:1px solid #eae5e1!important;border-radius:10px!important;box-shadow:none!important;padding:16px!important}
+body.theme-app .maison-app .sl-page .sl-help > header{padding-bottom:10px!important;border-bottom:1px solid #eae5e1!important}
+body.theme-app .maison-app .sl-page .sl-help > header h2{font-size:14px!important;font-weight:600!important;color:#403a37!important}
+body.theme-app .maison-app .sl-page .sl-help details{padding:0!important;border:0!important;border-bottom:1px solid #eae5e1!important;background:transparent!important;box-shadow:none!important}
+body.theme-app .maison-app .sl-page .sl-help summary{display:flex!important;align-items:center;justify-content:space-between;gap:8px;min-height:40px;box-sizing:border-box;padding:8px 0!important;list-style:none!important;cursor:pointer;font-size:12px!important;font-weight:500!important;color:#403a37!important}
+body.theme-app .maison-app .sl-page .sl-help summary::-webkit-details-marker{display:none}
+body.theme-app .maison-app .sl-page .sl-help summary::marker{content:""}
+body.theme-app .maison-app .sl-page .sl-help summary::before,body.theme-app .maison-app .sl-page .sl-help summary::after{content:none!important;display:none!important}
+body.theme-app .maison-app .sl-page .sl-help summary:focus-visible{outline:2px solid #986f68;outline-offset:2px;border-radius:4px}
+body.theme-app .maison-app .sl-page .sl-help summary svg{width:16px!important;height:16px!important;flex:none;stroke:#756b66!important;stroke-width:1.6!important;transition:transform .15s ease}
+body.theme-app .maison-app .sl-page .sl-help details[open] summary svg{transform:rotate(180deg)}
+body.theme-app .maison-app .sl-page .sl-help details p{margin:0!important;padding:0 0 12px!important;color:#756b66!important;font-size:12px!important;font-weight:400!important;line-height:1.8!important}
+body.theme-app .maison-app .sl-page .sl-help .sl-help-note{display:block!important;text-align:start!important;padding:12px 0 0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+body.theme-app .maison-app .sl-page .sl-help .sl-help-note p{margin:0!important;color:#756b66!important;font-size:11px!important;line-height:1.8!important}
+@media(prefers-reduced-motion:reduce){body.theme-app .maison-app .sl-page .sl-help summary svg{transition:none}}
