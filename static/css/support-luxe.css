@@ -78,3 +78,22 @@ body.theme-app .maison-app .sl-page .sl-help .sl-help-note p{margin:0!important;
 body.theme-app .maison-app .sl-page > .sl-hero .btn-primary.sl-cta{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;flex:0 0 auto;height:38px!important;min-height:38px!important;box-sizing:border-box;padding:0 12px!important;border-radius:8px!important;font-size:12px!important;font-weight:500!important;line-height:1.4!important;white-space:nowrap;text-decoration:none;box-shadow:none!important;background-image:none!important}
 body.theme-app[data-bo-icon-style="line"] .maison-app .sl-page > .sl-hero .sl-cta > :is(svg,i){width:16px!important;height:16px!important;flex:0 0 16px!important;color:inherit!important;stroke:currentColor!important;stroke-width:1.6!important;fill:none!important}
 body.theme-app .maison-app .sl-page > .sl-hero .btn-primary.sl-cta:focus-visible{outline:2px solid #986f68;outline-offset:2px}
+
+
+/* Shared Warm Ivory & Dusty Rose palette, scoped to the salon support workspace. */
+body.theme-app:has(.sl-page) .maison-app{background-color:#faf8f6!important;background-image:none!important}
+body.theme-app .maison-app .sl-page{--sl-line:#eae5e1;--sl-paper:#fff;--sl-rose:#986f68;--sl-selected:#eedfda;background:#faf8f6!important;color:#403a37!important}
+body.theme-app .maison-app .sl-page :is(.sl-panel,.sl-hero,.sl-kpis > article){background:#fff!important;border-color:#eae5e1!important;box-shadow:none!important}
+body.theme-app .maison-app .sl-page .sl-panel > header{border-color:#eae5e1!important;color:#756b66!important}
+body.theme-app .maison-app .sl-page :is(.sl-panel h2,.sl-ticket strong,.sl-ticket-summary strong){color:#403a37!important}
+body.theme-app .maison-app .sl-page .sl-ticket{background:#fff!important;border:1px solid #eae5e1!important;border-radius:8px!important;box-shadow:none!important;color:#403a37!important}
+body.theme-app .maison-app .sl-page .sl-ticket:hover{background:#faf8f6!important}
+body.theme-app .maison-app .sl-page .sl-ticket:is(.is-active,[aria-current="page"],[aria-selected="true"]){background:#eedfda!important}
+body.theme-app .maison-app .sl-page :is(.sl-ticket small,.sl-ticket-summary p,.sl-closed,.sl-pagination,.sl-message > div){color:#756b66!important}
+body.theme-app .maison-app .sl-page .sl-state{background:#faf8f6;color:#756b66}
+body.theme-app .maison-app .sl-page .sl-state-open{background:#f5e6cb;color:#805d28}
+body.theme-app .maison-app .sl-page :is(.sl-state-resolved,.sl-state-closed){background:#e3ecdf;color:#416b4d}
+body.theme-app .maison-app .sl-page .sl-message{background:#faf8f6;border:1px solid #eae5e1;color:#403a37}
+body.theme-app .maison-app .sl-page .sl-message.sl-own{background:#eedfda}
+body.theme-app .maison-app .sl-page .sl-reply{border-color:#eae5e1}
+body.theme-app .maison-app .sl-page .sl-reply .input-field{background:#fff;border-color:#eae5e1;color:#403a37}
