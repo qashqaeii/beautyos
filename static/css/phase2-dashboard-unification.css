@@ -421,3 +421,14 @@ body.theme-app .luna-overview-shell .solo-workspace-overview .overview-panel .bo
 body.theme-app .luna-overview-shell:has(.solo-workspace-overview) .maison-sidebar{background:#fff!important;border-color:#eae5e1!important;box-shadow:none!important}
 body.theme-app .luna-overview-shell:has(.solo-workspace-overview) .maison-sidebar :is(.nav-link-active,[aria-current="page"]){background:#eedfda!important;color:#403a37!important}
 body.theme-app .luna-overview-shell:has(.solo-workspace-overview) .maison-sidebar-footer__user{background:#faf8f6!important;border-color:#eae5e1!important}
+
+
+/* Personal workspace customer metrics: independent compact white cards. */
+body.theme-app .luna-overview-shell .solo-workspace-overview .overview-customers.overview-panel{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+body.theme-app .luna-overview-shell .solo-workspace-overview .overview-customers .overview-customer-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px!important;margin-top:8px!important}
+body.theme-app .luna-overview-shell .solo-workspace-overview .overview-customers .overview-customer-grid > div{display:grid!important;grid-template-columns:18px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;align-items:center;justify-items:start;text-align:start;column-gap:8px!important;row-gap:4px!important;min-height:72px!important;box-sizing:border-box;padding:8px 12px!important;background:#fff!important;border:1px solid #eae5e1!important;border-radius:10px!important;box-shadow:none!important}
+body.theme-app .luna-overview-shell .solo-workspace-overview .overview-customers .overview-customer-grid > div > :is(svg,i){grid-column:1;grid-row:1/3;align-self:center;width:18px!important;height:18px!important;color:#756b66!important;stroke-width:1.6!important}
+body.theme-app .luna-overview-shell .solo-workspace-overview .overview-customers .overview-customer-grid > div > span{grid-column:2;grid-row:1;font-size:11px!important;font-weight:400!important;line-height:1.4!important;color:#756b66!important}
+body.theme-app .luna-overview-shell .solo-workspace-overview .overview-customers .overview-customer-grid > div > strong{grid-column:2;grid-row:2;font-size:20px!important;font-weight:600!important;line-height:1.25!important;color:#403a37!important;font-variant-numeric:tabular-nums}
+@media(max-width:640px){body.theme-app .luna-overview-shell .solo-workspace-overview .overview-customers .overview-customer-grid{gap:8px!important}body.theme-app .luna-overview-shell .solo-workspace-overview .overview-customers .overview-customer-grid > div{min-height:64px!important;padding:8px!important;column-gap:5px!important}}
+@media(max-width:420px){body.theme-app .luna-overview-shell .solo-workspace-overview .overview-customers .overview-customer-grid{grid-template-columns:1fr}}
