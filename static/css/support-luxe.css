@@ -41,3 +41,16 @@ body.theme-app .maison-app .sl-page > .sl-filter .sl-search-field .sl-search svg
 body.theme-app .maison-app .sl-page > .sl-filter :is(input,select,button,a):focus-visible{outline:2px solid #986f68!important;outline-offset:2px}
 body.theme-app .maison-app .sl-page > .sl-filter select{flex:0 1 150px;min-width:0;padding-inline:10px!important}
 @media(max-width:850px){body.theme-app .maison-app .sl-page > .sl-filter{flex-wrap:wrap}body.theme-app .maison-app .sl-page > .sl-filter .sl-search-field{flex-basis:100%}body.theme-app .maison-app .sl-page > .sl-filter select{flex:1 1 120px;width:auto}}
+
+
+/* Compact empty ticket state, independent of the adjacent help panel height. */
+body.theme-app .maison-app .sl-page .sl-tickets.sl-tickets--empty{align-self:start!important;flex:none!important;min-height:0!important;height:auto!important}
+body.theme-app .maison-app .sl-page .sl-tickets--empty .sl-ticket-list{flex:none!important;overflow:visible!important}
+body.theme-app .maison-app .sl-page .sl-tickets--empty .sl-empty{display:flex!important;flex:none!important;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;min-height:160px!important;height:auto!important;padding:12px 8px!important;gap:8px!important;text-align:center;background:transparent!important;box-shadow:none!important}
+body.theme-app[data-bo-icon-style="line"] .maison-app .sl-page .sl-empty > :is(svg,i){width:24px!important;height:24px!important;flex:none!important;color:#756b66!important;stroke:currentColor!important;stroke-width:1.6!important;fill:none!important}
+body.theme-app .maison-app .sl-page .sl-empty h3{font-size:13px!important;font-weight:600!important;color:#403a37!important;line-height:1.5!important;margin:0!important}
+body.theme-app .maison-app .sl-page .sl-empty p{font-size:12px!important;font-weight:400!important;color:#756b66!important;line-height:1.5!important;margin:0!important}
+body.theme-app .maison-app .sl-page .sl-empty-action{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;padding:4px 10px;box-sizing:border-box;border:1px solid #eae5e1;border-radius:8px;background:#fff;color:#403a37;font-size:12px;font-weight:500;text-decoration:none}
+body.theme-app .maison-app .sl-page .sl-empty-action:hover{background:#faf8f6}
+body.theme-app .maison-app .sl-page .sl-empty-action:focus-visible{outline:2px solid #986f68;outline-offset:2px}
+body.theme-app[data-bo-icon-style="line"] .maison-app .sl-page .sl-empty-action svg{width:16px!important;height:16px!important}
