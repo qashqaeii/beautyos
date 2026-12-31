@@ -86,6 +86,18 @@ body.theme-app .maison-app .guest-finance-hub .guest-finance-panel .maison-table
 body.theme-app .maison-app .guest-finance-hub .guest-finance-panel .maison-table th{font-size:11px!important;font-weight:500!important}
 body.theme-app .maison-app .guest-finance-hub .guest-finance-panel > .text-sm,body.theme-app .maison-app .guest-finance-hub .guest-finance-paid{font-size:11px!important;font-weight:400!important;line-height:1.7!important}
 @media(max-width:640px){body.theme-app .maison-app .guest-finance-hub > nav.guest-finance-tabs > button{font-size:12px!important;font-weight:500!important}}
+
+/* Natural-height layout on the shared peach canvas. */
+body.theme-app .maison-app .guest-finance-hub{display:grid!important;grid-template-columns:minmax(0,1fr);grid-auto-rows:auto!important;align-content:start!important;align-items:start!important;gap:12px!important;min-height:0!important;height:auto!important;background:transparent!important;background-image:none!important;padding-bottom:12px!important}
+body.theme-app .maison-app .guest-finance-hub > :is(header,section,nav){margin-block:0!important;min-width:0}
+body.theme-app .maison-app .guest-finance-hub > .guest-finance-summary{gap:10px!important}
+body.theme-app .maison-app .guest-finance-hub > .guest-finance-panel{background:#fff!important;background-image:none!important;border:1px solid #eae5e1!important;border-radius:10px!important;box-shadow:none!important;padding:16px!important;box-sizing:border-box;min-height:0!important;height:auto!important;max-height:none!important;align-self:start!important}
+body.theme-app .maison-app .guest-finance-hub .guest-finance-panel .overview-panel-head{margin:0 0 8px!important;min-height:0!important;height:auto!important;padding:0!important}
+body.theme-app .maison-app .guest-finance-hub .guest-finance-panel > .text-sm{margin:0 0 10px!important}
+body.theme-app .maison-app .guest-finance-hub .guest-finance-panel .maison-table-wrap{min-height:0!important;height:auto!important;margin:0!important}
+body.theme-app .maison-app .guest-finance-hub .guest-finance-empty{min-height:0!important;height:auto!important;padding:16px!important}
+body.theme-app .maison-app .guest-finance-hub > .guest-finance-feedback[hidden]{display:none!important}
+@media(max-width:640px){body.theme-app .maison-app .guest-finance-hub{gap:10px!important}body.theme-app .maison-app .guest-finance-hub > .guest-finance-panel{padding:12px!important}body.theme-app .maison-app .guest-finance-hub > .guest-finance-summary{gap:8px!important}}
 </style>
 <div class="staff-team-page staff-board-v2 staff-editorial-team guest-finance-hub" x-data="{tab: ['pending','fixed','commission','history'].includes(new URLSearchParams(location.search).get('tab')) ? new URLSearchParams(location.search).get('tab') : 'pending', selectTab(value) { this.tab=value; const url=new URL(location.href); url.searchParams.set('tab',value); history.replaceState(history.state,'',url); }}">
 <header class="staff-team-page__header guest-finance-flat-header">
