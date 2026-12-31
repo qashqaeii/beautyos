@@ -115,7 +115,7 @@
 <body
   class="min-h-screen theme-app beautyos-main-bg"
   data-theme="{{ dashboard_theme_key|default:'luna_signature' }}"
-  {% if request.resolver_match.namespace == "reception" and request.resolver_match.url_name == "desk" or request.resolver_match.namespace == "appointments" or request.resolver_match.app_name == "salon_support" or request.resolver_match.namespace == "staff" and request.resolver_match.url_name == "guests" or request.resolver_match.namespace == "staff" and request.resolver_match.url_name == "guest_finances" or request.resolver_match.namespace == "customers" and request.resolver_match.url_name == "list" or request.resolver_match.namespace == "services" or solo_workspace %}data-bo-icon-style="line"{% endif %}
+  {% if request.resolver_match.namespace == "reception" and request.resolver_match.url_name == "desk" or request.resolver_match.namespace == "appointments" or request.resolver_match.app_name == "salon_support" or request.resolver_match.namespace == "staff" and request.resolver_match.url_name == "guests" or request.resolver_match.namespace == "staff" and request.resolver_match.url_name == "guest_finances" or request.resolver_match.namespace == "customers" and request.resolver_match.url_name == "list" or request.resolver_match.namespace == "services" or request.resolver_match.namespace == "inventory" or solo_workspace %}data-bo-icon-style="line"{% endif %}
   style="--beautyos-bg-image: url('{% static 'images/photos/Background.webp' %}');"
   hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
 >
