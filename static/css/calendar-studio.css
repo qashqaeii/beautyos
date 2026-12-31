@@ -439,3 +439,36 @@ body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .editorial-
 body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .editorial-calendar-empty .cs-empty-book svg{
  width:16px!important;height:16px!important;stroke:#756b66!important;stroke-width:1.6!important;fill:none!important;
 }
+
+
+/* Neutral Minimal palette: one surface per panel, no nested decorative frames. */
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page{
+ --cs-line:#eae5e1;--calendar-line:#eae5e1;--calendar-card:#fff;--calendar-ink:#403a37;
+ --petal-ink:#403a37;background:#faf8f6!important;color:#403a37;
+}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page :is(.appt-month-page-head,.cs-kpis > article,.appt-month-card,.appt-month-day-list){
+ background:#fff!important;border-color:#eae5e1!important;box-shadow:none!important;
+}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page :is(.appt-month-card__head,.editorial-calendar-month-nav,.appt-month-card__matrix,.appt-month-day-list__items){
+ background:transparent!important;border:0!important;box-shadow:none!important;
+}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .appt-month-card .appt-month-card__nav{
+ background:transparent!important;border:0!important;border-radius:6px!important;box-shadow:none!important;color:#756b66!important;
+}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .appt-month-card :is(.appt-month-card__nav,.cs-calendar-today):hover{background:#faf8f6!important}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .appt-month-card .cs-calendar-today{
+ background:transparent!important;border:0!important;box-shadow:none!important;color:#756b66!important;
+}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page :is(.appt-month-day-list__head,.appt-month-day-list__row){border-color:#eae5e1!important;box-shadow:none!important}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .cs-list-count{
+ background:transparent!important;border:0!important;box-shadow:none!important;color:#756b66!important;
+}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page :is(.appt-month-page-head__title,.appt-month-card__title,.appt-month-day-list__title,.cs-kpis > article strong,.appt-month-day-list__customer,.appt-month-day-list__time,.appt-month-day-list__empty){
+ color:#403a37!important;
+}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page :is(.appt-month-card__day,.appt-month-card__day--selected .appt-month-card__day-num){color:#403a37!important}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page :is(.appt-month-day-list__service,.appt-month-legend__name,.cs-day-count,.cs-empty-hint,.appt-month-staff-filter__value){color:#756b66!important}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page :is(.appt-month-card__nav,.cs-calendar-today,.appt-month-staff-filter__trigger,.appt-month-day-list__title) svg{
+ color:#756b66!important;stroke:#756b66!important;stroke-width:1.6!important;fill:none!important;filter:none!important;
+}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .cs-petal-calendar .appt-month-card__day--selected{background:#eedfda!important;color:#403a37!important}
