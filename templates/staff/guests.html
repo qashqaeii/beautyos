@@ -62,6 +62,15 @@ body.theme-app .maison-app .guest-hub-unified > nav.guest-workspace-tabs > butto
 body.theme-app .maison-app .guest-hub-unified > nav.guest-workspace-tabs > button.guest-segment[aria-pressed="false"]:hover{background:#f6f2ef!important}
 body.theme-app .maison-app .guest-hub-unified > nav.guest-workspace-tabs > button.guest-segment:focus-visible{outline:2px solid #986f68;outline-offset:-2px}
 @media(max-width:640px){body.theme-app .maison-app .guest-hub-unified > nav.guest-workspace-tabs{width:100%!important}body.theme-app .maison-app .guest-hub-unified > nav.guest-workspace-tabs > button.guest-segment{flex:1 0 auto!important;padding-inline:6px!important;font-size:11px!important;gap:4px!important}}
+
+/* Compact, accessible profile empty state; preserve the existing POST action. */
+body.theme-app .maison-app .guest-hub-unified .guest-profile-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;background:#fff!important;border:1px solid #eae5e1;border-radius:10px;padding:24px 16px;box-sizing:border-box;min-width:0;box-shadow:none}
+body.theme-app .maison-app .guest-hub-unified .guest-profile-empty-icon{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:9px;background:#f6f2ef;color:#756b66}
+body.theme-app .maison-app .guest-hub-unified .guest-profile-empty h2{font-size:14px!important;font-weight:600!important;line-height:1.6;color:#403a37;margin:0}
+body.theme-app .maison-app .guest-hub-unified .guest-profile-empty p{font-size:12px;line-height:1.8;color:#756b66;margin:0;max-width:48ch}
+body.theme-app .maison-app .guest-hub-unified .guest-profile-empty form{margin:4px 0 0;max-width:100%}
+body.theme-app .maison-app .guest-hub-unified .guest-profile-empty .btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px!important;padding:8px 14px!important;border-radius:8px!important;font-size:12px!important;font-weight:500!important;white-space:normal;box-shadow:none!important}
+@media(max-width:640px){body.theme-app .maison-app .guest-hub-unified .guest-profile-empty{padding:20px 12px}}
 </style>
 <div class="staff-team-page staff-board-v2 staff-editorial-team staff-specialist-pattern guest-hub guest-hub-unified" x-data="{tab:{{ visit_open|yesno:'true,false' }} ? 'schedule' : ({{ guest_open|yesno:'true,false' }} ? 'guests' : (new URLSearchParams(location.search).get('tab') || (new URLSearchParams(location.search).has('period') || new URLSearchParams(location.search).has('visits') ? 'schedule' : 'guests'))),guestOpen:{{ guest_open|yesno:'true,false' }},visitOpen:{{ visit_open|yesno:'true,false' }}}" x-effect="document.documentElement.classList.toggle('app-modal-open',guestOpen||visitOpen)" @keydown.escape.window="if(!window.__beautyosJalaliCalendarOpen){guestOpen=false;visitOpen=false}">
 <header class="staff-team-page__header staff-editorial-hero guest-hub-flat-header">
@@ -93,7 +102,22 @@ body.theme-app .maison-app .guest-hub-unified > nav.guest-workspace-tabs > butto
 <div class="guest-owner-week">{% for day in owner_week %}<div class="guest-owner-day"><strong>{{ day.label }}</strong><span>{% if not day.hours %}تنظیم نشده{% elif day.hours.is_closed %}تعطیل{% else %}<bdi>{{ day.hours.start_time|time:"H:i"|fa_num }} – {{ day.hours.end_time|time:"H:i"|fa_num }}</bdi>{% endif %}</span></div>{% endfor %}</div></section>
 <section class="overview-panel guest-owner-panel guest-owner-services"><div class="overview-panel-head"><h2><i data-lucide="scissors" aria-hidden="true"></i> خدمات و تخصص‌های من</h2><a class="btn-secondary" href="{% url 'staff:detail' pk=s.pk %}?edit=1">مدیریت خدمات</a></div><div class="guest-owner-service-list">{% for service in s.directory_services %}<span>{{ service.name }}{% if not service.is_active %} · غیرفعال{% endif %}</span>{% empty %}<p>هنوز خدمتی به پروفایل اختصاص داده نشده است.</p>{% endfor %}</div></section>
 </div>{% endwith %}{% endif %}
-{% if can_activate_owner %}<form method="post" action="{% url 'staff:activate_owner' %}">{% csrf_token %}<button class="btn-primary" type="submit">فعال‌سازی پروفایل کاری من</button></form>{% endif %}
+{% if can_activate_owner %}
+{% if not owner_work_profile %}
+<div class="guest-profile-empty" aria-labelledby="guest-profile-empty-title">
+  <span class="guest-profile-empty-icon" aria-hidden="true"><i data-lucide="contact-round"></i></span>
+  <h2 id="guest-profile-empty-title">پروفایل کاری شما هنوز فعال نشده است</h2>
+  <p>با فعال‌سازی پروفایل کاری، خدمات، تخصص‌ها و ساعات کاری خود را مدیریت کنید.</p>
+{% endif %}
+  <form method="post" action="{% url 'staff:activate_owner' %}">{% csrf_token %}<button class="btn-primary" type="submit"><i data-lucide="plus" aria-hidden="true"></i>فعال‌سازی پروفایل کاری من</button></form>
+{% if not owner_work_profile %}</div>{% endif %}
+{% elif not owner_work_profile %}
+<div class="guest-profile-empty" aria-labelledby="guest-profile-unavailable-title">
+  <span class="guest-profile-empty-icon" aria-hidden="true"><i data-lucide="contact-round"></i></span>
+  <h2 id="guest-profile-unavailable-title">پروفایل کاری در دسترس نیست</h2>
+  <p>در حال حاضر پروفایل کاری برای شما نمایش داده نمی‌شود.</p>
+</div>
+{% endif %}
 </section>
 <section x-show="tab!=='profile'" x-cloak class="suite-kpis staff-board-kpis guest-workspace-kpis" aria-label="خلاصه وضعیت همکاران">
 <article class="suite-kpi staff-kpi-featured"><span class="suite-icon"><i data-lucide="users-round" aria-hidden="true"></i></span><div><small>متخصصان فعال</small><strong>{{ guest_total|fa_num }}</strong></div></article>
