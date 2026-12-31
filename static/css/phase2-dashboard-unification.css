@@ -552,3 +552,10 @@ body.theme-app .luna-overview-shell .dashboard-overview.solo-workspace-overview 
 body.theme-app .luna-overview-shell .dashboard-overview.solo-workspace-overview .dashboard-stat-grid .overview-neutral-stat .overview-stat-copy > .dashboard-stat-mini__label{grid-column:2!important;grid-row:1!important;align-self:center!important;text-align:start!important;margin:0!important}
 body.theme-app .luna-overview-shell .dashboard-overview.solo-workspace-overview .dashboard-stat-grid .overview-neutral-stat .overview-stat-copy > .dashboard-stat-mini__value{grid-column:1/-1!important;grid-row:2!important;display:flex!important;align-items:baseline!important;justify-content:flex-start!important;gap:5px!important;margin:0!important;text-align:start!important;direction:rtl!important;flex-wrap:wrap!important}
 body.theme-app .luna-overview-shell .dashboard-overview.solo-workspace-overview .dashboard-stat-grid .overview-neutral-stat .overview-stat-copy > .overview-stat-scope{grid-column:1/-1!important;text-align:start!important;margin:0!important}
+
+
+/* Empty analytics use a compact content row instead of chart-sized placeholders. */
+.luna-overview-shell .overview-panel:is(.overview-revenue--empty,.overview-status--empty){min-height:0!important;height:auto!important}
+.luna-overview-shell .overview-panel .overview-analytics-empty{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;min-height:48px!important;height:auto!important;padding:8px 0!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important;text-align:start!important}
+.luna-overview-shell .overview-panel .overview-analytics-empty :is(svg,i){width:18px!important;height:18px!important;flex-shrink:0;color:var(--color-text-secondary,#756b66)!important;stroke-width:1.6!important}
+.luna-overview-shell .overview-panel .overview-analytics-empty p{margin:0!important;font-size:12px!important;line-height:1.6!important;font-weight:400!important;color:var(--color-text-secondary,#756b66)!important}
