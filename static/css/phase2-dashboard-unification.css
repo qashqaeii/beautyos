@@ -472,3 +472,17 @@ body.theme-app .luna-overview-shell .solo-workspace-overview .solo-growth-panel 
 body.theme-app .luna-overview-shell .solo-workspace-overview .solo-growth-panel .solo-growth-review:hover{background:#eedfda}
 body.theme-app .luna-overview-shell .solo-workspace-overview .solo-growth-panel .solo-growth-review :is(svg,i){width:16px!important;height:16px!important;stroke-width:1.6!important}
 @media(max-width:420px){body.theme-app .luna-overview-shell .solo-workspace-overview .solo-growth-panel .solo-growth-action{grid-template-columns:18px minmax(0,1fr);gap:8px}body.theme-app .luna-overview-shell .solo-workspace-overview .solo-growth-panel .solo-growth-review{grid-column:2;justify-self:start}}
+
+
+/* Native accessible accordion: no custom JS or duplicate disclosure marker. */
+body.theme-app .luna-overview-shell .solo-workspace-overview .solo-growth-details{margin:0;border:0;background:transparent;box-shadow:none}
+body.theme-app .luna-overview-shell .solo-workspace-overview .solo-growth-details > summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;box-sizing:border-box;padding:8px 0;list-style:none;cursor:pointer;color:#403a37;font-size:13px;font-weight:500;line-height:1.5}
+body.theme-app .luna-overview-shell .solo-workspace-overview .solo-growth-details > summary::-webkit-details-marker{display:none}
+body.theme-app .luna-overview-shell .solo-workspace-overview .solo-growth-details > summary::marker{content:""}
+body.theme-app .luna-overview-shell .solo-workspace-overview .solo-growth-details > summary::before,body.theme-app .luna-overview-shell .solo-workspace-overview .solo-growth-details > summary::after{content:none!important;display:none!important}
+body.theme-app .luna-overview-shell .solo-workspace-overview .solo-growth-details > summary > :is(svg,i){width:16px!important;height:16px!important;flex:0 0 16px;color:#756b66!important;stroke-width:1.6!important;transition:transform .18s ease}
+body.theme-app .luna-overview-shell .solo-workspace-overview .solo-growth-details[open] > summary > :is(svg,i){transform:rotate(180deg)}
+body.theme-app .luna-overview-shell .solo-workspace-overview .solo-growth-details[open] > summary{border-bottom:1px solid #eae5e1;margin-bottom:10px}
+body.theme-app .luna-overview-shell .solo-workspace-overview .solo-growth-details > summary:focus-visible{outline:2px solid #986f68;outline-offset:2px;border-radius:4px}
+body.theme-app .luna-overview-shell .solo-workspace-overview .solo-growth-details > .dashboard-stat-grid{margin-top:8px}
+@media(prefers-reduced-motion:reduce){body.theme-app .luna-overview-shell .solo-workspace-overview .solo-growth-details > summary > :is(svg,i){transition:none}}
