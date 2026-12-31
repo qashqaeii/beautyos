@@ -1,6 +1,6 @@
 <aside
   class="theme-sidebar maison-sidebar maison-sidebar--layout maison-sidebar--premium executive-sidebar{% if active_membership.role == 'receptionist' %} receptionist-sidebar{% endif %} hidden shrink-0 flex-col lg:flex{% if active_membership.role == 'specialist' %} specialist-sidebar{% endif %}"
-  style="background: var(--color-sidebar);"
+  style="--color-sidebar: #fff; background: #fff !important; background-image: none !important;"
   :class="{ 'is-collapsed': sidebarCollapsed }"
 >
   <div class="maison-sidebar__brand theme-sidebar-brand shrink-0">
