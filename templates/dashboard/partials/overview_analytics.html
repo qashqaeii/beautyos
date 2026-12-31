@@ -22,7 +22,7 @@
       </svg>
       <div class="overview-chart-labels">{% for item in analytics.revenue.labels %}<span style="--chart-label-x:{{ item.label_position|unlocalize }}%">{{ item.label|fa_num }}</span>{% endfor %}</div>
     </div>
-    <details class="overview-chart-details"><summary>جزئیات روزانه</summary><dl>{% for item in analytics.revenue.rows %}<div><dt>{{ item.day|fa_jalali }}</dt><dd>{{ item.amount|fa_money }} تومان</dd></div>{% endfor %}</dl></details>
+    <details class="overview-chart-details"><summary><span>جزئیات روزانه</span><i data-lucide="chevron-down" aria-hidden="true"></i></summary><dl>{% for item in analytics.revenue.rows %}<div><dt>{{ item.day|fa_jalali }}</dt><dd>{{ item.amount|fa_money }} تومان</dd></div>{% endfor %}</dl></details>
     {% else %}<div class="overview-empty overview-analytics-empty"><i data-lucide="wallet" aria-hidden="true"></i><p>در این بازه دریافتی ثبت نشده است.</p></div>{% endif %}
   </section>
   {% endif %}
