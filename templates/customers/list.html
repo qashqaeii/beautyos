@@ -20,13 +20,18 @@
   background:#fff !important; background-image:none !important;
   box-shadow:none !important; border-color:#e5e2df !important;
 }
-.customers-neutral-minimal > .customers-list-page__header{min-height:78px;padding:12px 18px;box-sizing:border-box;border-radius:10px}
+
 .customers-neutral-minimal > .customers-list-page__header::before,
 .customers-neutral-minimal > .customers-list-page__header::after{content:none !important}
 </style>
 {% endblock %}
 
 {% block content %}
+<style>
+body.theme-app .maison-app .customers-neutral-minimal > header.customers-list-page__header.customers-hero{background:#fff!important;background-image:none!important;border:1px solid #eae5e1!important;border-radius:10px!important;box-shadow:none!important;min-height:72px!important;height:auto!important;max-height:none!important;padding:10px 16px!important;box-sizing:border-box;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;flex-wrap:wrap!important}
+body.theme-app .maison-app .customers-neutral-minimal > header.customers-list-page__header::before,body.theme-app .maison-app .customers-neutral-minimal > header.customers-list-page__header::after{content:none!important;display:none!important;background:none!important}
+@media(max-width:640px){body.theme-app .maison-app .customers-neutral-minimal > header.customers-list-page__header.customers-hero{min-height:64px!important;padding:10px 12px!important}}
+</style>
 <div
   class="customers-list-page customers-neutral-minimal luxury-customer-directory{% if view_mode == 'card' and page.object_list|length >= 5 %} customers-list-page--balanced{% endif %}" dir="rtl"
   x-data="{
