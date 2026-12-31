@@ -444,7 +444,7 @@ body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .editorial-
 /* Neutral Minimal palette: one surface per panel, no nested decorative frames. */
 body.theme-app .maison-app.editorial-calendar-shell .appt-month-page{
  --cs-line:#eae5e1;--calendar-line:#eae5e1;--calendar-card:#fff;--calendar-ink:#403a37;
- --petal-ink:#403a37;background:#faf8f6!important;color:#403a37;
+ --petal-ink:#403a37;background:transparent!important;color:#403a37;
 }
 body.theme-app .maison-app.editorial-calendar-shell .appt-month-page :is(.appt-month-page-head,.cs-kpis > article,.appt-month-card,.appt-month-day-list){
  background:#fff!important;border-color:#eae5e1!important;box-shadow:none!important;
@@ -509,3 +509,6 @@ body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .appt-month
  body.theme-app .maison-app.editorial-calendar-shell .appt-month-page > .cs-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  body.theme-app .maison-app.editorial-calendar-shell .appt-month-page > .cs-kpis > article,body.theme-app .maison-app.editorial-calendar-shell .appt-month-page > .appt-month-body > :is(.appt-month-card,.appt-month-day-list){padding:12px!important}
 }
+
+/* Inherit the shared peach workspace canvas; keep navigation paper white. */
+body.theme-app .maison-app.editorial-calendar-shell .maison-sidebar{--color-sidebar:#fff;background:#fff!important;background-image:none!important}
