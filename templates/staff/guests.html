@@ -129,6 +129,19 @@ body.theme-app .maison-app .guest-hub-unified .guest-schedule-panel .guest-hub-p
 body.theme-app .maison-app .guest-hub-unified .guest-schedule-panel .guest-hub-empty{min-height:0!important;flex:none!important;padding:20px 12px!important;gap:8px!important;border:1px dashed #eae5e1;border-radius:8px;background:#fff!important}
 body.theme-app .maison-app .guest-hub-unified .guest-schedule-panel .guest-hub-empty h3{font-size:13px!important;font-weight:600!important}
 @media(max-width:640px){body.theme-app .maison-app .guest-hub-unified .guest-schedule-panel .guest-hub-periods{width:100%!important}body.theme-app .maison-app .guest-hub-unified .guest-schedule-panel .guest-hub-periods a{flex:1 0 auto;padding-inline:6px!important;font-size:11px!important}}
+
+/* Final Neutral Minimal typography scale, scoped to the profile and guest workspace. */
+body.theme-app .maison-app .guest-hub-unified{font-size:12px;line-height:1.65;color:#403a37}
+body.theme-app .maison-app .guest-hub-unified .staff-team-page__title{font-size:18px!important;font-weight:600!important;line-height:1.5!important;color:#403a37!important;margin:0!important}
+body.theme-app .maison-app .guest-hub-unified .editorial-directory-copy p{font-size:11px!important;font-weight:400!important;line-height:1.6!important;color:#756b66!important;margin:2px 0 0!important}
+body.theme-app .maison-app .guest-hub-unified :is(.overview-panel-head h2,.guest-profile-empty h2){font-size:14px!important;font-weight:600!important;line-height:1.6!important}
+body.theme-app .maison-app .guest-hub-unified :is(.staff-team-card__name,.guest-hub-empty h3){font-size:13px!important;font-weight:600!important;line-height:1.6!important}
+body.theme-app .maison-app .guest-hub-unified :is(.overview-panel-head p,.staff-team-card__role,.guest-hub-subline,.guest-hub-table th,.guest-hub-status,.staff-team-badge){font-size:11px!important;line-height:1.6!important}
+body.theme-app .maison-app .guest-hub-unified :is(.guest-hub-table td,.guest-owner-service-list,.guest-hub-empty p,.guest-profile-empty p){font-size:12px!important;line-height:1.7!important}
+body.theme-app .maison-app .guest-hub-unified :is(.btn-primary,.btn-secondary,.guest-segment,.suite-icon-action--label,.staff-team-card__profile-link){font-size:12px!important;font-weight:500!important;line-height:1.5!important}
+body.theme-app .maison-app .guest-hub-unified :is(.input-field,input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea){font-size:13px!important;line-height:1.5!important}
+body.theme-app .maison-app .guest-hub-unified .guest-workspace-kpis strong{font-variant-numeric:tabular-nums;font-weight:600!important}
+@media(max-width:640px){body.theme-app .maison-app .guest-hub-unified .guest-segment{font-size:11px!important}}
 </style>
 <div class="staff-team-page staff-board-v2 staff-editorial-team staff-specialist-pattern guest-hub guest-hub-unified" x-data="{tab:{{ visit_open|yesno:'true,false' }} ? 'schedule' : ({{ guest_open|yesno:'true,false' }} ? 'guests' : (new URLSearchParams(location.search).get('tab') || (new URLSearchParams(location.search).has('period') || new URLSearchParams(location.search).has('visits') ? 'schedule' : 'guests'))),guestOpen:{{ guest_open|yesno:'true,false' }},visitOpen:{{ visit_open|yesno:'true,false' }}}" x-effect="document.documentElement.classList.toggle('app-modal-open',guestOpen||visitOpen)" @keydown.escape.window="if(!window.__beautyosJalaliCalendarOpen){guestOpen=false;visitOpen=false}">
 <header class="staff-team-page__header staff-editorial-hero guest-hub-flat-header">
