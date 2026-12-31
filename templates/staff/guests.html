@@ -42,6 +42,14 @@ body.theme-app .maison-app .guest-hub-unified > header.guest-hub-flat-header.sta
 body.theme-app .maison-app .guest-hub-unified > header.guest-hub-flat-header::before,
 body.theme-app .maison-app .guest-hub-unified > header.guest-hub-flat-header::after{content:none!important;display:none!important}
 @media(max-width:640px){body.theme-app .maison-app .guest-hub-unified > header.guest-hub-flat-header.staff-editorial-hero{min-height:64px!important;padding:10px 12px!important}}
+
+/* Shared monochrome Lucide treatment for profile, guest and schedule tabs. */
+body.theme-app[data-bo-icon-style="line"] :is(.guest-hub-unified,.maison-sidebar) :is(svg.lucide,svg[data-lucide]){
+ width:18px!important;height:18px!important;flex-shrink:0;color:#756b66!important;stroke:currentColor!important;stroke-width:1.6!important;fill:none!important;filter:none!important;background:none!important;box-shadow:none!important;
+}
+body.theme-app[data-bo-icon-style="line"] .guest-hub-unified :is(button,a) :is(svg.lucide,svg[data-lucide]){width:16px!important;height:16px!important}
+body.theme-app[data-bo-icon-style="line"] .guest-hub-unified .btn-primary svg.lucide{color:inherit!important}
+body.theme-app[data-bo-icon-style="line"] .guest-hub-unified .staff-team-page__head-icon{width:24px!important;height:24px!important;min-width:24px!important;background:none!important;box-shadow:none!important;border:0!important}
 </style>
 <div class="staff-team-page staff-board-v2 staff-editorial-team staff-specialist-pattern guest-hub guest-hub-unified" x-data="{tab:{{ visit_open|yesno:'true,false' }} ? 'schedule' : ({{ guest_open|yesno:'true,false' }} ? 'guests' : (new URLSearchParams(location.search).get('tab') || (new URLSearchParams(location.search).has('period') || new URLSearchParams(location.search).has('visits') ? 'schedule' : 'guests'))),guestOpen:{{ guest_open|yesno:'true,false' }},visitOpen:{{ visit_open|yesno:'true,false' }}}" x-effect="document.documentElement.classList.toggle('app-modal-open',guestOpen||visitOpen)" @keydown.escape.window="if(!window.__beautyosJalaliCalendarOpen){guestOpen=false;visitOpen=false}">
 <header class="staff-team-page__header staff-editorial-hero guest-hub-flat-header">
