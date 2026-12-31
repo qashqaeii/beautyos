@@ -497,3 +497,32 @@ body.theme-app .luna-overview-shell .solo-workspace-overview :is(.solo-growth-co
 body.theme-app .luna-overview-shell .solo-workspace-overview :is(.dash-page-header__subtitle,.overview-panel-head p,.solo-growth-copy p,.solo-guest-empty-copy p,.overview-empty p,.overview-chart-note){font-size:12px!important;font-weight:400!important;line-height:1.6!important}
 body.theme-app .luna-overview-shell .solo-workspace-overview :is(.overview-stat-scope,.dashboard-stat-mini__unit,.overview-team-period,.overview-eyebrow,.overview-chart-labels,.overview-revenue-total span,.overview-donut span,.overview-staff-title,.solo-guest-people small,.solo-growth-details > p){font-size:11px!important;font-weight:400!important;line-height:1.5!important}
 body.theme-app .luna-overview-shell .solo-workspace-overview :is(.btn-primary,.btn-secondary,.overview-range a,.overview-today,.solo-guest-manage){font-size:12px!important;font-weight:500!important;line-height:1.4!important}
+
+
+/* Final personal workspace spacing: compact content-driven rows, no forced empty height. */
+body.theme-app .luna-overview-shell .solo-workspace-overview{display:grid!important;gap:12px!important;align-content:start!important;min-width:0}
+body.theme-app .luna-overview-shell .solo-workspace-overview > :is(.overview-kpis,.overview-analytics-grid,.overview-panel){margin:0!important;min-width:0}
+body.theme-app .luna-overview-shell .solo-workspace-overview .overview-analytics-grid{gap:12px!important;align-items:start!important;grid-template-rows:auto!important}
+body.theme-app .luna-overview-shell .solo-workspace-overview .overview-analytics-grid > .overview-panel,body.theme-app .luna-overview-shell .solo-workspace-overview > .overview-panel{height:auto!important;min-height:0!important;align-self:start!important;box-sizing:border-box;border-radius:10px!important;padding:16px!important;box-shadow:none!important}
+body.theme-app .luna-overview-shell .solo-workspace-overview .overview-customers.overview-panel,body.theme-app .luna-overview-shell .solo-workspace-overview .solo-guest-panel.overview-panel{padding:0!important;border:0!important;background:transparent!important}
+body.theme-app .luna-overview-shell .solo-workspace-overview .overview-panel-head,body.theme-app .luna-overview-shell .solo-workspace-overview .overview-section-heading{gap:8px!important;margin:0 0 8px!important;min-height:0!important}
+body.theme-app .luna-overview-shell .solo-workspace-overview .overview-panel-head p{margin:3px 0 0!important}
+body.theme-app .luna-overview-shell .solo-workspace-overview .dashboard-stat-grid{gap:12px!important;align-items:stretch!important}
+body.theme-app .luna-overview-shell .solo-workspace-overview .dashboard-stat-grid .overview-neutral-stat{min-width:0;min-height:0!important;height:auto!important;box-shadow:none!important}
+body.theme-app .luna-overview-shell .solo-workspace-overview .dashboard-stat-grid .overview-neutral-stat > .overview-neutral-stat__surface{min-height:72px!important;height:100%!important;padding:8px 12px!important;border-radius:10px!important;box-sizing:border-box;box-shadow:none!important}
+body.theme-app .luna-overview-shell .solo-workspace-overview .dashboard-stat-mini__stack{gap:8px!important;min-width:0}
+body.theme-app .luna-overview-shell .solo-workspace-overview .overview-stat-copy{min-width:0;overflow-wrap:anywhere}
+body.theme-app .luna-overview-shell .solo-workspace-overview .overview-stat-copy p{margin:0!important}
+body.theme-app .luna-overview-shell .solo-workspace-overview .overview-stat-copy .dashboard-stat-mini__value{margin-top:2px!important}
+body.theme-app .luna-overview-shell .solo-workspace-overview .solo-guest-panel{gap:8px!important}
+body.theme-app .luna-overview-shell .solo-workspace-overview .solo-guest-panel > .overview-panel-head,body.theme-app .luna-overview-shell .solo-workspace-overview .solo-guest-panel .solo-guest-metrics,body.theme-app .luna-overview-shell .solo-workspace-overview .solo-guest-panel .solo-guest-empty-state{margin:0!important}
+body.theme-app .luna-overview-shell .solo-workspace-overview .overview-customers .overview-customer-grid{margin:0!important}
+body.theme-app .luna-overview-shell .solo-workspace-overview .solo-guest-people > span{background:#fff!important;border:1px solid #eae5e1;border-radius:8px!important;padding:6px 8px!important}
+body.theme-app .luna-overview-shell .solo-workspace-overview .overview-empty{min-height:48px!important;padding:8px!important;gap:5px!important}
+body.theme-app .luna-overview-shell .solo-workspace-overview .overview-revenue--empty .overview-chart-note{min-height:36px!important;margin:4px 0 0!important;padding:6px!important}
+body.theme-app .luna-overview-shell .solo-workspace-overview :is(.btn-primary,.btn-secondary){min-height:38px!important;border-radius:8px!important;box-shadow:none!important;box-sizing:border-box}
+body.theme-app .luna-overview-shell .solo-workspace-overview .solo-growth-details > .btn-secondary{display:inline-flex;align-items:center;margin-top:8px}
+body.theme-app .luna-overview-shell .solo-workspace-overview .overview-range a{min-height:36px!important;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
+@media(max-width:849px){body.theme-app .luna-overview-shell .solo-workspace-overview .overview-analytics-grid{grid-template-columns:minmax(0,1fr)!important}body.theme-app .luna-overview-shell .solo-workspace-overview .overview-analytics-grid > .overview-panel{grid-column:1/-1!important;grid-row:auto!important}}
+@media(max-width:640px){body.theme-app .luna-overview-shell .solo-workspace-overview .overview-analytics-grid > .overview-panel:not(.overview-customers),body.theme-app .luna-overview-shell .solo-workspace-overview > .overview-panel:not(.solo-guest-panel){padding:12px!important}body.theme-app .luna-overview-shell .solo-workspace-overview .dashboard-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}body.theme-app .luna-overview-shell .solo-workspace-overview .dashboard-stat-grid .overview-neutral-stat > .overview-neutral-stat__surface{min-height:64px!important;padding:8px!important}}
+@media(max-width:360px){body.theme-app .luna-overview-shell .solo-workspace-overview .dashboard-stat-grid{grid-template-columns:minmax(0,1fr)!important}}
