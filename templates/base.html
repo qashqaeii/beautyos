@@ -115,7 +115,7 @@
 <body
   class="min-h-screen theme-app beautyos-main-bg"
   data-theme="{{ dashboard_theme_key|default:'luna_signature' }}"
-  {% if request.resolver_match.namespace == "reception" and request.resolver_match.url_name == "desk" %}data-bo-icon-style="line"{% endif %}
+  {% if request.resolver_match.namespace == "reception" and request.resolver_match.url_name == "desk" or request.resolver_match.namespace == "appointments" %}data-bo-icon-style="line"{% endif %}
   style="--beautyos-bg-image: url('{% static 'images/photos/Background.webp' %}');"
   hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
 >
