@@ -15,7 +15,7 @@
 .appointment-booking-modal .booking-date-minimal .jalali-date__calendar-btn :is(svg,i) {
   width:18px!important;height:18px!important;
   stroke:currentColor!important;
-  stroke-width:1.5!important;
+  stroke-width:1.6!important;
   fill:none!important;
   color:#756b66!important;
   filter:none!important;
@@ -67,10 +67,21 @@
 .appointment-booking-modal .booking-date-minimal__field input {
   padding-right:40px!important;
 }
+
+/* Shared booking dialog styling, including the calendar's teleported instance. */
+.appointment-booking-modal.luna-modal{background:#fff!important;border:1px solid #eae5e1!important;border-radius:12px!important}
+.appointment-booking-modal :is(.inventory-create-modal__head,.inventory-create-modal__foot){background:#fff!important;border-color:#eae5e1!important;padding-block:12px!important}
+.appointment-booking-modal .luna-modal-emblem{background:transparent!important;border:0!important;box-shadow:none!important;width:24px!important;height:24px!important}
+.appointment-booking-modal .inventory-create-modal__title{font-size:16px!important;font-weight:600!important;color:#403a37!important}
+.appointment-booking-modal .luna-modal-subtitle{font-size:12px!important;color:#756b66!important}
+.appointment-booking-modal :is(svg.lucide,svg[data-lucide]){width:18px!important;height:18px!important;stroke-width:1.6!important;fill:none!important;filter:none!important;background-image:none!important}
+.appointment-booking-modal :is(.luna-modal-emblem,.inventory-create-modal__close,.jalali-date__calendar-btn) svg{color:#756b66!important;stroke:currentColor!important}
+.appointment-booking-modal .booking-flat-stack{gap:12px!important}
+.appointment-booking-modal :is(.booking-flat-customer,.booking-flat-service,.booking-flat-time){border-color:#eae5e1!important;box-shadow:none!important}
 </style>
 <template x-teleport="body">
   <div
-    class="inventory-create-modal-root luna-modal-root"
+    class="inventory-create-modal-root luna-modal-root" data-bo-icon-style="line"
     x-cloak
     x-show="bookOpen"
     x-transition.opacity
