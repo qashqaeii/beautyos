@@ -385,3 +385,25 @@ body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .cs-petal-c
  body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .cs-petal-calendar .appt-month-card__grid{grid-auto-rows:minmax(44px,auto)!important}
  body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .cs-petal-calendar :is(.appt-month-card__day,.appt-month-card__pad){min-height:44px!important}
 }
+
+
+/* Compact multi-staff selector with functional color swatches. */
+.editorial-calendar-shell .cs-petal-calendar .appt-month-staff-filter__trigger{
+ height:36px!important;min-height:36px!important;max-width:100%;padding:0 9px!important;
+ background:#fff!important;border:1px solid #eae5e1!important;border-radius:8px!important;
+ color:#51443f!important;box-shadow:none!important;font-size:12px!important;gap:6px!important;
+}
+.editorial-calendar-shell .cs-petal-calendar .appt-month-staff-filter__menu{
+ background:#fff!important;border:1px solid #eae5e1!important;border-radius:8px!important;
+ min-width:200px;max-width:calc(100vw - 32px);padding:8px!important;z-index:30;
+}
+.cs-staff-multi{display:grid;gap:8px}
+.cs-staff-options{max-height:240px;overflow:auto;display:grid;gap:2px}
+.cs-staff-multi .appt-month-staff-filter__option{display:flex;align-items:center;gap:8px;min-height:36px;padding:5px 8px;cursor:pointer;background:white;border-radius:6px}
+.cs-staff-multi .appt-month-staff-filter__option:hover{background:#faf8f6}
+.cs-staff-multi input[type=checkbox]{width:15px;height:15px;accent-color:#986568;flex:none}
+.cs-selected-swatches{display:flex;align-items:center;gap:3px;max-width:48px;overflow:hidden;flex:none}
+.cs-selected-swatches:empty{display:none}
+.cs-selected-swatches .appt-month-staff-filter__swatch,.cs-staff-multi .appt-month-staff-filter__swatch{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:var(--appt-staff-accent)}
+.cs-staff-reset{font-size:11px;color:#756b66;padding:4px 6px}
+.cs-staff-apply{height:36px;border:0;border-radius:7px;background:#986568;color:white;font-size:12px;font-weight:500;cursor:pointer}
