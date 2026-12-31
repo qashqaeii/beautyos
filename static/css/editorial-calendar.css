@@ -1,7 +1,7 @@
 /* Calendar-specific implementation of the approved Editorial Rose mockup.
    All three WebP assets are local; other workspace pages keep their current theme. */
 body.beautyos-main-bg .maison-app.editorial-calendar-shell {
-  background: var(--color-background) url("../images/photos/bg1.webp") no-repeat left top / cover;
+  background: var(--color-background);
   --calendar-line: #eaded9;
   --calendar-ink: #51443f;
   --calendar-card: #fffdfc;
@@ -59,7 +59,7 @@ body.beautyos-main-bg .maison-app.editorial-calendar-shell {
 .editorial-calendar-day-icon { width:25px; height:25px; flex:none; color:var(--color-primary-hover); stroke-width:1.65; }
 .editorial-calendar-shell .appt-month-day-list__book { min-height:44px; padding:10px 22px; font-weight:700; border-radius:11px; background:linear-gradient(135deg,#b68280,#8a635f); color:#fff; box-shadow:0 3px 10px rgba(138,99,95,.14); }
 .editorial-calendar-shell .appt-month-day-list__book:hover { background:var(--color-primary-hover); }
-.editorial-calendar-shell .editorial-calendar-empty-card { background:var(--calendar-card) url("../images/photos/bg2.webp") no-repeat center / 100% 100%; }
+.editorial-calendar-shell .editorial-calendar-empty-card { background:var(--calendar-card); }
 .editorial-calendar-empty { display:grid; justify-items:center; align-content:center; min-height:152px; padding:4px 0 8px; }
 .editorial-calendar-empty__art { width:clamp(155px,19vw,220px); height:clamp(98px,11.8vw,134px); overflow:hidden; display:flex; align-items:center; justify-content:center; }
 .editorial-calendar-empty__art img { width:100%; height:auto; display:block; object-fit:contain; }
