@@ -50,6 +50,18 @@ body.theme-app[data-bo-icon-style="line"] :is(.guest-hub-unified,.maison-sidebar
 body.theme-app[data-bo-icon-style="line"] .guest-hub-unified :is(button,a) :is(svg.lucide,svg[data-lucide]){width:16px!important;height:16px!important}
 body.theme-app[data-bo-icon-style="line"] .guest-hub-unified .btn-primary svg.lucide{color:inherit!important}
 body.theme-app[data-bo-icon-style="line"] .guest-hub-unified .staff-team-page__head-icon{width:24px!important;height:24px!important;min-width:24px!important;background:none!important;box-shadow:none!important;border:0!important}
+
+/* Segmented navigation is independent of primary action button styling. */
+body.theme-app .maison-app .guest-hub-unified > nav.guest-workspace-tabs{
+ display:flex!important;justify-self:start!important;justify-content:flex-start!important;align-items:center!important;width:fit-content!important;max-width:100%!important;min-height:40px!important;height:auto!important;box-sizing:border-box;gap:3px!important;padding:2px!important;border:1px solid #eae5e1!important;border-radius:9px!important;background:#fff!important;box-shadow:none!important;overflow-x:auto;
+}
+body.theme-app .maison-app .guest-hub-unified > nav.guest-workspace-tabs > button.guest-segment{
+ display:inline-flex!important;flex:0 0 auto!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:6px!important;min-height:34px!important;height:auto!important;padding:6px 12px!important;border:0!important;border-radius:6px!important;background:transparent!important;background-image:none!important;color:#756b66!important;box-shadow:none!important;font-size:12px!important;font-weight:500!important;line-height:1.5!important;white-space:nowrap;cursor:pointer;
+}
+body.theme-app .maison-app .guest-hub-unified > nav.guest-workspace-tabs > button.guest-segment[aria-pressed="true"]{background:#eedfda!important;color:#403a37!important}
+body.theme-app .maison-app .guest-hub-unified > nav.guest-workspace-tabs > button.guest-segment[aria-pressed="false"]:hover{background:#f6f2ef!important}
+body.theme-app .maison-app .guest-hub-unified > nav.guest-workspace-tabs > button.guest-segment:focus-visible{outline:2px solid #986f68;outline-offset:-2px}
+@media(max-width:640px){body.theme-app .maison-app .guest-hub-unified > nav.guest-workspace-tabs{width:100%!important}body.theme-app .maison-app .guest-hub-unified > nav.guest-workspace-tabs > button.guest-segment{flex:1 0 auto!important;padding-inline:6px!important;font-size:11px!important;gap:4px!important}}
 </style>
 <div class="staff-team-page staff-board-v2 staff-editorial-team staff-specialist-pattern guest-hub guest-hub-unified" x-data="{tab:{{ visit_open|yesno:'true,false' }} ? 'schedule' : ({{ guest_open|yesno:'true,false' }} ? 'guests' : (new URLSearchParams(location.search).get('tab') || (new URLSearchParams(location.search).has('period') || new URLSearchParams(location.search).has('visits') ? 'schedule' : 'guests'))),guestOpen:{{ guest_open|yesno:'true,false' }},visitOpen:{{ visit_open|yesno:'true,false' }}}" x-effect="document.documentElement.classList.toggle('app-modal-open',guestOpen||visitOpen)" @keydown.escape.window="if(!window.__beautyosJalaliCalendarOpen){guestOpen=false;visitOpen=false}">
 <header class="staff-team-page__header staff-editorial-hero guest-hub-flat-header">
@@ -57,9 +69,9 @@ body.theme-app[data-bo-icon-style="line"] .guest-hub-unified .staff-team-page__h
   <div class="staff-editorial-hero__actions"><a x-show="tab==='guests' || tab==='schedule'" x-cloak class="btn-secondary" href="{% url 'staff:guest_finances' %}"><i data-lucide="wallet" aria-hidden="true"></i>تسویه همکاری</a><a class="btn-secondary" href="{% url 'dashboard:home' %}">میز کار</a></div>
 </header>
 <nav class="guest-workspace-tabs" aria-label="بخش‌های فضای کاری">
-<button type="button" :class="tab==='profile' ? 'btn-primary' : 'btn-secondary'" :aria-pressed="tab==='profile'" @click="tab='profile';const u=new URL(location.href);u.searchParams.set('tab',tab);history.replaceState(history.state,'',u)"><i data-lucide="contact-round" aria-hidden="true"></i>پروفایل کاری من</button>
-<button type="button" :class="tab==='guests' ? 'btn-primary' : 'btn-secondary'" :aria-pressed="tab==='guests'" @click="tab='guests';const u=new URL(location.href);u.searchParams.set('tab',tab);history.replaceState(history.state,'',u)"><i data-lucide="users-round" aria-hidden="true"></i>همکاران مهمان</button>
-<button type="button" :class="tab==='schedule' ? 'btn-primary' : 'btn-secondary'" :aria-pressed="tab==='schedule'" @click="tab='schedule';const u=new URL(location.href);u.searchParams.set('tab',tab);history.replaceState(history.state,'',u)"><i data-lucide="calendar-days" aria-hidden="true"></i>برنامه حضور</button>
+<button type="button" class="guest-segment" :aria-pressed="tab==='profile'" @click="tab='profile';const u=new URL(location.href);u.searchParams.set('tab',tab);history.replaceState(history.state,'',u)"><i data-lucide="contact-round" aria-hidden="true"></i>پروفایل کاری من</button>
+<button type="button" class="guest-segment" :aria-pressed="tab==='guests'" @click="tab='guests';const u=new URL(location.href);u.searchParams.set('tab',tab);history.replaceState(history.state,'',u)"><i data-lucide="users-round" aria-hidden="true"></i>همکاران مهمان</button>
+<button type="button" class="guest-segment" :aria-pressed="tab==='schedule'" @click="tab='schedule';const u=new URL(location.href);u.searchParams.set('tab',tab);history.replaceState(history.state,'',u)"><i data-lucide="calendar-days" aria-hidden="true"></i>برنامه حضور</button>
 </nav>
 <section x-show="tab==='profile'" x-cloak>
 {% if owner_work_profile %}{% with s=owner_work_profile %}<div class="guest-owner-layout"><article class="staff-team-card suite-staff-card staff-board-card" style="--staff-card-index:0">
