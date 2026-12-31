@@ -113,3 +113,35 @@ body.theme-app .maison-app .sl-page :is(.sl-cta,.sl-empty-action,.sl-filter butt
 body.theme-app .maison-app .sl-page .sl-filter .input-field{font-size:12px!important;font-weight:400!important}
 body.theme-app .maison-app .sl-page .sl-empty h3{font-size:13px!important;font-weight:600!important}
 body.theme-app .maison-app .sl-page .sl-empty p{font-size:12px!important;font-weight:400!important}
+
+
+/* Shared neutral support dialog and conversation surfaces. */
+dialog.bo-action-dialog.sl-dialog{position:fixed!important;inset:0!important;margin:auto!important;width:min(560px,calc(100% - 24px))!important;max-height:calc(100dvh - 24px)!important;box-sizing:border-box;padding:16px!important;border:1px solid #eae5e1!important;border-radius:12px!important;background:#fff!important;color:#403a37!important;box-shadow:0 12px 40px #403a371a!important}
+dialog.sl-dialog::backdrop{background:rgba(64,58,55,.32)}
+dialog.sl-dialog > header{padding:0 0 12px!important;border-bottom:1px solid #eae5e1}
+dialog.sl-dialog h2{display:flex;align-items:center;gap:8px;font-size:16px!important;font-weight:600!important;margin:0!important}
+dialog.sl-dialog [data-bo-close].sl-close{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;color:#756b66;background:#faf8f6;text-decoration:none}
+dialog.sl-dialog .sl-form-body{gap:12px!important;padding:16px 0!important}
+dialog.sl-dialog .sl-form-body > .errorlist{grid-column:1/-1}
+dialog.sl-dialog label{display:block;font-size:12px!important;font-weight:500!important;color:#403a37!important;margin-bottom:6px}
+dialog.sl-dialog :is(input:not([type=hidden]),select,textarea){box-sizing:border-box;width:100%;border:1px solid #eae5e1!important;border-radius:8px!important;background:#fff!important;color:#403a37!important;font-size:13px!important;font-weight:400!important}
+dialog.sl-dialog :is(input:not([type=hidden]),select){min-height:38px!important}
+dialog.sl-dialog textarea{min-height:110px!important;resize:vertical}
+dialog.sl-dialog footer{border-top:1px solid #eae5e1;padding-top:12px!important;gap:8px!important}
+dialog.sl-dialog footer :is(button,a),.sl-detail :is(.sl-reply button,.sl-hero .btn-secondary){display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px!important;padding:0 12px!important;border-radius:8px!important;font-size:12px!important;font-weight:500!important}
+dialog.sl-dialog :is(svg.lucide,svg[data-lucide]){width:16px!important;height:16px!important;stroke:currentColor!important;stroke-width:1.6!important;fill:none!important;background:none!important;filter:none!important}
+dialog.sl-dialog h2 svg{color:#756b66!important;width:18px!important;height:18px!important}
+dialog.sl-dialog :focus-visible,.sl-detail :focus-visible{outline:2px solid #986f68;outline-offset:2px}
+body.theme-app .maison-app .sl-detail{gap:12px!important}
+body.theme-app .maison-app .sl-detail .sl-panel{padding:16px!important;gap:12px!important}
+body.theme-app .maison-app .sl-detail .sl-ticket-summary{flex-wrap:wrap}
+body.theme-app .maison-app .sl-detail .sl-ticket-summary h2{font-size:14px!important;font-weight:600!important;color:#403a37!important}
+body.theme-app .maison-app .sl-detail .sl-ticket-summary p{font-size:11px!important;color:#756b66!important}
+body.theme-app .maison-app .sl-detail .sl-thread{gap:10px!important;padding:4px!important}
+body.theme-app .maison-app .sl-detail .sl-message{border-radius:10px!important;padding:10px 12px!important;max-width:min(85%,720px)}
+body.theme-app .maison-app .sl-detail .sl-message > div{font-size:11px!important;align-items:center;justify-content:space-between}
+body.theme-app .maison-app .sl-detail .sl-message p{font-size:13px!important;line-height:1.8!important}
+body.theme-app .maison-app .sl-detail .sl-reply{gap:8px!important;padding-top:12px!important}
+body.theme-app .maison-app .sl-detail .sl-reply label{font-size:12px!important;font-weight:500!important}
+body.theme-app .maison-app .sl-detail .sl-reply textarea{width:100%;box-sizing:border-box;min-height:80px!important;border:1px solid #eae5e1!important;border-radius:8px!important;background:#fff!important;font-size:13px!important;padding:10px!important;color:#403a37!important}
+@media(max-width:640px){dialog.sl-dialog .sl-form-body{grid-template-columns:1fr!important}body.theme-app .maison-app .sl-detail .sl-panel{padding:12px!important}body.theme-app .maison-app .sl-detail .sl-message{max-width:95%}}
