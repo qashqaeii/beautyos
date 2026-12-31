@@ -86,7 +86,8 @@
   function initAppointmentBookingModalFields() {
     const form = document.querySelector("[data-appt-booking-form]");
     if (form && window.initTime24Fields) window.initTime24Fields(form);
-    if (window.lucide) window.lucide.createIcons();
+    if (window.beautyosInitIcons) window.beautyosInitIcons();
+    else if (window.lucide) window.lucide.createIcons({attrs:{"stroke-width":"1.6","aria-hidden":"true"}});
   }
   document.addEventListener("DOMContentLoaded", initAppointmentBookingModalFields);
   document.addEventListener("alpine:initialized", initAppointmentBookingModalFields);
