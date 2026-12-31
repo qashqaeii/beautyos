@@ -2,7 +2,7 @@
 .editorial-calendar-shell .maison-content{padding:10px 16px!important}
 .editorial-calendar-shell .appt-month-page{display:flex;flex-direction:column;gap:8px;max-width:none;margin:0;min-width:0;direction:rtl;--cs-rose:#986f68;--cs-line:#e7d5cc}
 .editorial-calendar-shell .appt-month-page-head{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-wrap:nowrap;min-height:88px;height:88px;box-sizing:border-box;margin:0;padding:12px 16px;border:1px solid var(--cs-line);border-radius:13px;background:linear-gradient(105deg,#e9d1c5,#fff8f3 74%);flex:none}
-.editorial-calendar-shell .appt-month-page-head:before{content:"";position:absolute;inset:0 auto 0 24%;width:28%;background:url('../images/photos/bg3.webp') center/contain no-repeat;mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent);opacity:.6;z-index:-1;pointer-events:none}
+
 .editorial-calendar-shell .editorial-calendar-heading__icon{background:transparent;border:0;box-shadow:none;width:42px;height:42px}
 .editorial-calendar-shell .editorial-calendar-heading__icon svg{width:36px;height:36px;color:#b58a7c}
 .editorial-calendar-shell .appt-month-page-head__title{font-size:22px;font-weight:750}
@@ -70,7 +70,7 @@ body.theme-app .maison-app.editorial-calendar-shell>.maison-main{height:auto;min
 .cs-calendar-today{grid-area:today;display:flex;align-items:center;justify-content:center;gap:4px;min-height:36px;padding:0 8px;border:1px solid #e5ccc4;border-radius:9px;background:#fff9f6;color:#79564a;font-size:11px;font-weight:650;white-space:nowrap}.cs-calendar-today svg{width:17px;height:17px;color:#b7897c}
 .editorial-calendar-shell .cs-petal-calendar .editorial-calendar-month-nav{grid-area:month;justify-content:center;gap:5px;min-width:0;display:flex;align-items:center}
 .editorial-calendar-shell .cs-petal-calendar .appt-month-card__title{display:flex;align-items:center;justify-content:center;gap:3px;font-size:19px;font-weight:800;color:var(--petal-ink);white-space:nowrap}
-.cs-petal-calendar .appt-month-card__title:before,.cs-petal-calendar .appt-month-card__title:after{content:"";width:23px;height:29px;flex:none;background:url('../icons/calendar-petal.svg') center/contain no-repeat;opacity:.85}.cs-petal-calendar .appt-month-card__title:before{transform:scaleX(-1)}
+
 .editorial-calendar-shell .cs-petal-calendar .appt-month-card__nav{width:32px;height:32px;flex:none;border-radius:50%;background:#fff9f6;border:1px solid #ead4cb;color:var(--petal-ink);box-shadow:0 2px 5px #79534c0a}
 .editorial-calendar-shell .cs-petal-calendar .editorial-calendar-filter{grid-area:filter;max-width:none;min-width:0;width:auto}
 .editorial-calendar-shell .cs-petal-calendar .appt-month-staff-filter__trigger{min-height:36px;height:36px;border-radius:9px;border:1px solid #e5ccc4;background:#fff9f6;font-size:11px;font-weight:650;color:var(--petal-ink);padding:0 8px;max-width:150px}
@@ -84,7 +84,7 @@ body.theme-app .maison-app.editorial-calendar-shell>.maison-main{height:auto;min
 .editorial-calendar-shell .cs-petal-calendar .appt-month-card__day:hover:not(.appt-month-card__day--selected){background:#efd9d2;border-color:#d6afa3}
 .editorial-calendar-shell .cs-petal-calendar .appt-month-card__day--today:not(.appt-month-card__day--selected) .appt-month-card__day-num{border:1px solid #cb9b93;border-radius:50%;width:27px;height:27px}
 .editorial-calendar-shell .cs-petal-calendar .appt-month-card__day--selected{background:linear-gradient(145deg,#b78188,#8d5359)!important;border:1px solid #b67d79;box-shadow:inset 0 0 0 1px #f4d9ce88,0 2px 6px #8d535922;color:white}
-.editorial-calendar-shell .cs-petal-calendar .appt-month-card__day--selected:after{content:"";position:absolute;bottom:1px;left:2px;width:24px;height:30px;background:url('../icons/calendar-petal.svg') center/contain no-repeat;opacity:.45;z-index:-1;pointer-events:none}
+
 .editorial-calendar-shell .cs-petal-calendar .appt-month-card__day--selected .appt-month-card__day-num{color:white}
 .cs-petal-calendar .cs-day-count{font-size:10px;line-height:1.2;padding:2px 5px;background:#ead6d0;border-radius:20px;color:#65413f;font-weight:600}
 .cs-petal-calendar .appt-month-card__day--selected .cs-day-count{background:#ffffff20;color:white}
@@ -326,3 +326,20 @@ body.theme-app .maison-app.editorial-calendar-shell .appt-month-page > .cs-kpis 
   padding:10px!important;gap:8px!important;min-height:72px!important;
  }
 }
+
+/* Remove legacy floral artwork and textured surfaces; retain functional staff markers. */
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page :is(.appt-month-card__title,.appt-month-card__day--selected)::before,
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page :is(.appt-month-card__title,.appt-month-card__day--selected)::after{
+ content:none!important;display:none!important;background:none!important;
+}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page :is(.appt-month-card,.appt-month-day-list,.editorial-calendar-empty-card,.appt-month-card__day,.cs-empty-book){
+ background-image:none!important;box-shadow:none!important;
+}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .appt-month-card__day--selected{
+ background:#eedfda!important;color:#51443f!important;border-color:#cbb5ae!important;
+}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .appt-month-card__day--selected :is(.appt-month-card__day-num,.cs-day-count){color:#51443f!important}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .editorial-calendar-empty__icon{
+ display:block;width:24px;height:24px;flex:none;color:#756b66;stroke:currentColor;stroke-width:1.6;fill:none;
+}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .cs-empty-book{background:#986568!important}
