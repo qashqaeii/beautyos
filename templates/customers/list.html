@@ -27,6 +27,16 @@
 
 {% block content %}
 <style>
+/* Keep the shared search component full width within its own grid track. */
+body.theme-app .maison-app .customers-neutral-minimal .customers-list-page__controls .customers-filter-bar__primary{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;width:100%!important;gap:12px!important}
+body.theme-app .maison-app .customers-neutral-minimal .customers-list-page__controls .customers-list-page__search-form{display:block!important;width:100%!important;max-width:none!important;min-width:0!important;justify-self:stretch!important}
+body.theme-app .maison-app .customers-neutral-minimal .customers-list-page__search-form > .bo-search-control{display:flex!important;flex-direction:row!important;width:100%!important;max-width:none!important;min-height:38px!important;height:38px!important;padding:0 12px!important;gap:8px!important;background:#fff!important;border:1px solid #eae5e1!important;border-radius:9px!important;box-shadow:none!important}
+body.theme-app .maison-app .customers-neutral-minimal .customers-list-page__search-form > .bo-search-control:focus-within{border-color:#986f68!important}
+body.theme-app .maison-app .customers-neutral-minimal .bo-search-control > input.customer-directory-search-input{flex:1 1 0!important;width:0!important;min-width:0!important;height:36px!important;min-height:0!important;padding:0!important;border:0!important;outline:none!important;background:transparent!important;box-shadow:none!important;font-size:13px!important;text-align:right!important}
+body.theme-app .maison-app .customers-neutral-minimal .bo-search-control > :is(i,svg).customers-list-page__search-icon{position:static!important;inset:auto!important;transform:none!important;width:16px!important;height:16px!important;flex:none!important;order:0!important}
+body.theme-app .maison-app .customers-neutral-minimal .customers-list-page__controls .customers-list-page__controls-top{justify-self:end!important;width:auto!important;max-width:none!important}
+@media(max-width:640px){body.theme-app .maison-app .customers-neutral-minimal .customers-list-page__controls .customers-filter-bar__primary{grid-template-columns:minmax(0,1fr)!important;gap:8px!important}body.theme-app .maison-app .customers-neutral-minimal .customers-list-page__controls .customers-list-page__controls-top{width:100%!important}}
+
 /* Neutral customer directory: compact cards, table and typography. */
 body.theme-app .maison-app .customers-neutral-minimal{gap:12px!important;background:transparent!important;min-height:0!important;height:auto!important;align-content:start!important}
 body.theme-app .maison-app .customers-neutral-minimal .customers-list-page__workspace{display:grid!important;gap:12px!important;align-content:start!important;min-height:0!important;height:auto!important;padding:16px!important;background:#fff!important;border:1px solid #eae5e1!important;border-radius:10px!important;box-shadow:none!important}
@@ -248,7 +258,7 @@ body.theme-app .maison-app .customers-neutral-minimal > header.customers-list-pa
               type="search"
               name="q"
               value="{{ q }}"
-              class="customers-list-page__search"
+              class="customer-directory-search-input"
               placeholder="نام، نام خانوادگی یا شماره موبایل"
               autocomplete="off"
               maxlength="160"
