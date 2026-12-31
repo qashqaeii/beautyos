@@ -292,3 +292,24 @@ body .pf-editor-modern .pf-image-meta{display:flex;align-items:center;gap:4px;mi
 body .pf-editor-modern .pf-image-meta figcaption{flex:1;}
 body .pf-editor-modern .pf-cover-label{font-size:10px;color:#756B66;white-space:nowrap;}
 @media(max-width:600px){body .pf-editor-modern .pf-preview-controls button{height:36px;}body .pf-editor-modern .pf-batch__previews,body .pf-editor-modern [data-pf-saved-section] .pf-batch__previews{grid-template-columns:repeat(2,minmax(0,1fr));}}
+
+/* Portfolio: preserve monochrome outline SVGs independently of legacy art. */
+body.theme-app .maison-app .pf-luxe :is(.pf-line-icon,svg.lucide,.pf-search > svg,.pf-search-submit > svg){
+ display:inline-block!important;width:16px!important;height:16px!important;
+ flex:0 0 16px!important;color:#756b66!important;stroke:currentColor!important;
+ stroke-width:1.6!important;fill:none!important;background:none!important;
+ border:0!important;box-shadow:none!important;filter:none!important;mask:none!important;
+}
+body.theme-app .maison-app .pf-luxe :is(.pf-line-icon,svg.lucide) :is(path,rect,circle,line,polyline,polygon){
+ fill:none!important;stroke:currentColor!important;stroke-width:1.6!important;
+}
+body.theme-app .maison-app .pf-luxe .pf-stat-label .pf-line-icon{
+ width:18px!important;height:18px!important;flex-basis:18px!important;
+}
+body.theme-app .maison-app .pf-luxe :is(.pf-empty,.pf-placeholder) > .pf-outline-art{
+ width:24px!important;height:24px!important;flex:0 0 24px!important;
+ margin-inline:auto!important;background:none!important;
+}
+body.theme-app .maison-app .pf-luxe .btn-primary svg{
+ color:inherit!important;stroke:currentColor!important;
+}
