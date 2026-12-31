@@ -28,6 +28,15 @@
 
 {% block content %}
 <style>
+/* Compact segmented customer filters, matching the neutral workspace. */
+body.theme-app .maison-app .customers-neutral-minimal nav.customers-list-page__segments.customers-filter-bar__segments{display:flex!important;align-items:center!important;justify-content:flex-start!important;flex-wrap:nowrap!important;align-self:flex-start!important;width:fit-content!important;max-width:100%!important;min-height:40px!important;height:auto!important;box-sizing:border-box;gap:3px!important;padding:2px!important;margin:0!important;border:1px solid #eae5e1!important;border-radius:9px!important;background:#fff!important;background-image:none!important;box-shadow:none!important;overflow-x:auto}
+body.theme-app .maison-app .customers-neutral-minimal nav.customers-list-page__segments > a.customers-list-page__segment{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;min-height:34px!important;height:auto!important;padding:6px 12px!important;box-sizing:border-box;border:0!important;border-radius:6px!important;background:transparent!important;background-image:none!important;color:#756b66!important;box-shadow:none!important;font-size:12px!important;font-weight:500!important;line-height:1.5!important;white-space:nowrap;text-decoration:none!important}
+body.theme-app .maison-app .customers-neutral-minimal nav.customers-list-page__segments > a.customers-list-page__segment.is-active{background:#eedfda!important;color:#403a37!important;border:0!important;box-shadow:none!important}
+body.theme-app .maison-app .customers-neutral-minimal nav.customers-list-page__segments > a.customers-list-page__segment:not(.is-active):hover{background:#f6f2ef!important}
+body.theme-app .maison-app .customers-neutral-minimal nav.customers-list-page__segments > a.customers-list-page__segment:focus-visible{outline:2px solid #986f68;outline-offset:-2px}
+body.theme-app .maison-app .customers-neutral-minimal nav.customers-list-page__segments > a.customers-list-page__segment::before,body.theme-app .maison-app .customers-neutral-minimal nav.customers-list-page__segments > a.customers-list-page__segment::after{content:none!important;display:none!important}
+@media(max-width:640px){body.theme-app .maison-app .customers-neutral-minimal nav.customers-list-page__segments.customers-filter-bar__segments{width:100%!important;min-height:36px!important}body.theme-app .maison-app .customers-neutral-minimal nav.customers-list-page__segments > a.customers-list-page__segment{min-height:30px!important;padding:4px 8px!important;flex:1 0 auto!important}}
+
 /* Compact search and result controls on a single responsive row. */
 body.theme-app .maison-app .customers-neutral-minimal .customers-filter-bar__primary{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;min-height:0!important;height:auto!important;padding:0!important;flex-wrap:wrap}
 body.theme-app .maison-app .customers-neutral-minimal .customers-list-page__search-form{flex:1 1 280px!important;width:auto!important;max-width:none!important;min-width:0!important;margin:0!important}
