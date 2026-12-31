@@ -28,3 +28,16 @@ body.theme-app[data-bo-icon-style="line"] .executive-sidebar .executive-bottom-a
 body.theme-app[data-bo-icon-style="line"] .sl-page :is(.sl-cta,.sl-search) svg{color:inherit!important;stroke:currentColor!important}
 body.theme-app[data-bo-icon-style="line"] .sl-page .sl-ticket > svg{width:16px!important;height:16px!important}
 body.theme-app[data-bo-icon-style="line"] .sl-page :is(.sl-empty,.sl-help-note) > svg{display:block!important;margin:0!important}
+
+
+/* Neutral Minimal filter toolbar; search submit remains inside the input. */
+body.theme-app .maison-app .sl-page > .sl-filter{display:flex!important;align-items:center!important;gap:8px!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+body.theme-app .maison-app .sl-page > .sl-filter .sl-search-field{position:relative;display:flex;align-items:center;flex:1 1 240px;min-width:0}
+body.theme-app .maison-app .sl-page > .sl-filter .input-field,body.theme-app .maison-app .sl-page > .sl-filter > a{height:38px!important;min-height:38px!important;box-sizing:border-box;border:1px solid #eae5e1!important;border-radius:8px!important;background:#fff!important;color:#403a37!important;box-shadow:none!important;font-size:12px!important;font-weight:400!important}
+body.theme-app .maison-app .sl-page > .sl-filter .sl-search-field input{width:100%;min-width:0;padding-inline-start:12px!important;padding-inline-end:42px!important}
+body.theme-app .maison-app .sl-page > .sl-filter .sl-search-field .sl-search{position:absolute;inset-inline-end:3px;top:50%;transform:translateY(-50%);display:grid!important;place-items:center;width:32px!important;height:32px!important;min-height:32px!important;padding:0!important;border:0!important;border-radius:6px!important;background:transparent!important;color:#756b66!important;box-shadow:none!important}
+body.theme-app .maison-app .sl-page > .sl-filter .sl-search-field .sl-search:hover{background:#faf8f6!important}
+body.theme-app .maison-app .sl-page > .sl-filter .sl-search-field .sl-search svg{width:18px!important;height:18px!important;stroke:currentColor!important;stroke-width:1.6!important}
+body.theme-app .maison-app .sl-page > .sl-filter :is(input,select,button,a):focus-visible{outline:2px solid #986f68!important;outline-offset:2px}
+body.theme-app .maison-app .sl-page > .sl-filter select{flex:0 1 150px;min-width:0;padding-inline:10px!important}
+@media(max-width:850px){body.theme-app .maison-app .sl-page > .sl-filter{flex-wrap:wrap}body.theme-app .maison-app .sl-page > .sl-filter .sl-search-field{flex-basis:100%}body.theme-app .maison-app .sl-page > .sl-filter select{flex:1 1 120px;width:auto}}
