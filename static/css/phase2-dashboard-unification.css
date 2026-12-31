@@ -448,3 +448,15 @@ body.theme-app .luna-overview-shell .solo-workspace-overview .solo-guest-panel .
 body.theme-app .luna-overview-shell .solo-workspace-overview .solo-guest-panel > .overview-panel-head > button.btn-primary{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;flex:0 0 auto;height:38px!important;min-height:38px!important;box-sizing:border-box;padding:0 12px!important;border-radius:8px!important;font-size:12px!important;font-weight:500!important;line-height:1.4!important;white-space:nowrap;box-shadow:none!important;background-image:none!important}
 body.theme-app[data-bo-icon-style="line"] .luna-overview-shell .solo-workspace-overview .solo-guest-panel > .overview-panel-head > button.btn-primary > :is(svg,i){width:16px!important;height:16px!important;flex:0 0 16px!important;color:inherit!important;stroke:currentColor!important;stroke-width:1.6!important;fill:none!important}
 body.theme-app .luna-overview-shell .solo-workspace-overview .solo-guest-panel > .overview-panel-head > button.btn-primary:focus-visible{outline:2px solid #986f68;outline-offset:2px}
+
+
+/* Guest empty state: compact, actionable and responsive. */
+body.theme-app .luna-overview-shell .solo-workspace-overview .solo-guest-empty-state{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:76px;box-sizing:border-box;padding:12px;margin:8px 0;background:#fff;border:1px solid #eae5e1;border-radius:8px;box-shadow:none}
+body.theme-app .luna-overview-shell .solo-workspace-overview .solo-guest-empty-state > :is(svg,i){width:18px!important;height:18px!important;color:#756b66!important;stroke-width:1.6!important;flex-shrink:0}
+body.theme-app .luna-overview-shell .solo-workspace-overview .solo-guest-empty-state .solo-guest-empty-copy{flex:1 1 180px;min-width:0}
+body.theme-app .luna-overview-shell .solo-workspace-overview .solo-guest-empty-state strong{display:block;color:#403a37;font-size:13px;font-weight:500;line-height:1.5}
+body.theme-app .luna-overview-shell .solo-workspace-overview .solo-guest-empty-state p{margin:3px 0 0;color:#756b66;font-size:12px;line-height:1.5}
+body.theme-app .luna-overview-shell .solo-workspace-overview .solo-guest-empty-state .solo-guest-empty-action{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 12px;border:1px solid #eae5e1;border-radius:8px;background:#fff;background-image:none;color:#403a37;font-size:12px;font-weight:500;box-shadow:none;white-space:nowrap}
+body.theme-app .luna-overview-shell .solo-workspace-overview .solo-guest-empty-state .solo-guest-empty-action :is(svg,i){width:16px!important;height:16px!important;stroke-width:1.6!important}
+body.theme-app .luna-overview-shell .solo-workspace-overview .solo-guest-empty-state .solo-guest-empty-action:hover{background:#eedfda}
+@media(max-width:420px){body.theme-app .luna-overview-shell .solo-workspace-overview .solo-guest-empty-state{gap:8px}body.theme-app .luna-overview-shell .solo-workspace-overview .solo-guest-empty-state .solo-guest-empty-action{width:100%}}
