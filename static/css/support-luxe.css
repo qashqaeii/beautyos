@@ -145,3 +145,22 @@ body.theme-app .maison-app .sl-detail .sl-reply{gap:8px!important;padding-top:12
 body.theme-app .maison-app .sl-detail .sl-reply label{font-size:12px!important;font-weight:500!important}
 body.theme-app .maison-app .sl-detail .sl-reply textarea{width:100%;box-sizing:border-box;min-height:80px!important;border:1px solid #eae5e1!important;border-radius:8px!important;background:#fff!important;font-size:13px!important;padding:10px!important;color:#403a37!important}
 @media(max-width:640px){dialog.sl-dialog .sl-form-body{grid-template-columns:1fr!important}body.theme-app .maison-app .sl-detail .sl-panel{padding:12px!important}body.theme-app .maison-app .sl-detail .sl-message{max-width:95%}}
+
+
+/* Final Neutral Minimal layout: 70/30 desktop, stacked responsive panels. */
+body.theme-app .maison-app .sl-page{gap:12px!important;min-width:0;box-sizing:border-box}
+body.theme-app .maison-app .sl-page > .sl-body{display:grid!important;grid-template-columns:minmax(0,7fr) minmax(0,3fr)!important;gap:12px!important;align-items:start!important;min-width:0}
+body.theme-app .maison-app .sl-page > .sl-body > .sl-panel{padding:16px!important;border-radius:10px!important;min-width:0;box-sizing:border-box;box-shadow:none!important}
+body.theme-app .maison-app .sl-page > .sl-body > .sl-tickets{gap:12px!important}
+body.theme-app .maison-app .sl-page .sl-ticket-list{gap:8px!important;min-width:0}
+body.theme-app .maison-app .sl-page .sl-ticket{padding:10px 12px!important;border-radius:8px!important}
+body.theme-app .maison-app .sl-page .sl-ticket-main{min-width:0;overflow-wrap:anywhere}
+body.theme-app .maison-app .sl-page > .sl-kpis{gap:12px!important}
+body.theme-app .maison-app .sl-page > .sl-kpis > article{padding:12px 16px!important;border-radius:10px!important;min-width:0}
+body.theme-app .maison-app .sl-page > .sl-filter{gap:8px!important;border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important}
+body.theme-app .maison-app .sl-page > .sl-filter :is(.input-field,.btn-secondary){height:38px!important;min-height:38px!important;border-radius:8px!important}
+body.theme-app .maison-app .sl-page > .sl-hero{border-radius:10px!important;box-shadow:none!important}
+body.theme-app .maison-app .sl-page > .sl-body > .sl-help{gap:0!important}
+@media(min-width:851px) and (min-height:560px){body.theme-app .maison-app .sl-page > .sl-body > .sl-tickets:not(.sl-tickets--empty) .sl-ticket-list{max-height:calc(100dvh - 300px);overflow:auto}}
+@media(max-width:850px){body.theme-app .maison-app .sl-page{max-height:none!important}body.theme-app .maison-app .sl-page > .sl-body{grid-template-columns:minmax(0,1fr)!important}body.theme-app .maison-app .sl-page > .sl-body > .sl-panel{width:100%;max-height:none!important}body.theme-app .maison-app .sl-page .sl-ticket-list{max-height:none!important;overflow:visible!important}}
+@media(max-width:640px){body.theme-app .maison-app .sl-page > .sl-body > .sl-panel{padding:12px!important}body.theme-app .maison-app .sl-page > .sl-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}body.theme-app .maison-app .sl-page > .sl-kpis > article{padding:10px 12px!important}body.theme-app .maison-app .sl-page .sl-ticket{flex-wrap:wrap}}
