@@ -570,3 +570,27 @@ body.theme-app .luna-overview-shell .dashboard-overview.solo-workspace-overview 
 @media(max-width:849px){
  body.theme-app .luna-overview-shell .solo-workspace-overview .overview-analytics-grid--finance > :is(.overview-revenue,.overview-status){align-self:start!important;height:auto!important;min-height:0!important;max-height:none!important}
 }
+
+
+/* Share the outer grid only when both customer and guest sections exist.
+   Flatten the layout wrapper, not its DOM or JS hooks. */
+@supports (grid-template-columns:subgrid){
+ @media(min-width:1200px){
+  body.theme-app .luna-overview-shell .solo-workspace-overview:has(> .solo-guest-panel):has(> .overview-analytics-grid > .overview-customers){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  body.theme-app .luna-overview-shell .solo-workspace-overview:has(> .solo-guest-panel):has(> .overview-analytics-grid > .overview-customers) > *{grid-column:1/-1}
+  body.theme-app .luna-overview-shell .solo-workspace-overview:has(> .solo-guest-panel):has(> .overview-analytics-grid > .overview-customers) > .overview-analytics-grid{grid-column:1/-1!important;grid-template-columns:subgrid!important;grid-template-rows:none!important;grid-auto-rows:auto!important}
+
+  body.theme-app .luna-overview-shell .solo-workspace-overview:has(> .solo-guest-panel):has(> .overview-analytics-grid > .overview-customers) > .overview-analytics-grid{display:contents!important}
+  body.theme-app .luna-overview-shell .solo-workspace-overview:has(> .solo-guest-panel):has(> .overview-analytics-grid > .overview-customers) > .overview-analytics-grid > .overview-revenue{grid-column:1!important;grid-row:auto!important;align-self:stretch!important}
+  body.theme-app .luna-overview-shell .solo-workspace-overview:has(> .solo-guest-panel):has(> .overview-analytics-grid > .overview-customers) > .overview-analytics-grid > .overview-status{grid-column:2!important;grid-row:auto!important;align-self:stretch!important}
+  body.theme-app .luna-overview-shell .solo-workspace-overview:has(> .solo-guest-panel):has(> .overview-analytics-grid > .overview-customers) > .overview-analytics-grid:not(.overview-analytics-grid--finance) > .overview-status{grid-column:1/-1!important}
+  body.theme-app .luna-overview-shell .solo-workspace-overview:has(> .solo-guest-panel):has(> .overview-analytics-grid > .overview-customers) > .overview-analytics-grid > .overview-staff{grid-column:1/-1!important;grid-row:auto!important}
+  body.theme-app .luna-overview-shell .solo-workspace-overview:has(> .solo-guest-panel):has(> .overview-analytics-grid > .overview-customers) > .overview-analytics-grid > .overview-customers{grid-column:1!important;grid-row:auto!important;align-self:start!important}
+  body.theme-app .luna-overview-shell .solo-workspace-overview:has(> .solo-guest-panel):has(> .overview-analytics-grid > .overview-customers) > .solo-guest-panel{grid-column:2!important;align-self:start!important}
+  body.theme-app .luna-overview-shell .solo-workspace-overview:has(> .solo-guest-panel):has(> .overview-analytics-grid > .overview-customers) > .overview-analytics-grid > .overview-customers .overview-customer-grid,
+  body.theme-app .luna-overview-shell .solo-workspace-overview:has(> .solo-guest-panel):has(> .overview-analytics-grid > .overview-customers) > .solo-guest-panel .solo-guest-metrics{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+  body.theme-app .luna-overview-shell .solo-workspace-overview:has(> .solo-guest-panel):has(> .overview-analytics-grid > .overview-customers) > .solo-guest-panel > .overview-panel-head{flex-wrap:wrap!important}
+  body.theme-app .luna-overview-shell .solo-workspace-overview:has(> .solo-guest-panel):has(> .overview-analytics-grid > .overview-customers) > .overview-analytics-grid > .overview-customers .overview-customer-grid > div{padding-inline:8px!important}
+  body.theme-app .luna-overview-shell .solo-workspace-overview:has(> .solo-guest-panel):has(> .overview-analytics-grid > .overview-customers) > .solo-guest-panel .solo-guest-metrics > div{padding-inline:8px!important}
+ }
+}
