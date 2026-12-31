@@ -72,6 +72,20 @@ body.theme-app .maison-app .guest-finance-hub .guest-finance-panel .maison-table
 body.theme-app .maison-app .guest-finance-hub .guest-finance-empty{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:6px!important;min-height:0!important;padding:18px 12px!important;background:#fff!important;border:1px solid #eae5e1!important;border-radius:8px!important;box-shadow:none!important;text-align:center;color:#756b66!important;font-size:11px!important;line-height:1.7}
 body.theme-app .maison-app .guest-finance-hub .guest-finance-empty strong{font-size:13px!important;font-weight:500!important;color:#403a37!important}
 body.theme-app .maison-app .guest-finance-hub .guest-finance-empty svg{width:18px!important;height:18px!important;stroke-width:1.6!important;color:#756b66!important}
+
+/* Final typography hierarchy for the financial workspace. */
+body.theme-app .maison-app .guest-finance-hub .staff-team-page__title{font-size:18px!important;font-weight:600!important;line-height:1.5!important;letter-spacing:normal!important}
+body.theme-app .maison-app .guest-finance-hub .editorial-directory-copy > p{font-size:11px!important;font-weight:400!important;line-height:1.6!important}
+body.theme-app .maison-app .guest-finance-hub .guest-finance-panel .overview-panel-head h2{font-size:14px!important;font-weight:600!important;line-height:1.6!important;letter-spacing:normal!important}
+body.theme-app .maison-app .guest-finance-hub .guest-finance-summary article > strong{font-size:22px!important;font-weight:600!important;line-height:1.3!important}
+body.theme-app .maison-app .guest-finance-hub .guest-finance-summary article > .guest-finance-metric-label{font-size:11px!important;font-weight:400!important}
+body.theme-app .maison-app .guest-finance-hub .guest-finance-summary article strong small{font-size:10px!important;font-weight:400!important}
+body.theme-app .maison-app .guest-finance-hub :is(.btn-primary,.btn-secondary,.guest-finance-tabs > button){font-size:12px!important;font-weight:500!important;letter-spacing:normal!important}
+body.theme-app .maison-app .guest-finance-hub .guest-finance-panel .maison-table td,body.theme-app .maison-app .guest-finance-hub .guest-finance-panel .maison-table td.guest-finance-amount{font-size:12px!important;font-weight:400!important;line-height:1.6!important}
+body.theme-app .maison-app .guest-finance-hub .guest-finance-panel .maison-table td.guest-finance-amount bdi{font-size:inherit!important;font-weight:inherit!important;font-variant-numeric:tabular-nums}
+body.theme-app .maison-app .guest-finance-hub .guest-finance-panel .maison-table th{font-size:11px!important;font-weight:500!important}
+body.theme-app .maison-app .guest-finance-hub .guest-finance-panel > .text-sm,body.theme-app .maison-app .guest-finance-hub .guest-finance-paid{font-size:11px!important;font-weight:400!important;line-height:1.7!important}
+@media(max-width:640px){body.theme-app .maison-app .guest-finance-hub > nav.guest-finance-tabs > button{font-size:12px!important;font-weight:500!important}}
 </style>
 <div class="staff-team-page staff-board-v2 staff-editorial-team guest-finance-hub" x-data="{tab: ['pending','fixed','commission','history'].includes(new URLSearchParams(location.search).get('tab')) ? new URLSearchParams(location.search).get('tab') : 'pending', selectTab(value) { this.tab=value; const url=new URL(location.href); url.searchParams.set('tab',value); history.replaceState(history.state,'',url); }}">
 <header class="staff-team-page__header guest-finance-flat-header">
