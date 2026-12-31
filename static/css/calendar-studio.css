@@ -472,3 +472,18 @@ body.theme-app .maison-app.editorial-calendar-shell .appt-month-page :is(.appt-m
  color:#756b66!important;stroke:#756b66!important;stroke-width:1.6!important;fill:none!important;filter:none!important;
 }
 body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .cs-petal-calendar .appt-month-card__day--selected{background:#eedfda!important;color:#403a37!important}
+
+
+/* Neutral Minimal typography scale, shared across calendar roles and breakpoints. */
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .appt-month-page-head .appt-month-page-head__title{font-size:18px!important;font-weight:600!important;line-height:1.4!important}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .cs-petal-calendar .appt-month-card__title,
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .cs-petal-calendar .appt-month-card__title > span{font-size:16px!important;font-weight:600!important;line-height:1.4!important}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .appt-month-day-list .appt-month-day-list__title,
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .appt-month-day-list .appt-month-day-list__title span{font-size:14px!important;font-weight:600!important;line-height:1.5!important}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page > .cs-kpis > article strong{font-size:20px!important;font-weight:600!important;line-height:1.2!important;font-variant-numeric:tabular-nums}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page > .cs-kpis > article span{font-size:11px!important;font-weight:400!important;line-height:1.5!important}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .cs-petal-calendar .appt-month-card__day-num{font-size:13px!important;font-weight:500!important;line-height:1.4!important}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .appt-month-day-list__row :is(.appt-month-day-list__time,.appt-month-day-list__customer,.appt-month-day-list__service,.appt-month-day-list__meta,.appt-month-day-list__status){font-size:12px!important;font-weight:400!important;line-height:1.5!important}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .appt-month-page-head .cs-book,
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .cs-petal-calendar :is(.cs-calendar-today,.appt-month-staff-filter__trigger,.appt-month-staff-filter__value,.cs-staff-apply),
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .editorial-calendar-empty .cs-empty-book{font-size:12px!important;font-weight:500!important;line-height:1.5!important}
