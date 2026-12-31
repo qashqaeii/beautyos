@@ -455,10 +455,7 @@ body.theme-app .luna-overview-shell .solo-workspace-overview .solo-guest-empty-s
 body.theme-app .luna-overview-shell .solo-workspace-overview .solo-guest-empty-state .solo-guest-empty-copy{flex:1 1 180px;min-width:0}
 body.theme-app .luna-overview-shell .solo-workspace-overview .solo-guest-empty-state strong{display:block;color:#403a37;font-size:13px;font-weight:500;line-height:1.5}
 body.theme-app .luna-overview-shell .solo-workspace-overview .solo-guest-empty-state p{margin:3px 0 0;color:#756b66;font-size:12px;line-height:1.5}
-body.theme-app .luna-overview-shell .solo-workspace-overview .solo-guest-empty-state .solo-guest-empty-action{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 12px;border:1px solid #eae5e1;border-radius:8px;background:#fff;background-image:none;color:#403a37;font-size:12px;font-weight:500;box-shadow:none;white-space:nowrap}
-body.theme-app .luna-overview-shell .solo-workspace-overview .solo-guest-empty-state .solo-guest-empty-action :is(svg,i){width:16px!important;height:16px!important;stroke-width:1.6!important}
-body.theme-app .luna-overview-shell .solo-workspace-overview .solo-guest-empty-state .solo-guest-empty-action:hover{background:#eedfda}
-@media(max-width:420px){body.theme-app .luna-overview-shell .solo-workspace-overview .solo-guest-empty-state{gap:8px}body.theme-app .luna-overview-shell .solo-workspace-overview .solo-guest-empty-state .solo-guest-empty-action{width:100%}}
+@media(max-width:420px){body.theme-app .luna-overview-shell .solo-workspace-overview .solo-guest-empty-state{gap:8px}}
 
 
 /* Business improvement recommendations: compact action rows. */
