@@ -28,6 +28,14 @@
 
 {% block content %}
 <style>
+/* Compact customer creation action, matching the shared neutral workspace. */
+body.theme-app .maison-app .customers-neutral-minimal > header.customers-list-page__header > button.customers-list-page__add.btn-primary{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;min-height:38px!important;height:38px!important;min-width:0!important;width:auto!important;padding:0 12px!important;box-sizing:border-box;border:1px solid #986f68!important;border-radius:8px!important;background:#986f68!important;background-image:none!important;color:#fff!important;font-size:12px!important;font-weight:500!important;line-height:1.5!important;white-space:nowrap;box-shadow:none!important;flex-shrink:0}
+body.theme-app .maison-app .customers-neutral-minimal > header.customers-list-page__header > button.customers-list-page__add.btn-primary:hover{background:#865f59!important;border-color:#865f59!important}
+body.theme-app .maison-app .customers-neutral-minimal > header.customers-list-page__header > button.customers-list-page__add.btn-primary:focus-visible{outline:2px solid #986f68;outline-offset:2px}
+body.theme-app .maison-app .customers-neutral-minimal > header.customers-list-page__header > button.customers-list-page__add.btn-primary :is(svg.lucide,svg[data-lucide]){width:16px!important;height:16px!important;stroke-width:1.6!important;color:inherit!important;flex-shrink:0}
+body.theme-app .maison-app .customers-neutral-minimal > header.customers-list-page__header > button.customers-list-page__add.btn-primary::before,body.theme-app .maison-app .customers-neutral-minimal > header.customers-list-page__header > button.customers-list-page__add.btn-primary::after{content:none!important;display:none!important}
+@media(max-width:640px){body.theme-app .maison-app .customers-neutral-minimal > header.customers-list-page__header > button.customers-list-page__add.btn-primary{min-height:36px!important;height:36px!important;padding-inline:10px!important}}
+
 body.theme-app[data-bo-icon-style="line"] :is(.customers-neutral-minimal,.maison-sidebar) :is(svg.lucide,svg[data-lucide]){width:18px!important;height:18px!important;flex-shrink:0;color:#756b66!important;stroke:currentColor!important;stroke-width:1.6!important;fill:none!important;filter:none!important;background:none!important;box-shadow:none!important}
 body.theme-app[data-bo-icon-style="line"] .customers-neutral-minimal :is(button,a) :is(svg.lucide,svg[data-lucide]){width:16px!important;height:16px!important}
 body.theme-app[data-bo-icon-style="line"] .customers-neutral-minimal .btn-primary svg.lucide{color:inherit!important}
