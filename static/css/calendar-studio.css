@@ -487,3 +487,25 @@ body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .appt-month
 body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .appt-month-page-head .cs-book,
 body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .cs-petal-calendar :is(.cs-calendar-today,.appt-month-staff-filter__trigger,.appt-month-staff-filter__value,.cs-staff-apply),
 body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .editorial-calendar-empty .cs-empty-book{font-size:12px!important;font-weight:500!important;line-height:1.5!important}
+
+
+/* Neutral Minimal final layout: consistent spacing and responsive 65/35 split. */
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page{gap:12px!important;min-width:0}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page > .cs-kpis{gap:12px!important}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page > .appt-month-body{display:grid!important;grid-template-columns:minmax(0,65fr) minmax(0,35fr)!important;gap:12px!important;align-items:start!important;min-width:0;height:auto!important;max-height:none!important;flex:0 0 auto!important}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page > .cs-kpis > article,
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page > .appt-month-body > :is(.appt-month-card,.appt-month-day-list){padding:16px!important;border-radius:10px!important;min-width:0;box-sizing:border-box}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page > .appt-month-body > .appt-month-day-list{align-self:start!important}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .cs-petal-calendar .appt-month-card__head{gap:8px!important;padding-bottom:12px!important}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .appt-month-day-list__head{padding-bottom:12px!important}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .cs-petal-calendar .appt-month-card__nav{width:36px!important;height:36px!important;min-height:36px!important;border-radius:8px!important}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .cs-petal-calendar :is(.cs-calendar-today,.appt-month-staff-filter__trigger,.cs-staff-apply),
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .editorial-calendar-empty .cs-empty-book{height:36px!important;min-height:36px!important;border-radius:8px!important;box-sizing:border-box}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .appt-month-page-head .cs-book{height:38px!important;min-height:38px!important;border-radius:8px!important}
+@media(max-width:1023px){
+ body.theme-app .maison-app.editorial-calendar-shell .appt-month-page > .appt-month-body{grid-template-columns:minmax(0,1fr)!important}
+}
+@media(max-width:640px){
+ body.theme-app .maison-app.editorial-calendar-shell .appt-month-page > .cs-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ body.theme-app .maison-app.editorial-calendar-shell .appt-month-page > .cs-kpis > article,body.theme-app .maison-app.editorial-calendar-shell .appt-month-page > .appt-month-body > :is(.appt-month-card,.appt-month-day-list){padding:12px!important}
+}
