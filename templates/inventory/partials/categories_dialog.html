@@ -1,5 +1,5 @@
 {% load format_tags %}
-<dialog class="bo-action-dialog bo-category-dialog" data-bo-auto-dialog aria-labelledby="inventory-categories-title" dir="rtl">
+<dialog class="bo-action-dialog bo-category-dialog inventory-neutral-icons" data-bo-icon-style="line" data-bo-auto-dialog aria-labelledby="inventory-categories-title" dir="rtl">
 <header><div class="bo-category-heading"><i data-lucide="boxes" aria-hidden="true"></i><div><h2 id="inventory-categories-title">مدیریت دسته‌ها</h2><p>{{ uncategorized_count|fa_num }} محصول بدون دسته‌بندی</p></div></div><a href="{% url 'inventory:list' %}" data-bo-close aria-label="بستن"><i data-lucide="x" aria-hidden="true"></i></a></header>
 <form method="post" action="{% url 'inventory:categories' %}" x-data="{ name: '{{ category_create_form.name.value|default_if_none:''|escapejs }}' }">
 {% csrf_token %}<input type="hidden" name="intent" value="create">
