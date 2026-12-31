@@ -25,13 +25,7 @@
           aria-controls="calendar-staff-options"
         >
           <i data-lucide="users-round" class="editorial-calendar-filter-icon" aria-hidden="true"></i>
-          {% if selected_staff %}
-          <span
-            class="appt-month-staff-filter__swatch"
-            style="--appt-staff-accent: {{ selected_staff|staff_calendar_color }}"
-            aria-hidden="true"
-          ></span>
-          {% endif %}
+          <span class="cs-selected-swatches" aria-hidden="true">{% for member in calendar_staff %}{% if member.pk in selected_staff_ids %}<span class="appt-month-staff-filter__swatch" style="--appt-staff-accent: {{ calendar_staff_colors|dict_item:member.pk }}"></span>{% endif %}{% endfor %}</span>
           <span class="appt-month-staff-filter__value">{{ staff_filter_label }}</span>
           <i data-lucide="chevron-down" class="appt-month-staff-filter__chevron" aria-hidden="true"></i>
         </button>
@@ -44,35 +38,21 @@
           role="group"
           aria-label="انتخاب متخصص"
         >
-          <a
-            href="?{{ staff_filter_all_query }}"
-            class="appt-month-staff-filter__option{% if not selected_staff_id %} is-active{% endif %}"
-            {% if not selected_staff_id %}aria-current="true"{% endif %}
-            @click="open = false"
-          >
-            <span class="appt-month-staff-filter__option-text">همه متخصصان</span>
-            {% if not selected_staff_id %}
-            <i data-lucide="check" class="appt-month-staff-filter__check" aria-hidden="true"></i>
-            {% endif %}
-          </a>
-          {% for member in calendar_staff %}
-          <a
-            href="?{{ staff_filter_queries|dict_item:member.pk }}"
-            class="appt-month-staff-filter__option{% if selected_staff_id == member.pk %} is-active{% endif %}"
-            {% if selected_staff_id == member.pk %}aria-current="true"{% endif %}
-            @click="open = false"
-          >
-            <span
-              class="appt-month-staff-filter__swatch"
-              style="--appt-staff-accent: {{ calendar_staff_colors|dict_item:member.pk }}"
-              aria-hidden="true"
-            ></span>
-            <span class="appt-month-staff-filter__option-text">{{ member.full_display_name }}{% if member.guest_id %} · مهمان{% endif %}</span>
-            {% if selected_staff_id == member.pk %}
-            <i data-lucide="check" class="appt-month-staff-filter__check" aria-hidden="true"></i>
-            {% endif %}
-          </a>
-          {% endfor %}
+          <form method="get" class="cs-staff-multi">
+            <input type="hidden" name="month" value="{{ month_param }}">
+            <input type="hidden" name="day" value="{{ selected_day|date:'Y-m-d' }}">
+            <a class="cs-staff-reset" href="?{{ staff_filter_all_query }}">همه متخصصان / پاک کردن</a>
+            <div class="cs-staff-options">
+            {% for member in calendar_staff %}
+              <label class="appt-month-staff-filter__option">
+                <input type="checkbox" name="staff" value="{{ member.pk|stringformat:'d' }}" {% if member.pk in selected_staff_ids %}checked{% endif %}>
+                <span class="appt-month-staff-filter__swatch" style="--appt-staff-accent: {{ calendar_staff_colors|dict_item:member.pk }}" aria-hidden="true"></span>
+                <span class="appt-month-staff-filter__option-text">{{ member.full_display_name }}{% if member.guest_id %} · مهمان{% endif %}</span>
+              </label>
+            {% endfor %}
+            </div>
+            <button type="submit" class="cs-staff-apply">اعمال فیلتر</button>
+          </form>
         </div>
       </div>
       {% elif selected_staff %}
