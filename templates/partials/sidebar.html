@@ -52,7 +52,7 @@
 
     </button>
     {% if nav_salon_settings %}
-    <a href="{% url 'salon_support:home' %}" class="executive-bottom-action{% if request.resolver_match.app_name == 'salon_support' %} is-active{% endif %}" title="پشتیبانی" aria-label="پشتیبانی" {% if request.resolver_match.app_name == 'salon_support' %}aria-current="page"{% endif %}><i data-lucide="life-buoy" aria-hidden="true"></i></a>
+    <a href="{% url 'salon_support:home' %}" class="executive-bottom-action{% if request.resolver_match.app_name == 'salon_support' %} is-active{% endif %}" title="پشتیبانی" aria-label="پشتیبانی" {% if request.resolver_match.app_name == 'salon_support' %}aria-current="page"{% endif %}><i data-lucide="headset" aria-hidden="true"></i></a>
     {% endif %}
     <form method="post" action="{% url 'accounts:logout' %}" class="executive-bottom-logout">{% csrf_token %}<button type="submit" class="executive-bottom-action" title="خروج از حساب" aria-label="خروج از حساب"><i data-lucide="log-out" aria-hidden="true"></i></button></form>
     {% endif %}
