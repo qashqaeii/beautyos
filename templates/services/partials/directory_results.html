@@ -1,5 +1,4 @@
 {% load format_tags %}
-<div class="members-result-meta" aria-live="polite">{{ service_page.paginator.count|fa_num }} خدمت</div>
 {% if services %}
 {% if view == 'table' %}
 <div class="members-table-wrap"><table class="members-table"><thead><tr><th>نام خدمت</th><th>دسته‌بندی</th><th>مدت</th><th>تعرفه (تومان)</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>{% for s in services %}<tr><td data-label="نام خدمت"><div class="members-identity">{% if s.image %}<img class="service-directory-thumb" src="{{ s.image.url }}" alt="" loading="lazy">{% endif %}<strong>{{ s.name }}</strong></div></td><td data-label="دسته‌بندی">{{ s.category.name|default:"بدون دسته‌بندی" }}</td><td data-label="مدت">{{ s.duration_minutes|fa_num }} دقیقه</td><td data-label="تعرفه" class="service-table-price">{{ s.price_toman|fa_money }}</td><td data-label="وضعیت"><span class="members-status {% if not s.is_active %}members-status--off{% endif %}">{{ s.is_active|yesno:"فعال,غیرفعال" }}</span></td><td data-label="عملیات"><a class="members-action" href="{% querystring edit=s.pk create=None %}"><i data-lucide="pencil"></i>ویرایش</a></td></tr>{% endfor %}</tbody></table></div>
