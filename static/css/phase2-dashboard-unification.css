@@ -442,3 +442,9 @@ body.theme-app .luna-overview-shell .solo-workspace-overview .solo-guest-panel .
 body.theme-app .luna-overview-shell .solo-workspace-overview .solo-guest-panel .solo-guest-metrics > div > strong{font-size:20px!important;font-weight:600!important;line-height:1.25!important;color:#403a37!important;font-variant-numeric:tabular-nums}
 @media(max-width:640px){body.theme-app .luna-overview-shell .solo-workspace-overview .solo-guest-panel .solo-guest-metrics{gap:8px!important}body.theme-app .luna-overview-shell .solo-workspace-overview .solo-guest-panel .solo-guest-metrics > div{min-height:64px!important;padding:8px!important}}
 @media(max-width:420px){body.theme-app .luna-overview-shell .solo-workspace-overview .solo-guest-panel .solo-guest-metrics{grid-template-columns:1fr}}
+
+
+/* Guest creation CTA: retain the shared primary palette and Alpine action. */
+body.theme-app .luna-overview-shell .solo-workspace-overview .solo-guest-panel > .overview-panel-head > button.btn-primary{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;flex:0 0 auto;height:38px!important;min-height:38px!important;box-sizing:border-box;padding:0 12px!important;border-radius:8px!important;font-size:12px!important;font-weight:500!important;line-height:1.4!important;white-space:nowrap;box-shadow:none!important;background-image:none!important}
+body.theme-app[data-bo-icon-style="line"] .luna-overview-shell .solo-workspace-overview .solo-guest-panel > .overview-panel-head > button.btn-primary > :is(svg,i){width:16px!important;height:16px!important;flex:0 0 16px!important;color:inherit!important;stroke:currentColor!important;stroke-width:1.6!important;fill:none!important}
+body.theme-app .luna-overview-shell .solo-workspace-overview .solo-guest-panel > .overview-panel-head > button.btn-primary:focus-visible{outline:2px solid #986f68;outline-offset:2px}
