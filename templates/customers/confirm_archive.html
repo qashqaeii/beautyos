@@ -1,11 +1,23 @@
 {% extends "layouts/app_shell.html" %}
 {% block content %}
-<div class="mx-auto max-w-md card text-center">
-  <p>آرشیو مشتری <strong>{{ customer.full_name }}</strong>؟</p>
-  <form method="post" class="mt-4 flex gap-2 justify-center">
+<style>
+body.theme-app .customer-archive-confirm{width:min(100%,440px);margin:24px auto;padding:16px;background:#fff;border:1px solid #eae5e1;border-radius:12px;text-align:center;box-sizing:border-box;color:#403a37}
+.customer-archive-confirm h2{font-size:14px;font-weight:600;margin:8px 0}
+.customer-archive-confirm p{font-size:12px;color:#756b66;line-height:1.7}
+.customer-archive-confirm form{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:16px}
+.customer-archive-confirm :is(.btn-primary,.btn-secondary){min-height:38px!important;border-radius:8px!important;font-size:12px!important;font-weight:500!important;box-shadow:none!important;background-image:none!important}
+.customer-archive-confirm .btn-primary{background:#986f68!important;color:#fff!important}
+.customer-archive-confirm .btn-secondary{background:#fff!important;border:1px solid #eae5e1!important;color:#756b66!important}
+.customer-archive-confirm svg.lucide{width:18px!important;height:18px!important;stroke-width:1.6!important;color:#756b66!important;fill:none!important}
+</style>
+<section class="customer-archive-confirm" data-bo-icon-style="line" aria-labelledby="customer-archive-title">
+  <i data-lucide="archive" aria-hidden="true"></i>
+  <h2 id="customer-archive-title">آرشیو مشتری</h2>
+  <p>آیا از آرشیو مشتری <strong>{{ customer.full_name }}</strong> مطمئن هستید؟</p>
+  <form method="post">
     {% csrf_token %}
     <button type="submit" class="btn-primary">تأیید آرشیو</button>
     <a href="{% url 'customers:detail' pk=customer.pk %}" class="btn-secondary">انصراف</a>
   </form>
-</div>
+</section>
 {% endblock %}
