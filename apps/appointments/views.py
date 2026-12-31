@@ -52,6 +52,20 @@ from apps.salons.permissions_policy import (
 )
 
 
+def _calendar_staff_ids(request):
+    ids = set()
+    for value in request.GET.getlist("staff"):
+        try:
+            sid = int(value)
+            if 0 < sid <= 9223372036854775807:
+                ids.add(sid)
+        except (TypeError, ValueError):
+            continue
+    return list(StaffProfile.scoped(request.salon).filter(
+        pk__in=ids, is_deleted=False
+    ).order_by("pk").values_list("pk", flat=True))
+
+
 def _appointment_qs(request):
     qs = Appointment.scoped(request.salon).select_related("customer", "staff", "service")
     if request.membership.role == SalonMembership.Role.SPECIALIST:
@@ -60,15 +74,10 @@ def _appointment_qs(request):
             qs = qs.filter(staff=profile)
         else:
             qs = qs.none()
-    staff_id = request.GET.get("staff")
     status = request.GET.get("status")
-    if staff_id:
-        try:
-            sid = int(staff_id)
-            if StaffProfile.scoped(request.salon).filter(pk=sid, is_deleted=False).exists():
-                qs = qs.filter(staff_id=sid)
-        except (TypeError, ValueError):
-            pass
+    staff_ids = _calendar_staff_ids(request)
+    if staff_ids:
+        qs = qs.filter(staff_id__in=staff_ids)
     if status:
         qs = qs.filter(status=status)
     return qs
@@ -142,17 +151,9 @@ def calendar_day(request):
             return f"&day={selected_day.isoformat()}"
         return ""
 
-    filter_staff_id = None
-    staff_param = request.GET.get("staff")
-    if staff_param:
-        try:
-            sid = int(staff_param)
-            if StaffProfile.scoped(request.salon).filter(pk=sid, is_deleted=False).exists():
-                filter_staff_id = sid
-        except (TypeError, ValueError):
-            filter_staff_id = None
-
-    staff_suffix = f"&staff={filter_staff_id}" if filter_staff_id else ""
+    filter_staff_ids = _calendar_staff_ids(request)
+    filter_staff_id = filter_staff_ids[0] if len(filter_staff_ids) == 1 else None
+    staff_suffix = "".join(f"&staff={sid}" for sid in filter_staff_ids)
 
     calendar_staff_qs = StaffProfile.scoped(request.salon).filter(
         is_deleted=False,
@@ -180,7 +181,7 @@ def calendar_day(request):
     selected_staff_color = resolve_staff_calendar_color(selected_staff) if selected_staff else None
 
     show_staff_filter = membership.role != SalonMembership.Role.SPECIALIST and len(calendar_staff) > 0
-    staff_filter_label = selected_staff.full_display_name if selected_staff else "همه متخصصان"
+    staff_filter_label = selected_staff.full_display_name if selected_staff else (f"{len(filter_staff_ids)} متخصص" if filter_staff_ids else "همه متخصصان")
 
     _STAFF_Q_UNSET = object()
 
@@ -195,11 +196,9 @@ def calendar_day(request):
         if d:
             parts.append(f"day={d.isoformat()}")
         if staff_id is _STAFF_Q_UNSET:
-            sid = filter_staff_id
-        else:
-            sid = staff_id
-        if sid:
-            parts.append(f"staff={sid}")
+            parts.extend(f"staff={sid}" for sid in filter_staff_ids)
+        elif staff_id:
+            parts.append(f"staff={staff_id}")
         return "&".join(parts)
 
     can_book = has_permission(membership, P_APPOINTMENT_CREATE)
@@ -214,7 +213,7 @@ def calendar_day(request):
     )
 
     from apps.staff.guest_calendar import guest_calendar_context
-    guest_ctx = guest_calendar_context(request, month_start, month_end, selected_day, filter_staff_id)
+    guest_ctx = guest_calendar_context(request, month_start, month_end, selected_day, filter_staff_ids or None)
     for cell in calendar_month["cells"]:
         if not cell["pad"]:
             cell["count"] = day_counts[cell["gregorian"]]
@@ -249,9 +248,10 @@ def calendar_day(request):
         "calendar_staff_colors": colors_by_staff,
         "selected_staff": selected_staff,
         "selected_staff_id": filter_staff_id,
+        "selected_staff_ids": filter_staff_ids,
         "show_staff_filter": show_staff_filter,
         "staff_filter_label": staff_filter_label,
-        "show_staff_legend": show_staff_filter and not filter_staff_id and len(calendar_staff) > 1,
+        "show_staff_legend": False,
         "staff_filter_all_query": calendar_query(staff_id=None),
         "staff_filter_queries": {s.pk: calendar_query(staff_id=s.pk) for s in calendar_staff},
     }
