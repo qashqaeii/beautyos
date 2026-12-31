@@ -26,14 +26,12 @@
     {% else %}<div class="overview-empty overview-analytics-empty"><i data-lucide="wallet" aria-hidden="true"></i><p>در این بازه دریافتی ثبت نشده است.</p></div>{% endif %}
   </section>
   {% endif %}
-  <section class="overview-panel overview-status{% if not analytics.status_total %} overview-status--empty{% endif %}" aria-labelledby="overview-status-title">
+  <section class="overview-panel overview-status" aria-labelledby="overview-status-title">
     <div class="overview-panel-head"><div><h2 id="overview-status-title"><i data-lucide="calendar-check" aria-hidden="true"></i>وضعیت نوبت‌ها</h2><p>همه نوبت‌ها، شامل لغوشده</p></div></div>
-    {% if analytics.status_total %}
     <div class="overview-status-body">
-      <div class="overview-donut" style="--status-stops:{{ analytics.status_gradient }}" role="img" aria-label="کل نوبت‌ها: {{ analytics.status_total|fa_num }}"><div><strong>{{ analytics.status_total|fa_num }}</strong><span>کل نوبت‌ها</span></div></div>
+      <div class="overview-donut" style="--status-stops:{% if analytics.status_total %}{{ analytics.status_gradient }}{% else %}#eae5e1 0% 100%{% endif %}" role="img" aria-label="کل نوبت‌ها: {{ analytics.status_total|fa_num }}"><div><strong>{{ analytics.status_total|fa_num }}</strong><span>کل نوبت‌ها</span></div></div>
       <ul class="overview-status-legend">{% for item in analytics.statuses %}<li><span class="overview-dot" style="--dot:{{ item.color }}"></span><span>{{ item.label }}</span><strong>{{ item.count|fa_num }}</strong></li>{% endfor %}</ul>
     </div>
-    {% else %}<div class="overview-empty overview-analytics-empty"><i data-lucide="calendar-check" aria-hidden="true"></i><p>در روز انتخابی نوبتی ثبت نشده است.</p></div>{% endif %}
   </section>
   {% if analytics.staff_visible %}
   <section class="overview-panel overview-staff" aria-labelledby="overview-staff-title">
