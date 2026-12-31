@@ -460,3 +460,16 @@ body > .guest-hub-modal-root[data-bo-icon-style='line'] .guest-hub-field textare
 body > .guest-hub-modal-root[data-bo-icon-style='line'] .guest-hub-modal-footer button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px!important;border-radius:8px!important;font-size:12px!important;font-weight:500!important;box-shadow:none!important;background-image:none!important}
 body > .guest-hub-modal-root[data-bo-icon-style='line'] .guest-hub-modal-footer button svg{width:16px!important;height:16px!important;color:inherit!important}
 @media(max-width:600px){body > .guest-hub-modal-root[data-bo-icon-style='line'] .guest-hub-modal-body{grid-template-columns:1fr!important;padding:12px!important}body > .guest-hub-modal-root[data-bo-icon-style='line'] .guest-hub-services-field .luna-service-choices{grid-template-columns:1fr!important}}
+
+/* Shared guest form finishing: white surfaces and scroll-safe centered dialogs. */
+body > .guest-hub-modal-root[data-bo-icon-style='line']{align-items:center!important;justify-content:center!important;box-sizing:border-box}
+body > .guest-hub-modal-root[data-bo-icon-style='line'] > .guest-hub-modal{margin:auto!important;max-width:100%!important;box-shadow:0 12px 36px #403a3720!important}
+body > .guest-hub-modal-root[data-bo-icon-style='line'] .guest-hub-modal-body{overscroll-behavior:contain;align-content:start}
+body > .guest-hub-modal-root[data-bo-icon-style='line'] .guest-hub-field :is(input,select,textarea,button):focus-visible{outline:2px solid #986f68;outline-offset:1px}
+body > .guest-hub-modal-root[data-bo-icon-style='line'] .inventory-create-modal__close{width:32px!important;height:32px!important;border-radius:8px!important;background:#fff!important;border:1px solid #eae5e1!important;box-shadow:none!important}
+body > .guest-hub-modal-root[data-bo-icon-style='line'] .guest-hub-field .jalali-date__calendar-btn{color:#756b66!important;background:transparent!important;box-shadow:none!important}
+body > .guest-hub-modal-root[data-bo-icon-style='line'] .guest-time-popover{position:absolute;bottom:calc(100% + 6px);inset-inline:0;z-index:1220;background:#fff;border:1px solid #eae5e1;border-radius:8px;padding:10px;box-shadow:0 6px 18px #403a371a;display:grid;gap:8px;font-size:12px;color:#403a37}
+body > .guest-hub-modal-root[data-bo-icon-style='line'] .guest-time-popover button{min-height:34px;border-radius:8px;font-size:12px;flex:1;box-shadow:none!important}
+body > .guest-hub-modal-root[data-bo-icon-style='line'] .guest-hub-services-field .luna-service-choices label{background:#fff!important;border-color:#eae5e1!important;border-radius:8px!important;box-shadow:none!important}
+body > .guest-hub-modal-root[data-bo-icon-style='line'] .guest-hub-services-field .luna-service-choices label:has(input:checked){background:#eedfda!important}
+@media(max-width:600px){body > .guest-hub-modal-root[data-bo-icon-style='line'] .guest-hub-modal-footer{padding:10px 12px!important;gap:8px!important}}
