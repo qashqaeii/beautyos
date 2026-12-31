@@ -512,3 +512,7 @@ body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .appt-month
 
 /* Inherit the shared peach workspace canvas; keep navigation paper white. */
 body.theme-app .maison-app.editorial-calendar-shell .maison-sidebar{--color-sidebar:#fff;background:#fff!important;background-image:none!important}
+
+/* Override the premium executive sidebar's ivory surface, including collapsed state. */
+body.theme-app .maison-app.editorial-calendar-shell > .executive-sidebar.maison-sidebar.maison-sidebar--premium,
+body.theme-app .maison-app.editorial-calendar-shell > .maison-sidebar.maison-sidebar--premium{--color-sidebar:#fff;background:#fff!important;background-image:none!important;border-color:#eae5e1!important;box-shadow:none!important}
