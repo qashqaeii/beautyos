@@ -1,5 +1,5 @@
 {% extends "layouts/app_shell.html" %}
-{% load humanize static %}
+{% load humanize static format_tags %}
 {% block title %}مشتریان{% endblock %}
 {% block workspace_header %}{% endblock %}
 {% block page_title %}{% endblock %}
@@ -28,6 +28,40 @@
 
 {% block content %}
 <style>
+/* Neutral customer directory: compact cards, table and typography. */
+body.theme-app .maison-app .customers-neutral-minimal{gap:12px!important;background:transparent!important;min-height:0!important;height:auto!important;align-content:start!important}
+body.theme-app .maison-app .customers-neutral-minimal .customers-list-page__workspace{display:grid!important;gap:12px!important;align-content:start!important;min-height:0!important;height:auto!important;padding:16px!important;background:#fff!important;border:1px solid #eae5e1!important;border-radius:10px!important;box-shadow:none!important}
+body.theme-app .maison-app .customers-neutral-minimal .customers-list-page__workspace:has(.customers-compact-empty){background:transparent!important;border:0!important;padding:0!important}
+body.theme-app .maison-app .customers-neutral-minimal .customers-list-page__title{font-size:18px!important;font-weight:600!important;line-height:1.5!important}
+body.theme-app .maison-app .customers-neutral-minimal .editorial-directory-copy p{font-size:11px!important;font-weight:400!important;line-height:1.6!important}
+body.theme-app .maison-app .customers-neutral-minimal .customers-list-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))!important;gap:10px!important;align-items:stretch!important;padding:0!important}
+body.theme-app .maison-app .customers-neutral-minimal .customers-list-card{position:relative;display:flex!important;flex-direction:column!important;gap:8px!important;min-height:0!important;height:auto!important;padding:12px!important;border:1px solid #eae5e1!important;border-radius:10px!important;background:#fff!important;box-shadow:none!important;min-width:0}
+body.theme-app .maison-app .customers-neutral-minimal .customers-list-card::before,body.theme-app .maison-app .customers-neutral-minimal .customers-list-card::after{content:none!important;display:none!important}
+body.theme-app .maison-app .customers-neutral-minimal .customers-list-card__identity{display:flex!important;align-items:center!important;gap:8px!important;padding:0!important}
+body.theme-app .maison-app .customers-neutral-minimal .customers-list-card__avatar{width:36px!important;height:36px!important;min-width:36px!important;border-radius:50%!important;object-fit:cover;background:#f6f2ef!important;color:#756b66!important}
+body.theme-app .maison-app .customers-neutral-minimal .customers-list-card__copy{min-width:0}
+body.theme-app .maison-app .customers-neutral-minimal :is(.customers-list-card__name,.customers-list-table__name-text){font-size:13px!important;font-weight:600!important;color:#403a37!important;overflow-wrap:anywhere}
+body.theme-app .maison-app .customers-neutral-minimal :is(.customers-list-card__phone,.customer-last-visit){font-size:12px!important;font-weight:400!important;color:#756b66!important}
+body.theme-app .maison-app .customers-neutral-minimal .customer-last-visit{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+body.theme-app .maison-app .customers-neutral-minimal .customer-status{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;color:#756b66}
+body.theme-app .maison-app .customers-neutral-minimal .customer-status::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0}
+body.theme-app .maison-app .customers-neutral-minimal .customer-status[data-status="active"]{color:#47785a}
+body.theme-app .maison-app .customers-neutral-minimal .customers-list-card__stats{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin:0!important;padding:8px 0 0!important;border-top:1px solid #eee9e6!important;background:transparent!important}
+body.theme-app .maison-app .customers-neutral-minimal .customers-list-card__stats--solo{grid-template-columns:1fr!important}
+body.theme-app .maison-app .customers-neutral-minimal .customers-list-card__stat{background:transparent!important;border:0!important;padding:0!important;min-width:0}
+body.theme-app .maison-app .customers-neutral-minimal .customers-list-card__stat dt{font-size:11px!important;font-weight:400!important;color:#756b66!important;display:flex;align-items:center;gap:4px}
+body.theme-app .maison-app .customers-neutral-minimal .customers-list-card__stat dd{font-size:13px!important;font-weight:600!important;margin:3px 0 0!important;overflow-wrap:anywhere}
+body.theme-app .maison-app .customers-neutral-minimal .customers-list-card__unit{font-size:10px!important;font-weight:400!important}
+body.theme-app .maison-app .customers-neutral-minimal .customers-list-card__cta{background:transparent!important;box-shadow:none!important;border:0!important;width:24px!important;height:24px!important}
+body.theme-app .maison-app .customers-neutral-minimal .customers-list-table-wrap{overflow-x:auto!important;border:1px solid #eae5e1!important;border-radius:8px!important;padding:0!important}
+body.theme-app .maison-app .customers-neutral-minimal .customers-list-table{width:100%;border-collapse:collapse!important;border-spacing:0!important}
+body.theme-app .maison-app .customers-neutral-minimal .customers-list-table :is(th,td){padding:9px 12px!important;border:0!important;border-bottom:1px solid #eee9e6!important;vertical-align:middle;font-size:12px!important;font-weight:400!important;line-height:1.6!important}
+body.theme-app .maison-app .customers-neutral-minimal .customers-list-table th{font-size:11px!important;font-weight:500!important;color:#756b66!important;white-space:nowrap}
+body.theme-app .maison-app .customers-neutral-minimal .customers-list-table tbody tr:last-child td{border-bottom:0!important}
+body.theme-app .maison-app .customers-neutral-minimal .customers-list-table__profile-link{display:inline-flex!important;align-items:center!important;gap:4px!important;font-size:12px!important;font-weight:500!important;color:#756b66!important;background:transparent!important;box-shadow:none!important}
+body.theme-app .maison-app .customers-neutral-minimal .customers-list-page__summary{font-size:12px!important;font-weight:500!important}
+@media(max-width:640px){body.theme-app .maison-app .customers-neutral-minimal .customers-list-page__workspace{padding:12px!important;gap:10px!important}body.theme-app .maison-app .customers-neutral-minimal .customers-list-page__workspace:has(.customers-compact-empty){padding:0!important}body.theme-app .maison-app .customers-neutral-minimal .customers-list-table :is(th,td){padding:8px 10px!important}}
+
 /* One compact white empty surface; no nested card or duplicate creation CTA. */
 body.theme-app .maison-app .customers-neutral-minimal .customers-list-page__results:has(> .customers-compact-empty){min-height:0!important;height:auto!important;max-height:none!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
 body.theme-app .maison-app .customers-neutral-minimal .customers-list-page__results > .customers-compact-empty{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:6px!important;width:100%!important;min-height:0!important;height:auto!important;max-height:none!important;box-sizing:border-box;padding:20px 16px!important;margin:0!important;background:#fff!important;background-image:none!important;border:1px solid #eae5e1!important;border-radius:10px!important;box-shadow:none!important;text-align:center;opacity:1!important;visibility:visible!important;animation:none!important}
@@ -291,7 +325,7 @@ body.theme-app .maison-app .customers-neutral-minimal > header.customers-list-pa
               <tr>
                 <th scope="col">نام مشتری</th>
                 <th scope="col" class="customers-list-table__hide-sm">شماره موبایل</th>
-                <th scope="col">مراجعات</th>
+                <th scope="col">وضعیت</th><th scope="col">آخرین مراجعه</th><th scope="col">مراجعات</th>
                 {% if 'payment.view' in membership_permissions %}<th scope="col" class="customers-list-table__spent">مجموع خرید</th>{% endif %}
                 <th scope="col" class="customers-list-table__action-head">عملیات</th>
               </tr>
@@ -306,7 +340,7 @@ body.theme-app .maison-app .customers-neutral-minimal > header.customers-list-pa
                   </div>
                 </td>
                 <td class="customers-list-table__phone customers-list-table__hide-sm" data-label="شماره موبایل"><bdi class="customers-list-table__phone-value" dir="ltr">{{ c.phone }}</bdi></td>
-                <td class="customers-list-table__visits" data-label="مراجعات">
+                <td data-label="وضعیت"><span class="customer-status" data-status="{{ c.status }}">{{ c.get_status_display }}</span></td><td data-label="آخرین مراجعه">{% if c.last_visit_at %}{{ c.last_visit_at|fa_jalali }}{% else %}—{% endif %}</td><td class="customers-list-table__visits" data-label="مراجعات">
                   <span class="customers-list-table__visits-num">{{ c.total_visits|fa_num }}</span>
                 </td>
                 {% if 'payment.view' in membership_permissions %}<td class="customers-list-table__spent" data-label="مجموع خرید"><bdi>{{ c.total_spent_toman|default:0|fa_money }}</bdi> <span class="customers-list-table__spent-unit">تومان</span></td>{% endif %}
@@ -327,7 +361,7 @@ body.theme-app .maison-app .customers-neutral-minimal > header.customers-list-pa
           <a href="{% url 'customers:detail' pk=c.pk %}" class="customers-list-card{% if c.is_vip %} customers-list-card--vip{% endif %}" style="--customer-index:{{ forloop.counter0 }};background:#fff !important;background-image:none !important">
             <div class="customers-list-card__identity">
               {% if c.avatar %}
-              <img src="{{ c.avatar.url }}" alt="" class="customers-list-card__avatar" width="48" height="48" loading="lazy" />
+              <img src="{{ c.avatar.url }}" alt="" class="customers-list-card__avatar" width="36" height="36" loading="lazy" />
               {% else %}
               <span class="customers-list-card__avatar customers-list-card__avatar--placeholder" aria-hidden="true">{{ c.full_name|slice:":1" }}</span>
               {% endif %}
@@ -336,10 +370,10 @@ body.theme-app .maison-app .customers-neutral-minimal > header.customers-list-pa
                   <span class="customers-list-card__name">{{ c.full_name }}</span>
                   {% if c.is_vip %}<span class="customers-list-card__vip">VIP</span>{% endif %}
                 </span>
-                <span class="customers-list-card__phone"><bdi dir="ltr">{{ c.phone }}</bdi></span>
+                <span class="customers-list-card__phone"><bdi dir="ltr">{{ c.phone }}</bdi></span><span class="customer-status" data-status="{{ c.status }}">{{ c.get_status_display }}</span>
               </div>
             </div>
-            <dl class="customers-list-card__stats{% if 'payment.view' not in membership_permissions %} customers-list-card__stats--solo{% endif %}">
+            <div class="customer-last-visit"><i data-lucide="calendar-clock" aria-hidden="true"></i>آخرین مراجعه: {% if c.last_visit_at %}{{ c.last_visit_at|fa_jalali }}{% else %}ثبت نشده{% endif %}</div><dl class="customers-list-card__stats{% if 'payment.view' not in membership_permissions %} customers-list-card__stats--solo{% endif %}">
               <div class="customers-list-card__stat">
                 <dt><i data-lucide="calendar" aria-hidden="true"></i>مراجعات</dt>
                 <dd>{{ c.total_visits|fa_num }}</dd>
