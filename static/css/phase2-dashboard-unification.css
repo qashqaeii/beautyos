@@ -522,3 +522,24 @@ body.theme-app .luna-overview-shell .solo-workspace-overview .overview-range a{m
 @media(max-width:849px){body.theme-app .luna-overview-shell .solo-workspace-overview .overview-analytics-grid{grid-template-columns:minmax(0,1fr)!important}body.theme-app .luna-overview-shell .solo-workspace-overview .overview-analytics-grid > .overview-panel{grid-column:1/-1!important;grid-row:auto!important}}
 @media(max-width:640px){body.theme-app .luna-overview-shell .solo-workspace-overview .overview-analytics-grid > .overview-panel:not(.overview-customers),body.theme-app .luna-overview-shell .solo-workspace-overview > .overview-panel:not(.solo-guest-panel){padding:12px!important}body.theme-app .luna-overview-shell .solo-workspace-overview .dashboard-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}body.theme-app .luna-overview-shell .solo-workspace-overview .dashboard-stat-grid .overview-neutral-stat > .overview-neutral-stat__surface{min-height:64px!important;padding:8px!important}}
 @media(max-width:360px){body.theme-app .luna-overview-shell .solo-workspace-overview .dashboard-stat-grid{grid-template-columns:minmax(0,1fr)!important}}
+
+
+/* Explicit numeric targets outrank legacy card typography; preserve financial units. */
+body.theme-app .luna-overview-shell .dashboard-overview.solo-workspace-overview .dashboard-stat-grid .overview-neutral-stat .overview-stat-copy > .dashboard-stat-mini__value,
+body.theme-app .luna-overview-shell .dashboard-overview.solo-workspace-overview .dashboard-stat-grid .overview-neutral-stat .overview-stat-copy > .dashboard-stat-mini__value > .dashboard-stat-mini__digits,
+body.theme-app .luna-overview-shell .dashboard-overview.solo-workspace-overview .overview-customers .overview-customer-grid > div > strong,
+body.theme-app .luna-overview-shell .dashboard-overview.solo-workspace-overview .solo-guest-panel .solo-guest-metrics > div > strong,
+body.theme-app .luna-overview-shell .dashboard-overview.solo-workspace-overview .overview-revenue .overview-revenue-total > strong,
+body.theme-app .luna-overview-shell .dashboard-overview.solo-workspace-overview .overview-status .overview-donut > div > strong {
+ font-size:22px!important;font-weight:600!important;line-height:1.25!important;
+ font-variant-numeric:tabular-nums!important;color:#403a37!important;
+}
+body.theme-app .luna-overview-shell .dashboard-overview.solo-workspace-overview .dashboard-stat-grid .overview-neutral-stat .overview-stat-copy > .dashboard-stat-mini__value > .dashboard-stat-mini__unit{font-size:11px!important;font-weight:400!important;line-height:1.5!important}
+@media(max-width:640px){
+ body.theme-app .luna-overview-shell .dashboard-overview.solo-workspace-overview .dashboard-stat-grid .overview-neutral-stat .overview-stat-copy > .dashboard-stat-mini__value,
+ body.theme-app .luna-overview-shell .dashboard-overview.solo-workspace-overview .dashboard-stat-grid .overview-neutral-stat .overview-stat-copy > .dashboard-stat-mini__value > .dashboard-stat-mini__digits,
+ body.theme-app .luna-overview-shell .dashboard-overview.solo-workspace-overview .overview-customers .overview-customer-grid > div > strong,
+ body.theme-app .luna-overview-shell .dashboard-overview.solo-workspace-overview .solo-guest-panel .solo-guest-metrics > div > strong,
+ body.theme-app .luna-overview-shell .dashboard-overview.solo-workspace-overview .overview-revenue .overview-revenue-total > strong,
+ body.theme-app .luna-overview-shell .dashboard-overview.solo-workspace-overview .overview-status .overview-donut > div > strong{font-size:20px!important}
+}
