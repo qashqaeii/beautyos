@@ -357,3 +357,31 @@ body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .appt-month
 @media(max-width:640px){
  body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .appt-month-card__weekday{font-size:11px!important}
 }
+
+
+/* Neutral Minimal: continuous calendar matrix, shared hairline separators. */
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .cs-petal-calendar{
+ background:#fff!important;border:1px solid #eae5e1!important;border-radius:10px!important;box-shadow:none!important;
+}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .cs-petal-calendar .appt-month-card__weekdays{margin-bottom:0!important;gap:0!important}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .cs-petal-calendar .appt-month-card__grid{
+ display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;
+ grid-auto-rows:minmax(48px,auto)!important;gap:0!important;background:#fff!important;
+ border:0!important;border-inline-start:1px solid #f0ece9!important;border-radius:0!important;
+}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .cs-petal-calendar :is(.appt-month-card__day,.appt-month-card__pad){
+ box-sizing:border-box!important;min-width:0!important;min-height:48px!important;
+ border:0!important;border-inline-end:1px solid #f0ece9!important;border-bottom:1px solid #f0ece9!important;
+ border-radius:0!important;background:#fff!important;box-shadow:none!important;color:#51443f!important;
+}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .cs-petal-calendar .appt-month-card__day{padding:5px 2px!important;gap:3px!important}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .cs-petal-calendar .appt-month-card__pad{background:#fafafa!important}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .cs-petal-calendar .appt-month-card__day:hover:not(.appt-month-card__day--selected){background:#faf8f6!important}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .cs-petal-calendar .appt-month-card__day--selected{background:#eedfda!important;color:#51443f!important}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .cs-petal-calendar .appt-month-card__day:focus-visible{outline:2px solid #986568!important;outline-offset:-2px;z-index:1}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .cs-petal-calendar .appt-month-card__day-num{font-size:13px!important;font-weight:500!important;color:inherit!important}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .cs-petal-calendar .cs-day-count{background:none!important;border-radius:0!important;padding:0!important;color:#756b66!important;font-size:10px!important;font-weight:400!important}
+@media(max-width:520px){
+ body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .cs-petal-calendar .appt-month-card__grid{grid-auto-rows:minmax(44px,auto)!important}
+ body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .cs-petal-calendar :is(.appt-month-card__day,.appt-month-card__pad){min-height:44px!important}
+}
