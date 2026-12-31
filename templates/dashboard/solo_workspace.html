@@ -37,10 +37,14 @@
 
 {% if solo_insights_summary %}
 {% with insight=solo_insights_summary %}
-<section class="overview-panel" aria-labelledby="solo-growth-heading">
+<section class="overview-panel solo-growth-panel" aria-labelledby="solo-growth-heading">
   <div class="overview-panel-head"><div><h2 id="solo-growth-heading"><i data-lucide="sparkles" aria-hidden="true"></i>پیشنهادهای بهبود کسب‌وکار</h2><p>بر اساس اطلاعات ثبت‌شده سالن</p></div></div>
   {% for action in insight.advice.actions|slice:":2" %}
-  <div class="flex flex-wrap items-center justify-between gap-3 py-3 border-b"><div><strong>{{ action.title }}</strong><p class="text-sm text-ink-secondary">{{ action.description }}</p></div><a href="{{ action.url }}" class="btn-secondary">بررسی</a></div>
+  <div class="solo-growth-action">
+    <i data-lucide="list-checks" aria-hidden="true"></i>
+    <div class="solo-growth-copy"><strong>{{ action.title }}</strong><p>{{ action.description }}</p></div>
+    <a href="{{ action.url }}" class="btn-secondary solo-growth-review" aria-label="بررسی: {{ action.title }}">بررسی<i data-lucide="arrow-left" aria-hidden="true"></i></a>
+  </div>
   {% empty %}<p class="text-sm text-ink-secondary">در حال حاضر پیشنهاد ویژه‌ای وجود ندارد.</p>{% endfor %}
   <details class="mt-3"><summary>جزئیات عملکرد کسب‌وکار</summary>
     <p class="text-sm text-ink-secondary">{{ insight.first|fa_jalali }} تا {{ insight.last|fa_jalali }}</p>
