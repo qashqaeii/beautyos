@@ -301,6 +301,15 @@ body.theme-app .maison-app .services-directory .service-directory-filters :is(.m
 {% endblock %}
 {% block content %}
 <style>
+/* Service directory, teleported dialogs and sidebar: monochrome line icons. */
+body.theme-app[data-bo-icon-style="line"] :is(.services-directory,.service-neutral-icons,.maison-sidebar) :is(svg.lucide,svg[data-lucide],svg.service-line-icon,svg.service-kpi-icon){width:18px!important;height:18px!important;min-width:0!important;min-height:0!important;flex-shrink:0;color:#756b66!important;stroke:currentColor!important;stroke-width:1.6!important;fill:none!important;background:none!important;background-image:none!important;filter:none!important;box-shadow:none!important}
+body.theme-app[data-bo-icon-style="line"] :is(.services-directory,.service-neutral-icons) :is(button,a,label) svg{width:16px!important;height:16px!important;stroke-width:1.6!important;fill:none!important;filter:none!important}
+body.theme-app[data-bo-icon-style="line"] :is(.services-directory,.service-neutral-icons) .btn-primary svg{color:inherit!important}
+body.theme-app[data-bo-icon-style="line"] .services-directory .members-empty > :is(svg,i){display:block!important;width:18px!important;height:18px!important;color:#756b66!important;stroke:currentColor!important;stroke-width:1.6!important;fill:none!important;background:none!important;filter:none!important;box-shadow:none!important}
+body.theme-app[data-bo-icon-style="line"] .service-neutral-icons .luna-modal-emblem{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:24px!important;height:24px!important;min-width:24px!important;background:none!important;background-image:none!important;border:0!important;box-shadow:none!important}
+body.theme-app[data-bo-icon-style="line"] .service-neutral-icons .luna-modal-emblem::before,body.theme-app[data-bo-icon-style="line"] .service-neutral-icons .luna-modal-emblem::after{content:none!important;display:none!important}
+body.theme-app[data-bo-icon-style="line"] .services-directory > section.members-kpis .service-kpi-label > svg{width:16px!important;height:16px!important}
+
 /* Neutral header actions, scoped to services. */
 body.theme-app .maison-app .services-directory > header.members-hero.service-directory-hero > .service-header-actions{display:flex!important;align-items:center!important;gap:8px!important;flex-wrap:wrap!important}
 body.theme-app .maison-app .services-directory > header.members-hero.service-directory-hero > .service-header-actions > :is(a,button){display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;height:38px!important;min-height:38px!important;box-sizing:border-box;padding:0 12px!important;border-radius:8px!important;font-size:12px!important;font-weight:500!important;line-height:1.5!important;white-space:nowrap;background-image:none!important;box-shadow:none!important;text-shadow:none!important}
@@ -426,7 +435,7 @@ body.theme-app .maison-app .services-directory > header.members-hero.service-dir
 {% include "services/partials/directory_results.html" %}
 </div></section>
   <template x-teleport="body">
-  <div class="inventory-create-modal-root luna-modal-root" x-show="categoryOpen" x-cloak>
+  <div class="inventory-create-modal-root luna-modal-root service-neutral-icons" data-bo-icon-style="line" x-show="categoryOpen" x-cloak>
     <button class="inventory-create-modal__backdrop" type="button" aria-label="بستن" @click="categoryOpen=false"></button>
     <div class="inventory-create-modal luna-modal luna-modal--service service-category-dialog" role="dialog" aria-modal="true" aria-labelledby="category-title" dir="rtl">
       <header class="inventory-create-modal__head"><h2 id="category-title"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7l10-5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></svg> مدیریت دسته‌بندی‌ها</h2><button type="button" class="category-icon-button" @click="categoryOpen=false" aria-label="بستن"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button></header>
