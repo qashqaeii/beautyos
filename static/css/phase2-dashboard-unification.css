@@ -606,3 +606,23 @@ body.theme-app .luna-overview-shell .dashboard-overview.solo-workspace-overview 
 .luna-overview-shell .dashboard-overview .overview-chart-details[open] > summary{border-bottom:1px solid #eae5e1;margin-bottom:10px}
 .luna-overview-shell .dashboard-overview .overview-chart-details > summary:focus-visible{outline:2px solid #986f68;outline-offset:2px;border-radius:4px}
 @media(prefers-reduced-motion:reduce){.luna-overview-shell .dashboard-overview .overview-chart-details > summary > :is(svg,i){transition:none}}
+
+
+/* Final dashboard hierarchy: content-sized rows, visible KPIs, compact secondary sections. */
+body.theme-app .luna-overview-shell .dashboard-overview.solo-workspace-overview{grid-auto-rows:auto!important;align-content:start!important;row-gap:10px!important}
+body.theme-app .luna-overview-shell .dashboard-overview.solo-workspace-overview > .overview-kpis{height:auto!important;min-height:0!important;align-self:start!important}
+body.theme-app .luna-overview-shell .dashboard-overview.solo-workspace-overview .overview-kpis > .dashboard-stat-grid{height:auto!important;min-height:0!important;grid-auto-rows:auto!important;align-content:start!important}
+body.theme-app .luna-overview-shell .dashboard-overview.solo-workspace-overview .overview-kpis .dashboard-stat-grid > .dashboard-stat-enter{opacity:1!important;visibility:visible!important;transform:none!important;animation:none!important}
+body.theme-app .luna-overview-shell .dashboard-overview.solo-workspace-overview .overview-kpis .overview-neutral-stat__surface{opacity:1!important;visibility:visible!important}
+body.theme-app .luna-overview-shell .dashboard-overview.solo-workspace-overview .overview-kpis .dashboard-stat-mini__stack{height:auto!important;min-height:0!important}
+body.theme-app .luna-overview-shell .dashboard-overview.solo-workspace-overview .overview-kpis .overview-section-heading{margin-bottom:6px!important}
+body.theme-app .luna-overview-shell .dashboard-overview.solo-workspace-overview .overview-status-body{margin-top:6px!important;gap:8px!important}
+body.theme-app .luna-overview-shell .dashboard-overview.solo-workspace-overview .overview-status-legend{margin-block:0!important}
+body.theme-app .luna-overview-shell .dashboard-overview.solo-workspace-overview .solo-guest-panel .solo-guest-empty-state{min-height:0!important;padding:8px 12px!important}
+body.theme-app .luna-overview-shell .dashboard-overview.solo-workspace-overview .solo-growth-panel{align-self:start!important}
+body.theme-app .luna-overview-shell .dashboard-overview.solo-workspace-overview .solo-growth-panel .solo-growth-action{min-height:56px!important}
+@media(max-width:640px){
+ body.theme-app .luna-overview-shell .dashboard-overview.solo-workspace-overview{row-gap:8px!important}
+ body.theme-app .luna-overview-shell .dashboard-overview.solo-workspace-overview .overview-status-body{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)!important}
+}
+@media(max-width:359px){body.theme-app .luna-overview-shell .dashboard-overview.solo-workspace-overview .overview-status-body{grid-template-columns:minmax(0,1fr)!important}}
