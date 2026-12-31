@@ -343,3 +343,17 @@ body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .editorial-
  display:block;width:24px;height:24px;flex:none;color:#756b66;stroke:currentColor;stroke-width:1.6;fill:none;
 }
 body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .cs-empty-book{background:#986568!important}
+
+
+/* Neutral Minimal weekday headings, without the legacy pink pill. */
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .appt-month-card__weekdays{
+ background:#fafafa!important;background-image:none!important;border:0!important;
+ border-bottom:1px solid #f0ece9!important;border-radius:0!important;box-shadow:none!important;
+}
+body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .appt-month-card__weekday{
+ background:transparent!important;color:#756b66!important;font-size:12px!important;
+ font-weight:500!important;line-height:1.5!important;border-radius:0!important;box-shadow:none!important;
+}
+@media(max-width:640px){
+ body.theme-app .maison-app.editorial-calendar-shell .appt-month-page .appt-month-card__weekday{font-size:11px!important}
+}
