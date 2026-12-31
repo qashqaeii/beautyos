@@ -142,6 +142,29 @@ body.theme-app .maison-app .guest-hub-unified :is(.btn-primary,.btn-secondary,.g
 body.theme-app .maison-app .guest-hub-unified :is(.input-field,input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea){font-size:13px!important;line-height:1.5!important}
 body.theme-app .maison-app .guest-hub-unified .guest-workspace-kpis strong{font-variant-numeric:tabular-nums;font-weight:600!important}
 @media(max-width:640px){body.theme-app .maison-app .guest-hub-unified .guest-segment{font-size:11px!important}}
+
+/* Compact owner workspace: identity and services together, weekly hours alongside. */
+body.theme-app .maison-app .guest-hub-unified .guest-owner-layout{grid-template-columns:minmax(0,2fr) minmax(0,3fr)!important;align-items:start!important;gap:10px!important}
+body.theme-app .maison-app .guest-hub-unified .guest-owner-summary{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0;align-content:start}
+body.theme-app .maison-app .guest-hub-unified .guest-owner-services{grid-column:auto!important}
+body.theme-app .maison-app .guest-hub-unified .guest-owner-layout :is(.staff-team-card,.guest-owner-panel){padding:12px!important;margin:0!important;min-height:0!important;height:auto!important}
+body.theme-app .maison-app .guest-hub-unified .guest-owner-layout .staff-team-card__identity{gap:10px!important;align-items:center!important;margin:0!important;padding:0!important;min-height:0!important}
+body.theme-app .maison-app .guest-hub-unified .guest-owner-layout .staff-team-avatar{width:42px!important;height:42px!important;min-width:42px!important;flex:0 0 42px!important;font-size:13px!important}
+body.theme-app .maison-app .guest-hub-unified .guest-owner-layout .staff-team-card__copy{gap:2px!important;min-width:0}
+body.theme-app .maison-app .guest-hub-unified .guest-owner-layout .staff-team-card__stats{margin:8px 0!important;padding:6px 0!important;min-height:0!important}
+body.theme-app .maison-app .guest-hub-unified .guest-owner-layout .staff-team-card__stat{padding:2px 6px!important;min-height:0!important}
+body.theme-app .maison-app .guest-hub-unified .guest-owner-layout .staff-team-card__stat dd{font-size:18px!important;font-weight:600!important;line-height:1.4!important;margin:2px 0 0!important}
+body.theme-app .maison-app .guest-hub-unified .guest-owner-layout .suite-card-actions{display:flex!important;justify-content:flex-start!important;gap:6px!important;padding:0!important;margin:0!important;min-height:0!important;flex-wrap:wrap}
+body.theme-app .maison-app .guest-hub-unified .guest-owner-layout .suite-card-actions :is(.staff-team-card__profile-link,.suite-icon-action){display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 1 auto!important;width:auto!important;min-width:0!important;min-height:32px!important;height:auto!important;padding:6px 10px!important;gap:5px!important;border:1px solid #eae5e1!important;border-radius:7px!important;background:#fff!important;background-image:none!important;color:#756b66!important;box-shadow:none!important}
+body.theme-app .maison-app .guest-hub-unified .guest-owner-panel .overview-panel-head{display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap;gap:8px!important;margin:0 0 8px!important;min-height:0!important}
+body.theme-app .maison-app .guest-hub-unified .guest-owner-panel .overview-panel-head h2{display:inline-flex!important;align-items:center!important;gap:6px!important;margin:0!important}
+body.theme-app .maison-app .guest-hub-unified .guest-owner-panel .overview-panel-head .btn-secondary{min-height:32px!important;height:auto!important;padding:6px 10px!important;border-radius:7px!important;box-shadow:none!important}
+body.theme-app .maison-app .guest-hub-unified .guest-owner-day{padding:5px 0!important;min-height:30px;box-sizing:border-box;font-size:12px!important}
+body.theme-app .maison-app .guest-hub-unified .guest-owner-day strong{font-weight:500!important}
+body.theme-app .maison-app .guest-hub-unified .guest-owner-day > span{color:#756b66}
+body.theme-app .maison-app .guest-hub-unified .guest-owner-service-list{grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr));gap:6px!important}
+body.theme-app .maison-app .guest-hub-unified .guest-owner-service-list p{margin:0!important;color:#756b66}
+@media(max-width:760px){body.theme-app .maison-app .guest-hub-unified .guest-owner-layout{grid-template-columns:minmax(0,1fr)!important}}
 </style>
 <div class="staff-team-page staff-board-v2 staff-editorial-team staff-specialist-pattern guest-hub guest-hub-unified" x-data="{tab:{{ visit_open|yesno:'true,false' }} ? 'schedule' : ({{ guest_open|yesno:'true,false' }} ? 'guests' : (new URLSearchParams(location.search).get('tab') || (new URLSearchParams(location.search).has('period') || new URLSearchParams(location.search).has('visits') ? 'schedule' : 'guests'))),guestOpen:{{ guest_open|yesno:'true,false' }},visitOpen:{{ visit_open|yesno:'true,false' }}}" x-effect="document.documentElement.classList.toggle('app-modal-open',guestOpen||visitOpen)" @keydown.escape.window="if(!window.__beautyosJalaliCalendarOpen){guestOpen=false;visitOpen=false}">
 <header class="staff-team-page__header staff-editorial-hero guest-hub-flat-header">
@@ -154,7 +177,7 @@ body.theme-app .maison-app .guest-hub-unified .guest-workspace-kpis strong{font-
 <button type="button" class="guest-segment" :aria-pressed="tab==='schedule'" @click="tab='schedule';const u=new URL(location.href);u.searchParams.set('tab',tab);history.replaceState(history.state,'',u)"><i data-lucide="calendar-days" aria-hidden="true"></i>برنامه حضور</button>
 </nav>
 <section x-show="tab==='profile'" x-cloak class="guest-profile-content">
-{% if owner_work_profile %}{% with s=owner_work_profile %}<div class="guest-owner-layout"><article class="staff-team-card suite-staff-card staff-board-card" style="--staff-card-index:0">
+{% if owner_work_profile %}{% with s=owner_work_profile %}<div class="guest-owner-layout"><div class="guest-owner-summary"><article class="staff-team-card suite-staff-card staff-board-card" style="--staff-card-index:0">
         <header class="staff-team-card__identity">
           {% if s.avatar %}<img src="{{ s.avatar.url }}" alt="" class="staff-team-avatar" width="54" height="54" loading="lazy">{% else %}<span class="staff-team-avatar staff-team-avatar--placeholder" aria-hidden="true">{{ s.initials }}</span>{% endif %}
           <div class="staff-team-card__copy"><h2 class="staff-team-card__name">{{ s.full_display_name }}</h2><p class="staff-team-card__role"><span class="staff-role-label">{{ s.membership.get_role_display }}</span>{% if s.title %}<span class="staff-specialty-label">{{ s.title }}</span>{% endif %}</p>{% if s.user.phone %}<a href="tel:{{ s.user.phone }}" class="staff-team-card__role tabular-nums" aria-label="شماره تماس {{ s.full_display_name }}"><bdi dir="ltr">{{ s.user.display_phone }}</bdi></a>{% endif %}<div class="staff-card-status">{% if s.directory_bookable %}<span class="staff-team-badge staff-team-badge--ok">قابل رزرو</span>{% elif not s.directory_active %}<span class="staff-team-badge staff-team-badge--muted">غیرفعال</span>{% else %}<span class="staff-team-badge staff-team-badge--muted">غیرقابل رزرو</span>{% endif %}</div></div>
@@ -164,14 +187,14 @@ body.theme-app .maison-app .guest-hub-unified .guest-workspace-kpis strong{font-
           <div class="staff-team-card__stat"><dt><i data-lucide="scissors" aria-hidden="true"></i>تعداد خدمات</dt><dd>{{ s.service_count|fa_num }}</dd></div>
         </dl>
         <div class="suite-card-actions">
-          <a href="{% url 'staff:detail' pk=s.pk %}" class="staff-team-card__profile-link"><i data-lucide="contact-round" aria-hidden="true"></i>پروفایل</a>
+          <a href="{% url 'staff:detail' pk=s.pk %}" class="staff-team-card__profile-link"><i data-lucide="contact-round" aria-hidden="true"></i>مشاهده پروفایل</a>
           <a class="suite-icon-action suite-icon-action--label" href="{% url 'staff:detail' pk=s.pk %}?edit=1" aria-label="ویرایش {{ s.full_display_name }}"><i data-lucide="pencil" aria-hidden="true"></i><span>ویرایش</span></a>
-          <a class="suite-icon-action suite-icon-action--label staff-hours-action" href="{% url 'staff:hours' pk=s.pk %}" title="ساعات کاری" aria-label="ساعات کاری {{ s.full_display_name }}"><i data-lucide="clock" aria-hidden="true"></i><span>ساعات کاری</span></a>
         </div>
       </article>
+<section class="overview-panel guest-owner-panel guest-owner-services"><div class="overview-panel-head"><h2><i data-lucide="scissors" aria-hidden="true"></i> خدمات و تخصص‌های من</h2><a class="btn-secondary" href="{% url 'staff:detail' pk=s.pk %}?edit=1">مدیریت خدمات</a></div><div class="guest-owner-service-list">{% for service in s.directory_services %}<span>{{ service.name }}{% if not service.is_active %} · غیرفعال{% endif %}</span>{% empty %}<p>هنوز خدمتی به پروفایل اختصاص داده نشده است.</p>{% endfor %}</div></section></div>
 <section class="overview-panel guest-owner-panel"><div class="overview-panel-head"><h2><i data-lucide="clock" aria-hidden="true"></i> ساعات کاری من</h2><a class="btn-secondary" href="{% url 'staff:hours' pk=s.pk %}">تنظیم ساعات کاری</a></div>
 <div class="guest-owner-week">{% for day in owner_week %}<div class="guest-owner-day"><strong>{{ day.label }}</strong><span>{% if not day.hours %}تنظیم نشده{% elif day.hours.is_closed %}تعطیل{% else %}<bdi>{{ day.hours.start_time|time:"H:i"|fa_num }} – {{ day.hours.end_time|time:"H:i"|fa_num }}</bdi>{% endif %}</span></div>{% endfor %}</div></section>
-<section class="overview-panel guest-owner-panel guest-owner-services"><div class="overview-panel-head"><h2><i data-lucide="scissors" aria-hidden="true"></i> خدمات و تخصص‌های من</h2><a class="btn-secondary" href="{% url 'staff:detail' pk=s.pk %}?edit=1">مدیریت خدمات</a></div><div class="guest-owner-service-list">{% for service in s.directory_services %}<span>{{ service.name }}{% if not service.is_active %} · غیرفعال{% endif %}</span>{% empty %}<p>هنوز خدمتی به پروفایل اختصاص داده نشده است.</p>{% endfor %}</div></section>
+
 </div>{% endwith %}{% endif %}
 {% if can_activate_owner %}
 {% if not owner_work_profile %}
