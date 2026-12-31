@@ -22,7 +22,11 @@
     {% for guest in solo_guest_summary.recent %}<span><i data-lucide="user-round" aria-hidden="true"></i>{{ guest.name }}{% if guest.specialty %}<small>{{ guest.specialty }}</small>{% endif %}</span>{% endfor %}
   </div>
   {% else %}
-  <p class="solo-guest-empty">هنوز متخصص مهمانی ثبت نشده است. برای شروع، یک همکار مهمان اضافه کنید.</p>
+  <div class="solo-guest-empty-state">
+    <i data-lucide="user-round-plus" aria-hidden="true"></i>
+    <div class="solo-guest-empty-copy"><strong>هنوز متخصص مهمانی ثبت نشده است</strong><p>برای شروع همکاری، یک متخصص مهمان اضافه کنید.</p></div>
+    <button type="button" class="btn-secondary solo-guest-empty-action" @click="guestOpen=true"><i data-lucide="plus" aria-hidden="true"></i>افزودن متخصص</button>
+  </div>
   {% endif %}
   <a class="solo-guest-manage" href="{% url 'staff:guests' %}">مدیریت متخصصان و برنامه حضور <i data-lucide="arrow-left" aria-hidden="true"></i></a>
   {% url 'staff:guests' as guest_submit_url %}
