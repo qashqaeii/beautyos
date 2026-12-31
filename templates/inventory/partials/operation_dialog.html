@@ -1,5 +1,5 @@
 {% load inventory_tags format_tags %}
-<dialog class="bo-action-dialog" data-bo-auto-dialog aria-labelledby="inventory-operation-title" dir="rtl">
+<dialog class="bo-action-dialog inventory-neutral-icons" data-bo-icon-style="line" data-bo-auto-dialog aria-labelledby="inventory-operation-title" dir="rtl">
 <header><div><h2 id="inventory-operation-title">{{ operation.page_title }}</h2><p>{{ operation.item.name }} · موجودی فعلی: {{ operation.item.quantity|fa_qty }} {{ operation.item.unit }}</p></div><a href="{% url 'inventory:list' %}" data-bo-close aria-label="بستن"><i data-lucide="x" aria-hidden="true"></i></a></header>
 <form method="post" action="{% if operation.kind == 'prices' %}{% url 'inventory:prices' operation.item.pk %}{% elif operation.kind == 'in' %}{% url 'inventory:stock_in' operation.item.pk %}{% else %}{% url 'inventory:stock_out' operation.item.pk %}{% endif %}" class="bo-action-form">
 {% csrf_token %}{{ operation.form.non_field_errors }}
