@@ -88,7 +88,7 @@
 
 /* Quiet Luxury sidebar — one utility dock, no internal divider lines. */
 @media(min-width:1024px){
- body.theme-app .maison-app > .executive-sidebar.maison-sidebar--premium{background:#FFFAF7!important;gap:10px;transition:width .2s ease,padding .2s ease}
+ body.theme-app .maison-app > .executive-sidebar.maison-sidebar--premium{background:#fff!important;gap:10px;transition:width .2s ease,padding .2s ease}
  body.theme-app .maison-app > .executive-sidebar .maison-sidebar__brand,
  body.theme-app .maison-app > .executive-sidebar .maison-sidebar__extras,
  body.theme-app .maison-app > .executive-sidebar .maison-sidebar__footer{border:0!important;box-shadow:none}
